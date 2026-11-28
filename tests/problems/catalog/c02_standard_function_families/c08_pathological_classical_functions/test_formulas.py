@@ -6,7 +6,8 @@
   or known values, their symmetries, and that f is exactly 0 on no band around their roots;
 - that `CantorFunction`, `MinkowskiQuestionMarkFunction` and `SalemSingularFunction` increase, their functional
   equations, symmetries and known values, their agreement with exact arithmetic, and how f avoids exact zeros next to
-  the root; and that half the derivative of `SalemSingularFunction` with respect to ``q`` is the blancmange curve;
+  the root; and that half the derivative of `SalemSingularFunction` with respect to ``q``, at ``q = 1/2``, is the
+  blancmange curve;
 - that `Chirp`, `LogPeriodicOscillation` and `NonAnalyticSmoothFunction` at ``d = 0`` are odd, the roots that the
   docstrings give, the classical oscillations that the chirp holds, and the bands where f is its level or its tiny
   linear term alone;
@@ -551,20 +552,20 @@ def test_salem_singular_function_at_q_one_half_is_the_identity():
 
 
 def test_salem_singular_function_derivative_in_q_at_q_one_half_is_twice_the_blancmange_curve():
-    """``(L_(1/2 + h)(u) - L_(1/2 - h)(u))/(4*h)`` agrees with the blancmange curve, `TakagiLandsbergFunction` at
-    ``r = 2`` and ``alpha = 1``, to within a tolerance that allows for the central difference's error, which shrinks as
-    ``h^2``."""
+    """Half the central difference quotient in ``q``, ``(L_(1/2 + h)(u) - L_(1/2 - h)(u))/(4*h)``, agrees with the
+    blancmange curve, `TakagiLandsbergFunction` at ``r = 2`` and ``alpha = 1``, to within a tolerance that allows for
+    the central difference's error, which shrinks as ``h^2``."""
     # --- arrange ----------------------
     h = 1e-4
-    formula = FormulaRegistry.formula_from_number((2, 8, 6))
-    salem_one_half_plus_h = formula.bind_xc_fun((0.5 + h, 0.0))
-    salem_one_half_minus_h = formula.bind_xc_fun((0.5 - h, 0.0))
+    salem_formula = FormulaRegistry.formula_from_number((2, 8, 6))
+    salem_one_half_plus_h = salem_formula.bind_xc_fun((0.5 + h, 0.0))
+    salem_one_half_minus_h = salem_formula.bind_xc_fun((0.5 - h, 0.0))
     blancmange = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 1.0, 0.0))
 
     # --- act / assert -----------------
     for u in (0.1, 0.2, 0.25, 1.0 / 3.0, 0.4, 0.5, 0.6, 0.75, 0.9, 0.99):
-        central_difference = (salem_one_half_plus_h(u, 0.0) - salem_one_half_minus_h(u, 0.0)) / (4.0 * h)
-        assert central_difference == pytest.approx(blancmange(u, 0.0), rel=0.0, abs=1e-7), u
+        half_derivative_in_q = (salem_one_half_plus_h(u, 0.0) - salem_one_half_minus_h(u, 0.0)) / (4.0 * h)
+        assert half_derivative_in_q == pytest.approx(blancmange(u, 0.0), rel=0.0, abs=1e-7), u
 
 
 def test_salem_singular_function_is_not_0_next_to_the_root_at_one_half():

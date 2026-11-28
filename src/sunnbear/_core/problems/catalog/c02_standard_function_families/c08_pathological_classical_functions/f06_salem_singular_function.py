@@ -37,7 +37,7 @@ class SalemSingularFunction(Formula):
 
     - ``q`` lies strictly between 0 and 1/2. ``L_(1 - q)(u) = 1 - L_q(1 - u)``, so ``(q, d)`` and ``(1 - q, 1 - d)``
       give mirror images of each other. The formula names the parameter ``q``, because ``a`` names only an interval's
-      lower bound in sunnbear. The references below write it in other ways:
+      lower bound in sunnbear. The references below write the parameter in other ways:
 
       - Salem as ``lambda0``, with ``lambda1 = 1 - lambda0``;
       - Berg and Krüppel as ``a``, and their own ``q`` stands for ``(1 - a)/a``;
@@ -61,7 +61,8 @@ class SalemSingularFunction(Formula):
           ``L_q((1 + u)/2)``, and its section 1 the name de Rham's function. https://doi.org/10.4171/ZAA/947
         - Allaart, P. C. and Kawamura, K. (2011/2012). The Takagi function: a survey. Real Analysis Exchange 37(1),
           1-54. Its section 1.2 and equation (5.4) give the names Lebesgue's singular function, Salem's function and
-          the Riesz-Nagy function, and equation (5.6) the link to the blancmange curve.
+          the Riesz-Nagy function, and equation (5.6) the derivative in ``q`` at ``q = 1/2``, which is twice the
+          blancmange curve.
           https://doi.org/10.14321/realanalexch.37.1.0001
     """
 

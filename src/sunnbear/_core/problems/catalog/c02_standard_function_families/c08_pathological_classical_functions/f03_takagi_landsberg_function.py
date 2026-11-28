@@ -31,8 +31,8 @@ class TakagiLandsbergFunction(Formula):
     - for ``alpha > 1``, it is Lipschitz, so differentiable almost everywhere;
     - at ``alpha = 2``, it is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
 
-    For a base other than 2, the references below cover only ``alpha = 1``, and the recipes need no more: the sweep of
-    ``r`` runs at ``alpha = 1``, and the other recipes run in base 2.
+    For a base other than 2, the references below cover only ``alpha = 1``, the only ``alpha`` that `recipes` uses in
+    such a base.
 
     ``T`` is even and 1-periodic, with its minimum 0 at the integers, so the interval holds half a period, from the
     minimum at 0 to 1/2; the other half is its mirror image. ``T(1/2)`` is 1/2 for an even ``r``, because every term
@@ -58,8 +58,8 @@ class TakagiLandsbergFunction(Formula):
           1-54. Its section 7.1 gives the series at ``alpha = 1`` in every base, van der Waerden's function among
           them, with their nowhere differentiability and their increments, and their maxima by Baba's theorem; its
           section 7.2, the series in base 2 for other ``alpha``, with Kôno's theorem on their differentiability; its
-          section 8.3.2, the parabola; and its section 6, the level sets of the series in base 2 at ``alpha = 1``, the
-          blancmange curve.
+          section 8.3.2, the parabola; and its section 6, the level sets of the blancmange curve (the series in base 2
+          at ``alpha = 1``).
           https://doi.org/10.14321/realanalexch.37.1.0001
     """
 

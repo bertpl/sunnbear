@@ -21,7 +21,7 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     For ``u = [a0; a1, a2, …]``, a continued fraction, Minkowski's question-mark function is
     ``?(u) = a0 + 2*sum(k >= 1) (-1)^(k+1)*2^(-(a1 + … + ak))``. It is continuous and strictly increasing, with a
-    derivative of 0 almost everywhere. It maps the rationals onto the dyadic rationals, as in ``?(1/3) = 1/4`` and
+    derivative of 0 almost everywhere. ``?`` maps the rationals onto the dyadic rationals, as in ``?(1/3) = 1/4`` and
     ``?(1/(k + 1)) = 2^-k``, and the quadratic irrationals onto the rationals that are not dyadic, as in
     ``?((sqrt(5) - 1)/2) = 2/3``.
 
