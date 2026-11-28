@@ -2,7 +2,8 @@
 
 - per formula, its pass goes through the candidates in ascending order of their coarse EDI, always keeps the first and
   the last, and keeps each candidate in between that lies at least the minimum distance from every kept one;
-- it chooses the largest minimum distance at which it keeps at least its target number of candidates;
+- it finds by bisection a minimum distance at which it keeps at least its target number of candidates, at most its
+  tolerance below a distance at which it keeps fewer;
 - it stores the minimum distance, and each dropped candidate's nearest kept candidate.
 
 The tests give the stage its scaled coarse features directly, not those that the state computes.
@@ -13,7 +14,12 @@ import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
-from sunnbear._core.benchmark.suites.pipeline.stages import SPACING_MIN_DISTANCE_OPTIONS, SpacingStage, s4_spacing
+from sunnbear._core.benchmark.suites.pipeline.stages import (
+    SPACING_MIN_DISTANCE_RANGE,
+    SPACING_MIN_DISTANCE_RTOL,
+    SpacingStage,
+    s4_spacing,
+)
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateDrop, NearestKeptCandidate, SpacingStateAccessor
 from sunnbear._core.problems.core import ProblemId
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -66,7 +72,7 @@ def test_the_pass_goes_in_edi_order_and_keeps_the_candidates_far_enough_from_eve
 
     Formula f99.2's only candidate is kept, although it coincides with a kept candidate of f99.1."""
     # --- arrange ----------------------
-    monkeypatch.setattr(s4_spacing, "SPACING_MIN_DISTANCE_OPTIONS", (1.0,))
+    monkeypatch.setattr(s4_spacing, "SPACING_MIN_DISTANCE_RANGE", (1.0, 1.0))
 
     # --- act --------------------------
     drops, nearest_kept_candidates, _ = _run_spacing(
@@ -97,7 +103,7 @@ def test_the_first_and_the_last_candidate_are_kept_whatever_their_distance(monke
     candidate: the stage keeps both, although they lie closer together than the minimum distance of 1, and drops p=2.
     Formula f99.2 keeps both of its 2 identical candidates."""
     # --- arrange ----------------------
-    monkeypatch.setattr(s4_spacing, "SPACING_MIN_DISTANCE_OPTIONS", (1.0,))
+    monkeypatch.setattr(s4_spacing, "SPACING_MIN_DISTANCE_RANGE", (1.0, 1.0))
 
     # --- act --------------------------
     drops, nearest_kept_candidates, _ = _run_spacing(
@@ -119,50 +125,68 @@ def test_the_first_and_the_last_candidate_are_kept_whatever_their_distance(monke
     }
 
 
+# 4 candidates of 1 formula on a line at 0, 0.05, 0.5 and 5, in the order of their EDIs: the stage keeps 4 of them at a
+# minimum distance up to 0.05, 3 up to 0.5, and 2 above 0.5.
+_CANDIDATES_ON_A_LINE = {
+    "f99.1[p=1]": (10.0, (0.0, 0.0)),
+    "f99.1[p=2]": (20.0, (0.05, 0.0)),
+    "f99.1[p=3]": (30.0, (0.5, 0.0)),
+    "f99.1[p=4]": (40.0, (5.0, 0.0)),
+}
+
+
 @pytest.mark.parametrize(
-    "target_n_kept_candidates, exponent_expected, n_kept_expected",
+    "target_n_kept_candidates, min_distance_at_crossing, n_kept_expected",
     [
-        pytest.param(2, 1.0, 2, id="every_option_reaches_the_target"),
-        pytest.param(3, -0.4, 3, id="options_up_to_0.5_reach_the_target"),
-        pytest.param(4, -1.4, 4, id="options_up_to_0.05_reach_the_target"),
-        pytest.param(5, -3.0, 4, id="no_option_reaches_the_target"),
+        pytest.param(3, 0.5, 3, id="the_count_falls_below_3_above_0.5"),
+        pytest.param(4, 0.05, 4, id="the_count_falls_below_4_above_0.05"),
     ],
 )
-def test_the_stage_chooses_the_largest_min_distance_that_keeps_the_target(
-    monkeypatch, target_n_kept_candidates: int, exponent_expected: float, n_kept_expected: int
+def test_the_stage_finds_by_bisection_the_min_distance_at_which_the_count_crosses_the_target(
+    monkeypatch, target_n_kept_candidates: int, min_distance_at_crossing: float, n_kept_expected: int
 ):
-    """The formula's 4 candidates lie on a line at 0, 0.05, 0.5 and 5, in the order of their EDIs, so the stage keeps
-    4 of them at a minimum distance up to 0.05, 3 up to 0.5, and 2 above 0.5.
-
-    For each target, the stage chooses the largest option at which it keeps at least the target; for a target of 5,
-    which no option reaches, it chooses the smallest option."""
+    """On `_CANDIDATES_ON_A_LINE`, the stage keeps exactly the target number of candidates, at a minimum distance at
+    most `SPACING_MIN_DISTANCE_RTOL` below the distance above which it would keep fewer."""
     # --- act --------------------------
     drops, _, min_distance = _run_spacing(
-        {
-            "f99.1[p=1]": (10.0, (0.0, 0.0)),
-            "f99.1[p=2]": (20.0, (0.05, 0.0)),
-            "f99.1[p=3]": (30.0, (0.5, 0.0)),
-            "f99.1[p=4]": (40.0, (5.0, 0.0)),
-        },
+        _CANDIDATES_ON_A_LINE,
         monkeypatch,
         target_n_kept_candidates=target_n_kept_candidates,
     )
 
     # --- assert -----------------------
-    assert min_distance == pytest.approx(10.0**exponent_expected)
-    assert min_distance in SPACING_MIN_DISTANCE_OPTIONS
+    assert min_distance_at_crossing / (1.0 + SPACING_MIN_DISTANCE_RTOL) < min_distance <= min_distance_at_crossing
     assert list(drops.values()).count(None) == n_kept_expected
 
 
-def test_the_min_distance_options_run_from_a_thousandth_to_10_in_steps_of_a_tenth_of_a_decade():
-    """The 41 options are 10^-3.0, 10^-2.9, ... up to 10^1.0."""
-    # --- act / assert -----------------
-    np.testing.assert_allclose(np.log10(SPACING_MIN_DISTANCE_OPTIONS), np.linspace(-3.0, 1.0, 41), atol=1e-12)
+@pytest.mark.parametrize(
+    "target_n_kept_candidates, min_distance_expected, n_kept_expected",
+    [
+        pytest.param(2, SPACING_MIN_DISTANCE_RANGE[1], 2, id="the_upper_end_reaches_the_target"),
+        pytest.param(5, SPACING_MIN_DISTANCE_RANGE[0], 4, id="the_lower_end_does_not_reach_the_target"),
+    ],
+)
+def test_the_stage_takes_an_end_of_the_range_where_the_count_does_not_cross_the_target_inside_it(
+    monkeypatch, target_n_kept_candidates: int, min_distance_expected: float, n_kept_expected: int
+):
+    """On `_CANDIDATES_ON_A_LINE`, the stage takes the upper end of `SPACING_MIN_DISTANCE_RANGE` for a target of 2,
+    which it keeps at every distance, and the lower end for a target of 5, which it keeps at none."""
+    # --- act --------------------------
+    drops, _, min_distance = _run_spacing(
+        _CANDIDATES_ON_A_LINE,
+        monkeypatch,
+        target_n_kept_candidates=target_n_kept_candidates,
+    )
+
+    # --- assert -----------------------
+    assert min_distance == min_distance_expected
+    assert list(drops.values()).count(None) == n_kept_expected
 
 
 def test_without_scales_every_candidate_is_kept(monkeypatch):
     """Coarse characterization has no scales when it keeps fewer than 2 candidates; the stage then keeps every
-    candidate, stores no nearest kept candidate, and stores the smallest option as its minimum distance."""
+    candidate, stores no nearest kept candidate, and stores the lower end of `SPACING_MIN_DISTANCE_RANGE` as its
+    minimum distance."""
     # --- act --------------------------
     drops, nearest_kept_candidates, min_distance = _run_spacing(
         None, monkeypatch, target_n_kept_candidates=1, problem_ids=["f99.1"]
@@ -171,4 +195,4 @@ def test_without_scales_every_candidate_is_kept(monkeypatch):
     # --- assert -----------------------
     assert drops == {ProblemId.from_string("f99.1"): None}
     assert nearest_kept_candidates == {}
-    assert min_distance == min(SPACING_MIN_DISTANCE_OPTIONS)
+    assert min_distance == SPACING_MIN_DISTANCE_RANGE[0]
