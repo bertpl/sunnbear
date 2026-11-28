@@ -26,6 +26,9 @@ class SalemSingularFunction(Formula):
     with ``s_k = t_1 + … + t_k``. ``L_q`` is continuous and strictly increasing, with a derivative of 0 almost
     everywhere for ``q != 1/2``; ``L_(1/2)`` is the identity, and ``L_q(1/2) = q``.
 
+    Half the derivative of ``L_q(u)`` with respect to ``q``, at ``q = 1/2``, is the blancmange curve,
+    `TakagiLandsbergFunction` at ``r = 2`` and ``alpha = 1``.
+
     Above a dyadic x-value ``p``, ``L_q(p + delta) - L_q(p)`` shrinks as ``delta^(log2(1/q))``, a power above 1, so
     ``L_q`` is flat on the right of ``p``; on its left, ``L_q`` is steep.
 
@@ -33,8 +36,12 @@ class SalemSingularFunction(Formula):
     ``L_q(u + 1) = L_q(u) + 1``, so f stays increasing when ``c`` shifts it.
 
     - ``q`` lies strictly between 0 and 1/2. ``L_(1 - q)(u) = 1 - L_q(1 - u)``, so ``(q, d)`` and ``(1 - q, 1 - d)``
-      give mirror images of each other. The usual symbol of ``q`` is ``a``, which sunnbear keeps for an interval's lower
-      bound.
+      give mirror images of each other. The formula names the parameter ``q``, because ``a`` names only an interval's
+      lower bound in sunnbear. The references below write the parameter in other ways:
+
+      - Salem as ``lambda0``, with ``lambda1 = 1 - lambda0``;
+      - Berg and Krüppel as ``a``, and their own ``q`` stands for ``(1 - a)/a``;
+      - Allaart and Kawamura as ``r``.
     - ``d`` is the level, strictly between 0 and 1.
 
     ``c`` shifts x by ``c`` itself.
@@ -43,6 +50,20 @@ class SalemSingularFunction(Formula):
     ``d``, they cancel it exactly. In that case the root lies at a dyadic x-value, on whose right f is about a power of
     the distance to the root, never exactly 0 down to the distance that bisection's 40 halvings of the interval
     resolve.
+
+    References:
+        - Salem, R. (1943). On some singular monotonic functions which are strictly increasing. Transactions of the
+          American Mathematical Society 53(3), 427-439. Its section 2 constructs the function and gives its sum over
+          the binary digits, formula (3), which ``parametrized_fun`` evaluates.
+          https://doi.org/10.1090/S0002-9947-1943-0007929-6
+        - Berg, L. and Krüppel, M. (2000). De Rham's singular function and related functions. Zeitschrift für Analysis
+          und ihre Anwendungen 19(1), 227-237. Its system (1.1) gives the functional equations of ``L_q(u/2)`` and
+          ``L_q((1 + u)/2)``, and its section 1 the name de Rham's function. https://doi.org/10.4171/ZAA/947
+        - Allaart, P. C. and Kawamura, K. (2011/2012). The Takagi function: a survey. Real Analysis Exchange 37(1),
+          1-54. Its section 1.2 and equation (5.4) give the names Lebesgue's singular function, Salem's function and
+          the Riesz-Nagy function, and equation (5.6) the derivative in ``q`` at ``q = 1/2``, which is twice the
+          blancmange curve.
+          https://doi.org/10.14321/realanalexch.37.1.0001
     """
 
     number = (2, 8, 6)
@@ -82,6 +103,11 @@ class SalemSingularFunction(Formula):
             (
                 "The function is also known as de Rham's function, Lebesgue's singular function and the Riesz-Nagy "
                 "function; the name Lebesgue's singular function also stands for the Cantor function in some sources."
+            ),
+            (
+                r"Half the derivative of the singular function with respect to $\param{q}$, at "
+                r"$\param{q} = \frac{1}{2}$, is the blancmange curve, which is the Takagi-Landsberg function at "
+                r"$r = 2$, $\alpha = 1$ (Hata and Yamaguti)."
             ),
         ),
         param_conditions=(r"$0 < \param{q} < \frac{1}{2}$", r"$0 < \param{d} < 1$"),
