@@ -21,8 +21,9 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     For ``u = [a0; a1, a2, …]``, a continued fraction, Minkowski's question-mark function is
     ``?(u) = a0 + 2*sum(k >= 1) (-1)^(k+1)*2^(-(a1 + … + ak))``. It is continuous and strictly increasing, with a
-    derivative of 0 almost everywhere, and it maps the rationals onto the dyadic rationals, as in ``?(1/3) = 1/4`` and
-    ``?(1/(k + 1)) = 2^-k``.
+    derivative of 0 almost everywhere. It maps the rationals onto the dyadic rationals, as in ``?(1/3) = 1/4`` and
+    ``?(1/(k + 1)) = 2^-k``, and the quadratic irrationals onto the rationals that are not dyadic, as in
+    ``?((sqrt(5) - 1)/2) = 2/3``.
 
     At a rational, ``?`` approaches its value faster than any power of the distance. ``?(1 - u) = 1 - ?(u)``.
 
@@ -46,6 +47,13 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     The recipes set ``eps`` only at dyadic levels; at the others, f is not 0 next to the root, down to the distance
     that bisection's 40 halvings of the interval resolve.
+
+    References:
+        - Salem, R. (1943). On some singular monotonic functions which are strictly increasing. Transactions of the
+          American Mathematical Society 53(3), 427-439. Its section 4 gives the sum over the partial quotients, formula
+          (11), which ``parametrized_fun`` evaluates, and shows that ``?`` is strictly increasing and singular, and
+          that it maps the rationals onto the dyadic rationals and the quadratic irrationals onto the other rationals.
+          https://doi.org/10.1090/S0002-9947-1943-0007929-6
     """
 
     number = (2, 8, 5)
@@ -85,6 +93,10 @@ class MinkowskiQuestionMarkFunction(Formula):
             (
                 r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "
                 r"level puts the root where $f$ is extremely flat."
+            ),
+            (
+                r"$\fn{?}$ maps the quadratic irrationals onto the rationals that are not dyadic, such as "
+                r"$\fn{?}\left(\frac{\sqrt{5} - 1}{2}\right) = \frac{2}{3}$."
             ),
         ),
         param_conditions=(

@@ -6,7 +6,7 @@
   or known values, their symmetries, and that f is exactly 0 on no band around their roots;
 - that `CantorFunction`, `MinkowskiQuestionMarkFunction` and `SalemSingularFunction` increase, their functional
   equations, symmetries and known values, their agreement with exact arithmetic, and how f avoids exact zeros next to
-  the root;
+  the root; and that half the derivative of `SalemSingularFunction` with respect to ``q`` is the Takagi function;
 - that `Chirp`, `LogPeriodicOscillation` and `NonAnalyticSmoothFunction` at ``d = 0`` are odd, the roots that the
   docstrings give, the classical oscillations that the chirp holds, and the bands where f is its level or its tiny
   linear term alone;
@@ -548,6 +548,22 @@ def test_salem_singular_function_at_q_one_half_is_the_identity():
     # --- act / assert -----------------
     for u in (rng.random() for _ in range(200)):
         assert salem_one_half(u, 0.0) == u
+
+
+def test_half_the_derivative_of_the_salem_singular_function_in_q_at_one_half_is_the_takagi_function():
+    """``(L_(1/2 + h)(u) - L_(1/2 - h)(u))/(4*h)`` at ``h = 1e-4`` agrees with `TakagiLandsbergFunction` at ``r = 2``
+    and ``alpha = 1`` to within 1e-7; the central difference's error shrinks as ``h^2``, to about 1.5e-8 here."""
+    # --- arrange ----------------------
+    h = 1e-4
+    formula = FormulaRegistry.formula_from_number((2, 8, 6))
+    salem_above = formula.bind_xc_fun((0.5 + h, 0.0))
+    salem_below = formula.bind_xc_fun((0.5 - h, 0.0))
+    takagi = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 1.0, 0.0))
+
+    # --- act / assert -----------------
+    for u in (0.1, 0.2, 0.25, 1.0 / 3.0, 0.4, 0.5, 0.6, 0.75, 0.9, 0.99):
+        central_difference = (salem_above(u, 0.0) - salem_below(u, 0.0)) / (4.0 * h)
+        assert central_difference == pytest.approx(takagi(u, 0.0), rel=0.0, abs=1e-7), u
 
 
 def test_salem_singular_function_is_not_0_next_to_the_root_at_one_half():

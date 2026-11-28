@@ -23,13 +23,22 @@ class TakagiLandsbergFunction(Formula):
     Takagi-Landsberg function in base ``r``, cut off after ``n`` terms: triangle waves whose frequency grows by the
     factor ``r`` from each term to the next, with the weights ``r^(-alpha*k)``.
 
-    ``alpha`` is the Hölder exponent of the infinite series: for ``alpha <= 1`` the series is nowhere differentiable,
-    and for ``alpha > 1`` it is Lipschitz, so differentiable almost everywhere. In base 2 at ``alpha = 2``, the series
-    is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
+    At ``alpha = 1``, the infinite series is nowhere differentiable in every base. It is Hölder continuous of every
+    order below 1, but not Lipschitz: its increments over a distance ``h`` are bounded by a multiple of
+    ``h*log(1/h)``, not of ``h``. In base 2, ``alpha`` sets the smoothness on either side of 1:
+
+    - for ``alpha < 1``, the series is nowhere differentiable, and ``alpha`` is its Hölder exponent;
+    - for ``alpha > 1``, it is Lipschitz, so differentiable almost everywhere;
+    - at ``alpha = 2``, it is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
+
+    The references below state no more for other bases, and the recipes need no more: the sweep of ``r`` runs at
+    ``alpha = 1``, and the other recipes in base 2.
 
     ``T`` is even and 1-periodic, with its minimum 0 at the integers, so the interval holds half a period, from the
     minimum at 0 to 1/2; the other half is its mirror image. ``T(1/2)`` is 1/2 for an even ``r``, because every term
-    after the first is 0 there, and at least 1/2 for an odd ``r``, because every term is positive there.
+    after the first is 0 there, and at least 1/2 for an odd ``r``, because every term is positive there. At
+    ``alpha = 1``, the series reaches its maximum ``r/(2r - 2)`` at 1/2 alone for an odd ``r``, and its maximum
+    ``r^2/(2r^2 - 2)``, 2/3 in base 2, on a Cantor set for an even ``r``.
 
     - ``n`` is an integer of at least 1, the number of terms.
     - ``r`` is an integer of at least 2, the base. Its symbol is not ``b``, which names only an interval bound.
@@ -42,6 +51,14 @@ class TakagiLandsbergFunction(Formula):
     f needs no tiny linear term: ``T`` does not underflow, and a partial sum at ``alpha = 1`` has flat pieces where the
     slopes of its terms cancel, but no level of the recipes equals the value of a flat piece. Float64 then makes f
     exactly 0 at isolated x-values at most.
+
+    References:
+        - Allaart, P. C. and Kawamura, K. (2011/2012). The Takagi function: a survey. Real Analysis Exchange 37(1),
+          1-54. Its section 7.1 gives the series at ``alpha = 1`` in every base, van der Waerden's function among
+          them, with their nowhere differentiability, their increments and their maxima, by Baba's theorem; its
+          section 7.2, the series in base 2 for other ``alpha``, with Kôno's theorem on their differentiability; its
+          section 8.3.2, the parabola; and its section 6, the level sets of the blancmange curve.
+          https://doi.org/10.14321/realanalexch.37.1.0001
     """
 
     number = (2, 8, 3)
@@ -57,8 +74,8 @@ class TakagiLandsbergFunction(Formula):
             "alpha",
             latex_symbol=r"\alpha",
             meaning=(
-                r"The Hölder exponent of the infinite series, which sets how fast the weights "
-                r"$\param{r}^{-\param{alpha} k}$ decay."
+                r"The exponent that sets how fast the weights $\param{r}^{-\param{alpha} k}$ decay; in base 2 and "
+                r"below 1, it is the Hölder exponent of the infinite series."
             ),
         ),
         FormulaParam("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
@@ -80,6 +97,11 @@ class TakagiLandsbergFunction(Formula):
                 r"At $\param{r} = 2$, $\param{alpha} = 1$ the series is the blancmange curve, at $\param{r} = 10$, "
                 r"$\param{alpha} = 1$ van der Waerden's function, and at $\param{r} = 2$, $\param{alpha} = 2$ the "
                 r"parabola $2 \x (1 - \x)$ on $[0, 1]$."
+            ),
+            (
+                r"At $\param{r} = 2$, $\param{alpha} = 1$, the series reaches its maximum, $\frac{2}{3}$, on a Cantor "
+                r"set, and the set of x-values at which it takes a given lower value can be finite, countably infinite "
+                r"or uncountable, so a level $\param{d}$ can meet the function at many x-values of the interval."
             ),
             (
                 r"The recipes that fix the level use $\param{d} = 10^{-0.5}$, an irrational value, so that no root "
