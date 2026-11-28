@@ -26,9 +26,9 @@ if TYPE_CHECKING:
 # the range runs from 1/1000 of the mean distance, at which only nearly identical candidates are dropped, to 10 times
 # the mean distance.
 SPACING_MIN_DISTANCE_RANGE = (1e-3, 10.0)
-# `SpacingStage`'s search narrows an interval of distances that starts as `SPACING_MIN_DISTANCE_RANGE`, and stops once
-# the interval's upper end lies at most this fraction above its lower end. The tolerance is on the distance, not on the
-# number of kept candidates, because that number can jump between 2 nearby distances.
+# `SpacingStage`'s search narrows an interval of distances, which starts as `SPACING_MIN_DISTANCE_RANGE`; the search
+# stops once the interval's upper end lies at most this fraction above its lower end. The tolerance is on the distance,
+# not on the number of kept candidates, because that number can jump between 2 nearby distances.
 SPACING_MIN_DISTANCE_RTOL = 1e-3
 
 # Fine characterization and suite selection run on every candidate that spacing keeps, and fine characterization takes
@@ -44,10 +44,10 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
     """`SpacingStage` keeps, per formula, candidates that lie at least a minimum distance apart, and drops the others.
 
     The stage finds the minimum distance by bisection within `SPACING_MIN_DISTANCE_RANGE`: at that distance it keeps at
-    least `target_n_kept_candidates` candidates over all formulas together, and at a distance at most a fraction
-    `SPACING_MIN_DISTANCE_RTOL` above it, fewer. When it keeps fewer than the target at the lower end of the range, it
-    takes the lower end; when it keeps at least the target at the upper end, it takes the upper end.
-    `_choose_min_distance` describes the search. The stage stores the minimum distance that it chose.
+    least `target_n_kept_candidates` candidates over all formulas together, and it keeps fewer at a distance at most a
+    fraction `SPACING_MIN_DISTANCE_RTOL` above that distance. `_choose_min_distance` describes the search, and what it
+    returns when the number of kept candidates does not reach the target inside the range. The stage stores the
+    minimum distance that it chose.
 
     The distance between 2 candidates is the L1 distance between their coarse feature vectors, with each block divided
     by its scale, as `SpacingStateAccessor.coarse_scaled_feature_matrix` gives them. Each block then has a mean pairwise
@@ -128,19 +128,22 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
         """Return a minimum distance at which the formulas together keep at least the target number of candidates.
 
         `vectors_per_formula` holds 1 array per formula: the formula's scaled feature vectors, 1 per row, in ascending
-        order of their EDI. The search runs between the ends of `SPACING_MIN_DISTANCE_RANGE`:
+        order of their EDI. The search narrows an interval of distances, which starts as `SPACING_MIN_DISTANCE_RANGE`:
 
-        - **at the ends:** when the formulas keep fewer candidates than the target at the lower end, return the lower
-          end; when they keep at least the target at the upper end, return the upper end;
-        - **the stop:** once the upper end lies at most `SPACING_MIN_DISTANCE_RTOL` above the lower end, return the
-          lower end, at which the formulas keep at least the target. The number of steps depends only on the range and
-          the tolerance.
+        - **each step:** take the geometric mean of the interval's 2 ends; when the formulas keep at least the target
+          there, it becomes the interval's lower end, and otherwise its upper end;
+        - **the stop:** once the interval's upper end lies at most a fraction `SPACING_MIN_DISTANCE_RTOL` above its
+          lower end, return the lower end, at which the formulas keep at least the target. The number of steps depends
+          only on the range and the tolerance;
+        - **at the ends of the range:** when the formulas keep fewer candidates than the target at the lower end,
+          return the lower end before any step; when they keep at least the target at the upper end, return the upper
+          end.
 
         The number of kept candidates need not fall with each larger distance: the pass keeps a candidate by its
         distance to the candidates kept before it, and those change with the minimum distance.
 
-        The search therefore finds a distance at which the number of kept candidates crosses the target, not
-        necessarily the largest such distance.
+        The search therefore finds a distance at which the formulas keep at least the target and keep fewer just above
+        it, not necessarily the largest such distance.
         """
         lower, upper = SPACING_MIN_DISTANCE_RANGE
         if self._count_kept_candidates(vectors_per_formula, lower) < self.target_n_kept_candidates:
@@ -149,12 +152,12 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
             return upper
         else:
             while upper > lower * (1.0 + SPACING_MIN_DISTANCE_RTOL):
-                # the geometric mean of the 2 ends, the midpoint of their logarithms
-                midpoint = math.sqrt(lower * upper)
-                if self._count_kept_candidates(vectors_per_formula, midpoint) >= self.target_n_kept_candidates:
-                    lower = midpoint
+                # the geometric mean of the 2 ends is the midpoint of their logarithms
+                geometric_mean = math.sqrt(lower * upper)
+                if self._count_kept_candidates(vectors_per_formula, geometric_mean) >= self.target_n_kept_candidates:
+                    lower = geometric_mean
                 else:
-                    upper = midpoint
+                    upper = geometric_mean
             return lower
 
     @classmethod

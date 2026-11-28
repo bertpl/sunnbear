@@ -2,9 +2,9 @@
 
 - per formula, its pass goes through the candidates in ascending order of their coarse EDI, always keeps the first and
   the last, and keeps each candidate in between that lies at least the minimum distance from every kept one;
-- it finds by bisection a minimum distance at which it keeps at least its target number of candidates, while it keeps
-  fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above it, and takes an end of its range when the
-  number kept does not cross the target inside it;
+- it finds by bisection a minimum distance at which it keeps at least its target number of candidates and keeps fewer
+  at some distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above it; when it keeps fewer than the target at the
+  lower end of `SPACING_MIN_DISTANCE_RANGE`, or at least the target at its upper end, it takes that end;
 - it stores the minimum distance, and each dropped candidate's nearest kept candidate.
 
 The tests give the stage its scaled coarse features directly, not those that the state computes.
