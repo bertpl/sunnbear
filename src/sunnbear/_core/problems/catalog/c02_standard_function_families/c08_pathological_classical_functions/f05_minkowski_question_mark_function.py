@@ -179,7 +179,7 @@ class MinkowskiQuestionMarkFunction(Formula):
           at 10^-150, which keeps the root above ``2^-9``.
         - The sweep of the dyadic levels ``2^-k``, for ``k`` from 1 to 60, whose roots are the rationals ``1/(k + 1)``,
           at ``eps = 2^-918``, the 1 recipe with both a level and the tiny linear term: without a level, the only root
-          of the function would lie at the lower bound. At the last level, ``2^-60``, calibration finds no c-range.
+          of the function would lie at the lower bound.
         """
         return (
             ParamGrid(

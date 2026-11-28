@@ -605,7 +605,7 @@ def test_odd_candidates_are_exactly_odd(formula_number, is_odd):
     # --- act / assert -----------------
     assert candidates
     for candidate in candidates:
-        for x in (1.0, 0.9, 0.5, 0.3, 0.1, 1e-3, 1e-6, 1e-20):
+        for x in (1.0, 0.9, 0.5, 0.4999, 0.3, 0.123456789, 0.1, 1e-3, 1e-6, 1e-20):
             assert candidate.xc_fun(-x, 0.0) == -candidate.xc_fun(x, 0.0), (candidate.id, x)
 
 
