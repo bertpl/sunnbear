@@ -21,10 +21,11 @@ class TakagiLandsbergFunction(Formula):
 
     ``T(u) = sum(k = 0 … n-1) r^(-alpha*k)*s(r^k*u)``, with ``s`` the distance to the nearest integer, is the
     Takagi-Landsberg function in base ``r``, cut off after ``n`` terms: triangle waves whose frequency grows by the
-    factor ``r`` from each term to the next, with the weights ``r^(-alpha*k)``. ``alpha`` is the Hölder exponent of the
-    infinite series: for ``alpha <= 1`` the series is nowhere differentiable, and for ``alpha > 1`` it is Lipschitz, so
-    differentiable almost everywhere. In base 2 at ``alpha = 2``, the series is the parabola ``2*u*(1 - u)`` on
-    ``[0, 1]``.
+    factor ``r`` from each term to the next, with the weights ``r^(-alpha*k)``.
+
+    ``alpha`` is the Hölder exponent of the infinite series: for ``alpha <= 1`` the series is nowhere differentiable,
+    and for ``alpha > 1`` it is Lipschitz, so differentiable almost everywhere. In base 2 at ``alpha = 2``, the series
+    is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
 
     ``T`` is even and 1-periodic, with its minimum 0 at the integers, so the interval holds half a period, from the
     minimum at 0 to 1/2; the other half is its mirror image. ``T(1/2)`` is 1/2 for an even ``r``, because every term
@@ -38,9 +39,9 @@ class TakagiLandsbergFunction(Formula):
 
     ``c`` shifts x by ``c`` itself.
 
-    No root is wide, so f needs no tiny linear term: ``T`` does not underflow, and its flat pieces, which a partial
-    sum at ``alpha = 1`` has where the slopes of its terms cancel, lie at values that the levels of the recipes miss.
-    Float64 then makes f exactly 0 at isolated x-values at most.
+    f needs no tiny linear term: ``T`` does not underflow, and a partial sum at ``alpha = 1`` has flat pieces where the
+    slopes of its terms cancel, but no level of the recipes equals the value of a flat piece. Float64 then makes f
+    exactly 0 at isolated x-values at most.
     """
 
     number = (2, 8, 3)
@@ -127,16 +128,17 @@ class TakagiLandsbergFunction(Formula):
           of ``n``. A grid cannot tie ``n`` to ``r``, so the recipe is a table.
         - The sweep of ``d``: from 10^-2 to 10^-0.35, about 0.45, by factors of 10^0.05, a logarithmic grid, because
           the levels span more than a decade. It starts at 10^-2 because a smaller level puts the root closer to the
-          minimum at the lower bound, which narrows the c-range further; it ends close below ``T(1/2) = 1/2``.
-        - The other sweeps fix the level at ``10^-0.5``, an irrational value, so that no root lies where the terms of
-          the sum end.
+          minimum at the lower bound, which narrows the c-range; it ends close below ``T(1/2) = 1/2``.
+        - The other sweeps fix the level at ``10^-0.5``, an irrational value, so that no root lies at an x-value where
+          every term after some index is 0, such as 0.3 in base 10.
         """
-        # the table builds the level as an axis in POW10 builds it, so that its row at r = 2 equals the tuple that
-        # the other recipes share
+        # the table builds the level as a POW10 axis would, so that its row at r = 2 equals the tuple that the other
+        # recipes share
         level = ParamNotation.POW10.build_value_from_argument(-0.5)
         rows_of_the_sweep_of_r = []
         for r in range(2, 21):
-            # the largest n whose highest frequency, r^(n - 1), is at most 2^40, in exact integer arithmetic
+            # the loop finds the largest n whose highest frequency, r^(n - 1), is at most 2^40, in exact integer
+            # arithmetic
             n = 1
             while r**n <= 2**40:
                 n += 1

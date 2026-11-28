@@ -22,16 +22,17 @@ class MinkowskiQuestionMarkFunction(Formula):
     For ``u = [a0; a1, a2, …]``, a continued fraction, Minkowski's question-mark function is
     ``?(u) = a0 + 2*sum(k >= 1) (-1)^(k+1)*2^(-(a1 + … + ak))``. It is continuous and strictly increasing, with a
     derivative of 0 almost everywhere, and it maps the rationals onto the dyadic rationals, as in ``?(1/3) = 1/4`` and
-    ``?(1/(k + 1)) = 2^-k``. At a rational, ``?`` approaches its value faster than any power of the distance.
-    ``?(1 - u) = 1 - ?(u)``, and ``?(u + 1) = ?(u) + 1``.
+    ``?(1/(k + 1)) = 2^-k``.
 
-    ``?`` maps ``[0, 1]`` onto ``[0, 1]``, so f rises from about ``-d`` to about ``1 - d`` on the interval, and the
-    continuation beyond it keeps f increasing when ``c`` shifts it.
+    At a rational, ``?`` approaches its value faster than any power of the distance. ``?(1 - u) = 1 - ?(u)``.
+
+    ``?`` maps ``[0, 1]`` onto ``[0, 1]``, so f rises from about ``-d`` to about ``1 - d`` on the interval. Beyond it,
+    ``?(u + 1) = ?(u) + 1``, so f stays increasing when ``c`` shifts it.
 
     - ``d`` is the level, at most 1/2, because ``d`` and ``1 - d`` give mirror images of each other. ``d`` is at least
       ``?(2^-9) = 2^-511``, so that the root ``?^-1(d)`` lies at or above ``2^-9``, where the formula computes the
       continued fraction of ``u`` exactly.
-    - ``eps`` is 0 or `TINY_LINEAR_TERM_SLOPE` (2^-918), the slope of the tiny linear term.
+    - ``eps`` is 0 or `TINY_LINEAR_TERM_SLOPE`, the slope of the tiny linear term.
 
     ``c`` shifts x by ``c`` itself.
 
@@ -41,8 +42,8 @@ class MinkowskiQuestionMarkFunction(Formula):
       exactly, and f is the sum of the terms after them;
     - at a dyadic level, the root ``?^-1(d)`` is rational, and even that sum underflows to 0 within about
       ``1/(1074*q^2)`` of a root with denominator ``q``. The tiny linear term, anchored at the root, keeps f from 0
-      there. The recipes set ``eps`` only at dyadic levels; at the others, f is not 0 next to the root at bisection's
-      resolution.
+      there. The recipes set ``eps`` only at dyadic levels; at the others, f is not 0 next to the root, down to the
+      distance that bisection's 40 halvings of the interval resolve.
     """
 
     number = (2, 8, 5)
@@ -96,14 +97,16 @@ class MinkowskiQuestionMarkFunction(Formula):
 
         The continued fraction of the fractional part ``t`` of ``abs(u)`` is exact at or above ``2^-9``, by Euclid's
         algorithm on ``t*2^62`` and ``2^62`` in int64. Below ``2^-9``, ``?(t) = 2^(1 - a1)*(1 - ?(r)/2)``, with
-        ``a1 + r = 1/t``, is below ``2^-511``, at most the level, and the formula replaces ``?(r)`` by ``r``, which
-        keeps it continuous and increasing; the root lies at or above ``2^-9``, so this never moves it.
+        ``a1 + r = 1/t``, is below ``2^-511``, so at most the level. There the formula replaces ``?(r)`` by ``r``,
+        which keeps f continuous and increasing; the root lies at or above ``2^-9``, so the replacement never moves the
+        root.
 
         The root ``?^-1(d)`` is computed only where ``eps`` is not 0.
         """
         u = x - c
         # For u >= 0 the sum starts at -d, so that leading terms that add up to a dyadic d cancel it exactly. For u < 0,
-        # ?(u) = -?(-u): the sum starts at 0 and d is subtracted last, which a sum with -1 would otherwise lose.
+        # ?(u) = -?(-u): the sum of ?(-u) starts at 0, and d is subtracted after the negation, because a sum that
+        # started at -d would turn into +d.
         is_negative = u < 0.0
         whole = float(math.floor(abs(u)))
         t = abs(u) - whole
@@ -133,7 +136,7 @@ class MinkowskiQuestionMarkFunction(Formula):
         if eps == 0.0:
             return total
         else:
-            # --- the root ?^-1(d) -----------------------
+            # --- the root ?^-1(d) ---------------
             # d = digits/2^n_digits with an odd integer digits; doubling a float is exact
             scaled = d
             n_digits = 0
@@ -157,7 +160,7 @@ class MinkowskiQuestionMarkFunction(Formula):
                     run_digit = 1 - run_digit
                 digits >>= 1
                 n_digits -= 1
-            tail = 1.0 / (run_length + tail)  # the run of 1s that starts at d's first 1
+            tail = 1.0 / (run_length + tail)  # the last run read is the run of 1s that starts at d's first 1
             root = 1.0 / (n_digits + 1 + tail)  # n_digits now counts d's leading 0s
             return total + eps * (u - root)
 
@@ -176,7 +179,7 @@ class MinkowskiQuestionMarkFunction(Formula):
           at 10^-150, which keeps the root above ``2^-9``.
         - The sweep of the dyadic levels ``2^-k``, for ``k`` from 1 to 60, whose roots are the rationals ``1/(k + 1)``,
           at ``eps = 2^-918``, the 1 recipe with both a level and the tiny linear term: without a level, the only root
-          of the function would lie at the lower bound. Validation rejects the last level, ``2^-60``.
+          of the function would lie at the lower bound. At the last level, ``2^-60``, calibration finds no c-range.
         """
         return (
             ParamGrid(

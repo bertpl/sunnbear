@@ -29,9 +29,15 @@ class Chirp(Formula):
     sides. ``alpha`` is the Hölder exponent of ``g`` at 0.
 
     The chirp of wavelet analysis, ``abs(u)^alpha*sin(abs(u)^(-beta))``, is even, so it has the same sign at both
-    bounds; its odd form ``g`` changes sign across the interval. ``g`` holds classical examples: ``sin(1/u)`` at
-    ``alpha = 0, beta = 1``, ``abs(u)*sin(1/u)`` at ``(1, 1)`` and ``u^2*sin(1/u)`` at ``(2, 1)``; the textbook
-    ``u*sin(1/u)`` is even.
+    bounds; its odd form ``g`` changes sign across the interval.
+
+    ``g`` holds classical examples at these ``(alpha, beta)``:
+
+    - ``sin(1/u)`` at ``(0, 1)``;
+    - ``abs(u)*sin(1/u)`` at ``(1, 1)``;
+    - ``u^2*sin(1/u)`` at ``(2, 1)``.
+
+    The textbook ``u*sin(1/u)`` is even.
 
     At the bounds, ``abs(u)^(-beta)`` is 1 for every ``beta``, so ``g(-1) = -sin(1)`` and ``g(1) = sin(1)``, and the
     interval holds every root at ``c = 0``.
@@ -47,8 +53,8 @@ class Chirp(Formula):
     bisection's 40 halvings of the interval resolve, and without the term f would be exactly 0 on it. With the term, f
     is exactly 0 only within about 5e-48 of 0, where the term underflows too.
 
-    `TINY_LINEAR_TERM_SLOPE` is 2^-918. The chirp has no level, so it adds the term as a constant term, anchored at its
-    root 0, as the category's rule for exact zeros of f says.
+    The chirp has no level, so it adds the term with a fixed slope, not as a parameter, anchored at its root 0, as the
+    category's rule for exact zeros of f says.
     """
 
     number = (2, 8, 7)
@@ -111,7 +117,7 @@ class Chirp(Formula):
         abs_u = abs(u)
         if abs_u == 0.0:
             return 0.0
-        # where the phase abs(u)^(-beta) would reach 1.7e308, f is the term alone; the test compares the phase's
+        # where the phase abs(u)^(-beta) would reach 1.7e308, f is the term alone; the comparison uses the phase's
         # logarithm, because plain Python, unlike numba-compiled code, raises where the power overflows
         elif -beta * math.log(abs_u) >= LOG_LARGEST_PHASE:
             return TINY_LINEAR_TERM_SLOPE * u
@@ -128,10 +134,10 @@ class Chirp(Formula):
         - The sweep of ``beta``: from 2^-6 to 2^6. At 2^-6, every root other than 0 lies within ``pi^-64``, about
           1.5e-32, of 0, far closer than what bisection's 40 halvings of the interval resolve. From about 2^5 on, the
           core solver configs spend about as many evaluations at every ``beta``, so the sweep ends at 2^6.
-        - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 8``. Over that range the core solver
-          configs' evaluations rise to a maximum near ``alpha = 1.5`` and fall back to about their count at 0. At
-          ``beta = 8``, ``abs(u)^(-beta)`` overflows only within about 3e-39 of 0, so the tiny linear term plays no
-          part in the sweep.
+        - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 8``. The range holds the ``alpha``
+          near 1.5 at which the core solver configs spend the most evaluations, and ends where their counts are back
+          to about those at 0. At ``beta = 8``, ``abs(u)^(-beta)`` overflows only within about 3e-39 of 0, so the tiny
+          linear term matters only far closer to 0 than what bisection's 40 halvings of the interval resolve.
         - Both sweeps take steps of 0.1, in the exponent of ``beta`` and in ``alpha``, so that they resolve the changes
           of difficulty within a doubling of ``beta``. The 2 sweeps meet at ``alpha = 1, beta = 8``.
         """

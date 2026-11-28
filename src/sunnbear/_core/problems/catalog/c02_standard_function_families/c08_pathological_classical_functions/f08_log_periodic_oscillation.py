@@ -22,7 +22,7 @@ class LogPeriodicOscillation(Formula):
     of the complex power ``u^(alpha + i*beta)``, so ``g`` is log-periodic:
     ``g(u*exp(-2*pi/beta)) = exp(-2*pi*alpha/beta)*g(u)``. Its roots ``exp(-(k + 1/2)*pi/beta)``, for every integer
     ``k`` of at least 0, and their negatives accumulate geometrically at 0: each root is a factor ``exp(-pi/beta)``
-    closer to 0 than the one before, where the roots of `Chirp` accumulate as ``k^(-1/beta)``.
+    closer to 0 than the one before, whereas the roots of `Chirp` accumulate as ``k^(-1/beta)``.
 
     At the bounds, ``log(abs(u))`` is 0, so ``g(-1) = -1`` and ``g(1) = 1`` for every ``alpha`` and ``beta``, and the
     interval holds every root at ``c = 0``.

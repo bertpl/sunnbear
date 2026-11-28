@@ -3,7 +3,7 @@
 - that every formula shifts x by ``c`` itself, bit for bit, which `follows_effect_of_c` cannot judge for the rough
   formulas;
 - the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath
-  or known values, their symmetries, and that their roots are not wide;
+  or known values, their symmetries, and that f is exactly 0 on no band around their roots;
 - that `CantorFunction`, `MinkowskiQuestionMarkFunction` and `SalemSingularFunction` increase, their functional
   equations, symmetries and known values, their agreement with exact arithmetic, and how f avoids exact zeros next to
   the root;
@@ -30,8 +30,6 @@ from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
-# Bisection's 40 halvings of the interval [-1, 1] resolve x to within this distance.
-BISECTION_RESOLUTION = 2.0**-39
 
 
 # ==================================================================================================
@@ -56,8 +54,8 @@ def test_c_shifts_x_by_c_itself(formula):
 
 
 def test_the_test_of_the_shift_covers_every_rough_formula():
-    """`test_c_shifts_x_by_c_itself` covers every formula of `ROUGH_FORMULA_NUMBERS`, whose effect of ``c`` the
-    catalog's test of how a formula applies ``c`` skips."""
+    """`test_c_shifts_x_by_c_itself` covers every formula of `ROUGH_FORMULA_NUMBERS`; the catalog's test of how a
+    formula applies ``c`` skips those formulas."""
     # --- act --------------------------
     formula_numbers = {formula.number for formula in _FAMILY_FORMULAS}
 
@@ -131,17 +129,6 @@ def test_riemann_function_agrees_with_mpmath(n):
             assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=1e-13), x
 
 
-@pytest.mark.parametrize("n", [1, 7, 64, 1024, 4096])
-def test_riemann_function_is_odd(n):
-    """At ``d = 0`` and ``c = 0``, ``f(-x) = -f(x)`` exactly, because each term is odd in float64 too."""
-    # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number((2, 8, 2)).build_candidate((float(n), 0.0))
-
-    # --- act / assert -----------------
-    for x in (0.001, 0.1, 0.123456789, 0.3, 0.4999):
-        assert candidate.xc_fun(-x, 0.0) == -candidate.xc_fun(x, 0.0), x
-
-
 def test_riemann_function_at_level_0_has_1_root():
     """At ``d = 0`` and ``c = 0``, every candidate of `RiemannNonDifferentiableFunction` is negative on
     ``[-1/2, 0)`` and positive on ``(0, 1/2]``, at x-values 0.005 apart, and largest at 1/2, so its 1 root lies at 0."""
@@ -178,7 +165,7 @@ def test_riemann_function_bounds_d_by_its_value_at_one_half(n):
 # ==================================================================================================
 #  Takagi-Landsberg function
 # ==================================================================================================
-def _takagi_landsberg_sum(n, r, alpha):
+def _takagi_landsberg_function(n, r, alpha):
     """Return ``T(u)`` of `TakagiLandsbergFunction` as a function of ``u``, from f at ``c = 0`` and the level 0."""
     xc_fun = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), alpha, 0.0))
     return lambda u: xc_fun(u, 0.0)
@@ -194,40 +181,40 @@ BLANCMANGE_VALUES = [
 
 
 @pytest.mark.parametrize("u, expected", BLANCMANGE_VALUES)
-def test_takagi_landsberg_sum_in_base_2_at_alpha_1_is_the_blancmange_curve(u, expected):
+def test_takagi_landsberg_function_in_base_2_at_alpha_1_is_the_blancmange_curve(u, expected):
     """At ``r = 2`` and ``alpha = 1``, the 41 terms of the sweep of ``n`` give the blancmange curve's known values to
     within 1e-12; the terms beyond the 41st add less than ``2^-40``."""
     # --- arrange ----------------------
-    blancmange = _takagi_landsberg_sum(41, 2, 1.0)
+    blancmange = _takagi_landsberg_function(41, 2, 1.0)
 
     # --- act / assert -----------------
     assert blancmange(u) == pytest.approx(expected, rel=0.0, abs=1e-12)
 
 
-def test_takagi_landsberg_sum_in_base_2_at_alpha_2_is_a_parabola():
+def test_takagi_landsberg_function_in_base_2_at_alpha_2_is_a_parabola():
     """At ``r = 2`` and ``alpha = 2``, the 41 terms give ``2*u*(1 - u)`` on ``[0, 1]``, to within 1e-15."""
     # --- arrange ----------------------
-    takagi_landsberg_sum = _takagi_landsberg_sum(41, 2, 2.0)
+    takagi_landsberg = _takagi_landsberg_function(41, 2, 2.0)
 
     # --- act / assert -----------------
     for u in (0.0, 0.01, 0.1, 0.2, 0.25, 1.0 / 3.0, 0.45, 0.5, 0.7, 0.99, 1.0):
-        assert takagi_landsberg_sum(u) == pytest.approx(2.0 * u * (1.0 - u), rel=0.0, abs=1e-15), u
+        assert takagi_landsberg(u) == pytest.approx(2.0 * u * (1.0 - u), rel=0.0, abs=1e-15), u
 
 
 @pytest.mark.parametrize("n, r", [(41, 2), (26, 3), (13, 10), (10, 20)])
-def test_takagi_landsberg_sum_is_even_and_1_periodic(n, r):
+def test_takagi_landsberg_function_is_even_and_1_periodic(n, r):
     """At ``alpha = 1`` in several bases, ``T(-u) = T(u)`` and ``T(u + 1) = T(u)`` to within 1e-13, the rounding of
     ``u + 1`` and of the terms."""
     # --- arrange ----------------------
-    takagi_landsberg_sum = _takagi_landsberg_sum(n, r, 1.0)
+    takagi_landsberg = _takagi_landsberg_function(n, r, 1.0)
 
     # --- act / assert -----------------
     for u in (0.01, 0.1, 0.123456789, 0.3, 0.45):
-        assert takagi_landsberg_sum(-u) == pytest.approx(takagi_landsberg_sum(u), rel=0.0, abs=1e-13), u
-        assert takagi_landsberg_sum(u + 1.0) == pytest.approx(takagi_landsberg_sum(u), rel=0.0, abs=1e-13), u
+        assert takagi_landsberg(-u) == pytest.approx(takagi_landsberg(u), rel=0.0, abs=1e-13), u
+        assert takagi_landsberg(u + 1.0) == pytest.approx(takagi_landsberg(u), rel=0.0, abs=1e-13), u
 
 
-def test_takagi_landsberg_sum_at_one_half_is_one_half_in_an_even_base_and_more_in_an_odd_base():
+def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_more_in_an_odd_base():
     """In the sweep of ``r``, ``T(1/2)`` is exactly 1/2 for an even ``r``, and ``(1/2)*sum(k = 0 … n-1) r^-k`` for an
     odd ``r``, so the level, below 1/2, lies below f at the upper bound at ``c = 0``."""
     # --- arrange ----------------------
@@ -242,7 +229,7 @@ def test_takagi_landsberg_sum_at_one_half_is_one_half_in_an_even_base_and_more_i
     # --- act / assert -----------------
     for candidate in candidates:
         n, r, _, _ = candidate.id.param_values
-        value_at_one_half = _takagi_landsberg_sum(n, r, 1.0)(0.5)
+        value_at_one_half = _takagi_landsberg_function(n, r, 1.0)(0.5)
         if r % 2 == 0:
             assert value_at_one_half == 0.5, candidate.id
         else:
@@ -269,17 +256,18 @@ def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
 
 
 # ==================================================================================================
-#  Roots that are not wide
+#  Roots without a band of exact zeros
 # ==================================================================================================
 # Each entry holds a formula's number, and which of its candidates the test checks, as a function of the parameter
-# values: the Riemann function's at d = 0 have their root at 0, the first midpoint, so the test leaves them out.
-FORMULAS_WITHOUT_A_WIDE_ROOT = [
+# values: the candidates of the Riemann function at d = 0 have their root at 0, the first midpoint, so the test leaves
+# them out.
+FORMULAS_WITHOUT_A_BAND_OF_EXACT_ZEROS = [
     pytest.param((2, 8, 2), lambda param_values: param_values[1] > 0.0, id="riemann_non_differentiable_function"),
     pytest.param((2, 8, 3), lambda param_values: True, id="takagi_landsberg_function"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, is_checked", FORMULAS_WITHOUT_A_WIDE_ROOT)
+@pytest.mark.parametrize("formula_number, is_checked", FORMULAS_WITHOUT_A_BAND_OF_EXACT_ZEROS)
 def test_bisection_meets_no_exact_zero_of_f(formula_number, is_checked):
     """At ``c = 0``, bisection's 40 midpoints never make f exactly 0, so no band of exact zeros around a root is as
     wide as the interval that bisection leaves, and the formula needs no tiny linear term."""
@@ -595,15 +583,18 @@ def test_salem_function_is_not_0_next_to_the_root_at_one_half():
 # ==================================================================================================
 #  Odd functions and roots that accumulate at 0
 # ==================================================================================================
-# Each entry holds a formula's number and a test of a candidate's parameter values for the candidates that are odd.
-ODD_FORMULAS = [
+# Each entry holds a formula's number and a predicate on a candidate's parameter values that selects the odd candidates.
+ODD_CANDIDATES = [
+    pytest.param(
+        (2, 8, 2), lambda param_values: param_values[1] == 0.0, id="riemann_non_differentiable_function_at_d_0"
+    ),
     pytest.param((2, 8, 7), lambda param_values: True, id="chirp"),
     pytest.param((2, 8, 8), lambda param_values: True, id="log_periodic_oscillation"),
     pytest.param((2, 8, 10), lambda param_values: param_values[1] == 0.0, id="non_analytic_smooth_function_at_d_0"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, is_odd", ODD_FORMULAS)
+@pytest.mark.parametrize("formula_number, is_odd", ODD_CANDIDATES)
 def test_odd_candidates_are_exactly_odd(formula_number, is_odd):
     """At ``c = 0``, ``f(-x) = -f(x)`` exactly at x-values from the bound down to 1e-20, for every candidate whose
     function is odd."""
@@ -682,10 +673,12 @@ def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
     resolution, the function on that band is exactly ``TINY_LINEAR_TERM_SLOPE*u``, which is not 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 7))
+    # 40 halvings of the interval [-1, 1] leave an interval 2^-39 wide
+    resolution_on_the_interval = 2.0**-39
     candidates = []
     for candidate in formula.build_all_candidates():
         band_edge = sys.float_info.max ** (-1.0 / candidate.id.param_values[1])
-        if band_edge > BISECTION_RESOLUTION:
+        if band_edge > resolution_on_the_interval:
             candidates.append((candidate, band_edge))
 
     # --- act / assert -----------------
@@ -739,7 +732,8 @@ def test_log_periodic_oscillation_is_log_periodic():
 # ==================================================================================================
 #  Pompeiu function
 # ==================================================================================================
-# The 1024 rationals of the Pompeiu function's sum, in lowest terms, sorted by denominator, then numerator.
+# `POMPEIU_RATIONALS` holds the 1024 rationals of the Pompeiu function's sum, in lowest terms, sorted by denominator,
+# then numerator.
 POMPEIU_RATIONALS = sorted(
     {Fraction(numerator, denominator) for denominator in range(2, 60) for numerator in range(1, denominator)},
     key=lambda q: (q.denominator, q.numerator),
@@ -836,7 +830,7 @@ def test_pompeiu_function_is_exactly_0_only_within_1e_15_of_its_root(d):
 # ==================================================================================================
 #  Non-analytic smooth function
 # ==================================================================================================
-def test_non_analytic_smooth_function_on_its_band():
+def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_band():
     """On the band where ``exp(-abs(u)^(-p))`` underflows, at x-values halfway to the band's edge ``746^(-1/p)``,
     `NonAnalyticSmoothFunction` is exactly ``-d`` at ``eps = 0``, and exactly ``eps*u``, not 0, at ``d = 0``.
 
@@ -852,7 +846,7 @@ def test_non_analytic_smooth_function_on_its_band():
             candidates.append((candidate, band_edge))
 
     # --- act / assert -----------------
-    n_levels = n_slopes = 0
+    n_candidates_with_level = n_candidates_with_tiny_linear_term = 0
     for candidate, band_edge in candidates:
         _, d, eps = candidate.id.param_values
         for u in (0.5 * band_edge, -0.5 * band_edge):
@@ -865,19 +859,20 @@ def test_non_analytic_smooth_function_on_its_band():
                 assert value != 0.0, (candidate.id, u)
                 assert math.copysign(1.0, value) == math.copysign(1.0, u), (candidate.id, u)
         if eps == 0.0:
-            n_levels += 1
+            n_candidates_with_level += 1
         else:
-            n_slopes += 1
-    assert n_levels > 0
-    assert n_slopes > 0
+            n_candidates_with_tiny_linear_term += 1
+    assert n_candidates_with_level > 0
+    assert n_candidates_with_tiny_linear_term > 0
 
 
 # ==================================================================================================
 #  Volterra function
 # ==================================================================================================
-# The steps of Volterra's function's construction in `VolterraFunction`, and in the reference that it is compared to.
-VOLTERRA_STEPS = 20
-VOLTERRA_REFERENCE_STEPS = 26
+# `VolterraFunction` stops its construction after `N_VOLTERRA_STEPS` steps; the test of the later steps compares it to
+# the construction by mpmath after `N_VOLTERRA_REFERENCE_STEPS` steps.
+N_VOLTERRA_STEPS = 20
+N_VOLTERRA_REFERENCE_STEPS = 26
 
 
 def _slope_of_t_squared_sin_one_over_t(s):
@@ -927,8 +922,9 @@ def _volterra_function_by_mpmath(x, n_steps):
 
 
 def _removed_intervals(first_step, last_step):
-    """Return the exact ends of 2 removed intervals of each step from `first_step` to `last_step`: those of the chains
-    of intervals left that end at 0 and at 3/8, the lower end of the first removed interval."""
+    """Return the exact ends of 2 removed intervals of each step from `first_step` to `last_step`: one in the interval
+    left that starts at 0, and one in the interval left that ends at 3/8, the lower end of the first removed
+    interval."""
     removed_intervals = []
     for is_toward_three_eighths in (False, True):
         lower, upper = Fraction(0), Fraction(1)
@@ -966,12 +962,12 @@ def test_volterra_function_agrees_with_its_construction_by_mpmath():
     """
     # --- arrange ----------------------
     volterra = FormulaRegistry.formula_from_number((2, 8, 11)).bind_xc_fun((0.0,))
-    x_values = [0.005 * i for i in range(101)] + _x_values_in(_removed_intervals(1, VOLTERRA_STEPS))
+    x_values = [0.005 * i for i in range(101)] + _x_values_in(_removed_intervals(1, N_VOLTERRA_STEPS))
 
     # --- act / assert -----------------
     with mpmath.workdps(MPMATH_DIGITS):
         for x in x_values:
-            expected, t = _volterra_function_by_mpmath(x, VOLTERRA_STEPS)
+            expected, t = _volterra_function_by_mpmath(x, N_VOLTERRA_STEPS)
             assert abs(volterra(x, 0.0) - expected) <= 1e-12 * abs(expected) + t * 2.0**-52 + 2.0**-100, x
 
 
@@ -980,7 +976,7 @@ def test_volterra_function_is_0_at_the_ends_of_the_removed_intervals():
     which lie on the Smith-Volterra-Cantor set."""
     # --- arrange ----------------------
     volterra = FormulaRegistry.formula_from_number((2, 8, 11)).bind_xc_fun((0.0,))
-    ends = [float(end) for interval in _removed_intervals(1, VOLTERRA_STEPS) for end in interval]
+    ends = [float(end) for interval in _removed_intervals(1, N_VOLTERRA_STEPS) for end in interval]
 
     # --- act / assert -----------------
     for x in (0.0, 1.0, *ends):
@@ -1024,13 +1020,13 @@ def test_volterra_function_steps_beyond_20_change_f_by_less_than_2_to_the_minus_
     formula = FormulaRegistry.formula_from_number((2, 8, 11))
     volterra = formula.bind_xc_fun((0.0,))
     smallest_level = min(candidate.id.param_values[0] for candidate in formula.build_all_candidates())
-    x_values = _x_values_in(_removed_intervals(VOLTERRA_STEPS + 1, VOLTERRA_REFERENCE_STEPS))
+    x_values = _x_values_in(_removed_intervals(N_VOLTERRA_STEPS + 1, N_VOLTERRA_REFERENCE_STEPS))
 
     # --- act / assert -----------------
     assert smallest_level == 2.0**-60
     with mpmath.workdps(MPMATH_DIGITS):
         for x in x_values:
-            reference_value, _ = _volterra_function_by_mpmath(x, VOLTERRA_REFERENCE_STEPS)
+            reference_value, _ = _volterra_function_by_mpmath(x, N_VOLTERRA_REFERENCE_STEPS)
             assert volterra(x, 0.0) == 0.0, x
             assert 0 < abs(reference_value) < mpmath.mpf(2) ** -80, x
             assert smallest_level + reference_value > 0, x

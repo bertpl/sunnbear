@@ -32,6 +32,11 @@ class VolterraFunction(Formula):
     The interval runs from 0, an x-value of the set, to 1/2, the middle of the first removed interval, where ``V`` takes
     its lowest value, ``V(1/2) = -0.0084106…``.
 
+    The construction stops after 20 steps, a constant: the removed intervals of step 20 are ``4^-20 = 2^-40`` long, the
+    width that bisection's 40 halvings of the interval resolve. A bump of step ``k`` is at most ``2^-(4*k + 2)`` deep,
+    so a later step adds bumps less than ``2^-80`` deep, too shallow to hold a root at the smallest level of the
+    recipes, 2^-60.
+
     ``d`` is the level, the value of f on the Smith-Volterra-Cantor set, so it is positive; this formula adds its
     level, where the family's other formulas subtract theirs. ``d`` lies below ``-V(1/2)``, so that ``f(0) = d > 0`` and
     ``f(1/2) < 0``.
@@ -103,13 +108,13 @@ class VolterraFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
-        """Evaluate ``V(x - c) + d``, walking down the construction to the removed interval that holds ``x - c``."""
+        """Evaluate ``V(x - c) + d``, following the construction to the removed interval that holds ``x - c``."""
         u = x - c
         position = u - math.floor(u)
         lower = 0.0
         upper = 1.0
         length = 1.0
-        # the number of steps is a constant; the recipes' docstring says why
+        # the number of steps is a constant; the class docstring says why
         for _ in range(20):
             length *= 0.25
             middle = 0.5 * (lower + upper)
@@ -121,8 +126,9 @@ class VolterraFunction(Formula):
                 lower = right
             else:
                 # t0 = 1/s, for the smallest s >= s_min = 1/half at which the slope of t^2*sin(1/t),
-                # 2*t*sin(1/t) - cos(1/t), is 0, that is tan(s) = s/2; the root of tan(s) = s/2 in (k*pi, (k + 1/2)*pi)
-                # is that s for k = floor(s_min/pi), or else for the next k
+                # 2*t*sin(1/t) - cos(1/t), is 0, that is, where tan(s) = s/2. Each interval (k*pi, (k + 1/2)*pi) holds 1
+                # root of tan(s) = s/2; the smallest s is the root for k = floor(s_min/pi) if that root is at least
+                # s_min, and the root for k + 1 otherwise.
                 half = 0.5 * length
                 s_min = 1.0 / half
                 k = math.floor(s_min / math.pi)
@@ -150,14 +156,11 @@ class VolterraFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 1 recipe, which sweeps ``d`` from 2^-60 to 2^-7 in steps of 0.25 in the exponent.
 
-        - The construction has 20 steps, a constant: the removed intervals of step 20 are ``4^-20 = 2^-40`` long,
-          bisection's resolution. A bump of step ``k`` is at most ``2^-(4*k + 2)`` deep, so a later step adds bumps less
-          than ``2^-80`` deep, too shallow to hold a root at the smallest level, 2^-60.
         - The sweep's upper end, 2^-7, is its largest value below ``-V(1/2)``, about 0.0084.
-        - The sweep's lower end, 2^-60: below about 2^-40, each halving of ``d`` changes the empirical difficulty index
-          by about 0.003 only.
-        - The steps of 0.25 in the exponent give 4 levels per halving of ``d``; down to 2^-20, the empirical
-          difficulty index rises by about 0.017 per halving.
+        - The sweep's lower end, 2^-60: below about 2^-40, a halving of ``d`` barely changes the empirical difficulty
+          index.
+        - The steps of 0.25 in the exponent give 4 levels per halving of ``d``, so that the sweep resolves the rise of
+          the empirical difficulty index down to 2^-20.
         """
         return (
             ParamGrid(

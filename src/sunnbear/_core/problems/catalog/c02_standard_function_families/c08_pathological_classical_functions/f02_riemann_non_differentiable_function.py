@@ -25,9 +25,10 @@ class RiemannNonDifferentiableFunction(Formula):
     1/3. The name "Riemann function" also names Thomae's function, so the formula takes the longer name.
 
     ``R`` is odd. Every partial sum up to ``n = 2^12``, the largest ``n`` of the recipes, is positive on ``(0, 1/2]``
-    and largest at 1/2, where it is the sum of ``1/k^2`` over the odd ``k <= n``, which approaches ``pi^2/8``. So the
-    interval runs from the minimum at -1/2 to the maximum at 1/2, and at ``d = 0`` it holds 1 root, at 0. A level ``d``
-    moves the root toward 1/2, onto the rough part of ``R``, where ``R - d`` can have several roots.
+    and largest at 1/2, where it is the sum of ``1/k^2`` over the odd ``k <= n``, which approaches ``pi^2/8``.
+
+    So the interval runs from the minimum at -1/2 to the maximum at 1/2, and at ``d = 0`` it holds 1 root, at 0. A
+    level ``d`` moves the root toward 1/2, onto the rough part of ``R``, where ``R - d`` can have several roots.
 
     - ``n`` is an integer of at least 1, the number of terms. Each evaluation sums them, so its cost grows with ``n``.
     - ``d`` is the level, at least 0 and below ``R(1/2)``, the value at the upper bound at ``c = 0``. ``(d, c)`` and
@@ -35,8 +36,8 @@ class RiemannNonDifferentiableFunction(Formula):
 
     ``c`` shifts x by ``c`` itself.
 
-    No root is wide: ``R - d`` has no plateau and does not underflow next to a root, so float64 makes f exactly 0 at
-    isolated x-values at most, and f needs no tiny linear term.
+    f needs no tiny linear term: ``R - d`` has no plateau and does not underflow next to a root, so float64 makes f
+    exactly 0 at isolated x-values at most.
     """
 
     number = (2, 8, 2)
@@ -111,8 +112,8 @@ class RiemannNonDifferentiableFunction(Formula):
     def is_param_tuple_valid(self, n: float, d: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if n >= 1.0 and n == math.floor(n) and d >= 0.0:
-            value_at_upper_bound = sum(1.0 / (k * k) for k in range(1, int(n) + 1, 2))
-            return d < value_at_upper_bound
+            value_at_one_half = sum(1.0 / (k * k) for k in range(1, int(n) + 1, 2))
+            return d < value_at_one_half
         else:
             return False
 

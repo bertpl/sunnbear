@@ -19,12 +19,15 @@ class SalemSingularFunction(Formula):
     """`SalemSingularFunction` is ``L_q(x - c) - d`` on ``[0, 1]``, with Salem's singular function ``L_q``.
 
     On ``[0, 1]``, ``L_q`` is the function with ``L_q(u/2) = q*L_q(u)`` and ``L_q((1 + u)/2) = q + (1 - q)*L_q(u)``:
-    on each dyadic interval, it rises by ``q`` of its rise over the interval on the left half, and by ``1 - q`` on the
-    right half. For ``u = sum(k >= 1) t_k*2^-k`` in binary, this gives
-    ``L_q(u) = sum(k >= 1) t_k*q^(k - s_(k-1))*(1 - q)^s_(k-1)``, with ``s_k = t_1 + … + t_k``. ``L_q`` is continuous
-    and strictly increasing, with a derivative of 0 almost everywhere for ``q != 1/2``; ``L_(1/2)`` is the identity,
-    and ``L_q(1/2) = q``. Above a dyadic x-value ``p``, ``L_q(p + delta) - L_q(p)`` shrinks as ``delta^(log2(1/q))``,
-    a power above 1, so ``L_q`` is flat on the right of ``p``; on its left, ``L_q`` is steep.
+    on each dyadic interval, ``L_q`` makes the share ``q`` of its rise over that interval on the left half, and the
+    share ``1 - q`` on the right half.
+
+    For ``u = sum(k >= 1) t_k*2^-k`` in binary, this gives ``L_q(u) = sum(k >= 1) t_k*q^(k - s_(k-1))*(1 - q)^s_(k-1)``,
+    with ``s_k = t_1 + … + t_k``. ``L_q`` is continuous and strictly increasing, with a derivative of 0 almost
+    everywhere for ``q != 1/2``; ``L_(1/2)`` is the identity, and ``L_q(1/2) = q``.
+
+    Above a dyadic x-value ``p``, ``L_q(p + delta) - L_q(p)`` shrinks as ``delta^(log2(1/q))``, a power above 1, so
+    ``L_q`` is flat on the right of ``p``; on its left, ``L_q`` is steep.
 
     ``L_q`` maps ``[0, 1]`` onto ``[0, 1]``, so f rises from ``-d`` to ``1 - d`` on the interval. Beyond it,
     ``L_q(u + 1) = L_q(u) + 1``, so f stays increasing when ``c`` shifts it.
@@ -36,9 +39,9 @@ class SalemSingularFunction(Formula):
 
     ``c`` shifts x by ``c`` itself.
 
-    The formula has no tiny linear term. f is summed from ``-d`` on, so a level that the leading terms of ``L_q(u)``
-    add up to is cancelled exactly. Such a level puts the root at a dyadic x-value, on whose right f is about a power
-    of the distance to the root, never exactly 0 at bisection's resolution.
+    The formula has no tiny linear term. f is summed from ``-d`` on, so where the leading terms of ``L_q(u)`` add up to
+    ``d``, they cancel it exactly. The root then lies at a dyadic x-value, on whose right f is about a power of the
+    distance to the root, never exactly 0 down to the distance that bisection's 40 halvings of the interval resolve.
     """
 
     number = (2, 8, 6)
@@ -124,8 +127,8 @@ class SalemSingularFunction(Formula):
         - The sweep of ``d`` at ``q = 0.1``: from 0.05 to 0.95 in steps of 0.05, levels across ``(0, 1)`` at a small
           ``q``.
         - The sweep of ``q`` at ``d = q``, which puts the root at the dyadic 1/2 for each ``q``, from 0.01 to 0.49 on
-          the grid of the first sweep. Any dyadic root gives about the same evaluation counts at 1 ``q``, so 1 root
-          stands for them.
+          the grid of the first sweep. At a given ``q``, every dyadic root gives about the same evaluation counts, so
+          the recipe uses the root 1/2 for all of them.
         """
         return (
             ParamGrid(

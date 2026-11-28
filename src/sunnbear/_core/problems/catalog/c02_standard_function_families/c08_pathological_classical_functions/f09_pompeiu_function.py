@@ -28,6 +28,10 @@ class PompeiuFunction(Formula):
 
     The interval holds every ``q_k``, and ``P(0) < 0 < P(1)``.
 
+    The sum has 1024 terms, a constant, not a parameter: from 2 terms on, the number of terms barely changes the
+    empirical difficulty index, and from 16 terms on, it changes the diversity features less than 1 step of ``p`` or
+    ``d`` in the recipes changes them.
+
     - ``p`` is the power of the weights ``k^(-p)``, above 1, so that the infinite sum converges. A larger ``p`` makes
       the first term, with its vertical tangent at 1/2, dominate.
     - ``d`` is the level, the value of ``P`` at the root, and may be negative. It lies between ``P(0)`` and ``P(1)``,
@@ -83,19 +87,15 @@ class PompeiuFunction(Formula):
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
         """Evaluate ``P(x - c) - d``, enumerating the rationals ``q_k`` as it sums their terms."""
         u = x - c
-        # the number of terms is a constant; the recipes' docstring says why
+        # the number of terms is a constant; the class docstring says why
         n_terms = 1024
         total = 0.0
         k = 0
         denominator = 2
         while k < n_terms:
             for numerator in range(1, denominator):
-                # Euclid's algorithm: the fraction is in lowest terms when the greatest common divisor is 1
-                gcd = denominator
-                remainder = numerator
-                while remainder != 0:
-                    gcd, remainder = remainder, gcd % remainder
-                if gcd == 1:
+                # the fraction is in lowest terms when the greatest common divisor is 1
+                if math.gcd(numerator, denominator) == 1:
                     k += 1
                     t = u - numerator / denominator
                     # the real cube root: a negative base to the power 1/3 has no real value in float arithmetic
@@ -112,9 +112,6 @@ class PompeiuFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: one that sweeps ``p`` at ``d = 0``, and one that sweeps ``d`` at ``p = 2``.
 
-        - The sum has 1024 terms, a constant: from 2 terms on, the number of terms changes the empirical difficulty
-          index by less than 0.03, and from 16 terms on it moves the diversity features less than 1 step of ``p`` or
-          ``d`` in these recipes does.
         - The sweep of ``p``: from 1.1, just above 1, at which the infinite sum stops converging, to 4, where the
           weights of the other 1023 terms add up to less than 1/10 of the first term's, so that the vertical tangent at
           1/2 dominates.

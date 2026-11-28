@@ -28,13 +28,13 @@ class NonAnalyticSmoothFunction(Formula):
     - ``p`` is positive: the power in the exponent. A larger ``p`` makes ``h`` flatter next to 0 and steeper beyond.
     - ``d`` is the level, at least 0 and below ``exp(-1)``, so that f is positive at the upper bound at ``c = 0`` and
       the root lies inside the interval.
-    - ``eps`` is 0 or `TINY_LINEAR_TERM_SLOPE` (2^-918), the slope of the tiny linear term.
+    - ``eps`` is 0 or `TINY_LINEAR_TERM_SLOPE`, the slope of the tiny linear term.
 
     ``c`` shifts x by ``c`` itself.
 
     In float64, ``exp(-abs(u)^(-p))`` is exactly 0 for ``abs(u)`` below about ``745^(-1/p)``, 0.037 at ``p = 2``, so
     without a level or the tiny linear term f would be exactly 0 on that band around its root. Each recipe avoids that
-    in 1 of 2 ways, as the category's rule for exact zeros of f says:
+    band of exact zeros in 1 of 2 ways, as the category's rule for exact zeros of f says:
 
     - **a level without the slope:** at ``eps = 0``, a level ``d > 0`` moves the root out of the band, on which f is
       exactly ``-d``;
@@ -94,8 +94,8 @@ class NonAnalyticSmoothFunction(Formula):
         if abs_u == 0.0:
             return -d
         # exp(-t) is exactly 0 in float64 for t above about 745.13, so on the band where abs(u)^(-p) exceeds 746, f is
-        # -d + eps*u; the test takes abs(u)^p, because abs(u)^(-p) overflows next to u = 0, and plain Python, unlike
-        # numba-compiled code, raises on that overflow
+        # -d + eps*u; the comparison uses abs(u)^p, because abs(u)^(-p) overflows next to u = 0, and plain Python,
+        # unlike numba-compiled code, raises on that overflow
         elif abs_u**p < 1.0 / 746.0:
             return -d + eps * u
         else:
@@ -116,8 +116,8 @@ class NonAnalyticSmoothFunction(Formula):
           the largest level of that grid below ``exp(-1)``.
         - The sweep of the small levels: ``d`` from 2^-1000, close to the smallest normal float64 value, 2^-1022, to
           2^-30, by factors of 2^10, at ``eps = 0``. The 2 sweeps of ``d`` split the levels at 2^-30, where they meet,
-          because a grid has 1 step: steps of 2^0.25 down to 2^-1000 would give about 3900 candidates, most of them
-          alike.
+          because a grid has a single step size: steps of 2^0.25 down to 2^-1000 would give about 3900 candidates,
+          most of them alike.
         - Both sweeps of ``d`` take ``p = 2``, the power of Cauchy's flat function.
         """
         return (

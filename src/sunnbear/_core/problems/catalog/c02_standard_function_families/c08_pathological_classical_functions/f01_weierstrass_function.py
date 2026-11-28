@@ -24,7 +24,8 @@ class WeierstrassFunction(Formula):
 
     The base is odd, so ``W(1 - u) = -W(u)``: the interval runs from the maximum ``W(0)`` to the minimum ``W(1)``, and
     holds an odd number of roots, 1 of them at 1/2. Other odd bases make the test problem about as hard for a solver,
-    and the smallest odd base fits the most terms before the highest frequency exceeds bisection's resolution.
+    and the smallest odd base fits the most terms before the highest frequency exceeds what bisection's 40 halvings of
+    the interval resolve.
 
     - ``n`` is an integer of at least 1, the number of terms.
     - ``alpha`` is positive.

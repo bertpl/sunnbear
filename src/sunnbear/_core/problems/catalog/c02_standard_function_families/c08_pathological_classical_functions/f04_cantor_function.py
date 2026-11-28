@@ -20,10 +20,11 @@ class CantorFunction(Formula):
 
     Each step of the construction removes the open middle third of each interval that the steps before it left.
     ``C_n`` is constant on each middle third removed in the first ``n`` steps, a plateau, and linear on each of the
-    ``2^n`` intervals left, where it rises by ``2^-n`` over a width of ``3^-n``. ``C_0`` is the identity; as ``n``
-    grows, ``C_n`` tends to the Cantor function, which is continuous and increasing, with a derivative of 0 almost
-    everywhere. The values of the plateaus of ``C_n`` are the fractions ``k/2^m`` inside ``(0, 1)`` with
-    ``1 <= m <= n``; ``C_n(1/2) = 1/2`` and, for a large ``n``, ``C_n(1/4)`` is close to 1/3.
+    ``2^n`` intervals left, where it rises by ``2^-n`` over a width of ``3^-n``.
+
+    ``C_0`` is the identity; as ``n`` grows, ``C_n`` tends to the Cantor function, which is continuous and increasing,
+    with a derivative of 0 almost everywhere. The values of the plateaus of ``C_n`` are the fractions ``k/2^m`` inside
+    ``(0, 1)`` with ``1 <= m <= n``; ``C_n(1/2) = 1/2`` and, for a large ``n``, ``C_n(1/4)`` is close to 1/3.
 
     ``C_n`` maps ``[0, 1]`` onto ``[0, 1]``, so f rises from ``-y0 - d`` to ``1 - y0 - d`` on the interval. Beyond it,
     ``C_n(u + 1) = C_n(u) + 1``, so f stays increasing when ``c`` shifts it.
@@ -32,15 +33,17 @@ class CantorFunction(Formula):
     - ``y0`` is 0 or the value of a plateau, and ``d > 0`` is the level's distance above it, so that a level next to a
       plateau is written as that plateau's value plus a short distance. ``C_n(1 - u) = 1 - C_n(u)``, so a level and 1
       minus it give mirror images of each other, and ``y0 + d`` is at most 1/2.
-    - ``y0 + d`` is not the value of a plateau. Since ``2^n*y0`` is an integer, it is a plateau's value exactly when
-      ``2^n*d`` is an integer, a check that float64 makes exactly.
+    - ``y0 + d`` is not the value of a plateau. Since ``2^n*y0`` is an integer, ``y0 + d`` is a plateau's value
+      exactly when ``2^n*d`` is an integer, a check that float64 makes exactly.
 
     ``c`` shifts x by ``c`` itself.
 
     The formula has no tiny linear term. At a level that is the value of a plateau, f would be 0 on the whole plateau,
     and the term would pick 1 x-value of the plateau as the root, a choice that would decide how hard the test problem
-    is; the formula takes no such level. At every other level, f crosses 0 on a linear piece, with a slope of
-    ``(3/2)^n``. ``y0`` is subtracted before ``d``, so f is exactly ``-d`` on the plateau of value ``y0``.
+    is; the formula takes no such level.
+
+    At every other level, f crosses 0 on a linear piece, with a slope of ``(3/2)^n``. ``y0`` is subtracted before
+    ``d``, so f is exactly ``-d`` on the plateau of value ``y0``.
     """
 
     number = (2, 8, 4)
@@ -50,7 +53,7 @@ class CantorFunction(Formula):
         FormulaParam(
             "y0",
             latex_symbol="y_0",
-            meaning="The value that the level is measured from: 0, or the value of a plateau.",
+            meaning="The reference value of the level: 0, or the value of a plateau.",
         ),
         FormulaParam("d", latex_symbol="d", meaning=r"The level's distance above $\param{y0}$."),
     )
@@ -108,7 +111,7 @@ class CantorFunction(Formula):
         scale = 0.5
         n_steps = int(n)
         step = 0
-        # --- leading ternary digits 0 ---------------
+        # --- leading ternary digits 0 -----------
         # below 2^-8 the leading ternary digits are 0, and multiplying by 3 adds only a relative rounding error
         while step < n_steps and 0.0 < t < 2.0**-8:
             t *= 3.0
@@ -116,7 +119,7 @@ class CantorFunction(Formula):
             step += 1
         if step == n_steps or t == 0.0:
             return whole + 2.0 * scale * t - y0 - d
-        # --- the other digits, in int64 -------------
+        # --- the other digits, in int64 ---------
         # from 2^-8 on, t is m/2^61 with an integer m below 2^61, and 3*m fits in int64, so every digit is exact
         m = int(t * 2.0**61)
         result = 0.0
@@ -147,8 +150,8 @@ class CantorFunction(Formula):
           c-range.
         - The sweep of ``d`` at ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in
           steps of 0.25 in log10; f rises steeply from the plateau, so it is close to a step next to the root. The
-          other plateaus give about the same evaluation counts, so 1 plateau stands for them. From 10^-9 on, the core
-          solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
+          other plateaus give about the same evaluation counts, so the recipe uses 1 plateau for all of them. From 10^-9
+          on, the core solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
         """
         return (
             ParamGrid(
