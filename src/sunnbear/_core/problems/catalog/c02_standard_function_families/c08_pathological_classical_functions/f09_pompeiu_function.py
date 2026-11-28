@@ -73,6 +73,11 @@ class PompeiuFunction(Formula):
                 "the 28 with the denominator 58; from 2 terms on, the number of terms changes little for a solver, so "
                 "it is not a parameter."
             ),
+            (
+                r"At the largest $\param{p}$ of the recipes, 4, the weights of the terms after the first add up to "
+                r"less than $\frac{1}{10}$ of the first term's, so $\fn{P}(\x)$ is close to the single cube root "
+                r"$\sqrt[3]{\x - \frac{1}{2}}$, whose vertical tangent at $\frac{1}{2}$ dominates."
+            ),
         ),
         param_conditions=(
             r"$\param{p} > 1$",

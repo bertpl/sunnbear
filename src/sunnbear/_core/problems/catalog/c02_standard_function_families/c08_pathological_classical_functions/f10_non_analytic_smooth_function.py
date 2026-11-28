@@ -77,6 +77,10 @@ class NonAnalyticSmoothFunction(Formula):
                 r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0; where "
                 r"$\param{eps} = 0$, the level $\param{d}$ moves the root out of that band."
             ),
+            (
+                r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
+                r"function in its odd form, $\tmp{u} \, e^{-\tmp{u}^{-2}}$."
+            ),
         ),
         param_conditions=(
             r"$\param{p} > 0$",

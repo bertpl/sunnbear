@@ -77,8 +77,9 @@ class TakagiLandsbergFunction(Formula):
         ),
         notes=(
             (
-                r"At $\param{r} = 2$, $\param{alpha} = 1$ the series is the blancmange curve, and at $\param{r} = 10$, "
-                r"$\param{alpha} = 1$ van der Waerden's function."
+                r"At $\param{r} = 2$, $\param{alpha} = 1$ the series is the blancmange curve, at $\param{r} = 10$, "
+                r"$\param{alpha} = 1$ van der Waerden's function, and at $\param{r} = 2$, $\param{alpha} = 2$ the "
+                r"parabola $2 \x (1 - \x)$ on $[0, 1]$."
             ),
             (
                 r"The recipes that fix the level use $\param{d} = 10^{-0.5}$, an irrational value, so that no root "

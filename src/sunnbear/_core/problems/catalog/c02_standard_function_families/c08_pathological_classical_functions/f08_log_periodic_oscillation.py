@@ -81,6 +81,10 @@ class LogPeriodicOscillation(Formula):
                 r"so $f$ is exactly 0 only where $|\tmp{u}|^{\param{alpha}}$ underflows, far closer to $\tmp{u} = 0$ "
                 "than bisection resolves."
             ),
+            (
+                r"At the smallest $\param{beta}$ of the recipes, $\frac{1}{4}$, only the 2 largest roots on each side "
+                r"of $\tmp{u} = 0$ lie farther from it than bisection resolves."
+            ),
         ),
         param_conditions=(r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$"),
     )

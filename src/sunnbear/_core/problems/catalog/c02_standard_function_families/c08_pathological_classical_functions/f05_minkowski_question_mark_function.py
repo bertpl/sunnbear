@@ -82,6 +82,10 @@ class MinkowskiQuestionMarkFunction(Formula):
                 r"linear term $\param{eps} (\tmp{u} - \fn{?}^{-1}(\param{d}))$ keeps $f$ from 0 there. At the other "
                 r"levels, $f$ is not 0 near the root at bisection's resolution, and $\param{eps}$ is 0."
             ),
+            (
+                r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "
+                r"level puts the root where $f$ is extremely flat."
+            ),
         ),
         param_conditions=(
             (
@@ -199,8 +203,8 @@ class MinkowskiQuestionMarkFunction(Formula):
                     ParamAxis("eps", -918.0, -918.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The sweep of the dyadic levels $\param{d}$ from $2^{-60}$ to $\frac{1}{2}$, whose roots are "
-                    r"rationals, at $\param{eps} = 2^{-918}$."
+                    r"The sweep of the dyadic levels $\param{d} = 2^{-k}$, for $k$ from 1 to 60, whose roots lie at "
+                    r"$\x = \c + \frac{1}{k + 1}$, at $\param{eps} = 2^{-918}$."
                 ),
             ),
         )

@@ -105,6 +105,11 @@ class Chirp(Formula):
                 r"so that $f$ changes sign across $[-1, 1]$; the chirp of wavelet analysis is the even form "
                 r"$|\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right)$."
             ),
+            (
+                r"At the smallest $\param{beta}$ of the recipes, $2^{-6}$, every root other than $\tmp{u} = 0$ lies "
+                r"within $\pi^{-64}$, about $1.5 \cdot 10^{-32}$, of it, far closer than bisection resolves, so $f$ "
+                r"changes sign as if at a single root."
+            ),
         ),
         param_conditions=(r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$"),
     )

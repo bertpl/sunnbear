@@ -63,6 +63,10 @@ class WeierstrassFunction(Formula):
                 r"least 7; Hardy showed that the series is nowhere differentiable for $\param{alpha} \le 1$ in any "
                 "base."
             ),
+            (
+                r"At $\param{alpha} = 1$, every term adds the same slope at the root at $\frac{1}{2}$, with "
+                r"alternating signs, so for an even $\param{n}$ the slope there is 0 and the root is triple."
+            ),
         ),
         param_conditions=(r"$\param{n}$ is an integer of at least 1", r"$\param{alpha} > 0$"),
     )
