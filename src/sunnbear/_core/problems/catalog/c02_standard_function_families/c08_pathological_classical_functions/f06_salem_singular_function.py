@@ -1,0 +1,172 @@
+"""This formula is Salem's singular function minus a level: increasing, with a derivative of 0 almost everywhere."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamGrid,
+    ParamNotation,
+    ParamRecipe,
+)
+
+
+class SalemSingularFunction(Formula):
+    """`SalemSingularFunction` is ``L_q(x - c) - d`` on ``[0, 1]``, with Salem's singular function ``L_q``.
+
+    On ``[0, 1]``, ``L_q`` is the function with ``L_q(u/2) = q*L_q(u)`` and ``L_q((1 + u)/2) = q + (1 - q)*L_q(u)``:
+    on each dyadic interval, it rises by ``q`` of its rise over the interval on the left half, and by ``1 - q`` on the
+    right half. For ``u = sum(k >= 1) t_k*2^-k`` in binary, this gives
+    ``L_q(u) = sum(k >= 1) t_k*q^(k - s_(k-1))*(1 - q)^s_(k-1)``, with ``s_k = t_1 + … + t_k``. ``L_q`` is continuous
+    and strictly increasing, with a derivative of 0 almost everywhere for ``q != 1/2``; ``L_(1/2)`` is the identity,
+    and ``L_q(1/2) = q``. Above a dyadic x-value ``p``, ``L_q(p + delta) - L_q(p)`` shrinks as ``delta^(log2(1/q))``,
+    a power above 1, so ``L_q`` is flat on the right of ``p``; on its left, ``L_q`` is steep.
+
+    ``L_q`` maps ``[0, 1]`` onto ``[0, 1]``, so f rises from ``-d`` to ``1 - d`` on the interval. Beyond it,
+    ``L_q(u + 1) = L_q(u) + 1``, so f stays increasing when ``c`` shifts it.
+
+    - ``q`` lies strictly between 0 and 1/2. ``L_(1 - q)(u) = 1 - L_q(1 - u)``, so ``(q, d)`` and ``(1 - q, 1 - d)``
+      give mirror images of each other. The usual symbol of ``q`` is ``a``, which sunnbear keeps for an interval's lower
+      bound.
+    - ``d`` is the level, strictly between 0 and 1.
+
+    ``c`` shifts x by ``c`` itself.
+
+    The formula has no tiny linear term. f is summed from ``-d`` on, so a level that the leading terms of ``L_q(u)``
+    add up to is cancelled exactly. Such a level puts the root at a dyadic x-value, on whose right f is about a power
+    of the distance to the root, never exactly 0 at bisection's resolution.
+    """
+
+    number = (2, 8, 6)
+    name = "Salem singular function"
+    params = (
+        FormulaParam(
+            "q",
+            latex_symbol="q",
+            meaning=(
+                r"Salem's parameter, the share of each dyadic interval's rise on its left half; at $\param{q} = "
+                r"\frac{1}{2}$, the function would be the identity."
+            ),
+        ),
+        FormulaParam("d", latex_symbol="d", meaning="The level, which the singular function takes at the root."),
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\tmp{u}", r"\x - \c"),
+            (r"\tmp{t}_k", r"\lfloor 2^k \tmp{u} \rfloor - 2 \lfloor 2^{k - 1} \tmp{u} \rfloor"),
+            (r"\tmp{s}_k", r"\tmp{t}_1 + \cdots + \tmp{t}_k"),
+        ),
+        expression=(
+            r"\lfloor \tmp{u} \rfloor + \sum_{k \ge 1} \tmp{t}_k \param{q}^{k - \tmp{s}_{k - 1}} "
+            r"(1 - \param{q})^{\tmp{s}_{k - 1}} - \param{d}"
+        ),
+        interval="[0, 1]",
+        summary=(
+            "Salem's singular function minus a level: increasing, with a derivative of 0 almost everywhere, so that "
+            "it is flat next to almost every x-value and steep next to a few, with 1 root."
+        ),
+        notes=(
+            (
+                r"$f$ is summed from $-\param{d}$ on, so near a root at which the leading terms add up to "
+                r"$\param{d}$, $f$ is a power of the distance to the root, never exactly 0 at bisection's resolution; "
+                "the formula needs no tiny linear term."
+            ),
+            (
+                "The function is also known as de Rham's function, Lebesgue's singular function and the Riesz-Nagy "
+                "function; the name Lebesgue's singular function also stands for the Cantor function in some sources."
+            ),
+        ),
+        param_conditions=(r"$0 < \param{q} < \frac{1}{2}$", r"$0 < \param{d} < 1$"),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, q: float, d: float) -> float:
+        """Evaluate ``L_q(x - c) - d``, binary digit by binary digit of the fractional part of ``x - c``.
+
+        Doubling the fractional part ``t`` and subtracting 1 are exact, so every digit is exact, and ``t`` reaches 0
+        after at most 1074 doublings, the most binary digits that a float in ``[0, 1)`` has. The sum stops early once
+        ``scale``, the most that the remaining terms add up to, is below 1e-300.
+        """
+        u = x - c
+        whole = float(math.floor(u))
+        t = u - whole
+        # the sum starts at -d, so that leading terms that add up to d cancel it exactly
+        total = -d
+        scale = 1.0
+        while t != 0.0 and scale >= 1e-300:
+            t = 2.0 * t
+            if t >= 1.0:
+                total += scale * q
+                scale *= 1.0 - q
+                t -= 1.0
+            else:
+                scale *= q
+        return total + whole
+
+    def interval_bounds(self, q: float, d: float) -> tuple[float, float]:
+        """Return the interval ``[0, 1]``."""
+        return (0.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 4 recipes: 2 that sweep ``q`` and 2 that sweep ``d``.
+
+        - The sweep of ``q`` at ``d = 1/2``: from 0.01 to 0.49, all of ``q``'s range on a grid of 0.01. A small ``q``
+          moves the root toward 1; at 0.01 and 0.02, it lies so close to the upper bound that calibration finds no
+          c-range.
+        - The sweep of ``d`` at ``q = 1/4``: from 10^-12 to 10^-0.4 in steps of 0.2 in log10. A small level puts the
+          root near 0, where ``L_q(u)`` rises as ``u^2``, so the root of ``d = 10^-12`` lies about 10^-6 above the
+          lower bound.
+        - The sweep of ``d`` at ``q = 0.1``: from 0.05 to 0.95 in steps of 0.05, levels across ``(0, 1)`` at a small
+          ``q``.
+        - The sweep of ``q`` at ``d = q``, which puts the root at the dyadic 1/2 for each ``q``, from 0.01 to 0.49 on
+          the grid of the first sweep. Any dyadic root gives about the same evaluation counts at 1 ``q``, so 1 root
+          stands for them.
+        """
+        return (
+            ParamGrid(
+                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.5, 0.5, 1.0)),
+                summary=r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \frac{1}{2}$.",
+            ),
+            ParamGrid(
+                axes=(ParamAxis("q", 0.25, 0.25, 1.0), ParamAxis("d", -12.0, -0.4, 0.2, ParamNotation.POW10)),
+                summary=r"The sweep of $\param{d}$ from $10^{-12}$ to $10^{-0.4}$ at $\param{q} = \frac{1}{4}$.",
+            ),
+            ParamGrid(
+                axes=(ParamAxis("q", 0.1, 0.1, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
+                summary=r"The sweep of $\param{d}$ from 0.05 to 0.95 at $\param{q} = 0.1$.",
+            ),
+            ParamGrid(
+                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.01, 0.49, 0.01)),
+                product=False,
+                summary=(
+                    r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \param{q}$, which puts the root at "
+                    r"$\x = \c + \frac{1}{2}$."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, q: float, d: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return 0.0 < q < 0.5 and 0.0 < d < 1.0
+
+    test_cases = (
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=0.25 - 0.5),  # L_q(1/2) = q
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.75, c=0.0, expected=0.25 + 0.75 * 0.25 - 0.5),
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.25, c=0.0, expected=0.25 * 0.25 - 0.5),
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=1.0, c=0.0, expected=0.5),
+        FormulaTestCase.value(params={"q": 0.1, "d": 0.1}, x=0.5, c=0.0, expected=0.0, atol=0.0),  # the root at 1/2
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.75, c=0.25, expected=0.25 - 0.5),  # c moves it
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.0, c=0.5, expected=-1.0 + 0.25 - 0.5),  # L_q(-1/2)
+        # the sum stops once the remaining terms are below 1e-300, after 499 digits 0 at q = 0.25
+        FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=2.0**-1000, c=0.0, expected=-0.5),
+        FormulaTestCase.invalid(params={"q": 0.0, "d": 0.5}),
+        FormulaTestCase.invalid(params={"q": 0.5, "d": 0.5}),
+        FormulaTestCase.invalid(params={"q": 0.25, "d": 0.0}),
+        FormulaTestCase.invalid(params={"q": 0.25, "d": 1.0}),
+        FormulaTestCase.interval_bounds(params={"q": 0.25, "d": 0.5}, expected=(0.0, 1.0)),
+    )

@@ -1,0 +1,186 @@
+"""This formula is a smooth function whose derivatives of every order are 0 at its root, so it is not analytic there."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamGrid,
+    ParamNotation,
+    ParamRecipe,
+)
+from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+
+
+class NonAnalyticSmoothFunction(Formula):
+    """`NonAnalyticSmoothFunction` is ``u*exp(-abs(u)^(-p)) - d + eps*u`` with ``u = x - c``, on ``[-1, 1]``.
+
+    At ``u = 0``, f is ``-d``. The function ``h(u) = u*exp(-abs(u)^(-p))`` is smooth, and every derivative of it is 0 at
+    ``u = 0``, so its Taylor series there is 0 although ``h`` is not: ``h`` is smooth but not analytic at its root. At
+    ``p = 2, d = 0, eps = 0``, f is Cauchy's flat function in the odd form ``x*exp(-x^-2)``.
+
+    At the bounds, ``abs(u)^(-p)`` is 1 for every ``p``, so ``h(-1) = -exp(-1)`` and ``h(1) = exp(-1)``.
+
+    - ``p`` is positive: the power in the exponent. A larger ``p`` makes ``h`` flatter next to 0 and steeper beyond.
+    - ``d`` is the level, at least 0 and below ``exp(-1)``, so that f is positive at the upper bound at ``c = 0`` and
+      the root lies inside the interval.
+    - ``eps`` is 0 or `TINY_LINEAR_TERM_SLOPE` (2^-918), the slope of the tiny linear term.
+
+    ``c`` shifts x by ``c`` itself.
+
+    In float64, ``exp(-abs(u)^(-p))`` is exactly 0 for ``abs(u)`` below about ``745^(-1/p)``, 0.037 at ``p = 2``, so
+    without a level or the tiny linear term f would be exactly 0 on that band around its root. Each recipe avoids that
+    in 1 of 2 ways, as the category's rule for exact zeros of f says:
+
+    - **a level without the slope:** at ``eps = 0``, a level ``d > 0`` moves the root out of the band, on which f is
+      exactly ``-d``;
+    - **the slope without a level:** at ``d = 0``, f is ``eps*u`` on the band, so its sign changes exactly at the
+      root 0, and f is exactly 0 only within about 5e-48 of it, where the term underflows too. The term is anchored at
+      that root.
+    """
+
+    number = (2, 8, 10)
+    name = "Non-analytic smooth function"
+    params = (
+        FormulaParam("p", latex_symbol="p", meaning="The power in the exponent."),
+        FormulaParam(
+            "d",
+            latex_symbol="d",
+            meaning=(
+                r"The level, at least 0 and below $e^{-1}$, the value at $\x - \c = 1$ before the level is "
+                "subtracted."
+            ),
+        ),
+        FormulaParam("eps", latex_symbol=r"\varepsilon", meaning="The slope of the tiny linear term."),
+    )
+    presentation = FormulaPresentation(
+        definitions=((r"\tmp{u}", r"\x - \c"),),
+        expression=(
+            r"\begin{cases} "
+            r"-\param{d} & \text{if } \tmp{u} = 0 \\ "
+            r"\tmp{u} \, e^{-|\tmp{u}|^{-\param{p}}} - \param{d} + \param{eps} \, \tmp{u} & \text{otherwise} "
+            r"\end{cases}"
+        ),
+        interval="[-1, 1]",
+        summary=(
+            r"A smooth function that is not analytic at $\x = \c$, where its derivatives of every order are 0, so "
+            r"that in float64 it is flat on a band around that point, which widens as $\param{p}$ grows; the root "
+            "lies at the band's center or, for a level above 0, beyond the band."
+        ),
+        notes=(
+            (
+                r"Where $\param{eps} = 2^{-918}$, the tiny linear term keeps $f$ from being exactly 0 within about "
+                r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0; where "
+                r"$\param{eps} = 0$, the level $\param{d}$ moves the root out of that band."
+            ),
+        ),
+        param_conditions=(
+            r"$\param{p} > 0$",
+            r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval",
+            r"$\param{eps}$ is 0 or $2^{-918}$",
+        ),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, p: float, d: float, eps: float) -> float:
+        """Evaluate ``u*exp(-abs(u)^(-p)) - d + eps*u`` at ``u = x - c``."""
+        u = x - c
+        abs_u = abs(u)
+        if abs_u == 0.0:
+            return -d
+        # exp(-t) is exactly 0 in float64 for t above about 745.13, so on the band where abs(u)^(-p) exceeds 746, f is
+        # -d + eps*u; the test takes abs(u)^p, because abs(u)^(-p) overflows next to u = 0, and plain Python, unlike
+        # numba-compiled code, raises on that overflow
+        elif abs_u**p < 1.0 / 746.0:
+            return -d + eps * u
+        else:
+            return u * math.exp(-(abs_u ** (-p))) - d + eps * u
+
+    def interval_bounds(self, p: float, d: float, eps: float) -> tuple[float, float]:
+        """Return the interval ``[-1, 1]``."""
+        return (-1.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: 1 that sweeps ``p`` with the slope and no level, and 2 that sweep ``d`` at ``p = 2``.
+
+        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0`` and ``eps = TINY_LINEAR_TERM_SLOPE``.
+          At 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 wherever bisection's 40 halvings of the interval
+          resolve, so f is close to the line ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows
+          reaches 0.44 on each side of the root, close to half the interval.
+        - The sweep of the larger levels: ``d`` from 2^-30 to 2^-1.5, by factors of 2^0.25, at ``eps = 0``. 2^-1.5 is
+          the largest level of that grid below ``exp(-1)``.
+        - The sweep of the small levels: ``d`` from 2^-1000, close to the smallest normal float64 value, 2^-1022, to
+          2^-30, by factors of 2^10, at ``eps = 0``. The 2 sweeps of ``d`` split the levels at 2^-30, where they meet,
+          because a grid has 1 step: steps of 2^0.25 down to 2^-1000 would give about 3900 candidates, most of them
+          alike.
+        - Both sweeps of ``d`` take ``p = 2``, the power of Cauchy's flat function.
+        """
+        return (
+            ParamGrid(
+                axes=(
+                    ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("eps", -918.0, -918.0, 1.0, ParamNotation.POW2),
+                ),
+                summary=(
+                    r"The sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$, with the slope "
+                    r"$\param{eps} = 2^{-918}$."
+                ),
+            ),
+            ParamGrid(
+                axes=(
+                    ParamAxis("p", 2.0, 2.0, 1.0),
+                    ParamAxis("d", -30.0, -1.5, 0.25, ParamNotation.POW2),
+                    ParamAxis("eps", 0.0, 0.0, 1.0),
+                ),
+                summary=(
+                    r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-1.5}$ at $\param{p} = 2$, without the slope."
+                ),
+            ),
+            ParamGrid(
+                axes=(
+                    ParamAxis("p", 2.0, 2.0, 1.0),
+                    ParamAxis("d", -1000.0, -30.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("eps", 0.0, 0.0, 1.0),
+                ),
+                summary=(
+                    r"The sweep of the small levels $\param{d}$ from $2^{-1000}$ to $2^{-30}$ at $\param{p} = 2$, "
+                    "without the slope."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, p: float, d: float, eps: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return p > 0.0 and 0.0 <= d < math.exp(-1.0) and eps in (0.0, TINY_LINEAR_TERM_SLOPE)
+
+    test_cases = (
+        FormulaTestCase.value(params={"p": 2.0, "d": 0.0, "eps": 0.0}, x=0.5, c=0.0, expected=0.5 * math.exp(-4.0)),
+        FormulaTestCase.value(
+            params={"p": 0.5, "d": 0.1, "eps": 0.0}, x=0.81, c=0.0, expected=0.81 * math.exp(-1.0 / 0.9) - 0.1
+        ),
+        FormulaTestCase.value(params={"p": 2.0, "d": 0.25, "eps": 0.0}, x=0.0, c=0.0, expected=-0.25),  # u = 0
+        # exp(-0.01^-2) underflows to 0, so f is -d on the band
+        FormulaTestCase.value(params={"p": 2.0, "d": 2.0**-30, "eps": 0.0}, x=0.01, c=0.0, expected=-(2.0**-30)),
+        # at d = 0, f is the linear term on the band
+        FormulaTestCase.value(
+            params={"p": 2.0, "d": 0.0, "eps": TINY_LINEAR_TERM_SLOPE},
+            x=-0.01,
+            c=0.0,
+            expected=-0.01 * TINY_LINEAR_TERM_SLOPE,
+            atol=0.0,
+        ),
+        FormulaTestCase.value(
+            params={"p": 2.0, "d": 0.0, "eps": 0.0}, x=0.75, c=0.25, expected=0.5 * math.exp(-4.0)
+        ),  # c moves it
+        FormulaTestCase.invalid(params={"p": 0.0, "d": 0.0, "eps": 0.0}),
+        FormulaTestCase.invalid(params={"p": 2.0, "d": -0.1, "eps": 0.0}),
+        FormulaTestCase.invalid(params={"p": 2.0, "d": math.exp(-1.0), "eps": 0.0}),
+        FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "eps": 2.0**-900}),
+        FormulaTestCase.interval_bounds(params={"p": 2.0, "d": 0.0, "eps": 0.0}, expected=(-1.0, 1.0)),
+    )

@@ -10,6 +10,7 @@ from . import (
     c05_exponential_and_logarithm,
     c06_trigonometric_functions,
     c07_steps_and_waves,
+    c08_pathological_classical_functions,
 )
 
 

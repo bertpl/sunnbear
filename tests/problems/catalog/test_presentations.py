@@ -14,6 +14,7 @@ import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.problems.core import Formula, FormulaRegistry
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
+from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 _CATALOG_PREFIX = f"{catalog.__name__}."
 _SHIPPED_FORMULAS = [
@@ -29,8 +30,11 @@ _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
-    if formula.number[0] != 1 and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
+    if formula.number[0] != 1
+    and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
+    and formula.number not in ROUGH_FORMULA_NUMBERS
 ]
+_ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
 
 # ==================================================================================================
@@ -183,6 +187,30 @@ def test_formula_applies_c_as_declared(formula):
     judged = [result for result in results if result is not None]
     assert judged
     assert all(judged)
+
+
+@pytest.mark.parametrize("formula", _ROUGH_FORMULAS, ids=[formula.label for formula in _ROUGH_FORMULAS])
+def test_the_check_of_c_does_not_confirm_a_rough_formula(formula):
+    """`follows_effect_of_c` does not confirm a rough formula: it rejects at least 1 of the formula's first, middle and
+    last candidates, or can judge none of them, so that `ROUGH_FORMULA_NUMBERS` holds no formula that
+    `test_formula_applies_c_as_declared` could check."""
+    # --- arrange ----------------------
+    candidates = formula.build_all_candidates()
+    picked = (candidates[0], candidates[len(candidates) // 2], candidates[-1])
+
+    # --- act --------------------------
+    results = [follows_effect_of_c(candidate, formula.effect_of_c) for candidate in picked]
+
+    # --- assert -----------------------
+    judged = [result for result in results if result is not None]
+    assert not judged or not all(judged)
+
+
+def test_every_rough_formula_is_shipped():
+    """`ROUGH_FORMULA_NUMBERS` names only shipped formulas, so that
+    `test_the_check_of_c_does_not_confirm_a_rough_formula` covers each of them."""
+    # --- act / assert -----------------
+    assert {formula.number for formula in _ROUGH_FORMULAS} == ROUGH_FORMULA_NUMBERS
 
 
 def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_few_values():
