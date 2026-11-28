@@ -4,7 +4,7 @@ Dense parameter grids give candidates of 1 formula whose feature vectors lie clo
 cost of fine characterization and add little to the diversity of the benchmark suites, so the stage keeps, per formula,
 only candidates that lie at least a minimum distance apart.
 
-The stage searches for a minimum distance at which it keeps close to a target number of candidates.
+The stage searches by bisection for a minimum distance at which it keeps at least a target number of candidates.
 """
 
 import math
@@ -20,13 +20,15 @@ from sunnbear._core.utils.worker_pool import WorkerPool
 if TYPE_CHECKING:
     from sunnbear._core.problems.core import ProblemId
 
-# `SpacingStage` searches for its minimum distance between these 2 ends. A distance is measured in multiples of the mean
-# pairwise L1 distance within a block of the coarse feature vectors, so the range runs from 1/1000 of the mean distance,
-# at which only nearly identical candidates are dropped, to 10 times the mean distance.
+# `SpacingStage` searches for its minimum distance between these 2 ends.
+#
+# A distance is measured in multiples of the mean pairwise L1 distance within a block of the coarse feature vectors, so
+# the range runs from 1/1000 of the mean distance, at which only nearly identical candidates are dropped, to 10 times
+# the mean distance.
 SPACING_MIN_DISTANCE_RANGE = (1e-3, 10.0)
-# `SpacingStage`'s search stops once the upper end of its interval lies at most this fraction above the lower end. The
-# tolerance is on the distance, not on the number of kept candidates, because that number can jump between 2 nearby
-# distances.
+# `SpacingStage`'s search narrows an interval of distances that starts as `SPACING_MIN_DISTANCE_RANGE`, and stops once
+# the interval's upper end lies at most this fraction above its lower end. The tolerance is on the distance, not on the
+# number of kept candidates, because that number can jump between 2 nearby distances.
 SPACING_MIN_DISTANCE_RTOL = 1e-3
 
 # Fine characterization and suite selection run on every candidate that spacing keeps, and fine characterization takes
@@ -41,9 +43,11 @@ DEFAULT_SPACING_TARGET_N_KEPT_CANDIDATES = 16_384
 class SpacingStage(PipelineStage[SpacingStateAccessor]):
     """`SpacingStage` keeps, per formula, candidates that lie at least a minimum distance apart, and drops the others.
 
-    The stage finds the minimum distance by bisection within `SPACING_MIN_DISTANCE_RANGE`, so that it keeps at least
-    `target_n_kept_candidates` candidates over all formulas together, and close to that number
-    (`_choose_min_distance`). The stage stores the minimum distance that it chose.
+    The stage finds the minimum distance by bisection within `SPACING_MIN_DISTANCE_RANGE`: at that distance it keeps at
+    least `target_n_kept_candidates` candidates over all formulas together, and at a distance at most a fraction
+    `SPACING_MIN_DISTANCE_RTOL` above it, fewer. When it keeps fewer than the target at the lower end of the range, it
+    takes the lower end; when it keeps at least the target at the upper end, it takes the upper end.
+    `_choose_min_distance` describes the search. The stage stores the minimum distance that it chose.
 
     The distance between 2 candidates is the L1 distance between their coarse feature vectors, with each block divided
     by its scale, as `SpacingStateAccessor.coarse_scaled_feature_matrix` gives them. Each block then has a mean pairwise
@@ -128,15 +132,15 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
 
         - **at the ends:** when the formulas keep fewer candidates than the target at the lower end, return the lower
           end; when they keep at least the target at the upper end, return the upper end;
-        - **each step:** run the pass at the midpoint of the 2 ends' logarithms, which replaces the lower end when the
-          formulas keep at least the target there, and the upper end otherwise;
         - **the stop:** once the upper end lies at most `SPACING_MIN_DISTANCE_RTOL` above the lower end, return the
           lower end, at which the formulas keep at least the target. The number of steps depends only on the range and
           the tolerance.
 
         The number of kept candidates need not fall with each larger distance: the pass keeps a candidate by its
-        distance to the candidates kept before it, and those change with the minimum distance. The search therefore
-        finds a distance at which that number crosses the target, not necessarily the largest such distance.
+        distance to the candidates kept before it, and those change with the minimum distance.
+
+        The search therefore finds a distance at which the number of kept candidates crosses the target, not
+        necessarily the largest such distance.
         """
         lower, upper = SPACING_MIN_DISTANCE_RANGE
         if self._count_kept_candidates(vectors_per_formula, lower) < self.target_n_kept_candidates:
@@ -145,16 +149,18 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
             return upper
         else:
             while upper > lower * (1.0 + SPACING_MIN_DISTANCE_RTOL):
-                middle = math.sqrt(lower * upper)
-                if self._count_kept_candidates(vectors_per_formula, middle) >= self.target_n_kept_candidates:
-                    lower = middle
+                # the geometric mean of the 2 ends, the midpoint of their logarithms
+                midpoint = math.sqrt(lower * upper)
+                if self._count_kept_candidates(vectors_per_formula, midpoint) >= self.target_n_kept_candidates:
+                    lower = midpoint
                 else:
-                    upper = middle
+                    upper = midpoint
             return lower
 
-    def _count_kept_candidates(self, vectors_per_formula: list[np.ndarray], min_distance: float) -> int:
+    @classmethod
+    def _count_kept_candidates(cls, vectors_per_formula: list[np.ndarray], min_distance: float) -> int:
         """Return how many candidates the formulas together keep at `min_distance`."""
-        return sum(len(self._select_kept_positions(vectors, min_distance)) for vectors in vectors_per_formula)
+        return sum(len(cls._select_kept_positions(vectors, min_distance)) for vectors in vectors_per_formula)
 
     @staticmethod
     def _select_kept_positions(vectors: np.ndarray, min_distance: float) -> list[int]:

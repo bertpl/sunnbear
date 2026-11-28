@@ -2,8 +2,9 @@
 
 - per formula, its pass goes through the candidates in ascending order of their coarse EDI, always keeps the first and
   the last, and keeps each candidate in between that lies at least the minimum distance from every kept one;
-- it finds by bisection a minimum distance at which it keeps at least its target number of candidates, at most its
-  tolerance below a distance at which it keeps fewer;
+- it finds by bisection a minimum distance at which it keeps at least its target number of candidates, while it keeps
+  fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above it, and takes an end of its range when the
+  number kept does not cross the target inside it;
 - it stores the minimum distance, and each dropped candidate's nearest kept candidate.
 
 The tests give the stage its scaled coarse features directly, not those that the state computes.
@@ -125,8 +126,8 @@ def test_the_first_and_the_last_candidate_are_kept_whatever_their_distance(monke
     }
 
 
-# 4 candidates of 1 formula on a line at 0, 0.05, 0.5 and 5, in the order of their EDIs: the stage keeps 4 of them at a
-# minimum distance up to 0.05, 3 up to 0.5, and 2 above 0.5.
+# Formula f99.1 has 4 candidates on a line at 0, 0.05, 0.5 and 5, in the order of their EDIs, so the stage keeps 4 of
+# them at a minimum distance up to 0.05, 3 up to 0.5, and 2 above 0.5.
 _CANDIDATES_ON_A_LINE = {
     "f99.1[p=1]": (10.0, (0.0, 0.0)),
     "f99.1[p=2]": (20.0, (0.05, 0.0)),
@@ -138,15 +139,15 @@ _CANDIDATES_ON_A_LINE = {
 @pytest.mark.parametrize(
     "target_n_kept_candidates, min_distance_at_crossing, n_kept_expected",
     [
-        pytest.param(3, 0.5, 3, id="the_count_falls_below_3_above_0.5"),
-        pytest.param(4, 0.05, 4, id="the_count_falls_below_4_above_0.05"),
+        pytest.param(3, 0.5, 3, id="the_number_kept_falls_below_3_above_0.5"),
+        pytest.param(4, 0.05, 4, id="the_number_kept_falls_below_4_above_0.05"),
     ],
 )
-def test_the_stage_finds_by_bisection_the_min_distance_at_which_the_count_crosses_the_target(
+def test_the_stage_finds_by_bisection_the_min_distance_at_which_the_number_kept_crosses_the_target(
     monkeypatch, target_n_kept_candidates: int, min_distance_at_crossing: float, n_kept_expected: int
 ):
     """On `_CANDIDATES_ON_A_LINE`, the stage keeps exactly the target number of candidates, at a minimum distance at
-    most `SPACING_MIN_DISTANCE_RTOL` below the distance above which it would keep fewer."""
+    most a fraction `SPACING_MIN_DISTANCE_RTOL` below the largest distance at which it keeps that number."""
     # --- act --------------------------
     drops, _, min_distance = _run_spacing(
         _CANDIDATES_ON_A_LINE,
@@ -166,11 +167,12 @@ def test_the_stage_finds_by_bisection_the_min_distance_at_which_the_count_crosse
         pytest.param(5, SPACING_MIN_DISTANCE_RANGE[0], 4, id="the_lower_end_does_not_reach_the_target"),
     ],
 )
-def test_the_stage_takes_an_end_of_the_range_where_the_count_does_not_cross_the_target_inside_it(
+def test_the_stage_takes_an_end_of_the_range_where_the_number_kept_does_not_cross_the_target_inside_it(
     monkeypatch, target_n_kept_candidates: int, min_distance_expected: float, n_kept_expected: int
 ):
     """On `_CANDIDATES_ON_A_LINE`, the stage takes the upper end of `SPACING_MIN_DISTANCE_RANGE` for a target of 2,
-    which it keeps at every distance, and the lower end for a target of 5, which it keeps at none."""
+    because it keeps at least 2 candidates at every distance, and the lower end for a target of 5, because it keeps
+    fewer than 5 at every distance."""
     # --- act --------------------------
     drops, _, min_distance = _run_spacing(
         _CANDIDATES_ON_A_LINE,
