@@ -31,14 +31,15 @@ class TakagiLandsbergFunction(Formula):
     - for ``alpha > 1``, it is Lipschitz, so differentiable almost everywhere;
     - at ``alpha = 2``, it is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
 
-    The references below state no more for other bases, and the recipes need no more: the sweep of ``r`` runs at
-    ``alpha = 1``, and the other recipes in base 2.
+    For a base other than 2, the references below cover only ``alpha = 1``, and the recipes need no more: the sweep of
+    ``r`` runs at ``alpha = 1``, and the other recipes run in base 2.
 
     ``T`` is even and 1-periodic, with its minimum 0 at the integers, so the interval holds half a period, from the
     minimum at 0 to 1/2; the other half is its mirror image. ``T(1/2)`` is 1/2 for an even ``r``, because every term
-    after the first is 0 there, and at least 1/2 for an odd ``r``, because every term is positive there. At
-    ``alpha = 1``, the series reaches its maximum ``r/(2r - 2)`` at 1/2 alone for an odd ``r``, and its maximum
-    ``r^2/(2r^2 - 2)``, 2/3 in base 2, on a Cantor set for an even ``r``.
+    after the first is 0 there, and at least 1/2 for an odd ``r``, because every term is positive there.
+
+    At ``alpha = 1``, the series reaches its maximum ``r/(2r - 2)`` only at 1/2 for an odd ``r``. For an even ``r``, it
+    reaches its maximum ``r^2/(2r^2 - 2)``, which is 2/3 in base 2, on a Cantor set.
 
     - ``n`` is an integer of at least 1, the number of terms.
     - ``r`` is an integer of at least 2, the base. Its symbol is not ``b``, which names only an interval bound.
@@ -55,9 +56,10 @@ class TakagiLandsbergFunction(Formula):
     References:
         - Allaart, P. C. and Kawamura, K. (2011/2012). The Takagi function: a survey. Real Analysis Exchange 37(1),
           1-54. Its section 7.1 gives the series at ``alpha = 1`` in every base, van der Waerden's function among
-          them, with their nowhere differentiability, their increments and their maxima, by Baba's theorem; its
+          them, with their nowhere differentiability and their increments, and their maxima by Baba's theorem; its
           section 7.2, the series in base 2 for other ``alpha``, with Kôno's theorem on their differentiability; its
-          section 8.3.2, the parabola; and its section 6, the level sets of the blancmange curve.
+          section 8.3.2, the parabola; and its section 6, the level sets of the series in base 2 at ``alpha = 1``, the
+          blancmange curve.
           https://doi.org/10.14321/realanalexch.37.1.0001
     """
 
@@ -74,8 +76,8 @@ class TakagiLandsbergFunction(Formula):
             "alpha",
             latex_symbol=r"\alpha",
             meaning=(
-                r"The exponent that sets how fast the weights $\param{r}^{-\param{alpha} k}$ decay; in base 2 and "
-                r"below 1, it is the Hölder exponent of the infinite series."
+                r"The exponent that sets how fast the weights $\param{r}^{-\param{alpha} k}$ decay; in base 2 and for "
+                r"$\param{alpha} < 1$, it is the Hölder exponent of the infinite series."
             ),
         ),
         FormulaParam("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
