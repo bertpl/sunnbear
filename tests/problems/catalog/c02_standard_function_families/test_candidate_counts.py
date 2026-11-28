@@ -26,6 +26,16 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     which all meet at ``n = 1``, ``b = 2^10``, ``d = 1/2``.
 #   `SquareWaveFourierPartialSum` (2.7.5) has 96 candidates from the sweep of ``n`` and 99 from the sweep of ``d``,
 #   which do not meet.
+# - In a formula of 2.8, a tuple common to several recipes counts once:
+#   - `WeierstrassFunction` (2.8.1): 26 from each of 2 sweeps of ``n`` and 60 from the sweep of ``alpha``, which meets
+#     each of them;
+#   - `TakagiLandsbergFunction` (2.8.3): 41, 80, 19 and 34 from its 4 recipes, which all meet at 1 tuple;
+#   - `SalemSingularFunction` (2.8.6): 49, 59, 19 and 49 from its 4 recipes; the sweep of ``d`` at ``q = 0.1`` meets the
+#     sweep of ``q`` and the recipe at ``d = q``;
+#   - `Chirp` (2.8.7), `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9): 2 sweeps each, which meet;
+#   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, and 115 and 98 from 2 sweeps of ``d``, which
+#     meet.
+#   The recipes of the other formulas of 2.8 do not meet.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 1, id="linear"),
     pytest.param((2, 1, 2), 5 * 31, id="linear_plus_even_power"),
@@ -70,6 +80,17 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 6), 156 + 101 - 1, id="butterworth_filter_gain"),
     pytest.param((2, 7, 7), 176 + 91 - 1 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 7, 8), 83 + 1 + 36 + 157 - 2, id="smoothstep"),
+    pytest.param((2, 8, 1), 26 + 60 + 26 - 2, id="weierstrass_function"),
+    pytest.param((2, 8, 2), 96 + 60, id="riemann_non_differentiable_function"),
+    pytest.param((2, 8, 3), 41 + 80 + 19 + 34 - 3, id="takagi_landsberg_function"),
+    pytest.param((2, 8, 4), 25 + 57 + 33, id="cantor_function"),
+    pytest.param((2, 8, 5), 99 + 26 + 60, id="minkowski_question_mark_function"),
+    pytest.param((2, 8, 6), 49 + 59 + 19 + 49 - 2, id="salem_singular_function"),
+    pytest.param((2, 8, 7), 121 + 41 - 1, id="chirp"),
+    pytest.param((2, 8, 8), 131 + 41 - 1, id="log_periodic_oscillation"),
+    pytest.param((2, 8, 9), 146 + 121 - 1, id="pompeiu_function"),
+    pytest.param((2, 8, 10), 111 + 115 + 98 - 1, id="non_analytic_smooth_function"),
+    pytest.param((2, 8, 11), 213, id="volterra_function"),
 ]
 
 
