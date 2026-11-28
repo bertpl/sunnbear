@@ -29,7 +29,7 @@ SPACING_MIN_DISTANCE_RANGE = (1e-3, 10.0)
 # `SpacingStage`'s search narrows an interval of distances, which starts as `SPACING_MIN_DISTANCE_RANGE`; the search
 # stops once the interval's upper end lies at most this fraction above its lower end. The tolerance is on the distance,
 # not on the number of kept candidates, because that number can jump between 2 nearby distances.
-SPACING_MIN_DISTANCE_RTOL = 1e-3
+SPACING_MIN_DISTANCE_RTOL = 1e-6
 
 # Fine characterization and suite selection run on every candidate that spacing keeps, and fine characterization takes
 # far longer per candidate than coarse characterization, so the target number of kept candidates sets the cost of the
