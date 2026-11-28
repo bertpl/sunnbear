@@ -161,7 +161,7 @@ class Chirp(Formula):
         FormulaTestCase.value(params={"alpha": 2.0, "beta": 1.0}, x=-0.1, c=0.0, expected=-0.01 * math.sin(10.0)),
         FormulaTestCase.value(params={"alpha": 0.5, "beta": 4.0}, x=1.0, c=0.0, expected=math.sin(1.0)),  # the bound
         FormulaTestCase.value(params={"alpha": 1.0, "beta": 8.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
-        # 1e-10^(-64) overflows, so only the linear term is left
+        # the phase 1e-10^(-64) overflows, so only the linear term is left
         FormulaTestCase.value(
             params={"alpha": 1.0, "beta": 64.0}, x=1e-10, c=0.0, expected=1e-10 * TINY_LINEAR_TERM_SLOPE, atol=0.0
         ),

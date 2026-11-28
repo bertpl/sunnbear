@@ -38,12 +38,14 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     Exact zeros of f are avoided in 2 ways:
 
-    - ``?(u) - d`` is summed from ``-d`` on, so where the leading terms of ``?(u)`` add up to ``d``, they cancel it
-      exactly, and f is the sum of the terms after them;
-    - at a dyadic level, the root ``?^-1(d)`` is rational, and even that sum underflows to 0 within about
-      ``1/(1074*q^2)`` of a root with denominator ``q``. The tiny linear term, anchored at the root, keeps f from 0
-      there. The recipes set ``eps`` only at dyadic levels; at the others, f is not 0 next to the root, down to the
-      distance that bisection's 40 halvings of the interval resolve.
+    - **a sum from ``-d``:** ``?(u) - d`` is summed from ``-d`` on, so where the leading terms of ``?(u)`` add up to
+      ``d``, they cancel it exactly, and f is the sum of the terms after them;
+    - **the tiny linear term at a dyadic level:** at a dyadic level, the root ``?^-1(d)`` is rational, and even that
+      sum underflows to 0 within about ``1/(1074*q^2)`` of a root with denominator ``q``. The tiny linear term,
+      anchored at the root, keeps f from 0 there.
+
+    The recipes set ``eps`` only at dyadic levels; at the others, f is not 0 next to the root, down to the distance
+    that bisection's 40 halvings of the interval resolve.
     """
 
     number = (2, 8, 5)
@@ -96,10 +98,11 @@ class MinkowskiQuestionMarkFunction(Formula):
         """Evaluate ``?(u) - d + eps*(u - ?^-1(d))`` at ``u = x - c``.
 
         The continued fraction of the fractional part ``t`` of ``abs(u)`` is exact at or above ``2^-9``, by Euclid's
-        algorithm on ``t*2^62`` and ``2^62`` in int64. Below ``2^-9``, ``?(t) = 2^(1 - a1)*(1 - ?(r)/2)``, with
-        ``a1 + r = 1/t``, is below ``2^-511``, so at most the level. There the formula replaces ``?(r)`` by ``r``,
-        which keeps f continuous and increasing; the root lies at or above ``2^-9``, so the replacement never moves the
-        root.
+        algorithm on ``t*2^62`` and ``2^62`` in int64.
+
+        Below ``2^-9``, ``?(t) = 2^(1 - a1)*(1 - ?(r)/2)``, with ``a1 + r = 1/t``, is below ``2^-511``, the smallest
+        level. There the formula replaces ``?(r)`` by ``r``, which keeps f continuous and increasing; the root lies at
+        or above ``2^-9``, so the replacement never moves the root.
 
         The root ``?^-1(d)`` is computed only where ``eps`` is not 0.
         """
@@ -138,12 +141,12 @@ class MinkowskiQuestionMarkFunction(Formula):
         else:
             # --- the root ?^-1(d) ---------------
             # d = digits/2^n_digits with an odd integer digits; doubling a float is exact
-            scaled = d
+            scaled_d = d
             n_digits = 0
-            while scaled != math.floor(scaled):
-                scaled *= 2.0
+            while scaled_d != math.floor(scaled_d):
+                scaled_d *= 2.0
                 n_digits += 1
-            digits = int(scaled)
+            digits = int(scaled_d)
             # Conway's box function: after d's leading 0s, the lengths of the runs of equal binary digits of d are the
             # partial quotients of the root from the 2nd on, and the 1st is the number of leading 0s plus 1. The
             # continued fraction is evaluated from its last partial quotient, so the runs are read from d's last

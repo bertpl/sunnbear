@@ -26,7 +26,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     which all meet at ``n = 1``, ``b = 2^10``, ``d = 1/2``.
 #   `SquareWaveFourierPartialSum` (2.7.5) has 96 candidates from the sweep of ``n`` and 99 from the sweep of ``d``,
 #   which do not meet.
-# - In a formula of 2.8, a tuple that several recipes share counts once:
+# - In a formula of 2.8, a tuple common to several recipes counts once:
 #   - `WeierstrassFunction` (2.8.1): 26 from each of 2 sweeps of ``n`` and 60 from the sweep of ``alpha``, which meets
 #     each of them;
 #   - `TakagiLandsbergFunction` (2.8.3): 41, 80, 19 and 34 from its 4 recipes, which all meet at 1 tuple;

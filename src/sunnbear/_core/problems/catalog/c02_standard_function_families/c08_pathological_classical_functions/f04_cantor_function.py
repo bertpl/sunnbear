@@ -119,21 +119,22 @@ class CantorFunction(Formula):
             step += 1
         if step == n_steps or t == 0.0:
             return whole + 2.0 * scale * t - y0 - d
-        # --- the other digits, in int64 ---------
-        # from 2^-8 on, t is m/2^61 with an integer m below 2^61, and 3*m fits in int64, so every digit is exact
-        m = int(t * 2.0**61)
-        result = 0.0
-        while step < n_steps:
-            m3 = 3 * m
-            digit = m3 >> 61
-            m = m3 - (digit << 61)
-            if digit == 1:
-                return whole + result + scale - y0 - d  # u lies on a plateau
-            elif digit == 2:
-                result += scale
-            scale *= 0.5
-            step += 1
-        return whole + result + 2.0 * scale * (m / 2.0**61) - y0 - d
+        else:
+            # --- the other digits, in int64 -----
+            # from 2^-8 on, t is m/2^61 with an integer m below 2^61, and 3*m fits in int64, so every digit is exact
+            m = int(t * 2.0**61)
+            total = 0.0
+            while step < n_steps:
+                m3 = 3 * m
+                digit = m3 >> 61
+                m = m3 - (digit << 61)
+                if digit == 1:
+                    return whole + total + scale - y0 - d  # u lies on a plateau
+                elif digit == 2:
+                    total += scale
+                scale *= 0.5
+                step += 1
+            return whole + total + 2.0 * scale * (m / 2.0**61) - y0 - d
 
     def interval_bounds(self, n: float, y0: float, d: float) -> tuple[float, float]:
         """Return the interval ``[0, 1]``."""
@@ -143,15 +144,15 @@ class CantorFunction(Formula):
         """Return 3 recipes: 1 that sweeps ``n`` at ``d = 0.3``, and 2 that sweep ``d`` at ``n = 25``.
 
         - The sweep of ``n``: from 1 to 25. The pieces left after 25 steps, ``3^-25`` wide (about ``2^-39.6``), are the
-          last that are wider than what bisection's 40 halvings of the interval resolve. ``y0 = 0``, and ``d = 0.3`` is
-          not a fraction ``k/2^m``, so no plateau takes it at any ``n``.
+          narrowest pieces of any step that are still wider than what bisection's 40 halvings of the interval resolve.
+          ``y0 = 0``, and ``d = 0.3`` is not a fraction ``k/2^m``, so no plateau takes it at any ``n``.
         - The sweep of ``d`` at ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps
           of 0.1 in log10. Below about 10^-6.2, the root lies so close to the lower bound that calibration finds no
           c-range.
         - The sweep of ``d`` at ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in
           steps of 0.25 in log10; f rises steeply from the plateau, so it is close to a step next to the root. The
-          other plateaus give about the same evaluation counts, so the recipe uses 1 plateau for all of them. From 10^-9
-          on, the core solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
+          other plateaus give about the same evaluation counts, so the recipe uses only the plateau of value 1/4. From
+          10^-9 on, the core solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
         """
         return (
             ParamGrid(
@@ -185,9 +186,9 @@ class CantorFunction(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if n >= 1.0 and n == math.floor(n) and y0 >= 0.0 and d > 0.0 and d <= 0.5 - y0:
             # 2^n*y0 and 2^n*d are exact, and so is 0.5 - y0 once y0 is a plateau's value or 0
-            plateau_scale = 2.0**n
-            is_y0_a_plateau_value_or_0 = y0 * plateau_scale == math.floor(y0 * plateau_scale)
-            is_level_a_plateau_value = d * plateau_scale == math.floor(d * plateau_scale)
+            plateau_denominator = 2.0**n
+            is_y0_a_plateau_value_or_0 = y0 * plateau_denominator == math.floor(y0 * plateau_denominator)
+            is_level_a_plateau_value = d * plateau_denominator == math.floor(d * plateau_denominator)
             return is_y0_a_plateau_value_or_0 and not is_level_a_plateau_value
         else:
             return False
@@ -207,6 +208,7 @@ class CantorFunction(Formula):
         FormulaTestCase.value(params={"n": 1.0, "y0": 0.0, "d": 0.3}, x=2.0**-20, c=0.0, expected=1.5 * 2.0**-20 - 0.3),
         FormulaTestCase.value(params={"n": 25.0, "y0": 0.0, "d": 0.3}, x=1.0, c=0.0, expected=0.7),
         FormulaTestCase.value(params={"n": 25.0, "y0": 0.0, "d": 0.3}, x=0.75, c=0.25, expected=0.2),  # c moves it
+        # u = -2^-60 lies just below the integer 0, where u - floor(u) rounds to 1
         FormulaTestCase.value(params={"n": 25.0, "y0": 0.0, "d": 0.3}, x=0.0, c=2.0**-60, expected=-0.3, atol=1e-12),
         # the level 3/8 is no plateau's value of C_2, whose plateaus have the values 1/4, 1/2 and 3/4
         FormulaTestCase.value(params={"n": 2.0, "y0": 0.25, "d": 0.125}, x=0.5, c=0.0, expected=0.125),

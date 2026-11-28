@@ -40,8 +40,9 @@ class SalemSingularFunction(Formula):
     ``c`` shifts x by ``c`` itself.
 
     The formula has no tiny linear term. f is summed from ``-d`` on, so where the leading terms of ``L_q(u)`` add up to
-    ``d``, they cancel it exactly. The root then lies at a dyadic x-value, on whose right f is about a power of the
-    distance to the root, never exactly 0 down to the distance that bisection's 40 halvings of the interval resolve.
+    ``d``, they cancel it exactly. In that case the root lies at a dyadic x-value, on whose right f is about a power of
+    the distance to the root, never exactly 0 down to the distance that bisection's 40 halvings of the interval
+    resolve.
     """
 
     number = (2, 8, 6)
@@ -127,8 +128,8 @@ class SalemSingularFunction(Formula):
         - The sweep of ``d`` at ``q = 0.1``: from 0.05 to 0.95 in steps of 0.05, levels across ``(0, 1)`` at a small
           ``q``.
         - The sweep of ``q`` at ``d = q``, which puts the root at the dyadic 1/2 for each ``q``, from 0.01 to 0.49 on
-          the grid of the first sweep. At a given ``q``, every dyadic root gives about the same evaluation counts, so
-          the recipe uses the root 1/2 for all of them.
+          the grid of the sweep of ``q`` at ``d = 1/2``. At a given ``q``, every dyadic root gives about the same
+          evaluation counts, so the recipe uses only the root 1/2.
         """
         return (
             ParamGrid(

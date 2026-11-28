@@ -28,7 +28,8 @@ class RiemannNonDifferentiableFunction(Formula):
     and largest at 1/2, where it is the sum of ``1/k^2`` over the odd ``k <= n``, which approaches ``pi^2/8``.
 
     So the interval runs from the minimum at -1/2 to the maximum at 1/2, and at ``d = 0`` it holds 1 root, at 0. A
-    level ``d`` moves the root toward 1/2, onto the rough part of ``R``, where ``R - d`` can have several roots.
+    level ``d`` moves the root from 0 toward 1/2, away from the steep rise of ``R`` next to 0, to where ``R``
+    oscillates and ``R - d`` can have several roots.
 
     - ``n`` is an integer of at least 1, the number of terms. Each evaluation sums them, so its cost grows with ``n``.
     - ``d`` is the level, at least 0 and below ``R(1/2)``, the value at the upper bound at ``c = 0``. ``(d, c)`` and

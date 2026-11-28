@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamGrid,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import real_root
 
 
 class PompeiuFunction(Formula):
@@ -94,12 +95,10 @@ class PompeiuFunction(Formula):
         denominator = 2
         while k < n_terms:
             for numerator in range(1, denominator):
-                # the fraction is in lowest terms when the greatest common divisor is 1
                 if math.gcd(numerator, denominator) == 1:
                     k += 1
                     t = u - numerator / denominator
-                    # the real cube root: a negative base to the power 1/3 has no real value in float arithmetic
-                    total += k ** (-p) * math.copysign(abs(t) ** (1.0 / 3.0), t)
+                    total += k ** (-p) * real_root(t, 3)
                     if k >= n_terms:
                         break
             denominator += 1
@@ -135,8 +134,8 @@ class PompeiuFunction(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if p > 1.0:
             # at d = 0, f is P(x - c) itself
-            pompeiu_sum = self.bind_xc_fun((p, 0.0))
-            return pompeiu_sum(0.0, 0.0) < d < pompeiu_sum(1.0, 0.0)
+            pompeiu = self.bind_xc_fun((p, 0.0))
+            return pompeiu(0.0, 0.0) < d < pompeiu(1.0, 0.0)
         else:
             return False
 

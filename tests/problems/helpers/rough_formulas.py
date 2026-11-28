@@ -2,8 +2,11 @@
 `follows_effect_of_c`.
 
 A function is rough here when it has a structure finer than the smallest step sizes of `follows_effect_of_c`, across
-its interval or next to some of that check's x-values: a sum of waves up to a frequency of about 2^40, a singular
-function, or an oscillation whose frequency grows without bound.
+its interval or next to some of that check's x-values:
+
+- a sum of waves up to a frequency of about 2^40;
+- a singular function;
+- an oscillation whose frequency grows without bound.
 
 The check's central differences in x and in ``c`` then take different steps across that structure, so they disagree
 even where the formula shifts x by ``c`` itself, or are too small for the check to judge wherever the function is

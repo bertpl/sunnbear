@@ -24,7 +24,7 @@ class VolterraFunction(Formula):
 
     On a removed interval, ``V`` is ``t^2*sin(1/t)``, with ``t`` the distance to the nearer end, up to the largest
     critical point ``t0`` of ``t^2*sin(1/t)`` at or below half the interval's length, and constant at its value at
-    ``t0`` beyond. Elsewhere ``V`` is 0, and ``V`` is 1-periodic.
+    ``t0`` beyond; this piece is a bump of ``V``. Elsewhere ``V`` is 0, and ``V`` is 1-periodic.
 
     In the limit, ``V`` is differentiable everywhere, and its derivative is bounded but not Riemann integrable: it is
     discontinuous at every x-value of the Smith-Volterra-Cantor set, a set of positive measure.
@@ -125,12 +125,12 @@ class VolterraFunction(Formula):
             elif position >= right:
                 lower = right
             else:
-                # t0 = 1/s, for the smallest s >= s_min = 1/half at which the slope of t^2*sin(1/t),
+                # t0 = 1/s, for the smallest s >= s_min = 1/half_length at which the slope of t^2*sin(1/t),
                 # 2*t*sin(1/t) - cos(1/t), is 0, that is, where tan(s) = s/2. Each interval (k*pi, (k + 1/2)*pi) holds 1
                 # root of tan(s) = s/2; the smallest s is the root for k = floor(s_min/pi) if that root is at least
                 # s_min, and the root for k + 1 otherwise.
-                half = 0.5 * length
-                s_min = 1.0 / half
+                half_length = 0.5 * length
+                s_min = 1.0 / half_length
                 k = math.floor(s_min / math.pi)
                 while True:
                     # Newton's method on 2*sin(s) - s*cos(s), from the root's asymptotic value
@@ -157,8 +157,8 @@ class VolterraFunction(Formula):
         """Return 1 recipe, which sweeps ``d`` from 2^-60 to 2^-7 in steps of 0.25 in the exponent.
 
         - The sweep's upper end, 2^-7, is its largest value below ``-V(1/2)``, about 0.0084.
-        - The sweep's lower end, 2^-60: below about 2^-40, a halving of ``d`` barely changes the empirical difficulty
-          index.
+        - The sweep's lower end, 2^-60: below about 2^-40, the empirical difficulty index rises only slowly as ``d``
+          halves, and by 2^-60 it has stopped rising.
         - The steps of 0.25 in the exponent give 4 levels per halving of ``d``, so that the sweep resolves the rise of
           the empirical difficulty index down to 2^-20.
         """
@@ -177,11 +177,11 @@ class VolterraFunction(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.0, c=0.0, expected=2.0**-10),  # 0 lies on the set
-        # 3/8, an end of the first removed interval, lies on the set
+        # the x-value 3/8, an end of the first removed interval, lies on the set
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.375, c=0.0, expected=2.0**-10),
         # the plateau of the first removed interval, (3/8, 5/8): t0^2*sin(1/t0), with 1/t0 in (3*pi, 3.5*pi)
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.5, c=0.0, expected=-0.0084106351625752 + 2.0**-10),
-        # 1/16 from the end 3/8, below t0, which is about 0.0925
+        # x lies 1/16 from the end 3/8, below t0, which is about 0.0925
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.4375, c=0.0, expected=0.0625**2 * math.sin(16.0) + 2.0**-10),
         # in the removed interval (5/32, 7/32) of step 2, 0.00375 from its lower end
         FormulaTestCase.value(

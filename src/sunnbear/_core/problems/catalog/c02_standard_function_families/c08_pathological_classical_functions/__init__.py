@@ -21,11 +21,13 @@ in that band. The formulas avoid such a band by these rules, in this order:
 - **a difference of 2 nearly equal values** next to the root is computed in a form without cancellation, such as a sum
   that starts at ``-d``;
 - **a band around a single true root** gets the tiny linear term ``eps*(u - r)``, with ``u = x - c``, anchored at that
-  root ``r``. In a formula with a level, ``eps`` is a parameter that takes 0 or `TINY_LINEAR_TERM_SLOPE`, and each
-  recipe either sets a level ``d`` that moves the root out of the band, at ``eps = 0``, or sets the slope without a
-  level. The recipe of `MinkowskiQuestionMarkFunction` at dyadic levels sets both, because every dyadic level puts its
-  root at a rational, around which f underflows to 0. A formula without a level adds the term with the fixed slope
-  `TINY_LINEAR_TERM_SLOPE`, not as a parameter;
+  root ``r``:
+
+  - **a formula with a level** takes ``eps`` as a parameter, 0 or `TINY_LINEAR_TERM_SLOPE`, and each recipe either
+    sets a level ``d`` that moves the root out of the band, at ``eps = 0``, or sets the slope at ``d = 0``. The recipe
+    of `MinkowskiQuestionMarkFunction` at dyadic levels sets both, because every dyadic level puts its root at a
+    rational, around which f underflows to 0;
+  - **a formula without a level** adds the term with the fixed slope `TINY_LINEAR_TERM_SLOPE`, not as a parameter;
 - **a function that is 0 on a whole set,** such as the Cantor function minus the value of one of its plateaus, gets
   levels only: a tiny linear term would pick 1 point of that set as the root, and that arbitrary choice would decide
   how hard the test problem is.

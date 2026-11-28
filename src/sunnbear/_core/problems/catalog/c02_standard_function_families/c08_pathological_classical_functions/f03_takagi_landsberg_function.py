@@ -132,8 +132,8 @@ class TakagiLandsbergFunction(Formula):
         - The other sweeps fix the level at ``10^-0.5``, an irrational value, so that no root lies at an x-value where
           every term after some index is 0, such as 0.3 in base 10.
         """
-        # the table builds the level as a POW10 axis would, so that its row at r = 2 equals the tuple that the other
-        # recipes share
+        # the table builds the level as a POW10 axis would, so that its row at r = 2 equals the tuple common to the
+        # other recipes
         level = ParamNotation.POW10.build_value_from_argument(-0.5)
         rows_of_the_sweep_of_r = []
         for r in range(2, 21):

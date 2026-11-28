@@ -109,11 +109,11 @@ class NonAnalyticSmoothFunction(Formula):
         """Return 3 recipes: 1 that sweeps ``p`` with the slope and no level, and 2 that sweep ``d`` at ``p = 2``.
 
         - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0`` and ``eps = TINY_LINEAR_TERM_SLOPE``.
-          At 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 wherever bisection's 40 halvings of the interval
-          resolve, so f is close to the line ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows
-          reaches 0.44 on each side of the root, close to half the interval.
-        - The sweep of the larger levels: ``d`` from 2^-30 to 2^-1.5, by factors of 2^0.25, at ``eps = 0``. 2^-1.5 is
-          the largest level of that grid below ``exp(-1)``.
+          At 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 for every ``abs(u)`` of at least 2^-39, the width that
+          bisection's 40 halvings of the interval resolve, so f is close to the line ``u*exp(-1)``. At 2^3, the band
+          where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root, close to half the interval.
+        - The sweep of the larger levels: ``d`` from 2^-30 to 2^-1.5, by factors of 2^0.25, at ``eps = 0``. The largest
+          level of that grid below ``exp(-1)`` is 2^-1.5.
         - The sweep of the small levels: ``d`` from 2^-1000, close to the smallest normal float64 value, 2^-1022, to
           2^-30, by factors of 2^10, at ``eps = 0``. The 2 sweeps of ``d`` split the levels at 2^-30, where they meet,
           because a grid has a single step size: steps of 2^0.25 down to 2^-1000 would give about 3900 candidates,

@@ -40,8 +40,8 @@ _FAMILY_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula
 
 @pytest.mark.parametrize("formula", _FAMILY_FORMULAS, ids=[formula.label for formula in _FAMILY_FORMULAS])
 def test_c_shifts_x_by_c_itself(formula):
-    """At every candidate, ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, at 11 x-values across the interval and 5
-    values of ``c`` in ``[-0.1, 0.1]``, so the formula shifts x by ``c`` itself, as its `effect_of_c` says."""
+    """At every candidate, ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, at x-values across the interval and values
+    of ``c`` in ``[-0.1, 0.1]``, so the formula shifts x by ``c`` itself, as its `effect_of_c` says."""
     # --- arrange ----------------------
     candidates = formula.build_all_candidates()
 
@@ -115,7 +115,7 @@ def test_weierstrass_function_at_alpha_1_has_slope_0_at_one_half_for_an_even_n(n
 #  Riemann non-differentiable function
 # ==================================================================================================
 @pytest.mark.parametrize("n", [1, 7, 64, 1024])
-def test_riemann_function_agrees_with_mpmath(n):
+def test_riemann_non_differentiable_function_agrees_with_mpmath(n):
     """`RiemannNonDifferentiableFunction` at ``d = 0`` agrees with its sum computed by mpmath, to within a relative
     1e-12."""
     # --- arrange ----------------------
@@ -129,7 +129,7 @@ def test_riemann_function_agrees_with_mpmath(n):
             assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=1e-13), x
 
 
-def test_riemann_function_at_level_0_has_1_root():
+def test_riemann_non_differentiable_function_at_level_0_has_1_root():
     """At ``d = 0`` and ``c = 0``, every candidate of `RiemannNonDifferentiableFunction` is negative on
     ``[-1/2, 0)`` and positive on ``(0, 1/2]``, at x-values 0.005 apart, and largest at 1/2, so its 1 root lies at 0."""
     # --- arrange ----------------------
@@ -146,7 +146,7 @@ def test_riemann_function_at_level_0_has_1_root():
 
 
 @pytest.mark.parametrize("n", [1, 2, 3, 10, 1024, 4096])
-def test_riemann_function_bounds_d_by_its_value_at_one_half(n):
+def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n):
     """``R(1/2)`` is the sum of ``1/k^2`` over the odd ``k <= n``, and `is_param_tuple_valid` accepts every ``d`` below
     it and no ``d`` at or above it."""
     # --- arrange ----------------------
@@ -165,11 +165,7 @@ def test_riemann_function_bounds_d_by_its_value_at_one_half(n):
 # ==================================================================================================
 #  Takagi-Landsberg function
 # ==================================================================================================
-def _takagi_landsberg_function(n, r, alpha):
-    """Return ``T(u)`` of `TakagiLandsbergFunction` as a function of ``u``, from f at ``c = 0`` and the level 0."""
-    xc_fun = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), alpha, 0.0))
-    return lambda u: xc_fun(u, 0.0)
-
+# Several tests bind the formula at d = 0, a level that the formula's conditions leave out.
 
 # Each entry holds an x-value and the value of the blancmange curve there.
 BLANCMANGE_VALUES = [
@@ -185,20 +181,20 @@ def test_takagi_landsberg_function_in_base_2_at_alpha_1_is_the_blancmange_curve(
     """At ``r = 2`` and ``alpha = 1``, the 41 terms of the sweep of ``n`` give the blancmange curve's known values to
     within 1e-12; the terms beyond the 41st add less than ``2^-40``."""
     # --- arrange ----------------------
-    blancmange = _takagi_landsberg_function(41, 2, 1.0)
+    blancmange = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 1.0, 0.0))
 
     # --- act / assert -----------------
-    assert blancmange(u) == pytest.approx(expected, rel=0.0, abs=1e-12)
+    assert blancmange(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-12)
 
 
 def test_takagi_landsberg_function_in_base_2_at_alpha_2_is_a_parabola():
     """At ``r = 2`` and ``alpha = 2``, the 41 terms give ``2*u*(1 - u)`` on ``[0, 1]``, to within 1e-15."""
     # --- arrange ----------------------
-    takagi_landsberg = _takagi_landsberg_function(41, 2, 2.0)
+    takagi_landsberg = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 2.0, 0.0))
 
     # --- act / assert -----------------
     for u in (0.0, 0.01, 0.1, 0.2, 0.25, 1.0 / 3.0, 0.45, 0.5, 0.7, 0.99, 1.0):
-        assert takagi_landsberg(u) == pytest.approx(2.0 * u * (1.0 - u), rel=0.0, abs=1e-15), u
+        assert takagi_landsberg(u, 0.0) == pytest.approx(2.0 * u * (1.0 - u), rel=0.0, abs=1e-15), u
 
 
 @pytest.mark.parametrize("n, r", [(41, 2), (26, 3), (13, 10), (10, 20)])
@@ -206,17 +202,17 @@ def test_takagi_landsberg_function_is_even_and_1_periodic(n, r):
     """At ``alpha = 1`` in several bases, ``T(-u) = T(u)`` and ``T(u + 1) = T(u)`` to within 1e-13, the rounding of
     ``u + 1`` and of the terms."""
     # --- arrange ----------------------
-    takagi_landsberg = _takagi_landsberg_function(n, r, 1.0)
+    takagi_landsberg = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), 1.0, 0.0))
 
     # --- act / assert -----------------
     for u in (0.01, 0.1, 0.123456789, 0.3, 0.45):
-        assert takagi_landsberg(-u) == pytest.approx(takagi_landsberg(u), rel=0.0, abs=1e-13), u
-        assert takagi_landsberg(u + 1.0) == pytest.approx(takagi_landsberg(u), rel=0.0, abs=1e-13), u
+        assert takagi_landsberg(-u, 0.0) == pytest.approx(takagi_landsberg(u, 0.0), rel=0.0, abs=1e-13), u
+        assert takagi_landsberg(u + 1.0, 0.0) == pytest.approx(takagi_landsberg(u, 0.0), rel=0.0, abs=1e-13), u
 
 
 def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_more_in_an_odd_base():
     """In the sweep of ``r``, ``T(1/2)`` is exactly 1/2 for an even ``r``, and ``(1/2)*sum(k = 0 … n-1) r^-k`` for an
-    odd ``r``, so the level, below 1/2, lies below f at the upper bound at ``c = 0``."""
+    odd ``r``, so f, whose level lies below 1/2, is positive at the upper bound at ``c = 0``."""
     # --- arrange ----------------------
     level = 10.0**-0.5
     formula = FormulaRegistry.formula_from_number((2, 8, 3))
@@ -229,7 +225,7 @@ def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_m
     # --- act / assert -----------------
     for candidate in candidates:
         n, r, _, _ = candidate.id.param_values
-        value_at_one_half = _takagi_landsberg_function(n, r, 1.0)(0.5)
+        value_at_one_half = formula.bind_xc_fun((n, r, 1.0, 0.0))(0.5, 0.0)
         if r % 2 == 0:
             assert value_at_one_half == 0.5, candidate.id
         else:
@@ -240,7 +236,7 @@ def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_m
 
 def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
     """The table of the sweep of ``r`` holds the bases 2 to 20, each with the largest ``n`` for which
-    ``r^(n - 1) <= 2^40``, and its row at ``r = 2`` is the tuple that the sweeps of ``n``, ``alpha`` and ``d`` share."""
+    ``r^(n - 1) <= 2^40``, and its row at ``r = 2`` is the tuple common to the sweeps of ``n``, ``alpha`` and ``d``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 3))
     (table,) = [recipe for recipe in formula.recipes() if isinstance(recipe, ParamTable)]
@@ -261,13 +257,13 @@ def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
 # Each entry holds a formula's number, and which of its candidates the test checks, as a function of the parameter
 # values: the candidates of the Riemann function at d = 0 have their root at 0, the first midpoint, so the test leaves
 # them out.
-FORMULAS_WITHOUT_A_BAND_OF_EXACT_ZEROS = [
+FORMULA_NUMBERS_WITHOUT_A_BAND_OF_EXACT_ZEROS = [
     pytest.param((2, 8, 2), lambda param_values: param_values[1] > 0.0, id="riemann_non_differentiable_function"),
     pytest.param((2, 8, 3), lambda param_values: True, id="takagi_landsberg_function"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, is_checked", FORMULAS_WITHOUT_A_BAND_OF_EXACT_ZEROS)
+@pytest.mark.parametrize("formula_number, is_checked", FORMULA_NUMBERS_WITHOUT_A_BAND_OF_EXACT_ZEROS)
 def test_bisection_meets_no_exact_zero_of_f(formula_number, is_checked):
     """At ``c = 0``, bisection's 40 midpoints never make f exactly 0, so no band of exact zeros around a root is as
     wide as the interval that bisection leaves, and the formula needs no tiny linear term."""
@@ -303,10 +299,10 @@ INCREASING_FORMULA_NUMBERS = [
 @pytest.mark.parametrize("formula_number", INCREASING_FORMULA_NUMBERS)
 def test_singular_functions_increase_and_change_sign_once(formula_number):
     """At ``c = 0``, every candidate is negative at its lower bound, positive at its upper bound, and nondecreasing at
-    1001 x-values across its interval, so it changes sign once.
+    x-values across its interval, so it changes sign once.
 
-    The order of the sums from ``-d`` can make a value 1 ulp smaller than the value at the x-value before it, next to
-    a rational where the function is flat, so the test allows a decrease of 1e-15.
+    Summing from ``-d`` can make a value 1 ulp smaller than the value at the x-value before it, next to a rational
+    where the function is flat, so the test allows a decrease of 1e-15.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -321,51 +317,51 @@ def test_singular_functions_increase_and_change_sign_once(formula_number):
 # ==================================================================================================
 #  Cantor function
 # ==================================================================================================
-def _cantor_function(n):
-    """Return ``C_n``: the formula at ``y0 = 0`` and ``d = 0``, a level that the formula's conditions leave out."""
-    xc_fun = FormulaRegistry.formula_from_number((2, 8, 4)).bind_xc_fun((float(n), 0.0, 0.0))
-    return lambda u: xc_fun(u, 0.0)
+# Several tests bind the formula at y0 = 0 and d = 0, a level that the formula's conditions leave out.
 
 
 def _cantor_function_in_exact_arithmetic(u, n):
     """Return ``C_n(u)`` for a `Fraction` ``u``, from the ternary digits of its fractional part."""
     whole = math.floor(u)
     t = u - whole
-    result = Fraction(0)
+    total = Fraction(0)
     scale = Fraction(1, 2)
     for _ in range(n):
         t *= 3
         digit = math.floor(t)
         t -= digit
         if digit == 1:
-            return whole + result + scale
+            return whole + total + scale
         elif digit == 2:
-            result += scale
+            total += scale
         scale /= 2
-    return whole + result + 2 * scale * t
+    return whole + total + 2 * scale * t
 
 
 @pytest.mark.parametrize("n", [1, 2, 7, 25])
 def test_cantor_function_is_self_similar_and_symmetric(n):
     """At the dyadic x-values ``k/2^12``, ``C_n(u/3) = C_(n-1)(u)/2`` and ``C_n(1 - u) = 1 - C_n(u)`` hold exactly."""
     # --- arrange ----------------------
-    cantor_n = _cantor_function(n)
-    cantor_n_minus_1 = _cantor_function(n - 1)
+    cantor_n = FormulaRegistry.formula_from_number((2, 8, 4)).bind_xc_fun((float(n), 0.0, 0.0))
+    cantor_n_minus_1 = FormulaRegistry.formula_from_number((2, 8, 4)).bind_xc_fun((float(n - 1), 0.0, 0.0))
 
     # --- act / assert -----------------
     for k in range(0, 2**12 + 1, 7):
         u = k / 2**12
-        assert cantor_n(1.0 - u) == 1.0 - cantor_n(u), u
+        assert cantor_n(1.0 - u, 0.0) == 1.0 - cantor_n(u, 0.0), u
         if 3 * k <= 2**12:
-            assert cantor_n(u) == 0.5 * cantor_n_minus_1(3.0 * u), u
+            assert cantor_n(u, 0.0) == 0.5 * cantor_n_minus_1(3.0 * u, 0.0), u
 
 
 def test_cantor_function_takes_its_known_values():
     """``C_n(1/2) = 1/2`` at every ``n`` of the recipes, and ``C_25(1/4)`` lies within ``2^-25`` of ``C(1/4) = 1/3``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 8, 4))
+
     # --- act / assert -----------------
     for n in range(1, 26):
-        assert _cantor_function(n)(0.5) == 0.5, n
-    assert _cantor_function(25)(0.25) == pytest.approx(1.0 / 3.0, abs=2.0**-25)
+        assert formula.bind_xc_fun((float(n), 0.0, 0.0))(0.5, 0.0) == 0.5, n
+    assert formula.bind_xc_fun((25.0, 0.0, 0.0))(0.25, 0.0) == pytest.approx(1.0 / 3.0, abs=2.0**-25)
 
 
 @pytest.mark.parametrize("n", [1, 7, 25, 33])
@@ -373,7 +369,7 @@ def test_cantor_function_agrees_with_its_construction_in_exact_arithmetic(n):
     """At random x-values, some below ``2^-8``, and at ``c`` that shifts ``u`` below 0, ``C_n`` agrees with its
     construction in exact arithmetic to within 1e-15."""
     # --- arrange ----------------------
-    cantor_n = _cantor_function(n)
+    cantor_n = FormulaRegistry.formula_from_number((2, 8, 4)).bind_xc_fun((float(n), 0.0, 0.0))
     rng = random.Random(n)
     u_values = [rng.random() for _ in range(200)] + [2.0 ** -rng.uniform(8.0, 30.0) for _ in range(50)]
     u_values += [-rng.random() for _ in range(50)]
@@ -381,7 +377,7 @@ def test_cantor_function_agrees_with_its_construction_in_exact_arithmetic(n):
     # --- act / assert -----------------
     for u in u_values:
         expected = float(_cantor_function_in_exact_arithmetic(Fraction(u), n))
-        assert cantor_n(u) == pytest.approx(expected, rel=0.0, abs=1e-15), u
+        assert cantor_n(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), u
 
 
 def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
@@ -402,13 +398,10 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
 # ==================================================================================================
 #  Minkowski question-mark function
 # ==================================================================================================
-def _question_mark_function():
-    """Return ``?``: the formula at ``d = 0`` and ``eps = 0``, a level that the formula's conditions leave out."""
-    xc_fun = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
-    return lambda u: xc_fun(u, 0.0)
+# Several tests bind the formula at d = 0 and eps = 0, a level that the formula's conditions leave out.
 
 
-def _question_mark_function_in_exact_arithmetic(u):
+def _minkowski_question_mark_function_in_exact_arithmetic(u):
     """Return ``?(u)`` for a `Fraction` ``u``, from the partial quotients of its continued fraction."""
     whole = math.floor(u)
     t = u - whole
@@ -425,46 +418,46 @@ def _question_mark_function_in_exact_arithmetic(u):
     return total
 
 
-def test_question_mark_function_takes_its_known_values():
+def test_minkowski_question_mark_function_takes_its_known_values():
     """``?(1/3) = 1/4``, ``?(2/3) = 3/4``, ``?(1/phi) = 2/3`` and ``?(1/(k + 1)) = 2^-k`` for ``k`` from 1 to 60.
 
     ``?`` is flat at a rational, so at the float nearest to a rational it is exactly the dyadic value. At ``1/phi``,
     ``?`` is steep: the float nearest to ``1/phi`` lies about 1e-17 from it, which moves ``?`` by about 1e-12.
     """
     # --- arrange ----------------------
-    question_mark = _question_mark_function()
+    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
 
     # --- act / assert -----------------
-    assert question_mark(1.0 / 3.0) == 0.25
-    assert question_mark(2.0 / 3.0) == 0.75
-    assert question_mark(0.5 * (math.sqrt(5.0) - 1.0)) == pytest.approx(2.0 / 3.0, rel=0.0, abs=1e-11)
+    assert question_mark(1.0 / 3.0, 0.0) == 0.25
+    assert question_mark(2.0 / 3.0, 0.0) == 0.75
+    assert question_mark(0.5 * (math.sqrt(5.0) - 1.0), 0.0) == pytest.approx(2.0 / 3.0, rel=0.0, abs=1e-11)
     for k in range(1, 61):
-        assert question_mark(1.0 / (k + 1)) == 2.0**-k, k
+        assert question_mark(1.0 / (k + 1), 0.0) == 2.0**-k, k
 
 
-def test_question_mark_function_is_symmetric_and_odd():
+def test_minkowski_question_mark_function_is_symmetric_and_odd():
     """``?(1 - u) = 1 - ?(u)`` and ``?(-u) = -?(u)``, to within 1e-15, at random x-values."""
     # --- arrange ----------------------
-    question_mark = _question_mark_function()
+    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
     rng = random.Random(5)
 
     # --- act / assert -----------------
     for u in (rng.random() for _ in range(200)):
-        assert question_mark(1.0 - u) == pytest.approx(1.0 - question_mark(u), rel=0.0, abs=1e-15), u
-        assert question_mark(-u) == pytest.approx(-question_mark(u), rel=0.0, abs=1e-15), u
+        assert question_mark(1.0 - u, 0.0) == pytest.approx(1.0 - question_mark(u, 0.0), rel=0.0, abs=1e-15), u
+        assert question_mark(-u, 0.0) == pytest.approx(-question_mark(u, 0.0), rel=0.0, abs=1e-15), u
 
 
-def test_question_mark_function_agrees_with_its_sum_in_exact_arithmetic():
+def test_minkowski_question_mark_function_agrees_with_its_sum_in_exact_arithmetic():
     """At random x-values at or above ``2^-9``, ``?`` agrees with its sum in exact arithmetic to within 1e-15."""
     # --- arrange ----------------------
-    question_mark = _question_mark_function()
+    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
     rng = random.Random(3)
     u_values = [rng.uniform(2.0**-9, 1.0) for _ in range(200)] + [2.0 ** -rng.uniform(0.0, 9.0) for _ in range(50)]
 
     # --- act / assert -----------------
     for u in u_values:
-        expected = float(_question_mark_function_in_exact_arithmetic(Fraction(u)))
-        assert question_mark(u) == pytest.approx(expected, rel=0.0, abs=1e-15), u
+        expected = float(_minkowski_question_mark_function_in_exact_arithmetic(Fraction(u)))
+        assert question_mark(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), u
 
 
 # Each entry holds a dyadic level and its root, the rational ?^-1(d), as a float.
@@ -478,7 +471,7 @@ DYADIC_LEVELS_AND_ROOTS = [
 @pytest.mark.parametrize("d, root", DYADIC_LEVELS_AND_ROOTS)
 def test_tiny_linear_term_keeps_f_from_0_next_to_the_root_of_a_dyadic_level(d, root):
     """At a dyadic level, f is exactly 0 at the root's float and its 2 neighbors without the tiny linear term; with
-    it, f is 0 only at the root's float and has the root's sign on each side, so the root lies where Conway's box
+    it, f is 0 only at the root's float, negative below it and positive above it, so the root lies where Conway's box
     function puts it: ``?^-1(3/8) = 2/5``, ``?^-1(5/16) = 3/8`` and ``?^-1(2^-k) = 1/(k + 1)``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 5))
@@ -493,7 +486,7 @@ def test_tiny_linear_term_keeps_f_from_0_next_to_the_root_of_a_dyadic_level(d, r
     assert f_with_term(above, 0.0) > 0.0
 
 
-def test_question_mark_function_below_2_to_the_minus_9_stays_below_the_smallest_level():
+def test_minkowski_question_mark_function_below_2_to_the_minus_9_stays_below_the_smallest_level():
     """At the smallest valid level, ``2^-511 = ?(2^-9)``, f is exactly 0 at ``2^-9``, and negative and nondecreasing at
     x-values below it, where the formula approximates ``?``; next to ``2^-9``, the approximation is within a relative
     1e-12 of ``2^-511``, so it joins the exact values without a jump."""
@@ -515,52 +508,49 @@ def test_question_mark_function_below_2_to_the_minus_9_stays_below_the_smallest_
 # ==================================================================================================
 #  Salem singular function
 # ==================================================================================================
-def _salem_function(q):
-    """Return ``L_q``: the formula at ``d = 0``, a level that the formula's conditions leave out, at any ``q``."""
-    xc_fun = FormulaRegistry.formula_from_number((2, 8, 6)).bind_xc_fun((q, 0.0))
-    return lambda u: xc_fun(u, 0.0)
+# Several tests bind the formula at d = 0, a level that the formula's conditions leave out.
 
 
 @pytest.mark.parametrize("q", [0.01, 0.1, 0.25, 0.4, 0.49])
-def test_salem_function_satisfies_its_functional_equations(q):
+def test_salem_singular_function_satisfies_its_functional_equations(q):
     """``L_q(u/2) = q*L_q(u)`` and ``L_q((1 + u)/2) = q + (1 - q)*L_q(u)``, to within 1e-15, at random dyadic
     x-values with 30 binary digits."""
     # --- arrange ----------------------
-    salem_q = _salem_function(q)
+    salem_q = FormulaRegistry.formula_from_number((2, 8, 6)).bind_xc_fun((q, 0.0))
     rng = random.Random(6)
 
     # --- act / assert -----------------
     for u in (rng.randrange(2**30) / 2**30 for _ in range(200)):
-        assert salem_q(0.5 * u) == pytest.approx(q * salem_q(u), rel=0.0, abs=1e-15), u
-        assert salem_q(0.5 * (1.0 + u)) == pytest.approx(q + (1.0 - q) * salem_q(u), rel=0.0, abs=1e-15), u
+        assert salem_q(0.5 * u, 0.0) == pytest.approx(q * salem_q(u, 0.0), rel=0.0, abs=1e-15), u
+        assert salem_q(0.5 * (1.0 + u), 0.0) == pytest.approx(q + (1.0 - q) * salem_q(u, 0.0), rel=0.0, abs=1e-15), u
 
 
 @pytest.mark.parametrize("q", [0.01, 0.25, 0.49])
-def test_salem_function_mirrors_at_1_minus_q(q):
+def test_salem_singular_function_mirrors_at_1_minus_q(q):
     """``L_(1 - q)(u) = 1 - L_q(1 - u)``, to within 1e-15, so ``q`` above 1/2 gives the mirror images of ``q`` below
     it; the test evaluates ``L`` at ``1 - q``, which the formula's conditions leave out."""
     # --- arrange ----------------------
-    salem_q = _salem_function(q)
-    salem_1_minus_q = _salem_function(1.0 - q)
+    salem_q = FormulaRegistry.formula_from_number((2, 8, 6)).bind_xc_fun((q, 0.0))
+    salem_1_minus_q = FormulaRegistry.formula_from_number((2, 8, 6)).bind_xc_fun((1.0 - q, 0.0))
     rng = random.Random(7)
 
     # --- act / assert -----------------
     for u in (rng.randrange(2**30) / 2**30 for _ in range(200)):
-        assert salem_1_minus_q(u) == pytest.approx(1.0 - salem_q(1.0 - u), rel=0.0, abs=1e-15), u
+        assert salem_1_minus_q(u, 0.0) == pytest.approx(1.0 - salem_q(1.0 - u, 0.0), rel=0.0, abs=1e-15), u
 
 
-def test_salem_function_at_q_one_half_is_the_identity():
+def test_salem_singular_function_at_q_one_half_is_the_identity():
     """``L_(1/2)(u) = u`` exactly at random x-values: the sum adds the binary digits of ``u`` back up."""
     # --- arrange ----------------------
-    salem_one_half = _salem_function(0.5)
+    salem_one_half = FormulaRegistry.formula_from_number((2, 8, 6)).bind_xc_fun((0.5, 0.0))
     rng = random.Random(8)
 
     # --- act / assert -----------------
     for u in (rng.random() for _ in range(200)):
-        assert salem_one_half(u) == u
+        assert salem_one_half(u, 0.0) == u
 
 
-def test_salem_function_is_not_0_next_to_the_root_at_one_half():
+def test_salem_singular_function_is_not_0_next_to_the_root_at_one_half():
     """At ``d = q``, f is exactly 0 at the root 1/2, and not 0 at ``1/2 + 2^-k`` and ``1/2 - 2^-k`` for ``k`` up to 52,
     because f is summed from ``-d``; on the right of 1/2, f shrinks as ``delta^(log2(1/q))``."""
     # --- arrange ----------------------
@@ -584,7 +574,7 @@ def test_salem_function_is_not_0_next_to_the_root_at_one_half():
 #  Odd functions and roots that accumulate at 0
 # ==================================================================================================
 # Each entry holds a formula's number and a predicate on a candidate's parameter values that selects the odd candidates.
-ODD_CANDIDATES = [
+FORMULA_NUMBERS_WITH_ODD_CANDIDATES = [
     pytest.param(
         (2, 8, 2), lambda param_values: param_values[1] == 0.0, id="riemann_non_differentiable_function_at_d_0"
     ),
@@ -594,7 +584,7 @@ ODD_CANDIDATES = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, is_odd", ODD_CANDIDATES)
+@pytest.mark.parametrize("formula_number, is_odd", FORMULA_NUMBERS_WITH_ODD_CANDIDATES)
 def test_odd_candidates_are_exactly_odd(formula_number, is_odd):
     """At ``c = 0``, ``f(-x) = -f(x)`` exactly at x-values from the bound down to 1e-20, for every candidate whose
     function is odd."""
@@ -611,7 +601,7 @@ def test_odd_candidates_are_exactly_odd(formula_number, is_odd):
 
 # Each entry holds a formula's number, its positive root of index ``k`` as a function of the parameter values and ``k``,
 # and the values of ``k`` that the test checks.
-ROOTS = [
+FORMULA_NUMBERS_WITH_ACCUMULATING_ROOTS = [
     pytest.param((2, 8, 7), lambda alpha, beta, k: (k * math.pi) ** (-1.0 / beta), range(1, 5), id="chirp"),
     pytest.param(
         (2, 8, 8),
@@ -622,8 +612,8 @@ ROOTS = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, root, ks", ROOTS)
-def test_roots_are_sign_changes(formula_number, root, ks):
+@pytest.mark.parametrize("formula_number, root_of_index, ks", FORMULA_NUMBERS_WITH_ACCUMULATING_ROOTS)
+def test_roots_are_sign_changes(formula_number, root_of_index, ks):
     """At ``c = 0``, every candidate changes sign across each of its 4 largest positive roots: ``(k*pi)^(-1/beta)`` of
     `Chirp`, ``exp(-(k + 1/2)*pi/beta)`` of `LogPeriodicOscillation`.
 
@@ -637,7 +627,7 @@ def test_roots_are_sign_changes(formula_number, root, ks):
     for candidate in formula.build_all_candidates():
         alpha, beta = candidate.id.param_values
         for k in ks:
-            r = root(alpha, beta, k)
+            r = root_of_index(alpha, beta, k)
             value_below = candidate.xc_fun(r * (1.0 - 1e-6), 0.0)
             value_above = candidate.xc_fun(r * (1.0 + 1e-6), 0.0)
             assert value_below != 0.0, (candidate.id, k)
@@ -673,17 +663,17 @@ def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
     resolution, the function on that band is exactly ``TINY_LINEAR_TERM_SLOPE*u``, which is not 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 7))
-    # 40 halvings of the interval [-1, 1] leave an interval 2^-39 wide
+    # bisection's 40 halvings of the interval [-1, 1] leave an interval 2^-39 wide
     resolution_on_the_interval = 2.0**-39
-    candidates = []
+    candidates_and_band_edges = []
     for candidate in formula.build_all_candidates():
         band_edge = sys.float_info.max ** (-1.0 / candidate.id.param_values[1])
         if band_edge > resolution_on_the_interval:
-            candidates.append((candidate, band_edge))
+            candidates_and_band_edges.append((candidate, band_edge))
 
     # --- act / assert -----------------
-    assert candidates
-    for candidate, band_edge in candidates:
+    assert candidates_and_band_edges
+    for candidate, band_edge in candidates_and_band_edges:
         for u in (0.5 * band_edge, 1e-3 * band_edge, -0.5 * band_edge):
             value = candidate.xc_fun(u, 0.0)
             assert value == TINY_LINEAR_TERM_SLOPE * u, (candidate.id, u)
@@ -740,7 +730,7 @@ POMPEIU_RATIONALS = sorted(
 )[:1024]
 
 
-def _pompeiu_sum_by_mpmath(x, p):
+def _pompeiu_function_by_mpmath(x, p):
     """Return ``P(x)``, the sum of ``k^(-p)*cbrt(x - q_k)`` over `POMPEIU_RATIONALS`, computed by mpmath."""
     u = mpmath.mpf(x)
     terms = []
@@ -760,7 +750,7 @@ def test_pompeiu_function_agrees_with_mpmath(p):
     # --- act / assert -----------------
     with mpmath.workdps(MPMATH_DIGITS):
         for x in (0.0, 0.1234567, 0.3141, 0.5, 0.7071, 1.0):
-            assert pompeiu(x, 0.0) == pytest.approx(float(_pompeiu_sum_by_mpmath(x, p)), rel=0.0, abs=1e-13), x
+            assert pompeiu(x, 0.0) == pytest.approx(float(_pompeiu_function_by_mpmath(x, p)), rel=0.0, abs=1e-13), x
 
 
 def test_pompeiu_function_weights_the_vertical_tangents_of_the_first_rationals_in_their_order():
@@ -839,15 +829,15 @@ def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 10))
-    candidates = []
+    candidates_and_band_edges = []
     for candidate in formula.build_all_candidates():
         band_edge = 746.0 ** (-1.0 / candidate.id.param_values[0])
         if band_edge > 2.0**-100:
-            candidates.append((candidate, band_edge))
+            candidates_and_band_edges.append((candidate, band_edge))
 
     # --- act / assert -----------------
     n_candidates_with_level = n_candidates_with_tiny_linear_term = 0
-    for candidate, band_edge in candidates:
+    for candidate, band_edge in candidates_and_band_edges:
         _, d, eps = candidate.id.param_values
         for u in (0.5 * band_edge, -0.5 * band_edge):
             value = candidate.xc_fun(u, 0.0)
@@ -875,7 +865,7 @@ N_VOLTERRA_STEPS = 20
 N_VOLTERRA_REFERENCE_STEPS = 26
 
 
-def _slope_of_t_squared_sin_one_over_t(s):
+def _slope_of_t_squared_sin_one_over_t_at_one_over_s(s):
     """Return the slope of ``t^2*sin(1/t)`` at ``t = 1/s``, ``2*sin(s)/s - cos(s)``, which is 0 where
     ``tan(s) = s/2``."""
     return 2 * mpmath.sin(s) / s - mpmath.cos(s)
@@ -903,11 +893,13 @@ def _volterra_function_by_mpmath(x, n_steps):
             s_min = mpmath.mpf(2 * 4**step)
             k = int(mpmath.floor(s_min / mpmath.pi))
             s = mpmath.findroot(
-                _slope_of_t_squared_sin_one_over_t, (k * mpmath.pi, (k + 0.5) * mpmath.pi), solver="anderson"
+                _slope_of_t_squared_sin_one_over_t_at_one_over_s,
+                (k * mpmath.pi, (k + 0.5) * mpmath.pi),
+                solver="anderson",
             )
             if s < s_min:
                 s = mpmath.findroot(
-                    _slope_of_t_squared_sin_one_over_t,
+                    _slope_of_t_squared_sin_one_over_t_at_one_over_s,
                     ((k + 1) * mpmath.pi, (k + 1.5) * mpmath.pi),
                     solver="anderson",
                 )
@@ -921,9 +913,9 @@ def _volterra_function_by_mpmath(x, n_steps):
     return (mpmath.mpf(0), mpmath.mpf(0))
 
 
-def _removed_intervals(first_step, last_step):
-    """Return the exact ends of 2 removed intervals of each step from `first_step` to `last_step`: one in the interval
-    left that starts at 0, and one in the interval left that ends at 3/8, the lower end of the first removed
+def _removed_intervals_toward_0_and_three_eighths(first_step, last_step):
+    """Return the exact ends of 2 removed intervals of each step from `first_step` to `last_step`: one in the remaining
+    interval that starts at 0, and one in the remaining interval that ends at 3/8, the lower end of the first removed
     interval."""
     removed_intervals = []
     for is_toward_three_eighths in (False, True):
@@ -962,7 +954,9 @@ def test_volterra_function_agrees_with_its_construction_by_mpmath():
     """
     # --- arrange ----------------------
     volterra = FormulaRegistry.formula_from_number((2, 8, 11)).bind_xc_fun((0.0,))
-    x_values = [0.005 * i for i in range(101)] + _x_values_in(_removed_intervals(1, N_VOLTERRA_STEPS))
+    x_values = [0.005 * i for i in range(101)] + _x_values_in(
+        _removed_intervals_toward_0_and_three_eighths(1, N_VOLTERRA_STEPS)
+    )
 
     # --- act / assert -----------------
     with mpmath.workdps(MPMATH_DIGITS):
@@ -976,7 +970,11 @@ def test_volterra_function_is_0_at_the_ends_of_the_removed_intervals():
     which lie on the Smith-Volterra-Cantor set."""
     # --- arrange ----------------------
     volterra = FormulaRegistry.formula_from_number((2, 8, 11)).bind_xc_fun((0.0,))
-    ends = [float(end) for interval in _removed_intervals(1, N_VOLTERRA_STEPS) for end in interval]
+    ends = [
+        float(end)
+        for interval in _removed_intervals_toward_0_and_three_eighths(1, N_VOLTERRA_STEPS)
+        for end in interval
+    ]
 
     # --- act / assert -----------------
     for x in (0.0, 1.0, *ends):
@@ -1020,7 +1018,9 @@ def test_volterra_function_steps_beyond_20_change_f_by_less_than_2_to_the_minus_
     formula = FormulaRegistry.formula_from_number((2, 8, 11))
     volterra = formula.bind_xc_fun((0.0,))
     smallest_level = min(candidate.id.param_values[0] for candidate in formula.build_all_candidates())
-    x_values = _x_values_in(_removed_intervals(N_VOLTERRA_STEPS + 1, N_VOLTERRA_REFERENCE_STEPS))
+    x_values = _x_values_in(
+        _removed_intervals_toward_0_and_three_eighths(N_VOLTERRA_STEPS + 1, N_VOLTERRA_REFERENCE_STEPS)
+    )
 
     # --- act / assert -----------------
     assert smallest_level == 2.0**-60
