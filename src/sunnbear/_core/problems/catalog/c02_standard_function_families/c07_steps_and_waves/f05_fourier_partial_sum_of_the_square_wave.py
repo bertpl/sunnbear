@@ -84,9 +84,11 @@ class SquareWaveFourierPartialSum(Formula):
           evaluation costs 2^12 sines.
         - The subset: 500 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
           subset holds roots up the steep part, next to the overshoot and among the ripples at every number of terms.
-          ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``, the
-          largest value at the upper bound of any ``n``. ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest,
-          so ``is_param_tuple_valid`` drops about 18 % of the subset's pairs.
+
+          - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
+            the largest value at the upper bound of any ``n``.
+          - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
+            has no root, so `is_param_tuple_valid` drops about 18 % of the subset's pairs.
         """
         return (
             ParamProductGrid(

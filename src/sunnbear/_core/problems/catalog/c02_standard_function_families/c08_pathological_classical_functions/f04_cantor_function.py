@@ -142,11 +142,11 @@ class CantorFunction(Formula):
         return (0.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 2 sweeps of ``d`` at ``n = 25``, and beside each a spread subset of ``n`` and ``d``.
+        """Return 4 recipes: 2 sweeps of ``d`` at ``n = 25``, and a subset of ``n`` and ``d`` at each sweep's ``y0``.
 
-        - The sweeps of ``d`` fix ``n = 25``, the Cantor function as far as bisection sees it: the pieces left after
-          25 steps, ``3^-25`` wide (about ``2^-39.6``), are the narrowest pieces of any step that are still wider than
-          what bisection's 40 halvings of the interval resolve.
+        - The sweeps of ``d`` fix ``n = 25``, the Cantor function as far as bisection's 40 halvings of the interval
+          resolve it: the pieces left after 25 steps, ``3^-25`` wide (about ``2^-39.6``), are the narrowest pieces of
+          any step that are still wider than what those halvings resolve.
           - At ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.1 in log10.
             Below about 10^-6.2, the root lies so close to the lower bound that calibration finds no c-range.
           - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.25 in
@@ -177,9 +177,9 @@ class CantorFunction(Formula):
                     ParamAxis("d", -10.0, -2.0, 0.25, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $10^{-10}$ to $10^{-2}$ at $\param{y0} = \frac{1}{4}$, levels "
-                    r"close to the plateau of value $\frac{1}{4}$, and $\param{n} = 25$, the Cantor function as far "
-                    "as bisection's 40 halvings of the interval resolve its steps."
+                    r"The sweep of $\param{d}$ from $10^{-10}$ to $10^{-2}$, levels close to the plateau of value "
+                    r"$\frac{1}{4}$, at $\param{y0} = \frac{1}{4}$ and $\param{n} = 25$, the Cantor function as far as "
+                    "bisection's 40 halvings of the interval resolve its steps."
                 ),
             ),
             ParamSubsetGrid(

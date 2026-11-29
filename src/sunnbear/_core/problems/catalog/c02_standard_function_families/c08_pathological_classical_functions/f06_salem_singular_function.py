@@ -157,7 +157,7 @@ class SalemSingularFunction(Formula):
           - levels across ``(0, 1)``: 200 pairs with ``d`` from 0.05 to 0.95, in steps of 0.05.
         - Where the root lies within about 2^-32 of a bound, calibration finds no c-range: where ``d`` lies below about
           ``L_q(2^-32) = q^32``, at a large ``q`` with a tiny level, or above about ``L_q(1 - 2^-32) = 1 - (1 - q)^32``,
-          at a small ``q`` with a large level. That holds for 14 of the subsets' 450 pairs.
+          at a small ``q`` with a large level. Calibration finds no c-range for 14 of the subsets' 450 pairs.
         """
         return (
             ParamCoupledGrid(

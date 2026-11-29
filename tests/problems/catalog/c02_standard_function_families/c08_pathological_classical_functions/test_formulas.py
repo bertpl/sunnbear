@@ -179,7 +179,7 @@ BLANCMANGE_VALUES = [
 
 @pytest.mark.parametrize("u, expected", BLANCMANGE_VALUES)
 def test_takagi_landsberg_function_in_base_2_at_alpha_1_is_the_blancmange_curve(u, expected):
-    """At ``r = 2`` and ``alpha = 1``, the 41 terms of the sweep of ``n`` give the blancmange curve's known values to
+    """At ``r = 2`` and ``alpha = 1``, the 41 terms of the sweep of ``d`` give the blancmange curve's known values to
     within 1e-12; the terms beyond the 41st add less than ``2^-40``."""
     # --- arrange ----------------------
     blancmange = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 1.0, 0.0))
@@ -237,7 +237,7 @@ def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_m
 
 def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
     """The table of the sweep of ``r`` holds the bases 2 to 20, each with the largest ``n`` for which
-    ``r^(n - 1) <= 2^40``, and its row at ``r = 2`` is the tuple common to the sweeps of ``n``, ``alpha`` and ``d``."""
+    ``r^(n - 1) <= 2^40``, and its row at ``r = 2`` is a tuple of the sweep of ``d``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 3))
     (table,) = [recipe for recipe in formula.recipes() if isinstance(recipe, ParamTable)]

@@ -108,7 +108,7 @@ class TakagiLandsbergFunction(Formula):
             ),
             (
                 r"The sweep of $\param{r}$ fixes the level at $\param{d} = 10^{-0.5}$, an irrational value, so that no "
-                r"root lies where the sum's terms end, as $\fn{T}(0.3) = 0.3$ in base 10."
+                r"root lies at an x-value where every term after some index is 0, such as 0.3 in base 10."
             ),
         ),
         param_conditions=(
@@ -146,8 +146,8 @@ class TakagiLandsbergFunction(Formula):
         """Return 3 recipes: the sweeps of ``d`` and of ``r`` at ``alpha = 1``, and a spread subset in base 2.
 
         - The sweep of ``d``: from 10^-2 to 10^-0.35, about 0.45, by factors of 10^0.05, at ``n = 41``, ``r = 2`` and
-          ``alpha = 1``, the classical Takagi function as far as bisection sees it: the 41st term's frequency, 2^40, is
-          the highest that bisection's 40 halvings of the interval resolve. The grid is logarithmic, because the levels
+          ``alpha = 1``, the classical Takagi function as far as bisection's 40 halvings of the interval resolve it: the
+          41st term's frequency, 2^40, is the highest that they resolve. The grid is logarithmic, because the levels
           span more than a decade. It starts at 10^-2 because a smaller level puts the root closer to the minimum at
           the lower bound, which narrows the c-range; it ends close below ``T(1/2) = 1/2``.
         - The sweep of ``r``: the bases from 2 to 20, which include van der Waerden's base 10, at ``alpha = 1`` and
@@ -156,11 +156,14 @@ class TakagiLandsbergFunction(Formula):
           lies at an x-value where every term after some index is 0, such as 0.3 in base 10.
         - The subset: 500 triples of ``n`` from 1 to 41, ``alpha`` from 1/2 to 2 in steps of 0.025, and ``d`` on the
           grid of the sweep of ``d``, in base 2, so that the subset holds every number of terms at every rate of decay
-          and level. At ``alpha = 2``, the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``. From
-          ``n = 7`` on, where the weights decay slowly and the level is small, from ``alpha`` up to about 0.85 at
-          ``d = 10^-2`` to ``d`` up to about 0.07 at ``alpha = 1/2``, the root lies so close to the lower bound that
-          calibration finds too narrow a c-range: about 4 % of the subset's triples. Below ``alpha = 1/2`` that region
-          grows quickly, to every level at ``alpha = 1/4``, so the subset starts at 1/2.
+          and level.
+
+          - The subset's ``alpha`` ends at 2, where the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
+          - From ``n = 7`` on, where the weights decay slowly and the level is small, the root lies so close to the
+            lower bound that calibration finds too narrow a c-range: at ``d = 10^-2`` for ``alpha`` up to about 0.85,
+            and at ``alpha = 1/2`` for ``d`` up to about 0.07, about 4 % of the subset's triples.
+          - Below ``alpha = 1/2`` the region where calibration finds too narrow a c-range grows quickly, to every level
+            at ``alpha = 1/4``, so the subset starts at 1/2.
         """
         # the table builds the level as a POW10 axis would, so that its row at r = 2 equals a tuple of the sweep of d
         level = ParamNotation.POW10.build_value_from_argument(-0.5)
