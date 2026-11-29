@@ -4,11 +4,12 @@ Dense parameter grids give candidates of 1 formula whose feature vectors lie clo
 cost of fine characterization and add little to the diversity of the benchmark suites, so the stage keeps, per formula
 and difficulty tier, only candidates that lie at least a minimum distance apart.
 
-The stage spaces each difficulty tier on its own. Per tier, it searches by bisection for a minimum distance at which it
-keeps at least the tier's target number of candidates.
+The stage spaces each difficulty tier on its own, because suite selection requires each suite to hold a share of test
+problems of each tier, and so needs enough candidates of each tier. Per tier, it searches by bisection for a minimum
+distance at which it keeps at least the tier's target number of candidates.
 
-A tier with fewer candidates than its target therefore loses only its near duplicates, and a scarce tier keeps a larger
-share of its candidates than a plentiful one.
+A tier with fewer candidates than its target gets the lower end of `SPACING_MIN_DISTANCE_RANGE` as its minimum distance,
+so it loses only its near duplicates, and a scarce tier keeps a larger share of its candidates than a plentiful one.
 """
 
 import math
@@ -38,9 +39,10 @@ SPACING_MIN_DISTANCE_RANGE = (1e-3, 10.0)
 SPACING_MIN_DISTANCE_RTOL = 1e-6
 
 # A tier's target number of kept candidates is this many times the number of test problems of that tier that the
-# largest benchmark suite holds. Fine characterization and suite selection run on every candidate that spacing keeps,
-# and fine characterization takes far longer per candidate than coarse characterization, so the ratio sets the cost of
-# the stages after spacing.
+# largest benchmark suite must hold, so the ratio sets the size of the candidate pool from which suite selection
+# selects. Fine characterization and suite selection run on every candidate that spacing keeps, and fine
+# characterization takes far longer per candidate than coarse characterization, so the ratio also sets the cost of the
+# stages after spacing.
 DEFAULT_SPACING_POOL_SIZE_RATIO = 16
 
 
@@ -54,11 +56,12 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
     (EDI) from coarse characterization, and spaces each tier on its own:
 
     - **the minimum distance:** per tier, the stage finds it by bisection within `SPACING_MIN_DISTANCE_RANGE`. At that
-      distance the stage keeps at least the tier's target number of the tier's candidates, over all formulas together,
-      and it keeps fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above that distance.
+      distance the stage keeps, over all formulas together, at least the tier's target number of candidates of that
+      tier, and it keeps fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above that distance.
       `_choose_min_distance` describes the search, and what it returns when the number of kept candidates does not
       reach the target inside the range;
-    - **a tier without a target** loses only its near duplicates, at the lower end of `SPACING_MIN_DISTANCE_RANGE`.
+    - **a tier without a target** gets the lower end of `SPACING_MIN_DISTANCE_RANGE` as its minimum distance, so it
+      loses only its near duplicates.
 
     The stage stores the minimum distance of each tier.
 
@@ -76,7 +79,9 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
       that order, is at least the tier's minimum distance.
 
     The stage drops each other candidate as a near duplicate, which is valid but not kept, and stores, for each dropped
-    candidate, the nearest kept candidate of the same formula and tier. When coarse characterization kept fewer than 2
+    candidate, the nearest kept candidate of the same formula and tier.
+
+    When coarse characterization kept fewer than 2
     candidates, it has no block scales; the stage then keeps every candidate, and stores the lower end of
     `SPACING_MIN_DISTANCE_RANGE` as the minimum distance of every tier.
 
@@ -98,7 +103,7 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
     def parameters(self) -> dict[str, int]:
         """Return the target number of kept candidates of each tier that has one, as 1 parameter per tier.
 
-        A manifest's parameter values are scalars, so the mapping of targets becomes 1 parameter per tier.
+        A manifest records only scalar parameter values.
         """
         return {
             f"target_n_kept_candidates_{tier.value.lower()}": self.target_n_kept_candidates_per_tier[tier]
@@ -187,9 +192,9 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
         it, not necessarily the largest such distance.
         """
         lower, upper = SPACING_MIN_DISTANCE_RANGE
-        if target_n_kept_candidates is None or (
-            cls._count_kept_candidates(vectors_per_formula, lower) < target_n_kept_candidates
-        ):
+        if target_n_kept_candidates is None:  # noqa: SIM114 (no target and too few candidates are separate cases)
+            return lower
+        elif cls._count_kept_candidates(vectors_per_formula, lower) < target_n_kept_candidates:
             return lower
         elif cls._count_kept_candidates(vectors_per_formula, upper) >= target_n_kept_candidates:
             return upper
@@ -233,7 +238,7 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
     ) -> Self:
         """Return the stage whose target of each tier is `pool_size_ratio` times the tier's count in `tier_counts`.
 
-        `tier_counts` holds, per tier, the number of test problems of that tier that the largest benchmark suite holds,
-        as `SuiteSelectionStage.largest_suite_tier_counts` returns it.
+        `tier_counts` holds, per tier, the number of test problems of that tier that the largest benchmark suite must
+        hold, as `SuiteSelectionStage.largest_suite_tier_counts` returns it.
         """
         return cls({tier: pool_size_ratio * count for tier, count in tier_counts.items()})

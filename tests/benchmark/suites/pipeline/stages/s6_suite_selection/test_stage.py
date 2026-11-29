@@ -14,7 +14,8 @@
 - every suite's diversity score is the score of its own test problems;
 - the stage records max-div's time per candidate and seed in its parameters;
 - the stage declares 1 selection spec per built-in series, in the order of the series;
-- `largest_suite_tier_counts` gives, per tier, the test problems of that tier that the largest suite must hold.
+- `largest_suite_tier_counts` gives, per tier, the number of test problems of that tier that the largest suite must
+  hold.
 """
 
 from collections import Counter

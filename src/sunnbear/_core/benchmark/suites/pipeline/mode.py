@@ -22,8 +22,8 @@ class PipelineMode(Enum):
     stage's pass over a formula's candidates and the objective of `select_diverse_problem_ids`, are the same in every
     mode.
 
-    The numbers of candidates that `SpacingStage` aims to keep per difficulty tier are the exception: they set how much
-    work the stages after spacing do, but they are the same in every mode, so that a draft run keeps about as many
+    `SpacingStage`'s target numbers of kept candidates per difficulty tier are the exception: they set how much work
+    the stages after spacing do, but they are the same in every mode, so that a draft run keeps about as many
     candidates for suite selection as a production run.
 
     Attributes:

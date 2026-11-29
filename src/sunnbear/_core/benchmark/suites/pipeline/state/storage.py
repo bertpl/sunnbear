@@ -40,8 +40,8 @@ class PipelineStateStorage:
         interval_bounds: Candidate generation's interval bounds of each candidate.
         c_ranges: Validation's c-range of each valid candidate.
         characterization_results: The results of each characterization stage, keyed by its `PipelineStageId`.
-        spacing_min_distances: The minimum distance that spacing chose for each difficulty tier, for its pass over each
-            formula's candidates of that tier.
+        spacing_min_distances: Spacing's minimum distance of each difficulty tier, for its pass over each formula's
+            candidates of that tier.
         nearest_kept_candidates: Spacing's nearest kept candidate of each candidate that it drops.
         difficulty_tiers: Suite selection's difficulty tier of each candidate that it receives.
         suite_selection_details: Suite selection's `SuiteSelectionDetails` of each suite that it selects, keyed by the

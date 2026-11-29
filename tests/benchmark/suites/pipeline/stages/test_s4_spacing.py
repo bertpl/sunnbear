@@ -85,8 +85,8 @@ def test_the_pass_goes_in_edi_order_and_keeps_the_candidates_far_enough_from_eve
     drops, nearest_kept_candidates, _ = _run_spacing(
         {
             "f99.1[p=1]": (24.0, (0.6, 0.0)),  # p=1 lies at 0.6 from p=2
-            "f99.1[p=2]": (22.0, (0.0, 0.0)),  # the lowest EDI
-            "f99.1[p=3]": (30.0, (3.0, 0.0)),  # the highest EDI
+            "f99.1[p=2]": (22.0, (0.0, 0.0)),  # p=2 has the lowest EDI
+            "f99.1[p=3]": (30.0, (3.0, 0.0)),  # p=3 has the highest EDI
             "f99.1[p=4]": (26.0, (1.2, 0.0)),  # p=4 lies at 1.2 from p=2 and at 1.8 from p=3
             "f99.1[p=5]": (28.0, (2.5, 0.0)),  # p=5 lies at 0.5 from p=3
             "f99.2": (22.0, (0.0, 0.0)),

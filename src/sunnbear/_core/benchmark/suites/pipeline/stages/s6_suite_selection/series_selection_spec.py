@@ -1,6 +1,5 @@
 """`SeriesSelectionSpec` holds a series of benchmark suites with its candidate group and its quotas."""
 
-import math
 from dataclasses import dataclass
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteSeries
@@ -32,15 +31,16 @@ class SeriesSelectionSpec:
     def largest_suite_tier_counts(self) -> dict[DifficultyTier, int]:
         """Return, per difficulty tier, the number of test problems of that tier that the largest suite must hold.
 
-        A tier's count is the size of the largest suite times the smallest share of the series' quota of that tier
-        alone, rounded down. A tier that no such quota requires is left out.
+        A tier's count is the size of the largest suite times the `min_share` of a quota whose group holds only that
+        tier, rounded down; with several such quotas, the largest of their counts. A tier that no such quota requires is
+        left out.
         """
         largest_suite_size = max(self.series.sizes)
         tier_counts: dict[DifficultyTier, int] = {}
         for quota in self.quotas:
             if isinstance(quota.group, DifficultyTierCandidateGroup) and len(quota.group.tiers) == 1:
                 (tier,) = quota.group.tiers
-                count = math.floor(quota.min_share * largest_suite_size)
+                count = quota.min_count_rounded_down(selection_size=largest_suite_size)
                 if count > 0:
                     tier_counts[tier] = max(tier_counts.get(tier, 0), count)
         return tier_counts

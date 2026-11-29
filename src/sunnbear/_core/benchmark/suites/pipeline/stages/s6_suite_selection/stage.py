@@ -189,10 +189,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
     @classmethod
     def largest_suite_tier_counts(cls) -> dict[DifficultyTier, int]:
-        """Return, per difficulty tier, the number of test problems of that tier that the largest suite must hold.
+        """Return, per tier, the largest number of test problems of that tier that a series' largest suite must hold.
 
-        Each tier's count is the largest of its `SeriesSelectionSpec.largest_suite_tier_counts` over the series; a tier
-        that no series requires is left out.
+        A tier's count is the largest of its counts in `SeriesSelectionSpec.largest_suite_tier_counts` over all series;
+        a tier that no series requires is left out.
         """
         tier_counts: dict[DifficultyTier, int] = {}
         for series_selection_spec in _SERIES_SELECTION_SPECS:

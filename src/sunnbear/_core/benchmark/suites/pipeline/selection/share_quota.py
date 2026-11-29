@@ -1,5 +1,6 @@
 """`ShareQuota` is a quota as a stage declares it: the shares of a selection that a group of candidates may hold."""
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Self
@@ -61,6 +62,10 @@ class ShareQuota:
                 min_count=int(min_count),
                 max_count=int(max_count),
             )
+
+    def min_count_rounded_down(self, *, selection_size: int) -> int:
+        """Return the smallest number of the group's candidates in a selection of `selection_size`, rounded down."""
+        return math.floor(self.min_share * selection_size)
 
     # --------------------------------------------------------------------------
     #  Factory methods

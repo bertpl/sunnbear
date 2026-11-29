@@ -1,6 +1,6 @@
-"""`SeriesSelectionSpec.largest_suite_tier_counts` gives, per tier, the test problems of that tier that the series'
-largest suite must hold: the largest suite's size times the smallest share of the quota of that tier alone, rounded
-down, leaving out a tier that no such quota requires."""
+"""`SeriesSelectionSpec.largest_suite_tier_counts` gives, per tier, the number of test problems of that tier that the
+series' largest suite must hold: the largest suite's size times the `min_share` of a quota whose group holds only that
+tier, rounded down, leaving out a tier that no such quota requires."""
 
 from fractions import Fraction
 
@@ -10,8 +10,9 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s6_suite_selection import S
 
 
 def test_the_tier_counts_follow_the_smallest_shares_of_the_quotas_of_1_tier():
-    """Tier A must hold a quarter and tier B at least an eighth of the largest suite; the quota of tiers C and D
-    together counts for neither tier, and the quota of tier D requires no test problem, so C and D are left out."""
+    """Exactly a quarter of the largest suite must be of tier A and at least an eighth of tier B; the quota of tiers C
+    and D together counts for neither tier, and the quota of tier D requires no test problem, so C and D are left
+    out."""
     # --- arrange ----------------------
     spec = SeriesSelectionSpec(
         series=SB_A_SERIES,

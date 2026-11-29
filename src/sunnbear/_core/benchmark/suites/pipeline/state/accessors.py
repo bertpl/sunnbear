@@ -183,7 +183,7 @@ class CoarseCharacterizationStateAccessor(CharacterizationStateAccessor):
 #  SpacingStateAccessor
 # ==================================================================================================
 class SpacingStateAccessor(PipelineStateAccessor):
-    """`SpacingStateAccessor` gives the coarse features and EDIs, and takes the stage's minimum distance.
+    """`SpacingStateAccessor` gives the coarse features, EDIs and tiers, and takes the minimum distance of each tier.
 
     The accessor also takes the nearest kept candidate of each candidate that the stage drops.
     """
@@ -206,7 +206,9 @@ class SpacingStateAccessor(PipelineStateAccessor):
     def coarse_difficulty_tiers(self) -> dict[ProblemId, DifficultyTier]:
         """Return the difficulty tier of each candidate that no stage has dropped, from its coarse EDI.
 
-        Coarse characterization's solves all use `DEFAULT_N_BISECTION_FEVALS`, as fine characterization's do.
+        Each tier's range of the EDI is relative to bisection's number of evaluations. Coarse characterization's solves
+        all use `DEFAULT_N_BISECTION_FEVALS`, as fine characterization's do, so a candidate's coarse and fine tiers use
+        the same ranges.
         """
         return {
             problem_id: DifficultyTier.from_edi(edi, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
@@ -214,7 +216,7 @@ class SpacingStateAccessor(PipelineStateAccessor):
         }
 
     def set_spacing_min_distances(self, min_distances: Mapping[DifficultyTier, float]) -> None:
-        """Store the minimum distance that the stage chose for each difficulty tier.
+        """Store the spacing stage's minimum distance of each difficulty tier.
 
         Raises:
             ValueError: If the minimum distances were stored before.
