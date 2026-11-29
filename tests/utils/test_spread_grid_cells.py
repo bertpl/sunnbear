@@ -116,7 +116,8 @@ def test_compute_generalized_golden_ratio_of_known_constants(n_dims, phi):
     assert compute_generalized_golden_ratio(n_dims=n_dims) == phi
 
 
-@pytest.mark.parametrize("n_dims", [1, 2, 3, 4, 8])
+# for 5 and 7 dimensions, bisection ends with the root nearer its lower bound; for the others, nearer its upper bound
+@pytest.mark.parametrize("n_dims", [1, 2, 3, 4, 5, 7, 8])
 def test_compute_generalized_golden_ratio_is_the_nearest_float_to_the_root(n_dims):
     """phi_d solves x^(d+1) = x + 1 more closely than either neighboring float64 value."""
     # --- act --------------------------
