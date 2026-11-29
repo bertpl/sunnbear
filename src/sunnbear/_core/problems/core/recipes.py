@@ -358,7 +358,8 @@ class ParamRecipe(ABC):
 class ParamGrid(ParamRecipe):
     """`ParamGrid` is the base class of a recipe that combines 1 axis per parameter into parameter tuples.
 
-    Each subclass combines the axes into parameter tuples in its own way, in `tuples`; the module docstring lists them.
+    Each subclass combines the axes into parameter tuples in its own way, in `tuples`; the module docstring lists the
+    subclasses.
     """
 
     axes: tuple[ParamAxis, ...]
@@ -392,7 +393,8 @@ class ParamProductGrid(ParamGrid):
 class ParamCoupledGrid(ParamGrid):
     """`ParamCoupledGrid` combines its axes into a coupled sweep, in which they advance together.
 
-    The axes advance together along 1 shared position in ``[0, 1]``, each at its own resolution (see `tuples`), so
+    The axes advance together as 1 shared position moves through ``[0, 1]``, each at its own resolution (see
+    `tuples`), so
     their lengths need not match, and the sweep has about as many tuples as the sum of the axes' lengths.
     """
 
@@ -450,7 +452,7 @@ class ParamCoupledGrid(ParamGrid):
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamSubsetGrid(ParamGrid):
-    """`ParamSubsetGrid` combines its axes into an evenly spread subset of `n_tuples` tuples of their product.
+    """`ParamSubsetGrid` combines its axes into an evenly spread subset of their product, of `n_tuples` tuples.
 
     For the `d` axes with more than 1 value, `select_spread_grid_cells` chooses the combinations, with the `2^d`
     corners included: every combination of these axes' first and last values is in the subset, and the values of
@@ -463,9 +465,9 @@ class ParamSubsetGrid(ParamGrid):
 
             - at least the length of the longest axis + `2^d - 2`, the smallest size at which every value of every
               axis is used with the `2^d` corners included;
-            - at most a quarter of the number of combinations: above that, `select_spread_grid_cells` has to swap
-              many indices to keep the combinations distinct, and the combinations left out cluster; for more
-              tuples, give an axis a finer step.
+            - at most a quarter of the number of combinations: above that, `select_spread_grid_cells` has to move
+              many combinations off their evenly spread positions to keep them distinct, and the combinations that
+              it leaves out form clusters; for more tuples, give an axis a finer step.
 
             With fewer than 2 axes of more than 1 value, the smallest size exceeds the largest, so a subset needs at
             least 2 such axes.
@@ -479,20 +481,18 @@ class ParamSubsetGrid(ParamGrid):
         Raises:
             ValueError: If `n_tuples` lies outside these sizes, or if no size lies between them.
         """
-        varied_lengths = [n_values for n_values in self._axis_lengths if n_values > 1]
+        axis_lengths = tuple(len(axis.values()) for axis in self.axes)
+        varied_lengths = [n_values for n_values in axis_lengths if n_values > 1]
         min_tuples = max(1, max(varied_lengths, default=1) + 2 ** len(varied_lengths) - 2)
-        max_tuples = math.prod(self._axis_lengths) // 4
+        max_tuples = math.prod(axis_lengths) // 4
         if not min_tuples <= self.n_tuples <= max_tuples:
             raise ValueError(
-                f"A ParamSubsetGrid of axes of lengths {self._axis_lengths} takes between {min_tuples} and "
+                f"A ParamSubsetGrid of axes of lengths {axis_lengths} takes between {min_tuples} and "
                 f"{max_tuples} tuples (got n_tuples={self.n_tuples})."
             )
 
     def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the subset's tuples: the corners first, then the others in the order of their cells.
-
-        The order of the cells is the one that `select_spread_grid_cells` returns.
-        """
+        """Materialize the subset's tuples in the order of `select_spread_grid_cells`, the corners first."""
         values_per_axis = [axis.values() for axis in self.axes]
         varied_axis_indices = [i_axis for i_axis, values in enumerate(values_per_axis) if len(values) > 1]
         cells = select_spread_grid_cells(
@@ -516,20 +516,12 @@ class ParamSubsetGrid(ParamGrid):
         An example: "An evenly spread subset of 500 of the $100 \times 125$ combinations of the parameters' values."
         The shape lists every axis's number of values, in tuple position order, an axis with 1 value included.
         """
-        shape = r" \times ".join(str(n_values) for n_values in self._axis_lengths)
+        shape = r" \times ".join(str(len(axis.values())) for axis in self.axes)
         return f"An evenly spread subset of {self.n_tuples} of the ${shape}$ combinations of the parameters' values."
 
     def texts_for_a_reader(self) -> tuple[str, ...]:
         """Return the grid's texts for a reader: those of every grid, then the subset's summary."""
         return (*super().texts_for_a_reader(), self.subset_summary)
-
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
-    @property
-    def _axis_lengths(self) -> tuple[int, ...]:
-        """Return each axis's number of values, in tuple position order."""
-        return tuple(len(axis.values()) for axis in self.axes)
 
 
 # ==================================================================================================

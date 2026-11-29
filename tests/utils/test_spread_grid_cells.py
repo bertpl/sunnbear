@@ -21,7 +21,7 @@ from sunnbear._core.utils.spread_grid_cells import select_spread_grid_cells
     ],
 )
 def test_select_spread_grid_cells(shape, include_corners, cells):
-    """The cells of a small grid follow the sequence's points, ranked per axis."""
+    """The cells of a small grid follow the R_d sequence's points, ranked per axis."""
     # --- arrange ----------------------
     n_selected = len(cells)
 
@@ -43,10 +43,12 @@ def test_select_spread_grid_cells(shape, include_corners, cells):
         ((20, 25, 30), 3750),
         ((5, 5, 5, 5), 156),
         ((4, 4), 4),
+        # the longest axis's length + 2^d - 2, the smallest size at which every index of every axis is used
+        ((10, 30, 20), 36),
     ],
 )
 def test_select_spread_grid_cells_with_corners(shape, n_selected):
-    """The cells are distinct, the corners come first, and each axis's counts are balanced, but at end indices."""
+    """The cells are distinct, the corners come first, and each axis's counts are balanced, except at end indices."""
     # --- act --------------------------
     cells = select_spread_grid_cells(n_selected=n_selected, shape=shape, include_corners=True)
 
@@ -64,6 +66,8 @@ def test_select_spread_grid_cells_with_corners(shape, n_selected):
         else:
             assert counts[[0, -1]].tolist() == [n_corners_per_end_index, n_corners_per_end_index]
             assert counts[1:-1].max() - counts[1:-1].min() <= 1
+        if n_selected >= max(shape) + 2**d - 2:
+            assert counts.min() >= 1
 
 
 @pytest.mark.parametrize(
@@ -83,22 +87,8 @@ def test_select_spread_grid_cells_without_corners(shape, n_selected):
         assert counts.max() - counts.min() <= 1
 
 
-def test_select_spread_grid_cells_uses_every_index_from_the_longest_axis_on():
-    """With the corners, every index of every axis is used once the size reaches the longest axis + 2^d - 2."""
-    # --- arrange ----------------------
-    shape = (10, 30, 20)
-    n_selected = max(shape) + 2 ** len(shape) - 2
-
-    # --- act --------------------------
-    cells = select_spread_grid_cells(n_selected=n_selected, shape=shape, include_corners=True)
-
-    # --- assert -----------------------
-    for axis, axis_length in enumerate(shape):
-        assert np.bincount(cells[:, axis], minlength=axis_length).min() >= 1
-
-
 def test_select_spread_grid_cells_spaces_cells_apart():
-    """On 100 x 125 cells, no 2 of 500 cells are neighbors, as no 2 of the sequence's first 500 points are close."""
+    """On 100 x 125 cells, no 2 of 500 cells are neighbors, as no 2 of the R_d sequence's first 500 points are close."""
     # --- act --------------------------
     cells = select_spread_grid_cells(n_selected=500, shape=(100, 125), include_corners=True)
 

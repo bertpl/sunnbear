@@ -16,12 +16,13 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
     2. With `include_corners`, the point nearest to each of the `2^d` corners of the unit cube is dropped, and the
        grid's corner cell takes its place.
     3. On each axis, the points are sorted by their coordinate and get the axis's indices in ascending order, so each
-       point keeps its place along the axis. A quota per index balances the counts per index, corners included.
+       point keeps its place along the axis. Each index gets a quota of points, so that every index holds about the
+       same number of cells, corners included.
     4. A point on a cell that an earlier point or a corner already holds swaps its index on 1 axis with a nearby
        point, so that both points end on free cells; the swap keeps every index's count.
 
     Rounding each coordinate to the nearest index would leave the counts per index uneven. Ranking the points gives
-    each index the count that its quota sets, and keeps each point's order along every axis, so the cells keep the
+    each index its quota, and keeps each point's order along every axis, so the cells keep the
     spacing of the sequence's points.
 
     Each index of each axis is used `floor(n_selected/n_j)` or `ceil(n_selected/n_j)` times, `n_j` the axis's
@@ -29,7 +30,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
     n_selected/2^(d-1)`, each end index holds only its `2^(d-1)` corners, and the inner indices share the other cells
     evenly.
 
-    The cells depend on `n_selected` as a whole: a size of `n_selected + 1` may change every cell but the corners.
+    The cells for 2 sizes are not nested: the cells for `n_selected + 1` may differ from those for `n_selected` in
+    every cell but the corners.
     The computation uses only additions, multiplications and divisions of floats, which round the same way on every
     platform, so the cells are the same on every platform.
 
@@ -49,8 +51,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
 
     Raises:
         ValueError: If `shape` is empty or has an axis shorter than 2, or if `n_selected` is out of range.
-        RuntimeError: If no swap moves a point off a taken cell, which happens only when `n_selected` is close to the
-            number of cells of the grid.
+        RuntimeError: If no swap moves a point off a cell that another point or a corner holds, which happens only
+            when `n_selected` is close to the number of cells of the grid.
     """
     d = len(shape)
     n_cells = math.prod(shape)
@@ -151,12 +153,11 @@ def _move_points_off_taken_cells(
 ) -> None:
     """Move each point on a taken cell, in place, by swapping its index on 1 axis with a neighbor in that axis's order.
 
-    The points are processed in order. A point on a cell that an earlier point or a corner holds swaps its index on 1
-    axis with another point, so every index keeps its count.
+    The points are processed in order; a cell is taken when an earlier point or a corner holds it, and a swap keeps
+    every index's count.
 
-    On each axis, the candidates are the points nearest to it in that axis's sorted order that have a different index.
-    Of the swaps that leave both points on cells that no other point or corner holds, the one that moves the points
-    least, as a fraction of the axis's length, is made.
+    Per axis, `_find_nearest_swap` gives the nearest swap that leaves both points on free cells; of these, the one
+    that moves the points least, as a fraction of the axis's length, is made.
 
     Args:
         indices: 1 row of cell indices per point, changed in place.
@@ -187,7 +188,6 @@ def _move_points_off_taken_cells(
                 )
                 if swap is not None:
                     index_distance, q = swap
-                    # the cost of a swap is how far it moves both points, as a fraction of the axis's length
                     cost = index_distance / shape[axis]
                     if best_swap is None or cost < best_swap[0]:
                         best_swap = (cost, axis, q)
@@ -214,29 +214,31 @@ def _find_nearest_swap(
     """Return a swap of point `p`'s index on `axis` that frees its cell, as `(index distance, q)`; None if none does.
 
     The candidates are the points with a different index on `axis` that lie nearest to `p` in the axis's sorted order:
-    the search widens 1 rank at a time and stops at the first distance that offers a valid swap. A swap is valid when
-    both points end on cells that no other point or corner holds. Among the candidates, the swap whose 2 indices differ
-    least wins.
+    the search widens 1 rank at a time and stops at the first rank distance that offers a valid swap.
+
+    A swap is valid when both points end on cells that no other point or corner holds. Among the candidates, the swap
+    whose 2 indices differ least wins.
 
     `p_rank` is the place of `p` in `order`, and `cell_counts` counts, per cell, the points and corners that hold it.
     """
     n_points = len(order)
     cell_p = tuple(indices[p].tolist())
-    best = None
-    for distance in range(1, n_points):
-        for q_rank in (p_rank - distance, p_rank + distance):
+    nearest_swap = None
+    for rank_distance in range(1, n_points):
+        for q_rank in (p_rank - rank_distance, p_rank + rank_distance):
             if 0 <= q_rank < n_points:
                 q = int(order[q_rank])
                 if indices[q, axis] != indices[p, axis]:
                     cell_q = tuple(indices[q].tolist())
-                    new_p = (*cell_p[:axis], cell_q[axis], *cell_p[axis + 1 :])
-                    new_q = (*cell_q[:axis], cell_p[axis], *cell_q[axis + 1 :])
-                    # a cell's count among the other points leaves out p and q, which leave their cells
-                    is_new_p_free = cell_counts[new_p] - (new_p == cell_p) - (new_p == cell_q) == 0
-                    is_new_q_free = cell_counts[new_q] - (new_q == cell_p) - (new_q == cell_q) == 0
+                    new_cell_p = (*cell_p[:axis], cell_q[axis], *cell_p[axis + 1 :])
+                    new_cell_q = (*cell_q[:axis], cell_p[axis], *cell_q[axis + 1 :])
+                    # subtract p and q from the new cells' counts, because both points move off their current cells
+                    is_new_cell_p_free = cell_counts[new_cell_p] - (new_cell_p == cell_p) - (new_cell_p == cell_q) == 0
+                    is_new_cell_q_free = cell_counts[new_cell_q] - (new_cell_q == cell_p) - (new_cell_q == cell_q) == 0
                     index_distance = abs(cell_q[axis] - cell_p[axis])
-                    if is_new_p_free and is_new_q_free and (best is None or index_distance < best[0]):
-                        best = (index_distance, q)
-        if best is not None:
-            return best
+                    is_valid = is_new_cell_p_free and is_new_cell_q_free
+                    if is_valid and (nearest_swap is None or index_distance < nearest_swap[0]):
+                        nearest_swap = (index_distance, q)
+        if nearest_swap is not None:
+            return nearest_swap
     return None
