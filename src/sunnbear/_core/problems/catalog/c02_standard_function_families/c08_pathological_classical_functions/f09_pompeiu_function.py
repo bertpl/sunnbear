@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 from sunnbear._core.utils.math_functions import real_root
@@ -125,11 +125,11 @@ class PompeiuFunction(Formula):
           next to a large vertical tangent, where the test problem is harder, such as ``d`` from 0.08 to 0.14.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", 1.1, 4.0, 0.02), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{p}$ from 1.1 to 4 at $\param{d} = 0$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.02)),
                 summary=r"The sweep of $\param{d}$ from $-1.2$ to 1.2 at $\param{p} = 2$.",
             ),

@@ -10,7 +10,7 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -118,7 +118,7 @@ class BernoulliPolynomial(Formula):
         where the next interval takes over.
         """
         return tuple(
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", lowest_degree, highest_degree, 2.0),
                     ParamAxis("a", a, a, 1.0),

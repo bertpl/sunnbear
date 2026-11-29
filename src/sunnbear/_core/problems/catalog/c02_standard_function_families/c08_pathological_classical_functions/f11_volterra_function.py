@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -163,7 +163,7 @@ class VolterraFunction(Formula):
           the empirical difficulty index down to 2^-20.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -60.0, -7.0, 0.25, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-60}$ to $2^{-7}$.",
             ),

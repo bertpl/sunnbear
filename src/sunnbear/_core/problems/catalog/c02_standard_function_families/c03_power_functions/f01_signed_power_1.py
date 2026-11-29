@@ -8,7 +8,7 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
@@ -85,7 +85,9 @@ class SignedPower1(Formula):
         term only in a narrow strip at each bound.
         """
         return (
-            ParamGrid(axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."),
+            ParamProductGrid(
+                axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."
+            ),
         )
 
     def is_param_tuple_valid(self, p: float) -> bool:

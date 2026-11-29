@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -155,11 +155,11 @@ class CantorFunction(Formula):
           10^-9 on, the core solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 25.0, 1.0), ParamAxis("y0", 0.0, 0.0, 1.0), ParamAxis("d", 0.3, 0.3, 1.0)),
                 summary=r"The sweep of $\param{n}$ from 1 to 25 at $\param{y0} = 0$ and $\param{d} = 0.3$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 25.0, 25.0, 1.0),
                     ParamAxis("y0", 0.0, 0.0, 1.0),
@@ -169,7 +169,7 @@ class CantorFunction(Formula):
                     r"The sweep of $\param{d}$ from $10^{-6}$ to $10^{-0.4}$ at $\param{n} = 25$ and $\param{y0} = 0$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 25.0, 25.0, 1.0),
                     ParamAxis("y0", 0.25, 0.25, 1.0),

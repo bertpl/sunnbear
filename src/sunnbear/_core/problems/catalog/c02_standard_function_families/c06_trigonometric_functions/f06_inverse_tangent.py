@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -108,11 +108,11 @@ class InverseTangent(Formula):
           except ``d = 1``.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", -10.0, 50.0, 0.25, ParamNotation.POW2), ParamAxis("d", 1.0, 1.0, 1.0)),
                 summary=r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{50}$ at $\param{d} = 1$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("b", 30.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -30.0, 0.0, 0.25, ParamNotation.POW2),

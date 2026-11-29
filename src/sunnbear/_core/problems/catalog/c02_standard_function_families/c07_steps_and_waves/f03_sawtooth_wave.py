@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -68,7 +68,7 @@ class SawtoothWave(Formula):
         few tuples of the benchmark's tuple set for many values of ``n``, and validation rejects those values.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
                 summary=r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 200, each once.",
             ),

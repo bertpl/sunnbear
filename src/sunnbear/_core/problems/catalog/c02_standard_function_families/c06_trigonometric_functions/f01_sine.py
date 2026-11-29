@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -65,11 +65,11 @@ class Sine(Formula):
           about ±1.47.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", -10.0, 0.9, 0.05, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{0.9}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", 0.05, 10.0, 0.05, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),),
                 summary=r"The odd values of $\param{b}$ nearest to $2^{0.05 i}$, for $i$ from 1 to 200, each once.",
             ),

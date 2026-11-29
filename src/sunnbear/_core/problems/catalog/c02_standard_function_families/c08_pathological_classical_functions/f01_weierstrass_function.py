@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -101,15 +101,15 @@ class WeierstrassFunction(Formula):
           terms decay so fast that it behaves almost like its first cosine.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.5, 0.5, 1.0)),
                 summary=r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = \frac{1}{2}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 26.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
                 summary=r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 1.0, 1.0, 1.0)),
                 summary=r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = 1$, the boundary case.",
             ),

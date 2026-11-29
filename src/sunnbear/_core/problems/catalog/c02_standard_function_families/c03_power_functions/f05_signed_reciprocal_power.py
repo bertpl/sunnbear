@@ -8,7 +8,7 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -85,7 +85,9 @@ class SignedReciprocalPower(Formula):
         `MAX_ABS_VALUE` on most of the interval.
         """
         return (
-            ParamGrid(axes=(power_axis(-3.0, 3.0),), summary=r"The sweep of $\param{p}$ from $10^{-3}$ to $10^{3}$."),
+            ParamProductGrid(
+                axes=(power_axis(-3.0, 3.0),), summary=r"The sweep of $\param{p}$ from $10^{-3}$ to $10^{3}$."
+            ),
         )
 
     def is_param_tuple_valid(self, p: float) -> bool:

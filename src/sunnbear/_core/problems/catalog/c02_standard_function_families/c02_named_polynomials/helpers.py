@@ -15,7 +15,7 @@ parameters does not produce far more parameter tuples:
 
 import math
 
-from sunnbear._core.problems.core import ParamAxis, ParamGrid, ParamNotation, ParamRounding
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRounding
 
 # The axis rounds ``10^(0.01*i)``, for ``i`` from 0 to 300, to the nearest integer, and yields each degree once: every
 # degree up to about 40, and above that only some degrees, with wider gaps as the degree rises.
@@ -25,7 +25,7 @@ from sunnbear._core.problems.core import ParamAxis, ParamGrid, ParamNotation, Pa
 #
 # The recipe's summary describes the axis, so a change to the axis needs the same change to the summary.
 CHEBYSHEV_LEGENDRE_DEGREE_AXIS = ParamAxis("n", 0.0, 3.0, 0.01, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
-CHEBYSHEV_LEGENDRE_RECIPE = ParamGrid(
+CHEBYSHEV_LEGENDRE_RECIPE = ParamProductGrid(
     axes=(CHEBYSHEV_LEGENDRE_DEGREE_AXIS,),
     summary=r"The degrees $\param{n}$ nearest to $10^{0.01 i}$, for $i$ from 0 to 300, each once.",
 )
@@ -110,7 +110,7 @@ def value_range_limit_latex(comparison: str) -> str:
     )
 
 
-def degree_sweep_within_value_range_limit(highest_swept_degree: int) -> ParamGrid:
+def degree_sweep_within_value_range_limit(highest_swept_degree: int) -> ParamProductGrid:
     """Return the recipe that sweeps every degree from 1 to `highest_swept_degree`, with a summary stating the limit.
 
     `highest_swept_degree` is the highest degree whose range of values is at most ``10^VALUE_RANGE_EXPONENT_LIMIT``;
@@ -121,4 +121,4 @@ def degree_sweep_within_value_range_limit(highest_swept_degree: int) -> ParamGri
         + value_range_limit_latex("at most")
         + "."
     )
-    return ParamGrid.decimal("n", 1.0, float(highest_swept_degree), 1.0, summary=summary)
+    return ParamProductGrid(axes=(ParamAxis("n", 1.0, float(highest_swept_degree), 1.0),), summary=summary)

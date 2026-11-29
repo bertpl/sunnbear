@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -60,7 +60,7 @@ class Exponential(Formula):
         2.7e43.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),),
                 summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$.",
             ),

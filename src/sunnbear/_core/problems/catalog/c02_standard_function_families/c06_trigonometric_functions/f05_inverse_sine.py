@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -75,10 +75,10 @@ class InverseSine(Formula):
         At ``d = 2^-0.1`` the interval is about ``[-0.067, 0.067]``, where ``asin`` is close to a line.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0),), summary=r"$\param{d} = 0$, the whole domain of $\arcsin$."
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, -0.1, 0.1, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.1}$.",
             ),

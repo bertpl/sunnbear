@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -75,7 +75,7 @@ class OneSidedLinearPlusPower(Formula):
         summary = (
             "The sweep of " + decimal_axis_text(power_axis) + r", combined with $\param{w}$ from $10^{-6}$ to $10^{6}$."
         )
-        return (ParamGrid(axes=(power_axis, weight_axis), summary=summary),)
+        return (ParamProductGrid(axes=(power_axis, weight_axis), summary=summary),)
 
     def is_param_tuple_valid(self, p: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

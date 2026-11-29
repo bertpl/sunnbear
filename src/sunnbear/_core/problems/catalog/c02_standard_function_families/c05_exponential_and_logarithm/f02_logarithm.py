@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -65,7 +65,7 @@ class Logarithm(Formula):
         conditions, so no benchmark suite holds a candidate with such a ``d``.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -15.0, -0.1, 0.1, ParamNotation.POW10),),
                 summary=r"The sweep of $\param{d}$ from $10^{-15}$ to $10^{-0.1}$.",
             ),

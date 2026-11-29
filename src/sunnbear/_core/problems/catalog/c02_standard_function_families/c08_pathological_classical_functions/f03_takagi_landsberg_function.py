@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamTable,
 )
@@ -169,7 +169,7 @@ class TakagiLandsbergFunction(Formula):
                 n += 1
             rows_of_the_sweep_of_r.append((float(n), float(r), 1.0, level))
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),
@@ -181,7 +181,7 @@ class TakagiLandsbergFunction(Formula):
                     r"$\param{d} = 10^{-0.5}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 41.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),
@@ -201,7 +201,7 @@ class TakagiLandsbergFunction(Formula):
                     r"base with the largest $\param{n}$ for which $\param{r}^{\param{n} - 1} \le 2^{40}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 41.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),

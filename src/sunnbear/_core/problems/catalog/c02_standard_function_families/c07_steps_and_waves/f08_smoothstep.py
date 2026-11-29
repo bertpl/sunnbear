@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -123,7 +123,7 @@ class Smoothstep(Formula):
           the same pattern as on the Heaviside step.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("b", -1.0, 40.0, 0.5, ParamNotation.POW2),
@@ -134,7 +134,7 @@ class Smoothstep(Formula):
                     r"$\param{d} = \frac{1}{2}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
@@ -142,7 +142,7 @@ class Smoothstep(Formula):
                 ),
                 summary=r"The clamped line, $\param{n} = 0$, at $\param{b} = 2^{10}$, $\param{d} = \frac{1}{2}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
@@ -153,7 +153,7 @@ class Smoothstep(Formula):
                     r"$\param{b} = 2^{10}$, $\param{d} = \frac{1}{2}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
