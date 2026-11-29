@@ -122,12 +122,12 @@ class BenchmarkSuitesBuildDetails:
         else:
             return dict(results.edis)
 
-    def spacing_min_distance(self) -> float | None:
-        """Return the minimum distance that the spacing stage chose for its pass over each formula's candidates.
+    def spacing_min_distances(self) -> dict[DifficultyTier, float] | None:
+        """Return the minimum distance that the spacing stage chose for each difficulty tier.
 
         Return ``None`` when spacing did not finish.
         """
-        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.spacing_min_distance)
+        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.spacing_min_distances)
 
     def nearest_kept_candidates(self) -> dict[ProblemId, NearestKeptCandidate] | None:
         """Return, for each candidate that the spacing stage dropped, its nearest kept candidate.

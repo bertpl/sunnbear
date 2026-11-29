@@ -9,7 +9,7 @@ from .s1_candidate_generation import CandidateGenerationStage
 from .s2_candidate_validation import MAX_BOUND_TO_WIDTH_RATIO, CandidateValidationStage
 from .s3_coarse_characterization import CoarseCharacterizationStage
 from .s4_spacing import (
-    DEFAULT_SPACING_TARGET_N_KEPT_CANDIDATES,
+    DEFAULT_SPACING_POOL_SIZE_RATIO,
     SPACING_MIN_DISTANCE_RANGE,
     SPACING_MIN_DISTANCE_RTOL,
     SpacingStage,

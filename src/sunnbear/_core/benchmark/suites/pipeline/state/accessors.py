@@ -203,14 +203,14 @@ class SpacingStateAccessor(PipelineStateAccessor):
         results = self._storage.characterization_results[PipelineStageId.COARSE_CHARACTERIZATION]
         return self._restrict_to_remaining(results.edis)
 
-    def set_spacing_min_distance(self, min_distance: float) -> None:
-        """Store the minimum distance that the stage chose for its pass over each formula's candidates.
+    def set_spacing_min_distances(self, min_distances: Mapping[DifficultyTier, float]) -> None:
+        """Store the minimum distance that the stage chose for each difficulty tier.
 
         Raises:
-            ValueError: If the minimum distance was stored before.
+            ValueError: If the minimum distances were stored before.
         """
-        self._check_not_written(is_written=self._storage.spacing_min_distance is not None)
-        self._storage.spacing_min_distance = min_distance
+        self._check_not_written(is_written=self._storage.spacing_min_distances is not None)
+        self._storage.spacing_min_distances = dict(min_distances)
 
     def set_nearest_kept_candidates(self, nearest_kept_candidates: Mapping[ProblemId, NearestKeptCandidate]) -> None:
         """Store the nearest kept candidate of each candidate that the stage dropped.

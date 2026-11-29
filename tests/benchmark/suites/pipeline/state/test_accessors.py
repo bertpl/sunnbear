@@ -80,9 +80,9 @@ _OTHER_WRITES: dict[str, tuple[PipelineStageId, Callable[[PipelineStateAccessor,
             dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0))
         ),
     ),
-    "spacing_min_distance": (
+    "spacing_min_distances": (
         PipelineStageId.SPACING,
-        lambda accessor, problem_ids: accessor.set_spacing_min_distance(0.1),
+        lambda accessor, problem_ids: accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 0.1)),
     ),
 }
 

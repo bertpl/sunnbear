@@ -72,7 +72,7 @@ def run_pipeline(
         CandidateGenerationStage(formulas),
         CandidateValidationStage(),
         CoarseCharacterizationStage(fidelity=mode.coarse_characterization_stage_fidelity),
-        SpacingStage(),
+        SpacingStage.from_tier_counts(SuiteSelectionStage.largest_suite_tier_counts()),
         FineCharacterizationStage(fidelity=mode.fine_characterization_stage_fidelity),
         SuiteSelectionStage(sec_per_candidate=mode.selection_sec_per_candidate),
     ]

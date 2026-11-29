@@ -156,7 +156,7 @@ def _write_example_stage_information(
         case PipelineStageId.COARSE_CHARACTERIZATION | PipelineStageId.FINE_CHARACTERIZATION:
             accessor.set_characterization_results(example_characterization_results(raw_feature_matrix, edis))
         case PipelineStageId.SPACING:
-            accessor.set_spacing_min_distance(1.0)
+            accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 1.0))
             accessor.set_nearest_kept_candidates({})
         case PipelineStageId.SUITE_SELECTION:
             accessor.set_difficulty_tiers(

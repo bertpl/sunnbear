@@ -73,7 +73,7 @@ def _finished_state() -> PipelineState:
         state.finish_stage(stage_id)
         if stage_id is PipelineStageId.COARSE_CHARACTERIZATION:
             accessor = state.create_state_accessor(PipelineStageId.SPACING)
-            accessor.set_spacing_min_distance(0.1)
+            accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 0.1))
             accessor.drop(_PROBLEM_IDS[2], "near_duplicate")
             accessor.set_nearest_kept_candidates(
                 {_PROBLEM_IDS[2]: NearestKeptCandidate(problem_id=_PROBLEM_IDS[1], distance=0.5)}
