@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamSubsetGrid,
 )
 
 
@@ -76,13 +77,18 @@ class SquareWaveFourierPartialSum(Formula):
         return (-0.5, 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: one that sweeps ``n`` at ``d = 0``, and one that sweeps ``d`` at ``n = 2^10``.
+        """Return 2 recipes: the sweep of ``n`` at ``d = 0``, and a spread subset of the pairs of ``n`` and ``d``.
 
-        - The sweep of ``n``: from 1 to 2^12. Each evaluation sums ``n`` terms, so the sweep ends where an evaluation
-          costs 2^12 sines.
-        - The sweep of ``d``: from 0.01 to 0.99, at ``n = 2^10``, where an evaluation costs a quarter of the sines at
-          the end of the sweep of ``n``. The sweep starts at 0.01 because ``d = 0`` is already in the sweep of ``n``,
-          and it ends at 0.99, which stays below ``S_n(1/2)``.
+        - The sweep of ``n``: from 1 to 2^12, at ``d = 0``, where f is the partial sum itself and the root lies at its
+          inflection point, the center of the step. Each evaluation sums ``n`` terms, so the sweep ends where an
+          evaluation costs 2^12 sines.
+        - The subset: 500 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
+          subset holds roots up the steep part, next to the overshoot and among the ripples at every number of terms.
+
+          - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
+            the largest value that any ``S_n`` takes at the upper bound 1/2.
+          - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
+            has no root, so `is_param_tuple_valid` drops about 18 % of the subset's pairs.
         """
         return (
             ParamProductGrid(
@@ -92,12 +98,20 @@ class SquareWaveFourierPartialSum(Formula):
                 ),
                 summary=(
                     r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, each once, at "
-                    r"$\param{d} = 0$."
+                    r"$\param{d} = 0$, where the function is the partial sum itself and the root lies at its "
+                    "inflection point, the center of the step."
                 ),
             ),
-            ParamProductGrid(
-                axes=(ParamAxis("n", 10.0, 10.0, 1.0, ParamNotation.POW2), ParamAxis("d", 0.01, 0.99, 0.01)),
-                summary=r"The sweep of $\param{d}$ from 0.01 to 0.99 at $\param{n} = 2^{10}$.",
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 0.0, 12.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", 0.01, 1.2, 0.01),
+                ),
+                n_tuples=500,
+                summary=(
+                    r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
+                    "0.01 to 1.2."
+                ),
             ),
         )
 

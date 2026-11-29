@@ -15,25 +15,28 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `Sine` (2.6.1) has 219 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 300 from the sweep of ``d``.
 # - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.
-#   `SquareWaveFourierPartialSum` (2.7.5) has 96 candidates from the sweep of ``n`` and 99 from the sweep of ``d``,
-#   which do not meet.
-# - In a formula of 2.8, a tuple common to several recipes counts once:
-#   - `WeierstrassFunction` (2.8.1): 26 from each of 2 sweeps of ``n`` and 60 from the sweep of ``alpha``, which meets
-#     each of them;
-#   - `TakagiLandsbergFunction` (2.8.3): 41, 80, 19 and 34 from its 4 recipes, which all meet at 1 tuple;
-#   - `SalemSingularFunction` (2.8.6): 49, 59, 19 and 49 from its 4 recipes; the sweep of ``d`` at ``q = 0.1`` meets the
-#     sweep of ``q`` and the recipe at ``d = q``;
-#   - `Chirp` (2.8.7), `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9): 2 sweeps each, which meet.
-#   The recipes of the other formulas of 2.8 without a subset grid do not meet.
+# - `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9) each have 2 sweeps, which meet at 1 tuple that counts
+#   once. The recipes of the other formulas of 2.8 without a subset grid do not meet.
 # - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset; a tuple that a
 #   sweep holds too counts once:
 #   - `HyperbolicTangent` (2.4.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
 #   - `InverseTangent` (2.6.6): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
+#   - `SquareWaveFourierPartialSum` (2.7.5): 96 from the sweep of ``n``, and 412 from the subset, none at ``d = 0``;
 #   - `ButterworthFilterGain` (2.7.6): 156 from the sweep of ``n``, and 548 from the subset, 5 of them at ``d = 1/2``;
 #   - `ChebyshevFilterGain` (2.7.7): 176 from the sweep of ``n``, 563 from the subset, 5 of them at ``d = 1/2``, and 29
 #     within the ripples;
 #   - `Smoothstep` (2.7.8): 83 from each of the 2 sweeps of ``b``, and 800 from the subset, 2 of them on the sweep at
 #     ``n = 1``;
+#   - `WeierstrassFunction` (2.8.1): 26 from the sweep of ``n`` and 60 from the sweep of ``alpha``, which meet at 1
+#     tuple, and 250 from the subset, 4 of them on the sweep of ``n`` and 10 on the sweep of ``alpha``;
+#   - `TakagiLandsbergFunction` (2.8.3): 34 from the sweep of ``d`` and 19 from the sweep of ``r``, which meet at 1
+#     tuple, and 500 from the subset, none on either sweep;
+#   - `CantorFunction` (2.8.4): 57 and 33 from the sweeps of ``d`` at ``y0`` = 0 and 1/4, and 250 and 192 from their
+#     subsets, 10 and 8 of them on the sweep at the same ``y0``;
+#   - `SalemSingularFunction` (2.8.6): 49 from the recipe at ``d = q``, and 250 and 200 from the subsets of small levels
+#     and of levels across ``(0, 1)``, which share 3;
+#   - `Chirp` (2.8.7): 121 from the sweep of ``beta`` and 41 from the sweep of ``alpha``, which meet at 1 tuple, and 500
+#     from the subset, 13 of them on the sweep of ``beta`` and 4 on the sweep of ``alpha``;
 #   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 254 from the sweep of ``d``, and 1000 from the
 #     subset, 9 of them at ``p = 2``.
 CANDIDATE_COUNTS = [
@@ -76,17 +79,17 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 2), 186, id="floor_function"),
     pytest.param((2, 7, 3), 176, id="sawtooth_wave"),
     pytest.param((2, 7, 4), 81 + 76 - 1, id="pulse_wave"),
-    pytest.param((2, 7, 5), 96 + 99, id="fourier_partial_sum_of_the_square_wave"),
+    pytest.param((2, 7, 5), 96 + 412, id="fourier_partial_sum_of_the_square_wave"),
     pytest.param((2, 7, 6), 156 + 548 - 5, id="butterworth_filter_gain"),
     pytest.param((2, 7, 7), 176 + 563 - 5 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 7, 8), 83 + 83 + 800 - 2, id="smoothstep"),
-    pytest.param((2, 8, 1), 26 + 60 + 26 - 2, id="weierstrass_function"),
+    pytest.param((2, 8, 1), 26 + 60 + 250 - 1 - 4 - 10, id="weierstrass_function"),
     pytest.param((2, 8, 2), 96 + 60, id="riemann_non_differentiable_function"),
-    pytest.param((2, 8, 3), 41 + 80 + 19 + 34 - 3, id="takagi_landsberg_function"),
-    pytest.param((2, 8, 4), 25 + 57 + 33, id="cantor_function"),
+    pytest.param((2, 8, 3), 34 + 19 + 500 - 1, id="takagi_landsberg_function"),
+    pytest.param((2, 8, 4), 57 + 33 + 250 + 192 - 10 - 8, id="cantor_function"),
     pytest.param((2, 8, 5), 99 + 26 + 60, id="minkowski_question_mark_function"),
-    pytest.param((2, 8, 6), 49 + 59 + 19 + 49 - 2, id="salem_singular_function"),
-    pytest.param((2, 8, 7), 121 + 41 - 1, id="chirp"),
+    pytest.param((2, 8, 6), 49 + 250 + 200 - 3, id="salem_singular_function"),
+    pytest.param((2, 8, 7), 121 + 41 + 500 - 1 - 13 - 4, id="chirp"),
     pytest.param((2, 8, 8), 131 + 41 - 1, id="log_periodic_oscillation"),
     pytest.param((2, 8, 9), 146 + 121 - 1, id="pompeiu_function"),
     pytest.param((2, 8, 10), 111 + 254 + 1000 - 9, id="non_analytic_smooth_function"),

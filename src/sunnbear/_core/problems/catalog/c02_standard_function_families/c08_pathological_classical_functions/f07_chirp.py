@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
@@ -134,26 +135,44 @@ class Chirp(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: one that sweeps ``beta`` at ``alpha = 1``, and one that sweeps ``alpha`` at ``beta = 8``.
+        """Return 3 recipes: sweeps of ``beta`` at ``alpha = 1`` and of ``alpha`` at ``beta = 1``, and a spread subset.
 
-        - The sweep of ``beta``: from 2^-6 to 2^6. At 2^-6, every root other than 0 lies within ``pi^-64``, about
-          1.5e-32, of 0, far closer than what bisection's 40 halvings of the interval resolve. From about 2^5 on, the
-          core solver configs spend about as many evaluations at every ``beta``, so the sweep ends at 2^6.
-        - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 8``. The range holds the ``alpha``
-          near 1.5 at which the core solver configs spend the most evaluations, and ends where their counts are back
-          to about those at 0. At ``beta = 8``, ``abs(u)^(-beta)`` overflows only within about 3e-39 of 0, so the tiny
-          linear term matters only far closer to 0 than what bisection's 40 halvings of the interval resolve.
-        - Both sweeps take steps of 0.1, in the exponent of ``beta`` and in ``alpha``, so that they resolve the changes
-          of difficulty within a doubling of ``beta``. The 2 sweeps meet at ``alpha = 1, beta = 8``.
+        - The sweep of ``beta``: from 2^-6 to 2^6, at ``alpha = 1``, the power of the amplitude of the classical
+          ``abs(u)*sin(1/u)``, which the sweep passes at ``beta = 1``. At 2^-6, every root other than 0 lies within
+          ``pi^-64``, about 1.5e-32, of 0, far closer than what bisection's 40 halvings of the interval resolve. From
+          about 2^5 on, the core solver configs spend about as many evaluations at every ``beta``, so the sweep ends at
+          2^6.
+        - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 1``, the rate of the 3 classical
+          examples, which the sweep passes at ``alpha`` = 0, 1 and 2.
+        - The subset: 500 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
+          the core solver configs spend about as many evaluations at every ``beta``.
+        - The range of ``alpha``: at a small ``beta``, Illinois, Brent and TOMS 748 spend the most evaluations from
+          about ``alpha = 1.5`` on; at a large ``beta``, their counts at ``alpha = 4`` are back to about those at
+          ``alpha = 0``, so the range ends at 4.
+        - Steps of 0.1, in ``alpha`` and in the exponent of ``beta``, resolve the changes of difficulty within a
+          doubling of ``beta``.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.1, ParamNotation.POW2)),
-                summary=r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$.",
+                summary=(
+                    r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the power of the "
+                    r"amplitude of the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at "
+                    r"$\param{beta} = 1$."
+                ),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", 8.0, 8.0, 1.0)),
-                summary=r"The sweep of $\param{alpha}$ from 0 to 4 at $\param{beta} = 8$.",
+                axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", 1.0, 1.0, 1.0)),
+                summary=(
+                    r"The sweep of $\param{alpha}$ from 0 to 4 at $\param{beta} = 1$, the rate of the classical "
+                    r"$\sin(1/\tmp{u})$, $|\tmp{u}| \sin(1/\tmp{u})$ and $\tmp{u}^2 \sin(1/\tmp{u})$, which the sweep "
+                    r"passes at $\param{alpha}$ = 0, 1 and 2."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", -6.0, 5.0, 0.1, ParamNotation.POW2)),
+                n_tuples=500,
+                summary=r"The pairs of $\param{alpha}$ from 0 to 4 and $\param{beta}$ from $2^{-6}$ to $2^{5}$.",
             ),
         )
 

@@ -11,6 +11,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 
 
@@ -91,27 +92,39 @@ class WeierstrassFunction(Formula):
         return (0.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: 2 that sweep ``n`` at ``alpha`` = 1/2 and 1, and 1 that sweeps ``alpha`` at ``n = 26``.
+        """Return 3 recipes: the sweeps of ``n`` at ``alpha = 1`` and of ``alpha`` at ``n = 26``, and a spread subset.
 
-        - The sweeps of ``n``: from 1 to 26. The 26th term's frequency, ``3^25``, is about ``2^39.6``, the highest that
-          bisection's 40 halvings of the interval resolve; more terms leave a solver's evaluations as they are.
-        - ``alpha = 1`` is the boundary case of Hardy's condition. There, every term adds the same slope at the root
-          1/2, with alternating signs, so at an even ``n`` the slope at 1/2 is 0 and the root is triple.
-        - The sweep of ``alpha``: from 0.025 to 1.5, through the boundary case to a sum that is differentiable, whose
-          terms decay so fast that it behaves almost like its first cosine.
+        - The sweep of ``n``: from 1 to 26, at ``alpha = 1``, the boundary case of Hardy's condition. There, every term
+          adds the same slope at the root 1/2, with alternating signs, so at an even ``n`` the slope at 1/2 is 0 and
+          the root is triple.
+        - The sweep of ``alpha``: from 0.025 to 1.5, at ``n = 26``, through the boundary case to a sum that is
+          differentiable, whose terms decay so fast that it behaves almost like its first cosine. The 26th term's
+          frequency, ``3^25``, is about ``2^39.6``, the highest that bisection's 40 halvings of the interval resolve, so
+          ``n = 26`` is the series as far as those halvings resolve it; more terms leave a solver's evaluations as they
+          are.
+        - The subset: 250 pairs of ``n`` from 1 to 26 and ``alpha`` from 0.025 to 1.5, the ranges of the 2 sweeps, so
+          that the subset holds every number of terms at every rate of decay. Where the weights barely decay, at
+          ``alpha = 0.025`` with ``n`` from 16 on, calibration finds too narrow a c-range.
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.5, 0.5, 1.0)),
-                summary=r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = \frac{1}{2}$.",
+                axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 1.0, 1.0, 1.0)),
+                summary=(
+                    r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = 1$, the boundary case of Hardy's "
+                    "condition."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("n", 26.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
-                summary=r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$.",
+                summary=(
+                    r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$, the largest number of "
+                    "terms whose frequencies bisection's 40 halvings of the interval resolve."
+                ),
             ),
-            ParamProductGrid(
-                axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 1.0, 1.0, 1.0)),
-                summary=r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = 1$, the boundary case.",
+            ParamSubsetGrid(
+                axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
+                n_tuples=250,
+                summary=r"The pairs of $\param{n}$ from 1 to 26 and $\param{alpha}$ from 0.025 to 1.5.",
             ),
         )
 

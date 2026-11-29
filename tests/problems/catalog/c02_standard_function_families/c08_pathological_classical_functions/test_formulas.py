@@ -179,8 +179,8 @@ BLANCMANGE_VALUES = [
 
 @pytest.mark.parametrize("u, expected", BLANCMANGE_VALUES)
 def test_takagi_landsberg_function_in_base_2_at_alpha_1_is_the_blancmange_curve(u, expected):
-    """At ``r = 2`` and ``alpha = 1``, the 41 terms of the sweep of ``n`` give the blancmange curve's known values to
-    within 1e-12; the terms beyond the 41st add less than ``2^-40``."""
+    """At ``r = 2``, ``alpha = 1`` and ``n = 41``, as in the sweep of ``d``, the series gives the blancmange curve's
+    known values to within 1e-12; the terms beyond the 41st add less than ``2^-40``."""
     # --- arrange ----------------------
     blancmange = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((41.0, 2.0, 1.0, 0.0))
 
@@ -237,7 +237,7 @@ def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_m
 
 def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
     """The table of the sweep of ``r`` holds the bases 2 to 20, each with the largest ``n`` for which
-    ``r^(n - 1) <= 2^40``, and its row at ``r = 2`` is the tuple common to the sweeps of ``n``, ``alpha`` and ``d``."""
+    ``r^(n - 1) <= 2^40``, and the table's row at ``r = 2`` is a tuple of the sweep of ``d``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 3))
     (table,) = [recipe for recipe in formula.recipes() if isinstance(recipe, ParamTable)]
@@ -390,7 +390,8 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
     x_values = np.linspace(1.0 / 9.0 + 1e-12, 2.0 / 9.0 - 1e-12, 101)
 
     # --- act / assert -----------------
-    assert len(candidates) == 33
+    # the sweep of d at y0 = 1/4, and its subset, of which 8 tuples lie on that sweep
+    assert len(candidates) == 33 + 192 - 8
     for candidate in candidates:
         d = candidate.id.param_values[2]
         assert all(candidate.xc_fun(float(x), 0.0) == -d for x in x_values), candidate.id
