@@ -17,4 +17,4 @@ confirm any of them; the tests of their family check instead that ``f(x, c)`` eq
 Each of those 2 test modules asserts that the formulas it tests include every formula of `ROUGH_FORMULA_NUMBERS`.
 """
 
-ROUGH_FORMULA_NUMBERS = frozenset({(2, 8, 1), (2, 8, 3), (2, 8, 5), (2, 8, 6), (2, 8, 7), (2, 8, 11)})
+ROUGH_FORMULA_NUMBERS = frozenset({(2, 8, 1), (2, 8, 3), (2, 8, 4), (2, 8, 5), (2, 8, 6), (2, 8, 11)})

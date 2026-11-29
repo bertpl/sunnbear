@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
     ParamTable,
 )
 
@@ -106,8 +107,8 @@ class TakagiLandsbergFunction(Formula):
                 r"or uncountable, so a level $\param{d}$ can meet the function at many x-values of the interval."
             ),
             (
-                r"The recipes that fix the level use $\param{d} = 10^{-0.5}$, an irrational value, so that no root "
-                r"lies where the sum's terms end, as $\fn{T}(0.3) = 0.3$ in base 10."
+                r"The sweep of $\param{r}$ fixes the level at $\param{d} = 10^{-0.5}$, an irrational value, so that no "
+                r"root lies where the sum's terms end, as $\fn{T}(0.3) = 0.3$ in base 10."
             ),
         ),
         param_conditions=(
@@ -142,23 +143,26 @@ class TakagiLandsbergFunction(Formula):
         return (0.0, 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes, sweeps of ``n``, ``alpha``, ``r`` and ``d``, all through ``(41, 2, 1, 10^-0.5)``.
+        """Return 3 recipes: the sweeps of ``d`` and of ``r`` at ``alpha = 1``, and a spread subset in base 2.
 
-        - The sweep of ``n``: from 1 to 41, in base 2. The 41st term's frequency, 2^40, is the highest that bisection's
-          40 halvings of the interval resolve.
-        - The sweep of ``alpha``: from 0.025 to 2 in steps of 0.025, the grid of the Weierstrass function's sweep of
-          ``alpha``, extended to 2, where the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
-        - The sweep of ``r``: the bases from 2 to 20, which include van der Waerden's base 10, at ``alpha = 1``. Each
-          base takes the largest ``n`` whose highest frequency, ``r^(n - 1)``, is at most 2^40, the bound of the sweep
-          of ``n``. A grid cannot tie ``n`` to ``r``, so the recipe is a table.
-        - The sweep of ``d``: from 10^-2 to 10^-0.35, about 0.45, by factors of 10^0.05, a logarithmic grid, because
-          the levels span more than a decade. It starts at 10^-2 because a smaller level puts the root closer to the
-          minimum at the lower bound, which narrows the c-range; it ends close below ``T(1/2) = 1/2``.
-        - The other sweeps fix the level at ``10^-0.5``, an irrational value, so that no root lies at an x-value where
-          every term after some index is 0, such as 0.3 in base 10.
+        - The sweep of ``d``: from 10^-2 to 10^-0.35, about 0.45, by factors of 10^0.05, at ``n = 41``, ``r = 2`` and
+          ``alpha = 1``, the classical Takagi function as far as bisection sees it: the 41st term's frequency, 2^40, is
+          the highest that bisection's 40 halvings of the interval resolve. The grid is logarithmic, because the levels
+          span more than a decade. It starts at 10^-2 because a smaller level puts the root closer to the minimum at
+          the lower bound, which narrows the c-range; it ends close below ``T(1/2) = 1/2``.
+        - The sweep of ``r``: the bases from 2 to 20, which include van der Waerden's base 10, at ``alpha = 1`` and
+          ``d = 10^-0.5``. Each base takes the largest ``n`` whose highest frequency, ``r^(n - 1)``, is at most 2^40. A
+          grid cannot tie ``n`` to ``r``, so the recipe is a table. Its level is an irrational value, so that no root
+          lies at an x-value where every term after some index is 0, such as 0.3 in base 10.
+        - The subset: 500 triples of ``n`` from 1 to 41, ``alpha`` from 1/2 to 2 in steps of 0.025, and ``d`` on the
+          grid of the sweep of ``d``, in base 2, so that the subset holds every number of terms at every rate of decay
+          and level. At ``alpha = 2``, the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``. From
+          ``n = 7`` on, where the weights decay slowly and the level is small, from ``alpha`` up to about 0.85 at
+          ``d = 10^-2`` to ``d`` up to about 0.07 at ``alpha = 1/2``, the root lies so close to the lower bound that
+          calibration finds too narrow a c-range: about 4 % of the subset's triples. Below ``alpha = 1/2`` that region
+          grows quickly, to every level at ``alpha = 1/4``, so the subset starts at 1/2.
         """
-        # the table builds the level as a POW10 axis would, so that its row at r = 2 equals the tuple common to the
-        # other recipes
+        # the table builds the level as a POW10 axis would, so that its row at r = 2 equals a tuple of the sweep of d
         level = ParamNotation.POW10.build_value_from_argument(-0.5)
         rows_of_the_sweep_of_r = []
         for r in range(2, 21):
@@ -171,26 +175,15 @@ class TakagiLandsbergFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 41.0, 1.0),
-                    ParamAxis("r", 2.0, 2.0, 1.0),
-                    ParamAxis("alpha", 1.0, 1.0, 1.0),
-                    ParamAxis("d", -0.5, -0.5, 1.0, ParamNotation.POW10),
-                ),
-                summary=(
-                    r"The sweep of $\param{n}$ from 1 to 41 at $\param{r} = 2$, $\param{alpha} = 1$ and "
-                    r"$\param{d} = 10^{-0.5}$."
-                ),
-            ),
-            ParamProductGrid(
-                axes=(
                     ParamAxis("n", 41.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),
-                    ParamAxis("alpha", 0.025, 2.0, 0.025),
-                    ParamAxis("d", -0.5, -0.5, 1.0, ParamNotation.POW10),
+                    ParamAxis("alpha", 1.0, 1.0, 1.0),
+                    ParamAxis("d", -2.0, -0.35, 0.05, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"The sweep of $\param{alpha}$ from 0.025 to 2 at $\param{n} = 41$, $\param{r} = 2$ and "
-                    r"$\param{d} = 10^{-0.5}$."
+                    r"The sweep of $\param{d}$ from $10^{-2}$ to $10^{-0.35}$ at $\param{n} = 41$, $\param{r} = 2$ and "
+                    r"$\param{alpha} = 1$, the classical Takagi function as far as bisection's 40 halvings of the "
+                    "interval resolve its terms."
                 ),
             ),
             ParamTable(
@@ -201,16 +194,17 @@ class TakagiLandsbergFunction(Formula):
                     r"base with the largest $\param{n}$ for which $\param{r}^{\param{n} - 1} \le 2^{40}$."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 41.0, 41.0, 1.0),
+                    ParamAxis("n", 1.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),
-                    ParamAxis("alpha", 1.0, 1.0, 1.0),
+                    ParamAxis("alpha", 0.5, 2.0, 0.025),
                     ParamAxis("d", -2.0, -0.35, 0.05, ParamNotation.POW10),
                 ),
+                n_tuples=500,
                 summary=(
-                    r"The sweep of $\param{d}$ from $10^{-2}$ to $10^{-0.35}$ at $\param{n} = 41$, $\param{r} = 2$ and "
-                    r"$\param{alpha} = 1$."
+                    r"The triples of $\param{n}$ from 1 to 41, $\param{alpha}$ from $\frac{1}{2}$ to 2 and "
+                    r"$\param{d}$ from $10^{-2}$ to $10^{-0.35}$, at $\param{r} = 2$."
                 ),
             ),
         )

@@ -390,7 +390,7 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
     x_values = np.linspace(1.0 / 9.0 + 1e-12, 2.0 / 9.0 - 1e-12, 101)
 
     # --- act / assert -----------------
-    assert len(candidates) == 33
+    assert len(candidates) == 33 + 192 - 8  # the sweep of d, and its subset, 8 of them on the sweep
     for candidate in candidates:
         d = candidate.id.param_values[2]
         assert all(candidate.xc_fun(float(x), 0.0) == -d for x in x_values), candidate.id
