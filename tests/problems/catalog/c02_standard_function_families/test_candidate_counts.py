@@ -25,8 +25,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     sweep of ``q`` and the recipe at ``d = q``;
 #   - `Chirp` (2.8.7), `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9): 2 sweeps each, which meet.
 #   The recipes of the other formulas of 2.8 without a subset grid do not meet.
-# - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset, of which those
-#   that a sweep holds too count once:
+# - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset; a tuple that a
+#   sweep holds too counts once:
 #   - `HyperbolicTangent` (2.4.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
 #   - `InverseTangent` (2.6.6): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
 #   - `ButterworthFilterGain` (2.7.6): 156 from the sweep of ``n``, and 548 from the subset, 5 of them at ``d = 1/2``;

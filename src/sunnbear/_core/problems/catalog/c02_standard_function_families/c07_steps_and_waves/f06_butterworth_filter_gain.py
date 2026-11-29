@@ -101,10 +101,11 @@ class ButterworthFilterGain(Formula):
         - The sweep of ``n``: from 1 to 2^40, at ``d = 1/2``, the level halfway between the gain's values 1 and 0.
           From about 2^40 on, the step, about ``1/n`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
-        - The subset: 600 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that a root in the step's tail
-          meets every order. Beyond ``n = 2^30``, the core solver configs spend about as many evaluations at every
-          ``n``, at every ``d``; at a small ``n``, their evaluation counts still change at ``d = 2^-29``. About 9 % of
-          the pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
+        - The subset: 600 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
+          the step's tail at every order. Beyond ``n = 2^30``, at each ``d``, the core solver configs spend about as
+          many evaluations at every ``n``; at a small ``n``, their evaluation counts still change down to
+          ``d = 2^-29``, so ``d`` reaches 2^-30. About 9 % of the pairs are invalid: a small ``n`` with a small ``d``,
+          whose root lies beyond the interval.
         """
         return (
             ParamProductGrid(

@@ -43,7 +43,7 @@ def test_hyperbolic_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_it
         assert candidate.xc_fun(math.nextafter(c, math.inf), c) > 0.0, candidate.id
 
 
-def test_hyperbolic_tangent_keeps_full_precision_across_the_sweep_of_d():
+def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
     """At every ``d`` of its candidates, `HyperbolicTangent` agrees with ``1 + tanh(x) - d`` from mpmath at x-values
     around the root, to within a few ulps of the larger of ``1 + tanh(x)`` and ``d``.
 

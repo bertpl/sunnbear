@@ -106,14 +106,14 @@ class ChebyshevFilterGain(Formula):
         return (0.0, 2.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: a sweep of ``n``, a spread subset of the pairs of ``n`` and ``d``, and the ripples.
+        """Return 3 recipes: a sweep of ``n``, a spread subset of ``n`` and ``d``, and a sweep of ``d`` in the ripples.
 
         - The sweep of ``n``: from 1 to 2^20, at ``d = 1/2``, the level halfway between the gain's values 1 and 0. From
           about 2^20 on, the step, about ``1/n^2`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
-        - The subset: 600 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, evenly spread, so that a root in
-          the step's tail meets every order. Beyond ``n = 2^16``, the core solver configs' evaluation counts barely
-          change with ``n``, at every ``d``; at a small ``n``, they still change at ``d = 2^-25``. About 6 % of the
+        - The subset: 600 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
+          the step's tail at every order. Beyond ``n = 2^16``, at each ``d``, the core solver configs' evaluation
+          counts barely change with ``n``; at a small ``n``, they still change down to ``d = 2^-25``. About 6 % of the
           pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
         - The sweep of ``d`` within the ripples, at ``n = 65``: from 0.71 to 0.99, the case of many roots among the
           ripples. An odd ``n`` keeps the function positive at 0. At a larger ``n``, a level close to 1 would give a

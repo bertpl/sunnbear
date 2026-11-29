@@ -56,7 +56,7 @@ def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_r
         assert candidate.xc_fun(math.nextafter(c, math.inf), c) > 0.0, candidate.id
 
 
-def test_inverse_tangent_keeps_full_precision_across_the_sweep_of_d():
+def test_inverse_tangent_keeps_full_precision_at_every_d():
     """At every ``d`` of its candidates, `InverseTangent` agrees with ``(2/pi)*atan(x) + 1 - d`` from mpmath at
     x-values around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
 

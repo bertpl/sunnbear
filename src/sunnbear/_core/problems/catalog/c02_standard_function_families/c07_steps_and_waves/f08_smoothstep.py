@@ -113,18 +113,21 @@ class Smoothstep(Formula):
 
         - The sweep of ``b`` of the classic smoothstep: from 1/2 to 2^40, at ``n = 1`` and ``d = 1/2``, the level at
           the center of the step. From about 2^40 on, the step is narrower than the benchmark's ``xtol``, so every
-          solver behaves as it does on the Heaviside step at ``d = 1/2``. Its grid is coarser than the subset's axes,
-          because over ``b`` the core solver configs spend their evaluations in about the same pattern as on
-          `ButterworthFilterGain` over its order, so a finer grid would add candidates that behave like those of
-          `ButterworthFilterGain`.
+          solver behaves as it does on the Heaviside step at ``d = 1/2``.
+
+          - Its grid of ``b``, by factors of 2^0.5, which the subset shares, is coarser than the subset's grids of
+            ``n`` and ``d``, because over ``b`` the core solver configs spend their evaluations in about the same
+            pattern as on `ButterworthFilterGain` over its order, so a finer grid would add candidates that behave
+            like those of `ButterworthFilterGain`.
         - The sweep of ``b`` of the clamped line: the same values of ``b``, at ``n = 0`` and ``d = 1/2``. ``S_0`` is
           linear inside the step, and at ``b = 1/2`` the step is the whole interval, so the solvers that interpolate
-          a line find the root there almost at once; as ``b`` grows, the step's 2 ends enter the interval.
+          a line find the root there almost at once; for a larger ``b``, the interval reaches past both ends of the
+          step, where ``S_0`` has a kink.
         - The subset: 800 triples of ``n`` from 1 to 2^10, ``b`` from 1/2 to 2^30 and ``d`` from 2^-40 to 1/2, so that
-          a root in the step's tail meets every steepness of the step at every order. Each evaluation sums ``n + 1``
-          terms, so ``n`` ends where an evaluation sums 1025 terms. Beyond ``b = 2^30``, the core solver configs spend
-          about as many evaluations at every ``b``, at every ``d``. Below ``d = 2^-40``, they spend their evaluations
-          in about the same pattern as on the Heaviside step.
+          the subset holds a root in the step's tail at every steepness of the step and every order. Each evaluation
+          sums ``n + 1`` terms, so ``n`` ends at 2^10 to keep an evaluation at 1025 terms at most. Beyond
+          ``b = 2^30``, at each ``d``, the core solver configs spend about as many evaluations at every ``b``. Below
+          ``d = 2^-40``, they spend their evaluations in about the same pattern as on the Heaviside step.
         """
         return (
             ParamProductGrid(

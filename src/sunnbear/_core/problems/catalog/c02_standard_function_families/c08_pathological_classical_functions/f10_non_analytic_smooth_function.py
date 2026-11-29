@@ -119,10 +119,10 @@ class NonAnalyticSmoothFunction(Formula):
           ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root,
           close to half the interval.
         - The sweep of ``d``: from 2^-128 to 2^-1.5, by factors of 2^0.5, at ``p = 2``, the power of Cauchy's flat
-          function, and ``eps = 0``. Below about 2^-120, the core solver configs spend about as many evaluations at
-          every ``d``, at every ``p``. The largest level of that grid below ``exp(-1)`` is 2^-1.5.
-        - The subset: 1000 pairs of ``p`` and ``d`` on the axes of the 2 sweeps, at ``eps = 0``, so that a level meets
-          every power.
+          function, and ``eps = 0``. Below about 2^-120, at each ``p``, the core solver configs spend about as many
+          evaluations at every ``d``. The sweep ends at 2^-1.5, the largest level of its grid below ``exp(-1)``.
+        - The subset: 1000 pairs of ``p`` and ``d`` on the axes of the 2 sweeps, at ``eps = 0``, so that the subset
+          holds a level at every power.
         """
         return (
             ParamProductGrid(

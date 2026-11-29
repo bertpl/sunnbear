@@ -100,10 +100,11 @@ class HyperbolicTangent(Formula):
         - The sweep of ``b``: from 10^-1 to 10^15, at ``d = 1``, where the function is ``tanh(x - c)`` itself and the
           root lies at the center of the step. From ``b`` of about 10^13 on, the transition of ``tanh`` is narrower
           than the benchmark's ``xtol``, so every solver sees a step.
-        - The subset: 600 pairs of ``b`` from 10^-1 to 10^12 and ``d`` from 10^-15 to 1, so that a root in the step's
-          lower tail meets every steepness of the step. Beyond ``b = 10^12``, the core solver configs spend about as
-          many evaluations at every ``b``, at every ``d``. At ``d = 10^-15`` the root lies at about ``x = -17.6``.
-          About 14 % of the pairs are invalid: a small ``b`` with a small ``d``, whose root lies below the interval.
+        - The subset: 600 pairs of ``b`` from 10^-1 to 10^12 and ``d`` from 10^-15 to 1, so that the subset holds a
+          root in the step's lower tail at every steepness of the step. Beyond ``b = 10^12``, at each ``d``, the core
+          solver configs spend about as many evaluations at every ``b``. A small ``d`` puts the root far below the
+          step, at ``x = atanh(d - 1)``, about -17.6 at ``d = 10^-15``, so about 14 % of the pairs are invalid: a small
+          ``b`` with a small ``d``, whose root lies below the interval.
         """
         return (
             ParamProductGrid(
