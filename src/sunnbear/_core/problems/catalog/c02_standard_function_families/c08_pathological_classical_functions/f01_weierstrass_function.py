@@ -99,9 +99,9 @@ class WeierstrassFunction(Formula):
           the root is triple.
         - The sweep of ``alpha``: from 0.025 to 1.5, at ``n = 26``, through the boundary case to a sum that is
           differentiable, whose terms decay so fast that it behaves almost like its first cosine. The 26th term's
-          frequency, ``3^25``, is about ``2^39.6``, the highest that bisection's 40 halvings of the interval resolve;
-          more terms leave a solver's evaluations as they are, so ``n = 26`` is the series as far as bisection's 40
-          halvings of the interval resolve it.
+          frequency, ``3^25``, is about ``2^39.6``, the highest that bisection's 40 halvings of the interval resolve, so
+          ``n = 26`` is the series as far as those halvings resolve it; more terms leave a solver's evaluations as they
+          are.
         - The subset: 250 pairs of ``n`` from 1 to 26 and ``alpha`` from 0.025 to 1.5, the ranges of the 2 sweeps, so
           that the subset holds every number of terms at every rate of decay. Where the weights barely decay, at
           ``alpha = 0.025`` with ``n`` from 16 on, calibration finds too narrow a c-range.
@@ -117,8 +117,8 @@ class WeierstrassFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("n", 26.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
                 summary=(
-                    r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$, the most terms whose "
-                    "frequencies bisection's 40 halvings of the interval resolve."
+                    r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$, the largest number of "
+                    "terms whose frequencies bisection's 40 halvings of the interval resolve."
                 ),
             ),
             ParamSubsetGrid(

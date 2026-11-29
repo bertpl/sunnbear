@@ -137,16 +137,18 @@ class Chirp(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: sweeps of ``beta`` at ``alpha = 1`` and of ``alpha`` at ``beta = 1``, and a spread subset.
 
-        - The sweep of ``beta``: from 2^-6 to 2^6, at ``alpha = 1``, the amplitude of the classical ``abs(u)*sin(1/u)``,
-          which the sweep passes at ``beta = 1``. At 2^-6, every root other than 0 lies within ``pi^-64``, about
-          1.5e-32, of 0, far closer than what bisection's 40 halvings of the interval resolve. From about 2^5 on, the
-          core solver configs spend about as many evaluations at every ``beta``, so the sweep ends at 2^6.
+        - The sweep of ``beta``: from 2^-6 to 2^6, at ``alpha = 1``, the power of the amplitude of the classical
+          ``abs(u)*sin(1/u)``, which the sweep passes at ``beta = 1``. At 2^-6, every root other than 0 lies within
+          ``pi^-64``, about 1.5e-32, of 0, far closer than what bisection's 40 halvings of the interval resolve. From
+          about 2^5 on, the core solver configs spend about as many evaluations at every ``beta``, so the sweep ends at
+          2^6.
         - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 1``, the rate of the 3 classical
           examples, which the sweep passes at ``alpha`` = 0, 1 and 2.
         - The subset: 500 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
-          the core solver configs spend about as many evaluations at every ``beta``. The range of ``alpha`` holds, at a
-          small ``beta``, the values from about 1.5 on at which Illinois, Brent and TOMS 748 spend the most
-          evaluations, and ends where, at a large ``beta``, their counts are back to about those at 0.
+          the core solver configs spend about as many evaluations at every ``beta``.
+        - The range of ``alpha``: at a small ``beta``, Illinois, Brent and TOMS 748 spend the most evaluations from
+          about ``alpha = 1.5`` on; at a large ``beta``, their counts at ``alpha = 4`` are back to about those at
+          ``alpha = 0``, so the range ends at 4.
         - Steps of 0.1, in ``alpha`` and in the exponent of ``beta``, resolve the changes of difficulty within a
           doubling of ``beta``.
         """
@@ -154,8 +156,9 @@ class Chirp(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.1, ParamNotation.POW2)),
                 summary=(
-                    r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the amplitude of "
-                    r"the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at $\param{beta} = 1$."
+                    r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the power of the "
+                    r"amplitude of the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at "
+                    r"$\param{beta} = 1$."
                 ),
             ),
             ParamProductGrid(

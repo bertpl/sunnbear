@@ -150,7 +150,7 @@ class CantorFunction(Formula):
           - At ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.1 in log10.
             Below about 10^-6.2, the root lies so close to the lower bound that calibration finds no c-range.
           - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.25 in
-            log10; f rises steeply from the plateau, so it is close to a step next to the root. The other plateaus give
+            log10; f rises steeply from the plateau, so f is close to a step next to the root. The other plateaus give
             about the same evaluation counts, so the recipe uses only the plateau of value 1/4. From 10^-9 on, the core
             solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
         - The subsets: 250 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the

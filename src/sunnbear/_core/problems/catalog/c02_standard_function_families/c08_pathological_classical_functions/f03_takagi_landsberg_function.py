@@ -146,10 +146,12 @@ class TakagiLandsbergFunction(Formula):
         """Return 3 recipes: the sweeps of ``d`` and of ``r`` at ``alpha = 1``, and a spread subset in base 2.
 
         - The sweep of ``d``: from 10^-2 to 10^-0.35, about 0.45, by factors of 10^0.05, at ``n = 41``, ``r = 2`` and
-          ``alpha = 1``, the classical Takagi function as far as bisection's 40 halvings of the interval resolve it: the
-          41st term's frequency, 2^40, is the highest that they resolve. The grid is logarithmic, because the levels
-          span more than a decade. It starts at 10^-2 because a smaller level puts the root closer to the minimum at
-          the lower bound, which narrows the c-range; it ends close below ``T(1/2) = 1/2``.
+          ``alpha = 1``, the classical Takagi function as far as bisection's 40 halvings of the interval resolve it.
+
+          - The 41st term's frequency, 2^40, is the highest that those halvings resolve.
+          - The grid is logarithmic, because the levels span more than a decade.
+          - It starts at 10^-2 because a smaller level puts the root closer to the minimum at the lower bound, which
+            narrows the c-range; it ends close below ``T(1/2) = 1/2``.
         - The sweep of ``r``: the bases from 2 to 20, which include van der Waerden's base 10, at ``alpha = 1`` and
           ``d = 10^-0.5``. Each base takes the largest ``n`` whose highest frequency, ``r^(n - 1)``, is at most 2^40. A
           grid cannot tie ``n`` to ``r``, so the recipe is a table. Its level is an irrational value, so that no root
@@ -161,9 +163,9 @@ class TakagiLandsbergFunction(Formula):
           - The subset's ``alpha`` ends at 2, where the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
           - From ``n = 7`` on, where the weights decay slowly and the level is small, the root lies so close to the
             lower bound that calibration finds too narrow a c-range: at ``d = 10^-2`` for ``alpha`` up to about 0.85,
-            and at ``alpha = 1/2`` for ``d`` up to about 0.07, about 4 % of the subset's triples.
-          - Below ``alpha = 1/2`` the region where calibration finds too narrow a c-range grows quickly, to every level
-            at ``alpha = 1/4``, so the subset starts at 1/2.
+            and at ``alpha = 1/2`` for ``d`` up to about 0.07; about 4 % of the subset's triples lie there.
+          - Below ``alpha = 1/2`` the region where calibration finds too narrow a c-range grows quickly: at
+            ``alpha = 1/4`` it holds every level, so the subset starts at 1/2.
         """
         # the table builds the level as a POW10 axis would, so that its row at r = 2 equals a tuple of the sweep of d
         level = ParamNotation.POW10.build_value_from_argument(-0.5)

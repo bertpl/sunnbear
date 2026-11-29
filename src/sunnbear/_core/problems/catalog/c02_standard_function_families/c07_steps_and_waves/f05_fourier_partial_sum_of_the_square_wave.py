@@ -86,7 +86,7 @@ class SquareWaveFourierPartialSum(Formula):
           subset holds roots up the steep part, next to the overshoot and among the ripples at every number of terms.
 
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
-            the largest value at the upper bound of any ``n``.
+            the largest value that any ``S_n`` takes at the upper bound 1/2.
           - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
             has no root, so `is_param_tuple_valid` drops about 18 % of the subset's pairs.
         """
