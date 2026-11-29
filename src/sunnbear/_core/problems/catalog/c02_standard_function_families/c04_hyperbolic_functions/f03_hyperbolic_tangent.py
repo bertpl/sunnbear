@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 
 # Up to this ``d``, `HyperbolicTangent.parametrized_fun` computes ``1 + tanh(x - c)`` from ``exp(2*(x - c))``
@@ -94,21 +95,31 @@ class HyperbolicTangent(Formula):
         return (-b, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: one that sweeps ``b`` at ``d = 1``, and one that sweeps ``d`` at ``b = 32``.
+        """Return 2 recipes: the sweep of ``b`` at ``d = 1``, and a spread subset of the pairs of ``b`` and ``d``.
 
-        - The sweep of ``b``: from 10^-1 to 10^15. From ``b`` of about 10^13 on, the transition of ``tanh`` is narrower
+        - The sweep of ``b``: from 10^-1 to 10^15, at ``d = 1``, where the function is ``tanh(x - c)`` itself and the
+          root lies at the center of the step. From ``b`` of about 10^13 on, the transition of ``tanh`` is narrower
           than the benchmark's ``xtol``, so every solver sees a step.
-        - The sweep of ``d``: from 10^-15 to 1. At ``d = 10^-15`` the root lies at about ``x = -17.6``, so the interval
-          holds the root at every ``d`` of the sweep.
+        - The subset: 600 pairs of ``b`` from 10^-1 to 10^12 and ``d`` from 10^-15 to 1, so that a root in the step's
+          lower tail meets every steepness of the step. Beyond ``b = 10^12``, the core solver configs spend about as
+          many evaluations at every ``b``, at every ``d``. At ``d = 10^-15`` the root lies at about ``x = -17.6``.
+          About 14 % of the pairs are invalid: a small ``b`` with a small ``d``, whose root lies below the interval.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 15.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0)),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$ at $\param{d} = 1$.",
+                summary=(
+                    r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$ at $\param{d} = 1$, where the function is "
+                    r"$\tanh(\x - \c)$ itself and the root lies at the center of the step."
+                ),
             ),
-            ParamProductGrid(
-                axes=(ParamAxis("b", 32.0, 32.0, 1.0), ParamAxis("d", -15.0, 0.0, 0.1, ParamNotation.POW10)),
-                summary=r"The sweep of $\param{d}$ from $10^{-15}$ to 1 at $\param{b} = 32$.",
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("b", -1.0, 12.0, 0.1, ParamNotation.POW10),
+                    ParamAxis("d", -15.0, 0.0, 0.1, ParamNotation.POW10),
+                ),
+                n_tuples=600,
+                summary=r"The pairs of $\param{b}$ from $10^{-1}$ to $10^{12}$ and $\param{d}$ from $10^{-15}$ to 1.",
             ),
         )
 

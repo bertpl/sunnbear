@@ -49,7 +49,7 @@ def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_r
     candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 1.0]
 
     # --- act / assert -----------------
-    assert len(candidates) == 241  # the sweep of d ends at b = 2^30, d = 1, which the sweep of b holds too
+    assert len(candidates) == 241  # the sweep of b, which holds the subset's tuples at d = 1 too
     for candidate in candidates:
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(c, -math.inf), c) < 0.0, candidate.id
@@ -57,7 +57,7 @@ def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_r
 
 
 def test_inverse_tangent_keeps_full_precision_across_the_sweep_of_d():
-    """At every ``d`` in the sweep of ``d``, `InverseTangent` agrees with ``(2/pi)*atan(x) + 1 - d`` from mpmath at
+    """At every ``d`` of its candidates, `InverseTangent` agrees with ``(2/pi)*atan(x) + 1 - d`` from mpmath at
     x-values around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
 
     If it were computed by adding 1 to ``(2/pi)*atan(x)``, ``(2/pi)*atan(x) + 1`` would have an error of about 1e-16
@@ -65,10 +65,13 @@ def test_inverse_tangent_keeps_full_precision_across_the_sweep_of_d():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 6, 6))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.b == 2.0**30]
+    # 1 candidate per level: at c = 0 the function does not depend on b
+    candidates = list(
+        {candidate.id.param_values[1]: candidate for candidate in formula.build_all_candidates()}.values()
+    )
 
     # --- act / assert -----------------
-    assert len(candidates) == 121
+    assert len(candidates) == 121  # the levels of the subset, from 2^-30 to 1
     with mpmath.workdps(MPMATH_DIGITS):
         for candidate in candidates:
             [_, d] = candidate.id.param_values

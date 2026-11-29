@@ -12,18 +12,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   interval starts near it.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 6 distances from the pole to the lower bound, of which 63 pairs
 #   have no root inside the interval.
-# - `HyperbolicTangent` (2.4.3) has 161 candidates from the sweep of ``b``, and 151 from the sweep of ``d``.
 # - `Sine` (2.6.1) has 219 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 300 from the sweep of ``d``.
-# - `InverseTangent` (2.6.6) has 241 candidates from the sweep of ``b`` and 121 from the sweep of ``d``; both sweeps
-#   hold ``b = 2^30``, ``d = 1``, which counts once.
-# - In a formula of 2.7 that sweeps 2 or more parameters, the point at which its sweeps meet counts once:
-#   - `PulseWave` (2.7.4): 81 from the sweep of ``d`` and 76 from the sweep of ``n``;
-#   - `ButterworthFilterGain` (2.7.6): 156 from the sweep of ``n`` and 101 from the sweep of ``d``;
-#   - `ChebyshevFilterGain` (2.7.7): 176 from the sweep of ``n`` and 91 from the sweep of ``d`` below the ripples,
-#     which meet, and 29 within the ripples;
-#   - `Smoothstep` (2.7.8): 83 from the sweep of ``b``, 1 + 36 from the sweep of ``n`` and 157 from the sweep of ``d``,
-#     which all meet at ``n = 1``, ``b = 2^10``, ``d = 1/2``.
+# - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.
 #   `SquareWaveFourierPartialSum` (2.7.5) has 96 candidates from the sweep of ``n`` and 99 from the sweep of ``d``,
 #   which do not meet.
 # - In a formula of 2.8, a tuple common to several recipes counts once:
@@ -32,10 +23,19 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   - `TakagiLandsbergFunction` (2.8.3): 41, 80, 19 and 34 from its 4 recipes, which all meet at 1 tuple;
 #   - `SalemSingularFunction` (2.8.6): 49, 59, 19 and 49 from its 4 recipes; the sweep of ``d`` at ``q = 0.1`` meets the
 #     sweep of ``q`` and the recipe at ``d = q``;
-#   - `Chirp` (2.8.7), `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9): 2 sweeps each, which meet;
-#   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, and 115 and 98 from 2 sweeps of ``d``, which
-#     meet.
-#   The recipes of the other formulas of 2.8 do not meet.
+#   - `Chirp` (2.8.7), `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9): 2 sweeps each, which meet.
+#   The recipes of the other formulas of 2.8 without a subset grid do not meet.
+# - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset, of which those
+#   that a sweep holds too count once:
+#   - `HyperbolicTangent` (2.4.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
+#   - `InverseTangent` (2.6.6): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
+#   - `ButterworthFilterGain` (2.7.6): 156 from the sweep of ``n``, and 548 from the subset, 5 of them at ``d = 1/2``;
+#   - `ChebyshevFilterGain` (2.7.7): 176 from the sweep of ``n``, 563 from the subset, 5 of them at ``d = 1/2``, and 29
+#     within the ripples;
+#   - `Smoothstep` (2.7.8): 83 from each of the 2 sweeps of ``b``, and 800 from the subset, 2 of them on the sweep at
+#     ``n = 1``;
+#   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 254 from the sweep of ``d``, and 1000 from the
+#     subset, 9 of them at ``p = 2``.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 1, id="linear"),
     pytest.param((2, 1, 2), 5 * 31, id="linear_plus_even_power"),
@@ -60,7 +60,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 3, 5), 61, id="signed_reciprocal_power"),
     pytest.param((2, 4, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 4, 2), 151, id="hyperbolic_cosine"),
-    pytest.param((2, 4, 3), 161 + 151, id="hyperbolic_tangent"),
+    pytest.param((2, 4, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
     pytest.param((2, 4, 4), 161, id="inverse_hyperbolic_sine"),
     pytest.param((2, 4, 5), 150, id="inverse_hyperbolic_cosine"),
     pytest.param((2, 4, 6), 141, id="inverse_hyperbolic_tangent"),
@@ -71,15 +71,15 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 3), 300, id="tangent_between_poles"),
     pytest.param((2, 6, 4), 264, id="tangent_across_poles"),
     pytest.param((2, 6, 5), 1 + 300, id="inverse_sine"),
-    pytest.param((2, 6, 6), 241 + 121 - 1, id="inverse_tangent"),
+    pytest.param((2, 6, 6), 241 + 595 - 9, id="inverse_tangent"),
     pytest.param((2, 7, 1), 151, id="heaviside_step"),
     pytest.param((2, 7, 2), 186, id="floor_function"),
     pytest.param((2, 7, 3), 176, id="sawtooth_wave"),
     pytest.param((2, 7, 4), 81 + 76 - 1, id="pulse_wave"),
     pytest.param((2, 7, 5), 96 + 99, id="fourier_partial_sum_of_the_square_wave"),
-    pytest.param((2, 7, 6), 156 + 101 - 1, id="butterworth_filter_gain"),
-    pytest.param((2, 7, 7), 176 + 91 - 1 + 29, id="chebyshev_filter_gain"),
-    pytest.param((2, 7, 8), 83 + 1 + 36 + 157 - 2, id="smoothstep"),
+    pytest.param((2, 7, 6), 156 + 548 - 5, id="butterworth_filter_gain"),
+    pytest.param((2, 7, 7), 176 + 563 - 5 + 29, id="chebyshev_filter_gain"),
+    pytest.param((2, 7, 8), 83 + 83 + 800 - 2, id="smoothstep"),
     pytest.param((2, 8, 1), 26 + 60 + 26 - 2, id="weierstrass_function"),
     pytest.param((2, 8, 2), 96 + 60, id="riemann_non_differentiable_function"),
     pytest.param((2, 8, 3), 41 + 80 + 19 + 34 - 3, id="takagi_landsberg_function"),
@@ -89,7 +89,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 8, 7), 121 + 41 - 1, id="chirp"),
     pytest.param((2, 8, 8), 131 + 41 - 1, id="log_periodic_oscillation"),
     pytest.param((2, 8, 9), 146 + 121 - 1, id="pompeiu_function"),
-    pytest.param((2, 8, 10), 111 + 115 + 98 - 1, id="non_analytic_smooth_function"),
+    pytest.param((2, 8, 10), 111 + 254 + 1000 - 9, id="non_analytic_smooth_function"),
     pytest.param((2, 8, 11), 213, id="volterra_function"),
 ]
 
