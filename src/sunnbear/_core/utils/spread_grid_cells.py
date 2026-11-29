@@ -1,5 +1,6 @@
 """This module selects cells of a grid that are spread evenly over it, with each index of each axis used evenly."""
 
+import functools
 import itertools
 import math
 from collections import Counter
@@ -86,24 +87,46 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
 
 
 # ==================================================================================================
+#  Generalized golden ratio
+# ==================================================================================================
+@functools.cache
+def compute_generalized_golden_ratio(*, n_dims: int) -> float:
+    """Return phi_d, the root above 1 of `x^(d+1) = x + 1` for `d = n_dims`, on which Roberts' R_d sequence is built.
+
+    phi_1 is the golden ratio, and phi_2 the plastic number. Bisection between 1 and 2 finds the root to float64
+    precision; it evaluates the power by repeated multiplication, not `**`, whose rounding may differ between
+    platforms, so the root is the same on every platform.
+    """
+
+    def residual(x: float) -> float:
+        return math.prod([x] * (n_dims + 1)) - x - 1.0
+
+    # the residual is -1 at x = 1 and at least 1 at x = 2, and it increases between them, so the root lies between;
+    # bisection stops once no float64 lies strictly between lo and hi, and the one with the smaller residual wins
+    lo, hi = 1.0, 2.0
+    mid = (lo + hi) / 2
+    while mid not in (lo, hi):
+        if residual(mid) < 0.0:
+            lo = mid
+        else:
+            hi = mid
+        mid = (lo + hi) / 2
+    if abs(residual(lo)) <= abs(residual(hi)):
+        return lo
+    else:
+        return hi
+
+
+# ==================================================================================================
 #  Helpers
 # ==================================================================================================
 def _compute_rd_points(*, n_points: int, n_dims: int) -> np.ndarray:
     """Return the points 1 to `n_points` of Roberts' R_d sequence in `n_dims` dimensions, 1 row per point.
 
-    The k-th point is `frac(0.5 + k*alpha_j)` on axis `j`, with `alpha_j = phi_d^-(j+1)` and `phi_d` the root above 1
-    of `x^(d+1) = x + 1`, for `d = n_dims`.
+    The k-th point is `frac(0.5 + k*alpha_j)` on axis `j`, with `alpha_j = phi_d^-(j+1)` and phi_d the generalized
+    golden ratio of `d = n_dims` (`compute_generalized_golden_ratio`).
     """
-    # Newton's method, started at 2, decreases monotonically to phi_d, because x^(d+1) - x - 1 is convex above 1; it
-    # stops once a step no longer decreases the estimate. Powers are repeated multiplications, not `**`, whose rounding
-    # may differ between platforms.
-    phi = 2.0
-    while True:
-        phi_to_d = math.prod([phi] * n_dims)
-        next_phi = phi - (phi_to_d * phi - phi - 1.0) / ((n_dims + 1) * phi_to_d - 1.0)
-        if next_phi >= phi:
-            break
-        phi = next_phi
+    phi = compute_generalized_golden_ratio(n_dims=n_dims)
     alphas = np.empty(n_dims)
     alphas[0] = 1.0 / phi
     for j in range(1, n_dims):
