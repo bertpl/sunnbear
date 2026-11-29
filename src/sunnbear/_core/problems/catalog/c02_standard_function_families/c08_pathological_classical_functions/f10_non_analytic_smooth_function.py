@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
@@ -125,7 +125,7 @@ class NonAnalyticSmoothFunction(Formula):
         - Both sweeps of ``d`` take ``p = 2``, the power of Cauchy's flat function.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -136,7 +136,7 @@ class NonAnalyticSmoothFunction(Formula):
                     r"$\param{eps} = 2^{-918}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
                     ParamAxis("d", -30.0, -1.5, 0.25, ParamNotation.POW2),
@@ -146,7 +146,7 @@ class NonAnalyticSmoothFunction(Formula):
                     r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-1.5}$ at $\param{p} = 2$, without the slope."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
                     ParamAxis("d", -1000.0, -30.0, 10.0, ParamNotation.POW2),

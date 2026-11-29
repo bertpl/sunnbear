@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -135,7 +135,7 @@ class GegenbauerPolynomial(Formula):
             r"The degrees $\param{n}$ nearest to $10^{0.04 i}$, for $i$ from 0 to 75, each once, combined with "
             r"$\param{alpha}$ from $-0.4$ to 2 in steps of 0.2."
         )
-        return (ParamGrid(axes=(degree_axis, alpha_axis), summary=summary),)
+        return (ParamProductGrid(axes=(degree_axis, alpha_axis), summary=summary),)
 
     def is_param_tuple_valid(self, n: float, alpha: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

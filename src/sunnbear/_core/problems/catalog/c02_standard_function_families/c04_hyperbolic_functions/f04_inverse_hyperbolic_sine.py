@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -54,7 +54,7 @@ class InverseHyperbolicSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that sweeps ``b`` from 10^-1 to 10^15."""
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 15.0, 0.1, ParamNotation.POW10),),
                 summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$.",
             ),

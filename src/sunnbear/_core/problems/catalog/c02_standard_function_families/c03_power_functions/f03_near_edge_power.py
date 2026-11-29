@@ -7,7 +7,7 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -73,11 +73,11 @@ class NearEdgePower(Formula):
         """
         zero_distance_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(power_axis(LOWEST_LOG10_POWER, 6.0), zero_distance_axis),
                 summary=r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$ at $\param{d} = 0$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(power_axis(LOWEST_LOG10_POWER, 0.0), distance_axis()),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to 1, combined with $\param{d}$ from $10^{-6}$ to "

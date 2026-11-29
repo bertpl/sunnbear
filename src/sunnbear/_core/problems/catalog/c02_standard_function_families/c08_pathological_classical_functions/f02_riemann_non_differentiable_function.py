@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -94,7 +94,7 @@ class RiemannNonDifferentiableFunction(Formula):
           small because the roots of ``R - d`` move irregularly as ``d`` grows.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 12.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -104,7 +104,7 @@ class RiemannNonDifferentiableFunction(Formula):
                     r"$\param{d} = 0$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 10.0, 10.0, 1.0, ParamNotation.POW2), ParamAxis("d", 0.02, 1.2, 0.02)),
                 summary=r"The sweep of $\param{d}$ from 0.02 to 1.2 at $\param{n} = 2^{10}$.",
             ),

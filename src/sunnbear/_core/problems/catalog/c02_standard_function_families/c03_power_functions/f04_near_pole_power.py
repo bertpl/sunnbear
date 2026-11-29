@@ -6,7 +6,7 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -68,7 +68,7 @@ class NearPolePower(Formula):
         suite holds such a candidate.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(power_axis(-2.0, 6.0), distance_axis()),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$, combined with $\param{d}$ from $10^{-6}$ to "

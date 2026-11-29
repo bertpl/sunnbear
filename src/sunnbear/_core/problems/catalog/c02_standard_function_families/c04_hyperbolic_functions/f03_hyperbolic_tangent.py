@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -102,11 +102,11 @@ class HyperbolicTangent(Formula):
           holds the root at every ``d`` of the sweep.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 15.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0)),
                 summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$ at $\param{d} = 1$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("b", 32.0, 32.0, 1.0), ParamAxis("d", -15.0, 0.0, 0.1, ParamNotation.POW10)),
                 summary=r"The sweep of $\param{d}$ from $10^{-15}$ to 1 at $\param{b} = 32$.",
             ),

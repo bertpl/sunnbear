@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -74,7 +74,7 @@ class TangentAcrossPoles(Formula):
         The recipe holds every ``n`` up to 84, then values that lie further apart as ``n`` grows.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 10.0, 0.02, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
                 summary=r"The values of $\param{n}$ nearest to $2^{0.02 i}$, for $i$ from 0 to 500, each once.",
             ),

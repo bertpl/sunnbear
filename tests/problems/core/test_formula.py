@@ -7,7 +7,7 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     ParamAxis,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 from tests.problems.helpers.example_formulas import ExampleCubic
@@ -34,7 +34,7 @@ def _define_formula(declared_params: tuple[FormulaParam, ...], declared_presenta
 
         def recipes(self) -> tuple[ParamRecipe, ...]:
             """Return 1 grid over ``m`` and ``b``."""
-            return (ParamGrid(axes=(ParamAxis("m", -1.0, 1.0, 1.0), ParamAxis("b", 1.0, 2.0, 1.0))),)
+            return (ParamProductGrid(axes=(ParamAxis("m", -1.0, 1.0, 1.0), ParamAxis("b", 1.0, 2.0, 1.0))),)
 
     return LineOnInterval
 
@@ -71,7 +71,7 @@ def test_declaring_param_names_is_rejected():
 
             def recipes(self) -> tuple[ParamRecipe, ...]:
                 """Return 1 grid over ``p1``."""
-                return (ParamGrid.decimal("p1", 0.0, 1.0, 0.5),)
+                return (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 0.5),)),)
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")

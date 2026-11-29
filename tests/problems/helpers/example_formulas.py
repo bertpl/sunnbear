@@ -14,7 +14,8 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamAxis,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -46,7 +47,9 @@ class ExampleCubic(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that sweeps ``p1`` from 0 to 1 in steps of 0.2."""
-        return (ParamGrid.decimal("p1", 0.0, 1.0, step=0.2, summary=r"The sweep of $\param{p1}$ from 0 to 1."),)
+        return (
+            ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 0.2),), summary=r"The sweep of $\param{p1}$ from 0 to 1."),
+        )
 
     test_cases = (
         FormulaTestCase.value(params={"p1": 0.0}, x=0.0, c=0.0, expected=0.0),  # root at the origin
@@ -82,7 +85,11 @@ class ExampleOddPower(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that sweeps ``p1`` over the odd integers from 1 to 7."""
-        return (ParamGrid.decimal("p1", 1.0, 7.0, step=2.0, summary=r"The odd powers $\param{p1}$ from 1 to 7."),)
+        return (
+            ParamProductGrid(
+                axes=(ParamAxis("p1", 1.0, 7.0, 2.0),), summary=r"The odd powers $\param{p1}$ from 1 to 7."
+            ),
+        )
 
     def is_param_tuple_valid(self, p1: float) -> bool:
         """Require ``p1`` to be an odd integer, because an even power has no sign change on the interval."""

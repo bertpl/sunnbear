@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -85,7 +85,7 @@ class SquareWaveFourierPartialSum(Formula):
           and it ends at 0.99, which stays below ``S_n(1/2)``.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 12.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -95,7 +95,7 @@ class SquareWaveFourierPartialSum(Formula):
                     r"$\param{d} = 0$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 10.0, 10.0, 1.0, ParamNotation.POW2), ParamAxis("d", 0.01, 0.99, 0.01)),
                 summary=r"The sweep of $\param{d}$ from 0.01 to 0.99 at $\param{n} = 2^{10}$.",
             ),

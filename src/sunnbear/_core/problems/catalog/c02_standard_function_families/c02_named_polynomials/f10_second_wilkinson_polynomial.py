@@ -6,7 +6,8 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamAxis,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -88,11 +89,8 @@ class SecondWilkinsonPolynomial(Formula):
         `FIRST_DEGREE_BEYOND_VALUE_RANGE_LIMIT` on, and a higher degree would widen the range further.
         """
         return (
-            ParamGrid.decimal(
-                "n",
-                1.0,
-                float(HIGHEST_SWEPT_DEGREE),
-                1.0,
+            ParamProductGrid(
+                axes=(ParamAxis("n", 1.0, float(HIGHEST_SWEPT_DEGREE), 1.0),),
                 summary=(
                     rf"The sweep of $\param{{n}}$ from 1 to {HIGHEST_SWEPT_DEGREE}, the degree of Wilkinson's own "
                     r"second polynomial. The sweep goes beyond the limit that ends the sweeps of the category's other "

@@ -4,7 +4,7 @@ The formulas on ``[-1, 1]`` with a weight ``w`` build their recipes with `weight
 weights; the formulas with a slope ``m`` build them with `slope_recipes`, so they sweep the same slopes.
 """
 
-from sunnbear._core.problems.core import ParamAxis, ParamGrid, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # No recipe of the category uses a power above this value.
 HIGHEST_POWER = 10
@@ -62,7 +62,7 @@ def weight_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
     summary = (
         "The sweep of " + decimal_axis_text(first_axis) + r", combined with $\param{w}$ from $10^{-3}$ to $10^{3}$."
     )
-    return (ParamGrid(axes=(first_axis, weight_axis), summary=summary),)
+    return (ParamProductGrid(axes=(first_axis, weight_axis), summary=summary),)
 
 
 def slope_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
@@ -84,15 +84,15 @@ def slope_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
     negative_slope_axis = ParamAxis("m", -3.0, 1.0, 0.2, ParamNotation.NEG_POW10)
     first_axis_text = decimal_axis_text(first_axis)
     return (
-        ParamGrid(
+        ParamProductGrid(
             axes=(first_axis, positive_slope_axis),
             summary="The sweep of " + first_axis_text + r", combined with $\param{m}$ from $10^{-3}$ to 10.",
         ),
-        ParamGrid(
+        ParamProductGrid(
             axes=(first_axis, zero_slope_axis),
             summary="The sweep of " + first_axis_text + r" at $\param{m} = 0$.",
         ),
-        ParamGrid(
+        ParamProductGrid(
             axes=(first_axis, negative_slope_axis),
             summary="The sweep of " + first_axis_text + r", combined with $\param{m}$ from $-10^{-3}$ to $-10$.",
         ),

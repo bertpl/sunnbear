@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
@@ -201,15 +201,15 @@ class MinkowskiQuestionMarkFunction(Formula):
           of the function would lie at the lower bound.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -20.0, -0.4, 0.2, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{d}$ from $10^{-20}$ to $10^{-0.4}$ at $\param{eps} = 0$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -150.0, -25.0, 5.0, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{d}$ from $10^{-150}$ to $10^{-25}$ at $\param{eps} = 0$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -60.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("eps", -918.0, -918.0, 1.0, ParamNotation.POW2),

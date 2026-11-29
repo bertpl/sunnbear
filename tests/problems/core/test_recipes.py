@@ -3,7 +3,16 @@ from fractions import Fraction
 
 import pytest
 
-from sunnbear._core.problems.core import ParamAxis, ParamGrid, ParamNotation, ParamRounding, ParamTable
+from sunnbear._core.problems.core import (
+    ParamAxis,
+    ParamCoupledGrid,
+    ParamNotation,
+    ParamProductGrid,
+    ParamRounding,
+    ParamSubsetGrid,
+    ParamTable,
+)
+from sunnbear._core.utils.spread_grid_cells import select_spread_grid_cells
 
 
 # ==================================================================================================
@@ -194,9 +203,8 @@ def test_axis_value_position_ranges(axis, expected):
 
 def test_coupled_sweep_with_tiny_magnitude_axis():
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 2.0, 1.0), ParamAxis("p2", -1e-05, -1e-05, 1.0)),
-        product=False,
     )
 
     # --- act / assert -----------------
@@ -260,33 +268,31 @@ def test_axis_accepts_offset_but_clean_grid():
 
 
 # ==================================================================================================
-#  ParamGrid
+#  ParamProductGrid and ParamCoupledGrid
 # ==================================================================================================
-def test_grid_product():
+def test_product_grid():
     # --- arrange ----------------------
-    grid = ParamGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)))
+    grid = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)))
 
     # --- act / assert -----------------
     assert list(grid.tuples()) == [(0.0, 5.0), (0.0, 6.0), (1.0, 5.0), (1.0, 6.0)]
 
 
-def test_grid_coupled_sweep_same_lengths():
+def test_coupled_grid_same_lengths():
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)),
-        product=False,
     )
 
     # --- act / assert -----------------
     assert list(grid.tuples()) == [(0.0, 5.0), (1.0, 6.0)]
 
 
-def test_grid_coupled_sweep_unequal_lengths():
+def test_coupled_grid_unequal_lengths():
     """Axes advance one coordinate at a time along a shared axis; lengths need not match."""
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 4.0, 1.0), ParamAxis("p2", 0.0, 2.0, 1.0)),  # 5 values, 3 values
-        product=False,
     )
 
     # --- act --------------------------
@@ -297,12 +303,11 @@ def test_grid_coupled_sweep_unequal_lengths():
 
 
 @pytest.mark.parametrize("n_p1, n_p2", [(5, 3), (32, 50), (101, 11), (7, 7), (2, 9)])
-def test_grid_coupled_sweep_covers_every_value(n_p1, n_p2):
+def test_coupled_grid_covers_every_value(n_p1, n_p2):
     """No axis ever loses a value, and consecutive tuples differ in exactly the stepping axes."""
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, float(n_p1 - 1), 1.0), ParamAxis("p2", 0.0, float(n_p2 - 1), 1.0)),
-        product=False,
     )
 
     # --- act --------------------------
@@ -316,11 +321,10 @@ def test_grid_coupled_sweep_covers_every_value(n_p1, n_p2):
     assert all(a <= b for a, b in itertools.pairwise(tuples))  # monotone in both axes
 
 
-def test_grid_coupled_sweep_equal_lengths_is_a_zip():
+def test_coupled_grid_equal_lengths_is_a_zip():
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 3.0, 1.0), ParamAxis("p2", 10.0, 13.0, 1.0)),
-        product=False,
     )
 
     # --- act / assert -----------------
@@ -332,23 +336,21 @@ def test_grid_coupled_sweep_equal_lengths_is_a_zip():
     ]
 
 
-def test_grid_coupled_sweep_all_single_value_axes():
+def test_coupled_grid_all_single_value_axes():
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 3.0, 3.0, 1.0), ParamAxis("p2", 7.0, 7.0, 1.0)),
-        product=False,
     )
 
     # --- act / assert -----------------
     assert list(grid.tuples()) == [(3.0, 7.0)]
 
 
-def test_grid_coupled_sweep_coinciding_boundaries_step_together():
+def test_coupled_grid_coinciding_boundaries_step_together():
     """Axes whose position ranges share a boundary advance in the same step (2- and 4-value axes share 1/2)."""
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 0.0, 3.0, 1.0)),  # 2 values, 4 values
-        product=False,
     )
 
     # --- act / assert -----------------
@@ -360,27 +362,26 @@ def test_grid_coupled_sweep_coinciding_boundaries_step_together():
     ]
 
 
-def test_grid_coupled_sweep_with_a_rounded_axis_follows_the_grid_argument():
+def test_coupled_grid_with_a_rounded_axis_follows_the_grid_argument():
     """A rounded axis advances only at the boundary where its value changes, and no tuple repeats."""
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(
             # p1's values are 1, 1, 2, 2, 3
             ParamAxis("p1", 0.0, 0.4, 0.1, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
             # p2 has 5 values, at the same positions as p1's grid points
             ParamAxis("p2", 0.0, 4.0, 1.0),
         ),
-        product=False,
     )
 
     # --- act / assert -----------------
     assert list(grid.tuples()) == [(1.0, 0.0), (1.0, 1.0), (2.0, 2.0), (2.0, 3.0), (3.0, 4.0)]
 
 
-def test_grid_mixed_notations_survive_combining_into_tuples():
+def test_product_grid_mixed_notations_survive_combining_into_tuples():
     """Each axis's notation determines its values in the assembled tuples: the POW2 axis gives powers of 2."""
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamProductGrid(
         axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 0.0, 1.0, 1.0, ParamNotation.POW2)),
     )
 
@@ -391,15 +392,14 @@ def test_grid_mixed_notations_survive_combining_into_tuples():
     assert tuples == [(0.0, 1.0), (0.0, 2.0), (1.0, 1.0), (1.0, 2.0)]
 
 
-def test_grid_coupled_sweep_three_axes():
+def test_coupled_grid_three_axes():
     # --- arrange ----------------------
-    grid = ParamGrid(
+    grid = ParamCoupledGrid(
         axes=(
             ParamAxis("p1", 0.0, 2.0, 1.0),
             ParamAxis("p2", 0.0, 1.0, 1.0),
             ParamAxis("p3", 0.0, 3.0, 1.0),
         ),
-        product=False,
     )
 
     # --- act --------------------------
@@ -417,24 +417,66 @@ def test_axis_grid_with_large_magnitude_values():
     assert ParamAxis("p1", 1e16, 3e16, step=1e16).values() == (1e16, 2e16, 3e16)
 
 
-def test_grid_pow10_convenience():
-    # --- arrange / act ----------------
-    grid = ParamGrid.pow10("p1", -1.0, 1.0, step=1.0)
+# ==================================================================================================
+#  ParamSubsetGrid
+# ==================================================================================================
+def _subset_grid(n_tuples: int, summary: str | None = None) -> ParamSubsetGrid:
+    """Return a subset grid of 3 axes, of 10, 1 and 10 values, which takes 12 to 25 tuples."""
+    return ParamSubsetGrid(
+        axes=(ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 0.9, 0.1)),
+        n_tuples=n_tuples,
+        summary=summary,
+    )
 
-    # --- assert -----------------------
-    assert list(grid.tuples()) == [(0.1,), (1.0,), (10.0,)]
 
+@pytest.mark.parametrize("n_tuples", [12, 25])
+def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
+    """The subset holds the corners first and every value of every axis; an axis with 1 value keeps it throughout."""
+    # --- arrange ----------------------
+    grid = _subset_grid(n_tuples)
 
-def test_grid_single_axis_convenience():
-    # --- arrange / act ----------------
-    grid = ParamGrid.pow2("p1", 0.0, 1.0, step=0.5)
+    # --- act --------------------------
     tuples = list(grid.tuples())
 
     # --- assert -----------------------
-    assert grid.param_names() == ("p1",)
-    # arguments are rounded to 12 significant digits, so compare at that resolution
-    assert [p[0] for p in tuples] == pytest.approx([1.0, 2**0.5, 2.0], rel=1e-9)
-    assert [ParamNotation.spell_value_canonically(p[0]) for p in tuples] == ["1", "2^0.5", "2"]
+    assert len(set(tuples)) == n_tuples
+    assert tuples[:4] == [(0.0, 5.0, 0.0), (0.0, 5.0, 0.9), (9.0, 5.0, 0.0), (9.0, 5.0, 0.9)]
+    assert {t[0] for t in tuples} == set(grid.axes[0].values())
+    assert {t[1] for t in tuples} == {5.0}
+    assert {t[2] for t in tuples} == set(grid.axes[2].values())
+
+
+def test_subset_grid_takes_the_cells_of_select_spread_grid_cells():
+    """The subset's tuples are the values at the cells that `select_spread_grid_cells` returns with the corners."""
+    # --- arrange ----------------------
+    grid = _subset_grid(20)
+    a_values, _, c_values = (axis.values() for axis in grid.axes)
+    cells = select_spread_grid_cells(n_selected=20, shape=(10, 10), include_corners=True)
+
+    # --- act --------------------------
+    tuples = list(grid.tuples())
+
+    # --- assert -----------------------
+    assert tuples == [(a_values[i], 5.0, c_values[k]) for i, k in cells.tolist()]
+
+
+@pytest.mark.parametrize(
+    "axes, n_tuples",
+    [
+        # a grid of 10 x 1 x 10 values takes between 12 and 25 tuples
+        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 11),
+        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 26),
+        # with only 1 axis of more than 1 value, the smallest size (40) exceeds the largest (10)
+        ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 10),
+        # a grid with no axis of more than 1 value takes no subset
+        ((ParamAxis("a", 1.0, 1.0, 1.0),), 1),
+    ],
+)
+def test_subset_grid_rejects_a_size_out_of_range(axes, n_tuples):
+    """A size below the longest axis's length + 2^d - 2 or above a quarter of the combinations raises a `ValueError`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="A ParamSubsetGrid of axes of lengths"):
+        ParamSubsetGrid(axes=axes, n_tuples=n_tuples)
 
 
 # ==================================================================================================
@@ -475,9 +517,17 @@ def test_table_rejects_a_malformed_table(names, rows, message):
 @pytest.mark.parametrize(
     "recipe, expected",
     [
-        (ParamGrid.decimal("b", 0.0, 1.0, 0.5, summary=r"The sweep of $\param{b}$."), r"The sweep of $\param{b}$."),
-        (ParamGrid.pow2("b", 0.0, 1.0, 0.5, summary="A sweep in powers of 2."), "A sweep in powers of 2."),
-        (ParamGrid.pow10("b", 0.0, 1.0, 0.5), None),
+        (
+            ParamProductGrid(axes=(ParamAxis("b", 0.0, 1.0, 0.5),), summary=r"The sweep of $\param{b}$."),
+            r"The sweep of $\param{b}$.",
+        ),
+        (
+            ParamProductGrid(
+                axes=(ParamAxis("b", 0.0, 1.0, 0.5, ParamNotation.POW2),), summary="A sweep in powers of 2."
+            ),
+            "A sweep in powers of 2.",
+        ),
+        (ParamProductGrid(axes=(ParamAxis("b", 0.0, 1.0, 0.5, ParamNotation.POW10),)), None),
         (ParamTable(names=("n",), rows=((1.0,),), summary="The published values."), "The published values."),
         (ParamTable(names=("n",), rows=((1.0,),)), None),
     ],
@@ -536,7 +586,7 @@ def test_axis_is_logarithmic_as_its_notation(notation):
     "recipe, expected",
     [
         (
-            ParamGrid(axes=(ParamAxis("a", 0.0, 1.0, 0.5), ParamAxis("b", 1.0, 1.0, 1.0)), summary="The sweep."),
+            ParamProductGrid(axes=(ParamAxis("a", 0.0, 1.0, 0.5), ParamAxis("b", 1.0, 1.0, 1.0)), summary="The sweep."),
             (
                 "The sweep.",
                 r"$0 \rightarrow 1$",
@@ -545,10 +595,24 @@ def test_axis_is_logarithmic_as_its_notation(notation):
                 "The single value $1$.",
             ),
         ),
+        (
+            _subset_grid(20, summary="The spread."),
+            (
+                "The spread.",
+                r"$0 \rightarrow 9$",
+                "All values from $0$ to $9$ in steps of $1$.",
+                "$5$",
+                "The single value $5$.",
+                r"$0 \rightarrow 0.9$",
+                "All values from $0$ to $0.9$ in steps of $0.1$.",
+                r"An evenly spread subset of 20 of the $10 \times 1 \times 10$ combinations of the "
+                "parameters' values.",
+            ),
+        ),
         (ParamTable(names=("n",), rows=((1.0,),), summary="The published values."), ("The published values.",)),
         (ParamTable(names=("n",), rows=((1.0,),)), ()),
     ],
 )
 def test_recipe_texts_for_a_reader(recipe, expected):
-    """A recipe's texts for a reader are its summary, if it has one, then each grid axis's label and summary."""
+    """A recipe's texts are its summary, if any, then each grid axis's label and summary, then a subset grid's size."""
     assert recipe.texts_for_a_reader() == expected

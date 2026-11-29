@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -103,7 +103,7 @@ class ButterworthFilterGain(Formula):
           at every ``d``.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 40.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
@@ -113,7 +113,7 @@ class ButterworthFilterGain(Formula):
                     r"$\param{d} = \frac{1}{2}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 20.0, 20.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -21.0, -1.0, 0.2, ParamNotation.POW2),

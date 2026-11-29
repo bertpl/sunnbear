@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -74,7 +74,7 @@ class HeavisideStep(Formula):
         Below 2^-16 the core solver configs spend about as many evaluations at every ``d``, so the sweep ends there.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -16.0, -1.0, 0.1, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-16}$ to $\frac{1}{2}$.",
             ),

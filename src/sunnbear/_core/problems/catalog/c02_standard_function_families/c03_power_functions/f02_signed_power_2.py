@@ -8,7 +8,7 @@ from sunnbear._core.problems.core import (
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
-    ParamGrid,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -63,7 +63,9 @@ class SignedPower2(Formula):
         the function equals ``c`` on nearly all of the interval, and its root lies next to a bound.
         """
         return (
-            ParamGrid(axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."),
+            ParamProductGrid(
+                axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."
+            ),
         )
 
     def is_param_tuple_valid(self, p: float) -> bool:

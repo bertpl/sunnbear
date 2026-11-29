@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -87,14 +87,14 @@ class PulseWave(Formula):
         - The sweep of ``n``: from 1 to 2^20, the ``n`` of the sweep of ``d``, so that the 2 sweeps meet there.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 20.0, 20.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -9.0, -1.0, 0.1, ParamNotation.POW2),
                 ),
                 summary=r"The sweep of $\param{d}$ from $2^{-9}$ to $\frac{1}{2}$ at $\param{n} = 2^{20}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -8.0, -8.0, 1.0, ParamNotation.POW2),

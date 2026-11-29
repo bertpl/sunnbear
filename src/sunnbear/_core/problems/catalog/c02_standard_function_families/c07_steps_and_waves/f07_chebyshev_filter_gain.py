@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -116,7 +116,7 @@ class ChebyshevFilterGain(Formula):
           because each bound lies within 1 ripple of a root.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
@@ -126,14 +126,14 @@ class ChebyshevFilterGain(Formula):
                     r"$\param{d} = \frac{1}{2}$."
                 ),
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 16.0, 16.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -19.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
                 summary=r"The sweep of $\param{d}$ from $2^{-19}$ to $\frac{1}{2}$ at $\param{n} = 2^{16}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 6.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("d", 0.71, 0.99, 0.01),

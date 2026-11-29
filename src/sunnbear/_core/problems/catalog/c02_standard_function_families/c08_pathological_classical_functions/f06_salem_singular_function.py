@@ -9,8 +9,9 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
+    ParamCoupledGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -158,21 +159,20 @@ class SalemSingularFunction(Formula):
           evaluation counts, so the recipe uses only the root 1/2.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.5, 0.5, 1.0)),
                 summary=r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \frac{1}{2}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("q", 0.25, 0.25, 1.0), ParamAxis("d", -12.0, -0.4, 0.2, ParamNotation.POW10)),
                 summary=r"The sweep of $\param{d}$ from $10^{-12}$ to $10^{-0.4}$ at $\param{q} = \frac{1}{4}$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("q", 0.1, 0.1, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
                 summary=r"The sweep of $\param{d}$ from 0.05 to 0.95 at $\param{q} = 0.1$.",
             ),
-            ParamGrid(
+            ParamCoupledGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.01, 0.49, 0.01)),
-                product=False,
                 summary=(
                     r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \param{q}$, which puts the root at "
                     r"$\x = \c + \frac{1}{2}$."

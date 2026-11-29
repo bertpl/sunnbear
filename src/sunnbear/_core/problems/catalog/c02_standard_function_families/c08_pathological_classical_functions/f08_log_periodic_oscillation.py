@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -115,11 +115,11 @@ class LogPeriodicOscillation(Formula):
           sweeps meet at ``alpha = 1, beta = 8``.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -2.0, 11.0, 0.1, ParamNotation.POW2)),
                 summary=r"The sweep of $\param{beta}$ from $\frac{1}{4}$ to $2^{11}$ at $\param{alpha} = 1$.",
             ),
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", 8.0, 8.0, 1.0)),
                 summary=r"The sweep of $\param{alpha}$ from 0 to 4 at $\param{beta} = 8$.",
             ),

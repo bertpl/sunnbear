@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
 )
@@ -150,7 +150,7 @@ class JacobiPolynomial(Formula):
             (ParamRounding.NEAREST_EVEN_INTEGER, "even"),
         )
         return tuple(
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 3.0, 0.5, ParamNotation.POW10, rounding), alpha_axis, beta_axis),
                 summary=(
                     rf"The {parity} degrees $\param{{n}}$ nearest to $10^{{0.5 i}}$, for $i$ from 0 to 6"

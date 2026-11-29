@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
-    ParamGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
 )
 
@@ -70,7 +70,7 @@ class TangentBetweenPoles(Formula):
         the interval would be empty.
         """
         return (
-            ParamGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, -0.1, 0.1, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.1}$.",
             ),
