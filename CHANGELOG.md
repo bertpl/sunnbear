@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add a new parameter recipe type that generates subsets of a full parameter grid and adjust existing category 2 formula's recipes where they would benefit
+
 ### Changed
 
 ### Deprecated
