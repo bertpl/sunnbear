@@ -44,8 +44,8 @@ def test_hyperbolic_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_it
 
 
 def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
-    """At every ``d`` of its candidates, `HyperbolicTangent` agrees with ``1 + tanh(x) - d`` from mpmath at x-values
-    around the root, to within a few ulps of the larger of ``1 + tanh(x)`` and ``d``.
+    """At every ``d`` of the candidates of `HyperbolicTangent`, the formula agrees with ``1 + tanh(x) - d`` from
+    mpmath at x-values around the root, to within a few ulps of the larger of ``1 + tanh(x)`` and ``d``.
 
     Computed by adding 1 to ``tanh(x)``, ``1 + tanh(x)`` has an error of about 1e-16 whatever its size, which next to
     a root at ``d = 10^-15`` is about 10 % of ``d``.

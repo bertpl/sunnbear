@@ -105,8 +105,8 @@ class InverseTangent(Formula):
           from its asymptotes by less than 10 ulps wherever x lies farther than ``b/2`` from the step, so solvers see a
           function close to a step.
         - The subset: 1000 pairs of ``b`` from 2^-10 to 2^50 and ``d`` from 2^-30 to 1, so that the subset holds a root
-          far out in the step's lower tail at every steepness of the step. Neither range is narrowed, because at both
-          ends of both ranges the core solver configs' evaluation counts still change. A small ``d`` puts the root at
+          far out in the step's lower tail at every steepness of the step. Both ranges reach this far, because at their
+          ends the core solver configs' evaluation counts still change. A small ``d`` puts the root at
           about ``x = -2/(pi*d)``, beyond the lower bound of a small interval, so about 40 % of the pairs are invalid;
           next to the boundary between valid and invalid pairs, the root lies close to the lower bound, far from the
           step.

@@ -57,8 +57,8 @@ def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_r
 
 
 def test_inverse_tangent_keeps_full_precision_at_every_d():
-    """At every ``d`` of its candidates, `InverseTangent` agrees with ``(2/pi)*atan(x) + 1 - d`` from mpmath at
-    x-values around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
+    """At every ``d`` of the candidates of `InverseTangent`, the formula agrees with ``(2/pi)*atan(x) + 1 - d``
+    from mpmath at x-values around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
 
     If it were computed by adding 1 to ``(2/pi)*atan(x)``, ``(2/pi)*atan(x) + 1`` would have an error of about 1e-16
     whatever its size, which next to a root at ``d = 2^-30`` is about 1e-7 of ``d``.

@@ -113,12 +113,10 @@ class Smoothstep(Formula):
 
         - The sweep of ``b`` of the classic smoothstep: from 1/2 to 2^40, at ``n = 1`` and ``d = 1/2``, the level at
           the center of the step. From about 2^40 on, the step is narrower than the benchmark's ``xtol``, so every
-          solver behaves as it does on the Heaviside step at ``d = 1/2``.
-
-          - Its grid of ``b``, by factors of 2^0.5, which the subset shares, is coarser than the subset's grids of
-            ``n`` and ``d``, because over ``b`` the core solver configs spend their evaluations in about the same
-            pattern as on `ButterworthFilterGain` over its order, so a finer grid would add candidates that behave
-            like those of `ButterworthFilterGain`.
+          solver behaves as it does on the Heaviside step at ``d = 1/2``. Its grid of ``b``, by factors of 2^0.5, is
+          coarser than the subset's grids of ``n`` and ``d``, and the subset shares it. Over ``b`` the core solver
+          configs spend their evaluations in about the same pattern as on `ButterworthFilterGain` over its order, so a
+          finer grid would add candidates that behave like those of `ButterworthFilterGain`.
         - The sweep of ``b`` of the clamped line: the same values of ``b``, at ``n = 0`` and ``d = 1/2``. ``S_0`` is
           linear inside the step, and at ``b = 1/2`` the step is the whole interval, so the solvers that interpolate
           a line find the root there almost at once; for a larger ``b``, the interval reaches past both ends of the
