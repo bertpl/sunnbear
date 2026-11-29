@@ -12,25 +12,26 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
 
     The cells follow the first `n_selected` points of Roberts' R_d sequence, in 4 steps:
 
-    1. The k-th point, for `k = 1 ... n_selected`, is `frac(0.5 + k*alpha_j)` on axis `j`, with `alpha_j =
-       phi_d^-(j+1)` and `phi_d` the root above 1 of `x^(d+1) = x + 1`, for `d` axes.
+    1. The sequence gives each point 1 coordinate in ``[0, 1)`` per axis, for the grid's `d` axes.
     2. With `include_corners`, the point nearest to each of the `2^d` corners of the unit cube is dropped, and the
        grid's corner cell takes its place.
-    3. On each axis, the points get the axis's indices in the order of their coordinate, so each point keeps its
-       place along the axis. A quota per index makes each index's count, the corners' included, as even as possible.
-    4. A point whose cell an earlier point or a corner holds swaps its index on 1 axis with the point nearest to it in
-       that axis's order whose index differs, so that both end on free cells; the swap keeps every index's count.
+    3. On each axis, the points are sorted by their coordinate and get the axis's indices in ascending order, so each
+       point keeps its place along the axis. A quota per index balances the counts per index, corners included.
+    4. A point on a cell that an earlier point or a corner already holds swaps its index on 1 axis with a nearby
+       point, so that both points end on free cells; the swap keeps every index's count.
 
-    Ranking the points, not rounding each coordinate to its index, keeps the counts per index exact where rounding
-    would leave them uneven, and the points keep the spacing of the sequence.
+    Rounding each coordinate to the nearest index would leave the counts per index uneven. Ranking the points gives
+    each index the count that its quota sets, and keeps each point's order along every axis, so the cells keep the
+    spacing of the sequence's points.
 
     Each index of each axis is used `floor(n_selected/n_j)` or `ceil(n_selected/n_j)` times, `n_j` the axis's
-    length, but with `include_corners` only where `n_selected >= 2^(d-1)*n_j`. On a longer axis, each end index
-    holds the corners' `2^(d-1)` uses, and the inner indices share the rest evenly.
+    length. With `include_corners`, this holds only where `n_selected >= 2^(d-1)*n_j`; on an axis with `n_j >
+    n_selected/2^(d-1)`, each end index holds only its `2^(d-1)` corners, and the inner indices share the other cells
+    evenly.
 
     The cells depend on `n_selected` as a whole: a size of `n_selected + 1` may change every cell but the corners.
     The computation uses only additions, multiplications and divisions of floats, which round the same way on every
-    platform, so the cells do too.
+    platform, so the cells are the same on every platform.
 
     References:
         Roberts, M. (2018). *The Unreasonable Effectiveness of Quasirandom Sequences*.
@@ -48,7 +49,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
 
     Raises:
         ValueError: If `shape` is empty or has an axis shorter than 2, or if `n_selected` is out of range.
-        RuntimeError: If no swap frees a taken cell, which only a grid filled close to its last cell can cause.
+        RuntimeError: If no swap moves a point off a taken cell, which happens only when `n_selected` is close to the
+            number of cells of the grid.
     """
     d = len(shape)
     n_cells = math.prod(shape)
@@ -62,19 +64,22 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
     else:
         points = _compute_rd_points(n_points=n_selected, n_dims=d)
         if include_corners:
-            corners = np.array(list(itertools.product(*((0, n_axis - 1) for n_axis in shape))), dtype=np.int64)
+            corners = np.array(list(itertools.product(*((0, length - 1) for length in shape))), dtype=np.int64)
             points = _drop_points_nearest_to_corners(points=points, unit_corners=corners / (np.array(shape) - 1))
         else:
             corners = np.empty((0, d), dtype=np.int64)
-        corner_uses = n_corners // 2
+        # each corner lies on an end index of every axis, and each end index holds half of the corners
+        n_corners_per_end_index = n_corners // 2
         indices = np.empty((len(points), d), dtype=np.int64)
         orders = []
-        for axis, n_axis in enumerate(shape):
+        for axis, axis_length in enumerate(shape):
             order = np.argsort(points[:, axis], kind="stable")
-            quotas = _compute_index_quotas(n_selected=n_selected, n_axis=n_axis, corner_uses=corner_uses)
-            indices[order, axis] = np.repeat(np.arange(n_axis), quotas)
+            quotas = _compute_index_quotas(
+                n_selected=n_selected, axis_length=axis_length, n_corners_per_end_index=n_corners_per_end_index
+            )
+            indices[order, axis] = np.repeat(np.arange(axis_length), quotas)
             orders.append(order)
-        _move_points_off_taken_cells(indices=indices, orders=orders, fixed_cells=corners, shape=shape)
+        _move_points_off_taken_cells(indices=indices, orders=orders, corners=corners, shape=shape)
         return np.vstack([corners, indices])
 
 
@@ -82,10 +87,14 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
 #  Helpers
 # ==================================================================================================
 def _compute_rd_points(*, n_points: int, n_dims: int) -> np.ndarray:
-    """Return the points 1 to `n_points` of Roberts' R_d sequence in `n_dims` dimensions, 1 row per point."""
-    # Newton's method from 2 descends to phi_d, the root above 1 of x^(d+1) - x - 1, which is convex there; it stops
-    # once a step no longer descends. Powers are repeated multiplications, not `**`, whose rounding may differ between
-    # platforms.
+    """Return the points 1 to `n_points` of Roberts' R_d sequence in `n_dims` dimensions, 1 row per point.
+
+    The k-th point is `frac(0.5 + k*alpha_j)` on axis `j`, with `alpha_j = phi_d^-(j+1)` and `phi_d` the root above 1
+    of `x^(d+1) = x + 1`, for `d = n_dims`.
+    """
+    # Newton's method, started at 2, decreases monotonically to phi_d, because x^(d+1) - x - 1 is convex above 1; it
+    # stops once a step no longer decreases the estimate. Powers are repeated multiplications, not `**`, whose rounding
+    # may differ between platforms.
     phi = 2.0
     while True:
         phi_to_d = math.prod([phi] * n_dims)
@@ -102,7 +111,10 @@ def _compute_rd_points(*, n_points: int, n_dims: int) -> np.ndarray:
 
 
 def _drop_points_nearest_to_corners(*, points: np.ndarray, unit_corners: np.ndarray) -> np.ndarray:
-    """Return `points` without the point nearest to each corner, taking the corners in order and each point once."""
+    """Return `points` without the point nearest to each corner, taking the corners in order.
+
+    A point that is dropped for 1 corner is not a candidate for the next, so `len(unit_corners)` points are dropped.
+    """
     is_kept = np.ones(len(points), dtype=bool)
     for unit_corner in unit_corners:
         squared_distances = np.where(is_kept, np.sum((points - unit_corner) ** 2, axis=1), np.inf)
@@ -110,60 +122,59 @@ def _drop_points_nearest_to_corners(*, points: np.ndarray, unit_corners: np.ndar
     return points[is_kept]
 
 
-def _compute_index_quotas(*, n_selected: int, n_axis: int, corner_uses: int) -> np.ndarray:
-    """Return how many non-corner points each index of 1 axis gets, so that its count with the corners is even.
+def _compute_index_quotas(*, n_selected: int, axis_length: int, n_corners_per_end_index: int) -> np.ndarray:
+    """Return how many non-corner points each index of 1 axis gets, so that its count with the corners is balanced.
 
-    When an even count is below the corners' uses of an end index, the end indices keep only the corners' uses, and
-    the other points spread evenly over the inner indices. An axis of length 2 never needs this: each of its 2 indices
-    has an even count of at least `n_selected // 2`, which is at least the corners' uses.
+    When an end index's share of a balanced split of `n_selected` is below the number of corners on it, the end
+    indices hold only their corners, and the other points spread evenly over the inner indices. An axis of length 2
+    always takes the balanced split: each of its 2 indices has a share of at least `n_selected // 2`, which is at
+    least the number of corners on it.
     """
-    even_counts = _compute_even_counts(total=n_selected, n_slots=n_axis)
-    if even_counts[0] >= corner_uses and even_counts[-1] >= corner_uses:
-        quotas = even_counts.copy()
-        quotas[0] -= corner_uses
-        quotas[-1] -= corner_uses
+    balanced_counts = _compute_balanced_counts(total=n_selected, n_slots=axis_length)
+    if balanced_counts[0] >= n_corners_per_end_index and balanced_counts[-1] >= n_corners_per_end_index:
+        quotas = balanced_counts.copy()
+        quotas[0] -= n_corners_per_end_index
+        quotas[-1] -= n_corners_per_end_index
     else:
-        quotas = np.zeros(n_axis, dtype=np.int64)
-        quotas[1:-1] = _compute_even_counts(total=n_selected - 2 * corner_uses, n_slots=n_axis - 2)
+        quotas = np.zeros(axis_length, dtype=np.int64)
+        quotas[1:-1] = _compute_balanced_counts(total=n_selected - 2 * n_corners_per_end_index, n_slots=axis_length - 2)
     return quotas
 
 
-def _compute_even_counts(*, total: int, n_slots: int) -> np.ndarray:
+def _compute_balanced_counts(*, total: int, n_slots: int) -> np.ndarray:
     """Return `n_slots` counts that sum to `total`, differ by at most 1, and have their larger values spread evenly."""
     return np.diff((np.arange(n_slots + 1, dtype=np.int64) * total) // n_slots)
 
 
 def _move_points_off_taken_cells(
-    *, indices: np.ndarray, orders: list[np.ndarray], fixed_cells: np.ndarray, shape: tuple[int, ...]
+    *, indices: np.ndarray, orders: list[np.ndarray], corners: np.ndarray, shape: tuple[int, ...]
 ) -> None:
-    """Move each point whose cell is taken by swapping 1 axis's index with a neighbor in that axis's order, in place.
+    """Move each point on a taken cell, in place, by swapping its index on 1 axis with a neighbor in that axis's order.
 
-    The points are taken in order; a point whose cell an earlier point or a fixed cell holds swaps its index on 1 axis
-    with another point, so every index keeps its count. Among the points nearest to it in that axis's order whose
-    index differs, on each axis, the swap that leaves both points on cells that no other point or fixed cell holds,
-    and that moves them least, wins.
+    The points are processed in order. A point on a cell that an earlier point or a corner holds swaps its index on 1
+    axis with another point, so every index keeps its count.
+
+    On each axis, the candidates are the points nearest to it in that axis's sorted order that have a different index.
+    Of the swaps that leave both points on cells that no other point or corner holds, the one that moves the points
+    least, as a fraction of the axis's length, is made.
 
     Args:
         indices: 1 row of cell indices per point, changed in place.
         orders: Per axis, the points in the order of their coordinate on that axis.
-        fixed_cells: The cells that the corners hold, 1 row each; they never move.
-        shape: The length of each axis.
+        corners: The corner cells, 1 row each; they never move.
+        shape: The length of each axis, which scales a swap's index distance so that swaps on different axes compare.
 
     Raises:
         RuntimeError: If no swap moves a point off a taken cell.
     """
     n_points, n_dims = indices.shape
-    cell_counts = Counter(map(tuple, fixed_cells.tolist())) + Counter(map(tuple, indices.tolist()))
-    positions = []
-    for order in orders:
-        position = np.empty(n_points, dtype=np.int64)
-        position[order] = np.arange(n_points)
-        positions.append(position)
-    held_cells = set(map(tuple, fixed_cells.tolist()))
+    cell_counts = Counter(map(tuple, corners.tolist())) + Counter(map(tuple, indices.tolist()))
+    # a point's rank on an axis is its place in that axis's order; argsort of a permutation is its inverse
+    ranks = [np.argsort(order) for order in orders]
+    taken_cells = set(map(tuple, corners.tolist()))
     for p in range(n_points):
         cell_p = tuple(indices[p].tolist())
-        if cell_p in held_cells:
-            # the cost of a swap is how far it moves both points, as a fraction of the axis's length
+        if cell_p in taken_cells:
             best_swap = None
             for axis in range(n_dims):
                 swap = _find_nearest_swap(
@@ -171,11 +182,12 @@ def _move_points_off_taken_cells(
                     axis=axis,
                     indices=indices,
                     order=orders[axis],
-                    position=int(positions[axis][p]),
+                    p_rank=int(ranks[axis][p]),
                     cell_counts=cell_counts,
                 )
                 if swap is not None:
                     index_distance, q = swap
+                    # the cost of a swap is how far it moves both points, as a fraction of the axis's length
                     cost = index_distance / shape[axis]
                     if best_swap is None or cost < best_swap[0]:
                         best_swap = (cost, axis, q)
@@ -189,28 +201,32 @@ def _move_points_off_taken_cells(
             cell_counts[tuple(indices[p].tolist())] += 1
             cell_counts[tuple(indices[q].tolist())] += 1
             if q < p:
-                held_cells.discard(cell_q)
-                held_cells.add(tuple(indices[q].tolist()))
+                # q was processed already, so its new cell is taken from now on, and its old one is free
+                taken_cells.discard(cell_q)
+                taken_cells.add(tuple(indices[q].tolist()))
             cell_p = tuple(indices[p].tolist())
-        held_cells.add(cell_p)
+        taken_cells.add(cell_p)
 
 
 def _find_nearest_swap(
-    *, p: int, axis: int, indices: np.ndarray, order: np.ndarray, position: int, cell_counts: Counter
+    *, p: int, axis: int, indices: np.ndarray, order: np.ndarray, p_rank: int, cell_counts: Counter
 ) -> tuple[int, int] | None:
     """Return a swap of point `p`'s index on `axis` that frees its cell, as `(index distance, q)`; None if none does.
 
-    The candidates are the points nearest to `p` in the axis's order whose index differs, at the smallest distance in
-    that order that offers a valid swap; a swap is valid when both points end on cells that no other point holds.
-    Among them, the swap whose 2 indices differ least wins.
+    The candidates are the points with a different index on `axis` that lie nearest to `p` in the axis's sorted order:
+    the search widens 1 rank at a time and stops at the first distance that offers a valid swap. A swap is valid when
+    both points end on cells that no other point or corner holds. Among the candidates, the swap whose 2 indices differ
+    least wins.
+
+    `p_rank` is the place of `p` in `order`, and `cell_counts` counts, per cell, the points and corners that hold it.
     """
     n_points = len(order)
     cell_p = tuple(indices[p].tolist())
     best = None
     for distance in range(1, n_points):
-        for q_position in (position - distance, position + distance):
-            if 0 <= q_position < n_points:
-                q = int(order[q_position])
+        for q_rank in (p_rank - distance, p_rank + distance):
+            if 0 <= q_rank < n_points:
+                q = int(order[q_rank])
                 if indices[q, axis] != indices[p, axis]:
                     cell_q = tuple(indices[q].tolist())
                     new_p = (*cell_p[:axis], cell_q[axis], *cell_p[axis + 1 :])

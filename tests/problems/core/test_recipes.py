@@ -421,7 +421,7 @@ def test_axis_grid_with_large_magnitude_values():
 #  ParamSubsetGrid
 # ==================================================================================================
 def _subset_grid(n_tuples: int, summary: str | None = None) -> ParamSubsetGrid:
-    """Return a subset grid of 3 axes, of 10, 1 and 10 values, so of 12 to 25 tuples."""
+    """Return a subset grid of 3 axes, of 10, 1 and 10 values, which takes 12 to 25 tuples."""
     return ParamSubsetGrid(
         axes=(ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 0.9, 0.1)),
         n_tuples=n_tuples,
@@ -447,16 +447,17 @@ def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
 
 
 def test_subset_grid_takes_the_cells_of_select_spread_grid_cells():
-    """The subset's tuples are the values at the cells that `select_spread_grid_cells` selects, with the corners."""
+    """The subset's tuples are the values at the cells from `select_spread_grid_cells`, with the corners."""
     # --- arrange ----------------------
     grid = _subset_grid(20)
     a_values, _, c_values = (axis.values() for axis in grid.axes)
-
-    # --- act --------------------------
     cells = select_spread_grid_cells(n_selected=20, shape=(10, 10), include_corners=True)
 
+    # --- act --------------------------
+    tuples = list(grid.tuples())
+
     # --- assert -----------------------
-    assert list(grid.tuples()) == [(a_values[i], 5.0, c_values[k]) for i, k in cells.tolist()]
+    assert tuples == [(a_values[i], 5.0, c_values[k]) for i, k in cells.tolist()]
 
 
 @pytest.mark.parametrize(
@@ -467,7 +468,7 @@ def test_subset_grid_takes_the_cells_of_select_spread_grid_cells():
         ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 26),
         # 1 axis with more than 1 value takes at least its 40 values, but at most 10 tuples
         ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 10),
-        # no axis with more than 1 value
+        # a grid with no axis of more than 1 value takes no subset
         ((ParamAxis("a", 1.0, 1.0, 1.0),), 1),
     ],
 )
