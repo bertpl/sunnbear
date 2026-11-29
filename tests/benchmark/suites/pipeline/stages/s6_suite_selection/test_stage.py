@@ -264,8 +264,8 @@ def test_the_stage_declares_a_selection_spec_per_built_in_series():
 
 
 def test_the_largest_suite_must_hold_a_quarter_of_its_test_problems_of_each_tier():
-    """The a-series and the b-series require a quarter of each suite per tier, so the largest suite, of the largest size
-    that they declare, must hold a quarter of that size of each tier; the pub-series has no quotas."""
+    """The a-series and the b-series require a quarter of each suite per tier, and the pub-series has no quotas, so each
+    tier's count is a quarter of the largest size that the a-series or the b-series declares, rounded down."""
     # --- act --------------------------
     tier_counts = SuiteSelectionStage.largest_suite_tier_counts()
 

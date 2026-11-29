@@ -5,14 +5,15 @@
   first and the last, and keeps each candidate in between that lies at least the tier's minimum distance from every
   kept one;
 - per tier, it finds by bisection a minimum distance at which it keeps at least the tier's target number of
-  candidates and keeps fewer at some distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above it; when it keeps
-  fewer than the target at the lower end of `SPACING_MIN_DISTANCE_RANGE`, or at least the target at its upper end, it
-  takes that end; a tier without a target takes the lower end;
+  candidates and keeps fewer at some distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above that minimum
+  distance; when it keeps fewer than the target at the lower end of `SPACING_MIN_DISTANCE_RANGE`, or at least the
+  target at its upper end, it takes that end; a tier without a target takes the lower end;
 - it stores each tier's minimum distance, and each dropped candidate's nearest kept candidate;
-- `from_tier_counts` multiplies each tier's count by the ratio of the pool's size.
+- `from_tier_counts` multiplies each tier's count by `pool_size_ratio`.
 
-The tests give the stage its scaled coarse features directly, not those that the state computes. With bisection's 40
-evaluations, an EDI below 10 is tier A, from 10 to 20 tier B, from 20 to 40 tier C, and from 40 on tier D.
+The tests give the stage its scaled coarse features directly, not those that the state computes. With
+`DEFAULT_N_BISECTION_FEVALS` (40), an EDI below 10 is tier A, from 10 to 20 tier B, from 20 to 40 tier C, and from 40
+on tier D.
 """
 
 import numpy as np
@@ -238,7 +239,8 @@ def test_each_tier_is_spaced_on_its_own(monkeypatch):
 def test_each_tier_gets_its_own_min_distance_and_a_tier_without_a_target_takes_the_lower_end(monkeypatch):
     """Tier C holds `_CANDIDATES_ON_A_LINE` with a target of 3, so it keeps 3 at a minimum distance up to 0.5; tier A
     holds the same 4 points of formula f99.2 without a target, so it keeps all 4 at the lower end of
-    `SPACING_MIN_DISTANCE_RANGE`. Tier B has a target but no candidates, and tier D neither: both take the lower end."""
+    `SPACING_MIN_DISTANCE_RANGE`. Tier B has a target but no candidates, and tier D has neither a target nor candidates:
+    both take the lower end."""
     # --- arrange ----------------------
     candidates = {
         **_CANDIDATES_ON_A_LINE,

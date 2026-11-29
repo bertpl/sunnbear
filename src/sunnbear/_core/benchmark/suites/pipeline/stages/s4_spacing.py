@@ -5,8 +5,10 @@ cost of fine characterization and add little to the diversity of the benchmark s
 and difficulty tier, only candidates that lie at least a minimum distance apart.
 
 The stage spaces each difficulty tier on its own. Per tier, it searches by bisection for a minimum distance at which it
-keeps at least the tier's target number of candidates, so a tier with fewer candidates than its target loses only its
-near duplicates, and a scarce tier keeps more of its candidates than a plentiful one.
+keeps at least the tier's target number of candidates.
+
+A tier with fewer candidates than its target therefore loses only its near duplicates, and a scarce tier keeps a larger
+share of its candidates than a plentiful one.
 """
 
 import math
@@ -15,7 +17,6 @@ from typing import TYPE_CHECKING, Self
 
 import numpy as np
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
 from sunnbear._core.benchmark.suites.pipeline.state import NearestKeptCandidate, SpacingStateAccessor
@@ -53,9 +54,10 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
     (EDI) from coarse characterization, and spaces each tier on its own:
 
     - **the minimum distance:** per tier, the stage finds it by bisection within `SPACING_MIN_DISTANCE_RANGE`. At that
-      distance the tier's candidates of all formulas together keep at least the tier's target number, and they keep
-      fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above it. `_choose_min_distance` describes
-      the search, and what it returns when the number of kept candidates does not reach the target inside the range;
+      distance the stage keeps at least the tier's target number of the tier's candidates, over all formulas together,
+      and it keeps fewer at a distance at most a fraction `SPACING_MIN_DISTANCE_RTOL` above that distance.
+      `_choose_min_distance` describes the search, and what it returns when the number of kept candidates does not
+      reach the target inside the range;
     - **a tier without a target** loses only its near duplicates, at the lower end of `SPACING_MIN_DISTANCE_RANGE`.
 
     The stage stores the minimum distance of each tier.
@@ -94,7 +96,10 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
 
     @property
     def parameters(self) -> dict[str, int]:
-        """Return the target number of kept candidates of each tier that has one, as 1 parameter per tier."""
+        """Return the target number of kept candidates of each tier that has one, as 1 parameter per tier.
+
+        A manifest's parameter values are scalars, so the mapping of targets becomes 1 parameter per tier.
+        """
         return {
             f"target_n_kept_candidates_{tier.value.lower()}": self.target_n_kept_candidates_per_tier[tier]
             for tier in DifficultyTier
@@ -109,22 +114,27 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
         """
         # --- candidates per tier and formula ----
         scaled_feature_matrix = state_accessor.coarse_scaled_feature_matrix()
-        problem_ids_per_group: dict[tuple[DifficultyTier, str], list[ProblemId]] = {}
-        vectors_per_group: dict[tuple[DifficultyTier, str], np.ndarray] = {}
+        problem_ids_per_tier_and_formula: dict[tuple[DifficultyTier, str], list[ProblemId]] = {}
+        vectors_per_tier_and_formula: dict[tuple[DifficultyTier, str], np.ndarray] = {}
         if scaled_feature_matrix is not None:
             edis = state_accessor.coarse_edis()
+            tiers = state_accessor.coarse_difficulty_tiers()
             for problem_id in scaled_feature_matrix.problem_ids:
-                tier = DifficultyTier.from_edi(edis[problem_id], n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
-                problem_ids_per_group.setdefault((tier, problem_id.formula_id), []).append(problem_id)
-            for group, problem_ids in problem_ids_per_group.items():
+                tier_and_formula = (tiers[problem_id], problem_id.formula_id)
+                problem_ids_per_tier_and_formula.setdefault(tier_and_formula, []).append(problem_id)
+            for tier_and_formula, problem_ids in problem_ids_per_tier_and_formula.items():
                 # The sort is stable, so candidates with equal EDIs keep the order of candidate generation.
                 problem_ids.sort(key=edis.__getitem__)
-                vectors_per_group[group] = scaled_feature_matrix.subset(problem_ids).values
+                vectors_per_tier_and_formula[tier_and_formula] = scaled_feature_matrix.subset(problem_ids).values
 
         # --- minimum distance per tier ----------
         min_distances = {
             tier: self._choose_min_distance(
-                [vectors for (group_tier, _), vectors in vectors_per_group.items() if group_tier is tier],
+                [
+                    vectors
+                    for (vectors_tier, _), vectors in vectors_per_tier_and_formula.items()
+                    if vectors_tier is tier
+                ],
                 target_n_kept_candidates=self.target_n_kept_candidates_per_tier.get(tier),
             )
             for tier in DifficultyTier
@@ -133,9 +143,8 @@ class SpacingStage(PipelineStage[SpacingStateAccessor]):
 
         # --- spacing, per tier and formula ------
         nearest_kept_candidates: dict[ProblemId, NearestKeptCandidate] = {}
-        for group, problem_ids in problem_ids_per_group.items():
-            tier, _ = group
-            vectors = vectors_per_group[group]
+        for (tier, formula_id), problem_ids in problem_ids_per_tier_and_formula.items():
+            vectors = vectors_per_tier_and_formula[tier, formula_id]
             kept_positions = self._select_kept_positions(vectors, min_distances[tier])
             for position, problem_id in enumerate(problem_ids):
                 if position not in kept_positions:

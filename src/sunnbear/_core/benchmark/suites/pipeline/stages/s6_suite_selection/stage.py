@@ -1,6 +1,5 @@
 """`SuiteSelectionStage` selects the suites of every built-in series of benchmark suites."""
 
-import math
 from collections.abc import Collection, Sequence
 from fractions import Fraction
 
@@ -192,19 +191,13 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     def largest_suite_tier_counts(cls) -> dict[DifficultyTier, int]:
         """Return, per difficulty tier, the number of test problems of that tier that the largest suite must hold.
 
-        Per series, a tier's count is the size of the series' largest suite times the smallest share of the series'
-        quota of that tier alone; each tier's result is its largest count over the series. A tier that no such quota
-        requires is left out. The spacing stage takes these counts as the base of its targets per tier.
+        Each tier's count is the largest of its `SeriesSelectionSpec.largest_suite_tier_counts` over the series; a tier
+        that no series requires is left out.
         """
         tier_counts: dict[DifficultyTier, int] = {}
         for series_selection_spec in _SERIES_SELECTION_SPECS:
-            largest_suite_size = max(series_selection_spec.series.sizes)
-            for quota in series_selection_spec.quotas:
-                if isinstance(quota.group, DifficultyTierCandidateGroup) and len(quota.group.tiers) == 1:
-                    (tier,) = quota.group.tiers
-                    count = math.floor(quota.min_share * largest_suite_size)
-                    if count > 0:
-                        tier_counts[tier] = max(tier_counts.get(tier, 0), count)
+            for tier, count in series_selection_spec.largest_suite_tier_counts.items():
+                tier_counts[tier] = max(tier_counts.get(tier, 0), count)
         return tier_counts
 
     # --------------------------------------------------------------------------

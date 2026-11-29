@@ -203,6 +203,16 @@ class SpacingStateAccessor(PipelineStateAccessor):
         results = self._storage.characterization_results[PipelineStageId.COARSE_CHARACTERIZATION]
         return self._restrict_to_remaining(results.edis)
 
+    def coarse_difficulty_tiers(self) -> dict[ProblemId, DifficultyTier]:
+        """Return the difficulty tier of each candidate that no stage has dropped, from its coarse EDI.
+
+        Coarse characterization's solves all use `DEFAULT_N_BISECTION_FEVALS`, as fine characterization's do.
+        """
+        return {
+            problem_id: DifficultyTier.from_edi(edi, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
+            for problem_id, edi in self.coarse_edis().items()
+        }
+
     def set_spacing_min_distances(self, min_distances: Mapping[DifficultyTier, float]) -> None:
         """Store the minimum distance that the stage chose for each difficulty tier.
 
