@@ -36,26 +36,29 @@ def test_hyperbolic_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_it
     candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 1.0]
 
     # --- act / assert -----------------
-    assert len(candidates) == 161 + 1  # 161 from the sweep of b, and 1 from the sweep of d, which ends at d = 1
+    assert len(candidates) == 161  # the sweep of b, which holds the subset's tuples at d = 1 too
     for candidate in candidates:
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(c, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(c, math.inf), c) > 0.0, candidate.id
 
 
-def test_hyperbolic_tangent_keeps_full_precision_across_the_sweep_of_d():
-    """At every ``d`` in the sweep of ``d``, `HyperbolicTangent` agrees with ``1 + tanh(x) - d`` from mpmath at x-values
-    around the root, to within a few ulps of the larger of ``1 + tanh(x)`` and ``d``.
+def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
+    """At every ``d`` of the candidates of `HyperbolicTangent`, the formula agrees with ``1 + tanh(x) - d`` from
+    mpmath at x-values around the root, to within a few ulps of the larger of ``1 + tanh(x)`` and ``d``.
 
     Computed by adding 1 to ``tanh(x)``, ``1 + tanh(x)`` has an error of about 1e-16 whatever its size, which next to
     a root at ``d = 10^-15`` is about 10 % of ``d``.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 4, 3))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.b == 32.0]
+    # 1 candidate per level: at c = 0 the function does not depend on b
+    candidates = list(
+        {candidate.id.param_values[1]: candidate for candidate in formula.build_all_candidates()}.values()
+    )
 
     # --- act / assert -----------------
-    assert len(candidates) == 151
+    assert len(candidates) == 151  # the levels of the subset, from 10^-15 to 1
     with mpmath.workdps(MPMATH_DIGITS):
         for candidate in candidates:
             [_, d] = candidate.id.param_values

@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 
 # Up to this ``d``, `InverseTangent.parametrized_fun` computes ``(2/pi)*atan(u) + 1`` from ``atan(-1/u)`` for ``u < 0``,
@@ -97,27 +98,34 @@ class InverseTangent(Formula):
         return (-b, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: one that sweeps ``b`` at ``d = 1``, and one that sweeps ``d`` at ``b = 2^30``.
+        """Return 2 recipes: the sweep of ``b`` at ``d = 1``, and a spread subset of the pairs of ``b`` and ``d``.
 
-        - The sweep of ``b``: from 2^-10 to 2^50, about 1.1e15. At the high end, ``atan`` differs from its asymptotes by
-          less than 10 ulps wherever x lies farther than ``b/2`` from the step, so solvers see a function close to a
+        - The sweep of ``b``: from 2^-10 to 2^50, about 1.1e15, at ``d = 1``, where the function is
+          ``(2/pi)*atan(x - c)`` itself and the root lies at the center of the step. At the high end, ``atan`` differs
+          from its asymptotes by less than 10 ulps wherever x lies farther than ``b/2`` from the step, so solvers see a
+          function close to a step.
+        - The subset: 1000 pairs of ``b`` from 2^-10 to 2^50 and ``d`` from 2^-30 to 1, so that the subset holds a root
+          far out in the step's lower tail at every steepness of the step. Both ranges reach this far, because at their
+          ends the core solver configs' evaluation counts still change. A small ``d`` puts the root at
+          about ``x = -2/(pi*d)``, beyond the lower bound of a small interval, so about 40 % of the pairs are invalid;
+          next to the boundary between valid and invalid pairs, the root lies close to the lower bound, far from the
           step.
-        - The sweep of ``d``: from 2^-30 to 1. At ``d = 2^-30`` the root at ``c = 0`` lies at about ``-0.64*b``, where f
-          is only about ``d`` above its value at the lower bound. The benchmark's ``xtol`` at this ``b`` is about
-          ``4*b*2^-n_bisection_fevals``, so the root lies many ``xtol`` away from the step at every ``d`` of the sweep
-          except ``d = 1``.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -10.0, 50.0, 0.25, ParamNotation.POW2), ParamAxis("d", 1.0, 1.0, 1.0)),
-                summary=r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{50}$ at $\param{d} = 1$.",
+                summary=(
+                    r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{50}$ at $\param{d} = 1$, where the function is "
+                    r"$\frac{2}{\pi} \arctan(\x - \c)$ itself and the root lies at the center of the step."
+                ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("b", 30.0, 30.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("b", -10.0, 50.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d", -30.0, 0.0, 0.25, ParamNotation.POW2),
                 ),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to 1 at $\param{b} = 2^{30}$.",
+                n_tuples=1000,
+                summary=r"The pairs of $\param{b}$ from $2^{-10}$ to $2^{50}$ and $\param{d}$ from $2^{-30}$ to 1.",
             ),
         )
 

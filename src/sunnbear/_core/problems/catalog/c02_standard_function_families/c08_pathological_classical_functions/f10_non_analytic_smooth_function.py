@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
@@ -110,19 +111,18 @@ class NonAnalyticSmoothFunction(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: 1 that sweeps ``p`` with the slope and no level, and 2 that sweep ``d`` at ``p = 2``.
+        """Return 3 recipes: a sweep of ``p``, a sweep of ``d``, and a spread subset of the pairs of ``p`` and ``d``.
 
-        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0`` and ``eps = TINY_LINEAR_TERM_SLOPE``.
-          At 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 for every ``abs(u)`` of at least 2^-39, the width that
-          bisection's 40 halvings of the interval resolve, so f is close to the line ``u*exp(-1)``. At 2^3, the band
-          where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root, close to half the interval.
-        - The sweep of the larger levels: ``d`` from 2^-30 to 2^-1.5, by factors of 2^0.25, at ``eps = 0``. The largest
-          level of that grid below ``exp(-1)`` is 2^-1.5.
-        - The sweep of the small levels: ``d`` from 2^-1000, close to the smallest normal float64 value, 2^-1022, to
-          2^-30, by factors of 2^10, at ``eps = 0``. The 2 sweeps of ``d`` split the levels at 2^-30, where they meet,
-          because a grid has a single step size: steps of 2^0.25 down to 2^-1000 would give about 3900 candidates,
-          most of them alike.
-        - Both sweeps of ``d`` take ``p = 2``, the power of Cauchy's flat function.
+        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0`` and ``eps = TINY_LINEAR_TERM_SLOPE``,
+          the slope without a level. At 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 for every ``abs(u)`` of at
+          least 2^-39, the width that bisection's 40 halvings of the interval resolve, so f is close to the line
+          ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root,
+          close to half the interval.
+        - The sweep of ``d``: from 2^-128 to 2^-1.5, by factors of 2^0.5, at ``p = 2``, the power of Cauchy's flat
+          function, and ``eps = 0``. Below about 2^-120, at each ``p``, the core solver configs spend about as many
+          evaluations at every ``d``. The sweep ends at 2^-1.5, the largest level of its grid below ``exp(-1)``.
+        - The subset: 1000 pairs of ``p`` and ``d`` on the axes of the 2 sweeps, at ``eps = 0``, so that the subset
+          holds a level at every power.
         """
         return (
             ParamProductGrid(
@@ -133,27 +133,29 @@ class NonAnalyticSmoothFunction(Formula):
                 ),
                 summary=(
                     r"The sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$, with the slope "
-                    r"$\param{eps} = 2^{-918}$."
+                    r"$\param{eps} = 2^{-918}$: the slope without a level."
                 ),
             ),
             ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
-                    ParamAxis("d", -30.0, -1.5, 0.25, ParamNotation.POW2),
+                    ParamAxis("d", -128.0, -1.5, 0.5, ParamNotation.POW2),
                     ParamAxis("eps", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-1.5}$ at $\param{p} = 2$, without the slope."
+                    r"The sweep of $\param{d}$ from $2^{-128}$ to $2^{-1.5}$ at $\param{p} = 2$, the power of Cauchy's "
+                    "flat function, without the slope."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("p", 2.0, 2.0, 1.0),
-                    ParamAxis("d", -1000.0, -30.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("d", -128.0, -1.5, 0.5, ParamNotation.POW2),
                     ParamAxis("eps", 0.0, 0.0, 1.0),
                 ),
+                n_tuples=1000,
                 summary=(
-                    r"The sweep of the small levels $\param{d}$ from $2^{-1000}$ to $2^{-30}$ at $\param{p} = 2$, "
+                    r"The pairs of $\param{p}$ from $2^{-8}$ to 8 and $\param{d}$ from $2^{-128}$ to $2^{-1.5}$, "
                     "without the slope."
                 ),
             ),

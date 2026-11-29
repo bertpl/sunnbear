@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamSubsetGrid,
 )
 
 
@@ -108,19 +109,23 @@ class Smoothstep(Formula):
         return (-b, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the sweeps of ``b``, ``n`` and ``d``, each with the other 2 parameters fixed.
+        """Return 3 recipes: 2 sweeps of ``b`` at ``d = 1/2``, and a spread subset of ``n``, ``b`` and ``d``.
 
-        The fixed values are ``n = 1``, ``b = 2^10`` and ``d = 1/2``.
-
-        - The sweep of ``b``: from 1/2 to 2^40. From about 2^40 on, the step is narrower than the benchmark's ``xtol``,
-          so every solver behaves as it does on the Heaviside step at ``d = 1/2``. Its grid is coarser than the other
-          sweeps' grids, because over ``b`` the core solver configs spend their evaluations in about the same pattern
-          as on `ButterworthFilterGain` over its order, so a finer grid would add candidates that behave like those of
-          `ButterworthFilterGain`.
-        - The sweep of ``n``, in 2 grids: ``n = 0``, the clamped line, and the integers from 1 to 2^10. Each
-          evaluation sums ``n + 1`` terms, so the sweep ends where an evaluation sums 1025 terms.
-        - The sweep of ``d``: from 2^-40 to 1/2. Below 2^-40, the core solver configs spend their evaluations in about
-          the same pattern as on the Heaviside step.
+        - The sweep of ``b`` of the classic smoothstep: from 1/2 to 2^40, at ``n = 1`` and ``d = 1/2``, the level at
+          the center of the step. From about 2^40 on, the step is narrower than the benchmark's ``xtol``, so every
+          solver behaves as it does on the Heaviside step at ``d = 1/2``. Its grid of ``b``, by factors of 2^0.5, is
+          coarser than the subset's grids of ``n`` and ``d``, and the subset shares it. Over ``b`` the core solver
+          configs spend their evaluations in about the same pattern as on `ButterworthFilterGain` over its order, so a
+          finer grid would add candidates that behave like those of `ButterworthFilterGain`.
+        - The sweep of ``b`` of the clamped line: the same values of ``b``, at ``n = 0`` and ``d = 1/2``. ``S_0`` is
+          linear inside the step, and at ``b = 1/2`` the step is the whole interval, so the solvers that interpolate
+          a line find the root there almost at once; for a larger ``b``, the interval reaches past both ends of the
+          step, where ``S_0`` has a kink.
+        - The subset: 800 triples of ``n`` from 1 to 2^10, ``b`` from 1/2 to 2^30 and ``d`` from 2^-40 to 1/2, so that
+          the subset holds a root in the step's tail at every steepness of the step and every order. Each evaluation
+          sums ``n + 1`` terms, so ``n`` ends at 2^10 to keep an evaluation at 1025 terms at most. Beyond
+          ``b = 2^30``, at each ``d``, the core solver configs spend about as many evaluations at every ``b``. Below
+          ``d = 2^-40``, they spend their evaluations in about the same pattern as on the Heaviside step.
         """
         return (
             ParamProductGrid(
@@ -130,38 +135,32 @@ class Smoothstep(Formula):
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The sweep of $\param{b}$ from $\frac{1}{2}$ to $2^{40}$ at $\param{n} = 1$, "
-                    r"$\param{d} = \frac{1}{2}$."
+                    r"The sweep of $\param{b}$ from $\frac{1}{2}$ to $2^{40}$ at $\param{n} = 1$, the classic "
+                    r"smoothstep of computer graphics, and $\param{d} = \frac{1}{2}$, the level at the center of the "
+                    "step."
                 ),
             ),
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("b", -1.0, 40.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                summary=r"The clamped line, $\param{n} = 0$, at $\param{b} = 2^{10}$, $\param{d} = \frac{1}{2}$.",
+                summary=(
+                    r"The sweep of $\param{b}$ from $\frac{1}{2}$ to $2^{40}$ at $\param{n} = 0$, the clamped line, "
+                    r"and $\param{d} = \frac{1}{2}$, the level at the center of the step."
+                ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 0.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
-                ),
-                summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 40, each once, at "
-                    r"$\param{b} = 2^{10}$, $\param{d} = \frac{1}{2}$."
-                ),
-            ),
-            ParamProductGrid(
-                axes=(
-                    ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("b", 10.0, 10.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("b", -1.0, 30.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -40.0, -1.0, 0.25, ParamNotation.POW2),
                 ),
+                n_tuples=800,
                 summary=(
-                    r"The sweep of $\param{d}$ from $2^{-40}$ to $\frac{1}{2}$ at $\param{n} = 1$, "
-                    r"$\param{b} = 2^{10}$."
+                    r"The triples of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 40, $\param{b}$ from "
+                    r"$\frac{1}{2}$ to $2^{30}$ and $\param{d}$ from $2^{-40}$ to $\frac{1}{2}$."
                 ),
             ),
         )

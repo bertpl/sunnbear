@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamSubsetGrid,
 )
 
 
@@ -105,15 +106,19 @@ class ChebyshevFilterGain(Formula):
         return (0.0, 2.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: one that sweeps ``n`` at ``d = 1/2``, and 2 that sweep ``d`` below and within the ripples.
+        """Return 3 recipes: a sweep of ``n``, a spread subset of ``n`` and ``d``, and a sweep of ``d`` in the ripples.
 
-        - The sweep of ``n``: from 1 to 2^20. From about 2^20 on, the step, about ``1/n^2`` wide, is narrower than the
-          benchmark's ``xtol``, so every solver behaves as it does on the Heaviside step at ``d = 1/2``.
-        - The sweep of ``d`` below the ripples, at ``n = 2^16``: from 2^-19 to 1/2. Below 2^-19 the core solver
-          configs spend about as many evaluations at every ``d``.
-        - The sweep of ``d`` within the ripples, at ``n = 65``: from 0.71 to 0.99. An odd ``n`` keeps the function
-          positive at 0. At a larger ``n``, a level close to 1 would give a c-range narrower than validation allows,
-          because each bound lies within 1 ripple of a root.
+        - The sweep of ``n``: from 1 to 2^20, at ``d = 1/2``, the level halfway between the gain's values 1 and 0. From
+          about 2^20 on, the step, about ``1/n^2`` wide, is narrower than the benchmark's ``xtol``, so every solver
+          behaves as it does on the Heaviside step at ``d = 1/2``.
+        - The subset: 600 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
+          the step's tail at every order. Beyond ``n = 2^16``, at each ``d``, the core solver configs' evaluation
+          counts barely change with ``n``; at a small ``n``, they still change down to ``d = 2^-25``, so ``d`` reaches
+          2^-30, as in `ButterworthFilterGain`. About 6 % of the pairs are invalid: a small ``n`` with a small ``d``,
+          whose root lies beyond the interval.
+        - The sweep of ``d`` within the ripples, at ``n = 65``: from 0.71 to 0.99, the case of many roots among the
+          ripples. An odd ``n`` keeps the function positive at 0. At a larger ``n``, a level close to 1 would give a
+          c-range narrower than validation allows, because each bound lies within 1 ripple of a root.
         """
         return (
             ParamProductGrid(
@@ -123,15 +128,19 @@ class ChebyshevFilterGain(Formula):
                 ),
                 summary=(
                     r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 200, each once, at "
-                    r"$\param{d} = \frac{1}{2}$."
+                    r"$\param{d} = \frac{1}{2}$, the level halfway between the gain's values 1 and 0."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 16.0, 16.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -19.0, -1.0, 0.2, ParamNotation.POW2),
+                    ParamAxis("n", 0.0, 16.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
-                summary=r"The sweep of $\param{d}$ from $2^{-19}$ to $\frac{1}{2}$ at $\param{n} = 2^{16}$.",
+                n_tuples=600,
+                summary=(
+                    r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 160, and $\param{d}$ from "
+                    r"$2^{-30}$ to $\frac{1}{2}$, below the ripples."
+                ),
             ),
             ParamProductGrid(
                 axes=(
