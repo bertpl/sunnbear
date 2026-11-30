@@ -57,7 +57,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     The a-series and the b-series share no test problem, and the pub-series may share test problems with both.
 
     The stage stores each candidate's difficulty tier, which `CandidatePool.difficulty_tiers` derives from the EDI that
-    fine characterization stored, then selects the suites in 3 steps:
+    characterization stored, then selects the suites in 3 steps:
 
     - **the largest suites:**
 
@@ -186,19 +186,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                     )
                     all_selection_details.append(selection_details)
         state_accessor.set_suite_selection_details(all_selection_details)
-
-    @classmethod
-    def largest_suite_tier_counts(cls) -> dict[DifficultyTier, int]:
-        """Return, per tier, the largest number of test problems of that tier that a series' largest suite must hold.
-
-        A tier's count is the largest of its counts in `SeriesSelectionSpec.largest_suite_tier_counts` over all series;
-        a tier that no series requires is left out.
-        """
-        tier_counts: dict[DifficultyTier, int] = {}
-        for series_selection_spec in _SERIES_SELECTION_SPECS:
-            for tier, count in series_selection_spec.largest_suite_tier_counts.items():
-                tier_counts[tier] = max(tier_counts.get(tier, 0), count)
-        return tier_counts
 
     # --------------------------------------------------------------------------
     #  Helpers

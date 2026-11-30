@@ -41,14 +41,6 @@ class CandidateRegistry:
         """
         return self._drop_by_problem_id[problem_id]
 
-    def problem_ids_dropped_by(self, stage_id: PipelineStageId) -> tuple[ProblemId, ...]:
-        """Return the ids of the candidates that the stage `stage_id` dropped, in the order in which they were added."""
-        return tuple(
-            problem_id
-            for problem_id, drop in self._drop_by_problem_id.items()
-            if drop is not None and drop.stage_id == stage_id
-        )
-
     def add(self, problem_ids: Sequence[ProblemId]) -> None:
         """Add the candidates `problem_ids`, in their order.
 
@@ -117,7 +109,7 @@ class CandidateDrop:
         stage_id: The `PipelineStageId` of the stage that dropped the candidate.
         reason: The stage's reason, a plain string such as ``bisection_count_not_exact``.
         is_rejection: Whether the stage rejected the candidate as invalid; ``False`` for a valid candidate that the
-            stage does not keep, such as a near duplicate.
+            stage does not keep, such as a candidate that suite selection selects for no benchmark suite.
     """
 
     stage_id: PipelineStageId

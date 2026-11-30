@@ -9,10 +9,8 @@ from sunnbear._core.utils.worker_pool import WorkerPool
 from .accessors import (
     CandidateGenerationStateAccessor,
     CandidateValidationStateAccessor,
-    CoarseCharacterizationStateAccessor,
-    FineCharacterizationStateAccessor,
+    CharacterizationStateAccessor,
     PipelineStateAccessor,
-    SpacingStateAccessor,
     SuiteSelectionStateAccessor,
 )
 from .build_details import BenchmarkSuitesBuildDetails
@@ -24,9 +22,7 @@ _ACCESSOR_CLASSES: dict[PipelineStageId, type[PipelineStateAccessor]] = {
     for accessor_cls in (
         CandidateGenerationStateAccessor,
         CandidateValidationStateAccessor,
-        CoarseCharacterizationStateAccessor,
-        SpacingStateAccessor,
-        FineCharacterizationStateAccessor,
+        CharacterizationStateAccessor,
         SuiteSelectionStateAccessor,
     )
 }

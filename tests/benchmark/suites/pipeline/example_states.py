@@ -56,14 +56,14 @@ def example_raw_feature_matrix(problem_ids: Sequence[ProblemId], *, seed: int = 
 def example_characterization_results(
     raw_feature_matrix: FeatureMatrix, edis: Mapping[ProblemId, float] | None = None
 ) -> CharacterizationResults:
-    """Return the results of a characterization at the coarse fidelity that keeps every candidate of the matrix.
+    """Return the results of a characterization at the draft fidelity that keeps every candidate of the matrix.
 
     The candidates have the EDIs `edis`, by default 10 each.
     """
     if edis is None:
         edis = dict.fromkeys(raw_feature_matrix.problem_ids, 10.0)
     return CharacterizationResults(
-        fidelity=FeatureFidelity.COARSE_PRODUCTION,
+        fidelity=FeatureFidelity.DRAFT,
         raw_feature_matrix=raw_feature_matrix,
         edis=edis,
         n_incorrect_solves_per_config=dict.fromkeys(
@@ -85,10 +85,8 @@ def build_state_before(
     The stages write this example information:
 
     - generation and validation: the interval ``[-1, 1]`` and the c-range `c_range` of each candidate;
-    - each characterization: the raw features `raw_feature_matrix` (by default those of
-      `example_raw_feature_matrix`) with their block scales, the EDIs `edis` (by default 10 for each candidate), and
-      no incorrect solve;
-    - spacing: a minimum distance of 1, and no drop;
+    - characterization: the raw features `raw_feature_matrix` (by default those of `example_raw_feature_matrix`) with
+      their block scales, the EDIs `edis` (by default 10 for each candidate), and no incorrect solve;
     - suite selection: each candidate's tier from its EDI, and 2 suites that no max-div run selected, with no quotas
       and a diversity score of 1: `sb-<size>a` holds the first half of the candidates, rounded down, and
       `sb-<size>b` the others.
@@ -153,11 +151,8 @@ def _write_example_stage_information(
             accessor.add_candidates(dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0)))
         case PipelineStageId.CANDIDATE_VALIDATION:
             accessor.set_c_ranges(dict.fromkeys(problem_ids, c_range))
-        case PipelineStageId.COARSE_CHARACTERIZATION | PipelineStageId.FINE_CHARACTERIZATION:
+        case PipelineStageId.CHARACTERIZATION:
             accessor.set_characterization_results(example_characterization_results(raw_feature_matrix, edis))
-        case PipelineStageId.SPACING:
-            accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 1.0))
-            accessor.set_nearest_kept_candidates({})
         case PipelineStageId.SUITE_SELECTION:
             accessor.set_difficulty_tiers(
                 {

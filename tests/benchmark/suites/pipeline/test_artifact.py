@@ -39,7 +39,7 @@ def test_the_artifact_refuses_build_details_of_other_core_solver_configs(monkeyp
     """Build details saved with the shipped core solver configs cannot be loaded once
     `DiversityFeatureFactory.solver_ids` names other ones."""
     # --- arrange ----------------------
-    build_details = build_state_before(PipelineStageId.SPACING, example_problem_ids(3)).create_build_details()
+    build_details = build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(3)).create_build_details()
     ArtifactStore.save(BenchmarkSuitesBuildDetailsDeclaration, build_details)
     monkeypatch.setattr(DiversityFeatureFactory, "solver_ids", property(lambda self: ("illinois",)))
 

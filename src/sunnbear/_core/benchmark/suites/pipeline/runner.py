@@ -25,14 +25,7 @@ from .core import (
 )
 from .diversity_features import DiversityFeatureFactory
 from .mode import PipelineMode
-from .stages import (
-    CandidateGenerationStage,
-    CandidateValidationStage,
-    CoarseCharacterizationStage,
-    FineCharacterizationStage,
-    SpacingStage,
-    SuiteSelectionStage,
-)
+from .stages import CandidateGenerationStage, CandidateValidationStage, CharacterizationStage, SuiteSelectionStage
 from .state import BenchmarkSuitesBuildDetails, PipelineState
 
 
@@ -71,9 +64,7 @@ def run_pipeline(
     stages = [
         CandidateGenerationStage(formulas),
         CandidateValidationStage(),
-        CoarseCharacterizationStage(fidelity=mode.coarse_characterization_stage_fidelity),
-        SpacingStage.from_tier_counts(SuiteSelectionStage.largest_suite_tier_counts()),
-        FineCharacterizationStage(fidelity=mode.fine_characterization_stage_fidelity),
+        CharacterizationStage(fidelity=mode.characterization_stage_fidelity),
         SuiteSelectionStage(sec_per_candidate=mode.selection_sec_per_candidate),
     ]
     module_names = {type(formula).__module__ for formula in formulas} | {

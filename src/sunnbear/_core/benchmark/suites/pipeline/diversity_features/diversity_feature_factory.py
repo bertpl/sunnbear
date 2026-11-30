@@ -42,9 +42,9 @@ class DiversityFeatureFactory:
     - `compute_raw_feature_row` computes 1 candidate's raw features, in the worker that solves and analyzes it, so that
       the solves need not be kept;
     - `fit_block_scales` computes the scale of each block over a set of candidates;
-    - `build_scaled_matrix` builds the matrix that `SpacingStage` and max-div take, in 2 steps: the solvers block, and
-      only that block, is mapped onto [0, 1] by `map_fevals_to_feature`, as ``log(n / 2) / log(max_fevals / 2)``;
-      then each block is divided by its scale.
+    - `build_scaled_matrix` builds the matrix that max-div takes, in 2 steps: the solvers block, and only that block, is
+      mapped onto [0, 1] by `map_fevals_to_feature`, as ``log(n / 2) / log(max_fevals / 2)``; then each block is
+      divided by its scale.
 
     The factory holds no state, so a worker task can carry it.
     """
@@ -143,7 +143,7 @@ class DiversityFeatureFactory:
     def build_scaled_matrix(
         self, raw_feature_matrix: FeatureMatrix, block_scales: "FeatureBlockScales"
     ) -> FeatureMatrix:
-        """Return the scaled matrix of the candidates of `raw_feature_matrix`, for `SpacingStage` and max-div.
+        """Return the scaled matrix of the candidates of `raw_feature_matrix`, for max-div.
 
         The solvers block is mapped with `map_fevals_to_feature`; then each block is divided by its scale in
         `block_scales`. It does not check `block_scales`: a block with a scale of 0 gives infinite or NaN values.

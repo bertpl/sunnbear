@@ -33,7 +33,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId
 
 from .candidate_registry import CandidateDrop
-from .stage_information import CharacterizationResults, IntervalBounds, NearestKeptCandidate, SuiteSelectionDetails
+from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails
 from .storage import PipelineStateStorage
 
 _RUN_FILE_NAME = "run.json"
@@ -104,37 +104,23 @@ class BenchmarkSuitesBuildDetails:
         """
         return self._copy_if_finished(PipelineStageId.CANDIDATE_VALIDATION, self._storage.c_ranges)
 
-    def characterization_results(self, stage_id: PipelineStageId) -> CharacterizationResults | None:
-        """Return the results of the characterization stage `stage_id` on the candidates that it kept.
+    def characterization_results(self) -> CharacterizationResults | None:
+        """Return characterization's results on the candidates that it kept.
 
-        Return ``None`` for a stage that did not finish.
+        Return ``None`` when characterization did not finish.
         """
-        return self._copy_if_finished(stage_id, self._storage.characterization_results.get(stage_id))
+        return self._copy_if_finished(PipelineStageId.CHARACTERIZATION, self._storage.characterization_results)
 
-    def edis(self, stage_id: PipelineStageId) -> dict[ProblemId, float] | None:
-        """Return the empirical difficulty index (EDI) of each candidate that the stage `stage_id` kept.
+    def edis(self) -> dict[ProblemId, float] | None:
+        """Return the empirical difficulty index (EDI) of each candidate that characterization kept.
 
-        `stage_id` names a characterization stage. Return ``None`` for a stage that did not finish.
+        Return ``None`` when characterization did not finish.
         """
-        results = self.characterization_results(stage_id)
+        results = self.characterization_results()
         if results is None:
             return None
         else:
             return dict(results.edis)
-
-    def spacing_min_distances(self) -> dict[DifficultyTier, float] | None:
-        """Return the spacing stage's minimum distance of each difficulty tier.
-
-        Return ``None`` when spacing did not finish.
-        """
-        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.spacing_min_distances)
-
-    def nearest_kept_candidates(self) -> dict[ProblemId, NearestKeptCandidate] | None:
-        """Return, for each candidate that the spacing stage dropped, its nearest kept candidate.
-
-        Return ``None`` when spacing did not finish.
-        """
-        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.nearest_kept_candidates)
 
     def difficulty_tiers(self) -> dict[ProblemId, DifficultyTier] | None:
         """Return suite selection's difficulty tier of each candidate that suite selection received.
@@ -238,25 +224,25 @@ class BenchmarkSuitesBuildDetails:
             if row["formula_id"] in rejected_formula_ids
         ]
 
-    def incorrect_solves_table(self, stage_id: PipelineStageId) -> pl.DataFrame | None:
-        """Return the number and fraction of incorrect solves of each core solver config of the stage `stage_id`.
+    def incorrect_solves_table(self) -> pl.DataFrame | None:
+        """Return the number and fraction of incorrect solves of each core solver config in characterization.
 
-        The columns are those of `CharacterizationResults.incorrect_solves_table`. Return ``None`` for a stage that did
-        not finish.
+        The columns are those of `CharacterizationResults.incorrect_solves_table`. Return ``None`` when characterization
+        did not finish.
         """
-        results = self.characterization_results(stage_id)
+        results = self.characterization_results()
         if results is None:
             return None
         else:
             return results.incorrect_solves_table()
 
-    def n_fevals_table(self, stage_id: PipelineStageId) -> pl.DataFrame | None:
-        """Return each core solver config's geometric mean of ``n_fevals_eff`` per candidate that `stage_id` kept.
+    def n_fevals_table(self) -> pl.DataFrame | None:
+        """Return each core solver config's geometric mean of ``n_fevals_eff`` per candidate that characterization kept.
 
-        The columns are those of `CharacterizationResults.n_fevals_table`. Return ``None`` for a stage that did not
+        The columns are those of `CharacterizationResults.n_fevals_table`. Return ``None`` when characterization did not
         finish.
         """
-        results = self.characterization_results(stage_id)
+        results = self.characterization_results()
         if results is None:
             return None
         else:
@@ -341,14 +327,14 @@ class BenchmarkSuitesBuildDetails:
 
         - ``run.json`` holds the ids of the finished stages, and the stage that stopped the run and why, or ``null``
           when no stage stopped it;
-        - ``storage.json`` holds the information that is not per candidate: each characterization stage's fidelity and
-          solver ids, spacing's minimum distance of each tier, and the `SuiteSelectionDetails` of each suite;
+        - ``storage.json`` holds the information that is not per candidate: characterization's fidelity and solver ids,
+          and the `SuiteSelectionDetails` of each suite;
         - each structure of `PipelineStateStorage` that holds information per candidate is 1 Parquet table, named after
           the structure, with 1 row per candidate that the structure covers and the candidate's id in the column
           ``problem_id``. The table ``candidate_registry`` holds every candidate, with the stage and reason of its drop
           and whether the drop is a rejection, which are null for a candidate that no stage dropped;
-        - each characterization stage's results are the Parquet table ``<stage id>_raw_features``, with 1 column per
-          name of `DiversityFeatureFactory.feature_names`, the column ``edi`` with the stage's EDIs, and 1 column
+        - characterization's results are the Parquet table ``characterization_results``, with 1 column per name of
+          `DiversityFeatureFactory.feature_names`, the column ``edi`` with the stage's EDIs, and 1 column
           ``n_incorrect_solves_<solver id>`` per core solver config.
 
         A structure that its stage has not written has no file. The files also hold what a stage that stopped the run

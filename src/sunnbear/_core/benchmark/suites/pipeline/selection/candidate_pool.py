@@ -21,7 +21,7 @@ class CandidatePool:
     """A `CandidatePool` holds the candidates to select from, each with its features and EDI.
 
     Attributes:
-        feature_matrix: The candidates' scaled feature vectors from fine characterization, with their ids.
+        feature_matrix: The candidates' scaled feature vectors from characterization, with their ids.
         edis: Each candidate's empirical difficulty index (EDI), in the order of `feature_matrix`'s rows.
         n_bisection_fevals: The `n_bisection_fevals` of the solves that gave the EDIs; the tiers' EDI ranges are set
             relative to this `n_bisection_fevals`.

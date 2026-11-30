@@ -19,7 +19,7 @@ def _validate(formulas: Sequence[Formula], worker_pool: WorkerPool) -> tuple[Pip
     state = PipelineState()
     for stage in [CandidateGenerationStage(formulas), CandidateValidationStage()]:
         state.run_stage(stage, worker_pool=worker_pool)
-    return state, state.create_state_accessor(PipelineStageId.COARSE_CHARACTERIZATION).c_ranges()
+    return state, state.create_state_accessor(PipelineStageId.CHARACTERIZATION).c_ranges()
 
 
 def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(isolated_formula_registry):
