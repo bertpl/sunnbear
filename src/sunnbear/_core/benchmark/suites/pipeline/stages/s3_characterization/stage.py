@@ -63,7 +63,9 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
         results_by_problem_id = self._run_in_formula_batches(
             list(c_ranges.items()),
             problem_id_key=lambda candidate: candidate[0],
-            build_task=lambda batch: CandidateCharacterizationTask(candidates=batch, settings=self.settings),
+            build_task=lambda batch: CandidateCharacterizationTask(
+                candidates=batch, characterization_settings=self.settings
+            ),
             worker_pool=worker_pool,
         )
 

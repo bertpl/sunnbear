@@ -1,5 +1,5 @@
 """`CandidateCharacterizationTask` returns, for each of its candidates in their order, a characterization result or the
-reason to reject the candidate, and runs snuffled's analyses as its settings set them."""
+reason to reject the candidate, and runs snuffled's analyses at the tuple set size and budget of the task's settings."""
 
 import math
 
@@ -43,7 +43,7 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
             (ProblemId.from_string(problem_id), CRange(c_min=-0.5, c_max=0.5))
             for problem_id in ["f99.961", "f99.962", "f99.963"]
         ),
-        settings=PipelineFidelity.LOW.characterization_settings,
+        characterization_settings=PipelineFidelity.LOW.characterization_settings,
     )
 
     # --- act --------------------------
@@ -81,7 +81,9 @@ def test_the_task_runs_the_snuffled_analyses_of_its_settings(isolated_formula_re
 
     monkeypatch.setattr(SnuffledAnalysisBudget, "extract_properties_or_rejection_reason", record_analysis)
     c_range = CRange(c_min=-0.5, c_max=0.5)
-    task = CandidateCharacterizationTask(candidates=((ProblemId.from_string("f99.964"), c_range),), settings=settings)
+    task = CandidateCharacterizationTask(
+        candidates=((ProblemId.from_string("f99.964"), c_range),), characterization_settings=settings
+    )
 
     # --- act --------------------------
     [characterization] = task.run()

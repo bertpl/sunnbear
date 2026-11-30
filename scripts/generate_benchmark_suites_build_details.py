@@ -13,8 +13,8 @@ then commits the artifact's manifest. The script:
   from which `mc_tuples` artifact;
 - publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
 
-Usage, with the workspace directory under ``script_outputs/``, at fidelity ``low``, at fidelity ``high``, and with 12
-worker processes, where the default is 1 per logical CPU:
+Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical
+CPU:
 
     make benchmark-suites-build-details
     make benchmark-suites-build-details FIDELITY=high
@@ -40,13 +40,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
-    parser.add_argument(
-        "--fidelity",
-        type=str.lower,
-        choices=[fidelity.cli_name for fidelity in PipelineFidelity],
-        default=PipelineFidelity.LOW.cli_name,
-        help="how much work the stages do (default: %(default)s)",
-    )
+    PipelineFidelity.add_cli_argument(parser)
     parser.add_argument(
         "--no-publish",
         action="store_true",

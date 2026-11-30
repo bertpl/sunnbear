@@ -1,5 +1,6 @@
 """`PipelineFidelity` sets how much work the stages of the benchmark suite pipeline do."""
 
+import argparse
 from enum import Enum
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
@@ -18,13 +19,15 @@ class PipelineFidelity(Enum):
     Each member serves 1 kind of run:
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
-    - `MEDIUM` builds them in an overnight run;
+    - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves and snuffled analyses per candidate
+      and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
-    Each member's settings are calibrated for the run time of a catalog of about 100k valid test problems, with
-    characterization and suite selection taking about equal shares. No setting of a member is lower than the same
-    setting of the member below it. Each member sets the work of a whole run, so it does not map onto the member of
-    `SnuffledAnalysisBudget` with the same name.
+    Each member's settings are calibrated for the time that a run over a catalog of about 100k valid test problems
+    takes, with characterization and suite selection taking about equal shares.
+
+    No setting of a member is lower than the same setting of the next lower fidelity. Each member sets the work of a
+    whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the same name.
 
     A setting belongs to the fidelity only when it sets how much work a stage does. The selection rules, such as the
     objective of `select_diverse_problem_ids`, are the same at every fidelity.
@@ -68,6 +71,17 @@ class PipelineFidelity(Enum):
     def cli_name(self) -> str:
         """Return the fidelity's name on the command line: the member's name in lower case."""
         return self.name.lower()
+
+    @classmethod
+    def add_cli_argument(cls, parser: argparse.ArgumentParser) -> None:
+        """Add the ``--fidelity`` argument to `parser`; `from_cli_name` turns its value into a fidelity."""
+        parser.add_argument(
+            "--fidelity",
+            type=str.lower,
+            choices=[fidelity.cli_name for fidelity in cls],
+            default=cls.LOW.cli_name,
+            help="how much work the stages do (default: %(default)s)",
+        )
 
     # --------------------------------------------------------------------------
     #  Factory methods

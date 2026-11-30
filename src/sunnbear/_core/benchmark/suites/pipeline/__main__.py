@@ -44,13 +44,7 @@ def main() -> None:
     )
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
-    parser.add_argument(
-        "--fidelity",
-        type=str.lower,
-        choices=[fidelity.cli_name for fidelity in PipelineFidelity],
-        default=PipelineFidelity.LOW.cli_name,
-        help="how much work the stages do (default: %(default)s)",
-    )
+    PipelineFidelity.add_cli_argument(parser)
     args = parser.parse_args()
 
     result = run_pipeline(

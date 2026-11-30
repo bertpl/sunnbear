@@ -39,7 +39,7 @@ def _run_pipeline_command(monkeypatch: pytest.MonkeyPatch, args: list[str]) -> N
 def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeypatch, capsys):
     """At LOW fidelity, the command writes each stage's manifest into the workspace with the given number of workers,
     until suite selection stops the run, because the test's candidates are too few for 2 benchmark suites.
-    Characterization runs at LOW's settings.
+    Characterization runs at the settings of `PipelineFidelity.LOW`.
 
     It prints 1 line per stage that ran to its end, in run order, with its counts of candidates, then validation's
     rejections per formula, then the stop, and exits with status 1."""

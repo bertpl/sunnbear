@@ -13,7 +13,7 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
     """On example formula 99.802, the pipeline at LOW fidelity runs the stages in run order on the formula's candidates:
 
     - every candidate that no stage drops reaches characterization;
-    - characterization runs at LOW's settings, as its manifest records.
+    - characterization runs at the settings of `PipelineFidelity.LOW`, as its manifest records.
 
     Suite selection then stops the run, because the candidates are too few for 2 benchmark suites of 64, so suite
     selection writes no manifest.

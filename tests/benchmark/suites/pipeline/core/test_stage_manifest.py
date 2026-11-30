@@ -26,7 +26,7 @@ def test_the_manifest_records_the_stage_and_its_run():
     # --- assert -----------------------
     assert manifest.model_dump(exclude={"sunnbear_version"}) == {
         "stage_id": CharacterizationStage.stage_id,
-        "parameters": {"solver_mc_size": 64, "snuffled_mc_size": 16, "snuffled_budget": "LOW"},
+        "parameters": PipelineFidelity.LOW.characterization_settings.to_json_values(),
         "n_candidates_in": 10,
         "n_candidates_out": 8,
         "started_at": started_at,

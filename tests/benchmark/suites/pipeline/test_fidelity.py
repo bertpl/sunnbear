@@ -24,7 +24,5 @@ def test_no_setting_decreases_from_low_to_high():
 
     # --- assert -----------------------
     assert set(fidelities_low_to_high) == set(PipelineFidelity)
-    assert all(
-        all(lower <= higher for lower, higher in zip(lower_values, higher_values, strict=True))
-        for lower_values, higher_values in pairwise(setting_values_per_fidelity)
-    )
+    for lower_values, higher_values in pairwise(setting_values_per_fidelity):
+        assert all(lower <= higher for lower, higher in zip(lower_values, higher_values, strict=True))
