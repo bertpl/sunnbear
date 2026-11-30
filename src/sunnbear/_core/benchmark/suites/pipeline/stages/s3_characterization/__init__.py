@@ -1,4 +1,6 @@
-"""Characterization, the third stage of the benchmark suite pipeline, computes each valid candidate's features and EDI.
+"""Characterization, the third stage of the benchmark suite pipeline, computes the features of each valid candidate.
+
+The stage also computes each candidate's empirical difficulty index (EDI).
 
 - `CharacterizationStage`, in `stage`, is the stage;
 - `CandidateCharacterizationTask`, in `task`, computes each candidate's `CandidateCharacterizationResult` in a worker.

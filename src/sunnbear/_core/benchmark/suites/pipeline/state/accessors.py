@@ -179,11 +179,11 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
     def candidate_pool(self) -> CandidatePool:
         """Return the pool of the candidates that no stage has dropped.
 
-        The pool holds their scaled features and their EDIs from characterization, whose solves all use
+        The pool holds their scaled features and their EDIs from characterization; every solve of characterization uses
         `DEFAULT_N_BISECTION_FEVALS`.
 
         Raises:
-            ValueError: If characterization stored no results, or has no scales, because it kept fewer than 2
+            ValueError: If characterization stored no results, or stored no scales because it kept fewer than 2
                 candidates.
         """
         results = self._storage.characterization_results

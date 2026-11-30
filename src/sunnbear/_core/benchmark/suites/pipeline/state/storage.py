@@ -106,14 +106,17 @@ class PipelineStateStorage:
     def _json_contents(self) -> dict[str, Any]:
         """Return the structures that are not tables, and characterization's solver ids and fidelity, as JSON."""
         if self.characterization_results is not None:
-            characterization = self.characterization_results.to_json_values()
+            characterization_results = self.characterization_results.to_json_values()
         else:
-            characterization = None
+            characterization_results = None
         if self.suite_selection_details is not None:
             suite_selection_details = [details.to_json_values() for details in self.suite_selection_details.values()]
         else:
             suite_selection_details = None
-        return {"characterization": characterization, "suite_selection_details": suite_selection_details}
+        return {
+            "characterization_results": characterization_results,
+            "suite_selection_details": suite_selection_details,
+        }
 
     @staticmethod
     def _value_builders() -> dict[str, Callable[[dict[str, Any]], object]]:
@@ -140,10 +143,10 @@ class PipelineStateStorage:
                 pl.read_parquet(files[f"candidate_registry{_TABLE_FILE_SUFFIX}"])
             )
         )
-        if json_contents["characterization"] is not None:
+        if json_contents["characterization_results"] is not None:
             storage.characterization_results = CharacterizationResults.from_raw_features_table(
                 pl.read_parquet(files[f"characterization_results{_TABLE_FILE_SUFFIX}"]),
-                json_contents["characterization"],
+                json_contents["characterization_results"],
             )
         # Each table of 1 row per candidate becomes the structure of the same name, 1 value per row.
         for name, build_value in cls._value_builders().items():

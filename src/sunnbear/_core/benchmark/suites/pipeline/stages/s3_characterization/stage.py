@@ -1,4 +1,4 @@
-"""`CharacterizationStage` computes the raw features and the EDI of each valid candidate."""
+"""`CharacterizationStage` computes each valid candidate's raw features and empirical difficulty index (EDI)."""
 
 from typing import TYPE_CHECKING
 
@@ -26,10 +26,11 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
     """`CharacterizationStage` computes each valid candidate's raw features, and rejects those whose solves fail.
 
     The stage runs on every candidate that validation keeps, and stores, as `CharacterizationResults`, for the
-    candidates that it keeps:
+    candidates that the stage keeps:
 
     - their raw features;
-    - the scale of each feature block, fitted on the kept candidates, from which suite selection selects;
+    - the scale of each feature block, fitted on the kept candidates; suite selection selects from these same
+      candidates;
     - their empirical difficulty index (EDI), computed from the same solves as the raw features;
     - their incorrect solves per core solver config.
 

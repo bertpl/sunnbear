@@ -146,7 +146,7 @@ def test_the_candidate_pool_pairs_each_candidate_with_its_features_edi_and_tier(
     assert list(candidate_pool.difficulty_tiers.values()) == [DifficultyTier.A, DifficultyTier.C, DifficultyTier.B]
 
 
-def _state_with_unwritten_characterization() -> PipelineState:
+def _state_with_characterization_finished_without_results() -> PipelineState:
     """Return a state in which characterization finished on the 3 example candidates without storing its results."""
     state = build_state_before(PipelineStageId.CHARACTERIZATION, _PROBLEM_IDS)
     state.create_state_accessor(PipelineStageId.CHARACTERIZATION)
@@ -158,12 +158,12 @@ def _state_with_unwritten_characterization() -> PipelineState:
     "build_state, message",
     [
         (lambda: build_state_before(PipelineStageId.SUITE_SELECTION, _PROBLEM_IDS[:1]), "needs the scales"),
-        (_state_with_unwritten_characterization, "needs the results"),
+        (_state_with_characterization_finished_without_results, "needs the results"),
     ],
 )
-def test_the_candidate_pool_needs_the_scales_of_characterization(build_state, message):
-    """Suite selection's accessor gives no pool when characterization has no scales: after it kept 1 candidate only, or
-    when it stored no results."""
+def test_the_candidate_pool_needs_the_results_and_scales_of_characterization(build_state, message):
+    """Suite selection's accessor gives no pool when characterization stored no results, or kept 1 candidate only and so
+    has no scales."""
     # --- arrange ----------------------
     accessor = build_state().create_state_accessor(PipelineStageId.SUITE_SELECTION)
 

@@ -1,7 +1,7 @@
 """This package computes the candidates' diversity features and their empirical difficulty index (EDI).
 
-The characterization stage computes these features, and max-div compares candidates by them; the EDI is max-div's
-second distance term. The package holds:
+The characterization stage computes these features. Suite selection compares candidates in max-div by 2 distances: one
+over these features, and one over the log2 of their EDIs. The package holds:
 
 - `DiversityFeatureFactory` computes the features: 1 candidate's raw features, and the scaled matrix of a set of
   candidates;
