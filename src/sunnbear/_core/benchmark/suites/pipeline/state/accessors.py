@@ -9,9 +9,6 @@ accessor reads and writes the `PipelineStateStorage` of the run, and is the cont
   the ones that the writing method's docstring names;
 - it takes its stage's drops, through `PipelineStateAccessor.reject` for an invalid candidate and
   `PipelineStateAccessor.drop` for a valid one that the stage does not keep.
-
-The 2 characterization stages share `CharacterizationStateAccessor`, because they read and write the same kind of
-information.
 """
 
 from collections.abc import Collection, Mapping, Sequence
@@ -19,12 +16,11 @@ from typing import ClassVar
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool, DifficultyTier
 from sunnbear._core.problems.core import ProblemId
 
 from .candidate_registry import CandidateDrop
-from .stage_information import CharacterizationResults, IntervalBounds, NearestKeptCandidate, SuiteSelectionDetails
+from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails
 from .storage import PipelineStateStorage
 
 
@@ -148,7 +144,9 @@ class CandidateValidationStateAccessor(PipelineStateAccessor):
 #  CharacterizationStateAccessor
 # ==================================================================================================
 class CharacterizationStateAccessor(PipelineStateAccessor):
-    """`CharacterizationStateAccessor` gives the candidates' c-ranges, and takes a characterization stage's results."""
+    """`CharacterizationStateAccessor` gives the candidates' c-ranges, and takes the stage's results."""
+
+    stage_id = PipelineStageId.CHARACTERIZATION
 
     def c_ranges(self) -> dict[ProblemId, CRange]:
         """Return the c-range of each candidate that no stage has dropped."""
@@ -163,90 +161,11 @@ class CharacterizationStateAccessor(PipelineStateAccessor):
             ValueError: If the results were stored before, or their raw features, empirical difficulty indices (EDIs)
                 or incorrect solves do not cover exactly those candidates.
         """
-        self._check_not_written(is_written=self.stage_id in self._storage.characterization_results)
+        self._check_not_written(is_written=self._storage.characterization_results is not None)
         self._check_covers(results.raw_feature_matrix.problem_ids, self.remaining_problem_ids)
         self._check_covers(results.edis.keys(), self.remaining_problem_ids)
         self._check_covers(results.n_incorrect_solves_per_config.keys(), self.remaining_problem_ids)
-        self._storage.characterization_results[self.stage_id] = results
-
-
-# ==================================================================================================
-#  CoarseCharacterizationStateAccessor
-# ==================================================================================================
-class CoarseCharacterizationStateAccessor(CharacterizationStateAccessor):
-    """`CoarseCharacterizationStateAccessor` gives the candidates' c-ranges, and takes the stage's results."""
-
-    stage_id = PipelineStageId.COARSE_CHARACTERIZATION
-
-
-# ==================================================================================================
-#  SpacingStateAccessor
-# ==================================================================================================
-class SpacingStateAccessor(PipelineStateAccessor):
-    """`SpacingStateAccessor` gives the coarse features, EDIs and tiers, and takes the minimum distance of each tier.
-
-    The accessor also takes the nearest kept candidate of each candidate that the stage drops.
-    """
-
-    stage_id = PipelineStageId.SPACING
-
-    def coarse_scaled_feature_matrix(self) -> FeatureMatrix | None:
-        """Return the scaled matrix of the coarse features, or ``None`` if coarse characterization has no scales.
-
-        Coarse characterization has no scales when it kept fewer than 2 candidates.
-        """
-        results = self._storage.characterization_results[PipelineStageId.COARSE_CHARACTERIZATION]
-        return results.build_scaled_feature_matrix(self.remaining_problem_ids)
-
-    def coarse_edis(self) -> dict[ProblemId, float]:
-        """Return coarse characterization's EDI of each candidate that no stage has dropped."""
-        results = self._storage.characterization_results[PipelineStageId.COARSE_CHARACTERIZATION]
-        return self._restrict_to_remaining(results.edis)
-
-    def coarse_difficulty_tiers(self) -> dict[ProblemId, DifficultyTier]:
-        """Return the difficulty tier of each candidate that no stage has dropped, from its coarse EDI.
-
-        Each tier's range of the EDI is relative to bisection's number of evaluations. Coarse characterization's solves
-        all use `DEFAULT_N_BISECTION_FEVALS`, as fine characterization's do, so a candidate's coarse and fine tiers use
-        the same ranges.
-        """
-        return {
-            problem_id: DifficultyTier.from_edi(edi, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
-            for problem_id, edi in self.coarse_edis().items()
-        }
-
-    def set_spacing_min_distances(self, min_distances: Mapping[DifficultyTier, float]) -> None:
-        """Store the spacing stage's minimum distance of each difficulty tier.
-
-        Raises:
-            ValueError: If the minimum distances were stored before.
-        """
-        self._check_not_written(is_written=self._storage.spacing_min_distances is not None)
-        self._storage.spacing_min_distances = dict(min_distances)
-
-    def set_nearest_kept_candidates(self, nearest_kept_candidates: Mapping[ProblemId, NearestKeptCandidate]) -> None:
-        """Store the nearest kept candidate of each candidate that the stage dropped.
-
-        The stage calls this after it has recorded its drops.
-
-        Raises:
-            ValueError: If the nearest kept candidates were stored before, or do not cover exactly the candidates that
-                the stage dropped.
-        """
-        self._check_not_written(is_written=self._storage.nearest_kept_candidates is not None)
-        self._check_covers(
-            nearest_kept_candidates.keys(), self._storage.candidate_registry.problem_ids_dropped_by(self.stage_id)
-        )
-        self._storage.nearest_kept_candidates = dict(nearest_kept_candidates)
-
-
-# ==================================================================================================
-#  FineCharacterizationStateAccessor
-# ==================================================================================================
-class FineCharacterizationStateAccessor(CharacterizationStateAccessor):
-    """`FineCharacterizationStateAccessor` gives the candidates' c-ranges, and takes the stage's results."""
-
-    stage_id = PipelineStageId.FINE_CHARACTERIZATION
+        self._storage.characterization_results = results
 
 
 # ==================================================================================================
@@ -260,16 +179,22 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
     def candidate_pool(self) -> CandidatePool:
         """Return the pool of the candidates that no stage has dropped.
 
-        The pool holds their scaled features and their EDIs from fine characterization, whose solves all use
+        The pool holds their scaled features and their EDIs from characterization; every solve of characterization uses
         `DEFAULT_N_BISECTION_FEVALS`.
 
         Raises:
-            ValueError: If fine characterization has no scales, because it kept fewer than 2 candidates.
+            ValueError: If characterization stored no results, or stored no scales because it kept fewer than 2
+                candidates.
         """
-        results = self._storage.characterization_results[PipelineStageId.FINE_CHARACTERIZATION]
+        results = self._storage.characterization_results
+        if results is None:
+            raise ValueError("The candidate pool needs the results of characterization, which stored none.")
         scaled_feature_matrix = results.build_scaled_feature_matrix(self.remaining_problem_ids)
         if scaled_feature_matrix is None:
-            raise ValueError("The candidate pool needs the scales of fine characterization, which has none.")
+            raise ValueError(
+                "The candidate pool needs the scales of characterization, which stored none because it kept fewer than "
+                "2 candidates."
+            )
         else:
             return CandidatePool.from_feature_matrix(
                 scaled_feature_matrix, edis=results.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS

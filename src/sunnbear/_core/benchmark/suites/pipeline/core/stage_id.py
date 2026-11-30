@@ -15,7 +15,5 @@ class PipelineStageId(StrEnum):
 
     CANDIDATE_GENERATION = "s1_candidate_generation"
     CANDIDATE_VALIDATION = "s2_candidate_validation"
-    COARSE_CHARACTERIZATION = "s3_coarse_characterization"
-    SPACING = "s4_spacing"
-    FINE_CHARACTERIZATION = "s5_fine_characterization"
-    SUITE_SELECTION = "s6_suite_selection"
+    CHARACTERIZATION = "s3_characterization"
+    SUITE_SELECTION = "s4_suite_selection"

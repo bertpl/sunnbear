@@ -14,7 +14,7 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     FeatureFidelity,
 )
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
-from sunnbear._core.benchmark.suites.pipeline.stages.characterization import (
+from sunnbear._core.benchmark.suites.pipeline.stages.s3_characterization import (
     CandidateCharacterizationResult,
     CandidateCharacterizationTask,
 )
@@ -43,7 +43,7 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
             (ProblemId.from_string(problem_id), CRange(c_min=-0.5, c_max=0.5))
             for problem_id in ["f99.961", "f99.962", "f99.963"]
         ),
-        fidelity=FeatureFidelity.COARSE_PRODUCTION,
+        fidelity=FeatureFidelity.DRAFT,
     )
 
     # --- act --------------------------
@@ -63,7 +63,7 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
     assert reason_of_zeros == "snuffled_max_zero_width_too_large"
 
 
-@pytest.mark.parametrize("fidelity", [FeatureFidelity.COARSE_DRAFT, FeatureFidelity.COARSE_PRODUCTION])
+@pytest.mark.parametrize("fidelity", list(FeatureFidelity))
 def test_the_task_runs_the_snuffled_analyses_of_its_fidelity(isolated_formula_registry, monkeypatch, fidelity):
     """The task runs 1 analysis at each tuple of the shipped Monte Carlo tuple set of size `snuffled_mc_size`, in the
     order of the tuples, each at the fidelity's budget, and puts the analyses' properties in the snuffled features."""

@@ -27,7 +27,6 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     select_diverse_problem_ids,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection.diverse_selection import l1_distance_over_leading_columns
-from sunnbear._core.stats import l1_distances_to
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 
 _DIFFICULTY_TIER_QUOTAS = tuple(
@@ -225,4 +224,4 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
     distance = l1_distance_over_leading_columns(a, b, 4)
 
     # --- assert -----------------------
-    assert distance == pytest.approx(l1_distances_to(a[np.newaxis, :4], b[:4])[0], rel=1e-6)
+    assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)

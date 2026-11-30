@@ -25,7 +25,7 @@ from sunnbear._core.benchmark.suites.pipeline.runner import run_stages
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CandidateGenerationStateAccessor,
     CandidateValidationStateAccessor,
-    CoarseCharacterizationStateAccessor,
+    CharacterizationStateAccessor,
     IntervalBounds,
 )
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -81,12 +81,12 @@ class _ExampleValidationStage(PipelineStage[CandidateValidationStateAccessor]):
         )
 
 
-class _ExampleStoppingStage(PipelineStage[CoarseCharacterizationStateAccessor]):
+class _ExampleStoppingStage(PipelineStage[CharacterizationStateAccessor]):
     """`_ExampleStoppingStage` stops the run, as a stage does when its candidates cannot give a valid result."""
 
-    stage_id = PipelineStageId.COARSE_CHARACTERIZATION
+    stage_id = PipelineStageId.CHARACTERIZATION
 
-    def run(self, state_accessor: CoarseCharacterizationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(self, state_accessor: CharacterizationStateAccessor, *, worker_pool: WorkerPool) -> None:
         """Raise `PipelineStopError`, which names the number of candidates."""
         raise PipelineStopError(f"{len(state_accessor.remaining_problem_ids)} candidates are too few.")
 
@@ -170,13 +170,13 @@ def test_a_stage_that_raises_a_pipeline_stop_error_ends_the_run(tmp_path):
         PipelineStageId.CANDIDATE_VALIDATION,
     ]
     assert result.build_details.stop == PipelineStop(
-        stage_id=PipelineStageId.COARSE_CHARACTERIZATION, reason="2 candidates are too few."
+        stage_id=PipelineStageId.CHARACTERIZATION, reason="2 candidates are too few."
     )
     assert result.build_details.finished_stage_ids == (
         PipelineStageId.CANDIDATE_GENERATION,
         PipelineStageId.CANDIDATE_VALIDATION,
     )
-    assert not (tmp_path / "manifests" / f"{PipelineStageId.COARSE_CHARACTERIZATION}.json").exists()
+    assert not (tmp_path / "manifests" / f"{PipelineStageId.CHARACTERIZATION}.json").exists()
 
 
 def test_a_stage_that_runs_tasks_in_the_worker_pool_gives_the_same_information_with_1_or_2_workers(tmp_path):

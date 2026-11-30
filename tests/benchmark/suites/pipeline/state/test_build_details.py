@@ -23,7 +23,6 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
     CharacterizationResults,
     IntervalBounds,
-    NearestKeptCandidate,
     PipelineState,
     PipelineStateStorage,
     SuiteSelectionDetails,
@@ -48,8 +47,8 @@ def _characterize_with_bisection_only(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _finished_state() -> PipelineState:
-    """Return a state in which every stage finished: validation rejected 2 candidates, spacing dropped 1, and suite
-    selection kept the 2 remaining ones in the suites `sb-1a` and `sb-1b`."""
+    """Return a state in which every stage finished: validation rejected 2 candidates, and suite selection dropped 1 of
+    the 3 others and kept the 2 remaining ones in the suites `sb-1a` and `sb-1b`."""
     state = PipelineState()
     accessor = state.create_state_accessor(PipelineStageId.CANDIDATE_GENERATION)
     accessor.add_candidates(dict.fromkeys(_PROBLEM_IDS, IntervalBounds(a=-1.0, b=1.0)))
@@ -59,28 +58,22 @@ def _finished_state() -> PipelineState:
     accessor.reject(_PROBLEM_IDS[3], "bisection_count_not_exact")
     accessor.set_c_ranges(dict.fromkeys(accessor.remaining_problem_ids, CRange(c_min=-0.5, c_max=0.5)))
     state.finish_stage(PipelineStageId.CANDIDATE_VALIDATION)
-    for stage_id in (PipelineStageId.COARSE_CHARACTERIZATION, PipelineStageId.FINE_CHARACTERIZATION):
-        accessor = state.create_state_accessor(stage_id)
-        problem_ids = accessor.remaining_problem_ids
-        accessor.set_characterization_results(
-            CharacterizationResults(
-                fidelity=FeatureFidelity.COARSE_PRODUCTION,
-                raw_feature_matrix=example_raw_feature_matrix(problem_ids),
-                edis=dict.fromkeys(problem_ids, 10.0),
-                n_incorrect_solves_per_config={problem_id: (idx,) for idx, problem_id in enumerate(problem_ids)},
-            )
+    accessor = state.create_state_accessor(PipelineStageId.CHARACTERIZATION)
+    problem_ids = accessor.remaining_problem_ids
+    accessor.set_characterization_results(
+        CharacterizationResults(
+            fidelity=FeatureFidelity.DRAFT,
+            raw_feature_matrix=example_raw_feature_matrix(problem_ids),
+            edis=dict.fromkeys(problem_ids, 10.0),
+            n_incorrect_solves_per_config={problem_id: (idx,) for idx, problem_id in enumerate(problem_ids)},
         )
-        state.finish_stage(stage_id)
-        if stage_id is PipelineStageId.COARSE_CHARACTERIZATION:
-            accessor = state.create_state_accessor(PipelineStageId.SPACING)
-            accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 0.1))
-            accessor.drop(_PROBLEM_IDS[2], "near_duplicate")
-            accessor.set_nearest_kept_candidates(
-                {_PROBLEM_IDS[2]: NearestKeptCandidate(problem_id=_PROBLEM_IDS[1], distance=0.5)}
-            )
-            state.finish_stage(PipelineStageId.SPACING)
+    )
+    state.finish_stage(PipelineStageId.CHARACTERIZATION)
     accessor = state.create_state_accessor(PipelineStageId.SUITE_SELECTION)
-    accessor.set_difficulty_tiers({_PROBLEM_IDS[1]: DifficultyTier.A, _PROBLEM_IDS[4]: DifficultyTier.B})
+    accessor.set_difficulty_tiers(
+        {_PROBLEM_IDS[1]: DifficultyTier.A, _PROBLEM_IDS[2]: DifficultyTier.A, _PROBLEM_IDS[4]: DifficultyTier.B}
+    )
+    accessor.drop(_PROBLEM_IDS[2], "not_in_any_suite")
     accessor.set_suite_selection_details(
         [
             SuiteSelectionDetails(
@@ -137,16 +130,16 @@ def test_the_build_details_hold_only_the_information_of_finished_stages():
 
     # --- assert -----------------------
     assert build_details.stop == stop
-    assert build_details.finished_stage_ids == tuple(PipelineStageId)[:5]
-    assert build_details.edis(PipelineStageId.FINE_CHARACTERIZATION) == dict.fromkeys(problem_ids, 10.0)
+    assert build_details.finished_stage_ids == tuple(PipelineStageId)[:3]
+    assert build_details.edis() == dict.fromkeys(problem_ids, 10.0)
     assert build_details.difficulty_tiers() is None
     assert build_details.suite_tier_counts() is None
-    assert build_details.incorrect_solves_table(PipelineStageId.COARSE_CHARACTERIZATION) is not None
+    assert build_details.incorrect_solves_table() is not None
 
 
 def test_the_build_details_count_the_drops_per_formula_stage_and_reason():
-    """The drop counts hold validation's 2 rejections and spacing's drop, in run order, and the candidate counts give
-    per formula what each stage received and kept."""
+    """The drop counts hold validation's 2 rejections and suite selection's drop, in run order, and the candidate counts
+    give per formula what each stage received and kept."""
     # --- act --------------------------
     build_details = _finished_state().create_build_details()
 
@@ -154,53 +147,53 @@ def test_the_build_details_count_the_drops_per_formula_stage_and_reason():
     assert build_details.drop_counts().rows() == [
         ("f99.1", PipelineStageId.CANDIDATE_VALIDATION.value, "bound_to_width_ratio", True, 1),
         ("f99.2", PipelineStageId.CANDIDATE_VALIDATION.value, "bisection_count_not_exact", True, 1),
-        ("f99.1", PipelineStageId.SPACING.value, "near_duplicate", False, 1),
+        ("f99.1", PipelineStageId.SUITE_SELECTION.value, "not_in_any_suite", False, 1),
     ]
     assert build_details.candidate_counts(PipelineStageId.CANDIDATE_VALIDATION).rows() == [
         ("f99.1", 3, 2),
         ("f99.2", 2, 1),
     ]
-    assert build_details.candidate_counts(PipelineStageId.SPACING).rows() == [("f99.1", 2, 1), ("f99.2", 1, 1)]
+    assert build_details.candidate_counts(PipelineStageId.SUITE_SELECTION).rows() == [("f99.1", 2, 1), ("f99.2", 1, 1)]
     assert build_details.remaining_problem_ids == (_PROBLEM_IDS[1], _PROBLEM_IDS[4])
 
 
 def test_the_build_details_give_each_stages_rejections_per_formula():
-    """Validation's rejections are listed per formula, with its counts and its rejections per reason; spacing drops a
-    valid candidate only, so it has no rejections."""
+    """Validation's rejections are listed per formula, with its counts and its rejections per reason; suite selection
+    drops a valid candidate only, so it has no rejections."""
     # --- arrange ----------------------
     build_details = _finished_state().create_build_details()
 
     # --- act --------------------------
     validation_rejections = build_details.rejections_per_formula(PipelineStageId.CANDIDATE_VALIDATION)
-    spacing_rejections = build_details.rejections_per_formula(PipelineStageId.SPACING)
+    suite_selection_rejections = build_details.rejections_per_formula(PipelineStageId.SUITE_SELECTION)
 
     # --- assert -----------------------
     assert validation_rejections == [
         ("f99.1", 3, 2, {"bound_to_width_ratio": 1}),
         ("f99.2", 2, 1, {"bisection_count_not_exact": 1}),
     ]
-    assert spacing_rejections == []
+    assert suite_selection_rejections == []
 
 
 def test_the_build_details_count_each_configs_incorrect_solves():
-    """Over the 3 candidates that coarse characterization kept, with 0, 1 and 2 incorrect solves of 64 each, the
-    config has 3 incorrect solves of 192."""
+    """Over the 3 candidates that characterization kept, with 0, 1 and 2 incorrect solves of 64 each, the config has 3
+    incorrect solves of 192."""
     # --- act --------------------------
-    table = _finished_state().create_build_details().incorrect_solves_table(PipelineStageId.COARSE_CHARACTERIZATION)
+    table = _finished_state().create_build_details().incorrect_solves_table()
 
     # --- assert -----------------------
     assert table.rows() == [("bisection", 192, 3, 3 / 192)]
 
 
 def test_the_build_details_give_each_configs_geomean_of_n_fevals_eff_per_candidate():
-    """Over the candidates that coarse characterization kept, the table gives 1 row per candidate and config, with
-    the value of that config's geomean feature."""
+    """Over the candidates that characterization kept, the table gives 1 row per candidate and config, with the value
+    of that config's geomean feature."""
     # --- arrange ----------------------
     build_details = _finished_state().create_build_details()
-    results = build_details.characterization_results(PipelineStageId.COARSE_CHARACTERIZATION)
+    results = build_details.characterization_results()
 
     # --- act --------------------------
-    table = build_details.n_fevals_table(PipelineStageId.COARSE_CHARACTERIZATION)
+    table = build_details.n_fevals_table()
 
     # --- assert -----------------------
     assert table.rows() == [
@@ -209,15 +202,13 @@ def test_the_build_details_give_each_configs_geomean_of_n_fevals_eff_per_candida
     ]
 
 
-def test_the_build_details_give_no_n_fevals_table_for_a_stage_that_did_not_finish():
-    """A characterization stage that did not finish has no table."""
+def test_the_build_details_give_no_n_fevals_table_before_characterization_finished():
+    """Characterization that did not finish gives no table."""
     # --- arrange ----------------------
-    build_details = build_state_before(
-        PipelineStageId.FINE_CHARACTERIZATION, example_problem_ids(3)
-    ).create_build_details()
+    build_details = build_state_before(PipelineStageId.CHARACTERIZATION, example_problem_ids(3)).create_build_details()
 
     # --- act / assert -----------------
-    assert build_details.n_fevals_table(PipelineStageId.FINE_CHARACTERIZATION) is None
+    assert build_details.n_fevals_table() is None
 
 
 @pytest.mark.parametrize(
@@ -287,21 +278,18 @@ def test_the_build_details_rebuilt_from_their_files_equal_the_original():
         if field.name not in ("candidate_registry", "characterization_results")
     ]:
         assert getattr(read_back, read_method)() == getattr(build_details, read_method)()
-    for stage_id in (PipelineStageId.COARSE_CHARACTERIZATION, PipelineStageId.FINE_CHARACTERIZATION):
-        results, read_back_results = (
-            details.characterization_results(stage_id) for details in (build_details, read_back)
-        )
-        assert read_back_results.fidelity == results.fidelity
-        assert read_back_results.raw_feature_matrix.problem_ids == results.raw_feature_matrix.problem_ids
-        np.testing.assert_array_equal(read_back_results.raw_feature_matrix.values, results.raw_feature_matrix.values)
-        assert read_back_results.edis == results.edis
-        assert read_back.edis(stage_id) == build_details.edis(stage_id) == dict(results.edis)
-        assert read_back_results.n_incorrect_solves_per_config == results.n_incorrect_solves_per_config
+    results, read_back_results = (details.characterization_results() for details in (build_details, read_back))
+    assert read_back_results.fidelity == results.fidelity
+    assert read_back_results.raw_feature_matrix.problem_ids == results.raw_feature_matrix.problem_ids
+    np.testing.assert_array_equal(read_back_results.raw_feature_matrix.values, results.raw_feature_matrix.values)
+    assert read_back_results.edis == results.edis
+    assert read_back.edis() == build_details.edis() == dict(results.edis)
+    assert read_back_results.n_incorrect_solves_per_config == results.n_incorrect_solves_per_config
 
 
-@pytest.mark.parametrize("n_finished_stages", [0, 3])
+@pytest.mark.parametrize("n_finished_stages", [0, 2])
 def test_the_build_details_of_a_run_that_stopped_early_read_back_their_files(n_finished_stages: int):
-    """When no stage, or only the first 3 stages, finished, the build details write no files for the later stages, and
+    """When no stage, or only the first 2 stages, finished, the build details write no files for the later stages, and
     the build details read back from the files hold none of those stages' information."""
     # --- arrange ----------------------
     stage_id = list(PipelineStageId)[n_finished_stages]
@@ -313,17 +301,18 @@ def test_the_build_details_of_a_run_that_stopped_early_read_back_their_files(n_f
     # --- assert -----------------------
     assert read_back.finished_stage_ids == tuple(PipelineStageId)[:n_finished_stages]
     assert read_back.c_ranges() == build_details.c_ranges()
-    assert read_back.nearest_kept_candidates() is None
-    assert read_back.edis(PipelineStageId.FINE_CHARACTERIZATION) is None
+    assert read_back.edis() is None
     assert read_back.suite_selection_details() is None
-    assert read_back.incorrect_solves_table(PipelineStageId.FINE_CHARACTERIZATION) is None
+    assert read_back.incorrect_solves_table() is None
 
 
 def test_the_build_details_refuse_files_written_with_other_solver_configs(monkeypatch):
     """Build details written while bisection alone characterized the candidates are refused once the factory names
     other solver configs."""
     # --- arrange ----------------------
-    files = build_state_before(PipelineStageId.SPACING, example_problem_ids(3)).create_build_details().to_files()
+    files = (
+        build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(3)).create_build_details().to_files()
+    )
     monkeypatch.setattr(DiversityFeatureFactory, "solver_ids", property(lambda self: ("illinois",)))
 
     # --- act / assert -----------------
@@ -340,9 +329,9 @@ def test_the_build_details_report_the_candidates_that_differ_from_the_registered
     formula = define_formula_cls((99, 991), lambda x, c: x - c, -1.0, 1.0)()
     other_formula = define_formula_cls((99, 992), lambda x, c: x - c - 0.25, -1.0, 1.0)()
     problem_ids = [candidate.id for candidate in formula.build_all_candidates()]
-    fitting_build_details = build_state_before(PipelineStageId.SPACING, problem_ids).create_build_details()
+    fitting_build_details = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids).create_build_details()
     build_details_with_unregistered_candidate = build_state_before(
-        PipelineStageId.SPACING, [*problem_ids, *example_problem_ids(1)]
+        PipelineStageId.SUITE_SELECTION, [*problem_ids, *example_problem_ids(1)]
     ).create_build_details()
 
     # --- act --------------------------

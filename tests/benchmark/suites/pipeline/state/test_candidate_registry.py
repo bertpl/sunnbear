@@ -7,7 +7,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateDrop, CandidateRegistry
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 
-_DROP = CandidateDrop(stage_id=PipelineStageId.SPACING, reason="near_duplicate", is_rejection=False)
+_DROP = CandidateDrop(stage_id=PipelineStageId.SUITE_SELECTION, reason="not_in_any_suite", is_rejection=False)
 
 
 def test_a_dropped_candidate_keeps_its_entry_with_its_drop():
@@ -25,8 +25,6 @@ def test_a_dropped_candidate_keeps_its_entry_with_its_drop():
     assert registry.problem_ids == tuple(problem_ids)
     assert registry.remaining_problem_ids == (problem_ids[0], problem_ids[2])
     assert (registry.drop_of(problem_ids[0]), registry.drop_of(problem_ids[1])) == (None, _DROP)
-    assert registry.problem_ids_dropped_by(PipelineStageId.SPACING) == (problem_ids[1],)
-    assert registry.problem_ids_dropped_by(PipelineStageId.SUITE_SELECTION) == ()
 
 
 @pytest.mark.parametrize("is_added_before", [False, True], ids=["repeated_in_1_call", "added_before"])

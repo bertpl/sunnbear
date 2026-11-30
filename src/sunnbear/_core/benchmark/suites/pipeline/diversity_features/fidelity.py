@@ -12,11 +12,8 @@ from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledA
 class FeatureFidelity(Enum):
     """A `FeatureFidelity` sets how much work goes into a feature vector: its solves and its snuffled analyses.
 
-    Each member is the fidelity of 1 characterization stage in 1 `PipelineMode`:
-
-    - `COARSE_PRODUCTION` and `FINE_PRODUCTION` are the fidelities of coarse and of fine characterization in
-      production mode;
-    - `COARSE_DRAFT` and `FINE_DRAFT` are their fidelities in draft mode.
+    Each member is the fidelity of the characterization stage in 1 `PipelineMode`: `PRODUCTION` in production mode,
+    `DRAFT` in draft mode.
 
     Each member's value lists all of its own settings, even where 2 members' settings are equal, so that a change to 1
     member's settings leaves the others as they are.
@@ -37,15 +34,8 @@ class FeatureFidelity(Enum):
         snuffled_budget: The budget of each snuffled analysis.
     """
 
-    COARSE_PRODUCTION = (
-        "COARSE_PRODUCTION",
-        MCTuplesSize.SIZE_64,
-        MCTuplesSize.SIZE_16,
-        SnuffledAnalysisBudget.MEDIUM,
-    )
-    FINE_PRODUCTION = ("FINE_PRODUCTION", MCTuplesSize.SIZE_1024, MCTuplesSize.SIZE_64, SnuffledAnalysisBudget.HIGH)
-    COARSE_DRAFT = ("COARSE_DRAFT", MCTuplesSize.SIZE_16, MCTuplesSize.SIZE_4, SnuffledAnalysisBudget.LOW)
-    FINE_DRAFT = ("FINE_DRAFT", MCTuplesSize.SIZE_64, MCTuplesSize.SIZE_16, SnuffledAnalysisBudget.MEDIUM)
+    PRODUCTION = ("PRODUCTION", MCTuplesSize.SIZE_1024, MCTuplesSize.SIZE_64, SnuffledAnalysisBudget.HIGH)
+    DRAFT = ("DRAFT", MCTuplesSize.SIZE_64, MCTuplesSize.SIZE_16, SnuffledAnalysisBudget.MEDIUM)
 
     def __init__(
         self,

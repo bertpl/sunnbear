@@ -1,5 +1,12 @@
-"""`CoarseCharacterizationStage` stores the raw features, the block scales and the incorrect solves of the kept
-candidates, rejects the others, and gives the same results with 1 or 2 workers."""
+"""`CharacterizationStage` stores, for the kept candidates:
+
+- their raw features;
+- the block scales;
+- their EDIs;
+- their incorrect solves.
+
+The stage rejects the other candidates, and gives the same results with 1 or 2 workers.
+"""
 
 import math
 
@@ -8,15 +15,20 @@ import pytest
 
 from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory, FeatureFidelity
+from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
+    EDI_GPQ_LEVEL,
+    SOLVERS_GPQ_LEVELS,
+    DiversityFeatureFactory,
+    FeatureFidelity,
+)
 from sunnbear._core.benchmark.suites.pipeline.stages import (
     CandidateGenerationStage,
     CandidateValidationStage,
-    CoarseCharacterizationStage,
+    CharacterizationStage,
 )
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
-    CoarseCharacterizationStateAccessor,
+    CharacterizationStateAccessor,
     PipelineState,
 )
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId
@@ -27,18 +39,41 @@ from tests.benchmark.suites.pipeline.example_states import build_state_before, r
 
 
 def _characterize(
-    stage: CoarseCharacterizationStage, problem_ids: list[str], monkeypatch: pytest.MonkeyPatch
+    stage: CharacterizationStage, problem_ids: list[str], monkeypatch: pytest.MonkeyPatch
 ) -> tuple[PipelineState, CharacterizationResults]:
     """Run `stage` on the candidates `problem_ids`, each with the c-range ``[-0.5, 0.5]``, and return its results."""
     state = build_state_before(
-        PipelineStageId.COARSE_CHARACTERIZATION,
+        PipelineStageId.CHARACTERIZATION,
         [ProblemId.from_string(problem_id) for problem_id in problem_ids],
         c_range=CRange(c_min=-0.5, c_max=0.5),
     )
-    calls = record_calls(monkeypatch, CoarseCharacterizationStateAccessor, "set_characterization_results")
+    calls = record_calls(monkeypatch, CharacterizationStateAccessor, "set_characterization_results")
     state.run_stage(stage, worker_pool=WorkerPool(n_workers=1))
     [(results,)] = calls
     return state, results
+
+
+@pytest.mark.only_with_numba_jit
+def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formula_registry, monkeypatch):
+    """On 2 candidates with a simple root, the stage stores their raw features at its default fidelity, a positive scale
+    per block, and each candidate's EDI, which equals its feature of the solvers block at the geometric pseudo-quantile
+    (gpq) level `EDI_GPQ_LEVEL`."""
+    # --- arrange ----------------------
+    define_formula_cls((99, 981), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
+    define_formula_cls((99, 982), lambda x, c: (x - c - 1 / 3) ** 3 + 0.1 * (x - c - 1 / 3), -1.0, 1.0)
+    problem_ids = [ProblemId.from_string(problem_id) for problem_id in ["f99.981", "f99.982"]]
+
+    # --- act --------------------------
+    _, results = _characterize(CharacterizationStage(), list(map(str, problem_ids)), monkeypatch)
+
+    # --- assert -----------------------
+    assert results.fidelity is FeatureFidelity.PRODUCTION
+    assert results.raw_feature_matrix.problem_ids == tuple(problem_ids)
+    assert all(scale > 0.0 for scale in results.block_scales.scale_per_block.values())
+    edi_column = len(DiversityFeatureFactory().solver_ids) + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)
+    np.testing.assert_allclose(
+        [results.edis[problem_id] for problem_id in problem_ids], results.raw_feature_matrix.values[:, edi_column]
+    )
 
 
 def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(isolated_formula_registry, monkeypatch):
@@ -47,14 +82,14 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
     # --- arrange ----------------------
     define_formula_cls((99, 971), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 972), lambda x, c: math.nan if abs(x - c - 1 / 3) < 0.1 else x - c - 1 / 3, -1.0, 1.0)
-    stage = CoarseCharacterizationStage()
+    stage = CharacterizationStage(FeatureFidelity.DRAFT)
 
     # --- act --------------------------
     state, results = _characterize(stage, ["f99.971", "f99.972"], monkeypatch)
 
     # --- assert -----------------------
     assert len(DiversityFeatureFactory().feature_names) == 25
-    assert results.fidelity is FeatureFidelity.COARSE_PRODUCTION
+    assert results.fidelity is FeatureFidelity.DRAFT
     assert results.raw_feature_matrix.problem_ids == (ProblemId.from_string("f99.971"),)
     assert results.raw_feature_matrix.values.shape == (1, 25)
     assert results.block_scales is None
@@ -68,13 +103,13 @@ def test_the_stage_stores_each_configs_incorrect_solves_per_candidate(isolated_f
     # --- arrange ----------------------
     define_formula_cls((99, 973), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 974), lambda x, c: (x - c - 1 / 3) ** 21, -1.0, 1.0)
-    stage = CoarseCharacterizationStage()
+    stage = CharacterizationStage(FeatureFidelity.DRAFT)
 
     # --- act --------------------------
     _, results = _characterize(stage, ["f99.973", "f99.974"], monkeypatch)
 
     # --- assert -----------------------
-    n_solves = FeatureFidelity.COARSE_PRODUCTION.solver_mc_size
+    n_solves = FeatureFidelity.DRAFT.solver_mc_size
     assert results.n_incorrect_solves_per_config == {
         ProblemId.from_string("f99.973"): (0,) * len(DiversityFeatureFactory().solver_ids),
         ProblemId.from_string("f99.974"): tuple(
@@ -86,8 +121,8 @@ def test_the_stage_stores_each_configs_incorrect_solves_per_candidate(isolated_f
 
 @pytest.mark.only_with_numba_jit
 def test_the_stage_gives_the_same_results_with_1_or_2_workers():
-    """With 2 worker processes, the raw features equal those of a run in this process, on 3 valid shipped candidates
-    of 2 formulas."""
+    """With 2 worker processes, the scaled features of suite selection's candidate pool equal those of a run in this
+    process, on 3 valid shipped candidates of 2 formulas."""
     # --- arrange ----------------------
     formulas = [formula for formula in FormulaRegistry.formulas() if formula.number in {(1, 4, 2, 2), (1, 4, 2, 4)}]
     module_names = {type(formula).__module__ for formula in formulas} | {
@@ -95,22 +130,21 @@ def test_the_stage_gives_the_same_results_with_1_or_2_workers():
     }
 
     # --- act --------------------------
-    spacing_accessors = []
+    feature_matrices = []
     for n_workers in (1, 2):
         with worker_pool_for_modules(n_workers=n_workers, module_names=module_names) as worker_pool:
             state = PipelineState()
             for stage in [
                 CandidateGenerationStage(formulas),
                 CandidateValidationStage(),
-                CoarseCharacterizationStage(),
+                CharacterizationStage(FeatureFidelity.DRAFT),
             ]:
                 state.run_stage(stage, worker_pool=worker_pool)
-        spacing_accessors.append(state.create_state_accessor(PipelineStageId.SPACING))
+        accessor = state.create_state_accessor(PipelineStageId.SUITE_SELECTION)
+        feature_matrices.append(accessor.candidate_pool().feature_matrix)
 
     # --- assert -----------------------
-    in_process_matrix, worker_processes_matrix = (
-        accessor.coarse_scaled_feature_matrix() for accessor in spacing_accessors
-    )
+    in_process_matrix, worker_processes_matrix = feature_matrices
     assert len(in_process_matrix.problem_ids) == 3
     assert worker_processes_matrix.problem_ids == in_process_matrix.problem_ids
     np.testing.assert_array_equal(worker_processes_matrix.values, in_process_matrix.values)

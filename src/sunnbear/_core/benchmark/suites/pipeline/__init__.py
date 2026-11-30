@@ -33,12 +33,9 @@ from .mode import PipelineMode
 from .runner import PipelineRunResult, run_pipeline, run_stages
 from .stages import (
     MAX_BOUND_TO_WIDTH_RATIO,
-    CandidateCharacterizationStage,
     CandidateGenerationStage,
     CandidateValidationStage,
-    CoarseCharacterizationStage,
-    FineCharacterizationStage,
-    SpacingStage,
+    CharacterizationStage,
     SuiteSelectionStage,
 )
 from .state import PipelineState
