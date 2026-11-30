@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update the recipes of 6 more category 2 formulas to use the parameter grid type that generates subsets of a full parameter grid
+- Make the spacing stage of the internal benchmark suite pipeline thin each difficulty tier toward its own target number of candidates
+
 ### Deprecated
 
 ### Removed
