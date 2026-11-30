@@ -6,15 +6,15 @@ then commits the artifact's manifest. The script:
 
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
-  builds are not shipped yet; a run at ``medium`` or ``high`` takes several times longer;
+  builds are not shipped yet; a run at a higher fidelity takes several times longer;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and
   from which `mc_tuples` artifact;
 - publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
 
-Usage, with the workspace directory under ``script_outputs/``, at ``low``, at ``high``, and with 12 worker processes,
-where the default is 1 per logical CPU:
+Usage, with the workspace directory under ``script_outputs/``, at fidelity ``low``, at fidelity ``high``, and with 12
+worker processes, where the default is 1 per logical CPU:
 
     make benchmark-suites-build-details
     make benchmark-suites-build-details FIDELITY=high
@@ -43,8 +43,8 @@ def main() -> None:
     parser.add_argument(
         "--fidelity",
         type=str.lower,
-        choices=[fidelity.name.lower() for fidelity in PipelineFidelity],
-        default=PipelineFidelity.LOW.name.lower(),
+        choices=[fidelity.cli_name for fidelity in PipelineFidelity],
+        default=PipelineFidelity.LOW.cli_name,
         help="how much work the stages do (default: %(default)s)",
     )
     parser.add_argument(
@@ -55,7 +55,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    fidelity = PipelineFidelity[args.fidelity.upper()]
+    fidelity = PipelineFidelity.from_cli_name(args.fidelity)
     result = run_pipeline(
         workspace_dir=args.workspace, formulas=FormulaRegistry.formulas(), n_workers=args.n_workers, fidelity=fidelity
     )

@@ -44,7 +44,7 @@ class IntervalBounds(NamedTuple):
 # ==================================================================================================
 @dataclass(frozen=True)
 class CharacterizationResults:
-    """`CharacterizationResults` holds what characterization computed for the candidates that it keeps.
+    """`CharacterizationResults` holds what the characterization stage computed for the candidates that it keeps.
 
     Attributes:
         settings: The `CharacterizationSettings` of the stage's solves and analyses.

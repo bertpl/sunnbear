@@ -45,7 +45,7 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
     stage_id = PipelineStageId.CHARACTERIZATION
 
     def __init__(self, settings: CharacterizationSettings) -> None:
-        """Create the stage, which solves and analyzes each candidate as `settings` set."""
+        """Create the stage, which solves and analyzes each candidate with the tuple sizes and budget of `settings`."""
         self.settings = settings
 
     @property

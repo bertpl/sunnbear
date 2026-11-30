@@ -55,7 +55,8 @@ def _characterize(
 
 @pytest.mark.only_with_numba_jit
 def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formula_registry, monkeypatch):
-    """On 2 candidates with a simple root, the stage stores their raw features at HIGH's settings, a positive scale
+    """On 2 candidates with a simple root, the stage stores their raw features at the settings of
+    `PipelineFidelity.HIGH`, a positive scale
     per block, and each candidate's EDI, which equals its feature of the solvers block at the geometric pseudo-quantile
     (gpq) level `EDI_GPQ_LEVEL`."""
     # --- arrange ----------------------

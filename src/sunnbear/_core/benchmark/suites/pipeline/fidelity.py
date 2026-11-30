@@ -3,10 +3,10 @@
 from enum import Enum
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
-from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
 
 from .diversity_features import CharacterizationSettings
 from .selection import DEFAULT_SELECTION_SEC_PER_CANDIDATE
+from .snuffled_analysis import SnuffledAnalysisBudget
 
 
 # ==================================================================================================
@@ -19,11 +19,12 @@ class PipelineFidelity(Enum):
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
     - `MEDIUM` builds them in an overnight run;
-    - `LOW` takes a fraction of that time, so that a maintainer can rerun the pipeline often.
+    - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
     Each member's settings are calibrated for the run time of a catalog of about 100k valid test problems, with
-    characterization and suite selection taking about equal shares. The members are levels of a whole run's cost: they
-    do not map onto `SnuffledAnalysisBudget`'s members of the same names.
+    characterization and suite selection taking about equal shares. No setting of a member is lower than the same
+    setting of the member below it. Each member sets the work of a whole run, so it does not map onto the member of
+    `SnuffledAnalysisBudget` with the same name.
 
     A setting belongs to the fidelity only when it sets how much work a stage does. The selection rules, such as the
     objective of `select_diverse_problem_ids`, are the same at every fidelity.
@@ -62,3 +63,16 @@ class PipelineFidelity(Enum):
         """Store the parts of the member's value as the fidelity's attributes."""
         self.characterization_settings = characterization_settings
         self.selection_sec_per_candidate = selection_sec_per_candidate
+
+    @property
+    def cli_name(self) -> str:
+        """Return the fidelity's name on the command line: the member's name in lower case."""
+        return self.name.lower()
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def from_cli_name(cls, cli_name: str) -> "PipelineFidelity":
+        """Return the fidelity whose `cli_name` is `cli_name`."""
+        return cls[cli_name.upper()]

@@ -47,8 +47,8 @@ def main() -> None:
     parser.add_argument(
         "--fidelity",
         type=str.lower,
-        choices=[fidelity.name.lower() for fidelity in PipelineFidelity],
-        default=PipelineFidelity.LOW.name.lower(),
+        choices=[fidelity.cli_name for fidelity in PipelineFidelity],
+        default=PipelineFidelity.LOW.cli_name,
         help="how much work the stages do (default: %(default)s)",
     )
     args = parser.parse_args()
@@ -57,7 +57,7 @@ def main() -> None:
         workspace_dir=args.workspace,
         formulas=FormulaRegistry.formulas(),
         n_workers=args.n_workers,
-        fidelity=PipelineFidelity[args.fidelity.upper()],
+        fidelity=PipelineFidelity.from_cli_name(args.fidelity),
     )
     for manifest in result.manifests:
         print(

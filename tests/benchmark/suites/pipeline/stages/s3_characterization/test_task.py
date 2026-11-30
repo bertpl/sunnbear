@@ -1,5 +1,5 @@
 """`CandidateCharacterizationTask` returns, for each of its candidates in their order, a characterization result or the
-reason to reject the candidate, and runs snuffled's analyses as its fidelity sets them."""
+reason to reject the candidate, and runs snuffled's analyses as its settings set them."""
 
 import math
 

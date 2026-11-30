@@ -13,7 +13,7 @@ def test_the_settings_read_back_from_their_json_values_equal_the_original(fideli
     settings = fidelity.characterization_settings
 
     # --- act --------------------------
-    read_back = CharacterizationSettings.from_json_values(settings.to_json_values())
+    read_back_settings = CharacterizationSettings.from_json_values(settings.to_json_values())
 
     # --- assert -----------------------
-    assert read_back == settings
+    assert read_back_settings == settings

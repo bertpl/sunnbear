@@ -40,7 +40,7 @@ class CharacterizationSettings:
     # --------------------------------------------------------------------------
     @classmethod
     def from_json_values(cls, json_values: Mapping[str, Any]) -> Self:
-        """Return the settings that `to_json_values` gave.
+        """Return the settings rebuilt from the JSON values of `to_json_values`.
 
         Raises:
             ValueError: If a size is not 1 of `MCTuplesSize`.
