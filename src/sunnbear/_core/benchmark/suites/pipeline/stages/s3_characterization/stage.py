@@ -6,8 +6,8 @@ import numpy as np
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
+    CharacterizationSettings,
     DiversityFeatureFactory,
-    FeatureFidelity,
     FeatureMatrix,
 )
 from sunnbear._core.benchmark.suites.pipeline.state import CharacterizationResults, CharacterizationStateAccessor
@@ -44,17 +44,14 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
 
     stage_id = PipelineStageId.CHARACTERIZATION
 
-    def __init__(self, fidelity: FeatureFidelity = FeatureFidelity.PRODUCTION) -> None:
-        """Create the stage, which solves each candidate with `DiversityFeatureFactory.solver_ids` at `fidelity`.
-
-        `fidelity` sets only how much work goes into each candidate's features, never which features the stage computes.
-        """
-        self.fidelity = fidelity
+    def __init__(self, settings: CharacterizationSettings) -> None:
+        """Create the stage, which solves and analyzes each candidate as `settings` set."""
+        self.settings = settings
 
     @property
-    def parameters(self) -> dict[str, str]:
-        """Return the name of the stage's fidelity."""
-        return {"fidelity": self.fidelity.name}
+    def parameters(self) -> dict[str, int | str]:
+        """Return the stage's settings, as `CharacterizationSettings.to_json_values` gives them."""
+        return self.settings.to_json_values()
 
     def run(self, state_accessor: CharacterizationStateAccessor, *, worker_pool: WorkerPool) -> None:
         """Characterize the candidates, reject those whose solves or analyses fail, and store the results.
@@ -66,7 +63,7 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
         results_by_problem_id = self._run_in_formula_batches(
             list(c_ranges.items()),
             problem_id_key=lambda candidate: candidate[0],
-            build_task=lambda batch: CandidateCharacterizationTask(candidates=batch, fidelity=self.fidelity),
+            build_task=lambda batch: CandidateCharacterizationTask(candidates=batch, settings=self.settings),
             worker_pool=worker_pool,
         )
 
@@ -88,7 +85,7 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
         )
         state_accessor.set_characterization_results(
             CharacterizationResults(
-                fidelity=self.fidelity,
+                settings=self.settings,
                 raw_feature_matrix=raw_feature_matrix,
                 edis={problem_id: result.edi for problem_id, result in kept_results.items()},
                 n_incorrect_solves_per_config={

@@ -14,9 +14,9 @@ import polars as pl
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
+    CharacterizationSettings,
     DiversityFeatureFactory,
     FeatureBlockScales,
-    FeatureFidelity,
     FeatureMatrix,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection import QuotaFulfillment
@@ -44,18 +44,18 @@ class IntervalBounds(NamedTuple):
 # ==================================================================================================
 @dataclass(frozen=True)
 class CharacterizationResults:
-    """`CharacterizationResults` holds what 1 characterization stage computed for the candidates that it keeps.
+    """`CharacterizationResults` holds what characterization computed for the candidates that it keeps.
 
     Attributes:
-        fidelity: The `FeatureFidelity` of the stage's solves and analyses.
+        settings: The `CharacterizationSettings` of the stage's solves and analyses.
         raw_feature_matrix: The raw features of each kept candidate.
         edis: The empirical difficulty index (EDI) of each kept candidate, computed from the stage's solves.
         n_incorrect_solves_per_config: For each kept candidate, 1 count per core solver config, in the order of
             `DiversityFeatureFactory.solver_ids`: the number of that config's solves that gave no correct answer.
-            Each config solves each candidate `fidelity.solver_mc_size` times.
+            Each config solves each candidate `settings.solver_mc_size` times.
     """
 
-    fidelity: FeatureFidelity
+    settings: CharacterizationSettings
     raw_feature_matrix: FeatureMatrix
     edis: Mapping[ProblemId, float]
     n_incorrect_solves_per_config: Mapping[ProblemId, tuple[int, ...]]
@@ -107,7 +107,7 @@ class CharacterizationResults:
             sum(counts[config_idx] for counts in self.n_incorrect_solves_per_config.values())
             for config_idx in range(len(solver_ids))
         ]
-        n_solves = len(self.raw_feature_matrix.problem_ids) * self.fidelity.solver_mc_size
+        n_solves = len(self.raw_feature_matrix.problem_ids) * self.settings.solver_mc_size
         return pl.DataFrame(
             {
                 "solver_id": list(solver_ids),
@@ -147,7 +147,7 @@ class CharacterizationResults:
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the parts of the results that `to_raw_features_columns` leaves out, as JSON values."""
-        return {"solver_ids": list(DiversityFeatureFactory().solver_ids), "fidelity": self.fidelity.name}
+        return {"solver_ids": list(DiversityFeatureFactory().solver_ids), "settings": self.settings.to_json_values()}
 
     # --------------------------------------------------------------------------
     #  Factory methods
@@ -168,13 +168,13 @@ class CharacterizationResults:
                 f"The results were computed with the solver configs {json_values['solver_ids']}, not with "
                 f"{list(diversity_feature_factory.solver_ids)}."
             )
-        fidelity = FeatureFidelity[json_values["fidelity"]]
+        settings = CharacterizationSettings.from_json_values(json_values["settings"])
         problem_ids = [ProblemId.from_string(problem_id) for problem_id in table["problem_id"]]
         n_incorrect_solves_per_config = table.select(
             f"{_N_INCORRECT_SOLVES_PREFIX}{solver_id}" for solver_id in diversity_feature_factory.solver_ids
         ).rows()
         return cls(
-            fidelity=fidelity,
+            settings=settings,
             raw_feature_matrix=FeatureMatrix(
                 problem_ids=tuple(problem_ids),
                 values=table.select(diversity_feature_factory.feature_names)

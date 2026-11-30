@@ -16,9 +16,9 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
     DiversityFeatureFactory,
-    FeatureFidelity,
     FeatureMatrix,
 )
+from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
@@ -56,14 +56,14 @@ def example_raw_feature_matrix(problem_ids: Sequence[ProblemId], *, seed: int = 
 def example_characterization_results(
     raw_feature_matrix: FeatureMatrix, edis: Mapping[ProblemId, float] | None = None
 ) -> CharacterizationResults:
-    """Return the results of a characterization that keeps every candidate of the matrix, at the draft fidelity.
+    """Return the results of a characterization that keeps every candidate of the matrix, at LOW fidelity.
 
     The candidates have the EDIs `edis`, by default 10 each.
     """
     if edis is None:
         edis = dict.fromkeys(raw_feature_matrix.problem_ids, 10.0)
     return CharacterizationResults(
-        fidelity=FeatureFidelity.DRAFT,
+        settings=PipelineFidelity.LOW.characterization_settings,
         raw_feature_matrix=raw_feature_matrix,
         edis=edis,
         n_incorrect_solves_per_config=dict.fromkeys(

@@ -24,7 +24,7 @@ from .core import (
     PipelineWorkspace,
 )
 from .diversity_features import DiversityFeatureFactory
-from .mode import PipelineMode
+from .fidelity import PipelineFidelity
 from .stages import CandidateGenerationStage, CandidateValidationStage, CharacterizationStage, SuiteSelectionStage
 from .state import BenchmarkSuitesBuildDetails, PipelineState
 
@@ -37,7 +37,7 @@ def run_pipeline(
     workspace_dir: Path,
     formulas: Sequence[Formula],
     n_workers: int | None = None,
-    mode: PipelineMode = PipelineMode.PRODUCTION,
+    fidelity: PipelineFidelity,
 ) -> "PipelineRunResult":
     """Run every stage of the benchmark suite pipeline on `formulas`, into the workspace directory `workspace_dir`.
 
@@ -50,7 +50,7 @@ def run_pipeline(
         n_workers: The number of worker processes; ``None`` for 1 per logical CPU. Each worker imports the modules that
             define `formulas` and `DiversityFeatureFactory.solver_configs`, so with more than 1 worker, no formula may
             be defined in an interactive session.
-        mode: The `PipelineMode`, whose attributes set how much work the stages do.
+        fidelity: The `PipelineFidelity`, whose attributes set how much work the stages do.
 
     Returns:
         The run's result, as `run_stages` describes it.
@@ -64,8 +64,8 @@ def run_pipeline(
     stages = [
         CandidateGenerationStage(formulas),
         CandidateValidationStage(),
-        CharacterizationStage(fidelity=mode.characterization_stage_fidelity),
-        SuiteSelectionStage(sec_per_candidate=mode.selection_sec_per_candidate),
+        CharacterizationStage(fidelity.characterization_settings),
+        SuiteSelectionStage(sec_per_candidate=fidelity.selection_sec_per_candidate),
     ]
     module_names = {type(formula).__module__ for formula in formulas} | {
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs

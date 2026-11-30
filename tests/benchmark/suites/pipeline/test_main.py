@@ -1,6 +1,6 @@
 """``python -m sunnbear._core.benchmark.suites.pipeline`` runs the pipeline over the shipped formulas:
 
-- it writes into the ``--workspace`` directory with ``--n-workers`` workers, in draft mode with ``--draft``;
+- it writes into the ``--workspace`` directory with ``--n-workers`` workers, at the fidelity of ``--fidelity``;
 - it prints each stage's counts of candidates, the rejections per formula, and the stage that stops the run;
 - it exits normally when no stage stops it;
 - it refuses to run without a workspace.
@@ -14,7 +14,7 @@ import pytest
 
 from sunnbear._core.benchmark.suites.pipeline import runner
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStageManifest
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureFidelity
+from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 from sunnbear._core.benchmark.suites.pipeline.runner import PipelineRunResult
 from sunnbear._core.benchmark.suites.pipeline.state import PipelineState
 from sunnbear._core.problems.core import FormulaRegistry
@@ -37,9 +37,9 @@ def _run_pipeline_command(monkeypatch: pytest.MonkeyPatch, args: list[str]) -> N
 
 @pytest.mark.only_with_numba_jit
 def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeypatch, capsys):
-    """In draft mode, the command writes each stage's manifest into the workspace with the given number of workers,
+    """At LOW fidelity, the command writes each stage's manifest into the workspace with the given number of workers,
     until suite selection stops the run, because the test's candidates are too few for 2 benchmark suites.
-    Characterization runs at its draft fidelity.
+    Characterization runs at LOW's settings.
 
     It prints 1 line per stage that ran to its end, in run order, with its counts of candidates, then validation's
     rejections per formula, then the stop, and exits with status 1."""
@@ -52,7 +52,7 @@ def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeyp
 
     # --- act --------------------------
     with pytest.raises(SystemExit) as exc_info:
-        _run_pipeline_command(monkeypatch, ["--workspace", str(tmp_path), "--n-workers", "3", "--draft"])
+        _run_pipeline_command(monkeypatch, ["--workspace", str(tmp_path), "--n-workers", "3", "--fidelity", "low"])
 
     # --- assert -----------------------
     assert exc_info.value.code == 1
@@ -76,7 +76,7 @@ def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeyp
         for stage_id in _FINISHED_STAGE_IDS
     ]
     assert [manifest.n_workers for manifest in manifests] == [3] * len(_FINISHED_STAGE_IDS)
-    assert manifests[-1].parameters == {"fidelity": FeatureFidelity.DRAFT.name}
+    assert manifests[-1].parameters == PipelineFidelity.LOW.characterization_settings.to_json_values()
 
 
 def test_the_command_exits_normally_when_no_stage_stops_the_run(tmp_path, monkeypatch, capsys):

@@ -4,20 +4,20 @@ The artifact is `benchmark_suites_build_details`. The maintainer runs this scrip
 ``make benchmark-suites-build-details``, when the release script reports that the shipped build details are stale, and
 then commits the artifact's manifest. The script:
 
-- runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, in the
-  `PipelineMode` given by ``--mode``. The default is draft mode, because the benchmark suites that the pipeline builds
-  are not shipped yet; a run in production mode takes several times longer;
+- runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
+  `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
+  builds are not shipped yet; a run at ``medium`` or ``high`` takes several times longer;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and
   from which `mc_tuples` artifact;
 - publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
 
-Usage, with the workspace directory under ``script_outputs/``, in draft mode, in production mode, and with 12 worker
-processes, where the default is 1 per logical CPU:
+Usage, with the workspace directory under ``script_outputs/``, at ``low``, at ``high``, and with 12 worker processes,
+where the default is 1 per logical CPU:
 
     make benchmark-suites-build-details
-    make benchmark-suites-build-details MODE=production
+    make benchmark-suites-build-details FIDELITY=high
     make benchmark-suites-build-details N_WORKERS=12
 """
 
@@ -29,7 +29,7 @@ from sunnbear._core.artifacts import ArtifactStore
 from sunnbear._core.benchmark.mc_tuples import MCTuplesDeclaration
 from sunnbear._core.benchmark.suites.pipeline import (
     BenchmarkSuitesBuildDetailsDeclaration,
-    PipelineMode,
+    PipelineFidelity,
     run_pipeline,
 )
 from sunnbear._core.problems.core import FormulaRegistry
@@ -41,10 +41,10 @@ def main() -> None:
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
     parser.add_argument(
-        "--mode",
+        "--fidelity",
         type=str.lower,
-        choices=[mode.name.lower() for mode in PipelineMode],
-        default=PipelineMode.DRAFT.name.lower(),
+        choices=[fidelity.name.lower() for fidelity in PipelineFidelity],
+        default=PipelineFidelity.LOW.name.lower(),
         help="how much work the stages do (default: %(default)s)",
     )
     parser.add_argument(
@@ -55,9 +55,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    mode = PipelineMode[args.mode.upper()]
+    fidelity = PipelineFidelity[args.fidelity.upper()]
     result = run_pipeline(
-        workspace_dir=args.workspace, formulas=FormulaRegistry.formulas(), n_workers=args.n_workers, mode=mode
+        workspace_dir=args.workspace, formulas=FormulaRegistry.formulas(), n_workers=args.n_workers, fidelity=fidelity
     )
     for manifest in result.manifests:
         print(f"{manifest.stage_id}: {manifest.n_candidates_out} of {manifest.n_candidates_in} candidates kept")
@@ -73,7 +73,7 @@ def main() -> None:
         input_artifact_hashes={MCTuplesDeclaration.name: ArtifactStore.load_manifest(MCTuplesDeclaration).content_hash},
         generated_by={
             "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline",
-            "arguments": {"mode": mode.name, "n_workers": args.n_workers},
+            "arguments": {"fidelity": fidelity.name, "n_workers": args.n_workers},
         },
     )
     print(f"Saved {manifest.short_identity}.")
