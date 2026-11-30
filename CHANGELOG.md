@@ -5,22 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.21 (2026-11-30)
 
 ### Changed
 
 - Update the recipes of 6 more category 2 formulas to use the parameter grid type that generates subsets of a full parameter grid
 - Make the spacing stage of the internal benchmark suite pipeline thin each difficulty tier toward its own target number of candidates
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.20 (2026-11-29)
 
