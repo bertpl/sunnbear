@@ -56,7 +56,7 @@ def example_raw_feature_matrix(problem_ids: Sequence[ProblemId], *, seed: int = 
 def example_characterization_results(
     raw_feature_matrix: FeatureMatrix, edis: Mapping[ProblemId, float] | None = None
 ) -> CharacterizationResults:
-    """Return the results of a characterization at the draft fidelity that keeps every candidate of the matrix.
+    """Return the results of a characterization that keeps every candidate of the matrix, at the draft fidelity.
 
     The candidates have the EDIs `edis`, by default 10 each.
     """

@@ -191,7 +191,10 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
             raise ValueError("The candidate pool needs the results of characterization, which stored none.")
         scaled_feature_matrix = results.build_scaled_feature_matrix(self.remaining_problem_ids)
         if scaled_feature_matrix is None:
-            raise ValueError("The candidate pool needs the scales of characterization, which has none.")
+            raise ValueError(
+                "The candidate pool needs the scales of characterization, which stored none because it kept fewer than "
+                "2 candidates."
+            )
         else:
             return CandidatePool.from_feature_matrix(
                 scaled_feature_matrix, edis=results.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS

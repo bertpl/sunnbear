@@ -56,8 +56,8 @@ def _characterize(
 @pytest.mark.only_with_numba_jit
 def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formula_registry, monkeypatch):
     """On 2 candidates with a simple root, the stage stores their raw features at its default fidelity, a positive scale
-    per block, and each candidate's EDI, which equals its solvers feature at the geometric pseudo-quantile (gpq) level
-    `EDI_GPQ_LEVEL`."""
+    per block, and each candidate's EDI, which equals its feature of the solvers block at the geometric pseudo-quantile
+    (gpq) level `EDI_GPQ_LEVEL`."""
     # --- arrange ----------------------
     define_formula_cls((99, 981), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 982), lambda x, c: (x - c - 1 / 3) ** 3 + 0.1 * (x - c - 1 / 3), -1.0, 1.0)
