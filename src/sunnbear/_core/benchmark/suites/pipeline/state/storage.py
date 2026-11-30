@@ -40,7 +40,8 @@ class PipelineStateStorage:
         interval_bounds: Candidate generation's interval bounds of each candidate.
         c_ranges: Validation's c-range of each valid candidate.
         characterization_results: The results of each characterization stage, keyed by its `PipelineStageId`.
-        spacing_min_distance: The minimum distance that spacing chose for its pass over each formula's candidates.
+        spacing_min_distances: Spacing's minimum distance of each difficulty tier, for its pass over each formula's
+            candidates of that tier.
         nearest_kept_candidates: Spacing's nearest kept candidate of each candidate that it drops.
         difficulty_tiers: Suite selection's difficulty tier of each candidate that it receives.
         suite_selection_details: Suite selection's `SuiteSelectionDetails` of each suite that it selects, keyed by the
@@ -51,7 +52,7 @@ class PipelineStateStorage:
     interval_bounds: dict[ProblemId, IntervalBounds] | None = None
     c_ranges: dict[ProblemId, CRange] | None = None
     characterization_results: dict[PipelineStageId, CharacterizationResults] = field(default_factory=dict)
-    spacing_min_distance: float | None = None
+    spacing_min_distances: dict[DifficultyTier, float] | None = None
     nearest_kept_candidates: dict[ProblemId, NearestKeptCandidate] | None = None
     difficulty_tiers: dict[ProblemId, DifficultyTier] | None = None
     suite_selection_details: dict[str, SuiteSelectionDetails] | None = None
@@ -65,7 +66,7 @@ class PipelineStateStorage:
                 "characterization_results": PipelineStageId.COARSE_CHARACTERIZATION in self.characterization_results
             },
             PipelineStageId.SPACING: {
-                "spacing_min_distance": self.spacing_min_distance is not None,
+                "spacing_min_distances": self.spacing_min_distances is not None,
                 "nearest_kept_candidates": self.nearest_kept_candidates is not None,
             },
             PipelineStageId.FINE_CHARACTERIZATION: {
@@ -125,6 +126,10 @@ class PipelineStateStorage:
 
     def _json_contents(self) -> dict[str, Any]:
         """Return the structures that are not tables, and each characterization's solver ids and fidelity, as JSON."""
+        if self.spacing_min_distances is not None:
+            spacing_min_distances = {tier.value: distance for tier, distance in self.spacing_min_distances.items()}
+        else:
+            spacing_min_distances = None
         if self.suite_selection_details is not None:
             suite_selection_details = [details.to_json_values() for details in self.suite_selection_details.values()]
         else:
@@ -133,7 +138,7 @@ class PipelineStateStorage:
             "characterizations": {
                 stage_id.value: results.to_json_values() for stage_id, results in self.characterization_results.items()
             },
-            "spacing_min_distance": self.spacing_min_distance,
+            "spacing_min_distances": spacing_min_distances,
             "suite_selection_details": suite_selection_details,
         }
 
@@ -179,7 +184,11 @@ class PipelineStateStorage:
                 setattr(
                     storage, name, dict(zip(problem_ids, map(build_value, table.iter_rows(named=True)), strict=True))
                 )
-        storage.spacing_min_distance = json_contents["spacing_min_distance"]
+        if json_contents["spacing_min_distances"] is not None:
+            storage.spacing_min_distances = {
+                DifficultyTier(tier_value): min_distance
+                for tier_value, min_distance in json_contents["spacing_min_distances"].items()
+            }
         if json_contents["suite_selection_details"] is not None:
             suite_selection_details = map(
                 SuiteSelectionDetails.from_json_values, json_contents["suite_selection_details"]

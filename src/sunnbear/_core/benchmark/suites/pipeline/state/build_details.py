@@ -122,12 +122,12 @@ class BenchmarkSuitesBuildDetails:
         else:
             return dict(results.edis)
 
-    def spacing_min_distance(self) -> float | None:
-        """Return the minimum distance that the spacing stage chose for its pass over each formula's candidates.
+    def spacing_min_distances(self) -> dict[DifficultyTier, float] | None:
+        """Return the spacing stage's minimum distance of each difficulty tier.
 
         Return ``None`` when spacing did not finish.
         """
-        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.spacing_min_distance)
+        return self._copy_if_finished(PipelineStageId.SPACING, self._storage.spacing_min_distances)
 
     def nearest_kept_candidates(self) -> dict[ProblemId, NearestKeptCandidate] | None:
         """Return, for each candidate that the spacing stage dropped, its nearest kept candidate.
@@ -342,7 +342,7 @@ class BenchmarkSuitesBuildDetails:
         - ``run.json`` holds the ids of the finished stages, and the stage that stopped the run and why, or ``null``
           when no stage stopped it;
         - ``storage.json`` holds the information that is not per candidate: each characterization stage's fidelity and
-          solver ids, spacing's minimum distance, and the `SuiteSelectionDetails` of each suite;
+          solver ids, spacing's minimum distance of each tier, and the `SuiteSelectionDetails` of each suite;
         - each structure of `PipelineStateStorage` that holds information per candidate is 1 Parquet table, named after
           the structure, with 1 row per candidate that the structure covers and the candidate's id in the column
           ``problem_id``. The table ``candidate_registry`` holds every candidate, with the stage and reason of its drop

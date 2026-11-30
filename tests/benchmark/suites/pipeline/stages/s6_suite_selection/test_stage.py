@@ -13,7 +13,9 @@
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems;
 - the stage records max-div's time per candidate and seed in its parameters;
-- the stage declares 1 selection spec per built-in series, in the order of the series.
+- the stage declares 1 selection spec per built-in series, in the order of the series;
+- `largest_suite_tier_counts` gives, per tier, the number of test problems of that tier that the largest suite must
+  hold.
 """
 
 from collections import Counter
@@ -260,3 +262,14 @@ def test_the_stage_declares_a_selection_spec_per_built_in_series():
     """`_SERIES_SELECTION_SPECS` holds 1 spec per built-in series, in the order of `BUILT_IN_SERIES`."""
     # --- act / assert -----------------
     assert tuple(spec.series for spec in _SERIES_SELECTION_SPECS) == BUILT_IN_SERIES
+
+
+def test_the_largest_suite_must_hold_a_quarter_of_its_test_problems_of_each_tier():
+    """The a-series and the b-series require a quarter of each suite per tier, and the pub-series has no quotas, so each
+    tier's count is a quarter of the largest size that the a-series or the b-series declares, rounded down."""
+    # --- act --------------------------
+    tier_counts = SuiteSelectionStage.largest_suite_tier_counts()
+
+    # --- assert -----------------------
+    largest_size = max(*SB_A_SERIES.sizes, *SB_B_SERIES.sizes)
+    assert tier_counts == dict.fromkeys(DifficultyTier, largest_size // 4)

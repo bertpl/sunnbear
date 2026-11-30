@@ -191,12 +191,12 @@ class CharacterizationResults:
 # ==================================================================================================
 @dataclass(frozen=True)
 class NearestKeptCandidate:
-    """For a candidate that spacing drops, `NearestKeptCandidate` names the nearest kept candidate of the same formula.
+    """For a candidate that spacing drops, `NearestKeptCandidate` names the nearest kept one of its formula and tier.
 
     Attributes:
         problem_id: The id of the nearest kept candidate.
-        distance: The distance between the 2 candidates' scaled coarse feature vectors, which is smaller than the
-            minimum distance that spacing chose.
+        distance: The distance between the 2 candidates' scaled coarse feature vectors, which is smaller than
+            spacing's minimum distance of the candidates' tier.
     """
 
     problem_id: ProblemId

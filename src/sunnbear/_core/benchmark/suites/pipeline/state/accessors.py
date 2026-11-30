@@ -183,7 +183,7 @@ class CoarseCharacterizationStateAccessor(CharacterizationStateAccessor):
 #  SpacingStateAccessor
 # ==================================================================================================
 class SpacingStateAccessor(PipelineStateAccessor):
-    """`SpacingStateAccessor` gives the coarse features and EDIs, and takes the stage's minimum distance.
+    """`SpacingStateAccessor` gives the coarse features, EDIs and tiers, and takes the minimum distance of each tier.
 
     The accessor also takes the nearest kept candidate of each candidate that the stage drops.
     """
@@ -203,14 +203,26 @@ class SpacingStateAccessor(PipelineStateAccessor):
         results = self._storage.characterization_results[PipelineStageId.COARSE_CHARACTERIZATION]
         return self._restrict_to_remaining(results.edis)
 
-    def set_spacing_min_distance(self, min_distance: float) -> None:
-        """Store the minimum distance that the stage chose for its pass over each formula's candidates.
+    def coarse_difficulty_tiers(self) -> dict[ProblemId, DifficultyTier]:
+        """Return the difficulty tier of each candidate that no stage has dropped, from its coarse EDI.
+
+        Each tier's range of the EDI is relative to bisection's number of evaluations. Coarse characterization's solves
+        all use `DEFAULT_N_BISECTION_FEVALS`, as fine characterization's do, so a candidate's coarse and fine tiers use
+        the same ranges.
+        """
+        return {
+            problem_id: DifficultyTier.from_edi(edi, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
+            for problem_id, edi in self.coarse_edis().items()
+        }
+
+    def set_spacing_min_distances(self, min_distances: Mapping[DifficultyTier, float]) -> None:
+        """Store the spacing stage's minimum distance of each difficulty tier.
 
         Raises:
-            ValueError: If the minimum distance was stored before.
+            ValueError: If the minimum distances were stored before.
         """
-        self._check_not_written(is_written=self._storage.spacing_min_distance is not None)
-        self._storage.spacing_min_distance = min_distance
+        self._check_not_written(is_written=self._storage.spacing_min_distances is not None)
+        self._storage.spacing_min_distances = dict(min_distances)
 
     def set_nearest_kept_candidates(self, nearest_kept_candidates: Mapping[ProblemId, NearestKeptCandidate]) -> None:
         """Store the nearest kept candidate of each candidate that the stage dropped.

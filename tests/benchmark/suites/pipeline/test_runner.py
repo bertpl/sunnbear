@@ -6,7 +6,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureFidelity
 from sunnbear._core.benchmark.suites.pipeline.mode import PipelineMode
 from sunnbear._core.benchmark.suites.pipeline.runner import run_pipeline
-from sunnbear._core.benchmark.suites.pipeline.stages import DEFAULT_SPACING_TARGET_N_KEPT_CANDIDATES
+from sunnbear._core.benchmark.suites.pipeline.stages import DEFAULT_SPACING_POOL_SIZE_RATIO, SuiteSelectionStage
 from sunnbear._core.problems.core import FormulaRegistry
 
 
@@ -46,7 +46,10 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
     n_candidates = sum(len(formula.build_all_candidates()) for formula in formulas)
     assert manifests[0].n_candidates_out == n_candidates
     assert manifests[2].parameters == {"fidelity": FeatureFidelity.COARSE_DRAFT.name}
-    assert manifests[3].parameters == {"target_n_kept_candidates": DEFAULT_SPACING_TARGET_N_KEPT_CANDIDATES}
+    assert manifests[3].parameters == {
+        f"target_n_kept_candidates_{tier.value.lower()}": DEFAULT_SPACING_POOL_SIZE_RATIO * count
+        for tier, count in SuiteSelectionStage.largest_suite_tier_counts().items()
+    }
     assert manifests[4].parameters == {"fidelity": FeatureFidelity.FINE_DRAFT.name}
     drops = [
         result.build_details.drop_of(candidate.id)

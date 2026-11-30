@@ -80,9 +80,9 @@ _OTHER_WRITES: dict[str, tuple[PipelineStageId, Callable[[PipelineStateAccessor,
             dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0))
         ),
     ),
-    "spacing_min_distance": (
+    "spacing_min_distances": (
         PipelineStageId.SPACING,
-        lambda accessor, problem_ids: accessor.set_spacing_min_distance(0.1),
+        lambda accessor, problem_ids: accessor.set_spacing_min_distances(dict.fromkeys(DifficultyTier, 0.1)),
     ),
 }
 
@@ -169,6 +169,22 @@ def test_spacing_gets_the_coarse_edis_of_the_remaining_candidates():
 
     # --- assert -----------------------
     assert accessor.coarse_edis() == {_PROBLEM_IDS[0]: 30.0, _PROBLEM_IDS[2]: 20.0}
+
+
+def test_spacing_gets_the_coarse_difficulty_tiers_of_the_remaining_candidates():
+    """After spacing dropped 1 of 3 candidates, its accessor gives the tiers of the other 2 from their coarse EDIs: with
+    bisection's 40 evaluations, an EDI of 5 is tier A and one of 45 tier D."""
+    # --- arrange ----------------------
+    edis = dict(zip(_PROBLEM_IDS, [5.0, 15.0, 45.0], strict=True))
+    accessor = build_state_before(PipelineStageId.SPACING, _PROBLEM_IDS, edis=edis).create_state_accessor(
+        PipelineStageId.SPACING
+    )
+
+    # --- act --------------------------
+    accessor.drop(_PROBLEM_IDS[1], "near_duplicate")
+
+    # --- assert -----------------------
+    assert accessor.coarse_difficulty_tiers() == {_PROBLEM_IDS[0]: DifficultyTier.A, _PROBLEM_IDS[2]: DifficultyTier.D}
 
 
 def test_spacing_has_no_scaled_features_without_scales():
