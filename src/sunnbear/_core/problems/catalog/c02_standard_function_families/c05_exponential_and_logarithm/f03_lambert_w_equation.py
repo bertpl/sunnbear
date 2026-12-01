@@ -19,23 +19,25 @@ class LambertWEquation(Formula):
     """`LambertWEquation` is ``u*exp(u) - r*exp(r)`` with ``u = x - d*c`` and ``r = d - 1``, on ``[-1, b]``.
 
     The Lambert W function ``W(y)`` is the solution ``u`` of ``u*exp(u) = y``. The formula is that equation at the level
-    ``y = r*exp(r)``, so its root is ``u = W(r*exp(r)) = r``. The formula takes the root ``r`` as its parameter, not the
-    level, because computing ``r`` from a level would need an implementation of ``W``.
+    ``y = r*exp(r)``, so its root is ``u = W(r*exp(r)) = r``.
+
+    The formula's parameter ``d`` sets the root ``r = d - 1``, not the level, because computing ``r`` from a level
+    would need an implementation of ``W``.
 
     ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the principal branch of ``W`` starts, so on ``[-1, b]``
     the function increases and has 1 root.
 
-    - ``d`` is the distance from that minimum to the root at ``c = 0``, above 0. For a small ``d``, the root lies next
-      to the minimum, where the slope of ``u*exp(u)`` is small.
+    - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root at ``c = 0``, any value above 0. For a small
+      ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is small.
     - ``b`` is the upper bound of the interval, above the root ``d - 1``.
 
     ``c`` shifts x by ``d*c``, so the root lies at ``x = d - 1 + d*c``. With a shift by ``c`` alone, calibration would
-    find no range of ``c`` for a small ``d``, because the root would leave the interval for any ``c`` beyond about
-    ``d``.
+    find no range of ``c`` for a small ``d``, because the root ``d - 1 + c`` would leave the
+    interval for any ``c`` below ``-d``.
 
     The function is computed as ``(u - r)*exp(u) + r*exp(r)*expm1(u - r)``, which equals ``u*exp(u) - r*exp(r)``.
-    Subtracting the 2 products would cancel their leading digits next to the root, and round the function to 0 on a
-    band around a root next to the minimum.
+    Subtracting the 2 products would cancel their leading digits next to the root, and round the function to 0 on an
+    interval of x around the root when the root lies next to the minimum.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.13, for the Lambert W function. https://dlmf.nist.gov/4.13
@@ -86,7 +88,7 @@ class LambertWEquation(Formula):
         """Return the recipe of a spread subset of the pairs of ``d`` and ``b``.
 
         No case of the formula is canonical, so the recipe holds no sweep of 1 parameter. A pair with ``d - 1 >= b``
-        puts the root outside the interval, so about 7 % of the pairs are invalid.
+        puts the root outside the interval, so some of the pairs are invalid.
         """
         return (
             ParamSubsetGrid(

@@ -18,21 +18,28 @@ from sunnbear._core.problems.core import (
 class GompertzFunction(Formula):
     """`GompertzFunction` is ``G(x - c - x0) - G(-x0)`` with ``G(x) = exp(-exp(-x))``, on ``[a, b]``, ``a < 0 < b``.
 
-    The Gompertz function ``a*exp(-b*exp(-k*x))`` is a double exponential: flat toward 0 on the left and toward 1 on
-    the right, and asymmetric around its inflection. Its 3 constants reduce to ``G``: ``a`` scales f, ``k`` scales x
-    and ``b`` shifts x, and none of them changes a root-finding problem on an interval that scales with x.
+    The Gompertz function ``A*exp(-B*exp(-k*x))`` is a double exponential: flat toward 0 on the left and toward 1 on
+    the right, and asymmetric around its inflection.
+
+    Its 3 constants reduce to ``G``: ``A`` scales f, ``k`` scales x and ``B`` shifts x, and none of them changes a
+    root-finding problem on an interval that scales with x.
 
     - ``x0`` is the location of ``G``'s inflection, relative to the root. It sets where on the curve the root lies,
-      at the level ``G(-x0)``: for a large ``x0``, far out in the flat left tail; for a large negative ``x0``, in the
-      approach to 1 on the right, where the curve near the root is an exponential tail.
+      at the level ``G(-x0)``:
+
+      - for a large ``x0``, far out in the flat left tail;
+      - for a large negative ``x0``, in the approach to 1 on the right, where the curve near the root is an
+        exponential tail.
     - ``a`` and ``b`` are the bounds of the interval.
 
-    ``c`` shifts x, so the root lies at ``x = c`` and the inflection at ``x = x0 + c``. The root sits at ``x - c = 0``,
-    which is exact next to the root, while ``(x - c) - x0`` would round to exactly 0 on a band about 1 ulp of ``x0``
-    wide.
+    ``c`` shifts x, so the root lies at ``x = c`` and the inflection at ``x = x0 + c``.
 
     The function is computed as ``G(-x0)*expm1(-exp(x0)*expm1(-(x - c)))``, which equals ``G(x - c - x0) - G(-x0)``.
     Subtracting the 2 values of ``G`` would cancel their leading digits next to a root at a level close to 1.
+
+    The root lies where ``x - c = 0``, and ``x - c`` is exact next to the root, because ``x`` and ``c`` are then close.
+    A root at ``x = x0 + c`` would need ``(x - c) - x0``, which rounds to exactly 0 on an interval of x about 1 ulp of
+    ``x0`` wide around the root.
 
     References:
         - Gompertz, B. (1825). On the nature of the function expressive of the law of human mortality, and on a new

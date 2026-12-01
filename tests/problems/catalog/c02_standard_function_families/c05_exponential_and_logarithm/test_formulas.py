@@ -9,12 +9,19 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 
-@pytest.mark.parametrize("c", [0.0, 0.05, -0.07])
-def test_exponential_has_the_sign_of_x_minus_c_next_to_its_root(c):
-    """`Exponential` is 0 at its root ``x = c`` and has the sign of ``x - c`` at the floats next to the root, where
-    ``exp(x - c)`` rounds to 1."""
+@pytest.mark.parametrize(
+    "formula_number, c",
+    [((2, 5, 1), 0.0), ((2, 5, 1), 0.05), ((2, 5, 1), -0.07), ((2, 5, 4), 0.05), ((2, 5, 4), -0.07)],
+)
+def test_exponential_and_gompertz_function_have_the_sign_of_x_minus_c_next_to_their_roots(formula_number, c):
+    """`Exponential` and `GompertzFunction` are 0 at their root ``x = c`` and have the sign of ``x - c`` at the floats
+    next to the root, also where the root of `GompertzFunction` lies at a level close to 1.
+
+    `GompertzFunction` takes no ``c = 0``: next to a root at 0 the floats are subnormal, and the function underflows to
+    0 there.
+    """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 1))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
@@ -60,21 +67,3 @@ def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
-
-
-@pytest.mark.parametrize("c", [0.05, -0.07])
-def test_gompertz_function_has_the_sign_of_x_minus_c_next_to_its_root(c):
-    """`GompertzFunction` is 0 at its root ``x = c`` and has the sign of ``x - c`` at the floats next to the root, also
-    where the root lies at a level close to 1.
-
-    Both values of ``c`` put the root away from 0. Next to a root at 0 the floats are subnormal, and the function
-    underflows to 0 there.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 4))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(c, -math.inf), c) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(c, math.inf), c) > 0.0, candidate.id

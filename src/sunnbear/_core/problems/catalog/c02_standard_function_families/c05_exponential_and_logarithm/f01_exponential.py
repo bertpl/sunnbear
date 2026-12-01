@@ -22,8 +22,8 @@ class Exponential(Formula):
     ``a`` and ``b`` are the bounds of the interval.
 
     The function is close to the line ``x - c`` for a narrow interval. Far below its root, the function is close to -1,
-    and far above it, it grows as an exponential. ``a`` sets how far the flat part reaches, and ``b`` how far the steep
-    part does.
+    and far above the root, it grows as an exponential. ``a`` sets how far the flat part reaches, and ``b`` how far the
+    steep part does.
 
     ``c`` shifts x, so the root lies at ``x = c``. Next to the root, ``exp(x - c)`` is close to 1, so the function is
     computed as ``expm1(x - c)``, which keeps full precision there.
@@ -59,13 +59,12 @@ class Exponential(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: the sweep of the symmetric interval ``[-b, b]``, and a spread subset of the pairs.
+        """Return 2 recipes: the sweep of the symmetric interval ``[-b, b]``, and a spread subset of pairs ``(a, b)``.
 
         - The sweep: ``b`` from 10^-1 to 10^2 at ``a = -b``, the canonical form. At the low end the function is close to
           a line. At the high end the function's value at the upper bound is about 2.7e43.
         - The subset: pairs of ``a`` from -10^2 to -10^-1 and ``b`` from 10^-1 to 10^2, so that the flat part and the
-          steep part reach out to different lengths. At a fixed ``b``, ``a`` changes how many evaluations the solvers
-          need by a median of about a third of bisection's count.
+          steep part differ in length. At a fixed ``b``, ``a`` changes how many evaluations the solvers need.
         """
         return (
             ParamCoupledGrid(
