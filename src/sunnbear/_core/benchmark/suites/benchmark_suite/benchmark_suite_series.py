@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from sunnbear._core.problems.core import ProblemId
 
@@ -27,7 +28,7 @@ class BenchmarkSuiteSeries:
             suite's size.
         sizes: The size of each of the series' suites, each a power of 2.
         aliases_by_size: The aliases of each suite that has any, keyed by the suite's size, such as
-            ``{64: ("sb-tiny",)}``.
+            ``{64: ("sb-tiny",)}``. The series keeps a read-only copy, so a series cannot change after its creation.
     """
 
     series_id: str
@@ -38,7 +39,7 @@ class BenchmarkSuiteSeries:
     aliases_by_size: Mapping[int, tuple[str, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        """Refuse an invalid declaration of the series.
+        """Refuse an invalid declaration of the series, and keep a read-only copy of `aliases_by_size`.
 
         Raises:
             ValueError: If the declaration has any of these defects:
@@ -59,6 +60,9 @@ class BenchmarkSuiteSeries:
             raise ValueError(
                 f"Series {self.series_id} gives aliases to sizes that it does not declare: {undeclared_alias_sizes}."
             )
+        else:
+            # A frozen dataclass sets a field outside __init__ only through object.__setattr__.
+            object.__setattr__(self, "aliases_by_size", MappingProxyType(dict(self.aliases_by_size)))
 
     def create_suite(self, problem_ids: Sequence[ProblemId]) -> BenchmarkSuite:
         """Return the series' suite of `problem_ids`, with the name and the aliases of its size.

@@ -1,5 +1,5 @@
 """`BenchmarkSuiteSeries` creates each suite of a size that it declares, with the suite's name, aliases and series
-id, and refuses an invalid declaration.
+id, refuses an invalid declaration, and cannot change after its creation.
 
 The tests use an example series, so that a change to the built-in series leaves them as they are.
 """
@@ -68,3 +68,19 @@ def test_the_series_refuses_an_invalid_declaration(changes, message_expected):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message_expected):
         dataclasses.replace(_EXAMPLE_SERIES, **changes)
+
+
+def test_the_series_keeps_its_aliases_read_only():
+    """A series' `aliases_by_size` refuses a change, and keeps its contents when the dict passed at the series' creation
+    changes afterwards."""
+    # --- arrange ----------------------
+    aliases_by_size = {4: ("ex-large",)}
+    series = dataclasses.replace(_EXAMPLE_SERIES, aliases_by_size=aliases_by_size)
+
+    # --- act --------------------------
+    aliases_by_size[2] = ("ex-medium",)
+
+    # --- assert -----------------------
+    assert dict(series.aliases_by_size) == {4: ("ex-large",)}
+    with pytest.raises(TypeError):
+        series.aliases_by_size[2] = ("ex-medium",)  # ty: ignore[invalid-assignment]
