@@ -4,8 +4,8 @@ Every formula of the category sweeps its power ``p`` on a logarithmic scale (`po
 ``log10(p)``:
 
 - `LOG10_POWER_STEP` by default;
-- `FINE_LOG10_POWER_STEP` for `NearEdgePower` and `SignedReciprocalPower`, where a step of ``p`` changes how many
-  evaluations the solvers need at least twice as much as it does in the other formulas.
+- `FINE_LOG10_POWER_STEP` for `NearEdgePower` and `SignedReciprocalPower`, the 2 formulas in which a step of ``p``
+  changes most how many evaluations the solvers need.
 
 `NearEdgePower`, `NearPolePower` and `FarRootPower` share the sweep of the distances ``d`` (`distance_axis`).
 """
