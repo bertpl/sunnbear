@@ -17,7 +17,7 @@ import math
 import numba
 import numpy as np
 
-# The factor by which `simplify_polyline` widens the tolerance, each time more than `max_n_points` points are kept.
+# `simplify_polyline` multiplies the tolerance by this factor each time more than `max_n_points` points are kept.
 TOLERANCE_GROWTH_FACTOR = 1.25
 
 
@@ -41,9 +41,9 @@ def simplify_polyline(x: np.ndarray, y: np.ndarray, *, tolerance: float, max_n_p
     Returns:
         The indices of the kept points in ascending order, and the tolerance that kept them.
     """
-    is_finite = ~np.isnan(y)
-    if is_finite.any():
-        diagonal = math.hypot(np.ptp(x[is_finite]), np.ptp(y[is_finite]))
+    is_not_gap = ~np.isnan(y)
+    if is_not_gap.any():
+        diagonal = math.hypot(np.ptp(x[is_not_gap]), np.ptp(y[is_not_gap]))
     else:
         diagonal = 0.0
     kept_idxs = _select_points_within_tolerance(x, y, tolerance)
@@ -58,10 +58,10 @@ def simplify_polyline(x: np.ndarray, y: np.ndarray, *, tolerance: float, max_n_p
 # ==================================================================================================
 @numba.njit
 def _select_points_within_tolerance(x: np.ndarray, y: np.ndarray, tolerance: float) -> np.ndarray:
-    """Return the indices of the points that the module docstring's rule keeps, at `tolerance`.
+    """Return the indices of the kept points under the module docstring's rule, at `tolerance`.
 
-    Each candidate segment is checked against every point between its ends, so a stretch of ``n`` points costs up to
-    ``n^2 / 2`` distances.
+    Each candidate segment is checked against every point between its ends, so a stretch of ``n`` points needs up to
+    ``n^2 / 2`` distance computations.
     """
     n = len(x)
     is_kept = np.zeros(n, dtype=np.bool_)

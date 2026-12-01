@@ -15,7 +15,7 @@ def compute_function_plot_info(
 ) -> FunctionPlotInfo:
     """Return the points of `problem`'s curves at `c_values`, for 1 plot with a shared x-range and y-range.
 
-    The steps:
+    `compute_function_plot_info` runs these steps:
 
     - the settings' defaults for the x-range and the grid's size are resolved, from the test problem's interval and
       the tolerance;
@@ -39,13 +39,15 @@ def compute_function_plot_info(
         if settings is None:
             settings = FunctionPlotSettings()
         settings = settings.with_resolved_x_grid(interval=(problem.a, problem.b))
-        grids = [settings.evaluate_on_grid(problem.build_x_fun(c)) for c in c_values]
-        settings = settings.with_resolved_y_range(grid_y_values=np.concatenate([grid_y for _, grid_y in grids]))
+        grid_points_per_curve = [settings.evaluate_on_grid(problem.build_x_fun(c)) for c in c_values]
+        settings = settings.with_resolved_y_range(
+            all_grid_y=np.concatenate([grid_y for _, grid_y in grid_points_per_curve])
+        )
         return FunctionPlotInfo(
             problem_id=str(problem.id),
             settings=settings,
             curves=tuple(
                 FunctionPlotCurve.from_grid(c=c, grid_x=grid_x, grid_y=grid_y, settings=settings)
-                for c, (grid_x, grid_y) in zip(c_values, grids, strict=True)
+                for c, (grid_x, grid_y) in zip(c_values, grid_points_per_curve, strict=True)
             ),
         )

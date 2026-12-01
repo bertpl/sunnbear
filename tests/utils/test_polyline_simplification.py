@@ -21,7 +21,7 @@ def _distance_to_segment(p: tuple[float, float], a: tuple[float, float], b: tupl
 
 
 def _reference_kept_idxs(x: np.ndarray, y: np.ndarray, tolerance: float) -> list[int]:
-    """Return the indices that the rule keeps, by checking every dropped point against each candidate segment."""
+    """Return the indices of the kept points under the rule, checking each dropped point against each candidate end."""
     points = list(zip(x.tolist(), y.tolist(), strict=True))
     kept: list[int] = []
     idx = 0
@@ -37,19 +37,18 @@ def _reference_kept_idxs(x: np.ndarray, y: np.ndarray, tolerance: float) -> list
             kept.append(start)
             last_kept = start
             for j in range(start + 2, idx):
-                if any(
-                    _distance_to_segment(points[k], points[last_kept], points[j]) > tolerance
-                    for k in range(last_kept + 1, j)
-                ):
-                    kept.append(j - 1)
-                    last_kept = j - 1
+                for k in range(last_kept + 1, j):
+                    if _distance_to_segment(points[k], points[last_kept], points[j]) > tolerance:
+                        kept.append(j - 1)
+                        last_kept = j - 1
+                        break
             if idx - 1 > start:
                 kept.append(idx - 1)
     return kept
 
 
 def _example_curve(kind: str, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """Return 401 points in the unit square of a random wave, a random step, or a random wave with gaps."""
+    """Return 401 points, inside the unit square, of a random wave, a random step, or a random wave with gaps."""
     rng = np.random.default_rng(seed)
     x = np.linspace(0.0, 1.0, 401)
     y = 0.5 + 0.4 * np.sin(2 * np.pi * rng.uniform(1.0, 20.0) * x + rng.uniform(0.0, 6.0))
@@ -123,8 +122,8 @@ def test_simplify_polyline_widens_the_tolerance_until_the_points_fit():
 
 
 def test_simplify_polyline_stops_widening_past_the_bounding_box():
-    """When the ends of the stretches without gaps and the first points of the gaps number more than `max_n_points`, the
-    tolerance stops growing past the bounding box's diagonal."""
+    """When more than `max_n_points` points are ends of stretches without gaps or first points of gaps, the tolerance
+    stops growing once it exceeds the bounding box's diagonal."""
     # --- arrange ----------------------
     x = np.linspace(0.0, 1.0, 7)
     y = np.array([0.0, np.nan, 0.5, np.nan, 1.0, np.nan, 0.0])

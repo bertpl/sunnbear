@@ -18,7 +18,7 @@ class FunctionPlotInfo(BaseModel):
     """A `FunctionPlotInfo` holds the points of a test problem's curves for 1 plot, and the settings that gave them.
 
     Attributes:
-        problem_id: The id of the test problem, as its string.
+        problem_id: The id of the test problem, as a string.
         settings: The settings with every default that the caller left out filled in, the calibrated y-range among
             them.
         curves: One curve per value of ``c``, in the order of the values of ``c`` that the caller gave.
@@ -57,7 +57,7 @@ class FunctionPlotCurve(BaseModel):
     # --------------------------------------------------------------------------
     @classmethod
     def from_grid(cls, *, c: float, grid_x: np.ndarray, grid_y: np.ndarray, settings: FunctionPlotSettings) -> Self:
-        """Return the curve of the grid's points that `simplify_polyline` keeps in the plot coordinates of `settings`.
+        """Return the curve of the grid points that `simplify_polyline` keeps on the plot coordinates of `settings`.
 
         The curve's x and y keep the grid's values; only the choice of points uses plot coordinates.
 

@@ -31,12 +31,13 @@ class FunctionPlotSettings(BaseModel):
             - the range of the finite values, where that span is 0;
             - a span of 1 centered on the value, where all finite values are equal.
         plot_tolerance: The largest distance, in plot coordinates, of a curve's value at a grid point from the line
-            between the 2 kept points on each side of it.
+            between the kept points on either side of it.
         n_grid_intervals: The number of equal intervals of the even grid on which each curve is evaluated; default:
             ``ceil(2 / plot_tolerance)``, so that grid points lie at most half the tolerance apart in plot coordinates,
             and the grid locates a jump to within the tolerance.
-        max_n_points_per_curve: The largest number of points per curve; for a curve that keeps more points, the
-            tolerance is widened until at most this many remain, as `FunctionPlotCurve.plot_tolerance_used` reports.
+        max_n_points_per_curve: The largest number of points per curve; for a curve that keeps more points at
+            `plot_tolerance`, the tolerance is widened until at most this many remain, as
+            `FunctionPlotCurve.plot_tolerance_used` reports.
         y_range_percentiles: The lower and upper percentile, from 0 to 100, of the calibrated y-range.
         y_range_margin_factor: The margin at each side of the calibrated y-range, as a multiple of the span between
             the percentiles.
@@ -98,13 +99,13 @@ class FunctionPlotSettings(BaseModel):
                 update={"x_range": x_range, "n_grid_intervals": math.ceil(2.0 / self.plot_tolerance)}
             )
 
-    def with_resolved_y_range(self, *, grid_y_values: np.ndarray) -> Self:
+    def with_resolved_y_range(self, *, all_grid_y: np.ndarray) -> Self:
         """Return a copy with `y_range` set, calibrated from the values of all curves on their even grids, NaN at gaps.
 
         Raises:
             ValueError: If `y_range` is not set and no value is finite.
         """
-        finite_values = grid_y_values[np.isfinite(grid_y_values)]
+        finite_values = all_grid_y[np.isfinite(all_grid_y)]
         if self.y_range is not None:
             return self
         elif len(finite_values) == 0:

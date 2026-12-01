@@ -57,7 +57,7 @@ def test_settings_refuse_an_x_range_beyond_the_interval(x_range):
 
 
 @pytest.mark.parametrize(
-    "grid_y_values, y_range_expected",
+    "all_grid_y, y_range_expected",
     [
         # The 10th and 90th percentiles are 10 and 90, so the margin adds 80 at each side.
         pytest.param(np.arange(101.0), (-70.0, 170.0), id="percentiles"),
@@ -66,10 +66,10 @@ def test_settings_refuse_an_x_range_beyond_the_interval(x_range):
         pytest.param(np.array([np.nan, 3.0, 3.0]), (2.5, 3.5), id="constant"),
     ],
 )
-def test_settings_calibrate_the_y_range(grid_y_values, y_range_expected):
+def test_settings_calibrate_the_y_range(all_grid_y, y_range_expected):
     """The y-range is the percentiles' range with a margin, or a fallback where that range is 0."""
     # --- act --------------------------
-    settings = FunctionPlotSettings().with_resolved_y_range(grid_y_values=grid_y_values)
+    settings = FunctionPlotSettings().with_resolved_y_range(all_grid_y=all_grid_y)
 
     # --- assert -----------------------
     assert settings.y_range == y_range_expected
@@ -78,7 +78,7 @@ def test_settings_calibrate_the_y_range(grid_y_values, y_range_expected):
 def test_settings_keep_a_given_y_range():
     """A y-range that the caller gives is kept, whatever the values."""
     # --- act / assert -----------------
-    assert FunctionPlotSettings(y_range=(0.0, 1.0)).with_resolved_y_range(grid_y_values=np.arange(5.0)).y_range == (
+    assert FunctionPlotSettings(y_range=(0.0, 1.0)).with_resolved_y_range(all_grid_y=np.arange(5.0)).y_range == (
         0.0,
         1.0,
     )
@@ -88,7 +88,7 @@ def test_settings_refuse_to_calibrate_without_a_finite_value():
     """Without a finite value, calibrating the y-range raises `ValueError`."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="No curve has a finite value"):
-        FunctionPlotSettings().with_resolved_y_range(grid_y_values=np.array([np.nan, np.nan]))
+        FunctionPlotSettings().with_resolved_y_range(all_grid_y=np.array([np.nan, np.nan]))
 
 
 # ==================================================================================================

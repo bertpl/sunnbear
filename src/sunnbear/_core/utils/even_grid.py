@@ -20,7 +20,7 @@ def evaluate_on_even_grid(
     Returns:
         The x-values in ascending order and the values of `fun`, as float64 arrays of ``n_intervals + 1`` values each.
     """
-    xs = np.array([x_min + (x_max - x_min) * idx / n_intervals for idx in range(n_intervals)] + [x_max])
+    xs = np.linspace(x_min, x_max, n_intervals + 1)
     ys = np.full(len(xs), np.nan)
     for idx, x in enumerate(xs):
         try:

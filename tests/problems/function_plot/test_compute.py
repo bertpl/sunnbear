@@ -31,8 +31,9 @@ def test_compute_returns_1_curve_per_value_of_c_with_the_resolved_settings(cubic
 def test_compute_keeps_each_curve_within_the_tolerance(cubic):
     """Between 2 kept points of a curve, f deviates from the line between them by at most twice the tolerance.
 
-    The tolerance holds at the grid's points in plot coordinates, and the cubic bends little between them. The y-range
-    is wide enough here that no value is clipped.
+    The tolerance holds only at the grid's points, in plot coordinates; this test also checks points between them, where
+    the cubic departs from a straight line by little, so it allows twice the tolerance. The y-range is wide enough here
+    that no value is clipped.
     """
     # --- arrange ----------------------
     settings = FunctionPlotSettings(y_range=(-20.0, 20.0))
@@ -68,7 +69,13 @@ def test_compute_marks_a_gap_with_none_in_its_json():
 
         @staticmethod
         def build_x_fun(c: float):
-            return lambda x: 1.0 / x if x > 0.0 else math.log(x)
+            def f(x: float) -> float:
+                if x > 0.0:
+                    return 1.0 / x
+                else:
+                    return math.log(x)
+
+            return f
 
     # --- act --------------------------
     info = compute_function_plot_info(
