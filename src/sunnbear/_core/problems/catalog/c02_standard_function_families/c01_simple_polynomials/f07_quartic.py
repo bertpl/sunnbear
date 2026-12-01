@@ -11,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 
-# ``MAX_ABS_Q`` is the largest valid ``abs(q)``: at ``c = 0`` the function's value at ``x = 0`` is ``-q``, which a
-# valid ``q`` keeps between -2 and 2.
+# ``MAX_ABS_Q`` is the largest valid ``abs(q)``. At ``c = 0`` the function's value at ``x = 0`` is ``-q``, so the
+# bound limits how far that value lies from 0.
 MAX_ABS_Q = 2.0
 
 
@@ -26,7 +26,8 @@ class Quartic(Formula):
     - ``k`` is the weight of ``x^3 - x``, which is odd: above ``k = 1`` the slope at ``x = 0`` turns negative, and the
       function can have 3 roots;
     - ``r`` is the weight of ``x^4 - x^2``, which is also 0 at ``x = 0``, so ``r`` changes the function's curvature on
-      both halves of the interval without moving the value at 0. The quadratic coefficient of the function is ``q - r``.
+      both halves of the interval without moving the value at 0, and ``q`` and ``r`` together set the function's
+      quadratic coefficient, ``q - r``.
 
     At ``r = 0`` the function is a cubic, and other formulas of the category cover 2 special cases of that cubic:
 
@@ -50,14 +51,14 @@ class Quartic(Formula):
     presentation = FormulaPresentation(
         expression=(r"\x + \param{q} (\x^2 - 1) + \param{k} (\x^3 - \x) + \param{r} (\x^4 - \x^2) + \c"),
         interval="[-1, 1]",
-        summary="A quartic whose 3 parameters set its shape, with 1 root or up to 3.",
+        summary="A quartic whose 3 parameters set its shape, with 1 or 3 roots.",
         param_conditions=(r"$|\param{q}| \le 2$",),
     )
     effect_of_c = EffectOfC.SHIFTS_Y
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, k: float, r: float) -> float:
-        """Evaluate ``x + q*(x^2 - 1) + k*(x^3 - x) + r*(x^4 - x^2) + c`` as ``x + (x^2 - 1)*(q + k*x + r*x^2) + c``."""
+        """Evaluate ``x + q*(x^2 - 1) + k*(x^3 - x) + r*(x^4 - x^2) + c``."""
         return x + (x * x - 1.0) * (q + x * (k + r * x)) + c
 
     def interval_bounds(self, q: float, k: float, r: float) -> tuple[float, float]:

@@ -59,15 +59,15 @@ def weight_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
 
     - from 10^-3 to 10^3, with the exponent in steps of 0.2;
     - from 10^-9 to 10^-3.5, with the exponent in steps of 0.5. At these small weights the function is nearly linear
-      and neighboring weights give candidates that behave more alike, so a coarser step suffices. Below 10^-9, a
-      smaller weight no longer changes how many evaluations the solvers need.
+      and neighboring weights give candidates that behave more alike than at larger weights, so a coarser step
+      suffices. Below 10^-9, a smaller weight no longer changes how many evaluations the solvers need.
     """
-    weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
+    main_weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
     small_weight_axis = ParamAxis("w", -9.0, -3.5, 0.5, ParamNotation.POW10)
     first_axis_text = decimal_axis_text(first_axis)
     return (
         ParamProductGrid(
-            axes=(first_axis, weight_axis),
+            axes=(first_axis, main_weight_axis),
             summary="The sweep of " + first_axis_text + r", combined with $\param{w}$ from $10^{-3}$ to $10^{3}$.",
         ),
         ParamProductGrid(
