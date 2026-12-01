@@ -68,8 +68,8 @@ class NearEdgePower(Formula):
           near the edge, so a small ``d`` barely changes it.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
-        `FINE_LOG10_POWER_STEP`, because in this formula a step of ``p`` changes how many evaluations the solvers need
-        more than in most formulas of the category.
+        `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
+        per step of ``p`` than in most formulas of the category.
 
         Neither recipe leaves out the candidates that fail the benchmark suite inclusion conditions. For a small ``p``
         at ``d = 0``, the root lies too close to the lower bound to satisfy the conditions, so no

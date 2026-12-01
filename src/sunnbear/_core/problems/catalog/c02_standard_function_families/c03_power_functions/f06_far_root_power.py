@@ -18,17 +18,18 @@ from .helpers import distance_axis, power_axis
 class FarRootPower(Formula):
     """`FarRootPower` is the reciprocal power ``(sqrt(d)/x)^p - 1 + c`` on ``[d, 1]``.
 
-    The reciprocal power ``x^(-p)`` has a pole at ``x = 0``, a distance ``d`` below the lower bound. The formula
+    The reciprocal power ``x^(-p)`` has a pole at ``x = 0``. The formula
     divides ``x^(-p)`` by its value at ``sqrt(d)``, the geometric middle of the interval, and subtracts 1, so that at
     ``c = 0`` the root lies at ``sqrt(d)``.
 
-    On a logarithmic scale of x, that root lies far from the pole. `NearPolePower` has its root next to the pole.
+    On a logarithmic scale of x, that root lies halfway between ``d`` and 1, far from the lower bound next to the pole.
+    `NearPolePower` has its root next to the pole.
 
     - ``p`` is the power, any value above 0.
     - ``d`` is the distance from the pole to the lower bound of the interval, between 0 and 1.
 
-    Moving the root away from ``sqrt(d)`` gives a positive multiple of the function at another ``c``, so the formula
-    has no parameter for the root's position.
+    Replacing ``sqrt(d)`` in the formula by another root ``r`` gives ``(r/sqrt(d))^p`` times the function at
+    ``c = 1 - (sqrt(d)/r)^p``, so the formula has no parameter for the root's position.
 
     ``c`` adds to the function value, so the root lies at ``sqrt(d)*(1 - c)^(-1/p)``.
     """
@@ -43,8 +44,8 @@ class FarRootPower(Formula):
         expression=r"\left(\frac{\sqrt{\param{d}}}{\x}\right)^{\param{p}} - 1 + \c",
         interval=r"[\param{d}, 1]",
         summary=(
-            r"A reciprocal power on an interval that starts near its pole, $\x = 0$, minus its value at the interval's "
-            r"geometric middle, $\x = \sqrt{\param{d}}$."
+            r"A reciprocal power on an interval that starts near its pole, $\x = 0$, scaled to 1 at the interval's "
+            r"geometric middle, $\x = \sqrt{\param{d}}$, minus 1."
         ),
         param_conditions=(
             r"$\param{p} > 0$",
@@ -69,8 +70,8 @@ class FarRootPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that combines ``p`` from 10^-0.5 to 10 with every distance of `distance_axis`.
 
-        Below ``p = 10^-0.5`` each candidate behaves much like a candidate of another formula in the catalog, so it
-        would add little variety.
+        Below ``p = 10^-0.5``, ``(sqrt(d)/x)^p - 1`` is close to ``p*log(sqrt(d)/x)``, a negative multiple of
+        `Logarithm` on the same interval, so such a candidate would add little variety.
         """
         return (
             ParamProductGrid(

@@ -51,13 +51,13 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
     near_pole_pairs = {candidate.id.param_values for candidate in near_pole_candidates}
     near_edge_powers = {p for p, d in near_edge_pairs}
     near_pole_powers = {p for p, d in near_pole_pairs}
-    shared_powers = near_edge_powers & near_pole_powers
-    shared_near_edge_pairs = {(p, d) for p, d in near_edge_pairs if p in shared_powers}
-    shared_near_pole_pairs = {(p, d) for p, d in near_pole_pairs if p in shared_powers}
+    common_powers = near_edge_powers & near_pole_powers
+    near_edge_pairs_at_common_powers = {(p, d) for p, d in near_edge_pairs if p in common_powers}
+    near_pole_pairs_at_common_powers = {(p, d) for p, d in near_pole_pairs if p in common_powers}
 
     # --- assert -----------------------
-    assert len(shared_near_edge_pairs) == 203
-    assert shared_near_edge_pairs == shared_near_pole_pairs
+    assert len(near_edge_pairs_at_common_powers) == 203
+    assert near_edge_pairs_at_common_powers == near_pole_pairs_at_common_powers
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])

@@ -4,7 +4,8 @@ Every formula of the category sweeps its power ``p`` on a logarithmic scale (`po
 ``log10(p)``:
 
 - `LOG10_POWER_STEP` by default;
-- `FINE_LOG10_POWER_STEP` for the formulas in which a step of ``p`` changes most how many evaluations the solvers need.
+- `FINE_LOG10_POWER_STEP` for the formulas in which the number of evaluations that the solvers need changes most per
+  step of ``p``.
 
 The formulas on ``[d, 1]`` share the sweep of the distances ``d`` (`distance_axis`).
 """
