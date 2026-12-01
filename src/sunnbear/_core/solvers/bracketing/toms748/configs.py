@@ -21,6 +21,7 @@ class TOMS748ConfigsDeclaration(SolverConfigsDeclaration):
             role=SolverRole.BUILTIN_CORE,
             solver_kwargs={"k": 1},
             readable_name="TOMS 748 (k=1)",
+            core_slug="toms748",
             summary=(
                 "Algorithm 4.1 of Alefeld, Potra and Shi (1995), the case $k = 1$ of its Algorithm 5.7, as the "
                 "article states it."

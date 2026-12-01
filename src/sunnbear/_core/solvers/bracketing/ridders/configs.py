@@ -25,6 +25,7 @@ class RiddersConfigsDeclaration(SolverConfigsDeclaration):
             role=SolverRole.BUILTIN_CORE,
             solver_kwargs={"variant": RiddersVariant.STANDARD_STOPPING_CRITERION},
             readable_name="Ridders",
+            core_slug="ridders",
             summary=(
                 r"Ridders' method (Ridders, 1979), which ends once the interval is at most $2 \cdot "
                 r"x_{\text{tol}}$ wide, the stopping criterion of sunnbear's bracketing solvers."

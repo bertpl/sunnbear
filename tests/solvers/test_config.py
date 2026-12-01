@@ -125,6 +125,29 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
         )
 
 
+@pytest.mark.parametrize(
+    "role, core_slug, message",
+    [
+        (SolverRole.BUILTIN_CORE, None, "a core config must set core_slug"),
+        (SolverRole.BUILTIN_SECONDARY, "weighted_split", "only a core config sets core_slug"),
+        (SolverRole.USER_ACTIVE, "weighted_split", "only a core config sets core_slug"),
+        (SolverRole.BUILTIN_CORE, "Weighted split", "core_slug must hold only a-z, 0-9 and _"),
+    ],
+)
+def test_core_slug_that_does_not_fit_the_role_is_rejected_when_built(role, core_slug, message):
+    """Building a core config without a `core_slug`, another config with one, or a `core_slug` that is not a lowercase
+    identifier raises ``ValueError`` that names the defect."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=message):
+        SolverConfig(
+            solver_cls=WeightedSplitSolver,
+            role=role,
+            solver_kwargs={"weight": 0.5},
+            readable_name="Weighted split",
+            core_slug=core_slug,
+        )
+
+
 @pytest.mark.usefixtures("isolated_solver_config_registry")
 @pytest.mark.parametrize(
     "namespace, message",
@@ -190,6 +213,7 @@ def test_builtin_only_role_outside_sunnbear_is_rejected(role):
                 role=role,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
+                core_slug="weighted_split" if role.is_used_for_problem_characterization else None,
             ),
         )
     }
@@ -211,6 +235,7 @@ def test_builtin_only_role_inside_sunnbear_is_accepted():
                 role=SolverRole.BUILTIN_CORE,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
+                core_slug="weighted_split",
             ),
         ),
     }

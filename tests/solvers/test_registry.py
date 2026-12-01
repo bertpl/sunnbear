@@ -210,3 +210,25 @@ def test_second_baseline_is_rejected():
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="Only one config may have role BUILTIN_BASELINE"):
         define_configs_declaration(namespace)
+
+
+@pytest.mark.usefixtures("isolated_solver_config_registry")
+def test_duplicate_core_slug_is_rejected():
+    """Declaring a core config with the ``core_slug`` of a registered core config raises ``ValueError``."""
+    # --- arrange ----------------------
+    namespace = {
+        "__module__": "sunnbear.hypothetical_solvers",
+        "configs": (
+            SolverConfig(
+                solver_cls=WeightedSplitSolver,
+                role=SolverRole.BUILTIN_CORE,
+                solver_kwargs={"weight": 0.5},
+                readable_name="Weighted split",
+                core_slug="brent",
+            ),
+        ),
+    }
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="Duplicate core_slug 'brent'"):
+        define_configs_declaration(namespace)
