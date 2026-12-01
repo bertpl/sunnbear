@@ -134,3 +134,14 @@ def test_simplify_polyline_stops_widening_past_the_bounding_box():
     # --- assert -----------------------
     assert kept_idxs.tolist() == list(range(7))
     assert tolerance_used > math.hypot(1.0, 1.0)
+
+
+def test_simplify_polyline_keeps_only_the_first_point_of_a_curve_without_finite_values():
+    """A curve that is 1 gap keeps its first point, at the tolerance that the caller gave."""
+    # --- act --------------------------
+    kept_idxs, tolerance_used = simplify_polyline(
+        np.linspace(0.0, 1.0, 5), np.full(5, np.nan), tolerance=0.001, max_n_points=2
+    )
+
+    # --- assert -----------------------
+    assert (kept_idxs.tolist(), tolerance_used) == ([0], 0.001)
