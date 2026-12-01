@@ -4,13 +4,14 @@ The artifact holds the build details of a benchmark suite pipeline run over the 
 `BenchmarkSuitesBuildDetails.to_files`. The files are downloaded from a data release, and the artifact's manifest ships
 in the package.
 
-A consumer reads the artifact through `ArtifactStore.load`, which returns the `BenchmarkSuitesBuildDetails`, and their
-read methods, not by parsing the files: the layout of the files may change between sunnbear versions.
+A consumer reads the artifact through `load_benchmark_suites_build_details`, which returns the
+`BenchmarkSuitesBuildDetails`, and their read methods, not by parsing the files: the layout of the files may change
+between sunnbear versions.
 """
 
 from collections.abc import Mapping
 
-from sunnbear._core.artifacts import ArtifactDeclaration, ArtifactError, ArtifactSource
+from sunnbear._core.artifacts import ArtifactDeclaration, ArtifactError, ArtifactSource, ArtifactStore
 
 from .state import BenchmarkSuitesBuildDetails
 
@@ -41,3 +42,15 @@ class BenchmarkSuitesBuildDetailsDeclaration(ArtifactDeclaration[BenchmarkSuites
             return BenchmarkSuitesBuildDetails.from_files(files)
         except (KeyError, ValueError) as error:
             raise ArtifactError(f"This sunnbear cannot read the benchmark suites build details: {error}") from error
+
+
+# ==================================================================================================
+#  load_benchmark_suites_build_details
+# ==================================================================================================
+def load_benchmark_suites_build_details() -> BenchmarkSuitesBuildDetails:
+    """Return the build details of the shipped benchmark suites, downloading the artifact unless the cache holds it.
+
+    Raises:
+        ArtifactError: If the artifact cannot be downloaded, or this sunnbear cannot read its files.
+    """
+    return ArtifactStore.load(BenchmarkSuitesBuildDetailsDeclaration)

@@ -2,7 +2,8 @@
 
 - they name their suites `sb-<size>a`, `sb-<size>b` and `pub-<size>`;
 - the a-series gives an alias to each of its sizes;
-- `BUILT_IN_SERIES_BY_ID` finds every built-in series by its id.
+- `BUILT_IN_SERIES_BY_ID` finds every built-in series by its id;
+- `built_in_benchmark_suite_series()` returns them in the order of `BUILT_IN_SERIES`.
 """
 
 import pytest
@@ -13,6 +14,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import (
     PUB_SERIES,
     SB_A_SERIES,
     SB_B_SERIES,
+    built_in_benchmark_suite_series,
 )
 from sunnbear._core.problems.core import ProblemId
 
@@ -49,3 +51,9 @@ def test_the_lookup_by_series_id_finds_every_built_in_series():
     also shows that no 2 built-in series share an id."""
     # --- act / assert -----------------
     assert list(BUILT_IN_SERIES_BY_ID.items()) == [(series.series_id, series) for series in BUILT_IN_SERIES]
+
+
+def test_the_public_getter_returns_the_built_in_series_in_order():
+    """`built_in_benchmark_suite_series()` returns every built-in series, in the order of `BUILT_IN_SERIES`."""
+    # --- act / assert -----------------
+    assert built_in_benchmark_suite_series() == BUILT_IN_SERIES

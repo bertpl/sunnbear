@@ -26,6 +26,7 @@ from .core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamRounding,
     ParamSubsetGrid,
     ParamTable,
     ProblemId,

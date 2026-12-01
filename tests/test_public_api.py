@@ -5,7 +5,9 @@ import pytest
 import sunnbear._core.artifacts.exceptions
 import sunnbear._core.artifacts.listing
 import sunnbear._core.benchmark
+import sunnbear._core.benchmark.mc_tuples.construction.exceptions
 import sunnbear._core.benchmark.runner.exceptions
+import sunnbear._core.benchmark.suites.pipeline
 import sunnbear._core.exceptions
 import sunnbear._core.problems.core
 import sunnbear._core.solvers.bracketing
@@ -15,6 +17,8 @@ import sunnbear._core.solvers.open
 import sunnbear.benchmark
 import sunnbear.data
 import sunnbear.exceptions
+import sunnbear.inspect
+import sunnbear.inspect.pipeline
 import sunnbear.problems
 import sunnbear.solvers
 
@@ -46,12 +50,15 @@ def _public_attributes(module) -> set[str]:
 PUBLIC_AND_IMPLEMENTATION_MODULES = [
     (sunnbear.benchmark, (sunnbear._core.benchmark,)),
     (sunnbear.data, (sunnbear._core.artifacts.listing,)),
+    (sunnbear.inspect, ()),
+    (sunnbear.inspect.pipeline, (sunnbear._core.benchmark.suites.pipeline,)),
     (sunnbear.problems, (sunnbear._core.problems.core,)),
     (sunnbear.solvers, (sunnbear._core.solvers.core, sunnbear._core.solvers.bracketing, sunnbear._core.solvers.open)),
     (
         sunnbear.exceptions,
         (
             sunnbear._core.artifacts.exceptions,
+            sunnbear._core.benchmark.mc_tuples.construction.exceptions,
             sunnbear._core.benchmark.runner.exceptions,
             sunnbear._core.exceptions,
             sunnbear._core.solvers.core.exceptions,

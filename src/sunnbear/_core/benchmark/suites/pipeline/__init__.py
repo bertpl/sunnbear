@@ -11,15 +11,18 @@ information on the candidates that no stage before it dropped, and drops candida
 - `state` holds the state of a run, which each stage reaches only through its own state accessor;
 - `stages` holds the stages, 1 module or subpackage per stage, whose names sort in run order;
 - `BenchmarkSuitesBuildDetailsDeclaration` declares the build details of a run over the shipped test problems as a
-  data artifact;
+  data artifact, which `load_benchmark_suites_build_details` loads as `BenchmarkSuitesBuildDetails`;
 - `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
   `PipelineFidelity` that sets how much work the stages do.
+
+This package also exports the types that the build details' read methods return, which `sunnbear.inspect.pipeline`
+re-exports.
 
 Every run recomputes every stage. Maintainers run the pipeline from the command line, as `__main__` describes; it
 writes its outputs to the workspace directory given there, outside the package.
 """
 
-from .artifact import BenchmarkSuitesBuildDetailsDeclaration
+from .artifact import BenchmarkSuitesBuildDetailsDeclaration, load_benchmark_suites_build_details
 from .core import (
     PipelineStage,
     PipelineStageId,
@@ -28,9 +31,17 @@ from .core import (
     PipelineStopError,
     PipelineWorkspace,
 )
-from .diversity_features import CharacterizationSettings, DiversityFeatureFactory, FeatureBlock
+from .diversity_features import (
+    SNUFFLED_PROPERTIES,
+    CharacterizationSettings,
+    DiversityFeatureFactory,
+    FeatureBlock,
+    FeatureBlockScales,
+    FeatureMatrix,
+)
 from .fidelity import PipelineFidelity
 from .runner import PipelineRunResult, run_pipeline, run_stages
+from .selection import DifficultyTier, QuotaFulfillment
 from .stages import (
     MAX_BOUND_TO_WIDTH_RATIO,
     CandidateGenerationStage,
@@ -38,4 +49,11 @@ from .stages import (
     CharacterizationStage,
     SuiteSelectionStage,
 )
-from .state import PipelineState
+from .state import (
+    BenchmarkSuitesBuildDetails,
+    CandidateDrop,
+    CharacterizationResults,
+    IntervalBounds,
+    PipelineState,
+    SuiteSelectionDetails,
+)

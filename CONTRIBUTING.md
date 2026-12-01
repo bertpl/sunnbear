@@ -83,7 +83,7 @@ docs: clarify solver benchmark protocol
 
 Scopes:
 
-- **package:** `solvers`, `problems`, `benchmark`, `mc-tuples`, `stats`, `data`, `suites`, `reporting`
+- **package:** `solvers`, `problems`, `benchmark`, `mc-tuples`, `stats`, `data`, `suites`, `inspect`, `reporting`
 - **tooling:** `ci`, `release`, `deps`
 
 The body (optional) explains *why*, not *what*. Wrap at ~72 characters.

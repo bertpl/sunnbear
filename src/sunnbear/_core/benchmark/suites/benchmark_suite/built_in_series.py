@@ -2,7 +2,8 @@
 
 `BUILT_IN_SERIES` lists every such series, in the order in which to present them, and `BUILT_IN_SERIES_BY_ID` finds
 each by its `series_id`. Code that lists the series or looks up a suite's series goes through `BUILT_IN_SERIES` and
-`BUILT_IN_SERIES_BY_ID`, so that a new series needs no change to that code.
+`BUILT_IN_SERIES_BY_ID`, so that a new series needs no change to that code. `built_in_benchmark_suite_series()` returns
+the series to sunnbear's public API, which keeps the constants private.
 """
 
 from .benchmark_suite_series import BenchmarkSuiteSeries
@@ -48,3 +49,11 @@ PUB_SERIES = BenchmarkSuiteSeries(
 
 BUILT_IN_SERIES = (SB_A_SERIES, SB_B_SERIES, PUB_SERIES)
 BUILT_IN_SERIES_BY_ID = {series.series_id: series for series in BUILT_IN_SERIES}
+
+
+# ==================================================================================================
+#  built_in_benchmark_suite_series
+# ==================================================================================================
+def built_in_benchmark_suite_series() -> tuple[BenchmarkSuiteSeries, ...]:
+    """Return the series of benchmark suites that sunnbear builds, in the order in which to present them."""
+    return BUILT_IN_SERIES

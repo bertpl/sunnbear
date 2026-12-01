@@ -9,32 +9,43 @@ It holds:
   directory, and `load_results`, which reads 1 or more runs back as 1 table;
 - `aggregation`: `add_derived_results`, which adds derived columns, such as flop costs, to a results table, and
   `summarize_results`, which summarizes a results table per group;
-- `suites`: the benchmark suite pipeline, the maintainer tooling that builds test problems for benchmark suites;
-  no public module re-exports it.
+- `suites`: `BenchmarkSuite` and the series of benchmark suites that sunnbear builds, which this package re-exports, and
+  the benchmark suite pipeline, the maintainer tooling that builds them, which `sunnbear.inspect.pipeline` exposes.
 
 Importing it registers the `mc_tuples` artifact declaration with `ArtifactRegistry`.
 """
 
 from .aggregation import DERIVED_RESULTS_SCHEMA, add_derived_results, summarize_results
 from .mc_tuples import MCTuples, MCTuplesBitStats, MCTuplesSize, MCTuplesStats, generate_mc_tuples, load_mc_tuples
-from .protocol import DEFAULT_N_BISECTION_FEVALS, MAX_FEVALS_FACTOR, compute_xtol_range, is_solution_correct
+from .protocol import (
+    DEFAULT_N_BISECTION_FEVALS,
+    MAX_FEVALS_FACTOR,
+    compute_xtol_range,
+    is_solution_correct,
+    max_fevals_for,
+)
 from .runner import RESULTS_SCHEMA, load_results, run_benchmark
+from .suites.benchmark_suite import BenchmarkSuite, BenchmarkSuiteSeries, built_in_benchmark_suite_series
 
 __all__ = [
     "DEFAULT_N_BISECTION_FEVALS",
     "DERIVED_RESULTS_SCHEMA",
     "MAX_FEVALS_FACTOR",
     "RESULTS_SCHEMA",
+    "BenchmarkSuite",
+    "BenchmarkSuiteSeries",
     "MCTuples",
     "MCTuplesBitStats",
     "MCTuplesSize",
     "MCTuplesStats",
     "add_derived_results",
+    "built_in_benchmark_suite_series",
     "compute_xtol_range",
     "generate_mc_tuples",
     "is_solution_correct",
     "load_mc_tuples",
     "load_results",
+    "max_fevals_for",
     "run_benchmark",
     "summarize_results",
 ]
