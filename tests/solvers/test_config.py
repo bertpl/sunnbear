@@ -135,8 +135,8 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
     ],
 )
 def test_invalid_core_short_name_is_rejected_when_built(role, core_short_name, message):
-    """Building a config whose `core_short_name` is missing or empty on a core config, or set on a config of another
-    role, raises ``ValueError`` that names the defect."""
+    """Building a core config whose `core_short_name` is missing or empty, or a config of another role that sets one,
+    raises ``ValueError`` that names the defect."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         SolverConfig(

@@ -51,9 +51,10 @@ class SolverConfig:
             (`LatexTemplate`), with its math as ``$…$``. Every built-in config has one; a config declared outside
             sunnbear may leave it ``None``.
         core_short_name: The config's short name for a reader, such as "TOMS 748", for plots and lists that show only
-            the core configs: the configs whose role is used to characterize the test problems. It is unique among the
-            core configs, and only core configs set it. It can leave out what `readable_name` needs to tell the config
-            apart from the solver's other configs, as "TOMS 748" leaves out the "(k=1)" of "TOMS 748 (k=1)".
+            the core configs: the configs whose role is used to characterize the test problems. The name is unique
+            among the core configs, and only core configs set it. The name can leave out the part of `readable_name`
+            that tells the config apart from the solver's other configs, as "TOMS 748" leaves out the "(k=1)" of
+            "TOMS 748 (k=1)".
         declaring_module_name: The module of the declaring `SolverConfigsDeclaration` subclass, which a benchmark worker
             imports to register the config in its own process.
     """

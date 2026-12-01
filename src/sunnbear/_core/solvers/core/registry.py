@@ -35,8 +35,8 @@ class SolverConfigRegistry:
         """Register a config under its ``solver_id``.
 
         Raises:
-            ValueError: If another registered config has the same ``solver_id`` or the same ``core_short_name``, or the
-                config is a second one with role ``BUILTIN_BASELINE``.
+            ValueError: If another registered config has the same ``solver_id``, another core config has the same
+                ``core_short_name``, or the config is a second one with role ``BUILTIN_BASELINE``.
         """
         if config.solver_id in cls._configs_by_id:
             existing_declaring_module_name = cls._configs_by_id[config.solver_id].declaring_module_name
