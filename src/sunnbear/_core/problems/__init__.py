@@ -1,5 +1,8 @@
 """This package holds the test-problem layer: the framework in `core`, the shipped formulas in `catalog`.
 
+`function_plot` computes the points of a test problem's curves for a plot; it builds on `core`, and this package does
+not import it.
+
 Importing this package imports the catalog, so every shipped formula and category is registered with
 `FormulaRegistry` (in `core`) as soon as this package is imported.
 """
