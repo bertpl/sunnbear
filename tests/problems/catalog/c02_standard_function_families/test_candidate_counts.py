@@ -10,8 +10,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
 #   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
 # - `Quartic` (2.1.7) has the 250 tuples of its subset grid.
-# - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 of the
-#   41 powers times 17 distances whose interval starts near it.
+# - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 whose
+#   interval starts near it: the pairs among its 41 powers and 17 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154
 #   pairs have no root inside the interval.
 # - `FarRootPower` (2.3.6) sweeps 16 powers at each of the 17 distances.

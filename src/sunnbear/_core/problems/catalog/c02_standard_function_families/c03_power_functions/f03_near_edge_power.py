@@ -68,18 +68,21 @@ class NearEdgePower(Formula):
           near the edge, so a small ``d`` barely changes it.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
-        `FINE_LOG10_POWER_STEP`. Neither leaves out the candidates that fail the benchmark suite inclusion conditions.
-        For a small ``p`` at ``d = 0``, the root lies too close to the lower bound to satisfy the conditions, so no
+        `FINE_LOG10_POWER_STEP`, because in this formula a step of ``p`` changes how many evaluations the solvers need
+        more than in most formulas of the category.
+
+        Neither recipe leaves out the candidates that fail the benchmark suite inclusion conditions. For a small ``p``
+        at ``d = 0``, the root lies too close to the lower bound to satisfy the conditions, so no
         benchmark suite holds such a candidate.
         """
         zero_distance_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         return (
             ParamProductGrid(
-                axes=(power_axis(LOWEST_LOG10_POWER, 6.0, log10_step=FINE_LOG10_POWER_STEP), zero_distance_axis),
+                axes=(power_axis(LOWEST_LOG10_POWER, 6.0, log10_power_step=FINE_LOG10_POWER_STEP), zero_distance_axis),
                 summary=r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$ at $\param{d} = 0$.",
             ),
             ParamProductGrid(
-                axes=(power_axis(LOWEST_LOG10_POWER, 0.0, log10_step=FINE_LOG10_POWER_STEP), distance_axis()),
+                axes=(power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP), distance_axis()),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to 1, combined with $\param{d}$ from $10^{-9}$ to "
                     r"$10^{-1}$."

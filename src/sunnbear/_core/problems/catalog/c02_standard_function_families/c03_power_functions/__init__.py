@@ -19,8 +19,7 @@ The category has 2 kinds of formulas:
 
   `NearEdgePower` and `NearPolePower` accept only the pairs of ``p`` and ``d`` that put a root inside the interval.
 
-Every formula sweeps its power ``p`` over several orders of magnitude, on a logarithmic scale. `helpers` holds what the
-formulas share.
+Every formula sweeps its power ``p`` on a logarithmic scale. `helpers` holds what the formulas share.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

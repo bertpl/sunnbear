@@ -38,7 +38,7 @@ def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
 
 
 def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_distance():
-    """At the powers and the distances above 0 that the sweeps of both formulas hold, both accept the same pairs
+    """At the powers in the sweeps of both formulas, and at the distances above 0, both accept the same pairs
     ``(p, d)``."""
     # --- arrange ----------------------
     near_edge_formula = FormulaRegistry.formula_from_number((2, 3, 3))
@@ -52,10 +52,10 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
     near_edge_powers = {p for p, d in near_edge_pairs}
     near_pole_powers = {p for p, d in near_pole_pairs}
     shared_powers = near_edge_powers & near_pole_powers
-
-    # --- assert -----------------------
     shared_near_edge_pairs = {(p, d) for p, d in near_edge_pairs if p in shared_powers}
     shared_near_pole_pairs = {(p, d) for p, d in near_pole_pairs if p in shared_powers}
+
+    # --- assert -----------------------
     assert len(shared_near_edge_pairs) == 203
     assert shared_near_edge_pairs == shared_near_pole_pairs
 
