@@ -58,9 +58,9 @@ def weight_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
     The recipes combine every value of `first_axis` with 2 sets of weights ``w``:
 
     - from 10^-3 to 10^3, with the exponent in steps of 0.2;
-    - from 10^-9 to 10^-3.5, with the exponent in steps of 0.5: the nearly linear end, where neighboring weights
-      behave more alike, so a coarser step suffices. Below 10^-9, a smaller weight no longer changes how many
-      evaluations the solvers need.
+    - from 10^-9 to 10^-3.5, with the exponent in steps of 0.5. At these small weights the function is nearly linear
+      and neighboring weights give candidates that behave more alike, so a coarser step suffices. Below 10^-9, a
+      smaller weight no longer changes how many evaluations the solvers need.
     """
     weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
     small_weight_axis = ParamAxis("w", -9.0, -3.5, 0.5, ParamNotation.POW10)
@@ -75,7 +75,8 @@ def weight_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
             summary=(
                 "The sweep of "
                 + first_axis_text
-                + r", combined with $\param{w}$ from $10^{-9}$ to $10^{-3.5}$, the nearly linear end in coarser steps."
+                + r", combined with $\param{w}$ from $10^{-9}$ to $10^{-3.5}$, where the function is nearly linear, "
+                + "in coarser steps."
             ),
         ),
     )

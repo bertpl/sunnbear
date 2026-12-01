@@ -7,8 +7,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # Each entry holds a formula's number and its number of candidates.
 #
 # - A simple polynomial (2.1) other than `Quartic` (2.1.7) combines every value of its first parameter, a power or a
-#   term count, with every value of its second, a weight or a slope; the weights come in 2 sweeps, of 31 and 12 values.
-#   `Quartic` has the 250 tuples of its subset grid.
+#   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
+#   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
+# - `Quartic` (2.1.7) has the 250 tuples of its subset grid.
 # - `NearEdgePower` (2.3.3) has 81 candidates whose interval starts at the edge of the power's domain, and 63 whose
 #   interval starts near it.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 6 distances from the pole to the lower bound, of which 63 pairs

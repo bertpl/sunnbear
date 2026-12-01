@@ -11,26 +11,27 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 
-# ``MAX_ABS_Q`` is the largest valid ``abs(q)``: at ``c = 0`` the function's value at ``x = 0`` is ``-q``, which then
-# stays within twice the values at the bounds.
+# ``MAX_ABS_Q`` is the largest valid ``abs(q)``: at ``c = 0`` the function's value at ``x = 0`` is ``-q``, which a
+# valid ``q`` keeps between -2 and 2.
 MAX_ABS_Q = 2.0
 
 
 class Quartic(Formula):
     """`Quartic` is the polynomial ``x + q*(x^2 - 1) + k*(x^3 - x) + r*(x^4 - x^2) + c`` on ``[-1, 1]``.
 
-    Each of the 3 parameters weighs a polynomial that is 0 at both bounds, so at ``c = 0`` the function passes through
-    ``(-1, -1)`` and ``(1, 1)`` for every parameter tuple:
+    Each of the 3 parameters is the weight of a polynomial that is 0 at both bounds, so at ``c = 0`` the function
+    passes through ``(-1, -1)`` and ``(1, 1)`` for every parameter tuple:
 
-    - ``q`` weighs ``x^2 - 1``, so the function's value at ``x = 0`` is ``-q`` at ``c = 0``;
-    - ``k`` weighs ``x^3 - x``, which is odd: above ``k = 1`` the slope at ``x = 0`` turns negative, and the function
-      can have 3 roots;
-    - ``r`` weighs ``x^4 - x^2``, which is also 0 at ``x = 0``, so ``r`` bends both halves of the interval without
-      moving the value at 0. The quadratic coefficient of the function is ``q - r``.
+    - ``q`` is the weight of ``x^2 - 1``, so the function's value at ``x = 0`` is ``-q`` at ``c = 0``;
+    - ``k`` is the weight of ``x^3 - x``, which is odd: above ``k = 1`` the slope at ``x = 0`` turns negative, and the
+      function can have 3 roots;
+    - ``r`` is the weight of ``x^4 - x^2``, which is also 0 at ``x = 0``, so ``r`` changes the function's curvature on
+      both halves of the interval without moving the value at 0. The quadratic coefficient of the function is ``q - r``.
 
-    At ``r = 0`` the function is a cubic. 2 of its cases are other formulas of the category: ``r = 0, k = 0`` is
-    `LinearPlusEvenPower` at ``p = 2`` and ``w = q``, and ``r = 0, q = 0`` is `LinearPlusOddPower` at ``p = 3`` and
-    ``m = 1 - k``.
+    At ``r = 0`` the function is a cubic, and other formulas of the category cover 2 special cases of that cubic:
+
+    - ``r = 0, k = 0`` is `LinearPlusEvenPower` at ``p = 2`` and ``w = q``;
+    - ``r = 0, q = 0`` is `LinearPlusOddPower` at ``p = 3`` and ``m = 1 - k``.
 
     ``(q, k, r)`` and ``(-q, k, -r)`` give mirror images of each other (``x`` to ``-x``, ``f`` to ``-f``, ``c`` to
     ``-c``), so the recipe holds only ``q >= 0``.
@@ -64,11 +65,10 @@ class Quartic(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of 250 triples of ``q`` from 0 to 2, and ``k`` and ``r`` from -4 to 4.
+        """Return the recipe that draws a spread subset of the grid of ``q``, ``k`` and ``r``.
 
-        ``q`` steps by 0.05, ``k`` and ``r`` by 0.1. Beyond about 200 triples, more triples bring the candidates'
-        behavior only a little closer together: the triples spread over a space where neighboring candidates already
-        behave much alike.
+        The subset holds enough triples that neighboring candidates already behave much alike, so a larger subset would
+        add little.
         """
         return (
             ParamSubsetGrid(
