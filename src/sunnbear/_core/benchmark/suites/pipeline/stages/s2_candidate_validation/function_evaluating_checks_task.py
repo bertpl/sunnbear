@@ -13,8 +13,7 @@ the candidates of that formula in the task. The task runs in a worker process of
 from dataclasses import dataclass
 
 from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.protocol import CRange
-from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry, ProblemId
+from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry, ProblemId
 
 from .check2_c_range_calibration import calibrate_c_range
 from .check3_bisection_count import is_bisection_count_exact
@@ -55,7 +54,7 @@ class FunctionEvaluatingChecksTask:
         if isinstance(c_range, str):
             return c_range
         else:
-            problem = candidate.calibrated(c_range.c_min, c_range.c_max)
+            problem = candidate.calibrated(c_range)
             if not is_bisection_count_exact(problem):
                 return "bisection_count_not_exact"
             elif (snuffled_rejection_reason := find_snuffled_rejection_reason(problem)) is not None:

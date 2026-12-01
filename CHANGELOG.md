@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replace `TestProblem`'s `c_min` and `c_max` with `c_range`, a `CRange`, which `sunnbear.problems` now exports
+
 ### Deprecated
 
 ### Removed

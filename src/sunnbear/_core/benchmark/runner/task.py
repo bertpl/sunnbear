@@ -12,7 +12,7 @@ import polars as pl
 
 from sunnbear._core.benchmark.mc_tuples import load_mc_tuples
 from sunnbear._core.benchmark.protocol import MCSolveSettings, SeedPurpose, derive_seed, is_solution_correct
-from sunnbear._core.problems.core import FormulaRegistry, TestProblem
+from sunnbear._core.problems.core import CRange, FormulaRegistry, TestProblem
 from sunnbear._core.solvers.core import SolverConfig, SolverConfigRegistry, SolveStatus
 
 from .results_schema import RESULTS_SCHEMA, solver_flop_count_column_name
@@ -28,15 +28,13 @@ class BenchmarkTask:
 
     Attributes:
         problem_id: The id of the test problem.
-        c_min: The lower end of the test problem's calibrated c-range.
-        c_max: The upper end of the test problem's calibrated c-range.
+        c_range: The test problem's calibrated c-range.
         solver_ids: The ids of the solver configs to run, in the order of the result rows.
         run_settings: The settings that every task of the run shares.
     """
 
     problem_id: str
-    c_min: float
-    c_max: float
+    c_range: CRange
     solver_ids: tuple[str, ...]
     run_settings: BenchmarkRunSettings
 
@@ -54,8 +52,7 @@ class BenchmarkTask:
         """Return the task for a calibrated test problem and solver configs, holding only their ids."""
         return cls(
             problem_id=str(problem.id),
-            c_min=problem.c_min,
-            c_max=problem.c_max,
+            c_range=problem.c_range,
             solver_ids=tuple(config.solver_id for config in solver_configs),
             run_settings=run_settings,
         )
@@ -71,7 +68,7 @@ class BenchmarkTask:
         that runs the task.
 
         Each sample maps its (u, v) tuple to a tolerance `xtol` and a value of the test problem's parameter `c`,
-        as `MCSolveSettings` defines from `n_bisection_fevals` and the test problem's c-range `[c_min, c_max]`.
+        as `MCSolveSettings` defines from `n_bisection_fevals` and the test problem's c-range.
 
         Every solver solves `f(x, c)` on the test problem's interval with that tolerance, within the evaluation
         budget of `MCSolveSettings`, and the solve is timed on a monotonic clock. The timed span includes recording
@@ -87,7 +84,7 @@ class BenchmarkTask:
             One row per (sample, solver) pair, sample by sample, with the columns and types of `RESULTS_SCHEMA`.
         """
         # --- rebuild from ids -----------------------
-        problem = FormulaRegistry.candidate_from_id(self.problem_id).calibrated(self.c_min, self.c_max)
+        problem = FormulaRegistry.candidate_from_id(self.problem_id).calibrated(self.c_range)
         configs_and_solvers = [
             (config, config.instantiate())
             for config in (SolverConfigRegistry.config_from_id(solver_id) for solver_id in self.solver_ids)

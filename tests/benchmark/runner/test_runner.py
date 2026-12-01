@@ -13,7 +13,7 @@ from sunnbear._core.benchmark.runner.results_schema import RESULTS_SCHEMA
 from sunnbear._core.benchmark.runner.run_dir import BenchmarkRunDir
 from sunnbear._core.benchmark.runner.runner import load_results, run_benchmark
 from sunnbear._core.benchmark.runner.task import BenchmarkTask
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from sunnbear.solvers import SolverConfigRegistry
 
 MC_SIZE = 16
@@ -38,7 +38,8 @@ def _run_inputs(run_dir: Path, **changes: object) -> dict[str, object]:
     return {
         "solver_configs": [SolverConfigRegistry.config_from_id(solver_id) for solver_id in _SOLVER_IDS],
         "problems": [
-            FormulaRegistry.candidate_from_id(problem_id).calibrated(-1.0, 1.0) for problem_id in _PROBLEM_IDS
+            FormulaRegistry.candidate_from_id(problem_id).calibrated(CRange(c_min=-1.0, c_max=1.0))
+            for problem_id in _PROBLEM_IDS
         ],
         "run_dir": run_dir,
         "root_seed": 1,
@@ -199,7 +200,11 @@ def test_a_run_that_stopped_before_writing_a_results_file_writes_it_from_the_sta
         ({"mc_size": 64}, "run_settings"),
         ({"solver_configs": [SolverConfigRegistry.config_from_id("bisection")]}, "solver_versions"),
         (
-            {"problems": [FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(-0.5, 0.5)]},
+            {
+                "problems": [
+                    FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-0.5, c_max=0.5))
+                ]
+            },
             "problem_infos",
         ),
     ],
@@ -217,7 +222,12 @@ def test_resuming_with_other_inputs_is_refused(finished_run_dir, changes, differ
         ({"solver_configs": []}, "solver_configs must hold at least 1 item"),
         ({"problems": []}, "problems must hold at least 1 item"),
         (
-            {"problems": [FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(-1.0, 1.0)] * 2},
+            {
+                "problems": [
+                    FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=1.0))
+                ]
+                * 2
+            },
             r"problems holds these ids more than once: \['f99.801\[p1=0.2\]'\]",
         ),
         ({"mc_size": 33}, "size must be one of"),

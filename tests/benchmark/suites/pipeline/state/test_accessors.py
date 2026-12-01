@@ -7,7 +7,7 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
@@ -17,6 +17,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     PipelineStateAccessor,
     SuiteSelectionDetails,
 )
+from sunnbear._core.problems.core import CRange
 from tests.benchmark.suites.pipeline.example_states import (
     build_state_before,
     example_characterization_results,

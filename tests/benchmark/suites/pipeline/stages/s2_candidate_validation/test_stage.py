@@ -4,11 +4,10 @@ c-ranges of the valid candidates, and gives the same results with 1 or 2 workers
 import math
 from collections.abc import Sequence
 
-from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.stages import CandidateGenerationStage, CandidateValidationStage
 from sunnbear._core.benchmark.suites.pipeline.state import PipelineState
-from sunnbear._core.problems.core import Formula, FormulaRegistry, ProblemId
+from sunnbear._core.problems.core import CRange, Formula, FormulaRegistry, ProblemId
 from sunnbear._core.utils.module_imports import worker_pool_for_modules
 from sunnbear._core.utils.worker_pool import WorkerPool
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls

@@ -13,7 +13,7 @@ from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import (
     SnuffledAnalysisBudget,
     extract_properties_or_rejection_reason,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
@@ -21,7 +21,7 @@ def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formu
     """For a test problem with 1 simple root, the result holds a value in [0, 1] for each requested property."""
     # --- arrange ----------------------
     define_formula_cls((99, 941), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
-    problem = FormulaRegistry.candidate_from_id("f99.941").calibrated(c_min=-0.5, c_max=0.5)
+    problem = FormulaRegistry.candidate_from_id("f99.941").calibrated(CRange(c_min=-0.5, c_max=0.5))
     mc_solve_settings = MCSolveSettings.from_test_problem(
         problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(MCTuplesSize.SIZE_16)
     )

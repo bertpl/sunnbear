@@ -272,7 +272,7 @@ class BenchmarkRunProblemInfo(BaseModel):
     @classmethod
     def from_test_problem(cls, problem: TestProblem) -> Self:
         """Return the record of a calibrated test problem."""
-        return cls(problem_id=str(problem.id), c_min=problem.c_min, c_max=problem.c_max)
+        return cls(problem_id=str(problem.id), c_min=problem.c_range.c_min, c_max=problem.c_range.c_max)
 
     @property
     def formula_id(self) -> str:

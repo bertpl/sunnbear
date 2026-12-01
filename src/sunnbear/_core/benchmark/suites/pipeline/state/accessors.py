@@ -14,10 +14,10 @@ accessor reads and writes the `PipelineStateStorage` of the run, and is the cont
 from collections.abc import Collection, Mapping, Sequence
 from typing import ClassVar
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool, DifficultyTier
-from sunnbear._core.problems.core import ProblemId
+from sunnbear._core.problems.core import CRange, ProblemId
 
 from .candidate_registry import CandidateDrop
 from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails

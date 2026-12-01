@@ -41,8 +41,8 @@ import math
 import numpy as np
 
 from sunnbear._core.benchmark.mc_tuples import MCTuples
-from sunnbear._core.benchmark.protocol import CRange, MCSolveSettings
-from sunnbear._core.problems.core import XCFun
+from sunnbear._core.benchmark.protocol import MCSolveSettings
+from sunnbear._core.problems.core import CRange, XCFun
 
 # A c-value meets the condition only if each endpoint value keeps its sign and more than this fraction of its
 # magnitude at c = 0.

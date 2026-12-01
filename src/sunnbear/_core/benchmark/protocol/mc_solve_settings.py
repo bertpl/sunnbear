@@ -5,9 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from sunnbear._core.benchmark.mc_tuples import MCTuples
-from sunnbear._core.problems.core import TestProblem
+from sunnbear._core.problems.core import CRange, TestProblem
 
-from .c_range import CRange
 from .tolerances import compute_xtol_range, max_fevals_for
 
 
@@ -79,6 +78,6 @@ class MCSolveSettings:
             a=problem.a,
             b=problem.b,
             n_bisection_fevals=n_bisection_fevals,
-            c_range=CRange(c_min=problem.c_min, c_max=problem.c_max),
+            c_range=problem.c_range,
             mc_tuples=mc_tuples,
         )

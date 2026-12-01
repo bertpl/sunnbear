@@ -10,8 +10,7 @@ from .check1_bound_to_width_ratio import exceeds_max_bound_to_width_ratio
 from .function_evaluating_checks_task import FunctionEvaluatingChecksTask
 
 if TYPE_CHECKING:
-    from sunnbear._core.benchmark.protocol import CRange
-    from sunnbear._core.problems.core import ProblemId
+    from sunnbear._core.problems.core import CRange, ProblemId
 
 
 # ==================================================================================================

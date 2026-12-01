@@ -11,7 +11,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PIPELINE_ROOT_SEED
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import (
     SnuffledAnalysisBudget,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 _MC_SAMPLE_IDX = 5
@@ -20,7 +20,7 @@ _MC_SAMPLE_IDX = 5
 def _build_problem_and_mc_solve_settings() -> tuple[problems.TestProblem, MCSolveSettings]:
     """Return a test problem with its root at ``c + 1/3`` on [-1, 1], and its settings at the largest tuple set size."""
     define_formula_cls((99, 921), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
-    problem = FormulaRegistry.candidate_from_id("f99.921").calibrated(c_min=-0.5, c_max=0.5)
+    problem = FormulaRegistry.candidate_from_id("f99.921").calibrated(CRange(c_min=-0.5, c_max=0.5))
     mc_solve_settings = MCSolveSettings.from_test_problem(
         problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
     )

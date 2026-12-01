@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 
 import sunnbear.problems as problems  # Import the module, so that pytest does not collect the `TestProblem` class.
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from sunnbear._core.stats import gpq
 from sunnbear.benchmark import (
     DEFAULT_N_BISECTION_FEVALS,
@@ -34,7 +34,7 @@ SOLVER_IDS = ("bisection", "regula_falsi")
 @pytest.fixture(scope="module")
 def cubic() -> problems.TestProblem:
     """Return the example cubic, ``x^3 - 0.2 x - c`` on ``[-2, 2]``, calibrated to a range of ``c``."""
-    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(c_min=-1.0, c_max=1.0)
+    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=1.0))
 
 
 @pytest.fixture(scope="module")
@@ -74,7 +74,7 @@ def test_every_sample_s_xtol_c_and_budget_follow_the_protocol(run_dir, cubic):
 
     # --- assert -----------------------
     assert ((results["xtol"] >= xtol_min) & (results["xtol"] < xtol_max)).all()
-    assert ((results["c"] >= cubic.c_min) & (results["c"] <= cubic.c_max)).all()
+    assert ((results["c"] >= cubic.c_range.c_min) & (results["c"] <= cubic.c_range.c_max)).all()
     assert results["max_fevals"].unique().to_list() == [MAX_FEVALS_FACTOR * DEFAULT_N_BISECTION_FEVALS]
 
 

@@ -14,7 +14,6 @@ import dataclasses
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory
@@ -28,7 +27,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     PipelineStateStorage,
     SuiteSelectionDetails,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 from tests.benchmark.suites.pipeline.example_states import (
     build_finished_state,

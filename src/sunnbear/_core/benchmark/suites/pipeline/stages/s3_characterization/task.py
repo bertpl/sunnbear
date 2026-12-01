@@ -14,7 +14,7 @@ import numpy as np
 
 from sunnbear._core.benchmark.aggregation import add_derived_results
 from sunnbear._core.benchmark.mc_tuples import load_mc_tuples
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange, MCSolveSettings
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
 from sunnbear._core.benchmark.runner import BenchmarkRunSettings, BenchmarkTask
 from sunnbear._core.benchmark.suites.pipeline.core import PIPELINE_ROOT_SEED
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
@@ -23,7 +23,7 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     DiversityFeatureFactory,
     compute_edi,
 )
-from sunnbear._core.problems.core import FormulaRegistry, ProblemId
+from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
 from sunnbear._core.solvers.core import SolveStatus
 
 
@@ -63,8 +63,7 @@ class CandidateCharacterizationTask:
         solver_ids = factory.solver_ids
         solve_results = BenchmarkTask(
             problem_id=str(problem_id),
-            c_min=c_range.c_min,
-            c_max=c_range.c_max,
+            c_range=c_range,
             solver_ids=solver_ids,
             run_settings=BenchmarkRunSettings(
                 mc_size=self.characterization_settings.solver_mc_size,
@@ -83,7 +82,7 @@ class CandidateCharacterizationTask:
             )
 
             # --- snuffled's analyses ------------
-            problem = FormulaRegistry.candidate_from_id(problem_id).calibrated(c_range.c_min, c_range.c_max)
+            problem = FormulaRegistry.candidate_from_id(problem_id).calibrated(c_range)
             mc_solve_settings = MCSolveSettings.from_test_problem(
                 problem,
                 n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
