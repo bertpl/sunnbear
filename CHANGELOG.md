@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `SolverConfig.core_short_name`, a short name that is unique among the core solver configs
 - Add `sunnbear.inspect.problems.compute_function_plot_info`, which returns the points of a test problem's curves at given values of `c`, adaptively sampled based on curvature
 - Add `sunnbear.inspect.pipeline`, which loads the build details of the benchmark suites and exports the classes that read them
 - Add the formula catalog to `sunnbear.problems`, and the benchmark suites, `max_fevals_for` and the construction of the MC tuples to `sunnbear.benchmark`

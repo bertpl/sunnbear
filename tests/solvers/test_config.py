@@ -125,6 +125,29 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
         )
 
 
+@pytest.mark.parametrize(
+    "role, core_short_name, message",
+    [
+        (SolverRole.BUILTIN_CORE, None, "a core config must set a non-empty core_short_name"),
+        (SolverRole.BUILTIN_CORE, " ", "a core config must set a non-empty core_short_name"),
+        (SolverRole.BUILTIN_SECONDARY, "Weighted", "only a core config sets core_short_name"),
+        (SolverRole.USER_ACTIVE, "Weighted", "only a core config sets core_short_name"),
+    ],
+)
+def test_invalid_core_short_name_is_rejected_when_built(role, core_short_name, message):
+    """Building a core config whose `core_short_name` is missing or empty, or a config of another role that sets one,
+    raises ``ValueError`` that names the defect."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=message):
+        SolverConfig(
+            solver_cls=WeightedSplitSolver,
+            role=role,
+            solver_kwargs={"weight": 0.5},
+            readable_name="Weighted split",
+            core_short_name=core_short_name,
+        )
+
+
 @pytest.mark.usefixtures("isolated_solver_config_registry")
 @pytest.mark.parametrize(
     "namespace, message",
@@ -190,6 +213,7 @@ def test_builtin_only_role_outside_sunnbear_is_rejected(role):
                 role=role,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
+                core_short_name="Weighted" if role.is_used_for_problem_characterization else None,
             ),
         )
     }
@@ -211,6 +235,7 @@ def test_builtin_only_role_inside_sunnbear_is_accepted():
                 role=SolverRole.BUILTIN_CORE,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
+                core_short_name="Weighted",
             ),
         ),
     }

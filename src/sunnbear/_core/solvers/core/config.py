@@ -50,6 +50,11 @@ class SolverConfig:
         summary: One sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
             (`LatexTemplate`), with its math as ``$…$``. Every built-in config has one; a config declared outside
             sunnbear may leave it ``None``.
+        core_short_name: The config's short name for a reader, such as "TOMS 748", for plots and lists that show only
+            the core configs: the configs whose role is used to characterize the test problems. The name is unique
+            among the core configs, and only core configs set it. The name can leave out the part of `readable_name`
+            that tells the config apart from the solver's other configs, as "TOMS 748" leaves out the "(k=1)" of
+            "TOMS 748 (k=1)".
         declaring_module_name: The module of the declaring `SolverConfigsDeclaration` subclass, which a benchmark worker
             imports to register the config in its own process.
     """
@@ -60,16 +65,20 @@ class SolverConfig:
     readable_name: str
     solver_kwargs: Mapping[str, object] = field(default_factory=dict)
     summary: str | None = None
+    core_short_name: str | None = None
     declaring_module_name: str = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         """Check that ``solver_cls`` is a concrete `Solver` subclass, and that ``solver_kwargs`` fit its ``__init__``.
 
-        Each ``solver_kwargs`` value must also have a type that `solver_id` can write as text.
+        Each ``solver_kwargs`` value must also have a type that `solver_id` can write as text, and
+        ``core_short_name`` must be set on every core config and on no other config.
 
         Raises:
             TypeError: If ``solver_cls`` is not a concrete `Solver` subclass, if a ``solver_kwargs`` value is not a
                 bool, int, float, or str, or if ``solver_kwargs`` do not fit ``solver_cls.__init__``.
+            ValueError: If a core config has no ``core_short_name`` or an empty one, or a config of another role has
+                one.
         """
         if not (isinstance(self.solver_cls, type) and issubclass(self.solver_cls, Solver)):
             raise TypeError(f"SolverConfig: solver_cls must be a Solver subclass (got {self.solver_cls!r}).")
@@ -87,6 +96,12 @@ class SolverConfig:
             raise TypeError(
                 f"SolverConfig: solver_kwargs do not fit {self.solver_cls.__name__}.__init__: {exc}."
             ) from exc
+        if self.role.is_used_for_problem_characterization and not (self.core_short_name or "").strip():
+            raise ValueError(
+                f"SolverConfig: a core config must set a non-empty core_short_name (role {self.role.name})."
+            )
+        elif not self.role.is_used_for_problem_characterization and self.core_short_name is not None:
+            raise ValueError(f"SolverConfig: only a core config sets core_short_name (role {self.role.name}).")
 
     # --------------------------------------------------------------------------
     #  Identity and construction

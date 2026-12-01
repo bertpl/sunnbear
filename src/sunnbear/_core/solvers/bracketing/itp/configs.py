@@ -25,6 +25,7 @@ class ITPConfigsDeclaration(SolverConfigsDeclaration):
             role=SolverRole.BUILTIN_CORE,
             solver_kwargs={"n_slack": 0, "variant": ITPVariant.PAPER_EXPERIMENTS},
             readable_name="ITP (modified, n₀=0)",
+            core_short_name="ITP",
             summary=(
                 "The ITP method of Oliveira and Takahashi (2020), with $n_0 = 0$ and the numerical tolerance "
                 "measure of the authors' code for the article's experiments, which lowers the projection radius "
