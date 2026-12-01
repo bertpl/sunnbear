@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Characterize every valid test problem once in the internal benchmark suite pipeline, at 1 of 3 fidelities, without its coarse characterization and spacing stages
+
 ### Deprecated
 
 ### Removed
