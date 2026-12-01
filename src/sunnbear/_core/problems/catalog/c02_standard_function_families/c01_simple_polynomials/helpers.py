@@ -55,14 +55,30 @@ def decimal_axis_text(axis: ParamAxis) -> str:
 def weight_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
     """Return the recipes of a formula whose parameters are that of `first_axis` and a weight ``w``.
 
-    The recipes combine every value of `first_axis` with every weight ``w`` from 10^-3 to 10^3, with the exponent in
-    steps of 0.2.
+    The recipes combine every value of `first_axis` with 2 sets of weights ``w``:
+
+    - from 10^-3 to 10^3, with the exponent in steps of 0.2;
+    - from 10^-9 to 10^-3.5, with the exponent in steps of 0.5: the nearly linear end, where neighboring weights
+      behave more alike, so a coarser step suffices. Below 10^-9, a smaller weight no longer changes how many
+      evaluations the solvers need.
     """
     weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
-    summary = (
-        "The sweep of " + decimal_axis_text(first_axis) + r", combined with $\param{w}$ from $10^{-3}$ to $10^{3}$."
+    small_weight_axis = ParamAxis("w", -9.0, -3.5, 0.5, ParamNotation.POW10)
+    first_axis_text = decimal_axis_text(first_axis)
+    return (
+        ParamProductGrid(
+            axes=(first_axis, weight_axis),
+            summary="The sweep of " + first_axis_text + r", combined with $\param{w}$ from $10^{-3}$ to $10^{3}$.",
+        ),
+        ParamProductGrid(
+            axes=(first_axis, small_weight_axis),
+            summary=(
+                "The sweep of "
+                + first_axis_text
+                + r", combined with $\param{w}$ from $10^{-9}$ to $10^{-3.5}$, the nearly linear end in coarser steps."
+            ),
+        ),
     )
-    return (ParamProductGrid(axes=(first_axis, weight_axis), summary=summary),)
 
 
 def slope_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
