@@ -46,7 +46,7 @@ Ownership summary:
   one canonical spelling, and human-readable), candidate assembly and enumeration,
   and lookup (`FormulaRegistry`).
 - `CandidateTestProblem` and `TestProblem` (in `test_problem`) are a candidate before and after its c-range is
-  calibrated; that module explains why they are 2 types. The c-range is a `CRange` (in `c_range`).
+  calibrated; that module explains why they are 2 types. The c-range is a `CRange` (in the `c_range` module).
 """
 
 from .c_range import CRange
