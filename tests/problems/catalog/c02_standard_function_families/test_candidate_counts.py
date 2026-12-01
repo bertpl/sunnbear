@@ -23,6 +23,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset; a tuple that a
 #   sweep holds too counts once:
 #   - `HyperbolicTangent` (2.4.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
+#   - `Exponential` (2.5.1): 151 from the sweep of ``b`` at ``a = -b``, and 300 from the subset, 5 of them on the sweep;
+#   - `LambertWEquation` (2.5.3): the 279 tuples of its subset that put the root inside the interval;
+#   - `GompertzFunction` (2.5.4): the 300 tuples of its subset;
 #   - `InverseTangent` (2.6.6): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
 #   - `SquareWaveFourierPartialSum` (2.7.5): 96 from the sweep of ``n``, and 412 from the subset, none at ``d = 0``;
 #   - `ButterworthFilterGain` (2.7.6): 156 from the sweep of ``n``, and 548 from the subset, 5 of them at ``d = 1/2``;
@@ -72,8 +75,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 4, 4), 161, id="inverse_hyperbolic_sine"),
     pytest.param((2, 4, 5), 150, id="inverse_hyperbolic_cosine"),
     pytest.param((2, 4, 6), 141, id="inverse_hyperbolic_tangent"),
-    pytest.param((2, 5, 1), 151, id="exponential"),
+    pytest.param((2, 5, 1), 151 + 300 - 5, id="exponential"),
     pytest.param((2, 5, 2), 150, id="logarithm"),
+    pytest.param((2, 5, 3), 279, id="lambert_w_equation"),
+    pytest.param((2, 5, 4), 300, id="gompertz_function"),
     pytest.param((2, 6, 1), 219 + 112 - 1, id="sine"),
     pytest.param((2, 6, 2), 301, id="cosine"),
     pytest.param((2, 6, 3), 300, id="tangent_between_poles"),

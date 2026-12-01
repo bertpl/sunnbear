@@ -1,0 +1,116 @@
+"""This formula is the defining equation of the Lambert W function, ``u*exp(u) - r*exp(r)``, whose root is ``u = r``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+
+
+class LambertWEquation(Formula):
+    """`LambertWEquation` is ``u*exp(u) - r*exp(r)`` with ``u = x - d*c`` and ``r = d - 1``, on ``[-1, b]``.
+
+    The Lambert W function ``W(y)`` is the solution ``u`` of ``u*exp(u) = y``. The formula is that equation at the level
+    ``y = r*exp(r)``, so its root is ``u = W(r*exp(r)) = r``. The formula takes the root ``r`` as its parameter, not the
+    level, because computing ``r`` from a level would need an implementation of ``W``.
+
+    ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the principal branch of ``W`` starts, so on ``[-1, b]``
+    the function increases and has 1 root.
+
+    - ``d`` is the distance from that minimum to the root at ``c = 0``, above 0. For a small ``d``, the root lies next
+      to the minimum, where the slope of ``u*exp(u)`` is small.
+    - ``b`` is the upper bound of the interval, above the root ``d - 1``.
+
+    ``c`` shifts x by ``d*c``, so the root lies at ``x = d - 1 + d*c``. With a shift by ``c`` alone, calibration would
+    find no range of ``c`` for a small ``d``, because the root would leave the interval for any ``c`` beyond about
+    ``d``.
+
+    The function is computed as ``(u - r)*exp(u) + r*exp(r)*expm1(u - r)``, which equals ``u*exp(u) - r*exp(r)``.
+    Subtracting the 2 products would cancel their leading digits next to the root, and round the function to 0 on a
+    band around a root next to the minimum.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §4.13, for the Lambert W function. https://dlmf.nist.gov/4.13
+    """
+
+    number = (2, 5, 3)
+    name = "Lambert W equation"
+    params = (
+        FormulaParam(
+            "d", latex_symbol="d", meaning=r"The distance from the minimum of $\tmp{u} e^{\tmp{u}}$ to the root."
+        ),
+        FormulaParam("b", latex_symbol="b"),
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\tmp{u}", r"\x - \param{d} \c"),
+            (r"\tmp{r}", r"\param{d} - 1"),
+        ),
+        expression=r"(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1)",
+        interval=r"[-1, \param{b}]",
+        summary=(
+            r"The defining equation of the Lambert W function, $\tmp{u} e^{\tmp{u}} = \tmp{r} e^{\tmp{r}}$, with the "
+            r"root next to the minimum of $\tmp{u} e^{\tmp{u}}$ for a small $\param{d}$."
+        ),
+        notes=(
+            r"The expression equals $$\tmp{u} e^{\tmp{u}} - \tmp{r} e^{\tmp{r}};$$ its form keeps full precision next "
+            r"to the root.",
+        ),
+        param_conditions=(
+            r"$\param{d} > 0$",
+            r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval",
+        ),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
+        """Evaluate ``u*exp(u) - r*exp(r)`` as ``(u - r)*exp(u) + r*exp(r)*expm1(u - r)``."""
+        u = x - d * c
+        r = d - 1.0
+        return (u - r) * math.exp(u) + r * math.exp(r) * math.expm1(u - r)
+
+    def interval_bounds(self, d: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[-1, b]``."""
+        return (-1.0, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the recipe of a spread subset of the pairs of ``d`` and ``b``.
+
+        No case of the formula is canonical, so the recipe holds no sweep of 1 parameter. A pair with ``d - 1 >= b``
+        puts the root outside the interval, so about 7 % of the pairs are invalid.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("d", -6.0, 1.0, 0.05, ParamNotation.POW10),
+                    ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),
+                ),
+                n_tuples=300,
+                summary=r"The pairs of $\param{d}$ from $10^{-6}$ to 10 and $\param{b}$ from $10^{-1}$ to $10^{2}$.",
+            ),
+        )
+
+    def is_param_tuple_valid(self, d: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return d > 0.0 and d - 1.0 < b
+
+    test_cases = (
+        FormulaTestCase.value(params={"d": 1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = d - 1
+        FormulaTestCase.value(params={"d": 1.0, "b": 1.0}, x=1.0, c=0.0, expected=math.e),  # 1*e^1 - 0
+        FormulaTestCase.value(params={"d": 2.0, "b": 2.0}, x=1.5, c=0.25, expected=0.0),  # the root, at d - 1 + d*c
+        FormulaTestCase.value(
+            params={"d": 0.5, "b": 1.0}, x=-1.0, c=0.0, expected=-math.exp(-1.0) + 0.5 * math.exp(-0.5), rtol=1e-14
+        ),
+        FormulaTestCase.invalid(params={"d": 0.0, "b": 1.0}),
+        FormulaTestCase.invalid(params={"d": 3.0, "b": 2.0}),  # the root, at 2, lies beyond b
+        FormulaTestCase.interval_bounds(params={"d": 1.0, "b": 10.0}, expected=(-1.0, 10.0)),
+    )
