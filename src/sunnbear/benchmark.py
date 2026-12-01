@@ -4,7 +4,8 @@ A benchmark run solves every test problem with every solver at every (u, v) tupl
 each tuple mapped to a tolerance `xtol` and a value of the test problem's parameter `c`, and stores 1 row per solve.
 
 - `load_mc_tuples(size)` returns the first `size` tuples of the shipped (u, v) tuple set, which every run uses, as an
-  `MCTuples`; `generate_mc_tuples` constructs such a set, so that a user can rebuild the shipped one and compare scores;
+  `MCTuples`; `generate_mc_tuples` constructs such a tuple set, so that a user can rebuild the shipped set and compare
+  the two sets' spread statistics;
 - `MCTuples.stats()` returns a tuple set's spread statistics as an `MCTuplesStats`, and `MCTuples.bit_stats()`
   returns statistics of the bits of information in the set's u and v values as an `MCTuplesBitStats`;
 - `run_benchmark` runs the solvers and writes the rows to a run directory, which `load_results` reads back as a

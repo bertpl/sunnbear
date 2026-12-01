@@ -4,9 +4,9 @@ The artifact holds the build details of a benchmark suite pipeline run over the 
 `BenchmarkSuitesBuildDetails.to_files`. The files are downloaded from a data release, and the artifact's manifest ships
 in the package.
 
-A consumer reads the artifact through `load_benchmark_suites_build_details`, which returns the
-`BenchmarkSuitesBuildDetails`, and their read methods, not by parsing the files: the layout of the files may change
-between sunnbear versions.
+A consumer reads the artifact through `load_benchmark_suites_build_details` and the read methods of the
+`BenchmarkSuitesBuildDetails` that it returns, not by parsing the files: the layout of the files may change between
+sunnbear versions.
 """
 
 from collections.abc import Mapping

@@ -15,8 +15,7 @@ information on the candidates that no stage before it dropped, and drops candida
 - `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
   `PipelineFidelity` that sets how much work the stages do.
 
-This package also exports the types that the build details' read methods return, which `sunnbear.inspect.pipeline`
-re-exports.
+This package also exports the return types of the build details' read methods.
 
 Every run recomputes every stage. Maintainers run the pipeline from the command line, as `__main__` describes; it
 writes its outputs to the workspace directory given there, outside the package.
