@@ -6,7 +6,7 @@ import pytest
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check3_bisection_count import (
     is_bisection_count_exact,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
@@ -27,7 +27,7 @@ def test_the_check_accepts_only_a_problem_with_bisection_s_exact_count_at_every_
     """A simple root passes; a band of exact zeros or a solve that does not converge fails the check."""
     # --- arrange ----------------------
     define_formula_cls((99, 911), xc_fun, -1.0, 1.0)
-    problem = FormulaRegistry.candidate_from_id("f99.911").calibrated(c_min=-0.5, c_max=0.5)
+    problem = FormulaRegistry.candidate_from_id("f99.911").calibrated(CRange(c_min=-0.5, c_max=0.5))
 
     # --- act --------------------------
     is_exact = is_bisection_count_exact(problem)

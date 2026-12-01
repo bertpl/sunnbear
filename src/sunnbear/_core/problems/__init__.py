@@ -11,6 +11,7 @@ from .core import (
     PLAIN_MARKER_MACROS,
     USER_DEFINED_FORMULA_CATEGORY_NUMBER,
     CandidateTestProblem,
+    CRange,
     EffectOfC,
     Formula,
     FormulaCategory,

@@ -12,7 +12,6 @@ from dataclasses import dataclass
 
 import pytest
 
-from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineStage,
     PipelineStageId,
@@ -28,6 +27,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationStateAccessor,
     IntervalBounds,
 )
+from sunnbear._core.problems.core import CRange
 from sunnbear._core.utils.worker_pool import WorkerPool
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 

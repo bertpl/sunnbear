@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 import sunnbear.problems as problems  # Import the module, so that pytest does not collect the `TestProblem` class.
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from sunnbear._core.stats import gpq
 from sunnbear.solvers import Bisection, RegulaFalsi, Solver, SolveResult, SolveStatus
 
@@ -23,7 +23,7 @@ C_VALUES = np.linspace(-1.0, 1.0, 5)
 @pytest.fixture(scope="module")
 def cubic() -> problems.TestProblem:
     """Return the example cubic, ``x^3 - 0.2 x - c`` on ``[-2, 2]``, calibrated to ``c`` in ``[-1, 1]``."""
-    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(c_min=-1.0, c_max=1.0)
+    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=1.0))
 
 
 def _solve_batch(solver: Solver, cubic: problems.TestProblem, xtol: float) -> list[SolveResult]:

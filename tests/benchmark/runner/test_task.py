@@ -13,7 +13,7 @@ from sunnbear._core.benchmark.runner import task
 from sunnbear._core.benchmark.runner.results_schema import RESULTS_SCHEMA, solver_flop_count_column_name
 from sunnbear._core.benchmark.runner.run_settings import BenchmarkRunSettings
 from sunnbear._core.benchmark.runner.task import BenchmarkTask
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from sunnbear.solvers import (
     Solver,
     SolverConfig,
@@ -55,7 +55,7 @@ class _StallingSolver(Solver):
 @pytest.fixture(scope="module")
 def cubic() -> problems.TestProblem:
     """Return the example cubic, ``x^3 - 0.2 x - c`` on ``[-2, 2]``, calibrated to ``c`` in ``[-1, 1]``."""
-    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(c_min=-1.0, c_max=1.0)
+    return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=1.0))
 
 
 @pytest.fixture
@@ -118,7 +118,7 @@ def test_a_task_gives_1_row_per_sample_and_solver_in_the_results_schema(cubic):
     assert set(results["mc_size"]) == {SIZE}
     assert results["u"].to_list()[::2] == mc_tuples.u.tolist()
     assert results["xtol"].is_between(xtol_min, xtol_max, closed="left").all()
-    assert results["c"].is_between(cubic.c_min, cubic.c_max).all()
+    assert results["c"].is_between(cubic.c_range.c_min, cubic.c_range.c_max).all()
     assert set(results["max_fevals"]) == {max_fevals_for(n_bisection_fevals=N_BISECTION_FEVALS)}
 
 

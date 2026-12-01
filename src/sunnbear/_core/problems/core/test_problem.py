@@ -15,6 +15,7 @@ never pays for a wrapper around a wrapper.
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from .c_range import CRange
 from .identity import ProblemId
 from .types import XCFun, XFun
 
@@ -51,13 +52,13 @@ class CandidateTestProblem:
         """The ``f(x, c)`` callable, with this candidate's parameter tuple bound."""
         return self.formula.bind_xc_fun(self.id.param_values)
 
-    def calibrated(self, c_min: float, c_max: float) -> "TestProblem":
+    def calibrated(self, c_range: CRange) -> "TestProblem":
         """Promote to a `TestProblem` by attaching a calibrated c-range.
 
         This method is the only way to build a `TestProblem` from a candidate; calibration results are always
         supplied from outside, never derived here.
         """
-        return TestProblem(id=self.id, formula=self.formula, a=self.a, b=self.b, c_min=c_min, c_max=c_max)
+        return TestProblem(id=self.id, formula=self.formula, a=self.a, b=self.b, c_range=c_range)
 
 
 # ==================================================================================================
@@ -67,7 +68,7 @@ class CandidateTestProblem:
 class TestProblem:
     """A `TestProblem` is a benchmarkable test problem: it holds ``f(x, c)``, its x-interval and its calibrated c-range.
 
-    The benchmark samples ``c`` within ``[c_min, c_max]``. The benchmark suite pipeline calibrates
+    The benchmark samples ``c`` within `c_range`. The benchmark suite pipeline calibrates
     the c-range so that ``f(a, c)`` and ``f(b, c)`` are finite and of opposite signs at every c-value
     that the benchmark samples.
 
@@ -76,23 +77,19 @@ class TestProblem:
         formula: The formula this was materialized from — supplies the compiled body.
         a: Lower end of the bracketing x-interval.
         b: Upper end of the bracketing x-interval.
-        c_min: Lower end of the calibrated c-range.
-        c_max: Upper end of the calibrated c-range.
+        c_range: The calibrated c-range.
     """
 
     id: ProblemId
     formula: "Formula"
     a: float
     b: float
-    c_min: float
-    c_max: float
+    c_range: CRange
 
     def __post_init__(self) -> None:
-        """Reject ill-defined intervals: both the x-interval and the c-range must be genuine, strictly ordered."""
+        """Reject an ill-defined x-interval: a test problem needs a genuine one, so strictly a < b."""
         if not self.a < self.b:
             raise ValueError(f"Interval must satisfy a < b (got a={self.a}, b={self.b}).")
-        if not self.c_min < self.c_max:
-            raise ValueError(f"Calibrated c-range must satisfy c_min < c_max (got {self.c_min}..{self.c_max}).")
 
     @property
     def xc_fun(self) -> XCFun:

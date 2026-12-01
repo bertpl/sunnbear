@@ -7,14 +7,14 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange, MCSolveSettings
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check4_snuffled_diagnostics import (
     N_SNUFFLED_TUPLES,
     find_snuffled_rejection_reason,
     plan_snuffled_analyses,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
@@ -51,7 +51,7 @@ def test_the_check_rejects_a_problem_for_each_failed_condition(isolated_formula_
     """A simple root passes; each other test problem meets 1 rejection condition, and the check returns its reason."""
     # --- arrange ----------------------
     define_formula_cls((99, 931), xc_fun, -1.0, 1.0)
-    problem = FormulaRegistry.candidate_from_id("f99.931").calibrated(c_min=-0.5, c_max=0.5)
+    problem = FormulaRegistry.candidate_from_id("f99.931").calibrated(CRange(c_min=-0.5, c_max=0.5))
 
     # --- act --------------------------
     rejection_reason = find_snuffled_rejection_reason(problem)

@@ -11,9 +11,9 @@ How the pieces tie together, from authored code to a solvable function::
       ▼                  callable forms are derived on demand; + interval_bounds(p)]
     CandidateTestProblem ─── id: ProblemId(number, names, p) · xc_fun: f(x, c) · interval bounds (a, b)
       │
-      │ calibrated(c_min, c_max)   [c-range from an external artifact, never derived]
+      │ calibrated(c_range)   [a CRange from an external artifact, never derived]
       ▼
-    TestProblem ─ the benchmarkable unit: f(x, c), [a, b], [c_min, c_max]
+    TestProblem ─ the benchmarkable unit: f(x, c), [a, b], c_range: CRange
       │
       │ build_x_fun(c)   [per Monte-Carlo run: one closure over the compiled body]
       ▼
@@ -45,10 +45,11 @@ Ownership summary:
   identity (`ProblemId` — the formula number and its named parameter tuple, stable, rendered in
   one canonical spelling, and human-readable), candidate assembly and enumeration,
   and lookup (`FormulaRegistry`).
-- `CandidateTestProblem` and `TestProblem` (in `test_problem`) are a candidate before and after its c-range is
-  calibrated; that module explains why they are 2 types.
+- `CandidateTestProblem` and `TestProblem` (in `test_problem`) are a candidate before and after its c-range, a
+  `CRange`, is calibrated; that module explains why they are 2 types.
 """
 
+from .c_range import CRange
 from .category import USER_DEFINED_FORMULA_CATEGORY_NUMBER, FormulaCategory
 from .effect_of_c import EffectOfC
 from .formula import Formula

@@ -4,6 +4,7 @@ import pytest
 from counted_float import FlopCountingContext
 
 from sunnbear._core.problems.core import (
+    CRange,
     Formula,
     FormulaParam,
     FormulaRegistry,
@@ -432,20 +433,22 @@ def test_bound_formula_calls_math_functions_inside_flop_counting():
 def test_candidate_from_id_and_string():
     """A `ProblemId` and its rendered string rebuild the same calibrated test problem."""
     # --- act --------------------------
-    problem_from_id = FormulaRegistry.candidate_from_id(ProblemId((99, 801), ("p1",), (0.2,))).calibrated(-5.0, 5.0)
-    problem_from_str = FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(-5.0, 5.0)
+    problem_from_id = FormulaRegistry.candidate_from_id(ProblemId((99, 801), ("p1",), (0.2,))).calibrated(
+        CRange(c_min=-5.0, c_max=5.0)
+    )
+    problem_from_str = FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-5.0, c_max=5.0))
 
     # --- assert -----------------------
     for problem in (problem_from_id, problem_from_str):
         assert problem.id == ProblemId((99, 801), ("p1",), (0.2,))
-        assert (problem.a, problem.b, problem.c_min, problem.c_max) == (-2.0, 2.0, -5.0, 5.0)
+        assert (problem.a, problem.b, problem.c_range) == (-2.0, 2.0, CRange(c_min=-5.0, c_max=5.0))
         assert problem.xc_fun(2.0, 0.0) == pytest.approx(8.0 - 0.4)
 
 
 def test_build_x_fun():
     """`build_x_fun` fixes `c` and returns the test problem's function as a function of `x` alone."""
     # --- arrange ----------------------
-    problem = FormulaRegistry.candidate_from_id("f99.801[p1=0]").calibrated(-5.0, 5.0)
+    problem = FormulaRegistry.candidate_from_id("f99.801[p1=0]").calibrated(CRange(c_min=-5.0, c_max=5.0))
 
     # --- act --------------------------
     f = problem.build_x_fun(c=1.0)
@@ -550,7 +553,7 @@ def test_candidate_from_id_rejects_param_names_that_differ_from_the_formula(text
 
 def test_catalog_brackets_change_sign_within_c_range():
     # --- arrange ----------------------
-    problem = FormulaRegistry.candidate_from_id("f99.802[p1=5]").calibrated(-1.0, 1.0)
+    problem = FormulaRegistry.candidate_from_id("f99.802[p1=5]").calibrated(CRange(c_min=-1.0, c_max=1.0))
 
     # --- act / assert -----------------
     for c in (-1.0, 0.0, 1.0):

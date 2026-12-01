@@ -13,7 +13,6 @@ import math
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     EDI_GPQ_LEVEL,
@@ -31,7 +30,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationStateAccessor,
     PipelineState,
 )
-from sunnbear._core.problems.core import FormulaRegistry, ProblemId
+from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
 from sunnbear._core.utils.module_imports import worker_pool_for_modules
 from sunnbear._core.utils.worker_pool import WorkerPool
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls

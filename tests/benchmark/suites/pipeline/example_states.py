@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, CRange, max_fevals_for
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_fevals_for
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
@@ -26,7 +26,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     PipelineState,
     SuiteSelectionDetails,
 )
-from sunnbear._core.problems.core import ProblemId
+from sunnbear._core.problems.core import CRange, ProblemId
 
 _MAX_FEVALS = max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
 _DEFAULT_C_RANGE = CRange(c_min=-1.0, c_max=1.0)

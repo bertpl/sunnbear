@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import load_mc_tuples
-from sunnbear._core.benchmark.protocol import CRange, MCSolveSettings
+from sunnbear._core.benchmark.protocol import MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
     DiversityFeatureFactory,
@@ -18,7 +18,7 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s3_characterization import 
     CandidateCharacterizationResult,
     CandidateCharacterizationTask,
 )
-from sunnbear._core.problems.core import ProblemId
+from sunnbear._core.problems.core import CRange, ProblemId
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
