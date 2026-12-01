@@ -43,7 +43,7 @@ class CandidateTestProblem:
     b: float
 
     def __post_init__(self) -> None:
-        """Reject an ill-defined x-interval: a test problem needs a genuine one, so strictly a < b."""
+        """Reject an x-interval whose ends are reversed or equal: a test problem needs ``a < b``."""
         if not self.a < self.b:
             raise ValueError(f"Interval must satisfy a < b (got a={self.a}, b={self.b}).")
 
@@ -87,7 +87,7 @@ class TestProblem:
     c_range: CRange
 
     def __post_init__(self) -> None:
-        """Reject an ill-defined x-interval: a test problem needs a genuine one, so strictly a < b."""
+        """Reject an x-interval whose ends are reversed or equal: a test problem needs ``a < b``."""
         if not self.a < self.b:
             raise ValueError(f"Interval must satisfy a < b (got a={self.a}, b={self.b}).")
 

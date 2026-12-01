@@ -1,7 +1,7 @@
 """This module re-exports `TestProblem`, its id `ProblemId`, its `CRange`, and the callable types `XFun` and `XCFun`.
 
 - `TestProblem` holds a formula with its parameter values, its interval and the range of its parameter `c`;
-- `CRange` is the range of `c` within which the benchmark samples a test problem;
+- `CRange` is the benchmark's sampling range for a test problem's parameter `c`;
 - `ProblemId` identifies a test problem by its formula number and its named parameter values;
 - `XFun` is the return type of `TestProblem.build_x_fun`, `f(x)` at a fixed `c`; `XCFun` is the type of
   `TestProblem.xc_fun`, `f(x, c)`.
