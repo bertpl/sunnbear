@@ -19,8 +19,8 @@ from sunnbear._core.benchmark.runner import BenchmarkRunSettings, BenchmarkTask
 from sunnbear._core.benchmark.suites.pipeline.core import PIPELINE_ROOT_SEED
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
+    CharacterizationSettings,
     DiversityFeatureFactory,
-    FeatureFidelity,
     compute_edi,
 )
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId
@@ -36,11 +36,11 @@ class CandidateCharacterizationTask:
 
     Attributes:
         candidates: The id and the c-range of each candidate; the task rebuilds each calibrated test problem from them.
-        fidelity: The `FeatureFidelity` of the solves and analyses.
+        characterization_settings: The `CharacterizationSettings` of the solves and analyses.
     """
 
     candidates: tuple[tuple[ProblemId, CRange], ...]
-    fidelity: FeatureFidelity
+    characterization_settings: CharacterizationSettings
 
     def run(self) -> list["CandidateCharacterizationResult | str"]:
         """Return each candidate's characterization result, or the reason to reject it, in the order of `candidates`."""
@@ -67,7 +67,7 @@ class CandidateCharacterizationTask:
             c_max=c_range.c_max,
             solver_ids=solver_ids,
             run_settings=BenchmarkRunSettings(
-                mc_size=self.fidelity.solver_mc_size,
+                mc_size=self.characterization_settings.solver_mc_size,
                 n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
                 root_seed=PIPELINE_ROOT_SEED,
             ),
@@ -87,11 +87,11 @@ class CandidateCharacterizationTask:
             mc_solve_settings = MCSolveSettings.from_test_problem(
                 problem,
                 n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
-                mc_tuples=load_mc_tuples(self.fidelity.snuffled_mc_size),
+                mc_tuples=load_mc_tuples(self.characterization_settings.snuffled_mc_size),
             )
             property_values = []
-            for mc_sample_idx in range(self.fidelity.snuffled_mc_size):
-                result = self.fidelity.snuffled_budget.extract_properties_or_rejection_reason(
+            for mc_sample_idx in range(self.characterization_settings.snuffled_mc_size):
+                result = self.characterization_settings.snuffled_budget.extract_properties_or_rejection_reason(
                     problem, SNUFFLED_PROPERTIES, mc_solve_settings=mc_solve_settings, mc_sample_idx=mc_sample_idx
                 )
                 if isinstance(result, str):

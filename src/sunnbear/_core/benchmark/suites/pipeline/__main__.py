@@ -11,8 +11,8 @@ test problems.
 The command also takes these optional flags:
 
 - ``--n-workers`` sets the number of worker processes that the stages share;
-- ``--draft`` runs the stages in `PipelineMode.DRAFT`, which takes a fraction of a production run's time and applies the
-  same selection rules.
+- ``--fidelity`` sets the `PipelineFidelity`, by the member's name in lower case; the default is ``low``, the fidelity
+  for a quick rerun.
 
 After the run, the command prints 1 line per stage that ran to its end: the number of candidates that it received and
 kept, and its run time. Then, for each such stage that rejected candidates as invalid, it prints:
@@ -29,7 +29,7 @@ from pathlib import Path
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-from .mode import PipelineMode
+from .fidelity import PipelineFidelity
 from .runner import run_pipeline
 
 
@@ -44,16 +44,14 @@ def main() -> None:
     )
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
-    parser.add_argument(
-        "--draft", dest="is_draft", action="store_true", help="do less work in the slowest stages, for a quick rerun"
-    )
+    PipelineFidelity.add_cli_argument(parser)
     args = parser.parse_args()
 
     result = run_pipeline(
         workspace_dir=args.workspace,
         formulas=FormulaRegistry.formulas(),
         n_workers=args.n_workers,
-        mode=PipelineMode.DRAFT if args.is_draft else PipelineMode.PRODUCTION,
+        fidelity=PipelineFidelity.from_cli_name(args.fidelity),
     )
     for manifest in result.manifests:
         print(

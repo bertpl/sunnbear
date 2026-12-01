@@ -17,7 +17,8 @@ import pytest
 from sunnbear._core.benchmark.protocol import CRange
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory, FeatureFidelity
+from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory
+from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, QuotaFulfillment
 from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
@@ -62,7 +63,7 @@ def _finished_state() -> PipelineState:
     problem_ids = accessor.remaining_problem_ids
     accessor.set_characterization_results(
         CharacterizationResults(
-            fidelity=FeatureFidelity.DRAFT,
+            settings=PipelineFidelity.LOW.characterization_settings,
             raw_feature_matrix=example_raw_feature_matrix(problem_ids),
             edis=dict.fromkeys(problem_ids, 10.0),
             n_incorrect_solves_per_config={problem_id: (idx,) for idx, problem_id in enumerate(problem_ids)},
@@ -279,7 +280,7 @@ def test_the_build_details_rebuilt_from_their_files_equal_the_original():
     ]:
         assert getattr(read_back, read_method)() == getattr(build_details, read_method)()
     results, read_back_results = (details.characterization_results() for details in (build_details, read_back))
-    assert read_back_results.fidelity == results.fidelity
+    assert read_back_results.settings == results.settings
     assert read_back_results.raw_feature_matrix.problem_ids == results.raw_feature_matrix.problem_ids
     np.testing.assert_array_equal(read_back_results.raw_feature_matrix.values, results.raw_feature_matrix.values)
     assert read_back_results.edis == results.edis

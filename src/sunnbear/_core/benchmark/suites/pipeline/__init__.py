@@ -12,8 +12,8 @@ information on the candidates that no stage before it dropped, and drops candida
 - `stages` holds the stages, 1 module or subpackage per stage, whose names sort in run order;
 - `BenchmarkSuitesBuildDetailsDeclaration` declares the build details of a run over the shipped test problems as a
   data artifact;
-- `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, in a
-  `PipelineMode` that sets how much work the stages do.
+- `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
+  `PipelineFidelity` that sets how much work the stages do.
 
 Every run recomputes every stage. Maintainers run the pipeline from the command line, as `__main__` describes; it
 writes its outputs to the workspace directory given there, outside the package.
@@ -28,8 +28,8 @@ from .core import (
     PipelineStopError,
     PipelineWorkspace,
 )
-from .diversity_features import DiversityFeatureFactory, FeatureBlock, FeatureFidelity
-from .mode import PipelineMode
+from .diversity_features import CharacterizationSettings, DiversityFeatureFactory, FeatureBlock
+from .fidelity import PipelineFidelity
 from .runner import PipelineRunResult, run_pipeline, run_stages
 from .stages import (
     MAX_BOUND_TO_WIDTH_RATIO,

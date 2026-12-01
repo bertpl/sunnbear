@@ -327,7 +327,7 @@ class BenchmarkSuitesBuildDetails:
 
         - ``run.json`` holds the ids of the finished stages, and the stage that stopped the run and why, or ``null``
           when no stage stopped it;
-        - ``storage.json`` holds the information that is not per candidate: characterization's fidelity and solver ids,
+        - ``storage.json`` holds the information that is not per candidate: characterization's settings and solver ids,
           and the `SuiteSelectionDetails` of each suite;
         - each structure of `PipelineStateStorage` that holds information per candidate is 1 Parquet table, named after
           the structure, with 1 row per candidate that the structure covers and the candidate's id in the column

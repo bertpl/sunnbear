@@ -3,18 +3,17 @@
 import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureFidelity
-from sunnbear._core.benchmark.suites.pipeline.mode import PipelineMode
+from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 from sunnbear._core.benchmark.suites.pipeline.runner import run_pipeline
 from sunnbear._core.problems.core import FormulaRegistry
 
 
 @pytest.mark.only_with_numba_jit
 def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(tmp_path):
-    """On example formula 99.802, the pipeline in draft mode runs the stages in run order on the formula's candidates:
+    """On example formula 99.802, the pipeline at LOW fidelity runs the stages in run order on the formula's candidates:
 
     - every candidate that no stage drops reaches characterization;
-    - characterization runs at its draft fidelity, as its manifest records.
+    - characterization runs at the settings of `PipelineFidelity.LOW`, as its manifest records.
 
     Suite selection then stops the run, because the candidates are too few for 2 benchmark suites of 64, so suite
     selection writes no manifest.
@@ -31,7 +30,7 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
         workspace_dir=tmp_path,
         formulas=formulas,
         n_workers=2,
-        mode=PipelineMode.DRAFT,
+        fidelity=PipelineFidelity.LOW,
     )
 
     # --- assert -----------------------
@@ -43,7 +42,7 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
     assert stop.reason.endswith("fewer than the 128 that 2 benchmark suites of 64 test problems need.")
     n_candidates = sum(len(formula.build_all_candidates()) for formula in formulas)
     assert manifests[0].n_candidates_out == n_candidates
-    assert manifests[2].parameters == {"fidelity": FeatureFidelity.DRAFT.name}
+    assert manifests[2].parameters == PipelineFidelity.LOW.characterization_settings.to_json_values()
     drops = [
         result.build_details.drop_of(candidate.id)
         for formula in formulas

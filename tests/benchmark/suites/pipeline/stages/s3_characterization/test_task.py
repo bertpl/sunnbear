@@ -1,5 +1,5 @@
 """`CandidateCharacterizationTask` returns, for each of its candidates in their order, a characterization result or the
-reason to reject the candidate, and runs snuffled's analyses as its fidelity sets them."""
+reason to reject the candidate, and runs snuffled's analyses at the tuple set size and budget of the task's settings."""
 
 import math
 
@@ -11,8 +11,8 @@ from sunnbear._core.benchmark.protocol import CRange, MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
     DiversityFeatureFactory,
-    FeatureFidelity,
 )
+from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
 from sunnbear._core.benchmark.suites.pipeline.stages.s3_characterization import (
     CandidateCharacterizationResult,
@@ -43,7 +43,7 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
             (ProblemId.from_string(problem_id), CRange(c_min=-0.5, c_max=0.5))
             for problem_id in ["f99.961", "f99.962", "f99.963"]
         ),
-        fidelity=FeatureFidelity.DRAFT,
+        characterization_settings=PipelineFidelity.LOW.characterization_settings,
     )
 
     # --- act --------------------------
@@ -63,10 +63,14 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
     assert reason_of_zeros == "snuffled_max_zero_width_too_large"
 
 
-@pytest.mark.parametrize("fidelity", list(FeatureFidelity))
-def test_the_task_runs_the_snuffled_analyses_of_its_fidelity(isolated_formula_registry, monkeypatch, fidelity):
+@pytest.mark.parametrize(
+    "settings",
+    [fidelity.characterization_settings for fidelity in PipelineFidelity],
+    ids=[fidelity.name for fidelity in PipelineFidelity],
+)
+def test_the_task_runs_the_snuffled_analyses_of_its_settings(isolated_formula_registry, monkeypatch, settings):
     """The task runs 1 analysis at each tuple of the shipped Monte Carlo tuple set of size `snuffled_mc_size`, in the
-    order of the tuples, each at the fidelity's budget, and puts the analyses' properties in the snuffled features."""
+    order of the tuples, each at the settings' budget, and puts the analyses' properties in the snuffled features."""
     # --- arrange ----------------------
     define_formula_cls((99, 964), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     analyses = []
@@ -77,15 +81,17 @@ def test_the_task_runs_the_snuffled_analyses_of_its_fidelity(isolated_formula_re
 
     monkeypatch.setattr(SnuffledAnalysisBudget, "extract_properties_or_rejection_reason", record_analysis)
     c_range = CRange(c_min=-0.5, c_max=0.5)
-    task = CandidateCharacterizationTask(candidates=((ProblemId.from_string("f99.964"), c_range),), fidelity=fidelity)
+    task = CandidateCharacterizationTask(
+        candidates=((ProblemId.from_string("f99.964"), c_range),), characterization_settings=settings
+    )
 
     # --- act --------------------------
     [characterization] = task.run()
 
     # --- assert -----------------------
-    snuffled_v_values = load_mc_tuples(fidelity.snuffled_mc_size).v
+    snuffled_v_values = load_mc_tuples(settings.snuffled_mc_size).v
     assert [(budget, mc_sample_idx) for budget, mc_sample_idx, _ in analyses] == [
-        (fidelity.snuffled_budget, mc_sample_idx) for mc_sample_idx in range(fidelity.snuffled_mc_size)
+        (settings.snuffled_budget, mc_sample_idx) for mc_sample_idx in range(settings.snuffled_mc_size)
     ]
     assert [c for _, _, c in analyses] == list(MCSolveSettings.map_v_onto_c_range(snuffled_v_values, c_range))
     assert isinstance(characterization, CandidateCharacterizationResult)

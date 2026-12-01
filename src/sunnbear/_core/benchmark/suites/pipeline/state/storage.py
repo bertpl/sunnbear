@@ -104,7 +104,7 @@ class PipelineStateStorage:
         }
 
     def _json_contents(self) -> dict[str, Any]:
-        """Return the structures that are not tables, and characterization's solver ids and fidelity, as JSON."""
+        """Return the structures that are not tables, and characterization's solver ids and settings, as JSON."""
         if self.characterization_results is not None:
             characterization_results = self.characterization_results.to_json_values()
         else:
