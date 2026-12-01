@@ -135,8 +135,8 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
     ],
 )
 def test_invalid_core_slug_is_rejected_when_built(role, core_slug, message):
-    """Building a config whose `core_slug` does not fit its role, or is not a lowercase identifier, raises
-    ``ValueError`` that names the defect."""
+    """Building a config whose `core_slug` is missing on a core config, set on a config of another role, or not a
+    lowercase identifier, raises ``ValueError`` that names the defect."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         SolverConfig(

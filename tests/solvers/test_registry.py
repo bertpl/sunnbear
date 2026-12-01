@@ -199,7 +199,7 @@ def test_duplicate_solver_id_is_rejected():
         (SolverRole.BUILTIN_CORE, "brent", "Duplicate core_slug 'brent'"),
     ],
 )
-def test_config_that_clashes_with_a_registered_config_is_rejected(role, core_slug, message):
+def test_second_baseline_or_duplicate_core_slug_is_rejected(role, core_slug, message):
     """Declaring a second config with role ``BUILTIN_BASELINE``, or a core config with the ``core_slug`` of a
     registered core config, raises ``ValueError``."""
     # --- arrange ----------------------

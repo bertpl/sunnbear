@@ -54,10 +54,10 @@ class SolverConfig:
         summary: One sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
             (`LatexTemplate`), with its math as ``$…$``. Every built-in config has one; a config declared outside
             sunnbear may leave it ``None``.
-        core_slug: The config's short name, such as ``toms748``, in a plot or list of only the core configs, whose role
-            characterizes the test problems; a lowercase identifier, unique among them. Core configs set it by hand,
-            because 2 core configs of 1 solver would share a slug derived from `Solver.name`; other configs leave it
-            ``None``.
+        core_slug: The config's short name, such as ``toms748``, for plots and lists that show only the core configs:
+            the configs whose role is used to characterize the test problems. It is a lowercase identifier, unique among
+            the core configs, set by hand on core configs only, because 2 core configs of 1 solver would share a slug
+            derived from `Solver.name`.
         declaring_module_name: The module of the declaring `SolverConfigsDeclaration` subclass, which a benchmark worker
             imports to register the config in its own process.
     """
