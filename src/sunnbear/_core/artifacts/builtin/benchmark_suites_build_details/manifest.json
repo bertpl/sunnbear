@@ -8,7 +8,7 @@
   "built_with": {
     "max-div": "0.21.8",
     "snuffled": "0.1.11",
-    "sunnbear": "0.4.21+dev"
+    "sunnbear": "0.4.22"
   },
   "content_hash": "e2497c4dc35bd6b43253f10acc1db9941169de408ae1ad2453a495ad64755e7d",
   "files": [
