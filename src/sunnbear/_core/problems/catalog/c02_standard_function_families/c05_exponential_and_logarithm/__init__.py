@@ -15,7 +15,7 @@ Instead, each formula's parameters set its interval, and for some formulas also 
 
 The formulas differ in how ``c`` enters:
 
-- **Most formulas shift ``x``.** Each keeps its form, and ``c`` moves the root along the curve.
+- **In most formulas, ``c`` shifts ``x``.** The function keeps its form, and ``c`` moves the root along the curve.
 - **`Logarithm` adds ``c`` to the function value instead.** A shift of ``x`` would move the singularity into the
   interval.
 """

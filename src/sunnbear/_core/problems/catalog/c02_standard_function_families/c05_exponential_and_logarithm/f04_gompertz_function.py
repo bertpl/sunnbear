@@ -21,10 +21,14 @@ class GompertzFunction(Formula):
     The Gompertz function ``A*exp(-B*exp(-k*x))`` is a double exponential: flat toward 0 on the left and toward 1 on
     the right, and asymmetric around its inflection.
 
-    Its 3 constants reduce to ``G``: ``A`` scales f, ``k`` scales x and ``B`` shifts x, and none of them changes a
-    root-finding problem on an interval that scales with x.
+    The 3 constants of the Gompertz function reduce to ``G``, because none of them changes a root-finding problem on an
+    interval that scales and shifts with x:
 
-    - ``x0`` is the location of ``G``'s inflection, relative to the root. It sets where on the curve the root lies,
+    - ``A`` scales f;
+    - ``k`` scales x;
+    - ``B`` shifts x.
+
+    - ``x0`` is the location of ``G``'s inflection, relative to the root. ``x0`` sets where on the curve the root lies,
       at the level ``G(-x0)``:
 
       - for a large ``x0``, far out in the flat left tail;
@@ -37,9 +41,9 @@ class GompertzFunction(Formula):
     The function is computed as ``G(-x0)*expm1(-exp(x0)*expm1(-(x - c)))``, which equals ``G(x - c - x0) - G(-x0)``.
     Subtracting the 2 values of ``G`` would cancel their leading digits next to a root at a level close to 1.
 
-    The root lies where ``x - c = 0``, and ``x - c`` is exact next to the root, because ``x`` and ``c`` are then close.
-    A root at ``x = x0 + c`` would need ``(x - c) - x0``, which rounds to exactly 0 on an interval of x about 1 ulp of
-    ``x0`` wide around the root.
+    The formula puts the root at ``x = c``, not at the inflection, because ``x - c`` is exact next to the root, where
+    ``x`` and ``c`` are close. A root at the inflection ``x = x0 + c`` would need ``(x - c) - x0``, which rounds to
+    exactly 0 on an interval of x about 1 ulp of ``x0`` wide around the root.
 
     References:
         - Gompertz, B. (1825). On the nature of the function expressive of the law of human mortality, and on a new
@@ -91,7 +95,8 @@ class GompertzFunction(Formula):
           changes little.
         - ``a`` and ``b`` run over the same ranges as the subset of `Exponential`.
 
-        No case of the formula is canonical, so the recipe holds no sweep of 1 parameter.
+        No value of a parameter stands out as the one to hold fixed, so the recipe holds no sweep of 1
+        parameter.
         """
         return (
             ParamSubsetGrid(

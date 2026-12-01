@@ -15,10 +15,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 )
 def test_exponential_and_gompertz_function_have_the_sign_of_x_minus_c_next_to_their_roots(formula_number, c):
     """`Exponential` and `GompertzFunction` are 0 at their root ``x = c`` and have the sign of ``x - c`` at the floats
-    next to the root, also where the root of `GompertzFunction` lies at a level close to 1.
+    next to the root, also where the root of `GompertzFunction` lies where the Gompertz curve is close to 1.
 
-    `GompertzFunction` takes no ``c = 0``: next to a root at 0 the floats are subnormal, and the function underflows to
-    0 there.
+    The test leaves out ``c = 0`` for `GompertzFunction`: next to a root at 0 the floats are subnormal, and the function
+    underflows to 0 there.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -52,9 +52,11 @@ def test_logarithm_is_minus_1_plus_c_and_1_plus_c_at_its_bounds_and_0_at_its_roo
 
 def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
     """At ``c = 0``, `LambertWEquation` is 0 at its root ``x = d - 1`` and has the sign of x minus the root at the
-    floats next to the root, also where the root lies next to the minimum of ``u*exp(u)``.
+    floats next to the root, also for a small ``d``, where the root lies next to the minimum of ``u*exp(u)``, with
+    ``u = x - d*c``.
 
-    Only ``c = 0`` gives a root that is exactly a float: for any other ``c``, ``d - 1 + d*c`` is rounded.
+    Only at ``c = 0`` is the root exactly a float: ``parametrized_fun`` computes ``r`` as the same float ``d - 1`` that
+    the test passes as x, so ``u - r`` is exactly 0. For any other ``c``, ``x - d*c`` is rounded.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 3))

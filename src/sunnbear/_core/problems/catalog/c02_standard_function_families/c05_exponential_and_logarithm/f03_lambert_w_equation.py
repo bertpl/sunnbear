@@ -27,7 +27,7 @@ class LambertWEquation(Formula):
     ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the principal branch of ``W`` starts, so on ``[-1, b]``
     the function increases and has 1 root.
 
-    - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root at ``c = 0``, any value above 0. For a small
+    - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0. For a small
       ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is small.
     - ``b`` is the upper bound of the interval, above the root ``d - 1``.
 
@@ -87,7 +87,8 @@ class LambertWEquation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of a spread subset of the pairs of ``d`` and ``b``.
 
-        No case of the formula is canonical, so the recipe holds no sweep of 1 parameter. A pair with ``d - 1 >= b``
+        No value of a parameter stands out as the one to hold fixed, so the recipe holds no sweep of 1
+        parameter. A pair with ``d - 1 >= b``
         puts the root outside the interval, so some of the pairs are invalid.
         """
         return (
