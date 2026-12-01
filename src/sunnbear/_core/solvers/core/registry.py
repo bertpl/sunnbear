@@ -49,15 +49,14 @@ class SolverConfigRegistry:
             raise ValueError(
                 f"Only one config may have role BUILTIN_BASELINE: {config.solver_id} and {baseline.solver_id}."
             )
-        same_core_slug_ids = [
-            other.solver_id
-            for other in cls._configs_by_id.values()
-            if config.core_slug is not None and other.core_slug == config.core_slug
-        ]
-        if same_core_slug_ids:
-            raise ValueError(
-                f"Duplicate core_slug {config.core_slug!r}: {config.solver_id} and {same_core_slug_ids[0]}."
-            )
+        if config.core_slug is not None:
+            same_core_slug_ids = [
+                other.solver_id for other in cls._configs_by_id.values() if other.core_slug == config.core_slug
+            ]
+            if same_core_slug_ids:
+                raise ValueError(
+                    f"Duplicate core_slug {config.core_slug!r}: {config.solver_id} and {same_core_slug_ids[0]}."
+                )
         cls._configs_by_id[config.solver_id] = config
 
     @classmethod

@@ -134,9 +134,9 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
         (SolverRole.BUILTIN_CORE, "Weighted split", "core_slug must hold only a-z, 0-9 and _"),
     ],
 )
-def test_core_slug_that_does_not_fit_the_role_is_rejected_when_built(role, core_slug, message):
-    """Building a core config without a `core_slug`, another config with one, or a `core_slug` that is not a lowercase
-    identifier raises ``ValueError`` that names the defect."""
+def test_invalid_core_slug_is_rejected_when_built(role, core_slug, message):
+    """Building a config whose `core_slug` does not fit its role, or is not a lowercase identifier, raises
+    ``ValueError`` that names the defect."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         SolverConfig(

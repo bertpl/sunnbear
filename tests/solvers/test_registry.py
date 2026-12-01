@@ -192,43 +192,30 @@ def test_duplicate_solver_id_is_rejected():
 
 
 @pytest.mark.usefixtures("isolated_solver_config_registry")
-def test_second_baseline_is_rejected():
-    """Declaring a second config with role ``BUILTIN_BASELINE`` raises ``ValueError``."""
+@pytest.mark.parametrize(
+    "role, core_slug, message",
+    [
+        (SolverRole.BUILTIN_BASELINE, None, "Only one config may have role BUILTIN_BASELINE"),
+        (SolverRole.BUILTIN_CORE, "brent", "Duplicate core_slug 'brent'"),
+    ],
+)
+def test_config_that_clashes_with_a_registered_config_is_rejected(role, core_slug, message):
+    """Declaring a second config with role ``BUILTIN_BASELINE``, or a core config with the ``core_slug`` of a
+    registered core config, raises ``ValueError``."""
     # --- arrange ----------------------
     namespace = {
         "__module__": "sunnbear.hypothetical_solvers",
         "configs": (
             SolverConfig(
                 solver_cls=WeightedSplitSolver,
-                role=SolverRole.BUILTIN_BASELINE,
+                role=role,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
+                core_slug=core_slug,
             ),
         ),
     }
 
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match="Only one config may have role BUILTIN_BASELINE"):
-        define_configs_declaration(namespace)
-
-
-@pytest.mark.usefixtures("isolated_solver_config_registry")
-def test_duplicate_core_slug_is_rejected():
-    """Declaring a core config with the ``core_slug`` of a registered core config raises ``ValueError``."""
-    # --- arrange ----------------------
-    namespace = {
-        "__module__": "sunnbear.hypothetical_solvers",
-        "configs": (
-            SolverConfig(
-                solver_cls=WeightedSplitSolver,
-                role=SolverRole.BUILTIN_CORE,
-                solver_kwargs={"weight": 0.5},
-                readable_name="Weighted split",
-                core_slug="brent",
-            ),
-        ),
-    }
-
-    # --- act / assert -----------------
-    with pytest.raises(ValueError, match="Duplicate core_slug 'brent'"):
+    with pytest.raises(ValueError, match=message):
         define_configs_declaration(namespace)

@@ -29,7 +29,7 @@ from .solver import Solver
 # member of one of these types, such as a `StrEnum` member, counts as its type; the id shows its plain value.
 _SOLVER_KWARG_VALUE_TYPES = (bool, int, float, str)
 
-# A core slug is a lowercase identifier, as a solver's name is.
+# A core slug is a lowercase identifier, as `Solver.name` is.
 _CORE_SLUG_PATTERN = re.compile(r"[a-z0-9_]+")
 
 
@@ -54,9 +54,10 @@ class SolverConfig:
         summary: One sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
             (`LatexTemplate`), with its math as ``$…$``. Every built-in config has one; a config declared outside
             sunnbear may leave it ``None``.
-        core_slug: The config's short name where a plot or a list shows only the core configs, such as ``toms748``; a
-            lowercase identifier, unique among the core configs. A core config sets it by hand, because a later core
-            config of the same solver would share a name derived from the solver; any other config leaves it ``None``.
+        core_slug: The config's short name, such as ``toms748``, in a plot or list of only the core configs, whose role
+            characterizes the test problems; a lowercase identifier, unique among them. Core configs set it by hand,
+            because 2 core configs of 1 solver would share a slug derived from `Solver.name`; other configs leave it
+            ``None``.
         declaring_module_name: The module of the declaring `SolverConfigsDeclaration` subclass, which a benchmark worker
             imports to register the config in its own process.
     """
@@ -74,13 +75,13 @@ class SolverConfig:
         """Check that ``solver_cls`` is a concrete `Solver` subclass, and that ``solver_kwargs`` fit its ``__init__``.
 
         Each ``solver_kwargs`` value must also have a type that `solver_id` can write as text, and ``core_slug`` must
-        be set exactly for a core config.
+        be set on every core config and on no other config.
 
         Raises:
             TypeError: If ``solver_cls`` is not a concrete `Solver` subclass, if a ``solver_kwargs`` value is not a
                 bool, int, float, or str, or if ``solver_kwargs`` do not fit ``solver_cls.__init__``.
-            ValueError: If a core config has no ``core_slug``, another config has one, or ``core_slug`` is not a
-                lowercase identifier.
+            ValueError: If a core config has no ``core_slug``, a config of another role has one, or ``core_slug`` is
+                not a lowercase identifier.
         """
         if not (isinstance(self.solver_cls, type) and issubclass(self.solver_cls, Solver)):
             raise TypeError(f"SolverConfig: solver_cls must be a Solver subclass (got {self.solver_cls!r}).")
