@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import power_axis
+from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 # The function's absolute value never exceeds this limit: next to the pole, where ``abs(z)^(-p)`` would exceed this
 # limit, the function returns this limit with the sign of ``z``.
@@ -82,11 +82,12 @@ class SignedReciprocalPower(Formula):
         """Return the recipe that sweeps ``p`` from 10^-3 to 10^3.
 
         At the low end the function is close to the step ``sign(z)``. At the high end its absolute value is
-        `MAX_ABS_VALUE` on most of the interval.
+        `MAX_ABS_VALUE` on most of the interval. ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`.
         """
         return (
             ParamProductGrid(
-                axes=(power_axis(-3.0, 3.0),), summary=r"The sweep of $\param{p}$ from $10^{-3}$ to $10^{3}$."
+                axes=(power_axis(-3.0, 3.0, log10_step=FINE_LOG10_POWER_STEP),),
+                summary=r"The sweep of $\param{p}$ from $10^{-3}$ to $10^{3}$.",
             ),
         )
 

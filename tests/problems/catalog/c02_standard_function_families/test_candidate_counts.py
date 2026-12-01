@@ -10,10 +10,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
 #   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
 # - `Quartic` (2.1.7) has the 250 tuples of its subset grid.
-# - `NearEdgePower` (2.3.3) has 81 candidates whose interval starts at the edge of the power's domain, and 63 whose
-#   interval starts near it.
-# - `NearPolePower` (2.3.4) sweeps 81 powers at each of 6 distances from the pole to the lower bound, of which 63 pairs
-#   have no root inside the interval.
+# - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 of the
+#   41 powers times 17 distances whose interval starts near it.
+# - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154
+#   pairs have no root inside the interval.
+# - `FarRootPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
 # - `Sine` (2.6.1) has 219 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 300 from the sweep of ``d``.
 # - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.
@@ -61,9 +62,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 2, 10), 20, id="second_wilkinson"),
     pytest.param((2, 3, 1), 121, id="signed_power_1"),
     pytest.param((2, 3, 2), 121, id="signed_power_2"),
-    pytest.param((2, 3, 3), 81 + 63, id="near_edge_power"),
-    pytest.param((2, 3, 4), 81 * 6 - 63, id="near_pole_power"),
-    pytest.param((2, 3, 5), 61, id="signed_reciprocal_power"),
+    pytest.param((2, 3, 3), 161 + 399, id="near_edge_power"),
+    pytest.param((2, 3, 4), 81 * 17 - 154, id="near_pole_power"),
+    pytest.param((2, 3, 5), 121, id="signed_reciprocal_power"),
+    pytest.param((2, 3, 6), 16 * 17, id="far_root_power"),
     pytest.param((2, 4, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 4, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 4, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
