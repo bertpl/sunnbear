@@ -71,7 +71,8 @@ def test_the_series_refuses_an_invalid_declaration(changes, message_expected):
 
 
 def test_the_series_keeps_its_aliases_read_only():
-    """A series' `aliases_by_size` refuses a change, and does not follow a change to the mapping that created it."""
+    """A series' `aliases_by_size` refuses a change, and keeps its contents when the dict passed at the series' creation
+    changes afterwards."""
     # --- arrange ----------------------
     aliases_by_size = {4: ("ex-large",)}
     series = dataclasses.replace(_EXAMPLE_SERIES, aliases_by_size=aliases_by_size)

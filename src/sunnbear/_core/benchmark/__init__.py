@@ -9,8 +9,8 @@ It holds:
   directory, and `load_results`, which reads 1 or more runs back as 1 table;
 - `aggregation`: `add_derived_results`, which adds derived columns, such as flop costs, to a results table, and
   `summarize_results`, which summarizes a results table per group;
-- `suites`: `BenchmarkSuite` and the series of benchmark suites that sunnbear builds, which this package re-exports;
-  and the benchmark suite pipeline, the maintainer tooling that builds those suites.
+- `suites`: `BenchmarkSuite` and the series of benchmark suites that sunnbear builds, both of which this package
+  re-exports, and the benchmark suite pipeline, the maintainer tooling that builds those suites.
 
 Importing it registers the `mc_tuples` artifact declaration with `ArtifactRegistry`.
 """

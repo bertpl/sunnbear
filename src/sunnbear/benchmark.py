@@ -14,7 +14,7 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
   function evaluations, and `is_solution_correct` checks whether a root lies within `xtol` of a solver's answer;
 - `DEFAULT_N_BISECTION_FEVALS` is the default of `run_benchmark`'s `n_bisection_fevals`, the number of function
   evaluations that bisection spends to reach each solve's `xtol`;
-- every solve's evaluation budget, `max_fevals_for(n_bisection_fevals=...)`, is `MAX_FEVALS_FACTOR` times
+- `max_fevals_for(n_bisection_fevals=...)` returns every solve's evaluation budget, `MAX_FEVALS_FACTOR` times
   `n_bisection_fevals`;
 - `BenchmarkSuite` is a named selection of test problems to benchmark solvers on; `built_in_benchmark_suite_series()`
   returns the series of benchmark suites that sunnbear builds, each a `BenchmarkSuiteSeries`;

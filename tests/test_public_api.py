@@ -95,7 +95,7 @@ def test_public_module_has_no_public_attribute_beyond_its_all(public_module):
 
 
 def test_problems_module_exports_every_name_of_its_implementation_module():
-    """`sunnbear.problems` exports every public name of `sunnbear._core.problems.core`, so that the formula catalog
-    stays whole in the main API."""
+    """`sunnbear.problems` exports every public name of `sunnbear._core.problems.core`, so that no part of the
+    formula catalog is missing from it."""
     # --- act / assert -----------------
     assert set(sunnbear.problems.__all__) == _public_names(sunnbear._core.problems.core)

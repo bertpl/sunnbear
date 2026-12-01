@@ -5,8 +5,8 @@ The artifact holds the build details of a benchmark suite pipeline run over the 
 in the package.
 
 A consumer reads the artifact through `load_benchmark_suites_build_details` and the read methods of the
-`BenchmarkSuitesBuildDetails` that it returns, not by parsing the files: the layout of the files may change between
-sunnbear versions.
+`BenchmarkSuitesBuildDetails` that the function returns, not by parsing the files: the layout of the files may change
+between sunnbear versions.
 """
 
 from collections.abc import Mapping
