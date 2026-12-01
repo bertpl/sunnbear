@@ -1,9 +1,12 @@
 """This module simplifies a polyline: it keeps as few of its points as a tolerance on the dropped points allows.
 
-The rule runs from left to right. The segment from the last kept point to point ``j`` replaces the points between them
-while each of them lies within the tolerance of that segment. At the first ``j`` where 1 of them does not, point
-``j - 1`` is kept and starts the next segment. So every dropped point lies within the tolerance of the segment between
-the kept points on each side of it.
+The rule runs from left to right:
+
+- starting from the last kept point, the candidate end ``j`` moves right as long as every point between the last kept
+  point and ``j`` lies within the tolerance of the segment between those 2 points;
+- at the first ``j`` where a point between them lies farther away, point ``j - 1`` is kept and starts the next segment.
+
+So every dropped point lies within the tolerance of the segment between the kept points on each side of it.
 
 A NaN y-value marks a gap. The finite points at both ends of a stretch without gaps are always kept, and of each
 stretch of NaN values, the first point is kept, so that a reader of the kept points sees where a gap starts.
@@ -14,7 +17,7 @@ import math
 import numba
 import numpy as np
 
-# The factor by which `simplify_polyline` widens the tolerance, each time the kept points exceed `max_n_points`.
+# The factor by which `simplify_polyline` widens the tolerance, each time more than `max_n_points` points are kept.
 TOLERANCE_GROWTH_FACTOR = 1.25
 
 
@@ -22,21 +25,27 @@ def simplify_polyline(x: np.ndarray, y: np.ndarray, *, tolerance: float, max_n_p
     """Return the indices of the points to keep, and the tolerance at which at most `max_n_points` of them remain.
 
     While more than `max_n_points` points remain, the tolerance grows by `TOLERANCE_GROWTH_FACTOR` and the rule of the
-    module docstring runs again on all points. It stops growing once the tolerance exceeds the diagonal of the points'
-    bounding box, where only the ends of each stretch and the first point of each gap remain; that many points can
-    exceed `max_n_points`.
+    module docstring runs again on all points.
+
+    The tolerance stops growing once it exceeds the diagonal of the finite points' bounding box. At that tolerance, only
+    the 2 ends of each stretch without gaps and the first point of each gap remain, and their number can still exceed
+    `max_n_points`.
 
     Args:
         x: The x-values, in strictly ascending order, in units in which `tolerance` applies to both axes.
         y: The y-values, in the same units, NaN at a gap.
         tolerance: The largest distance of a dropped point from the segment that replaces it.
-        max_n_points: The largest number of points to keep.
+        max_n_points: The largest number of points to keep, unless the ends of the stretches and the first points of
+            the gaps alone exceed it.
 
     Returns:
         The indices of the kept points in ascending order, and the tolerance that kept them.
     """
-    finite = ~np.isnan(y)
-    diagonal = math.hypot(np.ptp(x[finite]), np.ptp(y[finite])) if finite.any() else 0.0
+    is_finite = ~np.isnan(y)
+    if is_finite.any():
+        diagonal = math.hypot(np.ptp(x[is_finite]), np.ptp(y[is_finite]))
+    else:
+        diagonal = 0.0
     kept_idxs = _select_points_within_tolerance(x, y, tolerance)
     while len(kept_idxs) > max_n_points and tolerance <= diagonal:
         tolerance *= TOLERANCE_GROWTH_FACTOR
@@ -47,7 +56,6 @@ def simplify_polyline(x: np.ndarray, y: np.ndarray, *, tolerance: float, max_n_p
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# The 2 functions below are module-level because numba compiles functions, not methods.
 @numba.njit
 def _select_points_within_tolerance(x: np.ndarray, y: np.ndarray, tolerance: float) -> np.ndarray:
     """Return the indices of the points that the module docstring's rule keeps, at `tolerance`.

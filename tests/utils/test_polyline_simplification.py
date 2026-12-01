@@ -1,4 +1,4 @@
-"""`simplify_polyline` keeps the points of the module docstring's rule, and widens the tolerance to fit a largest count.
+"""`simplify_polyline` keeps the points of its module's rule, and widens the tolerance to fit `max_n_points`.
 
 The numba-compiled selection is compared with a plain-Python version of the rule, which checks every point between the
 last kept point and each candidate end.
@@ -123,7 +123,8 @@ def test_simplify_polyline_widens_the_tolerance_until_the_points_fit():
 
 
 def test_simplify_polyline_stops_widening_past_the_bounding_box():
-    """When the ends of the stretches and the gaps' first points exceed `max_n_points`, the widening stops."""
+    """When the ends of the stretches without gaps and the first points of the gaps number more than `max_n_points`, the
+    tolerance stops growing past the bounding box's diagonal."""
     # --- arrange ----------------------
     x = np.linspace(0.0, 1.0, 7)
     y = np.array([0.0, np.nan, 0.5, np.nan, 1.0, np.nan, 0.0])

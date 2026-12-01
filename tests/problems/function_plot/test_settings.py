@@ -1,4 +1,4 @@
-"""`FunctionPlotSettings` refuses a setting outside its range, resolves its defaults, and maps to plot coordinates."""
+"""`FunctionPlotSettings` refuses settings outside their range, resolves its defaults, and maps points to a plot."""
 
 import numpy as np
 import pytest
@@ -17,8 +17,8 @@ from sunnbear._core.problems.function_plot import FunctionPlotSettings
         pytest.param({"plot_tolerance": 0.0}, "plot_tolerance must lie between 0 and 1", id="plot_tolerance"),
         pytest.param({"n_grid_intervals": 0}, "n_grid_intervals must be at least 1", id="n_grid_intervals"),
         pytest.param({"max_n_points_per_curve": 1}, "max_n_points_per_curve must be at least 2", id="max_n_points"),
-        pytest.param({"y_range_percentiles": (90.0, 10.0)}, "y_range_percentiles must rise", id="percentiles"),
-        pytest.param({"y_range_margin": -1.0}, "y_range_margin must not be negative", id="margin"),
+        pytest.param({"y_range_percentiles": (90.0, 10.0)}, "y_range_percentiles must be ascending", id="percentiles"),
+        pytest.param({"y_range_margin_factor": -1.0}, "y_range_margin_factor must not be negative", id="margin"),
     ],
 )
 def test_settings_refuse_a_setting_outside_its_range(changes, message_expected):
@@ -48,11 +48,12 @@ def test_settings_resolve_the_x_grid(changes, x_range_expected, n_grid_intervals
     assert (settings.x_range, settings.n_grid_intervals) == (x_range_expected, n_grid_intervals_expected)
 
 
-def test_settings_refuse_an_x_range_beyond_the_interval():
-    """An x-range that reaches beyond the test problem's interval raises `ValueError`."""
+@pytest.mark.parametrize("x_range", [(-3.0, 1.0), (-1.0, 3.0), (-3.0, 3.0)])
+def test_settings_refuse_an_x_range_beyond_the_interval(x_range):
+    """An x-range that reaches beyond the test problem's interval at either end raises `ValueError`."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="reaches beyond"):
-        FunctionPlotSettings(x_range=(-3.0, 1.0)).with_resolved_x_grid(interval=(-2.0, 2.0))
+        FunctionPlotSettings(x_range=x_range).with_resolved_x_grid(interval=(-2.0, 2.0))
 
 
 @pytest.mark.parametrize(
@@ -60,7 +61,7 @@ def test_settings_refuse_an_x_range_beyond_the_interval():
     [
         # The 10th and 90th percentiles are 10 and 90, so the margin adds 80 at each side.
         pytest.param(np.arange(101.0), (-70.0, 170.0), id="percentiles"),
-        # More than 90 % of the values are 1, so the percentiles coincide, and the range of the values serves.
+        # More than 90 % of the values are 1, so the percentiles coincide, and the y-range is the range of the values.
         pytest.param(np.array([0.0] + [1.0] * 19), (0.0, 1.0), id="step"),
         pytest.param(np.array([np.nan, 3.0, 3.0]), (2.5, 3.5), id="constant"),
     ],

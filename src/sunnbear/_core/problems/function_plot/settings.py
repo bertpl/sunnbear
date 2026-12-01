@@ -17,24 +17,29 @@ class FunctionPlotSettings(BaseModel):
     """`FunctionPlotSettings` holds the settings of a test problem's plot.
 
     A field left at ``None`` takes its default when `compute_function_plot_info` resolves the settings, and the
-    `FunctionPlotInfo` that it returns holds the resolved copy, with every field set.
+    `FunctionPlotInfo` that `compute_function_plot_info` returns holds the resolved copy, with every field set.
 
     The tolerance applies in plot coordinates: x as a share of the x-range, and y clipped to the y-range and as a share
-    of it. So 1 tolerance serves both axes.
+    of it. So the same tolerance applies to both axes.
 
     Attributes:
         x_range: The x-range of the plot, inside the test problem's interval; default: the interval.
-        y_range: The y-range of the plot; default: calibrated from the values of all curves on their even grids, from
-            the percentile pair `y_range_percentiles`, widened by `y_range_margin` times their span at each side. Where
-            that span is 0, the range of the finite values; where that is 0 too, a span of 1 around the value.
-        plot_tolerance: The largest distance, in plot coordinates, of a curve's true value at a grid point from the
-            line between the curve's points.
+        y_range: The y-range of the plot; default: calibrated from the values of all curves on their even grids:
+
+            - the range between the 2 percentiles of `y_range_percentiles`, widened at each side by
+              `y_range_margin_factor` times the span between them;
+            - the range of the finite values, where that span is 0;
+            - a span of 1 centered on the value, where all finite values are equal.
+        plot_tolerance: The largest distance, in plot coordinates, of a curve's value at a grid point from the line
+            between the 2 kept points on each side of it.
         n_grid_intervals: The number of equal intervals of the even grid on which each curve is evaluated; default:
-            ``ceil(2 / plot_tolerance)``, so that the grid places a jump within the tolerance.
-        max_n_points_per_curve: The largest number of points per curve; a curve with more points widens its own
-            tolerance until they fit, as `FunctionPlotCurve.plot_tolerance_used` reports.
+            ``ceil(2 / plot_tolerance)``, so that grid points lie at most half the tolerance apart in plot coordinates,
+            and the grid locates a jump to within the tolerance.
+        max_n_points_per_curve: The largest number of points per curve; for a curve that keeps more points, the
+            tolerance is widened until at most this many remain, as `FunctionPlotCurve.plot_tolerance_used` reports.
         y_range_percentiles: The lower and upper percentile, from 0 to 100, of the calibrated y-range.
-        y_range_margin: The multiple of the percentiles' span that the calibrated y-range adds at each side.
+        y_range_margin_factor: The margin at each side of the calibrated y-range, as a multiple of the span between
+            the percentiles.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -45,7 +50,7 @@ class FunctionPlotSettings(BaseModel):
     n_grid_intervals: int | None = None
     max_n_points_per_curve: int = 1000
     y_range_percentiles: tuple[float, float] = (10.0, 90.0)
-    y_range_margin: float = 1.0
+    y_range_margin_factor: float = 1.0
 
     @model_validator(mode="after")
     def _check_values(self) -> Self:
@@ -65,9 +70,11 @@ class FunctionPlotSettings(BaseModel):
         elif self.max_n_points_per_curve < 2:
             raise ValueError(f"max_n_points_per_curve must be at least 2 (got {self.max_n_points_per_curve}).")
         elif not 0.0 <= lower_percentile < upper_percentile <= 100.0:
-            raise ValueError(f"y_range_percentiles must rise within 0 to 100 (got {self.y_range_percentiles}).")
-        elif self.y_range_margin < 0.0:
-            raise ValueError(f"y_range_margin must not be negative (got {self.y_range_margin}).")
+            raise ValueError(
+                f"y_range_percentiles must be ascending and lie within 0 to 100 (got {self.y_range_percentiles})."
+            )
+        elif self.y_range_margin_factor < 0.0:
+            raise ValueError(f"y_range_margin_factor must not be negative (got {self.y_range_margin_factor}).")
         else:
             return self
 
@@ -78,10 +85,11 @@ class FunctionPlotSettings(BaseModel):
         """Return a copy with `x_range` and `n_grid_intervals` set, from the test problem's interval and the tolerance.
 
         Raises:
-            ValueError: If `x_range` reaches beyond `interval`: a formula guards its poles only inside its interval.
+            ValueError: If `x_range` reaches beyond `interval`: a formula is built to return a finite value only inside
+                its interval.
         """
         x_range = self.x_range if self.x_range is not None else interval
-        if not interval[0] <= x_range[0] and x_range[1] <= interval[1]:
+        if not (interval[0] <= x_range[0] and x_range[1] <= interval[1]):
             raise ValueError(f"x_range {x_range} reaches beyond the test problem's interval {interval}.")
         elif self.n_grid_intervals is not None:
             return self.model_copy(update={"x_range": x_range})
@@ -96,20 +104,21 @@ class FunctionPlotSettings(BaseModel):
         Raises:
             ValueError: If `y_range` is not set and no value is finite.
         """
+        finite_values = grid_y_values[np.isfinite(grid_y_values)]
         if self.y_range is not None:
             return self
-        finite_values = grid_y_values[np.isfinite(grid_y_values)]
-        if len(finite_values) == 0:
+        elif len(finite_values) == 0:
             raise ValueError("No curve has a finite value on its grid, so no y-range can be calibrated.")
-        lower, upper = (float(value) for value in np.percentile(finite_values, self.y_range_percentiles))
-        span = upper - lower
-        if span > 0.0:
-            y_range = (lower - self.y_range_margin * span, upper + self.y_range_margin * span)
-        elif finite_values.min() < finite_values.max():
-            y_range = (float(finite_values.min()), float(finite_values.max()))
         else:
-            y_range = (lower - 0.5, lower + 0.5)
-        return self.model_copy(update={"y_range": y_range})
+            lower, upper = (float(value) for value in np.percentile(finite_values, self.y_range_percentiles))
+            span = upper - lower
+            if span > 0.0:
+                y_range = (lower - self.y_range_margin_factor * span, upper + self.y_range_margin_factor * span)
+            elif finite_values.min() < finite_values.max():
+                y_range = (float(finite_values.min()), float(finite_values.max()))
+            else:
+                y_range = (lower - 0.5, lower + 0.5)
+            return self.model_copy(update={"y_range": y_range})
 
     # --------------------------------------------------------------------------
     #  Grid and plot coordinates

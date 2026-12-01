@@ -17,15 +17,16 @@ def compute_function_plot_info(
 
     The steps:
 
-    - the settings' defaults for the x-range and the grid's size are resolved from the test problem's interval;
+    - the settings' defaults for the x-range and the grid's size are resolved, from the test problem's interval and
+      the tolerance;
     - each curve is evaluated on the same even grid of x-values;
     - the y-range, unless the settings give it, is calibrated from the values of all curves on the grid;
-    - each curve keeps the fewest grid points such that every dropped point lies within the tolerance of the line
-      between the kept points beside it, in plot coordinates.
+    - each curve keeps as few grid points as the rule of `simplify_polyline` allows, so that every dropped point lies
+      within the tolerance of the line between the kept points beside it, in plot coordinates.
 
     Args:
-        problem: The test problem.
-        c_values: The values of ``c``, 1 curve each; any value, also outside the test problem's c-range.
+        problem: The test problem whose curves are computed.
+        c_values: The values of ``c``, 1 curve per value; a value may lie outside the test problem's c-range.
         settings: The plot's settings; default: `FunctionPlotSettings` with every default.
 
     Raises:
@@ -34,14 +35,17 @@ def compute_function_plot_info(
     """
     if not c_values:
         raise ValueError("compute_function_plot_info needs at least 1 value of c.")
-    settings = (settings or FunctionPlotSettings()).with_resolved_x_grid(interval=(problem.a, problem.b))
-    grids = [settings.evaluate_on_grid(problem.build_x_fun(c)) for c in c_values]
-    settings = settings.with_resolved_y_range(grid_y_values=np.concatenate([grid_y for _, grid_y in grids]))
-    return FunctionPlotInfo(
-        problem_id=str(problem.id),
-        settings=settings,
-        curves=tuple(
-            FunctionPlotCurve.from_grid(c=c, grid_x=grid_x, grid_y=grid_y, settings=settings)
-            for c, (grid_x, grid_y) in zip(c_values, grids, strict=True)
-        ),
-    )
+    else:
+        if settings is None:
+            settings = FunctionPlotSettings()
+        settings = settings.with_resolved_x_grid(interval=(problem.a, problem.b))
+        grids = [settings.evaluate_on_grid(problem.build_x_fun(c)) for c in c_values]
+        settings = settings.with_resolved_y_range(grid_y_values=np.concatenate([grid_y for _, grid_y in grids]))
+        return FunctionPlotInfo(
+            problem_id=str(problem.id),
+            settings=settings,
+            curves=tuple(
+                FunctionPlotCurve.from_grid(c=c, grid_x=grid_x, grid_y=grid_y, settings=settings)
+                for c, (grid_x, grid_y) in zip(c_values, grids, strict=True)
+            ),
+        )

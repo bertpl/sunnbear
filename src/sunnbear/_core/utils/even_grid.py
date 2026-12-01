@@ -11,12 +11,14 @@ def evaluate_on_even_grid(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return the x-values that split ``[x_min, x_max]`` into `n_intervals` equal intervals, and `fun` at each of them.
 
-    The first x-value is exactly `x_min`, and the last one exactly `x_max`. Where `fun` raises an exception or returns a
-    value that is not a finite float, the value is NaN. Without numba's compilation, a function can return a complex
-    number where its compiled form returns NaN; `float` raises for a complex number, so it counts as NaN too.
+    The first x-value is exactly `x_min`, and the last one exactly `x_max`.
+
+    Where `fun` raises an exception or returns a value that is not a finite float, the value is NaN. Without numba's
+    compilation, a function can return a complex number where its compiled form returns NaN; `float` raises for a
+    complex number, so that value counts as NaN too.
 
     Returns:
-        2 float64 arrays of ``n_intervals + 1`` values each: the x-values in ascending order, and the values of `fun`.
+        The x-values in ascending order and the values of `fun`, as float64 arrays of ``n_intervals + 1`` values each.
     """
     xs = np.array([x_min + (x_max - x_min) * idx / n_intervals for idx in range(n_intervals)] + [x_max])
     ys = np.full(len(xs), np.nan)

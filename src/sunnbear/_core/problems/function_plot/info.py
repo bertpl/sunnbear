@@ -12,18 +12,37 @@ from .settings import FunctionPlotSettings
 
 
 # ==================================================================================================
+#  FunctionPlotInfo
+# ==================================================================================================
+class FunctionPlotInfo(BaseModel):
+    """A `FunctionPlotInfo` holds the points of a test problem's curves for 1 plot, and the settings that gave them.
+
+    Attributes:
+        problem_id: The id of the test problem, as its string.
+        settings: The settings with every default that the caller left out filled in, the calibrated y-range among
+            them.
+        curves: One curve per value of ``c``, in the order of the values of ``c`` that the caller gave.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    problem_id: str
+    settings: FunctionPlotSettings
+    curves: tuple["FunctionPlotCurve", ...]
+
+
+# ==================================================================================================
 #  FunctionPlotCurve
 # ==================================================================================================
 class FunctionPlotCurve(BaseModel):
     """A `FunctionPlotCurve` holds the points of a test problem's curve at 1 value of ``c``.
 
     Attributes:
-        c: The value of ``c``.
         x: The x-values of the points, in ascending order.
         y: The value of f at each point; ``None`` at the first point of a gap, where f raises an exception or returns a
-            value that is not finite, because JSON has no NaN.
+            value that is not finite. A gap holds ``None``, not NaN, because JSON has no NaN.
         plot_tolerance_used: The tolerance at which the points were kept: the settings' `plot_tolerance`, or larger
-            where the curve met `max_n_points_per_curve`.
+            where the curve kept more than `max_n_points_per_curve` points at `plot_tolerance`.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -38,7 +57,9 @@ class FunctionPlotCurve(BaseModel):
     # --------------------------------------------------------------------------
     @classmethod
     def from_grid(cls, *, c: float, grid_x: np.ndarray, grid_y: np.ndarray, settings: FunctionPlotSettings) -> Self:
-        """Return the curve of the grid's points that `simplify_polyline` keeps, in the plot coordinates of `settings`.
+        """Return the curve of the grid's points that `simplify_polyline` keeps in the plot coordinates of `settings`.
+
+        The curve's x and y keep the grid's values; only the choice of points uses plot coordinates.
 
         Args:
             c: The value of ``c`` of the curve.
@@ -58,21 +79,4 @@ class FunctionPlotCurve(BaseModel):
         )
 
 
-# ==================================================================================================
-#  FunctionPlotInfo
-# ==================================================================================================
-class FunctionPlotInfo(BaseModel):
-    """A `FunctionPlotInfo` holds the points of a test problem's curves for 1 plot, and the settings that gave them.
-
-    Attributes:
-        problem_id: The id of the test problem, as its string.
-        settings: The resolved settings: every default that the caller left out is filled in, the calibrated y-range
-            among them.
-        curves: 1 curve per value of ``c``, in the order of the values of ``c`` that the caller gave.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    problem_id: str
-    settings: FunctionPlotSettings
-    curves: tuple[FunctionPlotCurve, ...]
+FunctionPlotInfo.model_rebuild()
