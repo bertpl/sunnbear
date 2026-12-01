@@ -35,7 +35,7 @@ class SolverConfigRegistry:
         """Register a config under its ``solver_id``.
 
         Raises:
-            ValueError: If another registered config has the same ``solver_id`` or the same ``core_slug``, or the
+            ValueError: If another registered config has the same ``solver_id`` or the same ``core_short_name``, or the
                 config is a second one with role ``BUILTIN_BASELINE``.
         """
         if config.solver_id in cls._configs_by_id:
@@ -49,13 +49,16 @@ class SolverConfigRegistry:
             raise ValueError(
                 f"Only one config may have role BUILTIN_BASELINE: {config.solver_id} and {baseline.solver_id}."
             )
-        if config.core_slug is not None:
-            same_core_slug_ids = [
-                other.solver_id for other in cls._configs_by_id.values() if other.core_slug == config.core_slug
+        if config.core_short_name is not None:
+            same_core_short_name_ids = [
+                other.solver_id
+                for other in cls._configs_by_id.values()
+                if other.core_short_name == config.core_short_name
             ]
-            if same_core_slug_ids:
+            if same_core_short_name_ids:
                 raise ValueError(
-                    f"Duplicate core_slug {config.core_slug!r}: {config.solver_id} and {same_core_slug_ids[0]}."
+                    f"Duplicate core_short_name {config.core_short_name!r}: {config.solver_id} and "
+                    f"{same_core_short_name_ids[0]}."
                 )
         cls._configs_by_id[config.solver_id] = config
 

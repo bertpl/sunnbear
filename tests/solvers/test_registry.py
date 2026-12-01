@@ -193,14 +193,14 @@ def test_duplicate_solver_id_is_rejected():
 
 @pytest.mark.usefixtures("isolated_solver_config_registry")
 @pytest.mark.parametrize(
-    "role, core_slug, message",
+    "role, core_short_name, message",
     [
         (SolverRole.BUILTIN_BASELINE, None, "Only one config may have role BUILTIN_BASELINE"),
-        (SolverRole.BUILTIN_CORE, "brent", "Duplicate core_slug 'brent'"),
+        (SolverRole.BUILTIN_CORE, "Brent", "Duplicate core_short_name 'Brent'"),
     ],
 )
-def test_second_baseline_or_duplicate_core_slug_is_rejected(role, core_slug, message):
-    """Declaring a second config with role ``BUILTIN_BASELINE``, or a core config with the ``core_slug`` of a
+def test_second_baseline_or_duplicate_core_short_name_is_rejected(role, core_short_name, message):
+    """Declaring a second config with role ``BUILTIN_BASELINE``, or a core config with the ``core_short_name`` of a
     registered core config, raises ``ValueError``."""
     # --- arrange ----------------------
     namespace = {
@@ -211,7 +211,7 @@ def test_second_baseline_or_duplicate_core_slug_is_rejected(role, core_slug, mes
                 role=role,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
-                core_slug=core_slug,
+                core_short_name=core_short_name,
             ),
         ),
     }

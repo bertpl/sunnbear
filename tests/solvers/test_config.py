@@ -126,17 +126,17 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
 
 
 @pytest.mark.parametrize(
-    "role, core_slug, message",
+    "role, core_short_name, message",
     [
-        (SolverRole.BUILTIN_CORE, None, "a core config must set core_slug"),
-        (SolverRole.BUILTIN_SECONDARY, "weighted_split", "only a core config sets core_slug"),
-        (SolverRole.USER_ACTIVE, "weighted_split", "only a core config sets core_slug"),
-        (SolverRole.BUILTIN_CORE, "Weighted split", "core_slug must hold only a-z, 0-9 and _"),
+        (SolverRole.BUILTIN_CORE, None, "a core config must set a non-empty core_short_name"),
+        (SolverRole.BUILTIN_CORE, " ", "a core config must set a non-empty core_short_name"),
+        (SolverRole.BUILTIN_SECONDARY, "Weighted", "only a core config sets core_short_name"),
+        (SolverRole.USER_ACTIVE, "Weighted", "only a core config sets core_short_name"),
     ],
 )
-def test_invalid_core_slug_is_rejected_when_built(role, core_slug, message):
-    """Building a config whose `core_slug` is missing on a core config, set on a config of another role, or not a
-    lowercase identifier, raises ``ValueError`` that names the defect."""
+def test_invalid_core_short_name_is_rejected_when_built(role, core_short_name, message):
+    """Building a config whose `core_short_name` is missing or empty on a core config, or set on a config of another
+    role, raises ``ValueError`` that names the defect."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         SolverConfig(
@@ -144,7 +144,7 @@ def test_invalid_core_slug_is_rejected_when_built(role, core_slug, message):
             role=role,
             solver_kwargs={"weight": 0.5},
             readable_name="Weighted split",
-            core_slug=core_slug,
+            core_short_name=core_short_name,
         )
 
 
@@ -213,7 +213,7 @@ def test_builtin_only_role_outside_sunnbear_is_rejected(role):
                 role=role,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
-                core_slug="weighted_split" if role.is_used_for_problem_characterization else None,
+                core_short_name="Weighted" if role.is_used_for_problem_characterization else None,
             ),
         )
     }
@@ -235,7 +235,7 @@ def test_builtin_only_role_inside_sunnbear_is_accepted():
                 role=SolverRole.BUILTIN_CORE,
                 solver_kwargs={"weight": 0.5},
                 readable_name="Weighted split",
-                core_slug="weighted_split",
+                core_short_name="Weighted",
             ),
         ),
     }

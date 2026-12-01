@@ -23,7 +23,7 @@ class BrentConfigsDeclaration(SolverConfigsDeclaration):
             role=SolverRole.BUILTIN_CORE,
             solver_kwargs={"variant": BrentVariant.INVERSE_QUADRATIC},
             readable_name="Brent",
-            core_slug="brent",
+            core_short_name="Brent",
             summary=(
                 "Brent's method, as the Algol 60 procedure zero of Brent (1971), with inverse quadratic interpolation."
             ),
