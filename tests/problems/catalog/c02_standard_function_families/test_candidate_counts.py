@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - A simple polynomial (2.1) other than `Quintic` (2.1.7) combines every value of its first parameter, a power or a
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
 #   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
-# - `Quintic` (2.1.7) has 1 candidate per tuple of its subset grid, the recipe's `n_tuples`.
+# - `Quintic` (2.1.7) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 whose
 #   interval starts near it: the pairs among its 41 powers and 17 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154
