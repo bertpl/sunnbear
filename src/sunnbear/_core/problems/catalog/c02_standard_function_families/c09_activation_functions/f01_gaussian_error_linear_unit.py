@@ -14,15 +14,17 @@ from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_differenc
 
 from .helpers import activation_recipes
 
-# Beyond x0 = 10^1.55, the level GELU(-x0) underflows, and validation rejects every candidate.
+# From x0 = 10^1.6 on, the level GELU(-x0) underflows to 0 and validation rejects every candidate; the recipe ends at
+# the rounder exponent 1.5, 1 step below the last x0 with valid candidates, 10^1.55.
 _HIGHEST_LOG10_X0_LEFT_OF_ORIGIN = 1.5
 
 
 class GaussianErrorLinearUnit(Formula):
     """`GaussianErrorLinearUnit` is ``GELU(x - c - x0) - GELU(-x0)``, ``GELU(y) = y*Phi(y)``, on ``[a, b]``.
 
-    ``Phi`` is the CDF of the standard normal distribution. GELU is a line ``y`` on the right, has a minimum of -0.170
-    at ``y = -0.752``, and approaches 0 from below on the left, as ``y*phi(y)``, a Gaussian tail.
+    ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. GELU is a line ``y`` on the right,
+    has a minimum of -0.170 at ``y = -0.752``, and approaches 0 from below on the left, as ``y*phi(y)``, a Gaussian
+    tail.
 
     - ``x0`` is the location of GELU's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
       toward the line. For ``x0 > 0`` the level ``GELU(-x0)`` is negative, so the function has a 2nd root, near the
@@ -67,11 +69,12 @@ class GaussianErrorLinearUnit(Formula):
             r"$$ with $\operatorname{GELU}(\x) = \x \fn{\Phi}(\x)$ and $\fn{\Phi}$ the cumulative distribution "
             r"function of the standard normal distribution.",
             r"Next to the root, $\fn{\Phi}(\tmp{y_r} + \tmp{u})$ and $\fn{\Phi}(\tmp{y_r})$ are nearly equal, and "
-            r"subtracting them would lose every digit. Their difference is computed instead as the integral of the "
-            r"normal density over $[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$: by a 12-point Gauss-Legendre quadrature where "
-            r"$|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, and otherwise as the difference of the 2 values of the "
-            r"tail on the side of $\tmp{y_r}$, $\fn{\Phi}$ for a negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a "
-            r"positive one, which then differ enough that little precision is lost.",
+            r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
+            r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
+            r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
+            r"Elsewhere, it is the difference of 2 values of the tail on the side of $\tmp{y_r}$: $\fn{\Phi}$ for a "
+            r"negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a positive one. Those 2 values then differ enough that "
+            r"little precision is lost.",
         ),
         param_conditions=(
             r"$\param{a} < 0 < \param{b}$",
@@ -93,7 +96,7 @@ class GaussianErrorLinearUnit(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`, with the root left of the origin up to ``x0 = 10^1.5``."""
+        """Return the 3 recipes of `activation_recipes`, ending at the ``x0`` of `_HIGHEST_LOG10_X0_LEFT_OF_ORIGIN`."""
         return activation_recipes(highest_log10_x0_left_of_origin=_HIGHEST_LOG10_X0_LEFT_OF_ORIGIN)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:

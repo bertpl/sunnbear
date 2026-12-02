@@ -1,7 +1,7 @@
 """This module holds the logistic function, softplus, and the difference of 2 values of softplus.
 
 Softplus, ``log(1 + e^y)``, is the integral of the logistic function. Each function here is computed from ``exp`` of
-an argument of at most 0, so it overflows for no finite argument.
+an argument of at most 0, so it does not overflow for any finite argument.
 """
 
 import math
@@ -29,10 +29,10 @@ def softplus(y: float) -> float:
 def softplus_difference(y: float, dy: float) -> float:
     """Return ``softplus(y + dy) - softplus(y)``, with full precision next to ``dy = 0``.
 
-    The difference equals ``log1p(logistic(y)*expm1(dy))``, which is exact in ``dy``: subtracting the 2 values of
-    softplus would cancel their leading digits next to ``dy = 0``. Where the argument of ``log1p`` lies below -1/2, it
-    nears -1 and ``log1p`` would lose precision; there the 2 values differ by more than ``log(2)``, and the function
-    subtracts them directly.
+    The difference equals ``log1p(logistic(y)*expm1(dy))``, which keeps full precision next to ``dy = 0``;
+    subtracting the 2 values of softplus would cancel their leading digits there. Where the argument of ``log1p`` lies
+    below -1/2, it nears -1 and ``log1p`` would lose precision; there the 2 values differ by more than ``log(2)``, and
+    the function subtracts them directly.
     """
     argument = logistic(y) * math.expm1(dy)
     if argument > -0.5:

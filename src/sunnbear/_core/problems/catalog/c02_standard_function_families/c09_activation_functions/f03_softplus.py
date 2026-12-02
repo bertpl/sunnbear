@@ -19,7 +19,7 @@ class Softplus(Formula):
     """`Softplus` is ``softplus(x - c - x0) - softplus(-x0)``, ``softplus(y) = log(1 + e^y)``, on ``[a, b]``.
 
     Softplus increases and is convex: an exponential ``e^y`` on the left, a line ``y`` on the right, and 1 root at every
-    ``x0``. Its ``beta``, as in ``log(1 + e^(beta*y))/beta``, only scales x and f.
+    ``x0``. Its ``beta``, as in ``log(1 + e^(beta*y))/beta``, is left out, for the reason the category docstring gives.
 
     - ``x0`` is the location of softplus's origin, relative to the root. For ``x0 < 0`` the root lies toward the line,
       for ``x0 > 0`` in the exponential left tail.
@@ -57,11 +57,14 @@ class Softplus(Formula):
             r"The expression equals $$\operatorname{softplus}(\tmp{u} - \param{x0}) - "
             r"\operatorname{softplus}(-\param{x0}),$$ with $\operatorname{softplus}(\x) = \ln(1 + e^{\x})$.",
             r"Subtracting the 2 values of softplus would lose every digit next to the root. In the expression, "
-            r"$e^{\tmp{u}} - 1$ and $\ln(1 + \dots)$ are each computed directly, not by subtracting 1 from or adding "
-            r"1 to a small value, so the expression keeps full precision next to the root. Where "
-            r"$\fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
+            r"$e^{\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
+            r"and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so the expression "
+            r"keeps full precision next to the root.",
+            r"Where $\fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
             r"nears 0 and would lose precision; there the 2 values of softplus are subtracted directly instead, "
-            r"because they then differ by more than $\ln(2)$.",
+            r"because they then differ by more than $\ln(2)$. In that branch, each value of softplus is computed as "
+            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, and $\fn{\sigma}$ from the exponential of an argument of at most "
+            r"0, so neither overflows.",
         ),
         param_conditions=(r"$\param{a} < 0 < \param{b}$",),
     )

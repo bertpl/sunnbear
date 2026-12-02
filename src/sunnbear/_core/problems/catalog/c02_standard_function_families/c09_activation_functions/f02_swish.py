@@ -20,7 +20,7 @@ class Swish(Formula):
 
     ``sigma`` is the logistic function. Swish, also called SiLU, is a line ``y`` on the right, has a minimum of -0.278
     at ``y = -1.278``, and approaches 0 from below on the left, as ``y*e^y``, an exponential tail. Swish's ``beta``, as
-    in ``y*sigma(beta*y)``, only scales x and f.
+    in ``y*sigma(beta*y)``, is left out, for the reason the category docstring gives.
 
     - ``x0`` is the location of swish's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
       toward the line. For ``x0 > 0`` the level ``swish(-x0)`` is negative, so the function has a 2nd root, near the
@@ -67,12 +67,14 @@ class Swish(Formula):
             r"The expression equals $$\operatorname{swish}(\tmp{u} - \param{x0}) - \operatorname{swish}(-\param{x0}),"
             r"$$ with $\operatorname{swish}(\x) = \x \fn{\sigma}(\x)$.",
             r"Subtracting the 2 values of swish would lose every digit next to the root. The expression avoids that "
-            r"subtraction: it writes the difference of the 2 values of $\fn{\sigma}$ as "
-            r"$$\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}) = -\fn{\sigma}(\tmp{y_r} + \tmp{u}) "
-            r"\fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ and $\fn{\sigma}(\tmp{y_r}) "
-            r"e^{-\tmp{y_r}} = \fn{\sigma}(-\tmp{y_r})$. The factor $e^{-\tmp{u}} - 1$ is computed directly, not by "
-            r"subtracting 1 from a value close to 1, so it keeps full precision next to the root; $\fn{\sigma}$ is "
-            r"computed from the exponential of an argument of at most 0, so it never overflows.",
+            r"subtraction: the difference equals $\tmp{u} \fn{\sigma}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} "
+            r"(\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}))$, and the expression writes the difference "
+            r"of the 2 values of $\fn{\sigma}$ as $$\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}) = "
+            r"-\fn{\sigma}(\tmp{y_r} + \tmp{u}) \fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
+            r"$\fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} = \fn{\sigma}(-\tmp{y_r})$.",
+            r"The factor $e^{-\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
+            r"close to 1, so it keeps full precision next to the root; $\fn{\sigma}$ is computed from the exponential "
+            r"of an argument of at most 0, so it never overflows.",
         ),
         param_conditions=(
             r"$\param{a} < 0 < \param{b}$",

@@ -15,8 +15,8 @@ from .helpers import activation_recipes
 class Softsign(Formula):
     """`Softsign` is ``softsign(x - c - x0) - softsign(-x0)``, ``softsign(y) = y/(1 + |y|)``, on ``[a, b]``.
 
-    Softsign increases from -1 to 1 and is odd. It approaches both limits as ``1/|y|``: algebraic tails, where every
-    other activation of the category has exponential or Gaussian ones. Its 2nd derivative jumps from 2 to -2 at 0.
+    Softsign increases from -1 to 1 and is odd. It approaches both limits as ``1/|y|``: algebraic tails. Its 2nd
+    derivative jumps from 2 to -2 at 0.
 
     - ``x0`` is the location of softsign's origin, relative to the root. For ``x0 < 0`` the root lies on the right,
       toward the upper limit, for ``x0 > 0`` on the left.
@@ -26,9 +26,10 @@ class Softsign(Formula):
 
     With ``u = x - c``, ``y_root = -x0`` and ``y = y_root + u``, the function is computed as
     ``(u + (y*|y_root| - y_root*|y|))/((1 + |y|)*(1 + |y_root|))``, which equals ``softsign(y) - softsign(y_root)``.
+
     Where ``y`` and ``y_root`` share a sign, the 2 products are equal and cancel exactly, so the numerator is ``u``,
-    exact next to the root; where they differ, the 2 products have the same sign, and the numerator has no
-    cancellation.
+    exact next to the root; where they differ, ``y*|y_root|`` and ``-y_root*|y|`` both have the sign of ``u``, so the
+    numerator adds 3 terms of the same sign and has no cancellation.
 
     References:
         - Glorot, X. and Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural
@@ -61,7 +62,8 @@ class Softsign(Formula):
             r"Subtracting the 2 values of softsign would lose every digit next to the root. The expression puts both "
             r"over 1 denominator instead. Where $\tmp{y}$ and $\tmp{y_r}$ share a sign, as next to the root, the 2 "
             r"products in the numerator are equal and cancel exactly, so the numerator is $\tmp{u}$ itself; where the "
-            r"signs differ, the 2 products have the same sign, and the numerator loses no precision.",
+            r"signs differ, $\tmp{y} |\tmp{y_r}|$ and $-\tmp{y_r} |\tmp{y}|$ both have the sign of $\tmp{u}$, and the "
+            r"numerator loses no precision.",
         ),
         param_conditions=(r"$\param{a} < 0 < \param{b}$",),
     )

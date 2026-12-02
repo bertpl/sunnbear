@@ -7,25 +7,44 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-# Each formula's activation function in mpmath, by formula number; ELU's takes its alpha.
+
+def _mpmath_elu(y, alpha):
+    """Return ``ELU(y)`` in mpmath: ``y`` for ``y > 0``, and ``alpha*expm1(y)`` otherwise."""
+    if y > 0:
+        return y
+    else:
+        return alpha * mpmath.expm1(y)
+
+
+# _ACTIVATIONS maps each formula number to the formula's activation function in mpmath; ELU's takes its alpha.
 _ACTIVATIONS = {
     (2, 9, 1): lambda y, alpha: y * mpmath.ncdf(y),
     (2, 9, 2): lambda y, alpha: y / (1 + mpmath.exp(-y)),
     (2, 9, 3): lambda y, alpha: mpmath.log(1 + mpmath.exp(y)),
-    (2, 9, 4): lambda y, alpha: y if y > 0 else alpha * mpmath.expm1(y),
+    (2, 9, 4): _mpmath_elu,
     (2, 9, 5): lambda y, alpha: y * mpmath.tanh(mpmath.log(1 + mpmath.exp(y))),
     (2, 9, 6): lambda y, alpha: y / (1 + abs(y)),
 }
-_FORMULA_NUMBERS = sorted(_ACTIVATIONS)
 
 
-@pytest.mark.parametrize("formula_number", _FORMULA_NUMBERS)
+def test_the_activations_name_every_activation_function_formula():
+    """`_ACTIVATIONS` names exactly the formulas of category 2.9."""
+    # --- act --------------------------
+    formula_numbers_in_category = {
+        formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 9)
+    }
+
+    # --- assert -----------------------
+    assert set(_ACTIVATIONS) == formula_numbers_in_category
+
+
+@pytest.mark.parametrize("formula_number", _ACTIVATIONS)
 @pytest.mark.parametrize("c", [0.05, -0.07])
 def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, c):
     """Every candidate is 0 at its root ``x = c`` and nonzero, with opposite signs, at the 2 floats next to the root.
 
-    Subtracting the 2 values of the activation would make the function exactly 0 on a band around the root. The test
-    leaves out ``c = 0``, where the floats next to the root are subnormal.
+    Subtracting the 2 values of the activation would make the function exactly 0 on an interval around the root. The
+    test leaves out ``c = 0``, where the floats next to the root are subnormal.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -38,7 +57,7 @@ def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, c):
         assert below < 0.0 < above or above < 0.0 < below, candidate.id
 
 
-@pytest.mark.parametrize("formula_number", _FORMULA_NUMBERS)
+@pytest.mark.parametrize("formula_number", _ACTIVATIONS)
 def test_formula_agrees_with_mpmath(formula_number):
     """At the first, middle and last candidate of each recipe, the formula is within 1e-12 of mpmath's
     ``A(x - c - x0) - A(-x0)``, relatively, at x-values next to the root and across the interval."""

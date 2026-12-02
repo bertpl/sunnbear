@@ -82,6 +82,14 @@ _DIFFERENCE_ARGUMENTS = [
 ]
 
 
+def _mpmath_normal_cdf_difference(y, dy):
+    """Return ``Phi(y + dy) - Phi(y)`` in mpmath from the tail on the side of ``y``, so that it keeps its digits."""
+    if y >= 0:
+        return mpmath.ncdf(-y) - mpmath.ncdf(-(y + dy))
+    else:
+        return mpmath.ncdf(y + dy) - mpmath.ncdf(y)
+
+
 @pytest.mark.parametrize(
     "function, mpmath_function",
     [
@@ -111,11 +119,9 @@ def test_function_of_y_agrees_with_mpmath(function, mpmath_function, y):
     "difference_function, mpmath_difference",
     [
         (softplus_difference, lambda y, dy: mpmath.log(1 + mpmath.exp(y + dy)) - mpmath.log(1 + mpmath.exp(y))),
-        # from the tail on the side of y, so that a difference of 2 values close to 1 keeps its digits in mpmath too
-        (
-            normal_cdf_difference,
-            lambda y, dy: mpmath.ncdf(-y) - mpmath.ncdf(-(y + dy)) if y >= 0 else mpmath.ncdf(y + dy) - mpmath.ncdf(y),
-        ),
+        # mpmath takes the difference from the tail on the side of y, so that a difference of 2 values close to 1 keeps
+        # its digits in mpmath too
+        (normal_cdf_difference, _mpmath_normal_cdf_difference),
     ],
 )
 @pytest.mark.parametrize("y, dy", _DIFFERENCE_ARGUMENTS)

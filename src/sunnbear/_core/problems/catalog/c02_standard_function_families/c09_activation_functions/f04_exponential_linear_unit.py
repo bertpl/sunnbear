@@ -24,14 +24,18 @@ class ExponentialLinearUnit(Formula):
     exponential linear unit (SELU) is ELU at ``alpha = 1.6733``, scaled by a factor that only scales f.
 
     - ``alpha`` is the ratio of the slopes at the kink, left over right. At ``alpha = 1`` the slope does not jump.
-    - ``x0`` is the location of the kink, relative to the root. For ``x0 < 0`` the root lies on the line, for ``x0 > 0``
-      on the exponential, and for ``x0 = 0`` at the kink.
+    - ``x0`` is the location of the kink, relative to the root. The root lies:
+
+      - on the line, for ``x0 < 0``;
+      - on the exponential, for ``x0 > 0``;
+      - at the kink, for ``x0 = 0``.
     - ``a`` and ``b`` are the bounds of the interval.
 
     ``c`` shifts x, so the root lies at ``x = c``.
 
-    With ``u = x - c`` and ``y_root = -x0``, the function is computed piece by piece. On the root's piece the form is
-    exact in ``u``: ``u`` on the line, and ``alpha*e^y_root*expm1(u)`` on the exponential.
+    With ``u = x - c`` and ``y_root = -x0``, the function is computed piece by piece. Where x lies on the same piece as
+    the root, the form keeps full precision next to the root: ``u`` on the line, and ``alpha*e^y_root*expm1(u)`` on the
+    exponential.
 
     References:
         - Clevert, D.-A., Unterthiner, T. and Hochreiter, S. (2016). Fast and accurate deep network learning by
@@ -73,9 +77,10 @@ class ExponentialLinearUnit(Formula):
         notes=(
             r"All cases equal $$\operatorname{ELU}(\tmp{u} - \param{x0}) - \operatorname{ELU}(-\param{x0}),$$ with "
             r"$\operatorname{ELU}(\x) = \x$ for $\x > 0$ and $\param{alpha} (e^{\x} - 1)$ otherwise.",
-            r"Subtracting the 2 values of ELU would lose every digit next to the root. On the root's own piece, each "
-            r"case avoids that subtraction: on the line it is $\tmp{u}$ itself, and on the exponential it factors out "
-            r"$e^{\tmp{y_r}}$, with $e^{\tmp{u}} - 1$ computed directly, not by subtracting 1 from a value close to 1.",
+            r"Subtracting the 2 values of ELU would lose every digit next to the root. Where $\x$ lies on the same "
+            r"piece as the root, the expression avoids that subtraction: on the line it is $\tmp{u}$ itself, and on "
+            r"the exponential it is $\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1)$, with $e^{\tmp{u}} - 1$ computed "
+            r"by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
             r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a "
             r"factor of 1.0507.",
         ),

@@ -2,7 +2,7 @@
 
 Every formula of the category is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, with ``x0`` the location of the
 activation's origin relative to the root. The 3 recipes differ in where the root lies relative to the origin, and each
-is a spread subset of its parameters, with every axis in steps of `LOG10_STEP` of a power of 10:
+is a spread subset of its parameters, with every axis running over powers of 10 whose exponents lie `LOG10_STEP` apart:
 
 - right of the origin, ``x0`` from -10^2 to -10^-1;
 - left of the origin, ``x0`` from 10^-1 to ``10^highest_log10_x0_left_of_origin``;
@@ -17,8 +17,8 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, 
 # Every axis of the recipes runs over powers of 10 whose exponents lie this far apart.
 LOG10_STEP = 0.05
 
-# The recipes with the root right and left of the origin take this many tuples each, the recipe at the origin
-# `N_TUPLES_AT_ORIGIN`.
+# The recipes with the root right and left of the origin each take `N_TUPLES_OFF_ORIGIN` tuples, and the recipe at the
+# origin takes `N_TUPLES_AT_ORIGIN`.
 N_TUPLES_OFF_ORIGIN = 250
 N_TUPLES_AT_ORIGIN = 100
 
@@ -43,7 +43,7 @@ def activation_recipes(
         leading_axes = ()
         alpha_text = ""
     bounds_text = r"$\param{a}$ from $-10^{2}$ to $-10^{-1}$ and $\param{b}$ from $10^{-1}$ to $10^{2}$"
-    x0_left_end = f"10^{{{highest_log10_x0_left_of_origin:g}}}"
+    x0_left_end_text = f"10^{{{highest_log10_x0_left_of_origin:g}}}"
     return (
         ParamSubsetGrid(
             axes=(*leading_axes, ParamAxis("x0", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10), axis_a, axis_b),
@@ -63,7 +63,7 @@ def activation_recipes(
             ),
             n_tuples=N_TUPLES_OFF_ORIGIN,
             summary=(
-                rf"The root left of the origin: {alpha_text}$\param{{x0}}$ from $10^{{-1}}$ to ${x0_left_end}$, "
+                rf"The root left of the origin: {alpha_text}$\param{{x0}}$ from $10^{{-1}}$ to ${x0_left_end_text}$, "
                 + bounds_text
                 + "."
             ),

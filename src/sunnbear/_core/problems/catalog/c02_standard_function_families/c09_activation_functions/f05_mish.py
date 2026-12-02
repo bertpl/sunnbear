@@ -66,11 +66,15 @@ class Mish(Formula):
             r"with $\operatorname{mish}(\x) = \x \tanh(\fn{s}(\x))$.",
             r"Subtracting the 2 values of Mish would lose every digit next to the root. The expression avoids every "
             r"such subtraction. The difference of the 2 values of $\tanh$ is written as $$\tanh(p) - \tanh(q) = "
-            r"\frac{\sinh(p - q)}{\cosh(p) \cosh(q)},$$ and $\tmp{d}$, the difference of the 2 values of $\fn{s}$, is "
-            r"computed as $$\tmp{d} = \ln\left(1 + \frac{e^{\tmp{u}} - 1}{1 + e^{-\tmp{y_r}}}\right),$$ with "
-            r"$e^{\tmp{u}} - 1$ and $\ln(1 + \dots)$ each computed directly, not by subtracting 1 from or adding 1 to "
-            r"a small value. Where the logarithm's argument falls below 1/2, far left of the root, $\tmp{d}$ is the "
-            r"direct difference of the 2 values of $\fn{s}$, which then differ by more than $\ln(2)$.",
+            r"\frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
+            r"The difference $\tmp{d}$ of the 2 values of $\fn{s}$ is computed as $$\tmp{d} = \ln\left(1 + "
+            r"\frac{e^{\tmp{u}} - 1}{1 + e^{-\tmp{y_r}}}\right),$$ with $e^{\tmp{u}} - 1$ computed by "
+            r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1, and $\ln(1 + \dots)$ by "
+            r"$\operatorname{log1p}$, not by adding 1 to a small value.",
+            r"Where the logarithm's argument falls below 1/2, far left of the root, $\tmp{d}$ is the direct difference "
+            r"of the 2 values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as "
+            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, from the exponential of an argument of at most 0, so it never "
+            r"overflows.",
         ),
         param_conditions=(
             r"$\param{a} < 0 < \param{b}$",

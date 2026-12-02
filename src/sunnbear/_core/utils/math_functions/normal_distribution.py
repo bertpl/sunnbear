@@ -8,12 +8,10 @@ import numpy as np
 _SQRT_HALF = math.sqrt(0.5)
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
 
-# The nodes and weights of the 12-point Gauss-Legendre quadrature on [-1, 1]. It integrates a polynomial of degree up to
-# 23 exactly, so it integrates the normal density to full precision over a range on which the density's exponent
-# changes by at most about 1.
-_GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = (
-    tuple(float(value) for value in array) for array in np.polynomial.legendre.leggauss(12)
-)
+# These are the nodes and weights of the 12-point Gauss-Legendre quadrature on [-1, 1]. The quadrature integrates a
+# polynomial of degree up to 23 exactly, so it integrates the normal density to full precision over a range on which the
+# density's exponent changes by at most about 1.
+_GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(12)
 
 
 @numba.njit
@@ -27,13 +25,12 @@ def normal_cdf_difference(y: float, dy: float) -> float:
     """Return ``Phi(y + dy) - Phi(y)``, with ``Phi`` the CDF of the standard normal distribution, with full precision.
 
     The difference is the integral of the normal density ``phi`` over ``[y, y + dy]``; subtracting the 2 values of
-    ``Phi`` would cancel their leading digits next to ``dy = 0``. The function computes it in 1 of 2 ways:
+    ``Phi`` would cancel their leading digits next to ``dy = 0``. The function computes the difference in 1 of 2 ways:
 
-    - where ``|dy|*(|y| + |dy|) <= 1``, as a Gauss-Legendre quadrature of
-      ``phi(y + t) = phi(y)*exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, whose exponent then changes by at most
-      about 1;
-    - otherwise, as a difference of the 2 values of the tail on the side of ``y``, ``Phi`` for a negative ``y`` and
-      ``1 - Phi`` for a positive one, which then differ enough that their difference loses only a few bits.
+    - where ``|dy|*(|y| + |dy|) <= 1``, as a Gauss-Legendre quadrature of ``phi(y + t) = phi(y)*exp(-y*t - t^2/2)``
+      over ``t`` from 0 to ``dy``; on that range the exponent ``-y*t - t^2/2`` changes by at most about 1;
+    - otherwise, as the difference of 2 values of the tail on the side of ``y``: ``Phi`` for a negative ``y`` and
+      ``1 - Phi`` for a positive one. Those 2 values then differ enough that their difference loses only a few bits.
 
     For ``|y|`` above about 38, ``phi(y)`` underflows to 0, and so does the quadrature.
     """
