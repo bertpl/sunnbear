@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Add test problems to the simple polynomials, power functions and exponential and logarithm families of category 2, with new formulas: the quartic, the far-root power, the Lambert W equation and the Gompertz function; this changes the ids of the exponential's test problems
+
 ### Deprecated
 
 ### Removed
