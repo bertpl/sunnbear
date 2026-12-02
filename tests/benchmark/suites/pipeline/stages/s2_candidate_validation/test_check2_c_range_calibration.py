@@ -1,6 +1,6 @@
-"""`calibrate_c_range` finds the widest c-range whose bounds are powers of ``2^0.01`` and in which both endpoint values
-keep their signs and more than 1/10 of their magnitudes at ``c = 0``, or returns the reason of the step that rejects
-the candidate."""
+"""`calibrate_c_range` finds the widest c-range whose bounds lie on its grid of powers of 2 and in which both endpoint
+values keep their signs and more than 1/10 of their magnitudes at ``c = 0``, or returns the reason of the step that
+rejects the candidate."""
 
 import math
 
@@ -24,12 +24,14 @@ from sunnbear._core.problems.core import CRange, ParamNotation
 # The 2 c-values of this tuple set lie inside every c-range of these tests, except where a test chooses its own.
 _MC_TUPLES = MCTuples(u=[0.5, 0.5], v=[0.25, 0.75])
 
-_abs_c_on_grid = check2_c_range_calibration._CRangeSideSearch._abs_c_on_grid
+# The tests read the calibration's own conversion of a grid index, so that they do not keep a second copy of its
+# formula.
+_abs_c_of_grid_index = check2_c_range_calibration._CRangeSideSearch._abs_c_of_grid_index
 
 
 # On [-1, 1], `_step_xc_fun` gives the c-range [-2^-0.01, 2^-0.01] exactly: the doubling first fails at abs(c) = 1, and
 # the halving over the grid indices between those of 2^-1 and 2^0 ends at 2^-0.01, the c-value on the grid just below 1.
-_STEP_C_MAX = _abs_c_on_grid(-1)
+_STEP_C_MAX = _abs_c_of_grid_index(-1)
 
 
 def _step_xc_fun(x: float, c: float) -> float:
@@ -52,14 +54,14 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
     ``abs(c) = 0.9``, so each bound is the largest c-value on the grid below 0.9, which spells as a power of 2."""
     # --- arrange ----------------------
     grid_index_expected = math.floor(GRID_STEPS_PER_DOUBLING * math.log2(0.9))
-    c_max_expected = _abs_c_on_grid(grid_index_expected)
+    c_max_expected = _abs_c_of_grid_index(grid_index_expected)
 
     # --- act --------------------------
     c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=_MC_TUPLES)
 
     # --- assert -----------------------
     assert c_range == CRange(c_min=-c_max_expected, c_max=c_max_expected)
-    assert c_max_expected < 0.9 < _abs_c_on_grid(grid_index_expected + 1)
+    assert c_max_expected < 0.9 < _abs_c_of_grid_index(grid_index_expected + 1)
     assert ParamNotation.spell_value_canonically(c_range.c_max) == "2^-0.16"
     assert ParamNotation.spell_value_canonically(c_range.c_min) == "-2^-0.16"
 
@@ -152,7 +154,8 @@ def test_the_wider_side_of_the_c_range_is_capped_at_2_to_the_max_log2_side_ratio
     """The positive side is capped at ``2^MAX_LOG2_SIDE_RATIO`` times the negative side.
 
     For ``c < 0`` the endpoint value at ``x = -1`` falls to 1/10 of its value at ``c = 0`` at ``c = -9e-7``, and for
-    ``c > 0`` the endpoint value at ``x = 1`` only at ``c = 0.9``, so without the cap the positive side would be wider.
+    ``c > 0`` the endpoint value at ``x = 1`` falls to 1/10 of its value only at ``c = 0.9``, so without the cap the
+    positive side would be wider.
     """
 
     # --- arrange ----------------------
@@ -172,7 +175,9 @@ def test_the_wider_side_of_the_c_range_is_capped_at_2_to_the_max_log2_side_ratio
     c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=mc_tuples)
 
     # --- assert -----------------------
-    assert c_range == CRange(c_min=-_abs_c_on_grid(grid_index_negative_side), c_max=_abs_c_on_grid(grid_index_cap))
+    assert c_range == CRange(
+        c_min=-_abs_c_of_grid_index(grid_index_negative_side), c_max=_abs_c_of_grid_index(grid_index_cap)
+    )
 
 
 @pytest.mark.parametrize(
@@ -189,9 +194,10 @@ def test_the_wider_side_of_the_c_range_is_capped_at_2_to_the_max_log2_side_ratio
 def test_a_benchmark_c_value_that_fails_narrows_the_c_range_or_rejects_the_candidate(
     max_returns_to_halving, result_expected, monkeypatch
 ):
-    """The condition fails within (0.25, 0.5), between 2 probes, so the search misses it. The benchmark c-value of
-    about 0.4 fails, and the return to the halving narrows the range on the positive side to 0.25, the probe below it,
-    because the condition fails at every c-value on the grid between 0.25 and 0.4.
+    """The condition fails within (0.25, 0.5), between 2 probes, so the search misses it.
+
+    The benchmark c-value of about 0.4 fails, and the return to the halving narrows the range on the positive side to
+    0.25, the probe below it, because the condition fails at every c-value on the grid between 0.25 and 0.4.
 
     With no return to the halving allowed, that c-value rejects the candidate."""
 

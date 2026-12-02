@@ -16,8 +16,8 @@ finite, and ``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with ``r_a = f(a, c)/f
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
   as ``1e-170 * -1e-170`` does.
 
-The search considers only bounds on a grid: ``abs(c) = 2^(k/GRID_STEPS_PER_DOUBLING)``, with ``k`` an integer, the
-c-value's grid index. Each bound is thus a power of 2 that `ParamNotation.spell_value_canonically` spells exactly,
+The search considers only bounds on a grid: ``abs(c) = 2^(k/GRID_STEPS_PER_DOUBLING)``, where the integer ``k`` is
+the c-value's grid index. Each bound is thus a power of 2 that `ParamNotation.spell_value_canonically` spells exactly,
 such as ``2^-3.47``, with no rounding after the search.
 
 No search can check every c-value in a range, so the search ends by checking the c-values that the benchmark samples.
@@ -27,13 +27,16 @@ No search can check every c-value in a range, so the search ends by checking the
 2. Probe the grid index `FIRST_PROBE_GRID_INDEX`; the condition must hold there.
 3. Double ``abs(c)`` until the condition fails, at most `MAX_DOUBLINGS` times; a doubling adds
    `GRID_STEPS_PER_DOUBLING` to the grid index, so every probe lies on the grid.
-4. Among the c-values evaluated so far on that side, take the one closest to 0 at which the condition fails, and the
-   largest grid index whose c-value lies closer to 0 and at which the condition holds; halve the interval of grid
-   indices between them until no grid index lies strictly between its ends. The grid index at which the condition
-   holds is the bound, so the condition holds at every c-value evaluated so far within the range.
-5. Check the trial c-range against the benchmark's c-values:
+4. Among the c-values evaluated so far on that side, take the c-value closest to 0 at which the condition fails, and
+   the largest grid index whose c-value lies closer to 0 than that failing c-value and at which the condition holds;
+   halve the interval of grid indices between them until no grid index lies strictly between its ends.
 
-   - Cap the wider side at `2^MAX_LOG2_SIDE_RATIO` times the narrower one, a cap that also lies on the grid.
+   The interval's end at which the condition holds is the bound, so the condition holds at every c-value evaluated so
+   far within the range.
+5. Check the c-range between the 2 bounds of step 4 against the benchmark's c-values:
+
+   - Cap the bound of the wider side at `2^MAX_LOG2_SIDE_RATIO` times the bound of the narrower side; the capped
+     bound also lies on the grid.
    - Map the c-values of the benchmark's tuple set onto the range, and check the condition at each of them and at both
      bounds, because a capped bound may lie at a grid index that the search has not evaluated.
    - On each side where the condition fails at any of these c-values, return to step 4, which now also uses these
@@ -41,9 +44,11 @@ No search can check every c-value in a range, so the search ends by checking the
 6. Require the range to be at least `MIN_C_RANGE_WIDTH` wide, because across a narrower range the functions at the
    c-values that the benchmark samples differ too little from one another.
 7. Require at least 1 negative and at least 1 positive c-value among the benchmark's c-values, so that the benchmark
-   samples both sides of ``c = 0``. Step 5 maps a tuple's ``v`` to ``c_min + v*(c_max - c_min)``, so with the cap, a
-   tuple set meets this requirement when 1 of its ``v`` values lies below ``1/(1 + 2^MAX_LOG2_SIDE_RATIO)`` and another
-   lies above ``1 - 1/(1 + 2^MAX_LOG2_SIDE_RATIO)``.
+   samples both sides of ``c = 0``.
+
+   Step 5 maps a tuple's ``v`` to ``c_min + v*(c_max - c_min)``, so a tuple set meets this requirement on every capped
+   c-range when 1 of its ``v`` values lies below ``1/(1 + 2^MAX_LOG2_SIDE_RATIO)`` and another lies above
+   ``1 - 1/(1 + 2^MAX_LOG2_SIDE_RATIO)``.
 
 A candidate is rejected at the first step that fails, with that step's reason, 1 of the `CALIBRATION_` constants.
 """
@@ -59,9 +64,10 @@ from sunnbear._core.problems.core import CRange, ParamNotation, XCFun
 # A c-value meets the condition only if each endpoint value keeps its sign and more than this fraction of its
 # magnitude at c = 0.
 MIN_ENDPOINT_VALUE_RATIO = 0.1
-# The grid of bounds holds this many values per doubling of abs(c): neighboring bounds differ by a factor of 2^0.01.
+# The grid of bounds holds this many values per doubling of abs(c): neighboring grid values differ by a factor of
+# 2^(1/GRID_STEPS_PER_DOUBLING).
 GRID_STEPS_PER_DOUBLING = 100
-# The search first probes the c-value of this grid index on each side of c = 0: abs(c) = 2^-32.
+# The search first probes the c-value of this grid index on each side of c = 0.
 FIRST_PROBE_GRID_INDEX = -32 * GRID_STEPS_PER_DOUBLING
 # The search doubles abs(c) at most this many times on each side of c = 0.
 MAX_DOUBLINGS = 128
@@ -99,7 +105,8 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
         a: The candidate's lower interval bound.
         b: The candidate's upper interval bound.
         mc_tuples: The tuple set whose c-values steps 5 and 7 check: the largest size of the benchmark's tuple set, of
-            which every smaller size is a prefix.
+            which every smaller size is a prefix. Step 7 accepts every capped c-range when 1 of its ``v`` values lies
+            below ``1/(1 + 2^MAX_LOG2_SIDE_RATIO)`` and another lies above ``1 - 1/(1 + 2^MAX_LOG2_SIDE_RATIO)``.
     """
     try:
         # --- steps 1 to 4 -----------------------
@@ -121,14 +128,12 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
                 c_min=side_searches[0].c_value_of_grid_index(capped_bound_grid_indices[0]),
                 c_max=side_searches[1].c_value_of_grid_index(capped_bound_grid_indices[1]),
             )
-            # c_values holds the c-values that the benchmark samples within this trial c-range; steps 5 and 7 check
-            # them.
+            # c_values holds the c-values that the benchmark samples within this c-range; steps 5 and 7 check them.
             c_values = MCSolveSettings.map_v_onto_c_range(mc_tuples.v, c_range)
-            c_values_to_check = np.append(c_values, [c_range.c_min, c_range.c_max])
             failing_side_idxs = [
                 idx
                 for idx, side_search in enumerate(side_searches)
-                if not side_search.is_met_at_each(c_values_to_check)
+                if not side_search.is_met_at_bound_and_each(capped_bound_grid_indices[idx], c_values)
             ]
             if not failing_side_idxs:
                 break
@@ -206,7 +211,7 @@ class _CRangeSideSearch:
     """`_CRangeSideSearch` searches the bound of the c-range on 1 side of ``c = 0``.
 
     It identifies each c-value on its side by ``abs(c)``, and keeps whether the condition holds at each c-value that it
-    evaluated; it also keeps the grid indices of the c-values on the grid that it evaluated, for the halving of step 4.
+    evaluated; it also keeps the grid index of each evaluated c-value that lies on the grid, for the halving of step 4.
     """
 
     def __init__(self, condition: _CRangeCondition, *, sign: float) -> None:
@@ -228,11 +233,11 @@ class _CRangeSideSearch:
     def evaluate_and_record_grid_index(self, grid_index: int) -> bool:
         """Return whether the condition holds at the c-value of `grid_index` on this side, and keep the result."""
         self.evaluated_grid_indices.add(grid_index)
-        return self.evaluate_and_record(self._abs_c_on_grid(grid_index))
+        return self.evaluate_and_record(self._abs_c_of_grid_index(grid_index))
 
     def c_value_of_grid_index(self, grid_index: int) -> float:
         """Return the c-value of `grid_index` on this side of ``c = 0``."""
-        return self.sign * self._abs_c_on_grid(grid_index)
+        return self.sign * self._abs_c_of_grid_index(grid_index)
 
     def probe_until_failure(self) -> None:
         """Probe `FIRST_PROBE_GRID_INDEX`, then double ``abs(c)`` until the condition fails (steps 2 and 3).
@@ -258,17 +263,26 @@ class _CRangeSideSearch:
         is_met_at_c_values = [self.evaluate_and_record(float(c) * self.sign) for c in c_values if c * self.sign > 0.0]
         return all(is_met_at_c_values)
 
+    def is_met_at_bound_and_each(self, bound_grid_index: int, c_values: np.ndarray) -> bool:
+        """Return whether the condition holds at the bound of `bound_grid_index` and at each of `c_values` (step 5).
+
+        The bound is checked because a capped bound may lie at a grid index that the search has not evaluated.
+        """
+        is_met_at_bound = self.evaluate_and_record_grid_index(bound_grid_index)
+        is_met_at_c_values = self.is_met_at_each(c_values)
+        return is_met_at_bound and is_met_at_c_values
+
     def halve_to_bound(self) -> int:
         """Return the grid index of the bound on this side, from the c-values evaluated so far (step 4).
 
-        The halving starts from the interval between 2 grid indices around the c-value closest to 0 at which the
-        condition fails, which may lie off the grid:
+        The c-value closest to 0 at which the condition fails may lie off the grid, so the halving starts from the
+        interval between 2 grid indices around it:
 
         - the largest grid index whose c-value lies closer to 0 and at which the condition holds;
         - the smallest grid index whose c-value lies no closer to 0 than that failing c-value.
 
-        `halve_to_bound` halves the interval until no grid index lies strictly between its ends, and returns the grid
-        index at which the condition holds.
+        `halve_to_bound` halves the interval until no grid index lies strictly between its ends, and returns the
+        interval's end at which the condition holds.
 
         Raises:
             _CalibrationFailedError: If the condition holds at no grid index whose c-value lies closer to 0 than the
@@ -276,9 +290,12 @@ class _CRangeSideSearch:
                 first probe, so the error carries the reason of step 5.
         """
         abs_c_failing = min(abs_c for abs_c, is_met in self.is_met_by_abs_c.items() if not is_met)
-        # Every c-value closer to 0 than the failing c-value closest to 0 meets the condition.
+        # Every evaluated c-value closer to 0 than the failing c-value closest to 0 meets the condition, so the filter
+        # below needs no lookup of is_met_by_abs_c.
         grid_indices_met = [
-            grid_index for grid_index in self.evaluated_grid_indices if self._abs_c_on_grid(grid_index) < abs_c_failing
+            grid_index
+            for grid_index in self.evaluated_grid_indices
+            if self._abs_c_of_grid_index(grid_index) < abs_c_failing
         ]
         if not grid_indices_met:
             raise _CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
@@ -286,7 +303,7 @@ class _CRangeSideSearch:
         # grid_index_failing starts at the smallest grid index whose c-value is not closer to 0 than the failing
         # c-value.
         grid_index_failing = grid_index_met + 1
-        while self._abs_c_on_grid(grid_index_failing) < abs_c_failing:
+        while self._abs_c_of_grid_index(grid_index_failing) < abs_c_failing:
             grid_index_failing += 1
         while grid_index_failing - grid_index_met > 1:
             grid_index_mid = (grid_index_met + grid_index_failing) // 2
@@ -300,7 +317,7 @@ class _CRangeSideSearch:
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _abs_c_on_grid(grid_index: int) -> float:
+    def _abs_c_of_grid_index(grid_index: int) -> float:
         """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)`` of `grid_index`, as a positive float.
 
         The value is built as `ParamNotation.POW2` builds a parameter value, so `ParamNotation.spell_value_canonically`
