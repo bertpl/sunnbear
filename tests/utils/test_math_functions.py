@@ -10,10 +10,15 @@ from sunnbear._core.utils.math_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    logistic,
     noise,
+    normal_cdf,
+    normal_cdf_difference,
     normal_noise,
     real_root,
     sign,
+    softplus,
+    softplus_difference,
     uniform_noise,
 )
 
@@ -67,6 +72,75 @@ def test_bessel_function_agrees_with_mpmath(bessel_function, order, kind, x):
 
     # --- assert -----------------------
     assert abs(value - expected) <= 2e-15 * max(1.0, abs(expected))
+
+
+# _Y_VALUES reach both signs and both tails, up to where the functions would overflow if computed naively.
+_Y_VALUES = [-800.0, -40.0, -3.7, -0.2, 0.0, 0.2, 3.7, 40.0, 800.0]
+# _DIFFERENCE_ARGUMENTS pair a y with steps dy next to 0, where the 2 values nearly cancel, and far from 0.
+_DIFFERENCE_ARGUMENTS = [
+    (y, dy) for y in (-30.0, -5.0, -0.7, 0.0, 0.3, 4.0, 30.0) for dy in (-20.0, -1.5, -1e-9, 1e-15, 2e-6, 0.8, 25.0)
+]
+
+
+@pytest.mark.parametrize(
+    "function, mpmath_function",
+    [
+        (logistic, lambda y: 1 / (1 + mpmath.exp(-y))),
+        (softplus, lambda y: mpmath.log(1 + mpmath.exp(y))),
+        (normal_cdf, mpmath.ncdf),
+    ],
+)
+@pytest.mark.parametrize("y", _Y_VALUES)
+def test_function_of_y_agrees_with_mpmath(function, mpmath_function, y):
+    """`logistic`, `softplus` and `normal_cdf` are within 1e-14 of mpmath's value, relatively, and never overflow.
+
+    `normal_cdf` underflows to 0 below about -38, as its value does in float64.
+    """
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath_function(mpmath.mpf(y)))
+
+    # --- act --------------------------
+    value = function(y)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
+
+
+@pytest.mark.parametrize(
+    "difference_function, mpmath_difference",
+    [
+        (softplus_difference, lambda y, dy: mpmath.log(1 + mpmath.exp(y + dy)) - mpmath.log(1 + mpmath.exp(y))),
+        # from the tail on the side of y, so that a difference of 2 values close to 1 keeps its digits in mpmath too
+        (
+            normal_cdf_difference,
+            lambda y, dy: mpmath.ncdf(-y) - mpmath.ncdf(-(y + dy)) if y >= 0 else mpmath.ncdf(y + dy) - mpmath.ncdf(y),
+        ),
+    ],
+)
+@pytest.mark.parametrize("y, dy", _DIFFERENCE_ARGUMENTS)
+def test_difference_agrees_with_mpmath(difference_function, mpmath_difference, y, dy):
+    """`softplus_difference` and `normal_cdf_difference` are within 1e-12 of mpmath's difference, relatively, also
+    where ``dy`` is so small that subtracting the 2 values in float64 would cancel every digit."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        expected = float(mpmath_difference(mpmath.mpf(y), mpmath.mpf(dy)))
+
+    # --- act --------------------------
+    value = difference_function(y, dy)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-12, abs=1e-300)
+
+
+@pytest.mark.parametrize("difference_function", [softplus_difference, normal_cdf_difference])
+@pytest.mark.parametrize("y", [-3.7, -0.2, 0.0, 0.2, 3.7])
+def test_difference_at_a_step_of_0_is_exactly_0(difference_function, y):
+    """`softplus_difference` and `normal_cdf_difference` are exactly 0 at ``dy = 0``, and have the sign of ``dy``
+    next to it."""
+    assert difference_function(y, 0.0) == 0.0
+    assert difference_function(y, 1e-300) > 0.0
+    assert difference_function(y, -1e-300) < 0.0
 
 
 @pytest.mark.parametrize("x", [-0.5, -7.0, -12.0])
