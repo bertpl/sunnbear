@@ -13,7 +13,7 @@ SIMPLE_POLYNOMIAL_INTERVALS = [
     pytest.param((2, 1, 4), (-1.0, 1.0), id="linear_plus_sum_of_even_powers"),
     pytest.param((2, 1, 5), (-1.0, 1.0), id="linear_plus_sum_of_odd_powers"),
     pytest.param((2, 1, 6), (0.0, 1.0), id="one_sided_linear_plus_power"),
-    pytest.param((2, 1, 7), (-1.0, 1.0), id="quartic"),
+    pytest.param((2, 1, 7), (-1.0, 1.0), id="quintic"),
 ]
 
 

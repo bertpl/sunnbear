@@ -6,10 +6,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 # Each entry holds a formula's number and its number of candidates.
 #
-# - A simple polynomial (2.1) other than `Quartic` (2.1.7) combines every value of its first parameter, a power or a
+# - A simple polynomial (2.1) other than `Quintic` (2.1.7) combines every value of its first parameter, a power or a
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
 #   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
-# - `Quartic` (2.1.7) has the 250 tuples of its subset grid.
+# - `Quintic` (2.1.7) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 whose
 #   interval starts near it: the pairs among its 41 powers and 17 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154
@@ -52,7 +52,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 1, 4), 4 * (31 + 12), id="linear_plus_sum_of_even_powers"),
     pytest.param((2, 1, 5), 3 * 43, id="linear_plus_sum_of_odd_powers"),
     pytest.param((2, 1, 6), 9 * 25, id="one_sided_linear_plus_power"),
-    pytest.param((2, 1, 7), 250, id="quartic"),
+    pytest.param((2, 1, 7), 500, id="quintic"),
     pytest.param((2, 2, 1), 180, id="chebyshev_first_kind"),
     pytest.param((2, 2, 2), 180, id="chebyshev_second_kind"),
     pytest.param((2, 2, 3), 180, id="legendre"),
