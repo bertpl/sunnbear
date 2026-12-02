@@ -1,5 +1,5 @@
-"""`calibrate_c_range` finds the widest c-range in which both endpoint values keep their signs and more than 1/10 of
-their magnitudes at ``c = 0``, or returns the reason of the step that rejects the candidate."""
+"""`calibrate_c_range` finds the widest c-range on its grid in which both endpoint values keep their signs and more
+than 1/10 of their magnitudes at ``c = 0``, or returns the reason of the step that rejects the candidate."""
 
 import math
 
@@ -8,22 +8,30 @@ import pytest
 from sunnbear._core.benchmark.mc_tuples import MCTuples
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation import check2_c_range_calibration
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check2_c_range_calibration import (
+    CALIBRATION_BENCHMARK_C_VALUES_OF_1_SIGN,
     CALIBRATION_C_RANGE_TOO_NARROW,
     CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES,
     CALIBRATION_FAILS_AT_FIRST_PROBE,
     CALIBRATION_NO_BOUND_FOUND,
     CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
-    MAX_BOUND_REL_GAP,
+    GRID_STEPS_PER_DOUBLING,
+    MAX_LOG2_SIDE_RATIO,
     calibrate_c_range,
 )
-from sunnbear._core.problems.core import CRange
+from sunnbear._core.problems.core import CRange, ParamNotation
 
 # The 2 c-values of this tuple set lie inside every c-range of these tests, except where a test chooses its own.
 _MC_TUPLES = MCTuples(u=[0.5, 0.5], v=[0.25, 0.75])
 
-# On [-1, 1], `_step_xc_fun` gives the c-range [-127/128, 127/128] exactly: the doubling first fails at abs(c) = 1, and
-# halving [1/2, 1] stops at [127/128, 1], whose ends differ by less than 1%.
-_STEP_C_MAX = 127 / 128
+
+def _abs_c_on_grid(grid_index: int) -> float:
+    """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)``, built as a parameter value in `POW2`."""
+    return ParamNotation.POW2.build_value_from_argument(grid_index / GRID_STEPS_PER_DOUBLING)
+
+
+# On [-1, 1], `_step_xc_fun` gives the c-range [-2^-0.01, 2^-0.01] exactly: the doubling first fails at abs(c) = 1, and
+# the halving over the grid indices between 2^-1 and 2^0 ends at the grid value just below 1.
+_STEP_C_MAX = _abs_c_on_grid(-1)
 
 
 def _step_xc_fun(x: float, c: float) -> float:
@@ -41,28 +49,36 @@ def _step_xc_fun(x: float, c: float) -> float:
         pytest.param(lambda x, c: c - x, id="decreasing"),
     ],
 )
-def test_the_c_range_ends_where_an_endpoint_value_falls_to_1_10_of_its_value_at_0(xc_fun):
+def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1_10_of_its_value_at_0(xc_fun):
     """For ``x - c`` and ``c - x`` on [-1, 1], an endpoint value falls to 1/10 of its value at ``c = 0`` at
-    ``abs(c) = 0.9``, so each bound lies below 0.9, within the halving's last gap of 1%."""
+    ``abs(c) = 0.9``, so each bound is the largest grid value below 0.9, which spells as a power of 2."""
+    # --- arrange ----------------------
+    grid_index_expected = math.floor(GRID_STEPS_PER_DOUBLING * math.log2(0.9))
+    c_max_expected = _abs_c_on_grid(grid_index_expected)
+
     # --- act --------------------------
     c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=_MC_TUPLES)
 
     # --- assert -----------------------
-    assert isinstance(c_range, CRange)
-    for bound in (-c_range.c_min, c_range.c_max):
-        assert 0.9 / (1 + MAX_BOUND_REL_GAP) < bound < 0.9
+    assert c_range == CRange(c_min=-c_max_expected, c_max=c_max_expected)
+    assert c_max_expected < 0.9 < _abs_c_on_grid(grid_index_expected + 1)
+    assert ParamNotation.spell_value_canonically(c_range.c_max) == "2^-0.16"
+    assert ParamNotation.spell_value_canonically(c_range.c_min) == "-2^-0.16"
 
 
 @pytest.mark.parametrize(
-    "xc_fun, a, b, reason_expected",
+    "xc_fun, a, b, mc_tuples, reason_expected",
     [
         # Step 1: f(a, 0) and f(b, 0) are not both finite and nonzero, with opposite signs.
-        pytest.param(lambda x, c: x + 2.0, -1.0, 1.0, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="same_sign"),
-        pytest.param(lambda x, c: x, 0.0, 1.0, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="zero_at_a"),
+        pytest.param(
+            lambda x, c: x + 2.0, -1.0, 1.0, _MC_TUPLES, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="same_sign"
+        ),
+        pytest.param(lambda x, c: x, 0.0, 1.0, _MC_TUPLES, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="zero_at_a"),
         pytest.param(
             lambda x, c: x if x > 0.0 else math.nan,
             -1.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
             id="nan_at_a",
         ),
@@ -70,6 +86,7 @@ def test_the_c_range_ends_where_an_endpoint_value_falls_to_1_10_of_its_value_at_
             lambda x, c: math.log(x + 2.0),
             -2.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
             id="raises_at_a",
         ),
@@ -77,6 +94,7 @@ def test_the_c_range_ends_where_an_endpoint_value_falls_to_1_10_of_its_value_at_
             lambda x, c: (x + 0.5) ** 0.5 - 1.0,
             -1.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
             id="complex_at_a",
         ),
@@ -85,36 +103,75 @@ def test_the_c_range_ends_where_an_endpoint_value_falls_to_1_10_of_its_value_at_
             lambda x, c: x - 1e10 * c,
             -1.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_FAILS_AT_FIRST_PROBE,
             id="sign_change_below_the_first_probe",
         ),
         # Step 3: the condition still holds at the last probe on a side of c = 0.
-        pytest.param(lambda x, c: x, -1.0, 1.0, CALIBRATION_NO_BOUND_FOUND, id="no_bound_on_both_sides"),
+        pytest.param(lambda x, c: x, -1.0, 1.0, _MC_TUPLES, CALIBRATION_NO_BOUND_FOUND, id="no_bound_on_both_sides"),
         pytest.param(
             lambda x, c: x - c if c < 0.0 else x,
             -1.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_NO_BOUND_FOUND,
             id="no_bound_on_the_positive_side",
         ),
-        # Step 6: f(1, c) = 1 - 1e4*c falls to 1/10 of f(1, 0) at c = 9e-5, and f(-1, c) falls to 1/10 of f(-1, 0) at
-        # c = -9e-5, so the bounds lie just inside abs(c) = 9e-5 and the c-range is about 1.8e-4 wide.
+        # Step 6: f(1, c) = 1 - 1e7*c falls to 1/10 of f(1, 0) at c = 9e-8, and f(-1, c) falls to 1/10 of f(-1, 0) at
+        # c = -9e-8, so the bounds lie just inside abs(c) = 9e-8 and the c-range is about 1.8e-7 wide.
         pytest.param(
-            lambda x, c: x - 1e4 * c,
+            lambda x, c: x - 1e7 * c,
             -1.0,
             1.0,
+            _MC_TUPLES,
             CALIBRATION_C_RANGE_TOO_NARROW,
             id="c_range_narrower_than_the_minimum",
         ),
+        # Step 7: the c-range of x - c is symmetric about 0, so v = 0.5 maps to c = 0 and v = 0.75 to a positive c,
+        # and no c-value is negative.
+        pytest.param(
+            lambda x, c: x - c,
+            -1.0,
+            1.0,
+            MCTuples(u=[0.5, 0.5], v=[0.5, 0.75]),
+            CALIBRATION_BENCHMARK_C_VALUES_OF_1_SIGN,
+            id="no_negative_c_value",
+        ),
     ],
 )
-def test_calibration_rejects_a_candidate_with_the_reason_of_the_step_that_fails(xc_fun, a, b, reason_expected):
-    """Steps 1 to 3 and step 6 each reject a candidate that fails there, with that step's reason."""
+def test_calibration_rejects_a_candidate_with_the_reason_of_the_step_that_fails(
+    xc_fun, a, b, mc_tuples, reason_expected
+):
+    """Steps 1 to 3, 6 and 7 each reject a candidate that fails there, with that step's reason."""
     # --- act --------------------------
-    result = calibrate_c_range(xc_fun, a, b, mc_tuples=_MC_TUPLES)
+    result = calibrate_c_range(xc_fun, a, b, mc_tuples=mc_tuples)
 
     # --- assert -----------------------
     assert result == reason_expected
+
+
+def test_the_wider_side_of_the_c_range_is_capped_at_2_to_the_max_log2_side_ratio_times_the_narrower_side():
+    """For ``c < 0`` the endpoint value at ``x = -1`` falls to 1/10 of its value at ``c = 0`` at ``c = -9e-7``, and for
+    ``c > 0`` the endpoint value at ``x = 1`` only at ``c = 0.9``; the positive side is capped at ``2^10`` times the
+    negative side."""
+
+    # --- arrange ----------------------
+    def xc_fun(x: float, c: float) -> float:
+        if c < 0.0:
+            return x - 1e6 * c
+        else:
+            return x - c
+
+    grid_index_negative = math.floor(GRID_STEPS_PER_DOUBLING * math.log2(9e-7))
+    grid_index_cap = grid_index_negative + MAX_LOG2_SIDE_RATIO * GRID_STEPS_PER_DOUBLING
+    # The negative side holds about 1/1025 of the capped c-range, so v = 0.0005 maps to a negative c-value.
+    mc_tuples = MCTuples(u=[0.5, 0.5], v=[0.0005, 0.75])
+
+    # --- act --------------------------
+    c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=mc_tuples)
+
+    # --- assert -----------------------
+    assert c_range == CRange(c_min=-_abs_c_on_grid(grid_index_negative), c_max=_abs_c_on_grid(grid_index_cap))
 
 
 @pytest.mark.parametrize(
@@ -132,8 +189,9 @@ def test_a_benchmark_c_value_that_fails_narrows_the_c_range_or_rejects_the_candi
     max_returns_to_halving, result_expected, monkeypatch
 ):
     """The condition fails within (0.25, 0.5), between 2 probes, so the search misses it; the benchmark c-value of
-    about 0.4 fails, and the return to the halving narrows the range on the positive side to 0.25, the probe below it.
-    With no return to the halving allowed, that c-value rejects the candidate."""
+    about 0.4 fails, and the return to the halving narrows the range on the positive side to 0.25, the probe below it,
+    because the condition fails at every grid value between them. With no return to the halving allowed, that c-value
+    rejects the candidate."""
 
     # --- arrange ----------------------
     def xc_fun(x: float, c: float) -> float:
@@ -143,8 +201,9 @@ def test_a_benchmark_c_value_that_fails_narrows_the_c_range_or_rejects_the_candi
             return _step_xc_fun(x, c)
 
     monkeypatch.setattr(check2_c_range_calibration, "MAX_RETURNS_TO_HALVING", max_returns_to_halving)
-    # On [-127/128, 127/128], v = 0.7 maps to c = 0.397, which fails; v = 0.2 maps to c = -0.595, which passes.
-    mc_tuples = MCTuples(u=[0.5, 0.5], v=[0.7, 0.2])
+    # On [-2^-0.01, 2^-0.01], v = 0.7 maps to c = 0.397, which fails; v = 0.2 and v = 0.95 map to c = -0.596 and
+    # c = 0.894, which pass. On the narrowed c-range, v = 0.95 still maps to a positive c-value, 0.188.
+    mc_tuples = MCTuples(u=[0.5, 0.5, 0.5], v=[0.7, 0.2, 0.95])
 
     # --- act --------------------------
     result = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=mc_tuples)
@@ -154,8 +213,8 @@ def test_a_benchmark_c_value_that_fails_narrows_the_c_range_or_rejects_the_candi
 
 
 def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_than_the_first_probe_fails():
-    """When a benchmark c-value closer to 0 than the first probe fails, no evaluated c-value between it and 0 meets
-    the condition, so no return to the halving can place a bound below it."""
+    """When a benchmark c-value closer to 0 than the first probe fails, no grid value between it and 0 meets the
+    condition, so no return to the halving can place a bound below it."""
 
     # --- arrange ----------------------
     def xc_fun(x: float, c: float) -> float:
@@ -164,7 +223,7 @@ def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_th
         else:
             return _step_xc_fun(x, c)
 
-    # On [-127/128, 127/128], v = 0.5 + 2^-40 maps to c = 127 * 2^-46, between 0 and 2^-33.
+    # On [-2^-0.01, 2^-0.01], v = 0.5 + 2^-40 maps to c of about 2^-39, between 0 and 2^-33.
     mc_tuples = MCTuples(u=[0.5, 0.5], v=[0.5 + 2.0**-40, 0.2])
 
     # --- act --------------------------
