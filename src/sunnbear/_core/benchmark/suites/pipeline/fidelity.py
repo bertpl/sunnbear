@@ -33,8 +33,7 @@ class PipelineFidelity(Enum):
 
     Attributes:
         characterization_settings: The `CharacterizationSettings` of `CharacterizationStage`.
-        selection_iterations_per_candidate: The iterations of each max-div worker per candidate of a search's pool, over
-            the whole search, in `select_diverse_problem_ids`.
+        selection_iterations_per_candidate: The `iterations_per_candidate` of `select_diverse_problem_ids`.
     """
 
     HIGH = (

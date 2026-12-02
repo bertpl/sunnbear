@@ -43,8 +43,8 @@ A, B, C, D = DifficultyTier
 
 # The stage runs no tasks in the pool, so the pool's processes never start; max-div starts its own workers.
 _TWO_WORKER_POOL = WorkerPool(n_workers=2)
-# Each max-div worker runs this many iterations per candidate of the selection's `CandidatePool`, in 2 rounds; with the
-# pools of these tests, this many iterations are enough to meet every constraint.
+# Each max-div worker runs this many iterations per candidate of the selection's `CandidatePool`; with the pools of
+# these tests, this many iterations are enough to meet every constraint.
 _ITERATIONS_PER_CANDIDATE = 20
 # These are the ranges of each tier's EDIs, relative to `DEFAULT_N_BISECTION_FEVALS`; the EDIs differ within a tier,
 # so that the distance between 2 EDIs of 1 tier is not 0.

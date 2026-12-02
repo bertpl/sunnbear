@@ -96,9 +96,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     stage_id = PipelineStageId.SUITE_SELECTION
 
     def __init__(self, *, iterations_per_candidate: int) -> None:
-        """Create the stage, whose searches run `iterations_per_candidate` iterations per max-div worker and candidate.
+        """Create the stage, whose max-div workers each run `iterations_per_candidate` iterations per candidate.
 
-        A search's candidates are those of its `CandidatePool`, as `select_diverse_problem_ids` describes.
+        A search's candidates are those of its `CandidatePool`, and the iterations cover the whole search, over all its
+        rounds.
         """
         self.iterations_per_candidate = iterations_per_candidate
         self.seed = derive_seed(root_seed=PIPELINE_ROOT_SEED, purpose=SeedPurpose.SUITE_SELECTION)

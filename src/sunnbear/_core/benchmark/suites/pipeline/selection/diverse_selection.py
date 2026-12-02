@@ -47,12 +47,11 @@ from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota
 
 # max-div's search runs this many independent workers, whatever the machine, so that the selection does not depend on
-# the number of CPUs. Above 16 workers, the total number of iterations per second stops growing on a machine with 16
-# cores, so 16 workers give the most iterations per second there.
+# the number of CPUs. 16 workers give the most iterations per second on a machine with 16 cores.
 SELECTION_N_WORKERS = 16
-# Each round of the search runs at least this many iterations per worker per candidate of the `CandidatePool`, or
-# fewer when `select_diverse_problem_ids` gets a smaller `iterations_per_candidate`. A round needs this many to improve
-# on its starting selection.
+# Each round of the search runs at least this many iterations per worker per candidate of the `CandidatePool`, unless
+# `select_diverse_problem_ids` gets a smaller `iterations_per_candidate`, which it then runs in 1 round. A round needs
+# this many to improve on its starting selection.
 SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND = 10
 
 
@@ -92,6 +91,7 @@ def select_diverse_problem_ids(
         iterations_per_candidate: The iterations of each max-div worker per candidate of `candidate_pool`, over the
             whole search. The search splits them equally over
             ``iterations_per_candidate // SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND`` rounds, with at least 1 round.
+            Each round starts `SELECTION_N_WORKERS` worker processes, whatever the machine.
 
     Returns:
         The ids of the selected candidates, the required ones included, in the order of `candidate_pool`, and the
@@ -140,7 +140,8 @@ def select_diverse_problem_ids(
         n_iterations_per_round = max(1, round(iterations_per_candidate * len(problem_ids) / n_rounds))
         i_selected = _search_1_round(max_div_problem, seed=seed, n_iterations=n_iterations_per_round)
         for round_idx in range(1, n_rounds):
-            # Each round derives its workers' seeds from its own seed, so no 2 rounds repeat a worker's search.
+            # Each round gets its own seed, from which max-div derives the seeds of the round's workers, so no 2 rounds
+            # give a worker the same random sequence.
             i_selected = _search_1_round(
                 max_div_problem,
                 seed=(seed + round_idx) % 2**64,
