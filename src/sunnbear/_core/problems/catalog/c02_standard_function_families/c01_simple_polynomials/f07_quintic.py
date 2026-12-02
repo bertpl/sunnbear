@@ -16,15 +16,15 @@ class Quintic(Formula):
     """`Quintic` is ``x + w2*(x^2 - 1) + w3*(x^3 - x) + w4*(x^4 - x^2) + w5*(x^5 - x^3) + c`` on ``[-1, 1]``.
 
     Each of the 4 parameters is the weight of a polynomial that is 0 at both bounds, so at ``c = 0`` the function
-    passes through ``(-1, -1)`` and ``(1, 1)`` for every parameter tuple. Each parameter is named after the order of
-    the term that it weighs:
+    passes through ``(-1, -1)`` and ``(1, 1)`` for every parameter tuple. The digit in each parameter's name is the
+    degree of the polynomial that the parameter multiplies:
 
     - ``w2`` is the weight of ``x^2 - 1``, so the function's value at ``x = 0`` is ``-w2`` at ``c = 0``;
-    - ``w3`` is the weight of ``x^3 - x``, which is odd, so the slope at ``x = 0`` is ``1 - w3``: above ``w3 = 1`` it
-      turns negative, and the function can have 3 roots;
+    - ``w3`` is the weight of ``x^3 - x``, whose slope at ``x = 0`` is -1, so the function's slope there is
+      ``1 - w3``: above ``w3 = 1`` the slope turns negative, and the function can have 3 roots;
     - ``w4`` and ``w5`` are the weights of ``x^4 - x^2`` and ``x^5 - x^3``, which are 0 at ``x = 0`` with a slope of 0
-      there, so they change the function's shape on both halves of the interval without moving its value or its
-      slope at 0.
+      there, so ``w4`` and ``w5`` change the function's shape on both halves of the interval without moving the
+      function's value or slope at 0.
 
     At ``w4 = w5 = 0`` the function is a cubic, and other formulas of the category cover 2 special cases of that
     cubic:
@@ -36,7 +36,7 @@ class Quintic(Formula):
     ``-f``, ``c`` to ``-c``), so the recipe holds only ``w2 >= 0``.
 
     ``c`` adds to the function value, so the values at the bounds are ``-1 + c`` and ``1 + c`` for every parameter
-    tuple.
+    tuple, and every parameter tuple gets the same calibrated range of ``c``.
     """
 
     number = (2, 1, 7)
@@ -69,9 +69,11 @@ class Quintic(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that draws a spread subset of the grid of ``w2``, ``w3``, ``w4`` and ``w5``.
 
-        The ranges are wide, so that the weights reach shapes far from the line ``x``. The function's values at the
-        bounds do not depend on the weights, so every parameter tuple gets the same c-range, and the recipe needs no
-        validity condition, however far the function's value at ``x = 0`` lies from 0.
+        The ranges are wide, so that the grid holds functions whose shapes lie far from the line ``x``, among them
+        functions whose value at ``x = 0`` lies far from 0.
+
+        The subset holds enough quadruples that neighboring candidates already behave much alike, so a larger subset
+        would add little.
         """
         return (
             ParamSubsetGrid(
