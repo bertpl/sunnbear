@@ -1,0 +1,98 @@
+"""This formula is a reciprocal power with its root far from its pole, ``(sqrt(d)/x)^p - 1 + c``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamProductGrid,
+    ParamRecipe,
+)
+
+from .helpers import distance_axis, power_axis
+
+
+class FarRootPower(Formula):
+    """`FarRootPower` is the reciprocal power ``(sqrt(d)/x)^p - 1 + c`` on ``[d, 1]``.
+
+    The reciprocal power ``x^(-p)`` has a pole at ``x = 0``. The formula
+    divides ``x^(-p)`` by its value at ``sqrt(d)``, the geometric middle of the interval, and subtracts 1, so that at
+    ``c = 0`` the root lies at ``sqrt(d)``.
+
+    On a logarithmic scale of x, that root lies halfway between ``d`` and 1, far from the lower bound next to the pole.
+    `NearPolePower` has its root next to the pole.
+
+    - ``p`` is the power, any value above 0.
+    - ``d`` is the distance from the pole to the lower bound of the interval, between 0 and 1.
+
+    Replacing ``sqrt(d)`` in the formula by another root ``r`` gives ``(r/sqrt(d))^p`` times the function at
+    ``c = 1 - (sqrt(d)/r)^p``, so the formula has no parameter for the root's position.
+
+    ``c`` adds to the function value, so the root lies at ``sqrt(d)*(1 - c)^(-1/p)``.
+    """
+
+    number = (2, 3, 6)
+    name = "Far-root power"
+    params = (
+        FormulaParam("p", latex_symbol="p"),
+        FormulaParam("d", latex_symbol="d"),
+    )
+    presentation = FormulaPresentation(
+        expression=r"\left(\frac{\sqrt{\param{d}}}{\x}\right)^{\param{p}} - 1 + \c",
+        interval=r"[\param{d}, 1]",
+        summary=(
+            r"A reciprocal power on an interval that starts near its pole, $\x = 0$, scaled to 1 at the interval's "
+            r"geometric middle, $\x = \sqrt{\param{d}}$, minus 1."
+        ),
+        param_conditions=(
+            r"$\param{p} > 0$",
+            r"$0 < \param{d} < 1$",
+        ),
+    )
+    effect_of_c = EffectOfC.SHIFTS_Y
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
+        """Evaluate ``(sqrt(d)/x)^p - 1 + c`` as ``expm1(p*log(sqrt(d)/x)) + c``.
+
+        Next to the root at ``c = 0``, ``(sqrt(d)/x)^p`` is close to 1, and subtracting 1 would cancel its leading
+        digits.
+        """
+        return math.expm1(p * math.log(math.sqrt(d) / x)) + c
+
+    def interval_bounds(self, p: float, d: float) -> tuple[float, float]:
+        """Return the interval ``[d, 1]``."""
+        return (d, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the recipe that combines ``p`` from 10^-0.5 to 10 with every distance of `distance_axis`.
+
+        Below ``p = 10^-0.5``, ``(sqrt(d)/x)^p - 1`` is close to ``p*log(sqrt(d)/x)``, a negative multiple of
+        `Logarithm` on the same interval, so such a candidate would add little variety.
+        """
+        return (
+            ParamProductGrid(
+                axes=(power_axis(-0.5, 1.0), distance_axis()),
+                summary=(
+                    r"The sweep of $\param{p}$ from $10^{-0.5}$ to 10, combined with $\param{d}$ from $10^{-9}$ to "
+                    r"$10^{-1}$."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, p: float, d: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return p > 0.0 and 0.0 < d < 1.0
+
+    test_cases = (
+        FormulaTestCase.value(params={"p": 1.0, "d": 0.01}, x=0.1, c=0.0, expected=0.0),  # the root, at sqrt(d)
+        FormulaTestCase.value(params={"p": 1.0, "d": 0.01}, x=0.01, c=0.0, expected=9.0),  # at the lower bound
+        FormulaTestCase.value(params={"p": 2.0, "d": 0.01}, x=1.0, c=0.5, expected=-0.49),  # 0.01 - 1 + 0.5
+        FormulaTestCase.invalid(params={"p": 0.0, "d": 0.01}),
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 0.0}),  # the pole at the lower bound
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0}),  # an interval of width 0
+        FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.01}, expected=(0.01, 1.0)),
+    )

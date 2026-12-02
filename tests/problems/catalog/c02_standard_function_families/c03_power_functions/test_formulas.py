@@ -2,7 +2,8 @@
 
 - the linear term of `SignedPower1`;
 - the pairs of ``p`` and ``d`` that give a root inside ``[d, 1]``;
-- the finite values of `SignedReciprocalPower` at and next to its pole.
+- the finite values of `SignedReciprocalPower` at and next to its pole;
+- the root of `FarRootPower` at the geometric middle of its interval.
 """
 
 import math
@@ -37,7 +38,8 @@ def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
 
 
 def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_distance():
-    """Among the powers in the sweeps of both formulas at a distance above 0, both accept the same pairs ``(p, d)``."""
+    """At the powers in the sweeps of both formulas, and at the distances above 0, both accept the same pairs
+    ``(p, d)``."""
     # --- arrange ----------------------
     near_edge_formula = FormulaRegistry.formula_from_number((2, 3, 3))
     near_pole_formula = FormulaRegistry.formula_from_number((2, 3, 4))
@@ -46,16 +48,16 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
 
     # --- act --------------------------
     near_edge_pairs = {candidate.id.param_values for candidate in near_edge_candidates if candidate.a > 0.0}
-    highest_shared_power = max(p for p, d in near_edge_pairs)
-    near_pole_pairs = {
-        candidate.id.param_values
-        for candidate in near_pole_candidates
-        if candidate.id.param_values[0] <= highest_shared_power
-    }
+    near_pole_pairs = {candidate.id.param_values for candidate in near_pole_candidates}
+    near_edge_powers = {p for p, d in near_edge_pairs}
+    near_pole_powers = {p for p, d in near_pole_pairs}
+    common_powers = near_edge_powers & near_pole_powers
+    near_edge_pairs_at_common_powers = {(p, d) for p, d in near_edge_pairs if p in common_powers}
+    near_pole_pairs_at_common_powers = {(p, d) for p, d in near_pole_pairs if p in common_powers}
 
     # --- assert -----------------------
-    assert len(near_edge_pairs) == 63
-    assert near_edge_pairs == near_pole_pairs
+    assert len(near_edge_pairs_at_common_powers) == 203
+    assert near_edge_pairs_at_common_powers == near_pole_pairs_at_common_powers
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
@@ -76,3 +78,19 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
         assert candidate.xc_fun(pole, c) == 0.0, candidate.id
         assert -max_abs_value <= value_below < 0.0, candidate.id
         assert 0.0 < value_above <= max_abs_value, candidate.id
+
+
+def test_far_root_power_is_0_at_its_root_and_nonzero_next_to_it():
+    """At ``c = 0``, every candidate of `FarRootPower` is exactly 0 at its root ``sqrt(d)``, and has the sign of
+    ``sqrt(d) - x`` at the floats next to the root, where ``(sqrt(d)/x)^p`` is within a few ulps of 1."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 3, 6))
+    candidates = formula.build_all_candidates()
+
+    # --- act / assert -----------------
+    for candidate in candidates:
+        _, d = candidate.id.param_values
+        root = math.sqrt(d)
+        assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
+        assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) > 0.0, candidate.id
+        assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) < 0.0, candidate.id
