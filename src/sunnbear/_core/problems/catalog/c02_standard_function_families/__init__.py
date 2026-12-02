@@ -11,6 +11,7 @@ from . import (
     c06_trigonometric_functions,
     c07_steps_and_waves,
     c08_pathological_classical_functions,
+    c09_activation_functions,
 )
 
 

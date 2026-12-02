@@ -1,0 +1,131 @@
+"""This formula is the Gaussian error linear unit minus its value at the root, ``GELU(x - c - x0) - GELU(-x0)``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamRecipe,
+)
+from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_difference
+
+from .helpers import activation_recipes
+
+
+class GaussianErrorLinearUnit(Formula):
+    """`GaussianErrorLinearUnit` is ``GELU(x - c - x0) - GELU(-x0)``, ``GELU(y) = y*Phi(y)``, on ``[a, b]``.
+
+    ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. GELU is a line ``y`` on the right,
+    has a minimum of -0.170 at ``y = -0.752``, and approaches 0 from below on the left, as ``y*phi(y)``, a Gaussian
+    tail.
+
+    - ``x0`` is the location of GELU's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
+      toward the line. For ``x0 > 0`` the level ``GELU(-x0)`` is negative, so the function has a 2nd root: between the
+      minimum and the origin when the root lies left of the minimum, and left of the minimum otherwise. A tuple is valid
+      only when, at ``c = 0``, its interval leaves that 2nd root out.
+    - ``a`` and ``b`` are the bounds of the interval.
+
+    ``c`` shifts x, so the root lies at ``x = c``.
+
+    With ``u = x - c`` and ``y_root = -x0``, the function is computed as
+    ``u*Phi(y_root + u) + y_root*(Phi(y_root + u) - Phi(y_root))``, which equals ``GELU(u - x0) - GELU(-x0)``; the
+    difference of the 2 values of ``Phi`` comes from `normal_cdf_difference`, without cancellation next to the root.
+
+    References:
+        - Hendrycks, D. and Gimpel, K. (2016). Gaussian error linear units (GELUs). arXiv preprint 1606.08415.
+          https://doi.org/10.48550/arXiv.1606.08415
+    """
+
+    number = (2, 9, 1)
+    name = "Gaussian error linear unit"
+    params = (
+        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of GELU, relative to the root."),
+        FormulaParam("a", latex_symbol="a"),
+        FormulaParam("b", latex_symbol="b"),
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+            (r"\tmp{u}", r"\x - \c"),
+            (r"\tmp{y_r}", r"-\param{x0}"),
+        ),
+        expression=(
+            r"\tmp{u} \fn{\Phi}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} \left(\fn{\Phi}(\tmp{y_r} + \tmp{u}) - "
+            r"\fn{\Phi}(\tmp{y_r})\right)"
+        ),
+        interval=r"[\param{a}, \param{b}]",
+        summary=(
+            r"The Gaussian error linear unit, a line on the right and a Gaussian tail with a shallow minimum on the "
+            r"left, with the root on the line, in the tail or at the origin."
+        ),
+        notes=(
+            r"The expression equals $$\operatorname{GELU}(\tmp{u} - \param{x0}) - \operatorname{GELU}(-\param{x0}),"
+            r"$$ with $\operatorname{GELU}(\x) = \x \fn{\Phi}(\x)$ and $\fn{\Phi}$ the cumulative distribution "
+            r"function of the standard normal distribution.",
+            r"Next to the root, $\fn{\Phi}(\tmp{y_r} + \tmp{u})$ and $\fn{\Phi}(\tmp{y_r})$ are nearly equal, and "
+            r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
+            r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
+            r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
+            r"Elsewhere, it is the difference of 2 values of the tail on the side of $\tmp{y_r}$: $\fn{\Phi}$ for a "
+            r"negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a positive one. Those 2 values then differ enough that "
+            r"little precision is lost.",
+        ),
+        param_conditions=(
+            r"$\param{a} < 0 < \param{b}$",
+            r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+            r"root that the function has for $\param{x0} > 0$",
+        ),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
+        """Evaluate ``GELU(u - x0) - GELU(-x0)``, with ``u = x - c``, without cancellation next to the root."""
+        u = x - c
+        y_root = -x0
+        return u * normal_cdf(y_root + u) + y_root * normal_cdf_difference(y_root, u)
+
+    def interval_bounds(self, x0: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 3 recipes of `activation_recipes`, with the root left of the origin ending at ``x0 = 10^1.5``.
+
+        From ``x0 = 10^1.6`` on, the level ``GELU(-x0)`` underflows to 0 and validation rejects every candidate. The
+        last ``x0`` with valid candidates is ``10^1.55``; the recipe ends 1 step below it, at the rounder exponent 1.5.
+        """
+        return activation_recipes(highest_log10_x0_left_of_origin=1.5)
+
+    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if not a < 0.0 < b:
+            return False
+        else:
+            value_at_a = self.parametrized_fun(a, 0.0, x0, a, b)
+            value_at_b = self.parametrized_fun(b, 0.0, x0, a, b)
+            return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
+
+    test_cases = (
+        FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
+        FormulaTestCase.value(params={"x0": 2.0, "a": -1.0, "b": 1.0}, x=0.5, c=0.5, expected=0.0),
+        # GELU(1) - GELU(0) = Phi(1)
+        FormulaTestCase.value(
+            params={"x0": 0.0, "a": -1.0, "b": 2.0}, x=1.0, c=0.0, expected=0.5 * math.erfc(-math.sqrt(0.5)), rtol=1e-14
+        ),
+        # GELU(-3) - GELU(-1), with x0 = 1 and x - c = -2
+        FormulaTestCase.value(
+            params={"x0": 1.0, "a": -3.0, "b": 0.1},
+            x=-1.5,
+            c=0.5,
+            expected=-3.0 * 0.5 * math.erfc(3.0 * math.sqrt(0.5)) + 0.5 * math.erfc(math.sqrt(0.5)),
+            rtol=1e-12,
+        ),
+        FormulaTestCase.invalid(params={"x0": 0.0, "a": 0.0, "b": 1.0}),
+        # x0 = 1: the 2nd root lies at about x = 0.46, inside [-1, 2]
+        FormulaTestCase.invalid(params={"x0": 1.0, "a": -1.0, "b": 2.0}),
+        FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
+    )
