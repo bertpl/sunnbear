@@ -141,7 +141,7 @@ def test_difference_agrees_with_mpmath(difference_function, mpmath_difference, y
 
 @pytest.mark.parametrize("difference_function", [softplus_difference, normal_cdf_difference])
 @pytest.mark.parametrize("y", [-3.7, -0.2, 0.0, 0.2, 3.7])
-def test_difference_at_a_step_of_0_is_exactly_0(difference_function, y):
+def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_function, y):
     """`softplus_difference` and `normal_cdf_difference` are exactly 0 at ``dy = 0``, and have the sign of ``dy``
     next to it."""
     assert difference_function(y, 0.0) == 0.0

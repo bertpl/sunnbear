@@ -18,8 +18,9 @@ from .helpers import activation_recipes
 class Softplus(Formula):
     """`Softplus` is ``softplus(x - c - x0) - softplus(-x0)``, ``softplus(y) = log(1 + e^y)``, on ``[a, b]``.
 
-    Softplus increases and is convex: an exponential ``e^y`` on the left, a line ``y`` on the right, and 1 root at every
-    ``x0``. Its ``beta``, as in ``log(1 + e^(beta*y))/beta``, is left out, for the reason the category docstring gives.
+    Softplus increases and is convex: an exponential ``e^y`` on the left and a line ``y`` on the right. Because it
+    increases, the function has exactly 1 root for every ``x0``. Its ``beta``, as in ``log(1 + e^(beta*y))/beta``, is
+    left out; the category docstring gives the reason.
 
     - ``x0`` is the location of softplus's origin, relative to the root. For ``x0 < 0`` the root lies toward the line,
       for ``x0 > 0`` in the exponential left tail.
@@ -63,8 +64,8 @@ class Softplus(Formula):
             r"Where $\fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
             r"nears 0 and would lose precision; there the 2 values of softplus are subtracted directly instead, "
             r"because they then differ by more than $\ln(2)$. In that branch, each value of softplus is computed as "
-            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, and $\fn{\sigma}$ from the exponential of an argument of at most "
-            r"0, so neither overflows.",
+            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$; that form and $\fn{\sigma}$ both use the exponential of an argument "
+            r"of at most 0, so neither overflows.",
         ),
         param_conditions=(r"$\param{a} < 0 < \param{b}$",),
     )

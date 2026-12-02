@@ -20,11 +20,12 @@ class Swish(Formula):
 
     ``sigma`` is the logistic function. Swish, also called SiLU, is a line ``y`` on the right, has a minimum of -0.278
     at ``y = -1.278``, and approaches 0 from below on the left, as ``y*e^y``, an exponential tail. Swish's ``beta``, as
-    in ``y*sigma(beta*y)``, is left out, for the reason the category docstring gives.
+    in ``y*sigma(beta*y)``, is left out; the category docstring gives the reason.
 
     - ``x0`` is the location of swish's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
-      toward the line. For ``x0 > 0`` the level ``swish(-x0)`` is negative, so the function has a 2nd root, near the
-      origin or left of the minimum; a tuple is valid only when its interval leaves that root out at ``c = 0``.
+      toward the line. For ``x0 > 0`` the level ``swish(-x0)`` is negative, so the function has a 2nd root: between the
+      minimum and the origin when the root lies left of the minimum, and left of the minimum otherwise. A tuple is valid
+      only when, at ``c = 0``, its interval leaves that 2nd root out.
     - ``a`` and ``b`` are the bounds of the interval.
 
     ``c`` shifts x, so the root lies at ``x = c``.

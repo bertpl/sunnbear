@@ -14,10 +14,6 @@ from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_differenc
 
 from .helpers import activation_recipes
 
-# From x0 = 10^1.6 on, the level GELU(-x0) underflows to 0 and validation rejects every candidate; the recipe ends at
-# the rounder exponent 1.5, 1 step below the last x0 with valid candidates, 10^1.55.
-_HIGHEST_LOG10_X0_LEFT_OF_ORIGIN = 1.5
-
 
 class GaussianErrorLinearUnit(Formula):
     """`GaussianErrorLinearUnit` is ``GELU(x - c - x0) - GELU(-x0)``, ``GELU(y) = y*Phi(y)``, on ``[a, b]``.
@@ -27,8 +23,9 @@ class GaussianErrorLinearUnit(Formula):
     tail.
 
     - ``x0`` is the location of GELU's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
-      toward the line. For ``x0 > 0`` the level ``GELU(-x0)`` is negative, so the function has a 2nd root, near the
-      origin or left of the minimum; a tuple is valid only when its interval leaves that root out at ``c = 0``.
+      toward the line. For ``x0 > 0`` the level ``GELU(-x0)`` is negative, so the function has a 2nd root: between the
+      minimum and the origin when the root lies left of the minimum, and left of the minimum otherwise. A tuple is valid
+      only when, at ``c = 0``, its interval leaves that 2nd root out.
     - ``a`` and ``b`` are the bounds of the interval.
 
     ``c`` shifts x, so the root lies at ``x = c``.
@@ -96,8 +93,12 @@ class GaussianErrorLinearUnit(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`, ending at the ``x0`` of `_HIGHEST_LOG10_X0_LEFT_OF_ORIGIN`."""
-        return activation_recipes(highest_log10_x0_left_of_origin=_HIGHEST_LOG10_X0_LEFT_OF_ORIGIN)
+        """Return the 3 recipes of `activation_recipes`, with the root left of the origin ending at ``x0 = 10^1.5``.
+
+        From ``x0 = 10^1.6`` on, the level ``GELU(-x0)`` underflows to 0 and validation rejects every candidate. The
+        last ``x0`` with valid candidates is ``10^1.55``; the recipe ends 1 step below it, at the rounder exponent 1.5.
+        """
+        return activation_recipes(highest_log10_x0_left_of_origin=1.5)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

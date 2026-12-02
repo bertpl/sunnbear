@@ -17,8 +17,8 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, 
 # Every axis of the recipes runs over powers of 10 whose exponents lie this far apart.
 LOG10_STEP = 0.05
 
-# The recipes with the root right and left of the origin each take `N_TUPLES_OFF_ORIGIN` tuples, and the recipe at the
-# origin takes `N_TUPLES_AT_ORIGIN`.
+# The recipe at the origin holds ``x0`` at 0, so its grid has 1 axis fewer than the 2 recipes off the origin and
+# takes fewer tuples.
 N_TUPLES_OFF_ORIGIN = 250
 N_TUPLES_AT_ORIGIN = 100
 
@@ -34,8 +34,8 @@ def activation_recipes(
         alpha_axis: The axis of the formula's shape parameter ``alpha``, which every recipe then sweeps too, as its
             first axis; None for a formula without it.
     """
-    axis_a = ParamAxis("a", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10)
-    axis_b = ParamAxis("b", -1.0, 2.0, LOG10_STEP, ParamNotation.POW10)
+    a_axis = ParamAxis("a", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10)
+    b_axis = ParamAxis("b", -1.0, 2.0, LOG10_STEP, ParamNotation.POW10)
     if alpha_axis is not None:
         leading_axes: tuple[ParamAxis, ...] = (alpha_axis,)
         alpha_text = rf"$\param{{alpha}}$ from $10^{{{alpha_axis.start:g}}}$ to $10^{{{alpha_axis.stop:g}}}$, "
@@ -46,7 +46,7 @@ def activation_recipes(
     x0_left_end_text = f"10^{{{highest_log10_x0_left_of_origin:g}}}"
     return (
         ParamSubsetGrid(
-            axes=(*leading_axes, ParamAxis("x0", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10), axis_a, axis_b),
+            axes=(*leading_axes, ParamAxis("x0", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10), a_axis, b_axis),
             n_tuples=N_TUPLES_OFF_ORIGIN,
             summary=(
                 rf"The root right of the origin: {alpha_text}$\param{{x0}}$ from $-10^{{2}}$ to $-10^{{-1}}$, "
@@ -58,8 +58,8 @@ def activation_recipes(
             axes=(
                 *leading_axes,
                 ParamAxis("x0", -1.0, highest_log10_x0_left_of_origin, LOG10_STEP, ParamNotation.POW10),
-                axis_a,
-                axis_b,
+                a_axis,
+                b_axis,
             ),
             n_tuples=N_TUPLES_OFF_ORIGIN,
             summary=(
@@ -69,7 +69,7 @@ def activation_recipes(
             ),
         ),
         ParamSubsetGrid(
-            axes=(*leading_axes, ParamAxis("x0", 0.0, 0.0, 1.0), axis_a, axis_b),
+            axes=(*leading_axes, ParamAxis("x0", 0.0, 0.0, 1.0), a_axis, b_axis),
             n_tuples=N_TUPLES_AT_ORIGIN,
             summary=(
                 r"The root at the origin, $\param{x0} = 0$, where the function is the plain activation function: "

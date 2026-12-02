@@ -45,9 +45,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     from the subset, 13 of them on the sweep of ``beta`` and 4 on the sweep of ``alpha``;
 #   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 254 from the sweep of ``d``, and 1000 from the
 #     subset, 9 of them at ``p = 2``.
-# - A formula of 2.9 has 3 subsets, with the root right of, left of and at the activation's origin, of 250, 250 and 100
-#   tuples, which share no tuple. `GaussianErrorLinearUnit` (2.9.1), `Swish` (2.9.2) and `Mish` (2.9.5) keep only the
-#   tuples whose interval leaves out their 2nd root at ``c = 0``: 116, 142 and 141 of the subset left of the origin.
+# - A formula of 2.9 has 3 subsets, which share no tuple: 250 tuples with the root right of the activation's origin, 250
+#   with it left of the origin, and 100 with it at the origin. `GaussianErrorLinearUnit` (2.9.1), `Swish` (2.9.2) and
+#   `Mish` (2.9.5) keep only the tuples whose interval leaves out their 2nd root at ``c = 0``: 116, 142 and 141 of the
+#   subset left of the origin.
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
 CANDIDATE_COUNTS = [

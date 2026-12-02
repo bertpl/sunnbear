@@ -34,8 +34,8 @@ class ExponentialLinearUnit(Formula):
     ``c`` shifts x, so the root lies at ``x = c``.
 
     With ``u = x - c`` and ``y_root = -x0``, the function is computed piece by piece. Where x lies on the same piece as
-    the root, the form keeps full precision next to the root: ``u`` on the line, and ``alpha*e^y_root*expm1(u)`` on the
-    exponential.
+    the root, the function is computed in a form that keeps full precision next to the root: ``u`` on the line, and
+    ``alpha*e^y_root*expm1(u)`` on the exponential.
 
     References:
         - Clevert, D.-A., Unterthiner, T. and Hochreiter, S. (2016). Fast and accurate deep network learning by
@@ -109,7 +109,7 @@ class ExponentialLinearUnit(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`, each sweeping ``alpha`` from 10^-1 to 10.
+        """Return the 3 recipes of `activation_recipes`, each also sweeping ``alpha``.
 
         ``alpha`` matters most with the root at the kink, where it sets the jump in slope that the solvers meet there;
         elsewhere it matters only while the kink lies inside the interval.

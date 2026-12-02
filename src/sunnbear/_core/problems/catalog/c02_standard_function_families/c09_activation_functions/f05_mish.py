@@ -22,16 +22,19 @@ class Mish(Formula):
     approaches 0 from below on the left, as an exponential tail; its shape is close to swish's.
 
     - ``x0`` is the location of Mish's origin, relative to the root. For ``x0 < 0`` the root lies on the rising part,
-      toward the line. For ``x0 > 0`` the level ``mish(-x0)`` is negative, so the function has a 2nd root, near the
-      origin or left of the minimum; a tuple is valid only when its interval leaves that root out at ``c = 0``.
+      toward the line. For ``x0 > 0`` the level ``mish(-x0)`` is negative, so the function has a 2nd root: between the
+      minimum and the origin when the root lies left of the minimum, and left of the minimum otherwise. A tuple is valid
+      only when, at ``c = 0``, its interval leaves that 2nd root out.
     - ``a`` and ``b`` are the bounds of the interval.
 
     ``c`` shifts x, so the root lies at ``x = c``.
 
     With ``u = x - c``, ``y_root = -x0``, ``s(y) = softplus(y)`` and ``d = s(y_root + u) - s(y_root)``, the function is
     computed as ``u*tanh(s(y_root + u)) + y_root*sinh(d)/(cosh(s(y_root + u))*cosh(s(y_root)))``, which equals
-    ``mish(u - x0) - mish(-x0)``: the second term is ``y_root`` times the difference of the 2 values of
-    ``tanh(softplus(.))``. ``d`` comes from `softplus_difference`, without cancellation next to the root.
+    ``mish(u - x0) - mish(-x0)``.
+
+    The second term is ``y_root`` times the difference of the 2 values of ``tanh(softplus(.))``, and ``d`` comes from
+    `softplus_difference`, without cancellation next to the root.
 
     References:
         - Misra, D. (2019). Mish: a self regularized non-monotonic activation function. arXiv preprint 1908.08681.

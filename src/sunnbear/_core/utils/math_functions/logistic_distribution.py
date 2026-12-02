@@ -15,8 +15,8 @@ def logistic(y: float) -> float:
     if y >= 0.0:
         return 1.0 / (1.0 + math.exp(-y))
     else:
-        e = math.exp(y)
-        return e / (1.0 + e)
+        exp_y = math.exp(y)
+        return exp_y / (1.0 + exp_y)
 
 
 @numba.njit

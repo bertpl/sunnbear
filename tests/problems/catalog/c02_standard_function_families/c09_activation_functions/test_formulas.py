@@ -71,8 +71,8 @@ def test_formula_agrees_with_mpmath(formula_number):
         tuples = [t for t in recipe.tuples() if formula.is_param_tuple_valid(*t)]
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
             candidate = formula.build_candidate(param_values)
-            *alpha, x0, a, b = param_values
-            alpha_value = alpha[0] if alpha else None
+            *alpha_values, x0, a, b = param_values
+            alpha_value = alpha_values[0] if alpha_values else None
             for x in (a, 0.5 * a, -1e-9, 1e-12, 0.5 * b, b):
                 with mpmath.workdps(60):
                     expected = float(

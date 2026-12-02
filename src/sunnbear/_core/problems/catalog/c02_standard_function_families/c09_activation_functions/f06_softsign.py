@@ -27,9 +27,12 @@ class Softsign(Formula):
     With ``u = x - c``, ``y_root = -x0`` and ``y = y_root + u``, the function is computed as
     ``(u + (y*|y_root| - y_root*|y|))/((1 + |y|)*(1 + |y_root|))``, which equals ``softsign(y) - softsign(y_root)``.
 
-    Where ``y`` and ``y_root`` share a sign, the 2 products are equal and cancel exactly, so the numerator is ``u``,
-    exact next to the root; where they differ, ``y*|y_root|`` and ``-y_root*|y|`` both have the sign of ``u``, so the
-    numerator adds 3 terms of the same sign and has no cancellation.
+    The numerator loses no precision:
+
+    - where ``y`` and ``y_root`` share a sign, the 2 products are equal and cancel exactly, so the numerator is ``u``,
+      exact next to the root;
+    - where the signs of ``y`` and ``y_root`` differ, ``y*|y_root|`` and ``-y_root*|y|`` both have the sign of ``u``,
+      so the numerator adds 3 terms of the same sign.
 
     References:
         - Glorot, X. and Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural
