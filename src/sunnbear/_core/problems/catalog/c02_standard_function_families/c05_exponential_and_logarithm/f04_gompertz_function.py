@@ -1,0 +1,142 @@
+"""This formula is the Gompertz function minus its value at the root, ``G(x - c - x0) - G(-x0)``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+
+
+class GompertzFunction(Formula):
+    """`GompertzFunction` is ``G(x - c - x0) - G(-x0)`` with ``G(x) = exp(-exp(-x))``, on ``[a, b]``, ``a < 0 < b``.
+
+    The Gompertz function ``A*exp(-B*exp(-k*x))`` is a double exponential: flat toward 0 on the left and toward 1 on
+    the right, and asymmetric around its inflection.
+
+    The 3 constants of the Gompertz function reduce to ``G``, because none of them changes a root-finding problem on an
+    interval that scales and shifts with x:
+
+    - ``A`` scales f;
+    - ``k`` scales x;
+    - ``B`` shifts x.
+
+    - ``x0`` is the location of ``G``'s inflection, relative to the root. ``x0`` sets where on the curve the root lies,
+      at the level ``G(-x0)``:
+
+      - for a large ``x0``, far out in the flat left tail;
+      - for a large negative ``x0``, in the approach to 1 on the right, where the curve near the root is an
+        exponential tail.
+    - ``a`` and ``b`` are the bounds of the interval.
+
+    ``c`` shifts x, so the root lies at ``x = c`` and the inflection at ``x = x0 + c``.
+
+    The function is computed as ``G(-x0)*expm1(-exp(x0)*expm1(-(x - c)))``, which equals ``G(x - c - x0) - G(-x0)``.
+    Subtracting the 2 values of ``G`` would cancel their leading digits next to a root at a level close to 1.
+
+    The formula puts the root at ``x = c``, not at the inflection, because ``x - c`` is exact next to the root, where
+    ``x`` and ``c`` are close. A root at the inflection ``x = x0 + c`` would need ``(x - c) - x0``, which rounds to
+    exactly 0 on an interval of x about 1 ulp of ``x0`` wide around the root.
+
+    References:
+        - Gompertz, B. (1825). On the nature of the function expressive of the law of human mortality, and on a new
+          mode of determining the value of life contingencies. Philosophical Transactions of the Royal Society of
+          London, 115, 513-583. https://doi.org/10.1098/rstl.1825.0026
+    """
+
+    number = (2, 5, 4)
+    name = "Gompertz function"
+    params = (
+        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the inflection, relative to the root."),
+        FormulaParam("a", latex_symbol="a"),
+        FormulaParam("b", latex_symbol="b"),
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{G}(\x)", r"e^{-e^{-\x}}"),
+            (r"\tmp{u}", r"\x - \c"),
+        ),
+        expression=r"\fn{G}(-\param{x0}) \left(e^{-e^{\param{x0}} (e^{-\tmp{u}} - 1)} - 1\right)",
+        interval=r"[\param{a}, \param{b}]",
+        summary=(
+            r"The Gompertz function, a double exponential, with the root at any level between its flat left tail and "
+            r"its approach to 1."
+        ),
+        notes=(
+            r"The expression equals $$\fn{G}(\tmp{u} - \param{x0}) - \fn{G}(-\param{x0});$$ its form keeps full "
+            r"precision next to a root at a level close to 1.",
+        ),
+        param_conditions=(r"$\param{a} < 0 < \param{b}$",),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
+        """Evaluate ``G(x - c - x0) - G(-x0)`` as ``G(-x0)*expm1(-exp(x0)*expm1(-(x - c)))``."""
+        exp_x0 = math.exp(x0)
+        return math.exp(-exp_x0) * math.expm1(-exp_x0 * math.expm1(-(x - c)))
+
+    def interval_bounds(self, x0: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the recipe of a spread subset of the triples of ``x0``, ``a`` and ``b``.
+
+        - ``x0`` runs from -15 to 6. Above 6, the level ``G(-x0)`` nears float64's smallest values (about 1e-175 at
+          ``x0 = 6``). Below -15, the curve near the root is an exponential tail at every level, so a lower ``x0``
+          changes little.
+        - ``a`` and ``b`` run over the same ranges as the subset of `Exponential`.
+
+        No value of a parameter stands out as the one to hold fixed, so the recipe holds no sweep of 1
+        parameter.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("x0", -15.0, 6.0, 0.5),
+                    ParamAxis("a", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10),
+                    ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),
+                ),
+                n_tuples=300,
+                summary=(
+                    r"The triples of $\param{x0}$ from $-15$ to 6, $\param{a}$ from $-10^{2}$ to $-10^{-1}$ and "
+                    r"$\param{b}$ from $10^{-1}$ to $10^{2}$."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return a < 0.0 < b
+
+    test_cases = (
+        FormulaTestCase.value(params={"x0": 0.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
+        FormulaTestCase.value(params={"x0": 2.0, "a": -1.0, "b": 1.0}, x=0.5, c=0.5, expected=0.0),
+        # G(1) - G(0) = exp(-exp(-1)) - exp(-1)
+        FormulaTestCase.value(
+            params={"x0": 0.0, "a": -1.0, "b": 1.0},
+            x=1.0,
+            c=0.0,
+            expected=math.exp(-math.exp(-1.0)) - math.exp(-1.0),
+            rtol=1e-14,
+        ),
+        # G(-3) - G(-2), with x0 = 2 and x - c = -1
+        FormulaTestCase.value(
+            params={"x0": 2.0, "a": -10.0, "b": 1.0},
+            x=-0.5,
+            c=0.5,
+            expected=math.exp(-math.exp(3.0)) - math.exp(-math.exp(2.0)),
+            rtol=1e-12,
+        ),
+        FormulaTestCase.invalid(params={"x0": 0.0, "a": 0.0, "b": 1.0}),
+        FormulaTestCase.invalid(params={"x0": 0.0, "a": -1.0, "b": 0.0}),
+        FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
+    )

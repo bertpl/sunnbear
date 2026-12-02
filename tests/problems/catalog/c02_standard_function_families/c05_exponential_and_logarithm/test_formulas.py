@@ -1,5 +1,5 @@
-"""`Exponential` keeps full precision next to its root, where ``exp(x - c)`` rounds to 1, and `Logarithm` maps its
-bounds to -1 and 1 for every ``d``.
+"""`Exponential`, `LambertWEquation` and `GompertzFunction` keep full precision next to their roots, and `Logarithm`
+maps its bounds to -1 and 1 for every ``d``.
 """
 
 import math
@@ -9,12 +9,19 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 
-@pytest.mark.parametrize("c", [0.0, 0.05, -0.07])
-def test_exponential_has_the_sign_of_x_minus_c_next_to_its_root(c):
-    """`Exponential` is 0 at its root ``x = c`` and has the sign of ``x - c`` at the floats next to the root, where
-    ``exp(x - c)`` rounds to 1."""
+@pytest.mark.parametrize(
+    "formula_number, c",
+    [((2, 5, 1), 0.0), ((2, 5, 1), 0.05), ((2, 5, 1), -0.07), ((2, 5, 4), 0.05), ((2, 5, 4), -0.07)],
+)
+def test_exponential_and_gompertz_function_have_the_sign_of_x_minus_c_next_to_their_roots(formula_number, c):
+    """`Exponential` and `GompertzFunction` are 0 at their root ``x = c`` and have the sign of ``x - c`` at the floats
+    next to the root, also where the root of `GompertzFunction` lies where the Gompertz curve is close to 1.
+
+    The test leaves out ``c = 0`` for `GompertzFunction`: next to a root at 0 the floats are subnormal, and the function
+    underflows to 0 there.
+    """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 1))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
@@ -41,3 +48,24 @@ def test_logarithm_is_minus_1_plus_c_and_1_plus_c_at_its_bounds_and_0_at_its_roo
         assert candidate.xc_fun(d, c) == pytest.approx(-1.0 + c, abs=1e-15), candidate.id
         assert candidate.xc_fun(1.0, c) == pytest.approx(1.0 + c, abs=1e-15), candidate.id
         assert candidate.xc_fun(root, c) == pytest.approx(0.0, abs=1e-15), candidate.id
+
+
+def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
+    """At ``c = 0``, `LambertWEquation` is 0 at its root ``x = d - 1`` and has the sign of x minus the root at the
+    floats next to the root, also for a small ``d``, where the root lies next to the minimum of ``u*exp(u)``, with
+    ``u = x - d*c``.
+
+    Only at ``c = 0`` is the root exactly a float: ``parametrized_fun`` computes ``r`` as the same float ``d - 1`` that
+    the test passes as x, so ``u - r`` is exactly 0. For any other ``c``, ``x - d*c`` is rounded.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 5, 3))
+    c = 0.0
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        d, _ = candidate.id.param_values
+        root = d - 1.0 + d * c
+        assert candidate.xc_fun(root, c) == 0.0, candidate.id
+        assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
+        assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id

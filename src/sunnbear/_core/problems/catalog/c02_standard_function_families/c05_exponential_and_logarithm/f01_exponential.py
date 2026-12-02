@@ -9,19 +9,21 @@ from sunnbear._core.problems.core import (
     FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
+    ParamCoupledGrid,
     ParamNotation,
-    ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 
 
 class Exponential(Formula):
-    """`Exponential` is ``exp(x - c) - 1`` on ``[-b, b]``.
+    """`Exponential` is ``exp(x - c) - 1`` on ``[a, b]``, with ``a < 0 < b``.
 
-    ``b`` is the upper bound of the interval, any value above 0.
+    ``a`` and ``b`` are the bounds of the interval.
 
-    The function is close to the line ``x - c`` for a small ``b``. For a large ``b``, the function is close to -1 over
-    most of the lower half of the interval, and grows as an exponential toward the upper bound.
+    The function is close to the line ``x - c`` for a narrow interval. Far below its root, the function is close to -1,
+    and far above the root, it grows as an exponential. ``a`` sets how far the flat part reaches, and ``b`` how far the
+    steep part does.
 
     ``c`` shifts x, so the root lies at ``x = c``. Next to the root, ``exp(x - c)`` is close to 1, so the function is
     computed as ``expm1(x - c)``, which keeps full precision there.
@@ -32,50 +34,71 @@ class Exponential(Formula):
 
     number = (2, 5, 1)
     name = "Exponential"
-    params = (FormulaParam("b", latex_symbol="b"),)
+    params = (
+        FormulaParam("a", latex_symbol="a"),
+        FormulaParam("b", latex_symbol="b"),
+    )
     presentation = FormulaPresentation(
         expression=r"e^{\x - \c} - 1",
-        interval=r"[-\param{b}, \param{b}]",
+        interval=r"[\param{a}, \param{b}]",
         summary=(
-            "The exponential function, nearly flat far below its root and steep toward the upper bound of a wide "
-            "interval."
+            "The exponential function, nearly flat far below its root and steep far above it, on an interval that "
+            "reaches far into either part or both."
         ),
-        param_conditions=(r"$\param{b} > 0$",),
+        param_conditions=(r"$\param{a} < 0 < \param{b}$",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, b: float) -> float:
+    def parametrized_fun(x: float, c: float, a: float, b: float) -> float:
         """Evaluate ``exp(x - c) - 1`` as ``expm1(x - c)``."""
         return math.expm1(x - c)
 
-    def interval_bounds(self, b: float) -> tuple[float, float]:
-        """Return the interval ``[-b, b]``."""
-        return (-b, b)
+    def interval_bounds(self, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that sweeps ``b`` from 10^-1 to 10^2.
+        """Return 2 recipes: the sweep of the symmetric interval ``[-b, b]``, and a spread subset of pairs ``(a, b)``.
 
-        At the low end the function is close to a line. At the high end the function's value at the upper bound is about
-        2.7e43.
+        - The sweep: ``b`` from 10^-1 to 10^2 at ``a = -b``, the symmetric interval. At the low end the function is
+          close to a line. At the high end the function's value at the upper bound is about 2.7e43.
+        - The subset: pairs of ``a`` from -10^2 to -10^-1 and ``b`` from 10^-1 to 10^2, so that the flat part and the
+          steep part differ in length. At a fixed ``b``, ``a`` changes how many evaluations the solvers need.
         """
         return (
-            ParamProductGrid(
-                axes=(ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$.",
+            ParamCoupledGrid(
+                axes=(
+                    ParamAxis("a", -1.0, 2.0, 0.02, ParamNotation.NEG_POW10),
+                    ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),
+                ),
+                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$ at $\param{a} = -\param{b}$.",
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("a", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10),
+                    ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),
+                ),
+                n_tuples=300,
+                summary=(
+                    r"The pairs of $\param{a}$ from $-10^{2}$ to $-10^{-1}$ and $\param{b}$ from $10^{-1}$ to "
+                    r"$10^{2}$."
+                ),
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
+    def is_param_tuple_valid(self, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 0.0
+        return a < 0.0 < b
 
     test_cases = (
-        FormulaTestCase.value(params={"b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = c
-        FormulaTestCase.value(params={"b": 1.0}, x=0.5, c=0.5, expected=0.0),
-        FormulaTestCase.value(params={"b": 10.0}, x=10.0, c=0.0, expected=math.exp(10.0) - 1.0),
-        FormulaTestCase.value(params={"b": 10.0}, x=-10.0, c=1.0, expected=math.exp(-11.0) - 1.0),  # c shifts x
-        FormulaTestCase.invalid(params={"b": 0.0}),
-        FormulaTestCase.invalid(params={"b": -1.0}),
-        FormulaTestCase.interval_bounds(params={"b": 10.0}, expected=(-10.0, 10.0)),
+        FormulaTestCase.value(params={"a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = c
+        FormulaTestCase.value(params={"a": -1.0, "b": 1.0}, x=0.5, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={"a": -1.0, "b": 10.0}, x=10.0, c=0.0, expected=math.exp(10.0) - 1.0),
+        FormulaTestCase.value(
+            params={"a": -10.0, "b": 1.0}, x=-10.0, c=1.0, expected=math.exp(-11.0) - 1.0
+        ),  # c shifts x
+        FormulaTestCase.invalid(params={"a": 0.0, "b": 1.0}),
+        FormulaTestCase.invalid(params={"a": -1.0, "b": 0.0}),
+        FormulaTestCase.interval_bounds(params={"a": -0.5, "b": 10.0}, expected=(-0.5, 10.0)),
     )
