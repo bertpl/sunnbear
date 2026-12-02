@@ -17,7 +17,7 @@ def test_no_setting_decreases_from_low_to_high():
             fidelity.characterization_settings.solver_mc_size,
             fidelity.characterization_settings.snuffled_mc_size,
             fidelity.characterization_settings.snuffled_budget.n_fun_samples,
-            fidelity.selection_sec_per_candidate,
+            fidelity.selection_iterations_per_candidate,
         )
         for fidelity in fidelities_low_to_high
     ]

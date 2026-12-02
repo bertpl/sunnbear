@@ -12,7 +12,6 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineStopError,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection import (
-    DEFAULT_SELECTION_SEC_PER_CANDIDATE,
     CandidatePool,
     DifficultyTier,
     DifficultyTierCandidateGroup,
@@ -96,20 +95,24 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
     stage_id = PipelineStageId.SUITE_SELECTION
 
-    def __init__(self, sec_per_candidate: float = DEFAULT_SELECTION_SEC_PER_CANDIDATE) -> None:
-        """Create the stage, whose max-div workers run `sec_per_candidate` seconds per candidate of a search's pool."""
-        self.sec_per_candidate = sec_per_candidate
+    def __init__(self, *, iterations_per_candidate: int) -> None:
+        """Create the stage, whose max-div workers each run `iterations_per_candidate` iterations per candidate.
+
+        A search's candidates are those of its `CandidatePool`, and the iterations cover the whole search, over all its
+        rounds.
+        """
+        self.iterations_per_candidate = iterations_per_candidate
         self.seed = derive_seed(root_seed=PIPELINE_ROOT_SEED, purpose=SeedPurpose.SUITE_SELECTION)
 
     @property
     def parameters(self) -> dict[str, float | int]:
-        """Return the time per candidate and the seed of max-div's searches."""
-        return {"sec_per_candidate": self.sec_per_candidate, "seed": self.seed}
+        """Return the iterations per candidate and the seed of max-div's searches."""
+        return {"iterations_per_candidate": self.iterations_per_candidate, "seed": self.seed}
 
     def run(self, state_accessor: SuiteSelectionStateAccessor, *, worker_pool: WorkerPool) -> None:
         """Store each candidate's tier, select the suites, drop the other candidates, and store each suite's details.
 
-        max-div uses the number of workers of `worker_pool`, but starts its own worker processes, so the pool's
+        max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle.
 
         Raises:
@@ -139,7 +142,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             candidate_pool,
             series_selection_spec=_SB_A_SERIES_SELECTION_SPEC,
             size=largest_sb_suite_size,
-            worker_pool=worker_pool,
         )
         largest_details_by_series_id = {
             SB_A_SERIES.series_id: largest_a_series_details,
@@ -148,7 +150,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 series_selection_spec=_SB_B_SERIES_SELECTION_SPEC,
                 size=largest_sb_suite_size,
                 required_problem_ids=largest_a_series_details.benchmark_suite.problem_ids,
-                worker_pool=worker_pool,
             ),
         }
         if largest_pub_suite_size is not None:
@@ -156,7 +157,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 candidate_pool,
                 series_selection_spec=_PUB_SERIES_SELECTION_SPEC,
                 size=largest_pub_suite_size,
-                worker_pool=worker_pool,
             )
 
         # --- drops ------------------------------
@@ -182,7 +182,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                         candidate_pool.subset(selection_details.benchmark_suite.problem_ids),
                         series_selection_spec=series_selection_spec,
                         size=size,
-                        worker_pool=worker_pool,
                     )
                     all_selection_details.append(selection_details)
         state_accessor.set_suite_selection_details(all_selection_details)
@@ -197,7 +196,6 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         series_selection_spec: SeriesSelectionSpec,
         size: int,
         required_problem_ids: Collection[ProblemId] = (),
-        worker_pool: WorkerPool,
     ) -> SuiteSelectionDetails:
         """Return the details of the suite of `size` in the series of `series_selection_spec`, from `candidate_pool`.
 
@@ -217,8 +215,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             quotas=series_selection_spec.quotas,
             required_problem_ids=required_problem_id_set,
             seed=self.seed,
-            sec_per_candidate=self.sec_per_candidate,
-            n_workers=worker_pool.n_workers,
+            iterations_per_candidate=self.iterations_per_candidate,
         )
         suite_problem_ids = [
             problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set

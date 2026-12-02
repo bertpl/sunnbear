@@ -4,6 +4,7 @@
   selection misses a required candidate;
 - with required candidates, its selection holds all of them, and the others meet the quotas;
 - when a group holds fewer candidates than its quota, max-div returns a full selection that comes closest to the quotas;
+- 2 calls of `select_diverse_problem_ids` with the same arguments select the same candidates;
 - `select_diverse_problem_ids` refuses a pool too small for the selection;
 - `compute_diversity_score` gives the geometric mean of the candidates' separations under both distances;
 - the distance over the feature columns is the L1 distance that leaves the EDI column out.
@@ -32,6 +33,9 @@ from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 _DIFFICULTY_TIER_QUOTAS = tuple(
     ShareQuota.exactly(DifficultyTierCandidateGroup(tiers=(tier,)), Fraction(1, 4)) for tier in DifficultyTier
 )
+# Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
+# are enough to meet every quota that can be met.
+_ITERATIONS_PER_CANDIDATE = 20
 
 
 class _FirstCandidatesSolverBuilder:
@@ -45,8 +49,14 @@ class _FirstCandidatesSolverBuilder:
         """Return the builder, which ignores the seed."""
         return self
 
-    def with_workers(self, duration: object, n_workers: int) -> "_FirstCandidatesSolverBuilder":
-        """Return the builder, which ignores the time and the workers."""
+    def with_custom_worker_groups(
+        self, target_duration: object, workers: int, n_groups: int
+    ) -> "_FirstCandidatesSolverBuilder":
+        """Return the builder, which ignores the iterations and the workers."""
+        return self
+
+    def with_initial_selection(self, indices: object) -> "_FirstCandidatesSolverBuilder":
+        """Return the builder, which ignores the selection of the round before."""
         return self
 
     def build(self) -> "_FirstCandidatesSolverBuilder":
@@ -85,7 +95,11 @@ def test_a_selection_that_misses_a_quota_records_the_miss(monkeypatch):
 
     # --- act --------------------------
     selected_problem_ids, quota_fulfillments = select_diverse_problem_ids(
-        pool, selection_size=16, quotas=_DIFFICULTY_TIER_QUOTAS, seed=1, sec_per_candidate=0.05, n_workers=2
+        pool,
+        selection_size=16,
+        quotas=_DIFFICULTY_TIER_QUOTAS,
+        seed=1,
+        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -115,8 +129,7 @@ def test_a_selection_that_misses_a_required_candidate_stops_the_pipeline(monkeyp
             quotas=_DIFFICULTY_TIER_QUOTAS,
             required_problem_ids=required_problem_ids,
             seed=1,
-            sec_per_candidate=0.05,
-            n_workers=2,
+            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         )
 
 
@@ -137,8 +150,7 @@ def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_ov
         quotas=_DIFFICULTY_TIER_QUOTAS,
         required_problem_ids=required_problem_ids,
         seed=1,
-        sec_per_candidate=0.05,
-        n_workers=2,
+        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -151,6 +163,25 @@ def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_ov
 
 
 @pytest.mark.only_with_numba_jit
+def test_2_selections_with_the_same_arguments_are_the_same():
+    """Repeating a call with the same seed selects the same candidates after a search of 3 rounds, because max-div's
+    workers search independently, on a budget of iterations."""
+    # --- arrange ----------------------
+    pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 12, seed=10)
+
+    # --- act --------------------------
+    selections = [
+        select_diverse_problem_ids(
+            pool, selection_size=16, quotas=_DIFFICULTY_TIER_QUOTAS, seed=3, iterations_per_candidate=30
+        )
+        for _ in range(2)
+    ]
+
+    # --- assert -----------------------
+    assert selections[0] == selections[1]
+
+
+@pytest.mark.only_with_numba_jit
 def test_a_group_with_too_few_candidates_misses_its_quota_and_the_selection_stays_full():
     """Only 3 of 39 candidates are of tier D, under a quota of 4 in a selection of 16; max-div selects all 3 of them,
     and fills the other 13 places from the other tiers, each with at least its quota of 4."""
@@ -159,7 +190,11 @@ def test_a_group_with_too_few_candidates_misses_its_quota_and_the_selection_stay
 
     # --- act --------------------------
     selected_problem_ids, quota_fulfillments = select_diverse_problem_ids(
-        pool, selection_size=16, quotas=_DIFFICULTY_TIER_QUOTAS, seed=1, sec_per_candidate=0.05, n_workers=2
+        pool,
+        selection_size=16,
+        quotas=_DIFFICULTY_TIER_QUOTAS,
+        seed=1,
+        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -184,8 +219,7 @@ def test_a_pool_too_small_for_the_selection_is_refused():
             quotas=(),
             required_problem_ids=pool.feature_matrix.problem_ids[:8],
             seed=1,
-            sec_per_candidate=0.05,
-            n_workers=2,
+            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         )
 
 
