@@ -1,5 +1,5 @@
-"""The fixture of this conftest lets max-div's searches in suite selection start 2 worker processes in every test of
-the pipeline, so that a test's searches do not start `SELECTION_N_WORKERS` processes each."""
+"""The fixture of this conftest makes max-div's searches in suite selection start 2 worker processes, not
+`SELECTION_N_WORKERS`, in every test of the pipeline, to keep the tests fast."""
 
 import pytest
 

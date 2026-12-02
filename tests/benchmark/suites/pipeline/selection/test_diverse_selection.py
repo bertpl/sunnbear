@@ -33,8 +33,8 @@ from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 _DIFFICULTY_TIER_QUOTAS = tuple(
     ShareQuota.exactly(DifficultyTierCandidateGroup(tiers=(tier,)), Fraction(1, 4)) for tier in DifficultyTier
 )
-# Each max-div worker runs this many iterations per candidate of the small pools of these tests, in 2 rounds; that is
-# enough to meet every quota that can be met.
+# Each max-div worker runs this many iterations per candidate of the small pools of these tests, in 2 rounds; this
+# many iterations are enough to meet every quota that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
 
 
@@ -50,7 +50,7 @@ class _FirstCandidatesSolverBuilder:
         return self
 
     def with_custom_worker_groups(
-        self, duration: object, workers: int, n_groups: int
+        self, target_duration: object, workers: int, n_groups: int
     ) -> "_FirstCandidatesSolverBuilder":
         """Return the builder, which ignores the iterations and the workers."""
         return self
@@ -165,7 +165,7 @@ def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_ov
 @pytest.mark.only_with_numba_jit
 def test_2_selections_with_the_same_arguments_are_the_same():
     """max-div's workers search independently, on a budget of iterations, so 2 calls with the same seed select the same
-    candidates, round after round."""
+    candidates after a search of 3 rounds."""
     # --- arrange ----------------------
     pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 12, seed=10)
 

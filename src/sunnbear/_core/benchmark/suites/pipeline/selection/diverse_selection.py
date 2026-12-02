@@ -15,9 +15,14 @@ other selected candidate:
 The geometric mean weighs every selected candidate's separation equally. A statistic that weighs the smallest
 separations more would let the difficulty tiers whose candidates lie closest together decide the selection.
 
-The search is reproducible: `SELECTION_N_WORKERS` independent workers, each with a budget of iterations, not of time,
-and seeds derived from the given seed. Independent workers do not share their best selections as they search, so the
-search runs in rounds, each of which starts every worker from the best selection of the round before.
+The search is reproducible, because:
+
+- it runs `SELECTION_N_WORKERS` independent workers;
+- each worker has a budget of iterations, not of time;
+- the workers' seeds derive from the given seed.
+
+Independent workers do not share their best selections as they search, so the search runs in rounds, each of which
+starts every worker from the best selection of the round before.
 """
 
 from collections.abc import Collection, Sequence
@@ -43,10 +48,11 @@ from .share_quota import ShareQuota
 
 # max-div's search runs this many independent workers, whatever the machine, so that the selection does not depend on
 # the number of CPUs. Above 16 workers, the total number of iterations per second stops growing on a machine with 16
-# cores, so 16 workers buy the most iterations per second there.
+# cores, so 16 workers give the most iterations per second there.
 SELECTION_N_WORKERS = 16
-# Each round of the search runs this many iterations per worker per candidate of the `CandidatePool`, or fewer when the
-# whole budget is smaller. A round needs this many to improve on the selection that it starts from.
+# Each round of the search runs at least this many iterations per worker per candidate of the `CandidatePool`, or
+# fewer when `select_diverse_problem_ids` gets a smaller `iterations_per_candidate`. A round needs this many to improve
+# on its starting selection.
 SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND = 10
 
 
@@ -84,8 +90,8 @@ def select_diverse_problem_ids(
         required_problem_ids: The candidates of `candidate_pool` that must be in the selection.
         seed: The seed of max-div's search; 2 calls with the same arguments return the same selection.
         iterations_per_candidate: The iterations of each max-div worker per candidate of `candidate_pool`, over the
-            whole search. The search splits them equally over rounds of
-            `SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND` iterations per candidate, with at least 1 round.
+            whole search. The search splits them equally over
+            ``iterations_per_candidate // SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND`` rounds, with at least 1 round.
 
     Returns:
         The ids of the selected candidates, the required ones included, in the order of `candidate_pool`, and the
@@ -194,7 +200,7 @@ def _search_1_round(
     )
     if initial_selection is not None:
         builder = builder.with_initial_selection(initial_selection)
-    return np.asarray(builder.build().solve(verbosity=Verbosity.SILENT).i_selected)
+    return builder.build().solve(verbosity=Verbosity.SILENT).i_selected
 
 
 def _build_max_div_problem(

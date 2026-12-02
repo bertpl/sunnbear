@@ -96,7 +96,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     stage_id = PipelineStageId.SUITE_SELECTION
 
     def __init__(self, *, iterations_per_candidate: int) -> None:
-        """Create the stage, whose max-div workers run `iterations_per_candidate` iterations per candidate of a pool."""
+        """Create the stage, whose searches run `iterations_per_candidate` iterations per max-div worker and candidate.
+
+        A search's candidates are those of its `CandidatePool`, as `select_diverse_problem_ids` describes.
+        """
         self.iterations_per_candidate = iterations_per_candidate
         self.seed = derive_seed(root_seed=PIPELINE_ROOT_SEED, purpose=SeedPurpose.SUITE_SELECTION)
 
@@ -108,7 +111,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     def run(self, state_accessor: SuiteSelectionStateAccessor, *, worker_pool: WorkerPool) -> None:
         """Store each candidate's tier, select the suites, drop the other candidates, and store each suite's details.
 
-        max-div starts its own worker processes, a fixed number that does not depend on `worker_pool`, so the pool's
+        max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle.
 
         Raises:
