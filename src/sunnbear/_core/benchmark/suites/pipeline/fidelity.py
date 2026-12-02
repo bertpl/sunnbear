@@ -6,7 +6,6 @@ from enum import Enum
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
 
 from .diversity_features import CharacterizationSettings
-from .selection import DEFAULT_SELECTION_SEC_PER_CANDIDATE
 from .snuffled_analysis import SnuffledAnalysisBudget
 
 
@@ -34,7 +33,8 @@ class PipelineFidelity(Enum):
 
     Attributes:
         characterization_settings: The `CharacterizationSettings` of `CharacterizationStage`.
-        selection_sec_per_candidate: The time per candidate of max-div's searches in `select_diverse_problem_ids`.
+        selection_iterations_per_candidate: The iterations of each max-div worker per candidate of a search's pool, over
+            the whole search, in `select_diverse_problem_ids`.
     """
 
     HIGH = (
@@ -43,7 +43,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_64,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        DEFAULT_SELECTION_SEC_PER_CANDIDATE,
+        150,
     )
     MEDIUM = (
         CharacterizationSettings(
@@ -51,7 +51,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        0.065,
+        50,
     )
     LOW = (
         CharacterizationSettings(
@@ -59,13 +59,15 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.LOW,
         ),
-        0.01,
+        5,
     )
 
-    def __init__(self, characterization_settings: CharacterizationSettings, selection_sec_per_candidate: float) -> None:
+    def __init__(
+        self, characterization_settings: CharacterizationSettings, selection_iterations_per_candidate: int
+    ) -> None:
         """Store the parts of the member's value as the fidelity's attributes."""
         self.characterization_settings = characterization_settings
-        self.selection_sec_per_candidate = selection_sec_per_candidate
+        self.selection_iterations_per_candidate = selection_iterations_per_candidate
 
     @property
     def cli_name(self) -> str:

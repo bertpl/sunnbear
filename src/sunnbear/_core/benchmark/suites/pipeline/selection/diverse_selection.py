@@ -14,6 +14,10 @@ other selected candidate:
 
 The geometric mean weighs every selected candidate's separation equally. A statistic that weighs the smallest
 separations more would let the difficulty tiers whose candidates lie closest together decide the selection.
+
+The search is reproducible: `SELECTION_N_WORKERS` independent workers, each with a budget of iterations, not of time,
+and seeds derived from the given seed. Independent workers do not share their best selections as they search, so the
+search runs in rounds, each of which starts every worker from the best selection of the round before.
 """
 
 from collections.abc import Collection, Sequence
@@ -26,7 +30,7 @@ from max_div import (
     MaxDivSolverBuilder,
     ParallelMaxDivSolverBuilder,
     Verbosity,
-    seconds,
+    iterations,
 )
 from max_div.metrics import DistanceMetric, DiversityMetric, HybridDiversityMetric
 
@@ -37,9 +41,13 @@ from .candidate_pool import CandidatePool
 from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota
 
-# Each max-div worker runs for this many seconds of wall-clock time per candidate of the `CandidatePool`, so that the
-# search time grows with the number of candidates to select from.
-DEFAULT_SELECTION_SEC_PER_CANDIDATE = 0.2
+# max-div's search runs this many independent workers, whatever the machine, so that the selection does not depend on
+# the number of CPUs. Above 16 workers, the total number of iterations per second stops growing on a machine with 16
+# cores, so 16 workers buy the most iterations per second there.
+SELECTION_N_WORKERS = 16
+# Each round of the search runs this many iterations per worker per candidate of the `CandidatePool`, or fewer when the
+# whole budget is smaller. A round needs this many to improve on the selection that it starts from.
+SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND = 10
 
 
 # ==================================================================================================
@@ -52,8 +60,7 @@ def select_diverse_problem_ids(
     quotas: Sequence[ShareQuota],
     required_problem_ids: Collection[ProblemId] = (),
     seed: int,
-    sec_per_candidate: float,
-    n_workers: int,
+    iterations_per_candidate: int,
 ) -> tuple[tuple[ProblemId, ...], tuple[QuotaFulfillment, ...]]:
     """Return the most diverse selection with `required_problem_ids` that best meets `quotas`, and its fulfillments.
 
@@ -75,11 +82,10 @@ def select_diverse_problem_ids(
             `selection_size` must be whole numbers of candidates.
         quotas: The quotas of the selection beyond the required candidates; empty for a selection without quotas.
         required_problem_ids: The candidates of `candidate_pool` that must be in the selection.
-        seed: The seed of max-div's search.
-        sec_per_candidate: The wall-clock time of max-div's search per candidate of `candidate_pool`. max-div searches
-            with `n_workers` workers, in groups that share their best selections and merge as the search runs, so the
-            selection depends on the timing of the workers and can differ between 2 calls.
-        n_workers: The number of max-div's worker processes.
+        seed: The seed of max-div's search; 2 calls with the same arguments return the same selection.
+        iterations_per_candidate: The iterations of each max-div worker per candidate of `candidate_pool`, over the
+            whole search. The search splits them equally over rounds of
+            `SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND` iterations per candidate, with at least 1 round.
 
     Returns:
         The ids of the selected candidates, the required ones included, in the order of `candidate_pool`, and the
@@ -120,20 +126,24 @@ def select_diverse_problem_ids(
                 )
             )
 
-        # --- search -----------------------------
+        # --- search, in rounds ------------------
         max_div_problem = _build_max_div_problem(
             candidate_pool, k=len(required_problem_id_set) + selection_size, constraints=constraints
         )
-        solution = (
-            ParallelMaxDivSolverBuilder(max_div_problem)
-            .with_seed(seed)
-            .with_workers(seconds(len(problem_ids) * sec_per_candidate), n_workers=n_workers)
-            .build()
-            .solve(verbosity=Verbosity.SILENT)
-        )
+        n_rounds = max(1, iterations_per_candidate // SELECTION_ITERATIONS_PER_CANDIDATE_PER_ROUND)
+        n_iterations_per_round = max(1, round(iterations_per_candidate * len(problem_ids) / n_rounds))
+        i_selected = _search_1_round(max_div_problem, seed=seed, n_iterations=n_iterations_per_round)
+        for round_idx in range(1, n_rounds):
+            # Each round derives its workers' seeds from its own seed, so no 2 rounds repeat a worker's search.
+            i_selected = _search_1_round(
+                max_div_problem,
+                seed=(seed + round_idx) % 2**64,
+                n_iterations=n_iterations_per_round,
+                initial_selection=i_selected,
+            )
 
         # --- check and fulfillments -------------
-        selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(solution.i_selected))
+        selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected))
         n_missing_required_candidates = len(required_problem_id_set - set(selected_problem_ids))
         if n_missing_required_candidates:
             raise PipelineStopError(
@@ -169,6 +179,24 @@ def compute_diversity_score(candidate_pool: CandidatePool) -> float:
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
+def _search_1_round(
+    max_div_problem: MaxDivProblem, *, seed: int, n_iterations: int, initial_selection: np.ndarray | None = None
+) -> np.ndarray:
+    """Return the indices of the best selection of 1 round of `SELECTION_N_WORKERS` independent max-div workers.
+
+    Each worker runs `n_iterations` iterations, from `initial_selection` when given, and from max-div's own
+    initialization otherwise.
+    """
+    builder = (
+        ParallelMaxDivSolverBuilder(max_div_problem)
+        .with_seed(seed)
+        .with_custom_worker_groups(iterations(n_iterations), workers=SELECTION_N_WORKERS, n_groups=SELECTION_N_WORKERS)
+    )
+    if initial_selection is not None:
+        builder = builder.with_initial_selection(initial_selection)
+    return np.asarray(builder.build().solve(verbosity=Verbosity.SILENT).i_selected)
+
+
 def _build_max_div_problem(
     candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
 ) -> MaxDivProblem:

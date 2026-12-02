@@ -12,7 +12,7 @@
 - each series' smaller suites lie inside its larger ones, and every suite meets its quotas when the candidates allow;
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems;
-- the stage records max-div's time per candidate and seed in its parameters;
+- the stage records max-div's iterations per candidate and seed in its parameters;
 - the stage declares 1 selection spec per built-in series, in the order of the series.
 """
 
@@ -41,13 +41,11 @@ from tests.benchmark.suites.pipeline.example_states import build_state_before, e
 
 A, B, C, D = DifficultyTier
 
-# The stage runs no tasks in the pool, so the pool's processes never start. max-div runs 1 worker per worker of the
-# pool, and with 1 worker it warns that it gains nothing over a single solve, so the pool has 2 workers.
+# The stage runs no tasks in the pool, so the pool's processes never start; max-div starts its own workers.
 _TWO_WORKER_POOL = WorkerPool(n_workers=2)
-# Each max-div worker runs this long per candidate of the selection's `CandidatePool`; with the pools of these tests,
-# that covers the start of the workers' processes and leaves time to meet every constraint
-# on a busy CI machine.
-_SEC_PER_CANDIDATE = 0.03
+# Each max-div worker runs this many iterations per candidate of the selection's `CandidatePool`, in 2 rounds; with the
+# pools of these tests, that is enough to meet every constraint.
+_ITERATIONS_PER_CANDIDATE = 20
 # These are the ranges of each tier's EDIs, relative to `DEFAULT_N_BISECTION_FEVALS`; the EDIs differ within a tier,
 # so that the distance between 2 EDIs of 1 tier is not 0.
 _EDI_RATIO_RANGE_BY_TIER = {A: (0.1, 0.2), B: (0.3, 0.45), C: (0.6, 0.9), D: (1.2, 3.5)}
@@ -159,7 +157,9 @@ def test_the_stage_stops_the_pipeline_below_2_suites_of_the_smallest_size():
         PipelineStopError,
         match=r"^There are 127 candidates, fewer than the 128 that 2 benchmark suites of 64 test problems need\.$",
     ):
-        state.run_stage(SuiteSelectionStage(_SEC_PER_CANDIDATE), worker_pool=_TWO_WORKER_POOL)
+        state.run_stage(
+            SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE), worker_pool=_TWO_WORKER_POOL
+        )
 
 
 @pytest.mark.only_with_numba_jit
@@ -168,7 +168,9 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     the b-series, each with 16 of each tier, and drops the other 32 with the reason `not_in_any_suite`; each suite's
     diversity score is that of its own 64 test problems."""
     # --- act --------------------------
-    build_details = _select_suites({A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(_SEC_PER_CANDIDATE))
+    build_details = _select_suites(
+        {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+    )
 
     # --- assert -----------------------
     all_selection_details = build_details.suite_selection_details()
@@ -194,10 +196,10 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
 @pytest.mark.only_with_numba_jit
 def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     """Only 24 candidates are of tier D: `sb-64a` takes 16 of them and meets its quotas, so `sb-64b` holds the other 8
-    and misses its quota of D, which its selection details record; the stage's parameters record max-div's time per
-    candidate and seed."""
+    and misses its quota of D, which its selection details record; the stage's parameters record max-div's iterations
+    per candidate and seed."""
     # --- arrange ----------------------
-    stage = SuiteSelectionStage(_SEC_PER_CANDIDATE)
+    stage = SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
 
     # --- act --------------------------
     build_details = _select_suites({A: 40, B: 40, C: 56, D: 24}, stage)
@@ -209,7 +211,7 @@ def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     assert b_suite_tier_counts.select("n_candidates_d").item() == 8
     assert all(b_suite_tier_counts.select(f"n_candidates_{tier.lower()}").item() >= 16 for tier in "ABC")
     _check_series_and_quotas(build_details, is_every_quota_met=False)
-    assert stage.parameters == {"sec_per_candidate": _SEC_PER_CANDIDATE, "seed": stage.seed}
+    assert stage.parameters == {"iterations_per_candidate": _ITERATIONS_PER_CANDIDATE, "seed": stage.seed}
 
 
 @pytest.mark.only_with_numba_jit
@@ -217,7 +219,9 @@ def test_each_series_nests_its_suites():
     """256 candidates fill 2 series of a suite of 128 and a suite of 64, each smaller suite inside the larger one of
     its series, and each suite meets its own quotas."""
     # --- act --------------------------
-    build_details = _select_suites({A: 64, B: 64, C: 64, D: 64}, SuiteSelectionStage(_SEC_PER_CANDIDATE))
+    build_details = _select_suites(
+        {A: 64, B: 64, C: 64, D: 64}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+    )
 
     # --- assert -----------------------
     all_selection_details = build_details.suite_selection_details()
@@ -237,7 +241,7 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
     # --- act --------------------------
     build_details = _select_suites(
         {A: 5, B: 5, C: 5, D: 5},
-        SuiteSelectionStage(_SEC_PER_CANDIDATE),
+        SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
         published_tier_counts={A: 35, B: 35, C: 35, D: 35},
     )
 

@@ -25,6 +25,6 @@ from .candidate_group import CandidateGroup, DifficultyTierCandidateGroup, Formu
 from .candidate_pool import CandidatePool
 from .count_quota import CountQuota
 from .difficulty_tier import DifficultyTier
-from .diverse_selection import DEFAULT_SELECTION_SEC_PER_CANDIDATE, compute_diversity_score, select_diverse_problem_ids
+from .diverse_selection import compute_diversity_score, select_diverse_problem_ids
 from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota

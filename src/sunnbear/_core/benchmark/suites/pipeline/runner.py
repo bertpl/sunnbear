@@ -65,7 +65,7 @@ def run_pipeline(
         CandidateGenerationStage(formulas),
         CandidateValidationStage(),
         CharacterizationStage(fidelity.characterization_settings),
-        SuiteSelectionStage(sec_per_candidate=fidelity.selection_sec_per_candidate),
+        SuiteSelectionStage(iterations_per_candidate=fidelity.selection_iterations_per_candidate),
     ]
     module_names = {type(formula).__module__ for formula in formulas} | {
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs
