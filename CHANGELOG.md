@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `ParamRounding.NEAREST_ODD_EVEN_INTEGER`, which rounds an axis's values to odd and even integers in turn, and require a logarithmic notation of a rounded `ParamAxis`
+
 ### Changed
 
 ### Deprecated

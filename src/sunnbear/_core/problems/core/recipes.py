@@ -38,7 +38,8 @@ short, are easy for a person to scan, and reproduce exactly.
 import itertools
 import math
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections import Counter
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -72,27 +73,46 @@ def _decimal_places(x: float) -> int:
 #  ParamRounding
 # ==================================================================================================
 class ParamRounding(StrEnum):
-    """`ParamRounding` is a way for a `ParamAxis` to round each of its notation's values to an integer.
+    """`ParamRounding` is a way for a `ParamAxis` to round the values of its grid to integers.
 
     An axis on a logarithmic scale for a parameter that must be an integer, such as a polynomial's degree, rounds its
-    values this way. A value halfway between 2 integers that the member allows goes to the larger one, so the nearest
-    odd integer of 10 is 11.
+    values this way; an axis of another notation takes no rounding. A value halfway between 2 integers that the
+    rounding allows goes to the larger one, so the nearest odd integer of 10 is 11.
+
+    Most members round each value on its own. `NEAREST_ODD_EVEN_INTEGER` rounds by the value's position on the grid:
+    the value with the largest magnitude goes to the nearest even integer, and from there the values go to the nearest
+    odd and the nearest even integer in turn. An axis on a coarse logarithmic grid, whose values would round mostly to
+    even integers such as 10, 32, 100 and 316, then gets odd and even integers alike, and keeps its largest value, which
+    is usually a round value such as 1000.
     """
 
     NEAREST_INTEGER = "nearest_integer"
     NEAREST_ODD_INTEGER = "nearest_odd_integer"
     NEAREST_EVEN_INTEGER = "nearest_even_integer"
+    NEAREST_ODD_EVEN_INTEGER = "nearest_odd_even_integer"
 
-    def round_value(self, value: float) -> float:
-        """Return the integer of this kind nearest `value`, the larger one on a tie, as a float."""
+    def round_values(self, values: Sequence[float]) -> tuple[float, ...]:
+        """Return the values of a grid, in grid order, each rounded to an integer of this kind, as floats.
+
+        For `NEAREST_ODD_EVEN_INTEGER`, the anchor that goes to an even integer is the last of the values with the
+        largest magnitude, so 2 values of the same largest magnitude need no rule of their own.
+        """
         match self:
             case ParamRounding.NEAREST_INTEGER:
-                return float(math.floor(value + 0.5))
+                return tuple(float(math.floor(value + 0.5)) for value in values)
             case ParamRounding.NEAREST_ODD_INTEGER:
-                # an odd integer is 2*k + 1, so round (value - 1)/2 to the nearest k
-                return float(2 * math.floor((value - 1.0) / 2.0 + 0.5) + 1)
+                return tuple(self._round_to_nearest_odd_integer(value) for value in values)
             case ParamRounding.NEAREST_EVEN_INTEGER:
-                return float(2 * math.floor(value / 2.0 + 0.5))
+                return tuple(self._round_to_nearest_even_integer(value) for value in values)
+            case ParamRounding.NEAREST_ODD_EVEN_INTEGER:
+                i_anchor = max(range(len(values)), key=lambda i: (abs(values[i]), i))
+                rounded_values = []
+                for i, value in enumerate(values):
+                    if (i - i_anchor) % 2 == 0:
+                        rounded_values.append(self._round_to_nearest_even_integer(value))
+                    else:
+                        rounded_values.append(self._round_to_nearest_odd_integer(value))
+                return tuple(rounded_values)
             case _:
                 assert_never(self)
 
@@ -106,6 +126,8 @@ class ParamRounding(StrEnum):
                 return r"\mathrm{odd}"
             case ParamRounding.NEAREST_EVEN_INTEGER:
                 return r"\mathrm{even}"
+            case ParamRounding.NEAREST_ODD_EVEN_INTEGER:
+                return r"\mathrm{oddeven}"
             case _:
                 assert_never(self)
 
@@ -119,8 +141,27 @@ class ParamRounding(StrEnum):
                 return "rounded to the nearest odd integer"
             case ParamRounding.NEAREST_EVEN_INTEGER:
                 return "rounded to the nearest even integer"
+            case ParamRounding.NEAREST_ODD_EVEN_INTEGER:
+                return (
+                    "rounded to the nearest even integer at the value of the largest magnitude, and from there to the "
+                    "nearest odd and the nearest even integer in turn"
+                )
             case _:
                 assert_never(self)
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _round_to_nearest_odd_integer(value: float) -> float:
+        """Return the odd integer nearest `value`, the larger one on a tie, as a float."""
+        # an odd integer is 2*k + 1, so round (value - 1)/2 to the nearest k
+        return float(2 * math.floor((value - 1.0) / 2.0 + 0.5) + 1)
+
+    @staticmethod
+    def _round_to_nearest_even_integer(value: float) -> float:
+        """Return the even integer nearest `value`, the larger one on a tie, as a float."""
+        return float(2 * math.floor(value / 2.0 + 0.5))
 
 
 # ==================================================================================================
@@ -150,8 +191,8 @@ class ParamAxis:
     so ``start=0, stop=2, step=1`` yields three points (a POW2 axis with that
     grid yields values ``1.0, 2.0, 4.0``).
 
-    An axis with a `rounding` rounds each of its notation's values to an integer, so several grid points can give
-    the same value; the axis yields each value once.
+    An axis with a `rounding` rounds its notation's values to integers, so several grid points can give the same
+    value; the axis yields each value once. Only an axis of a logarithmic notation takes a rounding.
     """
 
     param_name: str  # name of the parameter this axis sweeps, e.g. "p1" (descriptive)
@@ -176,7 +217,15 @@ class ParamAxis:
           is no step precision to honor.
         - ``(stop - start)`` is an integer multiple of `step`, so the grid lands
           exactly on `stop` rather than stopping short of the inclusive endpoint.
+
+        An axis with a `rounding` must have a logarithmic notation: the roundings serve integer parameters swept on a
+        logarithmic scale, such as a degree, and on such an axis the value of the largest magnitude is the last one,
+        which `ParamRounding.NEAREST_ODD_EVEN_INTEGER` rounds to an even integer.
         """
+        if self.rounding is not None and not self.notation.is_logarithmic:
+            raise ValueError(
+                f"ParamAxis rounding={self.rounding} needs a logarithmic notation (got notation={self.notation})."
+            )
         if self.step <= 0.0:
             raise ValueError(f"ParamAxis step must be > 0 (got {self.step}).")
         if self.stop < self.start:
@@ -216,19 +265,25 @@ class ParamAxis:
             p1 (5 points):  0  |  1  |  2  |  3  |  4      boundaries: 1/8 3/8 5/8 7/8
             p2 (3 points):  0     |     1     |     2      boundaries:   1/4     3/4
 
-        When several grid points round to the same value, that value applies across their parts together, so the axis
-        has a boundary only where its value changes. The positions are exact fractions.
+        When several grid points round to the same value, the axis yields that value once, with 1 range as wide as the
+        parts of all those points together, so the axis has a boundary only where its value changes. The values follow
+        the direction of the unrounded grid, ascending or descending, even where a rounding such as
+        `ParamRounding.NEAREST_ODD_EVEN_INTEGER` puts the rounded values of neighboring points out of order. For a
+        rounding that keeps them in order, each value's range spans the parts of its own grid points. The positions are
+        exact fractions.
         """
         values_per_grid_point = self._values_per_grid_point()
         n_points = len(values_per_grid_point)
         # the points' parts have their edges at 0, at the midpoints between neighboring points, and at 1
         edges = [Fraction(0), *(Fraction(2 * k + 1, 2 * (n_points - 1)) for k in range(n_points - 1)), Fraction(1)]
+        n_points_per_value = Counter(values_per_grid_point)
+        is_descending = self.notation.build_value_from_argument(self.stop) < self.notation.build_value_from_argument(
+            self.start
+        )
         value_position_ranges = []
         i_first = 0
-        # rounding never reverses the order of the grid values, so a repeated value sits next to the value that it
-        # repeats
-        for value, group in itertools.groupby(values_per_grid_point):
-            i_next = i_first + len(list(group))
+        for value in sorted(n_points_per_value, reverse=is_descending):
+            i_next = i_first + n_points_per_value[value]
             value_position_ranges.append(ValuePositionRange(value, edges[i_first], edges[i_next]))
             i_first = i_next
         return tuple(value_position_ranges)
@@ -316,7 +371,7 @@ class ParamAxis:
         if self.rounding is None:
             return tuple(values)
         else:
-            return tuple(self.rounding.round_value(value) for value in values)
+            return self.rounding.round_values(values)
 
 
 # ==================================================================================================
