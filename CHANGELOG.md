@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.25 (2026-12-03)
 
 ### Added
 
@@ -16,14 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace the quartic of the simple polynomials family with a quintic with wider parameter ranges, which changes the ids of its test problems
 - Calibrate every test problem's c-range to bounds that are powers of `2^0.01`, and require both signs of `c` among the c-values that the benchmark samples
 - Make the suite selection of the internal benchmark suite pipeline reproducible
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.24 (2026-12-02)
 
