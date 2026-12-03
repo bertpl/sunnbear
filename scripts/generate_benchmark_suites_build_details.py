@@ -18,7 +18,7 @@ CPU:
 
     make benchmark-suites-build-details
     make benchmark-suites-build-details FIDELITY=high
-    make benchmark-suites-build-details N_WORKERS=12
+    make benchmark-suites-build-details N_WORKERS=<number of workers>
 """
 
 import argparse
