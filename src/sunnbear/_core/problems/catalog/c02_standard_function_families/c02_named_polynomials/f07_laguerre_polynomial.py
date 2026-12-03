@@ -22,7 +22,7 @@ HIGHEST_SWEPT_DEGREE = 23
 class LaguerrePolynomial(Formula):
     """`LaguerrePolynomial` is ``L_n(x - c)``, with ``L_n`` the Laguerre polynomial.
 
-    ``n`` is the degree, an integer from 1 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``.
 
     The zeros lie between 0 and ``4*n + 2``, and the 2 ends of that interval are unlike each other:

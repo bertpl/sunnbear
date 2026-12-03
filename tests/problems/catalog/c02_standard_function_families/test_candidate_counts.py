@@ -10,8 +10,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.1) and
 #   `LinearPlusSumOfEvenPowers` (2.1.3) come in 2 sweeps, of 31 and 12 values.
 # - `Quintic` (2.1.6) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
-# - A named polynomial (2.2) leaves out the tuples of degree 1 that its recipes generate: 1 per formula, except
-#   `GegenbauerPolynomial` (2.2.4) and `JacobiPolynomial` (2.2.5), whose subset grids hold 4 and 9 of them.
+# - A named polynomial (2.2) leaves out the parameter tuples with degree 1 that its recipes generate: 1 per formula,
+#   except `GegenbauerPolynomial` (2.2.4) and `JacobiPolynomial` (2.2.5), whose subset grids hold 4 and 9 of them.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 whose
 #   interval starts near it: the pairs among its 41 powers and 17 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154

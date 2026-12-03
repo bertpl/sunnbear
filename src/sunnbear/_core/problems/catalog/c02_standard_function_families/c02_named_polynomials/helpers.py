@@ -50,8 +50,8 @@ VALUE_RANGE_EXPONENT_LIMIT = 20
 
 
 # Degree 1 gives a straight line for every formula of the category. Candidate validation rejects straight lines, for the
-# reason that `check3_straight_line` gives, so the category leaves degree 1 out, and each formula's presentation says
-# why.
+# reason that `check3_straight_line` gives, so `is_valid_degree` rejects degree 1, which the recipes still generate, and
+# each formula's presentation says why.
 DEGREE_1_NOTE = r"Degree $\param{n} = 1$ is left out, because the function is then a straight line."
 
 
