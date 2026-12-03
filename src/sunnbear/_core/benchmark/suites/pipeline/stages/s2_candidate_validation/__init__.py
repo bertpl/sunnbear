@@ -6,7 +6,7 @@ The checks run in sequence, cheapest first, and a candidate is rejected by its f
 2. c-range calibration, in `check2_c_range_calibration`, which finds the range within which the benchmark samples
    ``c``, and rejects a candidate for which it finds none;
 3. the straight line check, in `check3_straight_line`, which rejects a candidate whose function is a straight line in
-   float64, with the reason ``function_linear``;
+   float64;
 4. the bisection count check, in `check4_bisection_count`, which rejects a candidate on which `Bisection` does not
    converge in exactly `DEFAULT_N_BISECTION_FEVALS` evaluations at every tuple of the benchmark;
 5. the snuffled diagnostics check, in `check5_snuffled_diagnostics`, which rejects a candidate when snuffled's analysis
