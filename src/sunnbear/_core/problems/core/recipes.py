@@ -76,14 +76,16 @@ class ParamRounding(StrEnum):
     """`ParamRounding` is a way for a `ParamAxis` to round the values of its grid to integers.
 
     An axis on a logarithmic scale for a parameter that must be an integer, such as a polynomial's degree, rounds its
-    values this way; an axis of another notation takes no rounding. A value halfway between 2 integers that the
-    rounding allows goes to the larger one, so the nearest odd integer of 10 is 11.
+    values this way. A value halfway between 2 integers that the rounding allows goes to the larger one, so the nearest
+    odd integer of 10 is 11.
 
     Most members round each value on its own. `NEAREST_ODD_EVEN_INTEGER` rounds by the value's position on the grid:
     the value with the largest magnitude goes to the nearest even integer, and from there the values go to the nearest
-    odd and the nearest even integer in turn. An axis on a coarse logarithmic grid, whose values would round mostly to
-    even integers such as 10, 32, 100 and 316, then gets odd and even integers alike, and keeps its largest value, which
-    is usually a round value such as 1000.
+    odd and the nearest even integer in turn.
+
+    On a coarse logarithmic grid, whose values rounded to the nearest integer are mostly even, such as 10, 32, 100 and
+    316, `NEAREST_ODD_EVEN_INTEGER` gives odd and even integers alike, and the largest value, usually a power of the
+    base such as 1000 or 1024, stays unchanged.
     """
 
     NEAREST_INTEGER = "nearest_integer"
@@ -94,8 +96,8 @@ class ParamRounding(StrEnum):
     def round_values(self, values: Sequence[float]) -> tuple[float, ...]:
         """Return the values of a grid, in grid order, each rounded to an integer of this kind, as floats.
 
-        For `NEAREST_ODD_EVEN_INTEGER`, the anchor that goes to an even integer is the last of the values with the
-        largest magnitude, so 2 values of the same largest magnitude need no rule of their own.
+        For `NEAREST_ODD_EVEN_INTEGER`, the value that goes to an even integer is the last of the values with the
+        largest magnitude.
         """
         match self:
             case ParamRounding.NEAREST_INTEGER:
@@ -105,10 +107,10 @@ class ParamRounding(StrEnum):
             case ParamRounding.NEAREST_EVEN_INTEGER:
                 return tuple(self._round_to_nearest_even_integer(value) for value in values)
             case ParamRounding.NEAREST_ODD_EVEN_INTEGER:
-                i_anchor = max(range(len(values)), key=lambda i: (abs(values[i]), i))
+                i_largest_magnitude = max(range(len(values)), key=lambda i: (abs(values[i]), i))
                 rounded_values = []
                 for i, value in enumerate(values):
-                    if (i - i_anchor) % 2 == 0:
+                    if (i - i_largest_magnitude) % 2 == 0:
                         rounded_values.append(self._round_to_nearest_even_integer(value))
                     else:
                         rounded_values.append(self._round_to_nearest_odd_integer(value))
@@ -219,8 +221,8 @@ class ParamAxis:
           exactly on `stop` rather than stopping short of the inclusive endpoint.
 
         An axis with a `rounding` must have a logarithmic notation: the roundings serve integer parameters swept on a
-        logarithmic scale, such as a degree, and on such an axis the value of the largest magnitude is the last one,
-        which `ParamRounding.NEAREST_ODD_EVEN_INTEGER` rounds to an even integer.
+        logarithmic scale, such as a degree. On such an axis the value of the largest magnitude is always the last one,
+        so `ParamRounding.NEAREST_ODD_EVEN_INTEGER` always rounds the axis's last value to an even integer.
         """
         if self.rounding is not None and not self.notation.is_logarithmic:
             raise ValueError(
@@ -246,7 +248,7 @@ class ParamAxis:
             )
 
     def values(self) -> tuple[float, ...]:
-        """Return the axis's values in grid order, each value once."""
+        """Return the axis's values, each value once, sorted in the direction of the unrounded grid."""
         return tuple(value_position_range.value for value_position_range in self.value_position_ranges())
 
     def value_position_ranges(self) -> tuple[ValuePositionRange, ...]:
@@ -255,7 +257,7 @@ class ParamAxis:
         The grid points sit evenly on ``[0, 1]``: point ``k`` of ``n`` at ``k / (n - 1)``, so a point's position is
         linear in its grid argument, which for a power notation is the exponent.
 
-        Each point applies from the edge below it to the edge above it:
+        Each point applies on its interval, from the edge below it to the edge above it:
 
         - **between 2 neighboring points**, the edge is the midpoint between them;
         - **at the ends**, the edges are 0 and 1, so a single-point axis applies on all of ``[0, 1]``.
@@ -265,12 +267,14 @@ class ParamAxis:
             p1 (5 points):  0  |  1  |  2  |  3  |  4      boundaries: 1/8 3/8 5/8 7/8
             p2 (3 points):  0     |     1     |     2      boundaries:   1/4     3/4
 
-        When several grid points round to the same value, the axis yields that value once, with 1 range as wide as the
-        parts of all those points together, so the axis has a boundary only where its value changes. The values follow
-        the direction of the unrounded grid, ascending or descending, even where a rounding such as
-        `ParamRounding.NEAREST_ODD_EVEN_INTEGER` puts the rounded values of neighboring points out of order. For a
-        rounding that keeps them in order, each value's range spans the parts of its own grid points. The positions are
-        exact fractions.
+        When several grid points round to the same value, the axis yields that value once, with 1 range whose width is
+        the total width of those points' intervals, so the axis has a boundary only where its value changes. The
+        positions are exact fractions.
+
+        The values follow the direction of the unrounded grid, ascending or descending, for every rounding. For a
+        rounding that keeps the rounded values in order, each value's range is the union of its own grid points'
+        intervals. `ParamRounding.NEAREST_ODD_EVEN_INTEGER` can put the rounded values of neighboring points out of
+        order; its ranges then follow the order of the values and need not cover a value's own grid points.
         """
         values_per_grid_point = self._values_per_grid_point()
         n_points = len(values_per_grid_point)

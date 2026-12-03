@@ -46,7 +46,7 @@ def test_rounding_gives_the_nearest_integer_of_its_kind(rounding, value, expecte
         ((1.0, 1.4, 2.6, 3.9), (1.0, 2.0, 3.0, 4.0)),
         # the first value has the largest magnitude, on a grid of negative values
         ((-10.0, -6.3, -4.0), (-10.0, -7.0, -4.0)),
-        # of 2 values with the largest magnitude, the last one is the anchor; ties go to the larger integer
+        # of 2 values with the largest magnitude, the last one goes to an even integer; ties go to the larger integer
         ((3.0, 1.0, 3.0), (4.0, 1.0, 4.0)),
         ((5.0,), (6.0,)),
     ],
@@ -223,13 +223,15 @@ def test_rounded_axis_yields_each_value_once(rounding, values):
     ],
 )
 def test_rounded_axis_yields_its_values_in_the_direction_of_its_grid(axis, values):
-    """A rounded axis yields each value once, in the direction of its unrounded grid, whatever the rounded order."""
+    """A rounded axis yields each value once, in the direction of its unrounded grid, even where rounding puts
+    neighboring values out of order."""
     # --- act / assert -----------------
     assert axis.values() == values
 
 
 def test_axis_rejects_a_rounding_of_a_notation_that_is_not_logarithmic():
     """Only an axis of a logarithmic notation takes a rounding."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match="logarithmic notation"):
         ParamAxis("n", 1.0, 5.0, 1.0, ParamNotation.DECIMAL, ParamRounding.NEAREST_INTEGER)
 
@@ -260,7 +262,8 @@ def test_axis_rejects_a_rounding_of_a_notation_that_is_not_logarithmic():
     ],
 )
 def test_axis_value_position_ranges(axis, expected):
-    """Each value applies on 1 range in ``[0, 1]``, as wide as the parts of the grid points that round to it."""
+    """Each value applies on 1 range in ``[0, 1]``, whose width is the total width of the intervals of the grid points
+    that round to it."""
     # --- act --------------------------
     value_position_ranges = axis.value_position_ranges()
 
