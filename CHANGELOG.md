@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the activation functions family to category 2, with the Gaussian error linear unit, swish, softplus, the exponential linear unit, Mish and softsign
+
 ### Changed
+
+- Replace the quartic of the simple polynomials family with a quintic with wider parameter ranges, which changes the ids of its test problems
+- Calibrate every test problem's c-range to bounds that are powers of `2^0.01`, and require both signs of `c` among the c-values that the benchmark samples
+- Make the suite selection of the internal benchmark suite pipeline reproducible
 
 ### Deprecated
 
