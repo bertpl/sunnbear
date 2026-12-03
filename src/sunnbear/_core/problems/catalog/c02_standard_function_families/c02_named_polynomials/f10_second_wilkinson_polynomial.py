@@ -109,9 +109,8 @@ class SecondWilkinsonPolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        FormulaTestCase.value(
-            params={"n": 2.0}, x=1.0, c=1.0, expected=0.75 * 0.875
-        ),  # c = 1 halves the zeros, to 0.25 and 0.125
+        # c = 1 halves the zeros, to 0.25 and 0.125
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=1.0, expected=0.75 * 0.875),
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=0.375),  # (x - 0.5)*(x - 0.25)
         FormulaTestCase.value(params={"n": 2.0}, x=0.375, c=0.0, expected=-0.015625),  # between the 2 zeros
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer

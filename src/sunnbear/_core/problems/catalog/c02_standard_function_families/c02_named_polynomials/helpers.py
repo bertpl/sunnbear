@@ -49,8 +49,9 @@ GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
 VALUE_RANGE_EXPONENT_LIMIT = 20
 
 
-# Degree 1 gives a straight line for every formula of the family. No solver can tell a straight line from another one,
-# and validation rejects straight lines, so the family leaves degree 1 out, and each formula's presentation says why.
+# Degree 1 gives a straight line for every formula of the category. Candidate validation rejects straight lines, for the
+# reason that `check3_straight_line` gives, so the category leaves degree 1 out, and each formula's presentation says
+# why.
 DEGREE_1_NOTE = r"Degree $\param{n} = 1$ is left out, because the function is then a straight line."
 
 

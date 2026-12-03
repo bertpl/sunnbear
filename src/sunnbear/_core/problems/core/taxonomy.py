@@ -62,7 +62,7 @@ class FormulaTaxonomyNode:
 
     @property
     def label(self) -> str:
-        """Return the class name and dotted number, e.g. ``Linear (2.1.1)``, for error messages."""
+        """Return the class name and dotted number, e.g. ``LinearPlusEvenPower (2.1.1)``, for error messages."""
         return f"{type(self).__name__} ({self.format_number(self.number)})"
 
     @classmethod

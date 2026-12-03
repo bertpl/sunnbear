@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
 from .helpers import is_valid_power, power_axis, slope_recipes
 
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula; every valid power is odd. With ``p = 1`` the function is
-# the line ``x + c`` of `Linear` for every ``m``, so ``p = 1`` is not a valid power.
+# the line ``x + c`` for every ``m``, so ``p = 1`` is not a valid power.
 LOWEST_POWER = 3
 
 

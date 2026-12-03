@@ -24,7 +24,7 @@ class ChebyshevFirstKindPolynomial(Formula):
     """`ChebyshevFirstKindPolynomial` is ``T_n(x) + c``, with ``T_n`` the Chebyshev polynomial of the first kind.
 
     ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``, and
-    ``n - 1`` for an even ``n``. ``n = 1`` gives the line ``x + c``.
+    ``n - 1`` for an even ``n``.
 
     ``T_n`` oscillates between -1 and 1 across the whole of ``[-1, 1]``.
 
