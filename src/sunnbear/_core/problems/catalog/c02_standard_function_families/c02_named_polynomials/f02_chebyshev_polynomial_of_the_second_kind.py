@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 
 from .helpers import (
     CHEBYSHEV_LEGENDRE_RECIPE,
+    DEGREE_1_NOTE,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -22,7 +23,7 @@ from .helpers import (
 class ChebyshevSecondKindPolynomial(Formula):
     """`ChebyshevSecondKindPolynomial` is ``U_n(x - c/n^2)``, with ``U_n`` the Chebyshev polynomial of the second kind.
 
-    ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``, and
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``, and
     ``n - 1`` for an even ``n``.
 
     The amplitude of ``U_n`` grows from about 1 in the middle of ``[-1, 1]`` to ``n + 1`` at the bounds -1 and 1.
@@ -53,7 +54,8 @@ class ChebyshevSecondKindPolynomial(Formula):
             r"The Chebyshev polynomial of the second kind, whose amplitude grows with the distance from $\x = \c / "
             r"\param{n}^2$."
         ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
+        notes=(DEGREE_1_NOTE,),
+        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
@@ -103,7 +105,7 @@ class ChebyshevSecondKindPolynomial(Formula):
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=-4.0, expected=15.0),  # beyond 1, at y = 2
         FormulaTestCase.value(params={"n": 3.0}, x=-1.0, c=9.0, expected=-56.0),  # beyond -1, at y = -2
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
-        FormulaTestCase.invalid(params={"n": 0.0}),  # degree below 1
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-math.cos(0.3 * math.pi), 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),

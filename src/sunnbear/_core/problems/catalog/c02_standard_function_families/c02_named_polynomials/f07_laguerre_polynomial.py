@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
+from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
 # Above this degree the value at the upper bound of the interval overflows.
 HIGHEST_VALID_DEGREE = 256
@@ -22,7 +22,7 @@ HIGHEST_SWEPT_DEGREE = 23
 class LaguerrePolynomial(Formula):
     """`LaguerrePolynomial` is ``L_n(x - c)``, with ``L_n`` the Laguerre polynomial.
 
-    ``n`` is the degree, an integer from 1 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``.
 
     The zeros lie between 0 and ``4*n + 2``, and the 2 ends of that interval are unlike each other:
@@ -56,7 +56,8 @@ class LaguerrePolynomial(Formula):
             r"[0, 4 \param{n} + 2]", r"\left[\frac{(1.25 \pi)^2}{4 \param{n} + 2}, 4 \param{n} + 2\right]"
         ),
         summary="The Laguerre polynomial, whose lowest roots lie close together and whose highest roots lie far apart.",
-        param_conditions=(r"$\param{n}$ is an integer from 1 to 256",),
+        notes=(DEGREE_1_NOTE,),
+        param_conditions=(r"$\param{n}$ is an integer from 2 to 256",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
@@ -109,11 +110,11 @@ class LaguerrePolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0}, x=0.25, c=0.0, expected=0.75),  # L_1(y) = 1 - y
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(y) = (y^2 - 4*y + 2)/2
         FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=-0.5),  # c shifts x to y = 1
         FormulaTestCase.value(params={"n": 3.0}, x=0.0, c=0.0, expected=1.0),  # L_n(0) = 1
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 257.0}),  # degree above the highest one
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(0.0, 14.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=((1.25 * math.pi) ** 2 / 10.0, 10.0)),

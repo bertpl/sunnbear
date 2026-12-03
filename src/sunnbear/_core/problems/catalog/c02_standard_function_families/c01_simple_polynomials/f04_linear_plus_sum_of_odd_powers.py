@@ -27,7 +27,7 @@ class LinearPlusSumOfOddPowers(Formula):
     - ``m`` is the slope at ``x = 0``, as in `LinearPlusOddPower`.
     """
 
-    number = (2, 1, 5)
+    number = (2, 1, 4)
     name = "Linear plus sum of odd powers"
     params = (
         FormulaParam("n", latex_symbol="n"),

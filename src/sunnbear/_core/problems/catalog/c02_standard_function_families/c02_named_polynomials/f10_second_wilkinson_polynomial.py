@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import interval_by_parity_latex, is_valid_degree, value_range_limit_latex
+from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree, value_range_limit_latex
 
 # Above about degree 44 the values next to the lower bound of the interval underflow. The highest valid degree is a
 # round degree below that, which leaves a margin for the values of ``c``.
@@ -27,7 +27,7 @@ class SecondWilkinsonPolynomial(Formula):
     At ``c = 0`` its zeros are ``2^-1``, ``2^-2``, ..., ``2^-n``. Wilkinson's own second polynomial is the one of
     degree 20.
 
-    ``n`` is the degree, an integer from 1 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``, whose interval leaves out the lowest zero.
 
     The zeros lie closer together toward the lower bound of the interval, each half as far from 0 as the one above
@@ -56,7 +56,8 @@ class SecondWilkinsonPolynomial(Formula):
             "Wilkinson's second polynomial, with roots that lie closer together toward the lower bound, each half as "
             "far from 0 as the one above it."
         ),
-        param_conditions=(r"$\param{n}$ is an integer from 1 to 40",),
+        notes=(DEGREE_1_NOTE,),
+        param_conditions=(r"$\param{n}$ is an integer from 2 to 40",),
     )
     effect_of_c = EffectOfC.SCALES_X
 
@@ -108,12 +109,12 @@ class SecondWilkinsonPolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0}, x=1.0, c=0.0, expected=0.5),  # x - 0.5
-        FormulaTestCase.value(params={"n": 1.0}, x=1.0, c=1.0, expected=0.75),  # c = 1 halves the zero, to 0.25
+        # c = 1 halves the zeros, to 0.25 and 0.125
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=1.0, expected=0.75 * 0.875),
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=0.375),  # (x - 0.5)*(x - 0.25)
         FormulaTestCase.value(params={"n": 2.0}, x=0.375, c=0.0, expected=-0.015625),  # between the 2 zeros
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 41.0}),  # degree above the highest one
-        FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.25, 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(2.0**-1.5, 1.0)),
     )

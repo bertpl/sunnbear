@@ -30,7 +30,7 @@ class LinearPlusEvenPower(Formula):
     ``w``.
     """
 
-    number = (2, 1, 2)
+    number = (2, 1, 1)
     name = "Linear plus even power"
     params = (
         FormulaParam("p", latex_symbol="p"),

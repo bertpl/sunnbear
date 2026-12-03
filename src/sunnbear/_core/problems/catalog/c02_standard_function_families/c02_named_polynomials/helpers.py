@@ -49,9 +49,15 @@ GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
 VALUE_RANGE_EXPONENT_LIMIT = 20
 
 
+# Degree 1 gives a straight line for every formula of the category. Candidate validation rejects straight lines, for the
+# reason that `check3_straight_line` gives, so `is_valid_degree` rejects degree 1, which the recipes still generate, and
+# each formula's presentation says why.
+DEGREE_1_NOTE = r"Degree $\param{n} = 1$ is left out, because the function is then a straight line."
+
+
 def is_valid_degree(n: float) -> bool:
-    """Return whether `n` is an integer of at least 1."""
-    return n == int(n) and n >= 1
+    """Return whether `n` is an integer of at least 2; degree 1 gives a straight line, as `DEGREE_1_NOTE` says."""
+    return n == int(n) and n >= 2
 
 
 def interval_by_parity_latex(odd_degree_interval: str, even_degree_interval: str) -> str:

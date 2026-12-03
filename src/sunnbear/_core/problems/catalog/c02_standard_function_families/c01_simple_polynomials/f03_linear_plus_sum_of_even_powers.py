@@ -27,7 +27,7 @@ class LinearPlusSumOfEvenPowers(Formula):
     - ``w`` is the weight of the sum, as in `LinearPlusEvenPower`.
     """
 
-    number = (2, 1, 4)
+    number = (2, 1, 3)
     name = "Linear plus sum of even powers"
     params = (
         FormulaParam("n", latex_symbol="n"),

@@ -7,13 +7,12 @@ from sunnbear._core.problems.core import FormulaRegistry
 # Each entry holds a simple polynomial formula's number and the bounds of its interval. At ``c = 0`` the formula is
 # minus half the interval's width at the lower bound, and half the interval's width at the upper bound.
 SIMPLE_POLYNOMIAL_INTERVALS = [
-    pytest.param((2, 1, 1), (-1.0, 1.0), id="linear"),
-    pytest.param((2, 1, 2), (-1.0, 1.0), id="linear_plus_even_power"),
-    pytest.param((2, 1, 3), (-1.0, 1.0), id="linear_plus_odd_power"),
-    pytest.param((2, 1, 4), (-1.0, 1.0), id="linear_plus_sum_of_even_powers"),
-    pytest.param((2, 1, 5), (-1.0, 1.0), id="linear_plus_sum_of_odd_powers"),
-    pytest.param((2, 1, 6), (0.0, 1.0), id="one_sided_linear_plus_power"),
-    pytest.param((2, 1, 7), (-1.0, 1.0), id="quintic"),
+    pytest.param((2, 1, 1), (-1.0, 1.0), id="linear_plus_even_power"),
+    pytest.param((2, 1, 2), (-1.0, 1.0), id="linear_plus_odd_power"),
+    pytest.param((2, 1, 3), (-1.0, 1.0), id="linear_plus_sum_of_even_powers"),
+    pytest.param((2, 1, 4), (-1.0, 1.0), id="linear_plus_sum_of_odd_powers"),
+    pytest.param((2, 1, 5), (0.0, 1.0), id="one_sided_linear_plus_power"),
+    pytest.param((2, 1, 6), (-1.0, 1.0), id="quintic"),
 ]
 
 
@@ -46,7 +45,7 @@ def test_every_candidate_passes_through_the_same_points_at_the_bounds(formula_nu
         assert candidate.xc_fun(b, 0.0) == pytest.approx(half_width, abs=1e-12)
 
 
-@pytest.mark.parametrize("formula_number", [(2, 1, 3), (2, 1, 5)])
+@pytest.mark.parametrize("formula_number", [(2, 1, 2), (2, 1, 4)])
 def test_the_positive_and_the_negative_slopes_have_the_same_sizes(formula_number):
     """The slopes ``m`` of a formula hold 21 positive values from 0.001 to 10, their negatives, and 0, and every power
     or term count gets all of them."""

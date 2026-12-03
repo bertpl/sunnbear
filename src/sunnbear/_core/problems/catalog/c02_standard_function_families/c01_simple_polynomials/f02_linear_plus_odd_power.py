@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
 from .helpers import is_valid_power, power_axis, slope_recipes
 
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula; every valid power is odd. With ``p = 1`` the function is
-# the line ``x + c`` of `Linear` for every ``m``, so ``p = 1`` is not a valid power.
+# the line ``x + c`` for every ``m``, so ``p = 1`` is not a valid power.
 LOWEST_POWER = 3
 
 
@@ -35,7 +35,7 @@ class LinearPlusOddPower(Formula):
     whose root has multiplicity ``p`` only at ``c = 0``.
     """
 
-    number = (2, 1, 3)
+    number = (2, 1, 2)
     name = "Linear plus odd power"
     params = (
         FormulaParam("p", latex_symbol="p"),

@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
+from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
 # The sweep ends at the highest degree within the category's limit on the range of values, `VALUE_RANGE_EXPONENT_LIMIT`.
 HIGHEST_SWEPT_DEGREE = 63
@@ -20,7 +20,7 @@ class WilkinsonPolynomial(Formula):
 
     At ``c = 0`` its zeros are 1, 2, ..., ``n``. Wilkinson's own polynomial is the one of degree 20.
 
-    ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``, and
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``, and
     ``n - 1`` for an even ``n``, whose interval leaves out the zero at 1.
 
     The amplitude is largest next to the bounds of the interval and smallest in its middle, and the ratio between
@@ -52,7 +52,8 @@ class WilkinsonPolynomial(Formula):
             r"Wilkinson's polynomial, with equally spaced roots and, for a large $\param{n}$, an amplitude far larger "
             r"next to the bounds than in the middle."
         ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
+        notes=(DEGREE_1_NOTE,),
+        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
@@ -90,13 +91,12 @@ class WilkinsonPolynomial(Formula):
         return is_valid_degree(n)
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0}, x=0.25, c=0.0, expected=-0.75),  # y - 1
         FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.0, expected=-0.125),  # (y - 1)*(y - 2)/2
         FormulaTestCase.value(params={"n": 2.0}, x=2.0, c=0.5, expected=-0.125),  # c shifts x to y = 1.5
         FormulaTestCase.value(params={"n": 3.0}, x=4.0, c=0.0, expected=1.0),  # 1 at the upper bound
         FormulaTestCase.value(params={"n": 3.0}, x=0.0, c=0.0, expected=-1.0),  # -1 at the lower bound of an odd n
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
-        FormulaTestCase.invalid(params={"n": 0.0}),  # degree below 1
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 20.0}, expected=(1.5, 21.0)),
     )

@@ -28,7 +28,7 @@ class SawtoothWave(Formula):
 
     ``n`` is an integer of at least 1. A solver halves the interval until it holds 1 tooth, then finds the root on the
     tooth's ramp, which is a line, in a few evaluations; the jumps seldom end a solve. At ``n = 0`` the function is a
-    line, as `Linear` is.
+    line.
 
     ``c`` shifts x by ``c`` itself: the c-range is set by the distance from a bound to the nearest root, which is the
     same for every ``n``.

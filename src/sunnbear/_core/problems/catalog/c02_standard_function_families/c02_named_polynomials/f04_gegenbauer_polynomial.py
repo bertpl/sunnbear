@@ -15,6 +15,7 @@ from sunnbear._core.problems.core import (
 )
 
 from .helpers import (
+    DEGREE_1_NOTE,
     GEGENBAUER_JACOBI_DEGREE_AXIS,
     interval_by_parity_latex,
     is_valid_degree,
@@ -35,7 +36,7 @@ class GegenbauerPolynomial(Formula):
 
     ``C_n^(alpha)`` is the Gegenbauer polynomial, which is also called the ultraspherical polynomial.
 
-    - ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``,
+    - ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``,
       and ``n - 1`` for an even ``n``.
     - ``alpha`` sets how the amplitude changes from the middle of ``[-1, 1]`` to its bounds:
 
@@ -86,12 +87,13 @@ class GegenbauerPolynomial(Formula):
             r"$\param{alpha} > 0$."
         ),
         notes=(
+            DEGREE_1_NOTE,
             r"At $\param{alpha} = 0$, where $C^{(0)}_{\param{n}}$ is 0 everywhere, the function is the limit of the "
             r"expression as $\param{alpha} \to 0$: the Chebyshev polynomial of the first kind, "
             r"$T_{\param{n}}(\tmp{y})$.",
         ),
         param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
+            r"$\param{n}$ is an integer of at least 2",
             r"$-0.5 < \param{alpha} \le 7$",
         ),
     )
@@ -146,13 +148,13 @@ class GegenbauerPolynomial(Formula):
             return ALPHA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_INCLUSIVE_UPPER_LIMIT
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0, "alpha": 0.6}, x=0.3, c=0.0, expected=0.3),  # R_1(y) = y
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(0.5)
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=1.0, c=2.0, expected=-0.5),  # c shifts x to y = 0.5
         FormulaTestCase.value(params={"n": 3.0, "alpha": 0.5}, x=0.5, c=0.0, expected=-0.4375),  # Legendre's P_3(0.5)
         FormulaTestCase.value(params={"n": 2.0, "alpha": 1.0}, x=0.75, c=0.0, expected=1.25 / 3.0),  # U_2(0.75)/3
         FormulaTestCase.value(params={"n": 4.0, "alpha": -0.4}, x=1.0, c=0.0, expected=1.0),  # 1 at y = 1
         FormulaTestCase.invalid(params={"n": 2.5, "alpha": 0.6}),  # degree that is not an integer
+        FormulaTestCase.invalid(params={"n": 1.0, "alpha": 0.6}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 2.0, "alpha": -0.5}),  # alpha at its lower limit
         FormulaTestCase.invalid(params={"n": 2.0, "alpha": 7.5}),  # alpha above the highest one
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0}, expected=(-1.0, 1.0)),
