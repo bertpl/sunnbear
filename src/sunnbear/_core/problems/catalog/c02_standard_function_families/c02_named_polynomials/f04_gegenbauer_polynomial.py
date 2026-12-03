@@ -27,7 +27,6 @@ ALPHA_EXCLUSIVE_LOWER_LIMIT = -0.5
 # Up to this ``alpha``, the tests check that the lower bound from `jacobi_interval_bounds` lies between the 2 lowest
 # zeros. A little above this ``alpha``, the lower bound no longer lies between them.
 ALPHA_INCLUSIVE_UPPER_LIMIT = 7.0
-# The step of the recipe's axis of ``alpha``.
 ALPHA_STEP = 0.05
 
 
@@ -124,14 +123,15 @@ class GegenbauerPolynomial(Formula):
         """Return 1 subset grid of the degrees of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid range of ``alpha``.
 
         ``alpha`` starts 1 step above `ALPHA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and ends at
-        `ALPHA_INCLUSIVE_UPPER_LIMIT`, the highest ``alpha`` at which the tests check the interval bounds. The recipe's
-        summary states both ends as limits, so that the formula's `texts_for_a_reader` show the reasons.
+        `ALPHA_INCLUSIVE_UPPER_LIMIT`, the highest ``alpha`` at which the tests check the interval bounds.
         """
         alpha_axis = ParamAxis(
             "alpha", ALPHA_EXCLUSIVE_LOWER_LIMIT + ALPHA_STEP, ALPHA_INCLUSIVE_UPPER_LIMIT, ALPHA_STEP
         )
         lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_EXCLUSIVE_LOWER_LIMIT)
         upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_INCLUSIVE_UPPER_LIMIT)
+        # the summary calls both ends the limits of ``alpha``, so that a reader of the formula's `texts_for_a_reader`
+        # sees why the values of ``alpha`` start and end where they do
         summary = (
             rf"The degrees $\param{{n}}$ combined with $\param{{alpha}}$ from the first step above its lower limit, "
             rf"${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."

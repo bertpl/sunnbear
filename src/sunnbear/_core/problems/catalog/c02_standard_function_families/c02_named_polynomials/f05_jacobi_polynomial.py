@@ -25,7 +25,6 @@ ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT = -1.0
 # Up to this value of ``alpha`` and ``beta``, the tests check that the lower bound from `jacobi_interval_bounds` lies
 # between the 2 lowest zeros.
 ALPHA_BETA_INCLUSIVE_UPPER_LIMIT = 3.0
-# The step of the recipe's axes of ``alpha`` and ``beta``.
 ALPHA_BETA_STEP = 0.1
 
 
@@ -126,8 +125,7 @@ class JacobiPolynomial(Formula):
         """Return 1 subset grid of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid ranges of ``alpha`` and ``beta``.
 
         ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and
-        end at `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`, the highest value at which the tests check the interval bounds. The
-        recipe's summary states both ends as limits, so that the formula's `texts_for_a_reader` show the reasons.
+        end at `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`, the highest value at which the tests check the interval bounds.
         """
         alpha_axis, beta_axis = (
             ParamAxis(
@@ -140,6 +138,8 @@ class JacobiPolynomial(Formula):
         )
         lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
         upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
+        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader of the formula's
+        # `texts_for_a_reader` sees why their values start and end where they do
         summary = (
             r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
             rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
