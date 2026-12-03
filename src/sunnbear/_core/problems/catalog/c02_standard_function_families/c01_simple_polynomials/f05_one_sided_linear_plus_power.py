@@ -35,7 +35,7 @@ class OneSidedLinearPlusPower(Formula):
     close to the power alone, which is very flat for low x.
     """
 
-    number = (2, 1, 6)
+    number = (2, 1, 5)
     name = "One-sided linear plus power"
     params = (
         FormulaParam("p", latex_symbol="p"),

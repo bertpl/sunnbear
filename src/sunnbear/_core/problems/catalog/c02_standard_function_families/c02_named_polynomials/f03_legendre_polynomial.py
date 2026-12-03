@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 
 from .helpers import (
     CHEBYSHEV_LEGENDRE_RECIPE,
+    DEGREE_1_NOTE,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -22,7 +23,7 @@ from .helpers import (
 class LegendrePolynomial(Formula):
     """`LegendrePolynomial` is ``P_n(x - c/n^2)``, with ``P_n`` the Legendre polynomial.
 
-    ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``, and
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``, and
     ``n - 1`` for an even ``n``.
 
     The amplitude of ``P_n`` grows from about ``sqrt(2/(pi*n))`` in the middle of ``[-1, 1]`` to 1 at the bounds -1
@@ -50,7 +51,8 @@ class LegendrePolynomial(Formula):
             "[-1, 1]", r"\left[-\cos\left(\frac{2.5 \pi}{2 \param{n} + 1}\right), 1\right]"
         ),
         summary=r"The Legendre polynomial, whose amplitude grows with the distance from $\x = \c / \param{n}^2$.",
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
+        notes=(DEGREE_1_NOTE,),
+        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
@@ -83,12 +85,11 @@ class LegendrePolynomial(Formula):
         return is_valid_degree(n)
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0}, x=0.3, c=0.0, expected=0.3),  # P_1(y) = y
         FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.125),  # P_2(y) = (3*y^2 - 1)/2
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=2.0, expected=-0.125),  # c shifts x by c/4, to y = 0.5
         FormulaTestCase.value(params={"n": 3.0}, x=0.5, c=0.0, expected=-0.4375),  # P_3(y) = (5*y^3 - 3*y)/2
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
-        FormulaTestCase.invalid(params={"n": 0.0}),  # degree below 1
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-math.cos(2.5 * math.pi / 9.0), 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),

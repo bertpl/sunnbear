@@ -39,7 +39,7 @@ class Quintic(Formula):
     tuple.
     """
 
-    number = (2, 1, 7)
+    number = (2, 1, 6)
     name = "Quintic"
     params = (
         FormulaParam("w2", latex_symbol="w_2", meaning=r"The weight of $\x^2 - 1$."),

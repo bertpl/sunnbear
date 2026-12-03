@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 )
 
 from .helpers import (
+    DEGREE_1_NOTE,
     GEGENBAUER_JACOBI_DEGREE_AXIS,
     interval_by_parity_latex,
     is_valid_degree,
@@ -33,7 +34,7 @@ class JacobiPolynomial(Formula):
 
     ``P_n^(alpha, beta)`` is the Jacobi polynomial.
 
-    - ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``,
+    - ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``,
       and ``n - 1`` for an even ``n``.
     - ``alpha`` sets how the amplitude changes toward the bound 1, and ``beta`` how it changes toward the bound -1.
       Toward the bound of a parameter, the amplitude:
@@ -84,8 +85,9 @@ class JacobiPolynomial(Formula):
             r"The Jacobi polynomial, whose amplitude toward the upper bound depends on $\param{alpha}$, and toward the "
             r"lower bound on $\param{beta}$."
         ),
+        notes=(DEGREE_1_NOTE,),
         param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
+            r"$\param{n}$ is an integer of at least 2",
             r"$-1 < \param{alpha} \le 3$",
             r"$-1 < \param{beta} \le 3$",
         ),
@@ -161,8 +163,6 @@ class JacobiPolynomial(Formula):
             )
 
     test_cases = (
-        # R_1(y) = 1 + (alpha + beta + 2)*(y - 1)/(2*(alpha + 1)) = 1 - 3/4
-        FormulaTestCase.value(params={"n": 1.0, "alpha": 1.0, "beta": 0.0}, x=0.0, c=0.0, expected=0.25),
         # Legendre's P_2(0.5)
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0, "beta": 0.0}, x=0.5, c=0.0, expected=-0.125),
         # c shifts x by c/4, to y = 0.5
@@ -171,7 +171,7 @@ class JacobiPolynomial(Formula):
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.5, "beta": 0.5}, x=0.75, c=0.0, expected=1.25 / 3.0),
         # the Chebyshev polynomial of the third kind: cos(2.5*t)/cos(0.5*t) at t = acos(0.5) = pi/3
         FormulaTestCase.value(params={"n": 2.0, "alpha": -0.5, "beta": 0.5}, x=0.5, c=0.0, expected=-1.0),
-        FormulaTestCase.invalid(params={"n": 0.0, "alpha": 0.0, "beta": 0.0}),  # degree below 1
+        FormulaTestCase.invalid(params={"n": 1.0, "alpha": 1.0, "beta": 0.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 2.0, "alpha": -1.0, "beta": 0.0}),  # alpha at its lower limit
         FormulaTestCase.invalid(params={"n": 2.0, "alpha": 0.0, "beta": 3.5}),  # beta above the highest value
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": -0.5, "beta": 0.5}, expected=(-1.0, 1.0)),

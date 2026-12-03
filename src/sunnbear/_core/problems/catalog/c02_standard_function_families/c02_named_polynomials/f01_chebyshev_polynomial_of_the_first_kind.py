@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 
 from .helpers import (
     CHEBYSHEV_LEGENDRE_RECIPE,
+    DEGREE_1_NOTE,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -22,7 +23,7 @@ from .helpers import (
 class ChebyshevFirstKindPolynomial(Formula):
     """`ChebyshevFirstKindPolynomial` is ``T_n(x) + c``, with ``T_n`` the Chebyshev polynomial of the first kind.
 
-    ``n`` is the degree, an integer of at least 1. The function has ``n`` zeros in its interval for an odd ``n``, and
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for an odd ``n``, and
     ``n - 1`` for an even ``n``. ``n = 1`` gives the line ``x + c``.
 
     ``T_n`` oscillates between -1 and 1 across the whole of ``[-1, 1]``.
@@ -50,10 +51,11 @@ class ChebyshevFirstKindPolynomial(Formula):
             "The Chebyshev polynomial of the first kind, which oscillates with the same amplitude across its interval."
         ),
         notes=(
+            DEGREE_1_NOTE,
             r"On $[-1, 1]$, $\cos(\param{n} \arccos(\x))$ is the Chebyshev polynomial of the first kind, "
             r"$T_{\param{n}}(\x)$.",
         ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
+        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
     effect_of_c = EffectOfC.SHIFTS_Y
 
@@ -87,7 +89,7 @@ class ChebyshevFirstKindPolynomial(Formula):
         FormulaTestCase.value(params={"n": 3.0}, x=-1.0, c=0.0, expected=-1.0),  # T_3(-1) = -1
         FormulaTestCase.value(params={"n": 4.0}, x=-math.sqrt(0.5), c=0.0, expected=-1.0),  # at its lower bound
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
-        FormulaTestCase.invalid(params={"n": 0.0}),  # degree below 1
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-math.sqrt(0.5), 1.0)),  # -cos(pi/4)
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),

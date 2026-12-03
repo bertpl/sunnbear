@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
+from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
 # Above this degree the values at the bounds of the interval overflow.
 HIGHEST_VALID_DEGREE = 512
@@ -28,7 +28,7 @@ class HermitePolynomial(Formula):
     ``H_n`` is the physicists' Hermite polynomial, whose weight is ``exp(-x^2)``. The probabilists' Hermite polynomial
     is the same function with ``x`` scaled by ``sqrt(2)``, so it has no formula of its own.
 
-    ``n`` is the degree, an integer from 1 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``.
 
     The zeros lie inside ``[-sqrt(2*n + 1), sqrt(2*n + 1)]``, about ``pi/sqrt(2*n)`` apart in the middle. The
@@ -63,8 +63,11 @@ class HermitePolynomial(Formula):
             r"The Hermite polynomial, whose amplitude grows about as $e^{(\x - \c)^2/2}$ with the distance from $\x = "
             r"\c$."
         ),
-        notes=(r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",),
-        param_conditions=(r"$\param{n}$ is an integer from 1 to 512",),
+        notes=(
+            DEGREE_1_NOTE,
+            r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",
+        ),
+        param_conditions=(r"$\param{n}$ is an integer from 2 to 512",),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
@@ -117,13 +120,12 @@ class HermitePolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        # h_1(y) = sqrt(2)*y/pi^0.25
-        FormulaTestCase.value(params={"n": 1.0}, x=1.0, c=0.0, expected=math.sqrt(2.0) / math.pi**0.25),
         # h_2(y) = (4*y^2 - 2)/sqrt(8*sqrt(pi))
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=2.0 / math.sqrt(8.0 * math.sqrt(math.pi))),
         # c shifts x to y = 1
         FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=2.0 / math.sqrt(8.0 * math.sqrt(math.pi))),
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
+        FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 513.0}),  # degree above the highest one
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-math.sqrt(7.0), math.sqrt(7.0))),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-(3.0 - 2.55 * 9.0 ** (-1.0 / 6.0)), 3.0)),

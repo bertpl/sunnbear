@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 # Each entry holds a formula's number and its number of candidates.
 #
-# - A simple polynomial (2.1) other than `Quintic` (2.1.7) combines every value of its first parameter, a power or a
-#   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.2) and
-#   `LinearPlusSumOfEvenPowers` (2.1.4) come in 2 sweeps, of 31 and 12 values.
-# - `Quintic` (2.1.7) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
+# - A simple polynomial (2.1) other than `Quintic` (2.1.6) combines every value of its first parameter, a power or a
+#   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.1) and
+#   `LinearPlusSumOfEvenPowers` (2.1.3) come in 2 sweeps, of 31 and 12 values.
+# - `Quintic` (2.1.6) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
+# - A named polynomial (2.2) leaves out degree 1, which its recipes generate: 1 tuple for each formula, except
+#   `GegenbauerPolynomial` (2.2.4) and `JacobiPolynomial` (2.2.5), whose subset grids hold 4 and 9 tuples of degree 1.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 399 whose
 #   interval starts near it: the pairs among its 41 powers and 17 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 81 powers at each of 17 distances from the pole to the lower bound, of which 154
@@ -52,23 +54,22 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
 CANDIDATE_COUNTS = [
-    pytest.param((2, 1, 1), 1, id="linear"),
-    pytest.param((2, 1, 2), 5 * (31 + 12), id="linear_plus_even_power"),
-    pytest.param((2, 1, 3), 4 * 43, id="linear_plus_odd_power"),
-    pytest.param((2, 1, 4), 4 * (31 + 12), id="linear_plus_sum_of_even_powers"),
-    pytest.param((2, 1, 5), 3 * 43, id="linear_plus_sum_of_odd_powers"),
-    pytest.param((2, 1, 6), 9 * 25, id="one_sided_linear_plus_power"),
-    pytest.param((2, 1, 7), 500, id="quintic"),
-    pytest.param((2, 2, 1), 180, id="chebyshev_first_kind"),
-    pytest.param((2, 2, 2), 180, id="chebyshev_second_kind"),
-    pytest.param((2, 2, 3), 180, id="legendre"),
-    pytest.param((2, 2, 4), 500, id="gegenbauer"),
-    pytest.param((2, 2, 5), 1000, id="jacobi"),
-    pytest.param((2, 2, 6), 45, id="hermite"),
-    pytest.param((2, 2, 7), 23, id="laguerre"),
-    pytest.param((2, 2, 8), 12 + 8 + 5, id="bernoulli"),
-    pytest.param((2, 2, 9), 63, id="wilkinson"),
-    pytest.param((2, 2, 10), 20, id="second_wilkinson"),
+    pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
+    pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
+    pytest.param((2, 1, 3), 4 * (31 + 12), id="linear_plus_sum_of_even_powers"),
+    pytest.param((2, 1, 4), 3 * 43, id="linear_plus_sum_of_odd_powers"),
+    pytest.param((2, 1, 5), 9 * 25, id="one_sided_linear_plus_power"),
+    pytest.param((2, 1, 6), 500, id="quintic"),
+    pytest.param((2, 2, 1), 180 - 1, id="chebyshev_first_kind"),
+    pytest.param((2, 2, 2), 180 - 1, id="chebyshev_second_kind"),
+    pytest.param((2, 2, 3), 180 - 1, id="legendre"),
+    pytest.param((2, 2, 4), 500 - 4, id="gegenbauer"),
+    pytest.param((2, 2, 5), 1000 - 9, id="jacobi"),
+    pytest.param((2, 2, 6), 45 - 1, id="hermite"),
+    pytest.param((2, 2, 7), 23 - 1, id="laguerre"),
+    pytest.param((2, 2, 8), 12 - 1 + 8 + 5, id="bernoulli"),
+    pytest.param((2, 2, 9), 63 - 1, id="wilkinson"),
+    pytest.param((2, 2, 10), 20 - 1, id="second_wilkinson"),
     pytest.param((2, 3, 1), 121, id="signed_power_1"),
     pytest.param((2, 3, 2), 121, id="signed_power_2"),
     pytest.param((2, 3, 3), 161 + 399, id="near_edge_power"),

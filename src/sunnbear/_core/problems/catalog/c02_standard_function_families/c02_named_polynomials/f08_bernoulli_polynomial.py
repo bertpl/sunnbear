@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import is_valid_degree
+from .helpers import DEGREE_1_NOTE, is_valid_degree
 
 # The degrees in `DEGREE_RANGES_WITH_INTERVALS` must not exceed this one, because `BERNOULLI_NUMBERS` holds the
 # Bernoulli numbers up to this index only. A higher degree adds real zeros only slowly, about 1 per 4 degrees.
@@ -34,7 +34,7 @@ class BernoulliPolynomial(Formula):
     Between its outermost real zeros, ``B_n`` is close to a sine whose zeros lie 0.5 apart and whose amplitude is the
     same everywhere. Beyond those zeros it grows as ``x^n``.
 
-    - ``n`` is the degree, an odd integer from 1 to `HIGHEST_VALID_DEGREE`.
+    - ``n`` is the degree, an odd integer from 3 to `HIGHEST_VALID_DEGREE`.
     - ``a`` and ``b`` are the bounds of the interval, which lie equally far from 0.5, so that ``a + b = 1``.
 
     The interval is a parameter because no closed-form expression gives it: most zeros of ``B_n`` are complex, and
@@ -67,8 +67,9 @@ class BernoulliPolynomial(Formula):
         expression=r"B_{\param{n}}(\x - \c)",
         interval=r"[\param{a}, \param{b}]",
         summary="The Bernoulli polynomial of an odd degree, close to a sine between its outermost real roots.",
+        notes=(DEGREE_1_NOTE,),
         param_conditions=(
-            r"$\param{n}$ is an odd integer from 1 to 49",
+            r"$\param{n}$ is an odd integer from 3 to 49",
             r"$\param{a} < 0.5 < \param{b}$ and $\param{a} + \param{b} = 1$",
         ),
     )
@@ -140,8 +141,6 @@ class BernoulliPolynomial(Formula):
             return a < 0.5 < b and a + b == 1.0
 
     test_cases = (
-        # B_1(y) = y - 0.5
-        FormulaTestCase.value(params={"n": 1.0, "a": -1.5, "b": 2.5}, x=0.75, c=0.0, expected=0.25),
         # B_3(y) = y^3 - 1.5*y^2 + 0.5*y
         FormulaTestCase.value(params={"n": 3.0, "a": -1.5, "b": 2.5}, x=0.75, c=0.0, expected=-0.046875),
         # c shifts x to y = 0.75
@@ -152,6 +151,7 @@ class BernoulliPolynomial(Formula):
         FormulaTestCase.value(params={"n": 3.0, "a": -1.5, "b": 2.5}, x=-1.5, c=0.0, expected=-7.5),
         FormulaTestCase.invalid(params={"n": 2.5, "a": -1.5, "b": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 4.0, "a": -1.5, "b": 2.5}),  # even degree
+        FormulaTestCase.invalid(params={"n": 1.0, "a": -1.5, "b": 2.5}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 51.0, "a": -3.5, "b": 4.5}),  # degree above the highest one
         FormulaTestCase.invalid(params={"n": 3.0, "a": -1.5, "b": 3.0}),  # interval that is not centered on 0.5
         FormulaTestCase.interval_bounds(params={"n": 3.0, "a": -1.5, "b": 2.5}, expected=(-1.5, 2.5)),

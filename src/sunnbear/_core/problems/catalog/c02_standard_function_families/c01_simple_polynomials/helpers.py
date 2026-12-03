@@ -92,9 +92,8 @@ def slope_recipes(first_axis: ParamAxis) -> tuple[ParamRecipe, ...]:
     - 0;
     - from -10^-3 to -10^1, with the exponent in steps of 0.2.
 
-    The recipes leave out no slope for giving a function that another candidate gives too, such as ``m = 1``, at
-    which the function is the line ``x + c`` of `Linear`: the selection of a benchmark suite's test problems drops
-    candidates that resemble each other.
+    The recipes leave out no slope for giving a function that another candidate gives too: the selection of a
+    benchmark suite's test problems drops candidates that resemble each other.
     """
     positive_slope_axis = ParamAxis("m", -3.0, 1.0, 0.2, ParamNotation.POW10)
     zero_slope_axis = ParamAxis("m", 0.0, 0.0, 1.0)

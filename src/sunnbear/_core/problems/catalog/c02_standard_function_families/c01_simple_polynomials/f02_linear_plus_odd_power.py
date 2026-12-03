@@ -35,7 +35,7 @@ class LinearPlusOddPower(Formula):
     whose root has multiplicity ``p`` only at ``c = 0``.
     """
 
-    number = (2, 1, 3)
+    number = (2, 1, 2)
     name = "Linear plus odd power"
     params = (
         FormulaParam("p", latex_symbol="p"),

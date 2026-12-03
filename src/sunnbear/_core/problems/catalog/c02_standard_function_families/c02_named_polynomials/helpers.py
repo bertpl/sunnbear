@@ -49,9 +49,14 @@ GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
 VALUE_RANGE_EXPONENT_LIMIT = 20
 
 
+# Degree 1 gives a straight line for every formula of the family. No solver can tell a straight line from another one,
+# and validation rejects straight lines, so the family leaves degree 1 out, and each formula's presentation says why.
+DEGREE_1_NOTE = r"Degree $\param{n} = 1$ is left out, because the function is then a straight line."
+
+
 def is_valid_degree(n: float) -> bool:
-    """Return whether `n` is an integer of at least 1."""
-    return n == int(n) and n >= 1
+    """Return whether `n` is an integer of at least 2; degree 1 gives a straight line, as `DEGREE_1_NOTE` says."""
+    return n == int(n) and n >= 2
 
 
 def interval_by_parity_latex(odd_degree_interval: str, even_degree_interval: str) -> str:
