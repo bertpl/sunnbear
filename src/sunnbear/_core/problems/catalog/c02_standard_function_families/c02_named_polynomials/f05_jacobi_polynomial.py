@@ -8,12 +8,12 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
-    ParamProductGrid,
     ParamRecipe,
-    ParamRounding,
+    ParamSubsetGrid,
 )
 
 from .helpers import (
+    GEGENBAUER_JACOBI_DEGREE_AXIS,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -25,6 +25,8 @@ ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT = -1.0
 # Up to this value of ``alpha`` and ``beta``, the tests check that the lower bound from `jacobi_interval_bounds` lies
 # between the 2 lowest zeros.
 ALPHA_BETA_INCLUSIVE_UPPER_LIMIT = 3.0
+# The recipe's axes of ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`.
+ALPHA_BETA_STEP = 0.1
 
 
 class JacobiPolynomial(Formula):
@@ -121,43 +123,30 @@ class JacobiPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha, beta)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes that combine odd and even degrees with ``alpha`` and ``beta`` from -0.75 to 1.5.
+        """Return 1 subset grid of the degrees of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid ranges of the others.
 
-        The degrees are ``10^(0.5*i)``, for ``i`` from 0 to 6, rounded to the nearest odd and to the nearest even
-        integer, with a tie going to the larger integer, so 10 gives the odd degree 11.
-
-        The step is 50 times that of `CHEBYSHEV_LEGENDRE_DEGREE_AXIS`, because each degree combines with 100 pairs of
-        ``alpha`` and ``beta``.
-
-        At this step 1 axis rounded to the nearest integer would give mostly even degrees, such as 10, 32, 100, 316 and
-        1000, so the odd and the even degrees each get an axis, and each axis a recipe.
-
-        ``alpha`` and ``beta`` each go from -0.75 to 1.5 in steps of 0.25:
-
-        - The value -0.75 is the only one at which the amplitude shrinks toward a bound. It lies midway between
-          `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT` and -0.5, the value at which the amplitude stays the same.
-        - The values end at 1.5, because the recipe of `GegenbauerPolynomial` ends at an ``alpha`` of 2, and that
-          formula's ``alpha`` is 0.5 higher than the ``alpha`` and ``beta`` here.
+        The recipe's summary gives the reasons for the ends of ``alpha`` and ``beta``, so that a reader of the formula
+        sees them.
         """
-        alpha_axis = ParamAxis("alpha", -0.75, 1.5, 0.25)
-        beta_axis = ParamAxis("beta", -0.75, 1.5, 0.25)
-        alpha_beta_summary = (
-            r", with a tie going to the larger degree, combined with $\param{alpha}$ and $\param{beta}$, each from "
-            r"$-0.75$ to 1.5 in steps of 0.25."
-        )
-        degree_roundings = (
-            (ParamRounding.NEAREST_ODD_INTEGER, "odd"),
-            (ParamRounding.NEAREST_EVEN_INTEGER, "even"),
-        )
-        return tuple(
-            ParamProductGrid(
-                axes=(ParamAxis("n", 0.0, 3.0, 0.5, ParamNotation.POW10, rounding), alpha_axis, beta_axis),
-                summary=(
-                    rf"The {parity} degrees $\param{{n}}$ nearest to $10^{{0.5 i}}$, for $i$ from 0 to 6"
-                    + alpha_beta_summary
-                ),
+        alpha_axis, beta_axis = (
+            ParamAxis(
+                param_name,
+                ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT + ALPHA_BETA_STEP,
+                ALPHA_BETA_INCLUSIVE_UPPER_LIMIT,
+                ALPHA_BETA_STEP,
             )
-            for rounding, parity in degree_roundings
+            for param_name in ("alpha", "beta")
+        )
+        lower_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
+        upper_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
+        summary = (
+            r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
+            rf"their lower limit, ${lower_limit}$, to their upper limit, ${upper_limit}$."
+        )
+        return (
+            ParamSubsetGrid(
+                axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=1000, summary=summary
+            ),
         )
 
     def is_param_tuple_valid(self, n: float, alpha: float, beta: float) -> bool:

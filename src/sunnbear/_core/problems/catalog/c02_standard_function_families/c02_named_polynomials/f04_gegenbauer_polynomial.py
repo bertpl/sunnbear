@@ -10,12 +10,12 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
-    ParamProductGrid,
     ParamRecipe,
-    ParamRounding,
+    ParamSubsetGrid,
 )
 
 from .helpers import (
+    GEGENBAUER_JACOBI_DEGREE_AXIS,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -27,6 +27,8 @@ ALPHA_EXCLUSIVE_LOWER_LIMIT = -0.5
 # Up to this ``alpha``, the tests check that the lower bound from `jacobi_interval_bounds` lies between the 2 lowest
 # zeros. A little above this ``alpha``, the lower bound no longer lies between them.
 ALPHA_INCLUSIVE_UPPER_LIMIT = 7.0
+# The recipe's axis of ``alpha`` starts 1 step above `ALPHA_EXCLUSIVE_LOWER_LIMIT`.
+ALPHA_STEP = 0.05
 
 
 class GegenbauerPolynomial(Formula):
@@ -119,23 +121,20 @@ class GegenbauerPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha - 0.5, alpha - 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that combines degrees on a logarithmic scale with ``alpha`` from -0.4 to 2 in steps of 0.2.
+        """Return 1 subset grid of the degrees of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid range of ``alpha``.
 
-        The step is 4 times that of `CHEBYSHEV_LEGENDRE_DEGREE_AXIS`, because each degree combines with 13 values of
-        ``alpha``. At this step about half of the degrees are odd, so 1 axis gives odd and even degrees alike.
-
-        - The sweep of ``alpha`` starts at -0.4, the lowest multiple of 0.2 above `ALPHA_EXCLUSIVE_LOWER_LIMIT`.
-        - The sweep of ``alpha`` ends at 2: at that ``alpha`` and a degree above 100, the amplitude in the middle of
-          ``[-1, 1]`` is already thousands of times lower than the value at the bounds. A higher ``alpha`` lowers that
-          amplitude further and gives no other kind of function.
+        The recipe's summary gives the reasons for the ends of ``alpha``, so that a reader of the formula sees them.
         """
-        degree_axis = ParamAxis("n", 0.0, 3.0, 0.04, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
-        alpha_axis = ParamAxis("alpha", -0.4, 2.0, 0.2)
-        summary = (
-            r"The degrees $\param{n}$ nearest to $10^{0.04 i}$, for $i$ from 0 to 75, each once, combined with "
-            r"$\param{alpha}$ from $-0.4$ to 2 in steps of 0.2."
+        alpha_axis = ParamAxis(
+            "alpha", ALPHA_EXCLUSIVE_LOWER_LIMIT + ALPHA_STEP, ALPHA_INCLUSIVE_UPPER_LIMIT, ALPHA_STEP
         )
-        return (ParamProductGrid(axes=(degree_axis, alpha_axis), summary=summary),)
+        lower_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_EXCLUSIVE_LOWER_LIMIT)
+        upper_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_INCLUSIVE_UPPER_LIMIT)
+        summary = (
+            rf"The degrees $\param{{n}}$ combined with $\param{{alpha}}$ from the first step above its lower limit, "
+            rf"${lower_limit}$, to its upper limit, ${upper_limit}$."
+        )
+        return (ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
 
     def is_param_tuple_valid(self, n: float, alpha: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
