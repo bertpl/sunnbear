@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replace `ParamRounding.round_value` with `round_values`, which rounds the values of a whole grid
+
 ### Deprecated
 
 ### Removed
