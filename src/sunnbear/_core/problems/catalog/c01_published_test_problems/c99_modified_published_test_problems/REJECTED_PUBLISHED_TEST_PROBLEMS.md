@@ -14,7 +14,7 @@ Which test problems the validation stage rejects depends on:
 
 - the formulas;
 - the stage's checks;
-- the shipped Monte Carlo tuple set, which supplies the values of each formula's parameter `c` for the check that f is not a straight line, the check that bisection spends a fixed number of evaluations and the check of snuffled's diagnostics.
+- the shipped Monte Carlo tuple set, which supplies the values of each formula's parameter `c` for every check after c-range calibration.
 
 After a change of any of them, running the pipeline, as `python -m sunnbear._core.benchmark.suites.pipeline --workspace <dir>`, shows whether this file needs an update.
 
