@@ -9,7 +9,7 @@ import pytest
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
-from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check4_snuffled_diagnostics import (
+from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check5_snuffled_diagnostics import (
     N_SNUFFLED_TUPLES,
     find_snuffled_rejection_reason,
     plan_snuffled_analyses,

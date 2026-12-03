@@ -3,7 +3,8 @@
 These checks run in this order:
 
 - c-range calibration;
-- the bisection count check, which needs the c-range;
+- the straight line check, which needs the c-range;
+- the bisection count check, which needs the c-range too;
 - the snuffled diagnostics check, which needs the c-range too.
 
 All these checks run in 1 task, so the worker that compiles a formula for calibration also runs the later checks on
@@ -16,8 +17,9 @@ from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesSize, load_mc_t
 from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry, ProblemId
 
 from .check2_c_range_calibration import calibrate_c_range
-from .check3_bisection_count import is_bisection_count_exact
-from .check4_snuffled_diagnostics import find_snuffled_rejection_reason
+from .check3_straight_line import is_straight_line
+from .check4_bisection_count import is_bisection_count_exact
+from .check5_snuffled_diagnostics import find_snuffled_rejection_reason
 
 
 # ==================================================================================================
@@ -55,7 +57,9 @@ class FunctionEvaluatingChecksTask:
             return c_range
         else:
             problem = candidate.calibrated(c_range)
-            if not is_bisection_count_exact(problem):
+            if is_straight_line(problem):
+                return "function_linear"
+            elif not is_bisection_count_exact(problem):
                 return "bisection_count_not_exact"
             elif (snuffled_rejection_reason := find_snuffled_rejection_reason(problem)) is not None:
                 return snuffled_rejection_reason
