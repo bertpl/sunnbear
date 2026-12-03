@@ -6,11 +6,9 @@ rule gives the interval of all of them, from the degree and the 2 parameters of 
 The formulas of those polynomials sweep their degree on a logarithmic scale, up to about 1000, where a recurrence over
 the degrees already takes about 1000 steps per evaluation.
 
-The step of the degree axis grows with the number of the formula's other parameters, so that a formula with more
-parameters does not produce far more parameter tuples:
-
-- the formulas whose degree is their only parameter share `CHEBYSHEV_LEGENDRE_RECIPE`;
-- `GegenbauerPolynomial` and `JacobiPolynomial` each sweep a coarser axis of their own.
+The formulas whose degree is their only parameter share `CHEBYSHEV_LEGENDRE_RECIPE`. `GegenbauerPolynomial` and
+`JacobiPolynomial` share `GEGENBAUER_JACOBI_DEGREE_AXIS`, and each spreads a fixed number of parameter tuples over the
+combinations of its degrees with its other parameters, so that more parameters do not produce far more tuples.
 """
 
 import math
@@ -28,6 +26,15 @@ CHEBYSHEV_LEGENDRE_DEGREE_AXIS = ParamAxis("n", 0.0, 3.0, 0.01, ParamNotation.PO
 CHEBYSHEV_LEGENDRE_RECIPE = ParamProductGrid(
     axes=(CHEBYSHEV_LEGENDRE_DEGREE_AXIS,),
     summary=r"The degrees $\param{n}$ nearest to $10^{0.01 i}$, for $i$ from 0 to 300, each once.",
+)
+
+# The axis rounds the powers of 10 on its grid to odd and even integers in turn, and yields each degree once; every
+# degree up to about 20 is among them.
+#
+# An odd and an even degree differ in their intervals (`jacobi_interval_bounds`), so a sweep needs both. At a coarse
+# step, rounding to the nearest integer would give mostly even degrees; odd-even rounding makes about half of them odd.
+GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
+    "n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER
 )
 
 # The range of values of a formula is the largest absolute value on the interval divided by the lowest peak of the
