@@ -25,7 +25,7 @@ ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT = -1.0
 # Up to this value of ``alpha`` and ``beta``, the tests check that the lower bound from `jacobi_interval_bounds` lies
 # between the 2 lowest zeros.
 ALPHA_BETA_INCLUSIVE_UPPER_LIMIT = 3.0
-# The recipe's axes of ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`.
+# The step of the recipe's axes of ``alpha`` and ``beta``.
 ALPHA_BETA_STEP = 0.1
 
 
@@ -123,10 +123,11 @@ class JacobiPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha, beta)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 subset grid of the degrees of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid ranges of the others.
+        """Return 1 subset grid of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid ranges of ``alpha`` and ``beta``.
 
-        The recipe's summary gives the reasons for the ends of ``alpha`` and ``beta``, so that a reader of the formula
-        sees them.
+        ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and
+        end at `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`, the highest value at which the tests check the interval bounds. The
+        recipe's summary states both ends as limits, so that the formula's `texts_for_a_reader` show the reasons.
         """
         alpha_axis, beta_axis = (
             ParamAxis(
@@ -137,11 +138,11 @@ class JacobiPolynomial(Formula):
             )
             for param_name in ("alpha", "beta")
         )
-        lower_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
-        upper_limit = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
+        lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
+        upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
         summary = (
             r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
-            rf"their lower limit, ${lower_limit}$, to their upper limit, ${upper_limit}$."
+            rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
         )
         return (
             ParamSubsetGrid(

@@ -29,8 +29,13 @@ CHEBYSHEV_LEGENDRE_RECIPE = ParamProductGrid(
 )
 
 # The axis rounds ``10^(0.02*i)``, for ``i`` from 0 to 150, to odd and even integers in turn, and yields each degree
-# once: about half of the degrees are odd, every degree up to about 20 is there, and the last degree is 1000. A coarser
-# step rounded to the nearest integer would give mostly even degrees.
+# once. Of the degrees it yields:
+# - about half are odd;
+# - every degree up to about 20 is among them;
+# - the last is 1000.
+#
+# Odd-even rounding alternates the parity from 1 grid point to the next, where rounding to the nearest integer leaves
+# it to chance, and at a coarse step gives mostly even degrees.
 GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
     "n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER
 )
