@@ -14,12 +14,13 @@ Which test problems the validation stage rejects depends on:
 
 - the formulas;
 - the stage's checks;
-- the shipped Monte Carlo tuple set, which supplies the values of each formula's parameter `c` for the check that bisection spends a fixed number of evaluations and for the check of snuffled's diagnostics.
+- the shipped Monte Carlo tuple set, which supplies the values of each formula's parameter `c` for the check that f is not a straight line, the check that bisection spends a fixed number of evaluations and the check of snuffled's diagnostics.
 
 After a change of any of them, running the pipeline, as `python -m sunnbear._core.benchmark.suites.pipeline --workspace <dir>`, shows whether this file needs an update.
 
 | Published test problem | Rejection reason | Decision | Modified test problem | Modification, or reason for no action | Changes what the test problem tests |
 |---|---|---|---|---|---|
+| `f1.1.1.4[n=2]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.1.2.4` | `calibration_c_range_too_narrow` | all parameter tuples modified | `f1.99.1.2.4` | `c` added to f |  |
 | `f1.1.4.3` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.4.3` | a tiny linear term added to f | yes |
 | `f1.1.4.4` | `calibration_c_range_too_narrow` | no action | | f is exactly 0, by underflow, on most of the interval; the test problem tests that flat 0 | |
@@ -62,6 +63,7 @@ After a change of any of them, running the pipeline, as `python -m sunnbear._cor
 | `f1.1.14.5[a=-5,b=50,c_scale=100]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.14.5[a=-5,b=50,c_scale=100]` | a tiny linear term added to f | yes |
 | `f1.1.14.5[a=-10,b=100,c_scale=100]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.14.5[a=-10,b=100,c_scale=100]` | a tiny linear term added to f | yes |
 | `f1.1.15.2` | `calibration_no_finite_sign_change_at_0` | no action | | f is exactly 0 at `a`, and the interval holds no other root | |
+| `f1.1.15.3` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.2.1.5[n=25]` | `bisection_count_not_exact` | some parameter tuples modified | `f1.99.2.1.5[n=25]` | a tiny linear term added to f |  |
 | `f1.2.1.6` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.1.6` | a tiny linear term added to f | yes |
 | `f1.2.4.2[a=1.000000001,b=3.999999999,c_scale=1]` | `calibration_c_range_too_narrow` | all parameter tuples modified | `f1.99.2.4.2[a=1.03,b=3.97,c_scale=1]` | interval changed to `[1.03, 3.97]` | yes |
@@ -85,6 +87,7 @@ After a change of any of them, running the pipeline, as `python -m sunnbear._cor
 | `f1.2.4.2[a=361.000000001,b=399.999999999,c_scale=100]` | `calibration_fails_at_first_probe` | all parameter tuples modified | `f1.99.2.4.2[a=361.4,b=399.6,c_scale=100]` | interval changed to `[361.4, 399.6]` | yes |
 | `f1.2.9.4` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.9.4` | f in an equivalent form without cancellation |  |
 | `f1.2.9.6` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.9.6` | f in an equivalent form without cancellation |  |
+| `f1.2.12.3` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.2.13.8` | `calibration_no_finite_sign_change_at_0` | all parameter tuples modified | `f1.99.2.13.8` | interval changed to `[-6, -0.9]` |  |
 | `f1.2.13.9` | `calibration_no_finite_sign_change_at_0` | all parameter tuples modified | `f1.99.2.13.9` | interval changed to `[-1, 2]` |  |
 | `f1.2.13.11` | `calibration_no_finite_sign_change_at_0` | no action | | f has no real root | |
@@ -108,6 +111,7 @@ After a change of any of them, running the pipeline, as `python -m sunnbear._cor
 | `f1.2.15.2[q=2^127,y=0.9]` | `calibration_fails_at_first_probe` | all parameter tuples modified | `f1.99.2.15.2[q=2^127,y=0.9]` | `c` added to f |  |
 | `f1.2.18.5[k=1.2,a=0,b=2,c_scale=1]` | `calibration_no_finite_sign_change_at_0` | some parameter tuples modified | `f1.99.2.18.5[k=1.2]` | interval changed to `[0.02, 2]` |  |
 | `f1.2.18.6` | `calibration_no_finite_sign_change_at_0` | all parameter tuples modified | `f1.99.2.18.6` | interval changed to `[0, 1.98]` |  |
+| `f1.2.18.9` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.2.18.14[a=19,b=21,c_scale=1]` | `calibration_no_finite_sign_change_at_0` | some parameter tuples modified | `f1.99.2.18.14` | interval changed to `[19.02, 21]`; the modified test problem is rejected by `bisection_count_not_exact` |  |
 | `f1.2.18.20` | `calibration_no_finite_sign_change_at_0` | all parameter tuples modified | `f1.99.2.18.20` | interval changed to `[-3, 0.96]`; the modified test problem is rejected by `bisection_count_not_exact` |  |
 | `f1.2.18.23` | `calibration_no_finite_sign_change_at_0` | no action | | the root has even multiplicity, so f does not change sign | |
@@ -116,15 +120,22 @@ After a change of any of them, running the pipeline, as `python -m sunnbear._cor
 | `f1.3.1.6[a=1e-05,b=20,c_scale=10]` | `calibration_no_finite_sign_change_at_0` | some parameter tuples modified | `f1.99.3.1.6` | interval changed to `[0.08, 20]` |  |
 | `f1.3.1.12[k=1000,a=-4,b=4.1,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.1.12[k=1000,a=-4,b=4.1,c_scale=10]` | a tiny linear term added to f | yes |
 | `f1.3.1.12[k=1000,a=0.5,b=2,c_scale=1]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.1.12[k=1000,a=0.5,b=2,c_scale=1]` | a tiny linear term added to f | yes |
+| `f1.3.1.13[m=1e-11,a=-10^13,b=10^13,c_scale=10^13]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
+| `f1.3.1.13[m=1e-11,a=-10^11,b=10^8,c_scale=10^11]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.3.1.17[a=0.988,b=1.012,c_scale=0.01]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.1.17[a=0.988,b=1.012,c_scale=0.01]` | f in an equivalent form without cancellation; the modified test problem is rejected by `bisection_count_not_exact` | yes |
 | `f1.3.1.17[a=0.99,b=1.013,c_scale=0.01]` | `calibration_fails_at_benchmark_c_values` | all parameter tuples modified | `f1.99.3.1.17[a=0.99,b=1.013,c_scale=0.01]` | f in an equivalent form without cancellation | yes |
 | `f1.3.2.3` | `calibration_c_range_too_narrow` | all parameter tuples modified | `f1.99.3.2.3` | `c` added to f | yes |
 | `f1.3.2.5` | `bound_to_width_ratio` | all parameter tuples modified | `f1.99.3.2.5` | x shifted so that the interval becomes `[-0.0005, 0.0002]`; f in an equivalent form without cancellation |  |
+| `f1.3.3.3[n=2]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.3.3.4[a=-1,b=4,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.3.4[a=-1,b=4,c_scale=10]` | a tiny linear term added to f | yes |
 | `f1.3.3.4[a=-1.1234,b=4.4567,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.3.4[a=-1.1234,b=4.4567,c_scale=10]` | a tiny linear term added to f | yes |
+| `f1.3.3.23[a=-2.0001,b=1.0001,c_scale=1]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
+| `f1.3.3.23[a=-10^-4,b=1.0001,c_scale=1]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
+| `f1.3.3.23[a=-1000,b=1,c_scale=1000]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.3.3.27[a=2,b=4,c_scale=1]` | `bisection_count_not_exact` | no action | | bisection lands on an exact 0 at the root for some values of `c` of the shipped Monte Carlo tuple set; f is exactly 0 at only a few floats there, not in a band that a form without cancellation could remove | |
 | `f1.3.3.30[a=0,b=2,c_scale=1]` | `calibration_fails_at_first_probe` | some parameter tuples modified | `f1.99.3.3.30` | `c` added to f |  |
 | `f1.3.3.33[a=0,b=6,c_scale=10]` | `calibration_fails_at_first_probe` | some parameter tuples modified | `f1.99.3.3.33` | `c` added to f |  |
+| `f1.3.3.37[x1=0,x2=157.08,y1=1012,y2=-1114]` | `function_linear` | no action | | f is a straight line; a modification that bends it would change what the test problem tests | |
 | `f1.3.3.41` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.3.41` | f in an equivalent form without cancellation |  |
 | `f1.3.4.2` | `calibration_no_finite_sign_change_at_0` | all parameter tuples modified | `f1.99.3.4.2` | interval changed to `[0.03, 2.718281828459045]` |  |
 | `f1.3.5.10` | `bisection_count_not_exact` | no action | | bisection lands on an exact 0 at the root for some values of `c` of the shipped Monte Carlo tuple set; f is exactly 0 at only a few floats there, not in a band that a form without cancellation could remove | |
