@@ -34,7 +34,7 @@ from sunnbear._core.utils.spread_grid_cells import select_spread_grid_cells
     ],
 )
 def test_rounding_gives_the_nearest_integer_of_its_kind(rounding, value, expected):
-    """Each rounding of 1 value on its own gives the nearest integer of its kind, and the larger one on a tie."""
+    """Each rounding, applied to a single value, gives the nearest integer of its kind, and the larger one on a tie."""
     # --- act / assert -----------------
     assert rounding.round_values((value,)) == (expected,)
 
@@ -52,7 +52,8 @@ def test_rounding_gives_the_nearest_integer_of_its_kind(rounding, value, expecte
     ],
 )
 def test_odd_even_rounding_alternates_the_parity_from_the_value_of_the_largest_magnitude(values, expected):
-    """`NEAREST_ODD_EVEN_INTEGER` rounds the value of the largest magnitude to even, and alternates from there."""
+    """`NEAREST_ODD_EVEN_INTEGER` rounds the value of the largest magnitude to an even integer, and the other values
+    to odd and even integers alternately along the grid."""
     # --- act / assert -----------------
     assert ParamRounding.NEAREST_ODD_EVEN_INTEGER.round_values(values) == expected
 
@@ -64,8 +65,8 @@ _LATEX_OPERATOR_AND_PHRASE_CASES = [
     (
         ParamRounding.NEAREST_ODD_EVEN_INTEGER,
         r"\mathrm{oddeven}",
-        "rounded to the nearest even integer at the value of the largest magnitude, and from there to the nearest odd "
-        "and the nearest even integer in turn",
+        "rounded to the nearest even integer at the value of the largest magnitude, and to the nearest odd and the "
+        "nearest even integer alternately along the grid from that value",
     ),
 ]
 
@@ -128,10 +129,10 @@ def test_axis_never_yields_an_empty_grid(start, stop, step):
 
 
 @pytest.mark.parametrize(
-    "rounding, values",
+    "axis, values",
     [
         (
-            ParamRounding.NEAREST_ODD_INTEGER,
+            ParamAxis("n", 0.0, 3.0, 0.1, ParamNotation.POW10, ParamRounding.NEAREST_ODD_INTEGER),
             (
                 1,
                 3,
@@ -161,7 +162,7 @@ def test_axis_never_yields_an_empty_grid(start, stop, step):
             ),
         ),
         (
-            ParamRounding.NEAREST_EVEN_INTEGER,
+            ParamAxis("n", 0.0, 3.0, 0.1, ParamNotation.POW10, ParamRounding.NEAREST_EVEN_INTEGER),
             (
                 2,
                 4,
@@ -190,20 +191,6 @@ def test_axis_never_yields_an_empty_grid(start, stop, step):
                 1000,
             ),
         ),
-    ],
-)
-def test_rounded_axis_yields_each_value_once(rounding, values):
-    """A rounded power axis yields each integer once, in grid order, though several grid points round to it."""
-    # --- arrange ----------------------
-    axis = ParamAxis("n", 0.0, 3.0, 0.1, ParamNotation.POW10, rounding)
-
-    # --- act / assert -----------------
-    assert axis.values() == tuple(float(value) for value in values)
-
-
-@pytest.mark.parametrize(
-    "axis, values",
-    [
         # 1, 3.16, 10, 31.6, 100, 316, 1000: the last goes to even, and the parity alternates from there
         (
             ParamAxis("n", 0.0, 3.0, 0.5, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER),
@@ -222,11 +209,11 @@ def test_rounded_axis_yields_each_value_once(rounding, values):
         ),
     ],
 )
-def test_rounded_axis_yields_its_values_in_the_direction_of_its_grid(axis, values):
+def test_rounded_axis_yields_each_value_once(axis, values):
     """A rounded axis yields each value once, in the direction of its unrounded grid, even where rounding puts
     neighboring values out of order."""
     # --- act / assert -----------------
-    assert axis.values() == values
+    assert axis.values() == tuple(float(value) for value in values)
 
 
 def test_axis_rejects_a_rounding_of_a_notation_that_is_not_logarithmic():
@@ -250,7 +237,7 @@ def test_axis_rejects_a_rounding_of_a_notation_that_is_not_logarithmic():
             [(1.0, 0, Fraction(3, 8)), (2.0, Fraction(3, 8), Fraction(7, 8)), (3.0, Fraction(7, 8), 1)],
         ),
         (
-            # the 6 grid values round to 1, 2, 1, 2, 3, 4: the values 1 and 2 each hold 2 grid points' parts
+            # the 6 grid values round to 1, 2, 1, 2, 3, 4: the values 1 and 2 each get the intervals of 2 grid points
             ParamAxis("p1", 0.0, 0.5, 0.1, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER),
             [
                 (1.0, 0, Fraction(3, 10)),
@@ -262,7 +249,7 @@ def test_axis_rejects_a_rounding_of_a_notation_that_is_not_logarithmic():
     ],
 )
 def test_axis_value_position_ranges(axis, expected):
-    """Each value applies on 1 range in ``[0, 1]``, whose width is the total width of the intervals of the grid points
+    """Each value applies on 1 range of ``[0, 1]``, which covers as many grid points' intervals as there are grid points
     that round to it."""
     # --- act --------------------------
     value_position_ranges = axis.value_position_ranges()
@@ -629,8 +616,8 @@ def test_recipe_holds_its_summary(recipe, expected):
             ParamAxis("n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER),
             r"$\mathrm{oddeven}(1 \rightarrow 10^{3})$",
             "All values from $1$ to $10^{3}$ on a logarithmic scale, by factors of $10^{0.02}$, rounded to the nearest "
-            "even integer at the value of the largest magnitude, and from there to the nearest odd and the nearest "
-            "even integer in turn.",
+            "even integer at the value of the largest magnitude, and to the nearest odd and the nearest even integer "
+            "alternately along the grid from that value.",
         ),
         (
             ParamAxis("w", -3.0, 1.0, 0.2, ParamNotation.POW10),
