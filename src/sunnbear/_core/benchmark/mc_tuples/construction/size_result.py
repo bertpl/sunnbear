@@ -21,7 +21,6 @@ class MCTuplesSizeResult:
 
     Attributes:
         size: The size built, in tuples.
-        t_budget_sec: The wall-clock budget of the size's 2 max-div solves together.
         t_wall_sec: The size's wall-clock time: its 2 populations and its 2 solves, with max-div's start-up and
             shut-down time.
         selected_base_tuple_array: The size's base tuples after the selection solve.
@@ -31,7 +30,6 @@ class MCTuplesSizeResult:
     """
 
     size: MCTuplesSize
-    t_budget_sec: float
     t_wall_sec: float
     selected_base_tuple_array: np.ndarray
     refined_base_tuple_array: np.ndarray

@@ -15,6 +15,8 @@ size, so a base tuple that moves within its LHS cell of the largest size keeps i
 max-div starts from the selected base tuples, so the refinement ends with a score at least as high as theirs.
 """
 
+from typing import ClassVar
+
 import numpy as np
 from max_div import Constraint
 
@@ -37,6 +39,9 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
         n_random_candidates_per_cell: The number of candidates that the population draws in each LHS cell of the largest
             size of a new base tuple, besides the selected base tuple.
     """
+
+    # Each worker's iterations at an `iteration_budget_factor` of 1, the same at every size (`_base_iteration_budget`).
+    BASE_ITERATIONS: ClassVar[int] = 10000
 
     def __init__(
         self,
@@ -63,6 +68,15 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
     # --------------------------------------------------------------------------
     #  Subclass hooks
     # --------------------------------------------------------------------------
+    @property
+    def _base_iteration_budget(self) -> int:
+        """Return `BASE_ITERATIONS`, the iterations of each worker at a factor of 1, the same at every size.
+
+        The refinement's population grows with the number of new tuples, and each iteration slows about as much, so a
+        constant budget takes a similar time at every size.
+        """
+        return self.BASE_ITERATIONS
+
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return 1 constraint per new base tuple's LHS cell of the largest size.
 

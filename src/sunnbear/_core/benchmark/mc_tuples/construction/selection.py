@@ -32,6 +32,8 @@ in the LHS cell of its 2 lanes (`MCTuplesPopulation.pick_or_draw_in_lhs_cells`).
 After the solve, `MCTuplesSize.check_lhs_lanes_and_tiles` checks the size's tuples.
 """
 
+from typing import ClassVar
+
 import numpy as np
 from max_div import Constraint
 
@@ -54,6 +56,10 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
         free_lanes: The size's lower-half LHS lanes that hold no value of the size below's base tuples, ascending.
         free_tiles: The size's lower-half tiles that hold no base tuple of the size below, ascending.
     """
+
+    # The 2 terms of each worker's iterations at an `iteration_budget_factor` of 1 (`_base_iteration_budget`).
+    BASE_ITERATIONS: ClassVar[int] = 1000
+    BASE_ITERATIONS_PER_TUPLE: ClassVar[int] = 20
 
     def __init__(
         self,
@@ -81,18 +87,17 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
         )
         super().__init__(population, required_base_tuple_array, size, settings)
 
-    @staticmethod
-    def work_of(n_population: int, size: MCTuplesSize) -> int:
-        """Return the solve's number of candidates times its number of selected candidates, both in base tuples.
-
-        The candidates are the dummy rotational sibling tuple, the size below's base tuples and the population before
-        its candidates in diagonal cells and in tiles that the size below's base tuples fill are dropped.
-        """
-        return (1 + size.n_required // 4 + n_population) * (1 + size // 4)
-
     # --------------------------------------------------------------------------
     #  Subclass hooks
     # --------------------------------------------------------------------------
+    @property
+    def _base_iteration_budget(self) -> int:
+        """Return `BASE_ITERATIONS + BASE_ITERATIONS_PER_TUPLE * size`, the iterations of each worker at a factor of 1.
+
+        The budget grows with the size, because the selection's work grows with the number of new tuples that it picks.
+        """
+        return self.BASE_ITERATIONS + self.BASE_ITERATIONS_PER_TUPLE * int(self.size)
+
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return the constraints of the free lanes, then those of the free tiles.
 

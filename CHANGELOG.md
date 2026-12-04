@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require max-div ≥ 0.22.0
+- Change `generate_mc_tuples` to take an `iteration_budget_factor` in place of `t_total_sec`, so that the same arguments give the same tuple set
 
 ### Deprecated
 
