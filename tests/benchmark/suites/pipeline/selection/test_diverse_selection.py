@@ -49,14 +49,8 @@ class _FirstCandidatesSolverBuilder:
         """Return the builder, which ignores the seed."""
         return self
 
-    def with_custom_worker_groups(
-        self, target_duration: object, workers: int, n_groups: int
-    ) -> "_FirstCandidatesSolverBuilder":
+    def with_workers(self, target_duration: object, n_workers: int) -> "_FirstCandidatesSolverBuilder":
         """Return the builder, which ignores the iterations and the workers."""
-        return self
-
-    def with_initial_selection(self, indices: object) -> "_FirstCandidatesSolverBuilder":
-        """Return the builder, which ignores the selection of the round before."""
         return self
 
     def build(self) -> "_FirstCandidatesSolverBuilder":
@@ -164,15 +158,19 @@ def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_ov
 
 @pytest.mark.only_with_numba_jit
 def test_2_selections_with_the_same_arguments_are_the_same():
-    """Repeating a call with the same seed selects the same candidates after a search of 3 rounds, because max-div's
-    workers search independently, on a budget of iterations."""
+    """Repeating a call with the same seed selects the same candidates, because max-div's workers search on a budget of
+    iterations, so they exchange their best selections at the same iteration counts in both calls."""
     # --- arrange ----------------------
     pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 12, seed=10)
 
     # --- act --------------------------
     selections = [
         select_diverse_problem_ids(
-            pool, selection_size=16, quotas=_DIFFICULTY_TIER_QUOTAS, seed=3, iterations_per_candidate=30
+            pool,
+            selection_size=16,
+            quotas=_DIFFICULTY_TIER_QUOTAS,
+            seed=3,
+            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         )
         for _ in range(2)
     ]
