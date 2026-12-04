@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.26 (2026-12-04)
 
 ### Added
 
@@ -17,14 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Change the recipes of the Gegenbauer and Jacobi polynomials, with finer steps and wider ranges of their parameters
 - Exclude test problems whose function is a straight line from the benchmark suites
 - Remove the formula `Linear` and the degree 1 of the named polynomials, which renumbers the simple polynomials
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.25 (2026-12-03)
 
