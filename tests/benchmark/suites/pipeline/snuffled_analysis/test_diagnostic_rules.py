@@ -1,10 +1,12 @@
-"""`extract_properties_or_rejection_reason` returns the requested properties of an analysis that its diagnostics pass,
-rejects a test problem on an arithmetic error in snuffled, and the flags of the rules cover every diagnostic of snuffled
-except the zero width.
+"""These tests check that:
 
-The other rules are tested through validation's snuffled diagnostics check, 1 test problem per rule. The rule for
-snuffled's arithmetic errors is tested here with a stub analysis: no test problem makes snuffled raise during that
-check, which reads only the diagnostics.
+- `extract_properties_or_rejection_reason` returns the requested properties of an analysis that its diagnostics pass;
+- `extract_properties_or_rejection_reason` rejects a test problem on an arithmetic error in snuffled;
+- the flags of the rules cover every diagnostic of snuffled except the zero width.
+
+Each rule is tested through validation's snuffled diagnostics check, 1 test problem per rule, except the rule for
+snuffled's arithmetic errors: no test problem in that check makes snuffled raise, so this module tests that rule with a
+stub analysis.
 """
 
 import pytest
@@ -22,14 +24,15 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 class _RaisingSnuffler:
-    """`_RaisingSnuffler` stands in for an analysis in which snuffled raises `exception` at every extraction."""
+    """`_RaisingSnuffler` stands in for an analysis in which snuffled raises an `exception_type` at every extraction."""
 
-    def __init__(self, exception: type[Exception]) -> None:
-        self.exception = exception
+    def __init__(self, exception_type: type[Exception]) -> None:
+        """Store the exception type that `extract` raises."""
+        self.exception_type = exception_type
 
     def extract(self, prop: str) -> float:
-        """Raise the exception, as snuffled would while it computes `prop`."""
-        raise self.exception(f"snuffled raised while computing {prop}")
+        """Raise an `exception_type`, as snuffled would while it computes `prop`."""
+        raise self.exception_type(f"snuffled raised while computing {prop}")
 
 
 def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formula_registry):
@@ -52,11 +55,11 @@ def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formu
     assert all(0.0 <= value <= 1.0 for value in result.values())
 
 
-@pytest.mark.parametrize("exception", [ZeroDivisionError, OverflowError, FloatingPointError])
-def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception):
+@pytest.mark.parametrize("exception_type", [ZeroDivisionError, OverflowError, FloatingPointError])
+def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception_type):
     """An `ArithmeticError` that snuffled raises rejects the test problem as `snuffled_arithmetic_exception`."""
     # --- arrange ----------------------
-    snuffler = _RaisingSnuffler(exception)
+    snuffler = _RaisingSnuffler(exception_type)
 
     # --- act --------------------------
     result = extract_properties_or_rejection_reason(snuffler, [FunctionProperty.NON_MONOTONIC], xtol=1e-12)
@@ -65,14 +68,14 @@ def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception):
     assert result == "snuffled_arithmetic_exception"
 
 
-@pytest.mark.parametrize("exception", [ValueError, TypeError])
-def test_another_exception_in_snuffled_propagates(exception):
+@pytest.mark.parametrize("exception_type", [ValueError, TypeError])
+def test_another_exception_in_snuffled_propagates(exception_type):
     """An exception from snuffled that is not an `ArithmeticError` propagates."""
     # --- arrange ----------------------
-    snuffler = _RaisingSnuffler(exception)
+    snuffler = _RaisingSnuffler(exception_type)
 
     # --- act / assert -----------------
-    with pytest.raises(exception):
+    with pytest.raises(exception_type):
         extract_properties_or_rejection_reason(snuffler, [FunctionProperty.NON_MONOTONIC], xtol=1e-12)
 
 
