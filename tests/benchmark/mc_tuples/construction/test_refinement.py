@@ -19,7 +19,7 @@ _N_RANDOM_CANDIDATES_PER_CELL = 8
 
 def _solve() -> MCTuplesRefinementSolve:
     """Return the refinement of size 64 on `_BASE_16`, with `_NEW_OF_SIZE_64` as the selected new base tuples."""
-    settings = MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5))
+    settings = MCTuplesSolveSettings(n_workers=1, iteration_budget_factor=1.0, seed=42, rng=np.random.default_rng(5))
     selected_base_tuple_array = np.vstack([_BASE_16, _NEW_OF_SIZE_64])
     return MCTuplesRefinementSolve(
         _N_RANDOM_CANDIDATES_PER_CELL, selected_base_tuple_array, MCTuplesSize.SIZE_64, settings

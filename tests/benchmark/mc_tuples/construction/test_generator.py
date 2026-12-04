@@ -3,8 +3,8 @@
 - builds nested sizes that are symmetric under rotations by 90 degrees, with means of exactly 0.5, exactly 1 tuple per
   LHS lane and per tile, and at least `MIN_N_BITS` bits in every value;
 - reports each size;
-- splits the total time over the sizes, and each size's time over its 2 solves;
-- scales down the worker count of a short run.
+- gives each size's 2 solves `iteration_budget_factor` and their base iteration budgets;
+- builds the same set from the same arguments.
 """
 
 import math
@@ -24,13 +24,13 @@ from sunnbear._core.benchmark.mc_tuples.construction.refinement import MCTuplesR
 from sunnbear._core.benchmark.mc_tuples.construction.selection import MCTuplesSelectionSolve
 
 
-def _take_the_starting_selection(self: MCTuplesSelectionSolve, t_budget_sec: float) -> tuple[np.ndarray, None]:
+def _take_the_starting_selection(self: MCTuplesSelectionSolve) -> tuple[np.ndarray, None]:
     """Replace `MCTuplesSelectionSolve.run`: return the random starting selection, without running max-div."""
     new = self._initial_new_selection()
     return np.vstack([self.required_base_tuple_array, self.population.base_tuple_array[new]]), None
 
 
-def _pick_each_cell_s_last_candidate(self: MCTuplesRefinementSolve, t_budget_sec: float) -> tuple[np.ndarray, None]:
+def _pick_each_cell_s_last_candidate(self: MCTuplesRefinementSolve) -> tuple[np.ndarray, None]:
     """Replace `MCTuplesRefinementSolve.run`: pick the last candidate of each LHS cell, without running max-div."""
     n_per_cell = self.n_random_candidates_per_cell + 1
     new = self.population.base_tuple_array[n_per_cell - 1 :: n_per_cell]
@@ -63,17 +63,14 @@ def test_generator_builds_nested_symmetric_sizes_and_reports_each_size():
     """A construction up to size 64 builds sizes 4, 16 and 64 as a valid nested set (`_assert_valid_nested_set`),
     and reports each size in order.
 
-    Only the structure is asserted: max-div's spread depends on the wall-clock time.
+    Only the structure is asserted: the few iterations of a test leave the spread far from a full run's.
     """
     # --- arrange ----------------------
     results: list[MCTuplesSizeResult] = []
 
     # --- act --------------------------
-    generator = MCTuplesGenerator(n_population=2**14, on_size_finished=results.append)
-    # The generator splits `t_total_sec` over 2 max-div solves per size, and each solve's share covers both the solve
-    # and the start of max-div's worker processes, each of which imports max-div again; the worker processes start more
-    # slowly on a machine that runs other tests beside this one.
-    tuples = generator.generate(t_total_sec=10.0, max_size=MCTuplesSize.SIZE_64)
+    generator = MCTuplesGenerator(n_workers=2, n_population=2**14, on_size_finished=results.append)
+    tuples = generator.generate(iteration_budget_factor=0.01, max_size=MCTuplesSize.SIZE_64)
 
     # --- assert -----------------------
     assert tuples.size == 64
@@ -95,7 +92,7 @@ def test_generator_selects_and_refines_each_size_and_builds_the_next_on_it(monke
 
     # --- act --------------------------
     generator = MCTuplesGenerator(n_population=2**12, on_size_finished=results.append)
-    tuples = generator.generate(t_total_sec=1.0, max_size=MCTuplesSize.SIZE_64)
+    tuples = generator.generate(iteration_budget_factor=1.0, max_size=MCTuplesSize.SIZE_64)
 
     # --- assert -----------------------
     assert tuples.size == 64
@@ -117,110 +114,79 @@ def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(m
     monkeypatch.setattr(MCTuplesRefinementSolve, "run", _pick_each_cell_s_last_candidate)
 
     # --- act --------------------------
-    tuples = generate_mc_tuples(t_total_sec=1.0, max_size=MCTuplesSize.SIZE_64, n_population=2**12)
+    tuples = generate_mc_tuples(iteration_budget_factor=1.0, max_size=MCTuplesSize.SIZE_64, n_population=2**12)
 
     # --- assert -----------------------
     assert tuples.size == 64
     assert [math.fsum(values) / 64 for values in (tuples.u, tuples.v)] == [0.5, 0.5]
 
 
-def test_generator_splits_each_size_s_budget_8_to_1_between_selection_and_refinement(monkeypatch):
-    """The selection solve of each size gets 8/9 of the size's budget, and the refinement solve the other 1/9."""
+def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monkeypatch):
+    """Each size's solves get the factor passed to `generate` and a base budget per worker of `1000 + 20 * size`
+    iterations for the selection and `10000` for the refinement."""
     # --- arrange ----------------------
-    budgets: list[tuple[str, float]] = []
+    budgets: list[tuple[str, int, float, int]] = []
 
-    def _record_selection_budget(self: MCTuplesSelectionSolve, t_budget_sec: float) -> tuple[np.ndarray, None]:
-        """Record the selection's budget, then run the selection stub."""
-        budgets.append(("selection", t_budget_sec))
-        return _take_the_starting_selection(self, t_budget_sec)
+    def _record_selection_budget(self: MCTuplesSelectionSolve) -> tuple[np.ndarray, None]:
+        """Record the selection's size, factor and base budget, then run the selection stub."""
+        budgets.append(
+            ("selection", int(self.size), self.settings.iteration_budget_factor, self._base_iteration_budget)
+        )
+        return _take_the_starting_selection(self)
 
-    def _record_refinement_budget(self: MCTuplesRefinementSolve, t_budget_sec: float) -> tuple[np.ndarray, None]:
-        """Record the refinement's budget, then run the refinement stub."""
-        budgets.append(("refinement", t_budget_sec))
-        return _pick_each_cell_s_last_candidate(self, t_budget_sec)
+    def _record_refinement_budget(self: MCTuplesRefinementSolve) -> tuple[np.ndarray, None]:
+        """Record the refinement's size, factor and base budget, then run the refinement stub."""
+        budgets.append(
+            ("refinement", int(self.size), self.settings.iteration_budget_factor, self._base_iteration_budget)
+        )
+        return _pick_each_cell_s_last_candidate(self)
 
     monkeypatch.setattr(MCTuplesSelectionSolve, "run", _record_selection_budget)
     monkeypatch.setattr(MCTuplesRefinementSolve, "run", _record_refinement_budget)
-    results: list[MCTuplesSizeResult] = []
 
     # --- act --------------------------
-    generator = MCTuplesGenerator(n_population=2**12, on_size_finished=results.append)
-    generator.generate(t_total_sec=9.0, max_size=MCTuplesSize.SIZE_64)
+    MCTuplesGenerator(n_population=2**12).generate(iteration_budget_factor=2.5, max_size=MCTuplesSize.SIZE_64)
 
     # --- assert -----------------------
-    assert [solve for solve, _ in budgets] == ["selection", "refinement"] * 3
-    for i, result in enumerate(results):
-        assert budgets[2 * i][1] == pytest.approx(8 / 9 * result.t_budget_sec)
-        assert budgets[2 * i + 1][1] == pytest.approx(1 / 9 * result.t_budget_sec)
+    assert budgets == [
+        (solve, size, 2.5, base_iteration_budget)
+        for size in (4, 16, 64)
+        for solve, base_iteration_budget in (("selection", 1000 + 20 * size), ("refinement", 10000))
+    ]
+
+
+@pytest.mark.only_with_numba_jit
+def test_2_constructions_with_the_same_arguments_give_the_same_set():
+    """Repeating a construction with the same seed and worker count gives the same set, because every max-div worker
+    runs a budget of iterations, not of time."""
+    # --- act --------------------------
+    tuple_arrays = [
+        MCTuplesGenerator(n_workers=2, n_population=2**12)
+        .generate(iteration_budget_factor=0.01, max_size=MCTuplesSize.SIZE_16)
+        .tuple_array
+        for _ in range(2)
+    ]
+
+    # --- assert -----------------------
+    assert np.array_equal(tuple_arrays[0], tuple_arrays[1])
 
 
 @pytest.mark.parametrize(
     "arguments, message",
     [
-        ({"t_total_sec": 0.5}, "at least 1.0 s"),
-        ({"t_total_sec": 60.0, "n_workers": 0}, "n_workers must be at least 1"),
-        ({"t_total_sec": 60.0, "max_size": 100}, "must be one of"),
-        ({"t_total_sec": 60.0, "n_population": 0}, "n_population must be at least 1"),
+        ({"iteration_budget_factor": 0.0}, "iteration_budget_factor must be above 0"),
+        ({"iteration_budget_factor": 1.0, "n_workers": 0}, "n_workers must be at least 1"),
+        ({"iteration_budget_factor": 1.0, "max_size": 100}, "must be one of"),
+        ({"iteration_budget_factor": 1.0, "n_population": 0}, "n_population must be at least 1"),
         (
-            {"t_total_sec": 60.0, "n_refinement_random_candidates_per_cell": 0},
+            {"iteration_budget_factor": 1.0, "n_refinement_random_candidates_per_cell": 0},
             "n_refinement_random_candidates_per_cell must be",
         ),
     ],
 )
 def test_generate_mc_tuples_rejects_invalid_arguments(arguments, message):
-    """A total below 1 s, no workers, an unknown size, an empty population or no refinement candidates raise a
-    `ValueError`."""
+    """A factor that is not above 0, no workers, an unknown size, an empty population or no refinement candidates raise
+    a `ValueError`."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         generate_mc_tuples(**arguments)
-
-
-# ==================================================================================================
-#  MCTuplesGenerator: workers and time per size
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "t_total_sec, n_workers",
-    [
-        (1.0, 1),  # the shortest run
-        (10.0, 1),
-        (15.0, 1),  # the last total time with 1 worker
-        (20.0, 4),  # 1 + round((32 - 1) * (20 - 15) / (60 - 15))
-        (45.0, 22),  # 1 + round((32 - 1) * (45 - 15) / (60 - 15))
-        (60.0, 32),  # full scale reached
-        (14_400.0, 32),  # full scale
-    ],
-)
-def test_n_workers_for_uses_1_worker_up_to_15_s_and_all_from_60_s(t_total_sec, n_workers):
-    """The worker count is 1 up to 15 s and grows linearly to all workers, reached at 60 s."""
-    # --- act / assert -----------------
-    assert MCTuplesGenerator(n_workers=32).n_workers_for(t_total_sec) == n_workers
-
-
-@pytest.mark.parametrize(
-    "t_total_sec, max_size, n_population",
-    [
-        (1.0, MCTuplesSize.SIZE_64, 2**14),
-        (30.0, MCTuplesSize.SIZE_256, 2**18),
-        (3_600.0, MCTuplesSize.SIZE_1024, 2**18),
-    ],
-)
-def test_t_budget_per_size_sec_gives_each_size_1_percent_and_splits_the_rest_by_work(
-    t_total_sec, max_size, n_population
-):
-    """Each size gets 1 % of the total, plus a part of the rest in proportion to the selection solve's number of
-    candidates times its number of selected candidates, both in base tuples and with the dummy rotational sibling
-    tuple."""
-    # --- act --------------------------
-    budgets = MCTuplesGenerator(n_population=n_population).t_budget_per_size_sec(t_total_sec, max_size)
-
-    # --- assert -----------------------
-    sizes = MCTuplesSize.up_to(max_size)
-    work_per_size = {size: (n_population + 1 + size.n_required // 4) * (1 + size // 4) for size in sizes}
-    t_rest_sec = t_total_sec - 0.01 * t_total_sec * len(sizes)
-    assert budgets == pytest.approx(
-        {
-            size: 0.01 * t_total_sec + t_rest_sec * work / sum(work_per_size.values())
-            for size, work in work_per_size.items()
-        }
-    )
-    assert sum(budgets.values()) == pytest.approx(t_total_sec)

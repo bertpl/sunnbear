@@ -81,18 +81,17 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
         )
         super().__init__(population, required_base_tuple_array, size, settings)
 
-    @staticmethod
-    def work_of(n_population: int, size: MCTuplesSize) -> int:
-        """Return the solve's number of candidates times its number of selected candidates, both in base tuples.
-
-        The candidates are the dummy rotational sibling tuple, the size below's base tuples and the population before
-        its candidates in diagonal cells and in tiles that the size below's base tuples fill are dropped.
-        """
-        return (1 + size.n_required // 4 + n_population) * (1 + size // 4)
-
     # --------------------------------------------------------------------------
     #  Subclass hooks
     # --------------------------------------------------------------------------
+    @property
+    def _base_iteration_budget(self) -> int:
+        """Return the iterations of each worker at a factor of 1, which grow linearly with the size.
+
+        The selection's work grows with the number of new tuples that it picks.
+        """
+        return 1000 + 20 * int(self.size)
+
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return the constraints of the free lanes, then those of the free tiles.
 

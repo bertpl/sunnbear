@@ -63,6 +63,16 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
     # --------------------------------------------------------------------------
     #  Subclass hooks
     # --------------------------------------------------------------------------
+    @property
+    def _base_iteration_budget(self) -> int:
+        """Return the iterations of each worker at a factor of 1, the same at every size.
+
+        The refinement's population grows with the number of new tuples, and the time of each iteration grows about in
+        proportion to the population. A constant budget therefore already gives a larger size a longer refinement, in
+        proportion to its work, as the selection's growing budget does.
+        """
+        return 10000
+
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return 1 constraint per new base tuple's LHS cell of the largest size.
 

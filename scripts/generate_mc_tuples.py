@@ -8,7 +8,7 @@ time. The script:
 - prints the arguments of its `MCTuplesGenerator` calls before the construction starts, so that the log records the
   arguments even when `--no-save` skips saving the set and its manifest;
 - prints 2 lines per size as the construction goes:
-  - line 1 holds the size's budget and wall time;
+  - line 1 holds the size's wall time;
   - line 2 holds the size's spread, as `MCTuplesStats` defines it, after the selection solve and after the refinement
     solve;
 - with `--inspection-dir`, stores each size in that directory as CSV files of its tuples and pickle files of max-div's
@@ -23,7 +23,7 @@ time. The script:
 
 Usage:
 
-    uv run python scripts/generate_mc_tuples.py --t-total-sec 14400 --inspection-dir script_outputs/regeneration
+    uv run python scripts/generate_mc_tuples.py --iteration-budget-factor 4 --inspection-dir script_outputs/regeneration
 """
 
 import argparse
@@ -51,7 +51,15 @@ from sunnbear._core.benchmark.mc_tuples import (
 def main() -> None:
     """Generate the tuple set, print each size and its spread, and save the set as the `mc_tuples` artifact."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--t-total-sec", type=float, required=True, help="total wall-clock time of the solves")
+    parser.add_argument(
+        "--iteration-budget-factor",
+        type=float,
+        required=True,
+        help=(
+            "factor on every solve's iterations per worker; "
+            "a factor of 1 takes about 1 h on a machine with 16 cores at the default --n-workers"
+        ),
+    )
     parser.add_argument("--n-workers", type=int, default=DEFAULT_N_WORKERS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument(
@@ -78,7 +86,7 @@ def main() -> None:
     args = parser.parse_args()
 
     arguments = {
-        "t_total_sec": args.t_total_sec,
+        "iteration_budget_factor": args.iteration_budget_factor,
         "n_workers": args.n_workers,
         "seed": args.seed,
         "max_size": MCTuplesSize(args.max_size),
@@ -95,7 +103,7 @@ def main() -> None:
         n_refinement_random_candidates_per_cell=arguments["n_refinement_random_candidates_per_cell"],
         on_size_finished=lambda result: report_size(result, args.inspection_dir),
     )
-    tuples = generator.generate(arguments["t_total_sec"], arguments["max_size"])
+    tuples = generator.generate(arguments["iteration_budget_factor"], arguments["max_size"])
 
     print("| size | min separation L2 / u / v | gpq(0.1) u / v / L2 | score | mean offset u / v |")
     print("|---|---|---|---|---|")
@@ -125,9 +133,9 @@ def main() -> None:
 
 
 def report_size(result: MCTuplesSizeResult, inspection_dir: Path | None) -> None:
-    """Print the size's budget, wall time and spread, and store the size in `inspection_dir` if given."""
+    """Print the size's wall time and spread, and store the size in `inspection_dir` if given."""
     spreads = [MCTuplesStats(result.selected_tuple_array), result.tuples.stats()]
-    print(f"k={int(result.size)}: budget {result.t_budget_sec:.0f} s, wall {result.t_wall_sec:.0f} s", flush=True)
+    print(f"k={int(result.size)}: wall {result.t_wall_sec:.0f} s", flush=True)
     print(
         f"  gpq(0.1) u / v / L2 and score, after the selection solve → after the refinement solve: "
         f"{' → '.join(format_spread(stats) for stats in spreads)}",

@@ -19,6 +19,7 @@ squared L2.
 
 A subclass passes its population to the constructor, and its hooks set:
 
+- the iterations of each max-div worker at an `iteration_budget_factor` of 1 (`_base_iteration_budget`);
 - the constraints on the new base tuples (`_new_base_tuple_constraints`);
 - the starting selection (`_initial_new_selection`);
 - the check of the selection (`_check_new_selection`).
@@ -29,8 +30,8 @@ Besides the subclass's constraints, a weighted constraint keeps the dummy rotati
 of the size below (`INCLUSION_CONSTRAINT_WEIGHT`).
 
 max-div satisfies its constraints before it raises the diversity score, so it finds a selection that meets every
-constraint within its first iterations. A time budget that runs out before then leaves a constraint unmet, so `run`
-checks max-div's selected candidates before it returns them.
+constraint within its first iterations. An iteration budget that runs out before max-div meets every constraint leaves
+a constraint unmet, so `run` checks max-div's selected candidates before it returns them.
 """
 
 import warnings
@@ -46,7 +47,7 @@ from max_div.solver import (
     ParallelMaxDivSolverBuilder,
     ParallelSolvingWarning,
     Verbosity,
-    seconds,
+    iterations,
 )
 
 from sunnbear._core.benchmark.mc_tuples.core import GPQ_LEVEL, MCTuplesSize
@@ -107,8 +108,11 @@ class MCTuplesSolve(ABC):
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def run(self, t_budget_sec: float) -> tuple[np.ndarray, ParallelMaxDivSolution]:
-        """Run the solve within `t_budget_sec` and return the size's base tuples and max-div's solution.
+    def run(self) -> tuple[np.ndarray, ParallelMaxDivSolution]:
+        """Run the solve and return the size's base tuples and max-div's solution.
+
+        Each max-div worker runs `settings.iteration_budget_factor * _base_iteration_budget` iterations, rounded to an
+        integer and at least 1.
 
         Returns:
             The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the new base
@@ -118,7 +122,8 @@ class MCTuplesSolve(ABC):
         Raises:
             MCTuplesConstructionError: If the solve cannot form a starting selection, or its selection misses the
                 dummy rotational sibling tuple or a base tuple of the size below, or breaks a constraint of the
-                subclass, which can happen when `t_budget_sec` is too short for max-div to meet the constraints.
+                subclass, which can happen when `settings.iteration_budget_factor` is too small for max-div to
+                meet the constraints.
         """
         gpq = DiversityMetric.gpq_separation(GPQ_LEVEL)
         problem = MaxDivProblem.new(
@@ -140,15 +145,15 @@ class MCTuplesSolve(ABC):
                 self.n_always_selected_candidates + self._initial_new_selection(),
             ]
         )
+        n_iterations_per_worker = max(1, round(self.settings.iteration_budget_factor * self._base_iteration_budget))
         with warnings.catch_warnings():
-            # max-div warns when a short run scales down to 1 worker, and when the workers outnumber the cores; both
-            # are deliberate here (the second searches from more seeds).
+            # max-div warns when a solve runs 1 worker and when the workers outnumber the cores; both are deliberate
+            # here: a caller such as a test may pass 1 worker, and more workers than cores search from more seeds.
             warnings.simplefilter("ignore", ParallelSolvingWarning)
             solver = (
                 ParallelMaxDivSolverBuilder(problem)
                 .with_seed(self.settings.seed)
-                .with_workers(seconds(t_budget_sec), self.settings.n_workers)
-                .with_end_to_end_budget()
+                .with_workers(iterations(n_iterations_per_worker), self.settings.n_workers)
                 .with_initial_selection(initial_selection)
                 # Every checkpoint also stores its selection, so the solution shows how the selection changed.
                 .with_intermediate_selections()
@@ -162,6 +167,11 @@ class MCTuplesSolve(ABC):
     # --------------------------------------------------------------------------
     #  Subclass hooks
     # --------------------------------------------------------------------------
+    @property
+    @abstractmethod
+    def _base_iteration_budget(self) -> int:
+        """Return the iterations of each max-div worker at an `iteration_budget_factor` of 1."""
+
     @abstractmethod
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return the constraints on the new base tuples, over the problem's candidates."""
@@ -220,10 +230,22 @@ class MCTuplesSolveSettings:
 
     Attributes:
         n_workers: The number of max-div workers of each solve.
+        iteration_budget_factor: The factor on each max-div worker's number of iterations, above 0;
+            `MCTuplesSolve.run` applies it.
         seed: The seed of each max-div solve.
         rng: The random generator of the construction's own draws: the populations and the starting selections.
     """
 
     n_workers: int
+    iteration_budget_factor: float
     seed: int
     rng: np.random.Generator
+
+    def __post_init__(self) -> None:
+        """Check the settings.
+
+        Raises:
+            ValueError: If `iteration_budget_factor` is not above 0.
+        """
+        if not self.iteration_budget_factor > 0:
+            raise ValueError(f"iteration_budget_factor must be above 0 (got {self.iteration_budget_factor}).")
