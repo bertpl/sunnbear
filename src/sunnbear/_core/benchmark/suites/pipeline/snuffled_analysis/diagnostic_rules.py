@@ -42,8 +42,11 @@ def extract_properties_or_rejection_reason(
     The function then tests the rules in this order:
 
     1. f raises;
-    2. a flag is above 0, with the flags in the order of `FLAG_REJECTION_REASONS`;
-    3. the widest region of exact zeros exceeds `MAX_ZERO_WIDTH_IN_XTOL` times `xtol`.
+    2. snuffled raises an `ArithmeticError`;
+    3. a flag is above 0, with the flags in the order of `FLAG_REJECTION_REASONS`;
+    4. the widest region of exact zeros exceeds `MAX_ZERO_WIDTH_IN_XTOL` times `xtol`.
+
+    Any other exception from snuffled propagates.
 
     Args:
         snuffler: An analysis that `SnuffledAnalysisBudget.build_snuffler` built, which raises `FunctionEvaluationError`
@@ -60,6 +63,14 @@ def extract_properties_or_rejection_reason(
         diagnostics = {diagnostic: snuffler.extract(diagnostic) for diagnostic in Diagnostic}
     except FunctionEvaluationError:
         return "snuffled_f_raises"
+    except ArithmeticError:
+        # An arithmetic error in snuffled comes from the magnitudes of f's values on this test problem, such as values
+        # so small that snuffled's tolerances underflow to 0, so only this test problem is rejected.
+        #
+        # Any other exception from snuffled points to a defect that would affect many test problems, so the exception
+        # propagates and stops the pipeline run. An arithmetic error that f itself raises reaches this function as
+        # `FunctionEvaluationError`.
+        return "snuffled_arithmetic_exception"
     for flag, reason in FLAG_REJECTION_REASONS.items():
         if diagnostics[flag] > 0:
             return reason
