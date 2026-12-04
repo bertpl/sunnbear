@@ -42,7 +42,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_64,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        150,
+        75,
     )
     MEDIUM = (
         CharacterizationSettings(
@@ -50,7 +50,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        50,
+        25,
     )
     LOW = (
         CharacterizationSettings(
@@ -58,7 +58,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.LOW,
         ),
-        5,
+        3,
     )
 
     def __init__(
