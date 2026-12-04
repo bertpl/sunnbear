@@ -136,7 +136,8 @@ def select_diverse_problem_ids(
             candidate_pool, k=len(required_problem_id_set) + selection_size, constraints=constraints
         )
         with warnings.catch_warnings():
-            # max-div warns when the workers outnumber the cores, which `SELECTION_N_WORKERS` does on purpose.
+            # max-div warns when the workers outnumber the cores, and `SELECTION_N_WORKERS` sets more workers than most
+            # machines have cores, on purpose.
             warnings.simplefilter("ignore", ParallelSolvingWarning)
             solver = (
                 ParallelMaxDivSolverBuilder(max_div_problem)
