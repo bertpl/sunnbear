@@ -64,8 +64,8 @@ def extract_properties_or_rejection_reason(
     except FunctionEvaluationError:
         return "snuffled_f_raises"
     except ArithmeticError:
-        # An arithmetic error in snuffled comes from the magnitudes of this test problem's values, such as values so
-        # small that snuffled's tolerances underflow to 0, so only this test problem is rejected.
+        # An arithmetic error in snuffled comes from the magnitudes of f's values on this test problem, such as values
+        # so small that snuffled's tolerances underflow to 0, so only this test problem is rejected.
         #
         # Any other exception from snuffled points to a defect that would affect many test problems, so the exception
         # propagates and stops the pipeline run. An arithmetic error that f itself raises reaches this function as

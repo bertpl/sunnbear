@@ -1,13 +1,16 @@
 """These tests check that:
 
 - `extract_properties_or_rejection_reason` returns the requested properties of an analysis that its diagnostics pass;
-- `extract_properties_or_rejection_reason` rejects a test problem on an arithmetic error in snuffled;
-- the flags of the rules cover every diagnostic of snuffled except the zero width.
+- `extract_properties_or_rejection_reason` rejects a test problem on an arithmetic error in snuffled, and lets any other
+  exception from snuffled propagate;
+- the flags of the rules cover every diagnostic of snuffled except `MAX_ZERO_WIDTH`.
 
 Each rule is tested through validation's snuffled diagnostics check, 1 test problem per rule, except the rule for
 snuffled's arithmetic errors: no test problem in that check makes snuffled raise, so this module tests that rule with a
 stub analysis.
 """
+
+from unittest.mock import Mock
 
 import pytest
 from snuffled import Diagnostic, FunctionProperty, RootProperty
@@ -21,18 +24,6 @@ from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import (
 )
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
-
-
-class _RaisingSnuffler:
-    """`_RaisingSnuffler` stands in for an analysis in which snuffled raises an `exception_type` at every extraction."""
-
-    def __init__(self, exception_type: type[Exception]) -> None:
-        """Store the exception type that `extract` raises."""
-        self.exception_type = exception_type
-
-    def extract(self, prop: str) -> float:
-        """Raise an `exception_type`, as snuffled would while it computes `prop`."""
-        raise self.exception_type(f"snuffled raised while computing {prop}")
 
 
 def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formula_registry):
@@ -59,7 +50,8 @@ def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formu
 def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception_type):
     """An `ArithmeticError` that snuffled raises rejects the test problem as `snuffled_arithmetic_exception`."""
     # --- arrange ----------------------
-    snuffler = _RaisingSnuffler(exception_type)
+    snuffler = Mock()
+    snuffler.extract.side_effect = exception_type
 
     # --- act --------------------------
     result = extract_properties_or_rejection_reason(snuffler, [FunctionProperty.NON_MONOTONIC], xtol=1e-12)
@@ -72,7 +64,8 @@ def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception_type
 def test_another_exception_in_snuffled_propagates(exception_type):
     """An exception from snuffled that is not an `ArithmeticError` propagates."""
     # --- arrange ----------------------
-    snuffler = _RaisingSnuffler(exception_type)
+    snuffler = Mock()
+    snuffler.extract.side_effect = exception_type
 
     # --- act / assert -----------------
     with pytest.raises(exception_type):
