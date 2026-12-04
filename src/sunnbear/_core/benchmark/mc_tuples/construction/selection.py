@@ -88,7 +88,7 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
     def _base_iteration_budget(self) -> int:
         """Return the iterations of each worker at a factor of 1, which grow linearly with the size.
 
-        The budget grows with the size, because the selection's work grows with the number of new tuples that it picks.
+        The selection's work grows with the number of new tuples that it picks.
         """
         return 1000 + 20 * int(self.size)
 

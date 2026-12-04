@@ -67,9 +67,9 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
     def _base_iteration_budget(self) -> int:
         """Return the iterations of each worker at a factor of 1, the same at every size.
 
-        The refinement's population grows with the number of new tuples, and each iteration slows about as much, so a
-        constant budget already gives a larger size a longer refinement, in proportion to its work, as the selection's
-        growing budget does.
+        The refinement's population grows with the number of new tuples, and the time of each iteration grows about in
+        proportion to the population. A constant budget therefore already gives a larger size a longer refinement, in
+        proportion to its work, as the selection's growing budget does.
         """
         return 10000
 

@@ -61,8 +61,7 @@ def pytest_configure(config: pytest.Config) -> None:
     """Compile max-div's numba functions once, in the process that starts the test run, before any test runs.
 
     The compiled code is written to numba's disk cache, from which every xdist worker and every max-div worker
-    process loads it; without this step, max-div compiles each function inside the time budget of the first solve that
-    calls it.
+    process loads it; without this step, max-div compiles each function inside the first solve that calls it.
 
     A collect-only run runs no test, so it skips the step.
     """

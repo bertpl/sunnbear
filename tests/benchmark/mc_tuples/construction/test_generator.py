@@ -3,7 +3,7 @@
 - builds nested sizes that are symmetric under rotations by 90 degrees, with means of exactly 0.5, exactly 1 tuple per
   LHS lane and per tile, and at least `MIN_N_BITS` bits in every value;
 - reports each size;
-- gives each size's 2 solves the factor on their iteration budgets;
+- gives each size's 2 solves `iteration_budget_factor` and their base iteration budgets;
 - builds the same set from the same arguments.
 """
 
@@ -122,8 +122,8 @@ def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(m
 
 
 def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monkeypatch):
-    """Each size's selection and refinement solves run the factor passed to `generate` times a base budget per worker
-    of `1000 + 20 * size` iterations for the selection and `10000` for the refinement."""
+    """Each size's solves get the factor passed to `generate` and a base budget per worker of `1000 + 20 * size`
+    iterations for the selection and `10000` for the refinement."""
     # --- arrange ----------------------
     budgets: list[tuple[str, int, float, int]] = []
 

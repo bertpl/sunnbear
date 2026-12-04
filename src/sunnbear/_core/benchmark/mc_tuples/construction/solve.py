@@ -111,8 +111,8 @@ class MCTuplesSolve(ABC):
     def run(self) -> tuple[np.ndarray, ParallelMaxDivSolution]:
         """Run the solve and return the size's base tuples and max-div's solution.
 
-        Each max-div worker runs `settings.iteration_budget_factor` times `_base_iteration_budget` iterations, rounded,
-        and at least 1 iteration.
+        Each max-div worker runs `settings.iteration_budget_factor * _base_iteration_budget` iterations, rounded to an
+        integer and at least 1.
 
         Returns:
             The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the new base
@@ -145,15 +145,15 @@ class MCTuplesSolve(ABC):
                 self.n_always_selected_candidates + self._initial_new_selection(),
             ]
         )
-        n_iterations = max(1, round(self.settings.iteration_budget_factor * self._base_iteration_budget))
+        n_iterations_per_worker = max(1, round(self.settings.iteration_budget_factor * self._base_iteration_budget))
         with warnings.catch_warnings():
-            # max-div warns when a solve runs 1 worker, as a test may, and when the workers outnumber the cores; both
-            # are deliberate here, because more workers search from more seeds.
+            # max-div warns when a solve runs 1 worker and when the workers outnumber the cores; both are deliberate
+            # here: a caller such as a test may pass 1 worker, and more workers than cores search from more seeds.
             warnings.simplefilter("ignore", ParallelSolvingWarning)
             solver = (
                 ParallelMaxDivSolverBuilder(problem)
                 .with_seed(self.settings.seed)
-                .with_workers(iterations(n_iterations), self.settings.n_workers)
+                .with_workers(iterations(n_iterations_per_worker), self.settings.n_workers)
                 .with_initial_selection(initial_selection)
                 # Every checkpoint also stores its selection, so the solution shows how the selection changed.
                 .with_intermediate_selections()
@@ -230,7 +230,8 @@ class MCTuplesSolveSettings:
 
     Attributes:
         n_workers: The number of max-div workers of each solve.
-        iteration_budget_factor: The factor on each max-div worker's iterations, above 0 (`MCTuplesSolve.run`).
+        iteration_budget_factor: The factor on each max-div worker's number of iterations, above 0;
+            `MCTuplesSolve.run` applies it.
         seed: The seed of each max-div solve.
         rng: The random generator of the construction's own draws: the populations and the starting selections.
     """
@@ -239,3 +240,12 @@ class MCTuplesSolveSettings:
     iteration_budget_factor: float
     seed: int
     rng: np.random.Generator
+
+    def __post_init__(self) -> None:
+        """Check the settings.
+
+        Raises:
+            ValueError: If `iteration_budget_factor` is not above 0.
+        """
+        if not self.iteration_budget_factor > 0:
+            raise ValueError(f"iteration_budget_factor must be above 0 (got {self.iteration_budget_factor}).")

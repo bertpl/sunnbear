@@ -99,8 +99,8 @@ class MCTuplesGenerator:
     def generate(self, iteration_budget_factor: float, max_size: MCTuplesSize = MCTuplesSize.SIZE_1024) -> MCTuples:
         """Construct the nested set up to `max_size`; size `k` is its first `k` tuples.
 
-        A factor of 1 takes about 1 h on a machine with 16 cores; `generate_mc_tuples`, which runs this method,
-        documents how the factor sets each solve's iterations.
+        An `iteration_budget_factor` of 1 takes about 1 h on a machine with 16 cores at the default `n_workers`;
+        `generate_mc_tuples`, which runs this method, documents how the factor sets each solve's iterations.
 
         Args:
             iteration_budget_factor: The factor on every max-div solve's iterations per worker, above 0.
@@ -112,8 +112,6 @@ class MCTuplesGenerator:
             MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
                 `iteration_budget_factor` is too small for max-div to meet them.
         """
-        if not iteration_budget_factor > 0:
-            raise ValueError(f"iteration_budget_factor must be above 0 (got {iteration_budget_factor}).")
         settings = MCTuplesSolveSettings(
             n_workers=self.n_workers,
             iteration_budget_factor=iteration_budget_factor,
@@ -176,7 +174,7 @@ def generate_mc_tuples(
     n_population: int = DEFAULT_N_POPULATION,
     n_refinement_random_candidates_per_cell: int = DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
 ) -> MCTuples:
-    """Construct a nested Monte Carlo (u, v) tuple set up to `max_size`, with max-div's searches scaled by a factor.
+    """Construct a nested Monte Carlo (u, v) tuple set up to `max_size`, with max-div's iterations scaled by a factor.
 
     Size `k` of the set is its first `k` tuples. Each size consists of base tuples in [0, 0.5]^2, each followed by its
     rotations by 90, 180 and 270 degrees around (0.5, 0.5), which map (u, v) to (1 - v, u), (1 - u, 1 - v) and
@@ -206,15 +204,15 @@ def generate_mc_tuples(
     Every distance is measured cyclically: each axis is a circle on which 0 and 1 meet, so a value near 0 and a value
     near 1 count as close.
 
-    Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor` times this number of
-    iterations:
+    Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor * n` iterations, where
+    `n` is:
 
-    - for the selection solve, `1000 + 20 * size`, since its work grows with the number of new tuples;
+    - for the selection solve, `1000 + 20 * size`;
     - for the refinement solve, `10000` at every size.
 
-    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores, and the time grows in proportion to
-    the factor. A rerun with the same arguments gives the same set on any machine, because the budgets count
-    iterations, not time.
+    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the default `n_workers`, and the time
+    grows in proportion to the factor. A rerun with the same arguments gives the same set on any machine, because the
+    budgets count iterations, not time.
 
     Args:
         iteration_budget_factor: The factor on every solve's iterations per worker, above 0.
@@ -231,8 +229,11 @@ def generate_mc_tuples(
             draws in each new base tuple's LHS cell of the largest size, at least 1.
 
     Raises:
-        ValueError: If `iteration_budget_factor` is not above 0, `n_workers`, `n_population` or
-            `n_refinement_random_candidates_per_cell` is below 1, or `max_size` is not 1 of `MCTuplesSize`.
+        ValueError: If any of these holds:
+
+            - `iteration_budget_factor` is not above 0;
+            - `n_workers`, `n_population` or `n_refinement_random_candidates_per_cell` is below 1;
+            - `max_size` is not 1 of `MCTuplesSize`.
         MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
             `iteration_budget_factor` is too small for max-div to meet them.
     """
