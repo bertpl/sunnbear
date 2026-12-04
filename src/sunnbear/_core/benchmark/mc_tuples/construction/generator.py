@@ -99,7 +99,8 @@ class MCTuplesGenerator:
     def generate(self, iteration_budget_factor: float, max_size: MCTuplesSize = MCTuplesSize.SIZE_1024) -> MCTuples:
         """Construct the nested set up to `max_size`; size `k` is its first `k` tuples.
 
-        `generate_mc_tuples`, which runs this method, documents `iteration_budget_factor` and the run time.
+        A factor of 1 takes about 1 h on a machine with 16 cores; `generate_mc_tuples`, which runs this method,
+        documents how the factor sets each solve's iterations.
 
         Args:
             iteration_budget_factor: The factor on every max-div solve's iterations per worker, above 0.
@@ -113,10 +114,15 @@ class MCTuplesGenerator:
         """
         if not iteration_budget_factor > 0:
             raise ValueError(f"iteration_budget_factor must be above 0 (got {iteration_budget_factor}).")
-        settings = MCTuplesSolveSettings(n_workers=self.n_workers, seed=self.seed, rng=np.random.default_rng(self.seed))
+        settings = MCTuplesSolveSettings(
+            n_workers=self.n_workers,
+            iteration_budget_factor=iteration_budget_factor,
+            seed=self.seed,
+            rng=np.random.default_rng(self.seed),
+        )
         result: MCTuplesSizeResult | None = None
         for size in MCTuplesSize.up_to(max_size):
-            result = self._build_size(size, result, iteration_budget_factor, settings)
+            result = self._build_size(size, result, settings)
             if self.on_size_finished is not None:
                 self.on_size_finished(result)
         assert result is not None  # noqa: S101 -- MCTuplesSize.up_to never returns an empty tuple
@@ -129,7 +135,6 @@ class MCTuplesGenerator:
         self,
         size: MCTuplesSize,
         size_below_result: MCTuplesSizeResult | None,
-        iteration_budget_factor: float,
         settings: MCTuplesSolveSettings,
     ) -> MCTuplesSizeResult:
         """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`."""
@@ -141,13 +146,13 @@ class MCTuplesGenerator:
 
         # --- selection --------------------------
         selection_solve = MCTuplesSelectionSolve(self.n_population, required_base_tuple_array, size, settings)
-        selected_base_tuple_array, selection_solution = selection_solve.run(iteration_budget_factor)
+        selected_base_tuple_array, selection_solution = selection_solve.run()
 
         # --- refinement -------------------------
         refinement_solve = MCTuplesRefinementSolve(
             self.n_refinement_random_candidates_per_cell, selected_base_tuple_array, size, settings
         )
-        refined_base_tuple_array, refinement_solution = refinement_solve.run(iteration_budget_factor)
+        refined_base_tuple_array, refinement_solution = refinement_solve.run()
 
         return MCTuplesSizeResult(
             size=size,
@@ -201,8 +206,8 @@ def generate_mc_tuples(
     Every distance is measured cyclically: each axis is a circle on which 0 and 1 meet, so a value near 0 and a value
     near 1 count as close.
 
-    Each solve runs `n_workers` max-div workers in max-div's dynamic groups, and each worker has a budget of iterations,
-    `iteration_budget_factor` times:
+    Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor` times this number of
+    iterations:
 
     - for the selection solve, `1000 + 20 * size`, since its work grows with the number of new tuples;
     - for the refinement solve, `10000` at every size.
@@ -212,8 +217,7 @@ def generate_mc_tuples(
     iterations, not time.
 
     Args:
-        iteration_budget_factor: The factor on every solve's iterations per worker, above 0; a factor of 1 takes
-            about 1 h on a machine with 16 cores.
+        iteration_budget_factor: The factor on every solve's iterations per worker, above 0.
         n_workers: The number of max-div workers per solve; more workers search from more seeds, and may exceed the
             number of cores. The set depends on it, so a rerun that should give the same set passes the same count.
         seed: The seed of every random draw and of every max-div solve.

@@ -32,8 +32,6 @@ in the LHS cell of its 2 lanes (`MCTuplesPopulation.pick_or_draw_in_lhs_cells`).
 After the solve, `MCTuplesSize.check_lhs_lanes_and_tiles` checks the size's tuples.
 """
 
-from typing import ClassVar
-
 import numpy as np
 from max_div import Constraint
 
@@ -56,10 +54,6 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
         free_lanes: The size's lower-half LHS lanes that hold no value of the size below's base tuples, ascending.
         free_tiles: The size's lower-half tiles that hold no base tuple of the size below, ascending.
     """
-
-    # The 2 terms of each worker's iterations at an `iteration_budget_factor` of 1 (`_base_iteration_budget`).
-    BASE_ITERATIONS: ClassVar[int] = 1000
-    BASE_ITERATIONS_PER_TUPLE: ClassVar[int] = 20
 
     def __init__(
         self,
@@ -92,11 +86,11 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
     # --------------------------------------------------------------------------
     @property
     def _base_iteration_budget(self) -> int:
-        """Return `BASE_ITERATIONS + BASE_ITERATIONS_PER_TUPLE * size`, the iterations of each worker at a factor of 1.
+        """Return the iterations of each worker at a factor of 1, which grow linearly with the size.
 
         The budget grows with the size, because the selection's work grows with the number of new tuples that it picks.
         """
-        return self.BASE_ITERATIONS + self.BASE_ITERATIONS_PER_TUPLE * int(self.size)
+        return 1000 + 20 * int(self.size)
 
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return the constraints of the free lanes, then those of the free tiles.

@@ -30,8 +30,8 @@ Besides the subclass's constraints, a weighted constraint keeps the dummy rotati
 of the size below (`INCLUSION_CONSTRAINT_WEIGHT`).
 
 max-div satisfies its constraints before it raises the diversity score, so it finds a selection that meets every
-constraint within its first iterations. An iteration budget that runs out before then leaves a constraint unmet, so
-`run` checks max-div's selected candidates before it returns them.
+constraint within its first iterations. An iteration budget that runs out before max-div meets every constraint leaves
+a constraint unmet, so `run` checks max-div's selected candidates before it returns them.
 """
 
 import warnings
@@ -108,10 +108,11 @@ class MCTuplesSolve(ABC):
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def run(self, iteration_budget_factor: float) -> tuple[np.ndarray, ParallelMaxDivSolution]:
+    def run(self) -> tuple[np.ndarray, ParallelMaxDivSolution]:
         """Run the solve and return the size's base tuples and max-div's solution.
 
-        Each max-div worker runs `iteration_budget_factor` times `_base_iteration_budget` iterations, at least 1.
+        Each max-div worker runs `settings.iteration_budget_factor` times `_base_iteration_budget` iterations, rounded,
+        and at least 1 iteration.
 
         Returns:
             The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the new base
@@ -121,8 +122,8 @@ class MCTuplesSolve(ABC):
         Raises:
             MCTuplesConstructionError: If the solve cannot form a starting selection, or its selection misses the
                 dummy rotational sibling tuple or a base tuple of the size below, or breaks a constraint of the
-                subclass, which can happen when `iteration_budget_factor` is too small for max-div to meet the
-                constraints.
+                subclass, which can happen when `settings.iteration_budget_factor` is too small for max-div to
+                meet the constraints.
         """
         gpq = DiversityMetric.gpq_separation(GPQ_LEVEL)
         problem = MaxDivProblem.new(
@@ -144,10 +145,10 @@ class MCTuplesSolve(ABC):
                 self.n_always_selected_candidates + self._initial_new_selection(),
             ]
         )
-        n_iterations = max(1, round(iteration_budget_factor * self._base_iteration_budget))
+        n_iterations = max(1, round(self.settings.iteration_budget_factor * self._base_iteration_budget))
         with warnings.catch_warnings():
-            # max-div warns when a solve runs 1 worker, as a test may, and when the workers outnumber the cores, which
-            # searches from more seeds; both are deliberate here.
+            # max-div warns when a solve runs 1 worker, as a test may, and when the workers outnumber the cores; both
+            # are deliberate here, because more workers search from more seeds.
             warnings.simplefilter("ignore", ParallelSolvingWarning)
             solver = (
                 ParallelMaxDivSolverBuilder(problem)
@@ -229,10 +230,12 @@ class MCTuplesSolveSettings:
 
     Attributes:
         n_workers: The number of max-div workers of each solve.
+        iteration_budget_factor: The factor on each max-div worker's iterations, above 0 (`MCTuplesSolve.run`).
         seed: The seed of each max-div solve.
         rng: The random generator of the construction's own draws: the populations and the starting selections.
     """
 
     n_workers: int
+    iteration_budget_factor: float
     seed: int
     rng: np.random.Generator

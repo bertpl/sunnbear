@@ -24,17 +24,13 @@ from sunnbear._core.benchmark.mc_tuples.construction.refinement import MCTuplesR
 from sunnbear._core.benchmark.mc_tuples.construction.selection import MCTuplesSelectionSolve
 
 
-def _take_the_starting_selection(
-    self: MCTuplesSelectionSolve, iteration_budget_factor: float
-) -> tuple[np.ndarray, None]:
+def _take_the_starting_selection(self: MCTuplesSelectionSolve) -> tuple[np.ndarray, None]:
     """Replace `MCTuplesSelectionSolve.run`: return the random starting selection, without running max-div."""
     new = self._initial_new_selection()
     return np.vstack([self.required_base_tuple_array, self.population.base_tuple_array[new]]), None
 
 
-def _pick_each_cell_s_last_candidate(
-    self: MCTuplesRefinementSolve, iteration_budget_factor: float
-) -> tuple[np.ndarray, None]:
+def _pick_each_cell_s_last_candidate(self: MCTuplesRefinementSolve) -> tuple[np.ndarray, None]:
     """Replace `MCTuplesRefinementSolve.run`: pick the last candidate of each LHS cell, without running max-div."""
     n_per_cell = self.n_random_candidates_per_cell + 1
     new = self.population.base_tuple_array[n_per_cell - 1 :: n_per_cell]
@@ -126,24 +122,24 @@ def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(m
 
 
 def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monkeypatch):
-    """Each size's selection and refinement solves get the generator's factor, on a base budget per worker of
-    `1000 + 20 * size` iterations for the selection and `10000` for the refinement."""
+    """Each size's selection and refinement solves run the factor passed to `generate` times a base budget per worker
+    of `1000 + 20 * size` iterations for the selection and `10000` for the refinement."""
     # --- arrange ----------------------
     budgets: list[tuple[str, int, float, int]] = []
 
-    def _record_selection_budget(
-        self: MCTuplesSelectionSolve, iteration_budget_factor: float
-    ) -> tuple[np.ndarray, None]:
+    def _record_selection_budget(self: MCTuplesSelectionSolve) -> tuple[np.ndarray, None]:
         """Record the selection's size, factor and base budget, then run the selection stub."""
-        budgets.append(("selection", int(self.size), iteration_budget_factor, self._base_iteration_budget))
-        return _take_the_starting_selection(self, iteration_budget_factor)
+        budgets.append(
+            ("selection", int(self.size), self.settings.iteration_budget_factor, self._base_iteration_budget)
+        )
+        return _take_the_starting_selection(self)
 
-    def _record_refinement_budget(
-        self: MCTuplesRefinementSolve, iteration_budget_factor: float
-    ) -> tuple[np.ndarray, None]:
+    def _record_refinement_budget(self: MCTuplesRefinementSolve) -> tuple[np.ndarray, None]:
         """Record the refinement's size, factor and base budget, then run the refinement stub."""
-        budgets.append(("refinement", int(self.size), iteration_budget_factor, self._base_iteration_budget))
-        return _pick_each_cell_s_last_candidate(self, iteration_budget_factor)
+        budgets.append(
+            ("refinement", int(self.size), self.settings.iteration_budget_factor, self._base_iteration_budget)
+        )
+        return _pick_each_cell_s_last_candidate(self)
 
     monkeypatch.setattr(MCTuplesSelectionSolve, "run", _record_selection_budget)
     monkeypatch.setattr(MCTuplesRefinementSolve, "run", _record_refinement_budget)

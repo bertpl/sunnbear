@@ -16,7 +16,7 @@ _BASE_4 = np.array([[0.1, 0.3]])
 
 def _solve(size: MCTuplesSize, required_base_tuple_array: np.ndarray, n_population: int) -> MCTuplesSelectionSolve:
     """Return the solve of `size` on `required_base_tuple_array`, with `n_population` candidates drawn."""
-    settings = MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5))
+    settings = MCTuplesSolveSettings(n_workers=1, iteration_budget_factor=1.0, seed=42, rng=np.random.default_rng(5))
     return MCTuplesSelectionSolve(n_population, required_base_tuple_array, size, settings)
 
 
