@@ -22,8 +22,8 @@ worker.
 The search is reproducible, because:
 
 - it runs `SELECTION_N_WORKERS` workers, whatever the machine;
-- each worker has a budget of iterations, not of time, so the workers exchange at the same iteration counts in every
-  run;
+- each worker has a budget of iterations, not of time, so the workers share their best selections at the same
+  iteration counts in every run;
 - the workers' seeds derive from the given seed.
 """
 
@@ -51,8 +51,8 @@ from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota
 
 # max-div's search runs this many workers, whatever the machine, so that the selection does not depend on the number of
-# CPUs. On a machine with 16 cores, 32 workers each run slower than 16, but on the largest searches they run about 40 %
-# more iterations in total.
+# CPUs. More workers than cores run more iterations per second in total on the largest searches, although each worker
+# runs slower.
 SELECTION_N_WORKERS = 32
 
 
