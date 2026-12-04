@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Replace `ParamRounding.round_value` with `round_values`, which rounds the values of a whole grid
+- Change the recipes of the Gegenbauer and Jacobi polynomials, with finer steps and wider ranges of their parameters
+- Exclude test problems whose function is a straight line from the benchmark suites
+- Remove the formula `Linear` and the degree 1 of the named polynomials, which renumbers the simple polynomials
 
 ### Deprecated
 
