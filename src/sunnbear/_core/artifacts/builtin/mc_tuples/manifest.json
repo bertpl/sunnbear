@@ -1,25 +1,25 @@
 {
-  "build_date": "2026-11-19",
+  "build_date": "2026-12-05",
   "built_with": {
-    "max-div": "0.21.8",
-    "sunnbear": "0.4.4"
+    "max-div": "0.22.0",
+    "sunnbear": "0.4.26+dev"
   },
-  "content_hash": "195c4e6247a34a9be94d4bb3cfd152b5efea3f29e3ff66bd4c3202e512e3a017",
+  "content_hash": "a8dbaf0c60a03190428063e0ebf584297bb5fe3e533891794da06beb12dfde05",
   "files": [
     {
       "path": "mc_tuples.csv",
-      "sha256": "20eca17b439984438d7cd15e1805b88dfe3e03269c177fae8145f20ae532a037",
-      "size_bytes": 39638
+      "sha256": "a34ea0b29d350adb6b5d3748719000afaf5474c3b5ffc1e4492c7dab50b10cfa",
+      "size_bytes": 39648
     }
   ],
   "generated_by": {
     "arguments": {
+      "iteration_budget_factor": 24.0,
       "max_size": 1024,
       "n_population": 262144,
       "n_refinement_random_candidates_per_cell": 256,
       "n_workers": 32,
-      "seed": 42,
-      "t_total_sec": 43200.0
+      "seed": 42
     },
     "function": "sunnbear._core.benchmark.generate_mc_tuples"
   },
