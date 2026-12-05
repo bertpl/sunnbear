@@ -5,23 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.27 (2026-12-05)
 
 ### Changed
 
 - Require max-div ≥ 0.22.0
 - Change `generate_mc_tuples` to take an `iteration_budget_factor` in place of `t_total_sec`, so that the same arguments give the same tuple set
 - Rebuild the MC tuple set with an iteration budget factor of 24; every test problem's characterization changes with it
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.26 (2026-12-04)
 
