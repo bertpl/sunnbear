@@ -17,10 +17,10 @@ class EffectOfC(StrEnum):
     SHIFTS_X = "shifts_x"  # f(x, c) = f(x - s*c, 0), for a constant s
     SHIFTS_Y = "shifts_y"  # f(x, c) = f(x, 0) + s*c, for a constant s
     SCALES_X = "scales_x"  # f(x, c) = f(x*k(c), 0), for a function k of c alone
-    # f(x, c) = f(x - s*c, 0), for a constant s, where that moves no end of the function's domain toward its interval
-    # bound; where it would move an end e toward its bound, f(e + (x - e)*k(c), 0) instead, with
-    # k(c) = (x0 - e)/(x0 + s*c - e) and x0 the root at c = 0: x is stretched about e, which stays in place, and the
-    # root moves to x0 + s*c as the shift would move it, so no end comes closer to its bound than at c = 0
+    # f(x, c) = f(x - s*c, 0), for a constant s, unless the shift moves an end e of the function's domain toward the
+    # nearer bound of the interval; then f(e + (x - e)*k(c), 0), with k(c) = (x0 - e)/(x0 + s*c - e) and x0 the root at
+    # c = 0: x is stretched about e, which stays in place, and the root moves to x0 + s*c as the shift would move it, so
+    # no end comes closer to its bound than at c = 0
     SHIFTS_X_DOMAIN_AWARE = "shifts_x_domain_aware"
 
     @property
@@ -38,7 +38,7 @@ class EffectOfC(StrEnum):
                 return "Scales the function along the x-axis."
             case EffectOfC.SHIFTS_X_DOMAIN_AWARE:
                 return (
-                    "Shifts the function along the x-axis, but stretches it about an end of its domain where the shift "
+                    "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift "
                     "would move that end toward the interval's bound."
                 )
             case _:

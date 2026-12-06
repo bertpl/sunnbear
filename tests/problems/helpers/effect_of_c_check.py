@@ -1,27 +1,30 @@
 """`follows_effect_of_c` checks, by evaluating a test problem's function, whether it applies ``c`` in a given way.
 
-For each way of `EffectOfC`, the derivative ``df/dc`` at ``c = 0`` takes a known form in terms of ``f`` and
-``df/dx``:
+For each way of `EffectOfC`, the derivative ``df/dc`` at ``c = 0``, or each of its 1-sided derivatives where it has
+none, takes a known form in terms of ``f`` and ``df/dx``:
 
 - shifting x by ``s*c``: ``df/dc = -s*df/dx``;
 - scaling x by a factor ``k(c)``: ``df/dc = k'(0)*x*df/dx``;
 - shifting the function's value by ``s*c``: ``df/dc = s``;
-- shifting x, but stretching it about an end of the function's domain where the shift would move that end toward its
-  bound: ``f`` has no derivative in ``c`` at ``c = 0``, because 1 side of ``c = 0`` shifts x and the other stretches
-  it; each side's 1-sided derivative has the form of an affine map of x, ``df/dc = (k1*x + k0)*df/dx``, and the 2
-  sides' derivatives differ.
+- shifting x, but stretching it about an end of the function's domain where the shift would move that end toward the
+  interval's bound: ``f`` has no derivative in ``c`` at ``c = 0``, because the 2 sides of ``c = 0`` move x in
+  different ways, a shift on one side and a stretch on the other, or stretches about the 2 ends of the domain; on each
+  side, the 1-sided derivative has the form ``df/dc = (k1*x + k0)*df/dx``, and the 2 sides' derivatives differ.
 
 A formula whose ``c`` moves x may also multiply the function's values by a positive factor ``g(c)``, which moves no
 root; the factor adds a term ``g'(0)*f`` to ``df/dc``.
 
 The check runs in these steps:
 
-- it estimates the derivatives at ``c = 0``, at x-values across the interval: by central differences, and in ``c``
-  for the domain-aware way by 1-sided differences of 2nd order, 1 per side of ``c = 0``;
+- it estimates the derivatives at ``c = 0``, at x-values across the interval, by central differences; for
+  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, it estimates ``df/dc`` by a 1-sided difference of 2nd order on each side of
+  ``c = 0``;
 - it fits the coefficients of the way's form of ``df/dc`` to the differences, weighting each x-value by the inverse of
   its difference in c: a function's values can span many orders of magnitude across its interval, as an exponential's
   do, so each residual must count relative to the difference at its x-value;
-- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`.
+- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`, and, for
+  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, when the 2 sides' differences in c differ by more than `_RESIDUAL_RTOL` relative
+  to the larger of the 2 at some x-value.
 
 The check repeats this procedure with the step sizes of its differences multiplied by each scale of `_STEP_SCALES`,
 from the largest down, and accepts the way at the first scale at which every residual stays within `_RESIDUAL_RTOL`.
@@ -49,8 +52,8 @@ _X_STEP_FRACTION = 1e-6
 # below _RESIDUAL_RTOL also where c moves x only by c/n^2 at a degree n above 1000, and small enough that the
 # differences' truncation error does too.
 _C_STEP = 1e-4
-# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in it, that a
-# difference must reach to count: a smaller difference is mostly rounding error.
+# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value that the difference
+# combines, that a difference must reach to count: a smaller difference is mostly rounding error.
 _MIN_SIGNIFICANT_ULPS = 1e4
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to the difference in c there, that still
 # counts as a fit.
@@ -65,7 +68,8 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
     """Return whether `candidate`'s function applies ``c`` as `effect_of_c` says, judged across its interval.
 
     Returns:
-        True if every residual stays within `_RESIDUAL_RTOL` at any scale of `_STEP_SCALES`. Otherwise:
+        True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL` and, for
+        `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the 2 sides' differences in c differ. Otherwise:
 
         - False if at least 1 scale decides;
         - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every scale.
@@ -88,7 +92,7 @@ def _follows_effect_of_c_at_step_scale(
 ) -> bool | None:
     """Return the check's verdict with its steps in x and c multiplied by `step_scale`, or None if it cannot decide."""
     # --- differences at each x-value ------------
-    # a side of +1 or -1 takes the 1-sided difference in c above or below c = 0, a side of 0 the central difference
+    # the domain-aware way has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
     if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
         sides = (1, -1)
     else:
@@ -118,16 +122,16 @@ def _follows_effect_of_c_at_step_scale(
     is_fit_per_side = [_fits_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c]
     if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
         # where the 2 sides' differences agree, the function only shifts or scales x
-        above, below = differences_c
-        weights = 1.0 / np.maximum(np.abs(above), np.abs(below))
-        do_sides_differ = bool(np.max(np.abs(above - below) * weights) > _RESIDUAL_RTOL)
-        return all(is_fit_per_side) and do_sides_differ
+        difference_above, difference_below = differences_c
+        weights = 1.0 / np.maximum(np.abs(difference_above), np.abs(difference_below))
+        are_sides_different = bool(np.max(np.abs(difference_above - difference_below) * weights) > _RESIDUAL_RTOL)
+        return all(is_fit_per_side) and are_sides_different
     else:
         return is_fit_per_side[0]
 
 
 def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: float, side: int) -> float | None:
-    """Return about ``2*h_c`` times ``df/dc`` at ``c = 0``, or None where it is not significant.
+    """Return about ``2*h_c`` times ``df/dc`` at ``c = 0``, or None where the difference is not significant.
 
     A `side` of 0 takes the central difference ``f(x, h_c) - f(x, -h_c)``; a side of +1 or -1 takes the 1-sided
     difference of 2nd order from that side, ``side*(-3*f(x, 0) + 4*f(x, side*h_c) - f(x, 2*side*h_c))``.
@@ -144,9 +148,10 @@ def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: f
 def _fits_form(
     effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, difference_x: np.ndarray, difference_c: np.ndarray
 ) -> bool:
-    """Return whether the differences in c fit the form of `effect_of_c`'s ``df/dc``, with a term that moves x.
+    """Return whether the differences in c fit the form of `effect_of_c`'s ``df/dc``, and, for a way that moves x,
+    whether the terms that move x are significant.
 
-    For the domain-aware way, the form is that of 1 side of ``c = 0``.
+    For `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the form is the one that holds on 1 side of ``c = 0``.
     """
     match effect_of_c:
         case EffectOfC.SHIFTS_Y:
@@ -173,13 +178,14 @@ def _fits_form(
     if n_x_terms == 0:
         has_x_term_where_needed = True
     else:
-        x_part = terms[:, :n_x_terms] @ coefficients[:n_x_terms]
-        has_x_term_where_needed = bool(np.max(np.abs(x_part) * weights) > _RESIDUAL_RTOL)
+        fitted_x_terms = terms[:, :n_x_terms] @ coefficients[:n_x_terms]
+        has_x_term_where_needed = bool(np.max(np.abs(fitted_x_terms) * weights) > _RESIDUAL_RTOL)
     return is_fit and has_x_term_where_needed
 
 
 def _significant_difference(difference: float, values: tuple[float, ...]) -> float | None:
-    """Return `difference`, a combination of `values`, or None where it is not finite or not well above rounding.
+    """Return `difference`, a combination of `values`, or None where `difference` is not finite or not well above
+    rounding.
 
     The difference is not divided by its step: the steps are the same at every x-value, so they only scale the fit's
     coefficients.
