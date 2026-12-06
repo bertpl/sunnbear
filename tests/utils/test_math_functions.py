@@ -10,10 +10,14 @@ from sunnbear._core.utils.math_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    expm1_minus_argument,
+    log_normal_cdf,
+    log_normal_cdf_ratio,
     logistic,
     noise,
     normal_cdf,
     normal_cdf_difference,
+    normal_mills_ratio,
     normal_noise,
     real_root,
     sign,
@@ -147,6 +151,79 @@ def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_
     assert difference_function(y, 0.0) == 0.0
     assert difference_function(y, 1e-300) > 0.0
     assert difference_function(y, -1e-300) < 0.0
+
+
+@pytest.mark.parametrize("y", _Y_VALUES)
+def test_log_normal_cdf_agrees_with_mpmath(y):
+    """`log_normal_cdf` is within 1e-14 of mpmath's ``log Phi(y)``, relatively, also where ``Phi(y)`` underflows."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.log(mpmath.ncdf(mpmath.mpf(y))))
+
+    # --- act --------------------------
+    value = log_normal_cdf(y)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=1e-300)
+
+
+@pytest.mark.parametrize("y", [-800.0, -40.0, -5.7, -3.7, -0.2, 0.0])
+def test_normal_mills_ratio_agrees_with_mpmath(y):
+    """`normal_mills_ratio` is within 1e-14 of mpmath's ``Phi(y)/phi(y)``, relatively, on both sides of the switch to
+    the continued fraction near -5.66."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.ncdf(mpmath.mpf(y)) / mpmath.npdf(mpmath.mpf(y)))
+
+    # --- act --------------------------
+    value = normal_mills_ratio(y)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
+
+
+@pytest.mark.parametrize("y, dy", _DIFFERENCE_ARGUMENTS)
+def test_log_normal_cdf_ratio_agrees_with_mpmath(y, dy):
+    """`log_normal_cdf_ratio` is within 1e-12 of mpmath's ``log(Phi(y + dy)/Phi(y))``, relatively, also where ``dy`` is
+    so small that dividing the 2 values in float64 would round the ratio to 1."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        # a ratio close to 1 as log1p of the difference over Phi(y), with the difference from the tail on the side of y,
+        # so that it keeps its digits in mpmath too; a ratio far from 1 as the difference of the 2 logarithms
+        ratio_minus_1 = _mpmath_normal_cdf_difference(mpmath.mpf(y), mpmath.mpf(dy)) / mpmath.ncdf(mpmath.mpf(y))
+        if ratio_minus_1 > -0.5:
+            expected = float(mpmath.log1p(ratio_minus_1))
+        else:
+            expected = float(mpmath.log(mpmath.ncdf(mpmath.mpf(y + dy))) - mpmath.log(mpmath.ncdf(mpmath.mpf(y))))
+
+    # --- act --------------------------
+    value = log_normal_cdf_ratio(y, dy)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-12, abs=1e-300)
+
+
+@pytest.mark.parametrize("y", [-30.0, -3.7, 0.0, 3.7])
+def test_log_normal_cdf_ratio_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(y):
+    """`log_normal_cdf_ratio` is exactly 0 at ``dy = 0``, and has the sign of ``dy`` next to it, as ``Phi`` rises."""
+    assert log_normal_cdf_ratio(y, 0.0) == 0.0
+    assert log_normal_cdf_ratio(y, 1e-15) > 0.0
+    assert log_normal_cdf_ratio(y, -1e-15) < 0.0
+
+
+@pytest.mark.parametrize("t", [-30.0, -1.5, -1.0, -0.999, -1e-9, 0.0, 1e-12, 0.3, 0.999, 1.0, 2.5, 30.0])
+def test_expm1_minus_argument_agrees_with_mpmath(t):
+    """`expm1_minus_argument` is within 1e-14 of mpmath's ``e^t - 1 - t``, relatively, on both sides of the switch from
+    the Taylor series at ``|t| = 1``."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.expm1(mpmath.mpf(t)) - mpmath.mpf(t))
+
+    # --- act --------------------------
+    value = expm1_minus_argument(t)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
 
 
 @pytest.mark.parametrize("x", [-0.5, -7.0, -12.0])

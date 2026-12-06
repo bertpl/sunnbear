@@ -1,0 +1,91 @@
+"""This formula is the normal density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+    DENSITY_PARAM_CONDITIONS,
+    DISTANCE_FROM_ROOT_NOTE,
+    LOG_RATIO_NOTE,
+    ROOT_AND_BOUND_PARAMS,
+    density_difference,
+    distance_from_root,
+    is_density_param_tuple_valid,
+)
+from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+
+from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+
+
+class NormalDensity(Formula):
+    """`NormalDensity` is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p(y) = exp(-y^2/2)``, the normal density.
+
+    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `distance_from_root`,
+    the formula computes ``p(r)*expm1(D)``, with ``D = -u*(2*r + u)/2``.
+    """
+
+    number = (2, 10, 1, 1)
+    name = "Normal density"
+    params = ROOT_AND_BOUND_PARAMS
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{p}(\x)", r"e^{-\x^2/2}"),
+            (r"\tmp{u}", r"\x - \c - \param{r}"),
+            (r"\tmp{D}", r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u})"),
+        ),
+        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
+        interval=r"[\param{a}, \param{b}]",
+        summary=r"The normal density, a Gaussian bell, shifted down by its value at the root, which lies on a flank.",
+        notes=(
+            r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
+            r"$1 / \sqrt{2 \pi}$.",
+            LOG_RATIO_NOTE,
+            DISTANCE_FROM_ROOT_NOTE,
+            SYMMETRIC_DENSITY_NOTE,
+            r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
+            r"falls below $2^{-1000}$.",
+        ),
+        param_conditions=DENSITY_PARAM_CONDITIONS,
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
+        """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
+        u = distance_from_root(x, c, r)
+        return density_difference(-0.5 * r * r, -0.5 * (r + u) ** 2, -0.5 * u * (2.0 * r + u))
+
+    def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 2 recipes of the left flank, with ``|r|`` up to 10^1.5.
+
+        From ``r = -10^1.58`` on, the level ``p(r)`` lies below ``2^-1000``; the recipes end a few steps earlier, at the
+        rounder exponent 1.5.
+        """
+        return whole_line_recipes(n_tuples_left=(500, 500), highest_log10_r_on_left_flank=1.5)
+
+    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return is_density_param_tuple_valid(self._compiled_formula(), (r, a, b), log_level=-0.5 * r * r)
+
+    test_cases = (
+        FormulaTestCase.value(params={"r": -1.5, "a": -3.0, "b": -1.0}, x=-1.0, c=0.5, expected=0.0),  # the root
+        # p(0) - p(-1) = 1 - exp(-1/2)
+        FormulaTestCase.value(
+            params={"r": -1.0, "a": -2.0, "b": 0.5}, x=0.0, c=0.0, expected=-math.expm1(-0.5), rtol=1e-14
+        ),
+        # p(-3) - p(-1), with x - c = -3
+        FormulaTestCase.value(
+            params={"r": -1.0, "a": -4.0, "b": 0.5},
+            x=-2.5,
+            c=0.5,
+            expected=math.exp(-4.5) - math.exp(-0.5),
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"r": -1.0, "a": -0.5, "b": 0.5}),  # a > r
+        FormulaTestCase.invalid(params={"r": -1.0, "a": -2.0, "b": 2.0}),  # the 2nd root, at 1, inside
+        FormulaTestCase.invalid(params={"r": -40.0, "a": -41.0, "b": -39.0}),  # the level exp(-800), below 2^-1000
+        FormulaTestCase.interval_bounds(params={"r": -1.0, "a": -2.0, "b": 0.5}, expected=(-2.0, 0.5)),
+    )

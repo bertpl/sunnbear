@@ -1,0 +1,34 @@
+"""This category holds the probability densities whose support is the whole real line.
+
+Each formula takes the root on a flank of the density, and its recipes split where a logarithmic axis of a bound
+cannot cross 0: the interval ends before the density's origin ``x = 0``, or passes it. For the densities whose mode
+lies at the origin, the 2nd case puts the mode inside the interval at ``c = 0``.
+
+A symmetric density takes the root on its left flank only, because its right flank gives the mirror images; the
+skewed densities take the root on both flanks.
+"""
+
+from sunnbear._core.problems.core import FormulaCategory
+
+from . import (
+    f01_normal_density,
+    f02_student_s_t_density,
+    f03_cauchy_density,
+    f04_logistic_density,
+    f05_laplace_density,
+    f06_gumbel_density,
+    f07_generalized_normal_density,
+    f08_skew_normal_density,
+    f09_exponentially_modified_gaussian_density,
+)
+
+
+class WholeLineSupport(FormulaCategory):
+    """`WholeLineSupport` is the category of the probability densities whose support is the whole real line."""
+
+    number = (2, 10, 1)
+    name = "Whole-line support"
+    description = (
+        "Densities defined on the whole real line, with the root on a flank and the interval before or past the "
+        "density's origin."
+    )

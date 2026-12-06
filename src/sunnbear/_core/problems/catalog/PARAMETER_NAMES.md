@@ -34,6 +34,7 @@ The first rule that applies gives the names:
 | `m` | a slope | `m*x + (1 - m)*x^p` |
 | `d` | a distance: how far a pole, a kink or the edge of the domain lies from a reference point | `sqrt(x + 1 + d)` |
 | `x0` | the location of a feature on the x-axis | a step at `x0` |
+| `r` | the location of the root on the x-axis of the function's own definition, at `c = 0` | `p(x - c) - p(r)`, a density shifted down by its value at `r` |
 | `y0` | a reference value on the y-axis, from which a distance `d` is measured | the level `y0 + d`, a distance `d` above a plateau at `y0` |
 | `eps` | the size of a small perturbation | `x + eps*sin(x/eps)` |
 

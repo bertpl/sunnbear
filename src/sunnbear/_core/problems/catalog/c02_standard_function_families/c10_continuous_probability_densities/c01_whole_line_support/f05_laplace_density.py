@@ -1,0 +1,90 @@
+"""This formula is the Laplace density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+    DENSITY_PARAM_CONDITIONS,
+    DISTANCE_FROM_ROOT_NOTE,
+    LOG_RATIO_NOTE,
+    ROOT_AND_BOUND_PARAMS,
+    density_difference,
+    distance_from_root,
+    is_density_param_tuple_valid,
+)
+from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+
+from .helpers import SYMMETRIC_DENSITY_NOTE, abs_value_difference, whole_line_recipes
+
+
+class LaplaceDensity(Formula):
+    """`LaplaceDensity` is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p(y) = exp(-|y|)``, the Laplace density.
+
+    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `distance_from_root`,
+    the formula computes ``p(r)*expm1(D)``, with ``D = -(|r + u| - |r|)`` from `abs_value_difference`.
+    """
+
+    number = (2, 10, 1, 5)
+    name = "Laplace density"
+    params = ROOT_AND_BOUND_PARAMS
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{p}(\x)", r"e^{-|\x|}"),
+            (r"\tmp{u}", r"\x - \c - \param{r}"),
+            (r"\tmp{D}", r"-(|\param{r} + \tmp{u}| - |\param{r}|)"),
+        ),
+        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
+        interval=r"[\param{a}, \param{b}]",
+        summary=(
+            r"The Laplace density, 2 exponential flanks that meet at a kink at the mode, shifted down by its value at "
+            r"the root, which lies on a flank."
+        ),
+        notes=(
+            r"$\fn{p}$ is the density of the standard Laplace distribution without its normalizing constant $1/2$.",
+            LOG_RATIO_NOTE,
+            DISTANCE_FROM_ROOT_NOTE,
+            SYMMETRIC_DENSITY_NOTE,
+            r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to "
+            r"those of the exponential function; they stay, since the selection of the benchmark suites handles "
+            r"near-duplicates.",
+        ),
+        param_conditions=DENSITY_PARAM_CONDITIONS,
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
+        """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
+        u = distance_from_root(x, c, r)
+        return density_difference(-abs(r), -abs(r + u), -abs_value_difference(r, u))
+
+    def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 2 recipes of the left flank."""
+        return whole_line_recipes(n_tuples_left=(400, 500))
+
+    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return is_density_param_tuple_valid(self._compiled_formula(), (r, a, b), log_level=-abs(r))
+
+    test_cases = (
+        FormulaTestCase.value(params={"r": -1.5, "a": -3.0, "b": -1.0}, x=-1.0, c=0.5, expected=0.0),  # the root
+        # p(0) - p(-1) = 1 - e^-1
+        FormulaTestCase.value(
+            params={"r": -1.0, "a": -2.0, "b": 0.5}, x=0.0, c=0.0, expected=-math.expm1(-1.0), rtol=1e-14
+        ),
+        # p(2) - p(-1), across the mode, with x - c = 2
+        FormulaTestCase.value(
+            params={"r": -1.0, "a": -2.0, "b": 0.9},
+            x=2.5,
+            c=0.5,
+            expected=math.exp(-2.0) - math.exp(-1.0),
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"r": -1.0, "a": -0.5, "b": 0.5}),  # a > r
+        FormulaTestCase.invalid(params={"r": -1.0, "a": -2.0, "b": 2.0}),  # the 2nd root, at 1, inside
+        FormulaTestCase.invalid(params={"r": -700.0, "a": -701.0, "b": -699.0}),  # the level e^-700, below 2^-1000
+        FormulaTestCase.interval_bounds(params={"r": -1.0, "a": -2.0, "b": 0.5}, expected=(-2.0, 0.5)),
+    )

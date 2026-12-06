@@ -53,6 +53,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   subset left of the origin.
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
+# - A formula of 2.10.1 has 2 subsets with the root on the left flank, and the skewed ones 2 more on the right flank;
+#   the subsets share no tuple, because each holds 1 sign of a bound. Each keeps only its valid tuples: those with
+#   ``a < r < b``, a level of at least 2^-1000, and an interval that leaves out the 2nd root. That leaves about 1 tuple
+#   in 3, and fewer where the interval passes the origin of a skewed density.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -117,6 +121,15 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 9, 4), 250 + 250 + 100, id="exponential_linear_unit"),
     pytest.param((2, 9, 5), 250 + 141 + 100, id="mish"),
     pytest.param((2, 9, 6), 250 + 250 + 100, id="softsign"),
+    pytest.param((2, 10, 1, 1), 168 + 168, id="normal_density"),
+    pytest.param((2, 10, 1, 2), 123 + 154, id="student_s_t_density"),
+    pytest.param((2, 10, 1, 3), 125 + 158, id="cauchy_density"),
+    pytest.param((2, 10, 1, 4), 125 + 158, id="logistic_density"),
+    pytest.param((2, 10, 1, 5), 125 + 158, id="laplace_density"),
+    pytest.param((2, 10, 1, 6), 73 + 85 + 95 + 84, id="gumbel_density"),
+    pytest.param((2, 10, 1, 7), 150 + 150, id="generalized_normal_density"),
+    pytest.param((2, 10, 1, 8), 96 + 96 + 98 + 106, id="skew_normal_density"),
+    pytest.param((2, 10, 1, 9), 87 + 92 + 74 + 79, id="exponentially_modified_gaussian_density"),
 ]
 
 
