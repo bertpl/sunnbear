@@ -26,7 +26,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import PERIODIC_PARAM_CONDITION, is_periodic_root_and_interval_valid, periodic_recipes
+from .helpers import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid, periodic_recipes
 
 
 class VonMisesDensity(Formula):
@@ -73,12 +73,7 @@ class VonMisesDensity(Formula):
             r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
             r"$\param{d1} \le 1$, or extends past it.",
         ),
-        param_conditions=(
-            r"$\param{kappa} > 0$",
-            r"$0 < \param{r} < \pi$, the root on the falling flank",
-            PERIODIC_PARAM_CONDITION,
-            *DENSITY_PARAM_CONDITIONS,
-        ),
+        param_conditions=(r"$\param{kappa} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 

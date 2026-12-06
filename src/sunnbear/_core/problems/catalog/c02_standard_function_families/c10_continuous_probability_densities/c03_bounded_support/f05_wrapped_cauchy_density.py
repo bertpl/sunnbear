@@ -24,20 +24,20 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import PERIODIC_PARAM_CONDITION, is_periodic_root_and_interval_valid, periodic_recipes
+from .helpers import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid, periodic_recipes
 
 
 class WrappedCauchyDensity(Formula):
     """`WrappedCauchyDensity` is ``p(x - c) - p(r)``, with ``p(y) = 1/(sinh(gamma/2)^2 + sin(y/2)^2)``.
 
-    ``p`` is the wrapped Cauchy density, with its mode at 0. ``gamma`` is the scale of the Cauchy density that it wraps
-    around the circle: a narrow peak when small, a flat wave when large. The category's docstring describes the form
-    and the other parameters.
+    ``p`` is the wrapped Cauchy density, with its mode at 0. ``gamma`` is the scale of the Cauchy density that ``p``
+    wraps around the circle: a narrow peak when small, a flat wave when large. The category's docstring describes the
+    form and the other parameters.
 
-    The difference of the 2 values of ``p`` is a product, so with ``u = x - c - r`` from `offset_from_root` and
-    ``y = r + u``, the formula computes it as ``-sin(u/2)*sin(r + u/2)*p(y)*p(r)``, from
-    ``sin(r/2)^2 - sin(y/2)^2 = -sin(u/2)*sin(r + u/2)``, so that it keeps full precision next to the root, where ``u``
-    is small.
+    With ``u = x - c - r`` from `offset_from_root` and ``y = r + u``, the identity
+    ``sin(r/2)^2 - sin(y/2)^2 = -sin(u/2)*sin(r + u/2)`` turns the difference of the 2 values of ``p`` into the product
+    ``-sin(u/2)*sin(r + u/2)*p(y)*p(r)``. The formula computes that product, which keeps full precision next to the
+    root, where ``u`` is small.
     """
 
     number = (2, 10, 3, 5)
@@ -76,12 +76,7 @@ class WrappedCauchyDensity(Formula):
             r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; "
             r"they stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
         ),
-        param_conditions=(
-            r"$\param{gamma} > 0$",
-            r"$0 < \param{r} < \pi$, the root on the falling flank",
-            PERIODIC_PARAM_CONDITION,
-            *DENSITY_PARAM_CONDITIONS,
-        ),
+        param_conditions=(r"$\param{gamma} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 

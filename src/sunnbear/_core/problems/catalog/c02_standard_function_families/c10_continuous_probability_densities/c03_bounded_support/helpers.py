@@ -30,8 +30,12 @@ ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
     ),
 )
 
-# Every periodic density adds this parameter condition to those in `DENSITY_PARAM_CONDITIONS`.
-PERIODIC_PARAM_CONDITION = r"the interval spans less than 1 period, $(\param{d1} + \param{d2}) \param{r} < 2 \pi$"
+# Every periodic density adds these parameter conditions, which `is_periodic_root_and_interval_valid` checks, to
+# those in `DENSITY_PARAM_CONDITIONS`.
+PERIODIC_PARAM_CONDITIONS = (
+    r"$0 < \param{r} < \pi$, the root on the falling flank",
+    r"the interval spans less than 1 period, $(\param{d1} + \param{d2}) \param{r} < 2 \pi$",
+)
 
 # This is the step of the recipes' logarithmic axes.
 LOG10_STEP = 0.05
@@ -40,12 +44,12 @@ LOG10_STEP = 0.05
 # support ends:
 # - of d2, to the upper bound; it starts at 10^-6, so that for a root next to the lower end, where upper end - r is
 #   about the support's width, the upper bound comes as close to the root as the lower bound does; its last value, 1,
-#   puts the bound on the upper end; it steps by 10^0.1, so that its 61 values keep a subset grid's smallest size at 100
-#   tuples, which the formulas' budgets need;
+#   puts the bound on the upper end; it steps by 10^0.1, so that its 61 values keep the smallest `n_tuples` that a
+#   `ParamSubsetGrid` accepts at or below 100, the fewest tuples of any recipe of these formulas;
 # - of d1, to a lower bound inside the support; this range ends 1 step before d1 = 1, which puts the bound on the lower
 #   end.
-LOG10_RANGE_OF_D2 = (-6.0, 0.0)
-LOG10_STEP_OF_D2 = 0.1
+LOG10_RANGE_OF_D2_TWO_ENDED = (-6.0, 0.0)
+LOG10_STEP_OF_D2_TWO_ENDED = 0.1
 LOG10_RANGE_OF_D1_INSIDE = (-2.0, -0.05)
 
 # These are the ranges of the periodic densities' exponents, with the root on the falling flank, r > 0; the distances
@@ -115,9 +119,12 @@ def two_ended_recipe(
         d1_axis = ParamAxis("d1", 1.0, 1.0, 1.0)
     else:
         d1_axis = ParamAxis("d1", *LOG10_RANGE_OF_D1_INSIDE, LOG10_STEP, ParamNotation.POW10)
-    axes = (*shape_axes, r_axis, d1_axis, ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP_OF_D2, ParamNotation.POW10))
-    swept = [axis.param_name for axis in axes if len(axis.values()) > 1]
-    swept_latex = ", ".join(rf"$\param{{{name}}}$" for name in swept[:-1]) + rf" and $\param{{{swept[-1]}}}$"
+    d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2_TWO_ENDED, LOG10_STEP_OF_D2_TWO_ENDED, ParamNotation.POW10)
+    axes = (*shape_axes, r_axis, d1_axis, d2_axis)
+    swept_param_names = [axis.param_name for axis in axes if len(axis.values()) > 1]
+    swept_latex = ", ".join(rf"$\param{{{name}}}$" for name in swept_param_names[:-1]) + (
+        rf" and $\param{{{swept_param_names[-1]}}}$"
+    )
     summary = f"{summary_start}: {swept_latex}."
     if reason:
         summary += " " + reason

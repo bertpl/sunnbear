@@ -38,7 +38,8 @@ class IrwinHallDensity(Formula):
     """`IrwinHallDensity` is ``p(y) - p(r)``, with ``p = M_n``, the Irwin-Hall density on ``[0, n]``.
 
     ``M_n`` is the density of the sum of ``n`` independent random variables uniform on ``[0, 1]``. It is a polynomial
-    of degree ``n - 1`` between each 2 consecutive integers, its knots, where its ``(n - 1)``th derivative jumps.
+    of degree ``n - 1`` between each 2 consecutive integers; those integers are its knots, where its ``(n - 1)``th
+    derivative jumps.
 
     The textbook sum ``sum((-1)^k*C(n, k)*(y - k)^(n - 1))/(n - 1)!`` cancels badly as ``n`` grows, so the formula
     evaluates ``M_n`` by the B-spline recursion of `_irwin_hall_density`, whose terms are all positive, and the
@@ -83,14 +84,14 @@ class IrwinHallDensity(Formula):
             r"$M_1$, the indicator of $[0, 1)$, up to $\fn{p} = M_{\param{n}}$; the recursion's terms are all "
             r"positive.",
             r"Where $|\tmp{u}| \le 1$, the code computes the difference of the 2 values of $\fn{p}$ by a recursion of "
-            r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that it keeps full precision "
-            r"next to the root; further out, it subtracts the 2 values.",
+            r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that the difference keeps full "
+            r"precision next to the root; further out, the code subtracts the 2 values.",
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\fn{p}$ is 0 at both ends of its support, for $\param{n} \ge 2$.",
             r"The exponents of $\param{r}$ on its logarithmic axis are offset from the multiples of 0.05, so that the "
-            r"axis holds neither 1 nor 10, both knots; the recipe of the root at a knot puts it on an integer.",
+            r"axis holds neither of the knots 1 and 10; a separate recipe puts the root on a knot.",
             r"The knots are visible in the graph of $\fn{p}$ only for $\param{n} \le 3$; for a larger $\param{n}$, "
             r"$\fn{p}$ is a smooth bell, and $\param{n}$ changes mainly its lower tail, the power "
             r"$\x^{\param{n} - 1} / (\param{n} - 1)!$.",
@@ -229,9 +230,9 @@ def _irwin_hall_density_difference(n: int, y: float, r: float, u: float) -> floa
     Every term is a multiple of ``u``, so the difference keeps full precision next to the root. For a larger ``|u|``
     that recursion's terms grow far beyond the difference, and the function subtracts the 2 values of ``M_n``.
 
-    `u`, not ``y``, decides on which side of a knot ``y`` lies in ``M_1``, where the recursion starts: next to a root
-    on a knot, ``y`` can round onto the knot while ``u`` is not 0, and the side of ``y`` must agree with the sign of
-    ``u``.
+    The sign of ``u``, not the value of ``y``, decides on which side of a knot ``y`` lies when the recursion sets up
+    ``M_1``: next to a root on a knot, ``y`` can round onto the knot while ``u`` is not 0, and the side of ``y`` must
+    agree with the sign of ``u``.
     """
     if abs(u) > 1.0:
         return _irwin_hall_density(n, y) - _irwin_hall_density(n, r)

@@ -41,8 +41,9 @@ from .helpers import (
 class BetaDensity(Formula):
     """`BetaDensity` is ``p(y) - p(r)``, with ``p(y) = y^(alpha - 1)*(1 - y)^(beta - 1)``, the beta density.
 
-    The support is ``[0, 1]``. ``alpha`` and ``beta`` are the exponents at the lower and the upper end: a pole below 1,
-    a zero above. The category's docstring describes the form and the other parameters.
+    The support is ``[0, 1]``. ``alpha`` and ``beta`` set the behavior at the lower and the upper end: a pole where the
+    parameter is below 1, a zero where it is above 1. The category's docstring describes the form and the other
+    parameters.
 
     With ``y``, ``1 - y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes
     ``p(r)*expm1(D)``, with ``D = (alpha - 1)*log(y/r) + (beta - 1)*log((1 - y)/(1 - r))``.
@@ -91,11 +92,12 @@ class BetaDensity(Formula):
             r"with a pole there is invalid.",
             r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
             r"mirror images in the upper half.",
-            r"Named cases with a recipe of their own, because the logarithmic axes of the exponents miss them and they "
-            r"add test problems of the lowest difficulty: the arcsine density at $\param{alpha} = \param{beta} = 1/2$, "
-            r"with a pole at each end; the Wigner semicircle at $\param{alpha} = \param{beta} = 3/2$, with an "
-            r"infinite slope at each end; and the PERT density with its mode at 1/4, at $\param{alpha} = 2$ and "
-            r"$\param{beta} = 4$, not the symmetric PERT density at 3 and 3.",
+            r"The named cases below have a recipe of their own, because the logarithmic axes of the exponents miss "
+            r"them and they add test problems of the lowest difficulty.",
+            r"The arcsine density, at $\param{alpha} = \param{beta} = 1/2$, has a pole at each end.",
+            r"The Wigner semicircle, at $\param{alpha} = \param{beta} = 3/2$, has an infinite slope at each end.",
+            r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric "
+            r"PERT density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
         ),
         param_conditions=(
             r"$\param{alpha} > 0$ and $\param{beta} > 0$",
@@ -187,7 +189,7 @@ class BetaDensity(Formula):
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.5, "d2": 0.5}, x=0.6, c=0.1, expected=0.0
         ),
-        # p(0.5) - p(0.6), at c = 0.2, where y = x*r/(r + c) = 0.8*0.6/0.8; p(y) = y*(1 - y)^3
+        # p(0.5) - p(0.6), at c = 0.2, where y = x*r/(r + c) = x*0.6/0.8 = 0.5; p(y) = y*(1 - y)^3
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.6, "d1": 0.5, "d2": 0.5},
             x=0.8 * 0.5 / 0.6,

@@ -13,8 +13,9 @@ normalizing constant, and ``y`` the position of ``x`` on that axis:
   support toward the nearer bound of the interval, x is stretched about that end instead
   (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), which also puts the root at ``x = r + c``.
 
-The distances are relative to ``|r|``, so that logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow
-relative to ``|r|`` at every ``r``.
+The distances are relative to ``|r|``, and ``d2`` of a density with 2 support ends to ``upper end - r``, so that
+logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow relative to the root's distance to the origin or
+the support's end at every ``r``.
 
 A bell has a 2nd root on its other flank, at the same level. A tuple is valid only when, at ``c = 0``, ``f`` has
 opposite signs at the 2 bounds, which leaves that 2nd root out of the interval.
