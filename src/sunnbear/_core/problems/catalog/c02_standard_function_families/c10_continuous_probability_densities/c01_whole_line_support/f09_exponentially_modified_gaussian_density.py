@@ -7,10 +7,12 @@ import numba
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     DISTANCE_FROM_ROOT_NOTE,
+    INTERVAL_AROUND_ROOT,
     LOG_RATIO_NOTE,
-    ROOT_AND_BOUND_PARAMS,
+    ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     distance_from_root,
+    interval_around_root,
     is_density_param_tuple_valid,
 )
 from sunnbear._core.problems.core import (
@@ -35,7 +37,7 @@ _LOWEST_ARGUMENT_OF_PLAIN_LOG = -5.0
 
 
 class ExponentiallyModifiedGaussianDensity(Formula):
-    """`ExponentiallyModifiedGaussianDensity` is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p`` the EMG density.
+    """`ExponentiallyModifiedGaussianDensity` is ``p(x - c) - p(r)``, with ``p`` the EMG density.
 
     ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` is the density of a standard normal variable plus an
     exponential one of rate ``lambda``, at ``mu = 0`` and ``sigma = 1``, without its factor ``lambda``; ``Phi`` is the
@@ -57,7 +59,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
                 "value, the normal density as it grows."
             ),
         ),
-        *ROOT_AND_BOUND_PARAMS,
+        *ROOT_AND_DISTANCE_PARAMS,
     )
     presentation = FormulaPresentation(
         definitions=(
@@ -72,7 +74,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=r"[\param{a}, \param{b}]",
+        interval=INTERVAL_AROUND_ROOT,
         summary=(
             r"The exponentially modified Gaussian density, a bell with a long exponential tail on the right, shifted "
             r"down by its value at the root, which lies on either flank."
@@ -95,47 +97,52 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     effect_of_c = EffectOfC.SHIFTS_X
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, lambda_: float, r: float, a: float, b: float) -> float:
+    def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = distance_from_root(x, c, r)
         log_ratio = -lambda_ * u + log_normal_cdf_ratio(r - lambda_, u)
         return density_difference(_log_density(r, lambda_), _log_density(r + u, lambda_), log_ratio)
 
-    def interval_bounds(self, lambda_: float, r: float, a: float, b: float) -> tuple[float, float]:
-        """Return the interval ``[a, b]``."""
-        return (a, b)
+    def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
+        return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes of both flanks, with ``lambda_`` from 10^-2 to 10^1."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("lambda_", -2.0, 1.0, 0.02, ParamNotation.POW10),),
-            n_tuples_left=(300, 200),
-            n_tuples_right=(400, 400),
+            n_tuples_left=(200, 200),
+            n_tuples_right=(200, 200),
             origin_name="the origin",
         )
 
-    def is_param_tuple_valid(self, lambda_: float, r: float, a: float, b: float) -> bool:
+    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if not lambda_ > 0.0:
             return False
         else:
             log_level = _log_density(r, lambda_)
-            return is_density_param_tuple_valid(self._compiled_formula(), (lambda_, r, a, b), log_level=log_level)
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (lambda_, r, d1, d2),
+                interval=interval_around_root(r, d1, d2),
+                log_level=log_level,
+            )
 
     test_cases = (
-        FormulaTestCase.value(params={"lambda_": 1.0, "r": -1.5, "a": -3.0, "b": -1.0}, x=-1.0, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={"lambda_": 1.0, "r": -1.5, "d1": 1.0, "d2": 0.5}, x=-1.0, c=0.5, expected=0.0),
         # p(1) - p(-1) at lambda = 1: e^(-1/2)*Phi(0) - e^(3/2)*Phi(-2)
         FormulaTestCase.value(
-            params={"lambda_": 1.0, "r": -1.0, "a": -2.0, "b": 0.5},
+            params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5},
             x=1.5,
             c=0.5,
             expected=0.5 * math.exp(-0.5) - math.exp(1.5) * 0.5 * math.erfc(math.sqrt(2.0)),
             rtol=1e-13,
         ),
-        FormulaTestCase.invalid(params={"lambda_": 0.0, "r": -1.0, "a": -2.0, "b": 0.5}),
-        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "a": -0.5, "b": 0.5}),  # a > r
-        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "a": -2.0, "b": 5.0}),  # the 2nd root, inside
-        FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "a": -2.0, "b": 0.5}, expected=(-2.0, 0.5)),
+        FormulaTestCase.invalid(params={"lambda_": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5}),
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 6.0}),  # the 2nd root, inside
+        FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
 

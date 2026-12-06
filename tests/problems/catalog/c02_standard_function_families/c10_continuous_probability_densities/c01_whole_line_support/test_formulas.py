@@ -74,7 +74,8 @@ def test_formula_agrees_with_mpmath(formula_number):
         tuples = [t for t in recipe.tuples() if formula.is_param_tuple_valid(*t)]
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
             candidate = formula.build_candidate(param_values)
-            *shape_values, r, a, b = param_values
+            *shape_values, r, _, _ = param_values
+            a, b = formula.interval_bounds(*param_values)
             shape = shape_values[0] if shape_values else None
             x_values = [a, 0.5 * (a + r), r * (1.0 - 1e-9), r * (1.0 + 1e-12), 0.5 * (r + b), b]
             if a < 0.0 < b:

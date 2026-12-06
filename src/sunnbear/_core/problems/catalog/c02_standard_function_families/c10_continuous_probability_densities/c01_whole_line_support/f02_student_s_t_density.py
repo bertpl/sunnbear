@@ -7,10 +7,12 @@ import numba
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     DISTANCE_FROM_ROOT_NOTE,
+    INTERVAL_AROUND_ROOT,
     LOG_RATIO_NOTE,
-    ROOT_AND_BOUND_PARAMS,
+    ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     distance_from_root,
+    interval_around_root,
     is_density_param_tuple_valid,
 )
 from sunnbear._core.problems.core import (
@@ -28,7 +30,7 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
 
 class StudentsTDensity(Formula):
-    """`StudentsTDensity` is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``.
+    """`StudentsTDensity` is ``p(x - c) - p(r)``, with ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``.
 
     ``nu`` is the degrees of freedom: the tails fall as ``|y|^(-nu - 1)``. The category's docstring describes the form
     and the other parameters. With ``u = x - c - r`` from `distance_from_root`, the formula computes ``p(r)*expm1(D)``,
@@ -41,7 +43,7 @@ class StudentsTDensity(Formula):
         FormulaParam(
             "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
         ),
-        *ROOT_AND_BOUND_PARAMS,
+        *ROOT_AND_DISTANCE_PARAMS,
     )
     presentation = FormulaPresentation(
         definitions=(
@@ -54,7 +56,7 @@ class StudentsTDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=r"[\param{a}, \param{b}]",
+        interval=INTERVAL_AROUND_ROOT,
         summary=(
             r"Student's t density, a bell with power tails, shifted down by its value at the root, which lies on a "
             r"flank."
@@ -74,45 +76,50 @@ class StudentsTDensity(Formula):
     effect_of_c = EffectOfC.SHIFTS_X
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, nu: float, r: float, a: float, b: float) -> float:
+    def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = distance_from_root(x, c, r)
         log_ratio = -0.5 * (nu + 1.0) * math.log1p(u * (2.0 * r + u) / (nu + r * r))
         return density_difference(_log_density(r, nu), _log_density(r + u, nu), log_ratio)
 
-    def interval_bounds(self, nu: float, r: float, a: float, b: float) -> tuple[float, float]:
-        """Return the interval ``[a, b]``."""
-        return (a, b)
+    def interval_bounds(self, nu: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
+        return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank, with ``nu`` from 10^-1 to 10^2.5."""
         return whole_line_recipes(
-            shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),), n_tuples_left=(400, 500)
+            shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),), n_tuples_left=(200, 300)
         )
 
-    def is_param_tuple_valid(self, nu: float, r: float, a: float, b: float) -> bool:
+    def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if not nu > 0.0:
             return False
         else:
-            return is_density_param_tuple_valid(self._compiled_formula(), (nu, r, a, b), log_level=_log_density(r, nu))
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (nu, r, d1, d2),
+                interval=interval_around_root(r, d1, d2),
+                log_level=_log_density(r, nu),
+            )
 
     test_cases = (
-        FormulaTestCase.value(params={"nu": 3.0, "r": -1.5, "a": -3.0, "b": -1.0}, x=-1.0, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={"nu": 3.0, "r": -1.5, "d1": 1.0, "d2": 0.5}, x=-1.0, c=0.5, expected=0.0),
         # p(0) - p(-1) at nu = 1, the Cauchy density: 1 - 1/2
-        FormulaTestCase.value(params={"nu": 1.0, "r": -1.0, "a": -2.0, "b": 0.5}, x=0.0, c=0.0, expected=0.5),
+        FormulaTestCase.value(params={"nu": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, x=0.0, c=0.0, expected=0.5),
         # p(-3) - p(-1) at nu = 3: (1 + 3)^-2 - (1 + 1/3)^-2
         FormulaTestCase.value(
-            params={"nu": 3.0, "r": -1.0, "a": -4.0, "b": 0.5},
+            params={"nu": 3.0, "r": -1.0, "d1": 3.0, "d2": 1.5},
             x=-2.5,
             c=0.5,
             expected=1.0 / 16.0 - 9.0 / 16.0,
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"nu": 0.0, "r": -1.0, "a": -2.0, "b": 0.5}),
-        FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "a": -0.5, "b": 0.5}),  # a > r
-        FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "a": -2.0, "b": 2.0}),  # the 2nd root, at 1, inside
-        FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "a": -2.0, "b": 0.5}, expected=(-2.0, 0.5)),
+        FormulaTestCase.invalid(params={"nu": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5}),
+        FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
+        FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
+        FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
 

@@ -2,19 +2,34 @@
 
 from sunnbear._core.problems.core import FormulaParam
 
-# Every density formula's parameters end with these 3, after its shape parameters.
-ROOT_AND_BOUND_PARAMS = (
+# The parameters of a density formula whose interval is `interval_around_root`, after its shape parameters.
+ROOT_AND_DISTANCE_PARAMS = (
     FormulaParam("r", latex_symbol="r", meaning=r"The location of the root on the density's own x-axis, at $\c = 0$."),
-    FormulaParam("a", latex_symbol="a"),
-    FormulaParam("b", latex_symbol="b"),
+    FormulaParam(
+        "d1",
+        latex_symbol="d_1",
+        meaning=(
+            r"The distance from the root to the lower bound, as a multiple of $|\param{r}|$, the root's distance to 0."
+        ),
+    ),
+    FormulaParam(
+        "d2",
+        latex_symbol="d_2",
+        meaning=(
+            r"The distance from the root to the upper bound, as a multiple of $|\param{r}|$, the root's distance to 0."
+        ),
+    ),
 )
+
+# The interval that `interval_around_root` returns, in LaTeX.
+INTERVAL_AROUND_ROOT = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
 
 # The conditions that `is_density_param_tuple_valid` checks, in the order in which it checks them.
 DENSITY_PARAM_CONDITIONS = (
-    r"$\param{a} < \param{r} < \param{b}$",
+    r"$\param{d1} > 0$ and $\param{d2} > 0$",
     r"$\fn{p}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root",
-    r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd root, at "
-    r"the same level on the density's other flank",
+    r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval leaves out the 2nd root, at the same "
+    r"level on the density's other flank",
 )
 
 # The note of every formula that computes f from the logarithm of the ratio of the 2 values of p.

@@ -7,10 +7,12 @@ import numba
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     DISTANCE_FROM_ROOT_NOTE,
+    INTERVAL_AROUND_ROOT,
     LOG_RATIO_NOTE,
-    ROOT_AND_BOUND_PARAMS,
+    ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     distance_from_root,
+    interval_around_root,
     is_density_param_tuple_valid,
 )
 from sunnbear._core.problems.core import (
@@ -29,7 +31,7 @@ from .helpers import whole_line_recipes
 
 
 class SkewNormalDensity(Formula):
-    """`SkewNormalDensity` is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p(y) = exp(-y^2/2)*Phi(alpha*y)``.
+    """`SkewNormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)*Phi(alpha*y)``.
 
     ``Phi`` is the CDF of the standard normal distribution. ``alpha`` is the skewness: the normal density at 0, the
     half-normal density as it grows. The category's docstring describes the form and the other parameters. With
@@ -46,7 +48,7 @@ class SkewNormalDensity(Formula):
             latex_symbol=r"\alpha",
             meaning="The skewness: the normal density at 0, the half-normal density as it grows.",
         ),
-        *ROOT_AND_BOUND_PARAMS,
+        *ROOT_AND_DISTANCE_PARAMS,
     )
     presentation = FormulaPresentation(
         definitions=(
@@ -61,7 +63,7 @@ class SkewNormalDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=r"[\param{a}, \param{b}]",
+        interval=INTERVAL_AROUND_ROOT,
         summary=(
             r"The skew normal density, a Gaussian bell skewed to the right, shifted down by its value at the root, "
             r"which lies on either flank."
@@ -76,8 +78,8 @@ class SkewNormalDensity(Formula):
             r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
             r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
             r"a formula of its own.",
-            r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{alpha}$: a "
-            r"logarithmic axis of a bound cannot cross 0.",
+            r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "
+            r"which moves with $\param{alpha}$.",
             r"$\param{alpha}$ ends at $10^{1.5}$, where the left flank's level falls below $2^{-1000}$ for most "
             r"$\param{r}$.",
         ),
@@ -86,35 +88,37 @@ class SkewNormalDensity(Formula):
     effect_of_c = EffectOfC.SHIFTS_X
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, alpha: float, r: float, a: float, b: float) -> float:
+    def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = distance_from_root(x, c, r)
         log_ratio = -0.5 * u * (2.0 * r + u) + log_normal_cdf_ratio(alpha * r, alpha * u)
         return density_difference(_log_density(r, alpha), _log_density(r + u, alpha), log_ratio)
 
-    def interval_bounds(self, alpha: float, r: float, a: float, b: float) -> tuple[float, float]:
-        """Return the interval ``[a, b]``."""
-        return (a, b)
+    def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
+        return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes of both flanks, with ``alpha`` from 10^-1 to 10^1.5."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
-            n_tuples_left=(400, 300),
-            n_tuples_right=(500, 700),
+            n_tuples_left=(200, 200),
+            n_tuples_right=(200, 200),
             origin_name="the origin",
         )
 
-    def is_param_tuple_valid(self, alpha: float, r: float, a: float, b: float) -> bool:
+    def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         log_level = _log_density(r, alpha)
-        return is_density_param_tuple_valid(self._compiled_formula(), (alpha, r, a, b), log_level=log_level)
+        return is_density_param_tuple_valid(
+            self._compiled_formula(), (alpha, r, d1, d2), interval=interval_around_root(r, d1, d2), log_level=log_level
+        )
 
     test_cases = (
-        FormulaTestCase.value(params={"alpha": 2.0, "r": -1.5, "a": -3.0, "b": -1.0}, x=-1.0, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={"alpha": 2.0, "r": -1.5, "d1": 1.0, "d2": 0.5}, x=-1.0, c=0.5, expected=0.0),
         # p(0) - p(-1) at alpha = 0, the normal density: 1/2 - e^(-1/2)/2
         FormulaTestCase.value(
-            params={"alpha": 0.0, "r": -1.0, "a": -2.0, "b": 0.5},
+            params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5},
             x=0.0,
             c=0.0,
             expected=-0.5 * math.expm1(-0.5),
@@ -122,15 +126,15 @@ class SkewNormalDensity(Formula):
         ),
         # p(1) - p(-1) at alpha = 1: e^(-1/2)*(Phi(1) - Phi(-1)), with x - c = 1
         FormulaTestCase.value(
-            params={"alpha": 1.0, "r": -1.0, "a": -2.0, "b": 0.5},
+            params={"alpha": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5},
             x=1.5,
             c=0.5,
             expected=math.exp(-0.5) * math.erf(math.sqrt(0.5)),
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "a": -0.5, "b": 0.5}),  # a > r
-        FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "a": -2.0, "b": 2.0}),  # the 2nd root, at 1, inside
-        FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "a": -2.0, "b": 0.5}, expected=(-2.0, 0.5)),
+        FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
+        FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
+        FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
 

@@ -1,17 +1,18 @@
 """This module holds what the densities with whole-line support share: recipes, a note, and ``|y| - |r|``.
 
-The recipes put the root on a flank and split at the density's origin ``x = 0``, because a logarithmic axis of a bound
-cannot cross 0:
+The recipes put the root on a flank, with the bounds ``d1`` and ``d2`` times ``|r|`` from the root, and split at the
+density's origin ``x = 0``, where the distance toward the origin is 1:
 
-- **left flank, before the origin:** ``r < b < 0``;
-- **left flank, past the origin:** ``r < 0 < b``;
-- **right flank, before the origin:** ``0 < a < r``;
-- **right flank, past the origin:** ``a < 0 < r``.
+- **left flank, before the origin:** ``r < 0``, ``d2 <= 1``;
+- **left flank, past the origin:** ``r < 0``, ``d2 > 1``;
+- **right flank, before the origin:** ``r > 0``, ``d1 <= 1``;
+- **right flank, past the origin:** ``r > 0``, ``d1 > 1``.
 
-``r`` steps by 10^0.02, finer than the bounds' 10^0.05, because 1 step of 10^0.05 of ``r`` moves the test problems'
-diversity features by more than the distance between neighboring test problems of the catalog. ``|r|`` runs from
-10^-1 to at most 10^2, and the bound on the root's side of the origin from 10^-0.7 to 10^2.3, so that it can lie
-beyond the root at every ``r``; the other bound runs from 10^-2 to 10^2 in magnitude.
+The split lets a formula's budget favor 1 of the 2 cases; past the origin, an interval also holds the 2nd root more
+often, and validation rejects it. ``r`` steps by 10^0.02, finer than the distances' 10^0.05, because 1 step of 10^0.05
+of ``r`` moves the test problems' diversity features by more than the distance between neighboring test problems of
+the catalog. ``|r|`` runs from 10^-1 to at most 10^2; the distance away from the origin runs from 10^-2 to 10^2, and the
+one toward it from 10^-2 to 1 before the origin and from 10^0.05 to 10 past it.
 """
 
 import numba
@@ -24,9 +25,15 @@ SYMMETRIC_DENSITY_NOTE = (
     "test problems."
 )
 
-# The steps of the recipes' logarithmic axes: ``r`` and the bounds.
+# The steps of the recipes' logarithmic axes: ``r``, and the others.
 LOG10_STEP_OF_R = 0.02
-LOG10_STEP_OF_BOUNDS = 0.05
+LOG10_STEP = 0.05
+
+# The ranges of the exponents of the distances from the root to the bounds: away from the origin, and toward it before
+# and past the origin, where the distance 1 puts the bound on the origin.
+LOG10_RANGE_AWAY_FROM_ORIGIN = (-2.0, 2.0)
+LOG10_RANGE_TOWARD_ORIGIN_BEFORE = (-2.0, 0.0)
+LOG10_RANGE_TOWARD_ORIGIN_PAST = (0.05, 1.0)
 
 
 def whole_line_recipes(
@@ -48,62 +55,31 @@ def whole_line_recipes(
         origin_name: What the recipes' summaries call the origin ``x = 0``: "the mode" where the mode lies there.
     """
     shape_text = "".join(rf"$\param{{{axis.param_name}}}$, " for axis in shape_axes)
-    r_left = ParamAxis("r", -1.0, highest_log10_r_on_left_flank, LOG10_STEP_OF_R, ParamNotation.NEG_POW10)
-    a_left = ParamAxis("a", -0.7, 2.3, LOG10_STEP_OF_BOUNDS, ParamNotation.NEG_POW10)
-    recipes: list[ParamRecipe] = [
-        ParamSubsetGrid(
-            axes=(
-                *shape_axes,
-                r_left,
-                a_left,
-                ParamAxis("b", -2.0, 2.0, LOG10_STEP_OF_BOUNDS, ParamNotation.NEG_POW10),
-            ),
-            n_tuples=n_tuples_left[0],
-            summary=(
-                rf"The root on the left flank and the interval before {origin_name}, $\param{{r}} < \param{{b}} < 0$: "
-                rf"{shape_text}$\param{{r}}$, $\param{{a}}$ and $\param{{b}}$."
-            ),
-        ),
-        ParamSubsetGrid(
-            axes=(*shape_axes, r_left, a_left, ParamAxis("b", -2.0, 2.0, LOG10_STEP_OF_BOUNDS, ParamNotation.POW10)),
-            n_tuples=n_tuples_left[1],
-            summary=(
-                rf"The root on the left flank and the interval past {origin_name}, $\param{{r}} < 0 < \param{{b}}$: "
-                rf"{shape_text}$\param{{r}}$, $\param{{a}}$ and $\param{{b}}$."
-            ),
-        ),
-    ]
+    flanks = [("left", highest_log10_r_on_left_flank, ParamNotation.NEG_POW10, "d1", "d2", n_tuples_left)]
     if n_tuples_right is not None:
-        r_right = ParamAxis("r", -1.0, 2.0, LOG10_STEP_OF_R, ParamNotation.POW10)
-        b_right = ParamAxis("b", -0.7, 2.3, LOG10_STEP_OF_BOUNDS, ParamNotation.POW10)
-        recipes += [
-            ParamSubsetGrid(
-                axes=(
-                    *shape_axes,
-                    r_right,
-                    ParamAxis("a", -2.0, 2.0, LOG10_STEP_OF_BOUNDS, ParamNotation.POW10),
-                    b_right,
-                ),
-                n_tuples=n_tuples_right[0],
-                summary=(
-                    rf"The root on the right flank and the interval before {origin_name}, "
-                    rf"$0 < \param{{a}} < \param{{r}}$: {shape_text}$\param{{r}}$, $\param{{a}}$ and $\param{{b}}$."
-                ),
-            ),
-            ParamSubsetGrid(
-                axes=(
-                    *shape_axes,
-                    r_right,
-                    ParamAxis("a", -2.0, 2.0, LOG10_STEP_OF_BOUNDS, ParamNotation.NEG_POW10),
-                    b_right,
-                ),
-                n_tuples=n_tuples_right[1],
-                summary=(
-                    rf"The root on the right flank and the interval past {origin_name}, "
-                    rf"$\param{{a}} < 0 < \param{{r}}$: {shape_text}$\param{{r}}$, $\param{{a}}$ and $\param{{b}}$."
-                ),
-            ),
-        ]
+        flanks.append(("right", 2.0, ParamNotation.POW10, "d2", "d1", n_tuples_right))
+    recipes: list[ParamRecipe] = []
+    for flank, highest_log10_r, r_notation, away_name, toward_name, n_tuples in flanks:
+        r_axis = ParamAxis("r", -1.0, highest_log10_r, LOG10_STEP_OF_R, r_notation)
+        for toward_range, n, case, condition in (
+            (LOG10_RANGE_TOWARD_ORIGIN_BEFORE, n_tuples[0], "before", r"\le 1"),
+            (LOG10_RANGE_TOWARD_ORIGIN_PAST, n_tuples[1], "past", "> 1"),
+        ):
+            distance_axes = {
+                away_name: ParamAxis(away_name, *LOG10_RANGE_AWAY_FROM_ORIGIN, LOG10_STEP, ParamNotation.POW10),
+                toward_name: ParamAxis(toward_name, *toward_range, LOG10_STEP, ParamNotation.POW10),
+            }
+            recipes.append(
+                ParamSubsetGrid(
+                    axes=(*shape_axes, r_axis, distance_axes["d1"], distance_axes["d2"]),
+                    n_tuples=n,
+                    summary=(
+                        rf"The root on the {flank} flank and the interval {case} {origin_name}, "
+                        rf"$\param{{{toward_name}}} {condition}$: {shape_text}$\param{{r}}$, $\param{{d1}}$ and "
+                        rf"$\param{{d2}}$."
+                    ),
+                )
+            )
     return tuple(recipes)
 
 

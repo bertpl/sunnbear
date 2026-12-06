@@ -1,12 +1,18 @@
 """This category holds the densities of continuous probability distributions, grouped by their support.
 
-Every formula is ``p(x - c) - p(r)`` on ``[a, b]``, with ``p`` the density on its own x-axis, the textbook's, at
-scale 1 and without its normalizing constant:
+Every formula is ``p(x - c) - p(r)``, with ``p`` the density on its own x-axis, the textbook's, at scale 1 and without
+its normalizing constant:
 
 - ``r`` is the location of the root on that axis at ``c = 0``, and ``p(r)``, the level of the root, is the value of
   ``p`` there;
-- ``a`` and ``b`` are the bounds of the interval, on the same axis, with ``a < r < b``;
+- ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound, as multiples of ``|r|``, the
+  root's distance to 0: the interval is ``[r - d1*|r|, r + d2*|r|]``, and a distance of 1 puts a bound on 0, the
+  density's origin or the end of its support;
 - ``c`` shifts the density, so the root lies at ``x = r + c``.
+
+The distances are relative to the root, so that logarithmic axes of ``d1`` and ``d2`` give intervals as narrow around
+the root at every ``r``; bounds on logarithmic axes of the density's own x-axis would rarely come close to a root far
+from 0.
 
 A bell has a 2nd root on its other flank, at the same level. A tuple is valid only when, at ``c = 0``, ``f`` has
 opposite signs at the 2 bounds, which leaves that 2nd root out of the interval.
@@ -16,8 +22,8 @@ a small factor, so a subnormal level would round ``f`` to 0 on both sides of the
 
 Each formula computes ``f`` as ``p(r)*expm1(D)``, with ``D = log p(x - c) - log p(r)`` written in a form that keeps
 full precision next to the root, so ``f`` is not 0 on a band of floats around it. A scale of the density adds nothing,
-because the benchmark's ``xtol`` is a fixed fraction of the interval's width: it is expressed through ``a``, ``b`` and
-``r``.
+because the benchmark's ``xtol`` is a fixed fraction of the interval's width: a scaled density gives the test problem of
+a scaled ``r``, at the same ``d1`` and ``d2``.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
