@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, for a formula that shifts x but stretches it about an end of its domain where the shift would move that end toward its bound
+
 ### Changed
 
 - Require snuffled ≥ 0.1.12
