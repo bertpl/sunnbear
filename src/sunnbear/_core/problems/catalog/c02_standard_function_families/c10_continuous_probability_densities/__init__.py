@@ -31,7 +31,7 @@ scaling the density along x by a factor ``s``, and its root ``r`` with it, gives
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_whole_line_support, c02_half_line_support
+from . import c01_whole_line_support, c02_half_line_support, c03_bounded_support
 
 
 class ContinuousProbabilityDensities(FormulaCategory):
