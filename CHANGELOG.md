@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `sunnbear.inspect.problems.describe_function_curve`, which describes a test problem's curve at 1 value of `c` as finite and non-finite pieces
+
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+- Remove `compute_function_plot_info` and its classes `FunctionPlotSettings`, `FunctionPlotInfo` and `FunctionPlotCurve`
 
 ### Fixed
 

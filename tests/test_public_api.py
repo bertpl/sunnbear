@@ -10,7 +10,7 @@ import sunnbear._core.benchmark.runner.exceptions
 import sunnbear._core.benchmark.suites.pipeline
 import sunnbear._core.exceptions
 import sunnbear._core.problems.core
-import sunnbear._core.problems.function_plot
+import sunnbear._core.problems.function_curve
 import sunnbear._core.solvers.bracketing
 import sunnbear._core.solvers.core
 import sunnbear._core.solvers.core.exceptions
@@ -54,7 +54,7 @@ PUBLIC_AND_IMPLEMENTATION_MODULES = [
     (sunnbear.data, (sunnbear._core.artifacts.listing,)),
     (sunnbear.inspect, ()),
     (sunnbear.inspect.pipeline, (sunnbear._core.benchmark.suites.pipeline,)),
-    (sunnbear.inspect.problems, (sunnbear._core.problems.function_plot,)),
+    (sunnbear.inspect.problems, (sunnbear._core.problems.function_curve,)),
     (sunnbear.problems, (sunnbear._core.problems.core,)),
     (sunnbear.solvers, (sunnbear._core.solvers.core, sunnbear._core.solvers.bracketing, sunnbear._core.solvers.open)),
     (
@@ -97,8 +97,14 @@ def test_public_module_has_no_public_attribute_beyond_its_all(public_module):
     assert public_attributes == set(public_module.__all__)
 
 
-def test_problems_module_exports_every_name_of_its_implementation_module():
-    """`sunnbear.problems` exports every public name of `sunnbear._core.problems.core`, so that no part of the
-    formula catalog is missing from it."""
+@pytest.mark.parametrize(
+    "public_module, implementation_module",
+    [
+        (sunnbear.problems, sunnbear._core.problems.core),
+        (sunnbear.inspect.problems, sunnbear._core.problems.function_curve),
+    ],
+)
+def test_public_module_exports_every_name_of_its_implementation_module(public_module, implementation_module):
+    """Each public module listed here exports every public name of its implementation module."""
     # --- act / assert -----------------
-    assert set(sunnbear.problems.__all__) == _public_names(sunnbear._core.problems.core)
+    assert set(public_module.__all__) == _public_names(implementation_module)

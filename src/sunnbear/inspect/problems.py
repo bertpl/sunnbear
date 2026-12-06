@@ -1,19 +1,33 @@
-"""This module re-exports `compute_function_plot_info`, which returns the points of a test problem's curves for a plot.
+"""This module re-exports `describe_function_curve`, which describes a test problem's curve at 1 value of c.
 
-- `compute_function_plot_info` evaluates each curve on an even grid, calibrates the plot's y-range from all curves,
-  and keeps as few points per curve as the tolerance allows;
-- `FunctionPlotSettings` holds the plot's settings, and resolves the defaults that a caller leaves out;
-- the result is a `FunctionPlotInfo`, which holds the settings with their defaults filled in and a `FunctionPlotCurve`
-  per value of `c`.
+- `describe_function_curve` returns a `FunctionCurveDescription`: the curve's pieces and the breaks between them;
+- a piece is a `FiniteFunctionCurvePiece`, which holds points, or a `NonFiniteFunctionCurvePiece`, which holds a
+  stretch where f has no finite value; `FunctionCurvePiece` is the type of either, and the field `kind` of each piece,
+  a `FunctionCurvePieceKind`, tells the 2 classes apart;
+- a `FunctionCurveBreak` holds a point between 2 consecutive finite pieces where f is discontinuous, with its
+  `FunctionCurveBreakKind`.
 
-How the points are chosen is described in the docstring of `compute_function_plot_info`.
+What the description guarantees is described in the docstring of `FunctionCurveDescription`.
 """
 
-from sunnbear._core.problems.function_plot import (
-    FunctionPlotCurve,
-    FunctionPlotInfo,
-    FunctionPlotSettings,
-    compute_function_plot_info,
+from sunnbear._core.problems.function_curve import (
+    FiniteFunctionCurvePiece,
+    FunctionCurveBreak,
+    FunctionCurveBreakKind,
+    FunctionCurveDescription,
+    FunctionCurvePiece,
+    FunctionCurvePieceKind,
+    NonFiniteFunctionCurvePiece,
+    describe_function_curve,
 )
 
-__all__ = ["FunctionPlotCurve", "FunctionPlotInfo", "FunctionPlotSettings", "compute_function_plot_info"]
+__all__ = [
+    "FiniteFunctionCurvePiece",
+    "FunctionCurveBreak",
+    "FunctionCurveBreakKind",
+    "FunctionCurveDescription",
+    "FunctionCurvePiece",
+    "FunctionCurvePieceKind",
+    "NonFiniteFunctionCurvePiece",
+    "describe_function_curve",
+]
