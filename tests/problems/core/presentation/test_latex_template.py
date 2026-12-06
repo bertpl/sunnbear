@@ -93,6 +93,24 @@ def test_substitute_values_separates_a_value_from_a_number_before_it(text, expec
     assert latex == expected
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (r"\param{s}^2", r"(\prm{s}{10^{1.5}})^2"),
+        (r"\param{s} ^{\param{a}}", r"(\prm{s}{10^{1.5}}) ^{\prm{a}{2}}"),
+        (r"\param{a}^2 + \param{b}^2", r"\prm{a}{2}^2 + \prm{b}{(-3)}^2"),
+        (r"\x^{\param{s}} + \param{s}", r"\x^{\prm{s}{10^{1.5}}} + \prm{s}{10^{1.5}}"),
+    ],
+)
+def test_substitute_values_puts_a_power_before_an_exponent_in_parentheses(text, expected):
+    """A value written as a power gets parentheses where an exponent follows it; any other value gets none."""
+    # --- act --------------------------
+    latex = LatexTemplate(text).substitute_values({"a": "2", "b": "(-3)", "s": "10^{1.5}"})
+
+    # --- assert -----------------------
+    assert latex == expected
+
+
 def test_plain_marker_macros_define_every_marker():
     """The plain definitions cover the 5 markers, each as plain LaTeX."""
     assert dict(PLAIN_MARKER_MACROS) == {
