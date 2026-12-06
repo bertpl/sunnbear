@@ -1,26 +1,36 @@
 """`follows_effect_of_c` checks, by evaluating a test problem's function, whether it applies ``c`` in a given way.
 
-For each way of `EffectOfC`, the derivative ``df/dc`` at ``c = 0`` takes a known form in terms of ``f`` and
-``df/dx``:
+For each way of `EffectOfC`, the derivative ``df/dc`` at ``c = 0``, or, where ``f`` has no derivative in ``c`` at
+``c = 0``, each of its 1-sided derivatives, takes a known form in terms of ``f`` and ``df/dx``:
 
 - shifting x by ``s*c``: ``df/dc = -s*df/dx``;
 - scaling x by a factor ``k(c)``: ``df/dc = k'(0)*x*df/dx``;
-- shifting the function's value by ``s*c``: ``df/dc = s``.
+- shifting the function's value by ``s*c``: ``df/dc = s``;
+- shifting x, but stretching it about an end of the function's domain where the shift would move that end toward the
+  nearer bound of the interval: on each side of ``c = 0``, the 1-sided derivative has the form
+  ``df/dc = (k1*x + k0)*df/dx``, for constants ``k1`` and ``k0`` per side.
+
+For this last way, ``f`` has no derivative in ``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different ways, a
+shift on one side and a stretch on the other, or stretches about the 2 ends of the domain, so the 2 sides' derivatives
+differ.
 
 A formula whose ``c`` moves x may also multiply the function's values by a positive factor ``g(c)``, which moves no
 root; the factor adds a term ``g'(0)*f`` to ``df/dc``.
 
 The check runs in these steps:
 
-- it estimates the derivatives by central differences at ``c = 0``, at x-values across the interval;
+- it estimates the derivatives at ``c = 0``, at x-values across the interval, by central differences; for
+  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, it estimates ``df/dc`` by a 1-sided difference of 2nd order on each side of
+  ``c = 0``;
 - it fits the coefficients of the way's form of ``df/dc`` to the differences, weighting each x-value by the inverse of
   its difference in c: a function's values can span many orders of magnitude across its interval, as an exponential's
   do, so each residual must count relative to the difference at its x-value;
-- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`.
+- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`, and, for
+  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, when the 2 sides' differences in c differ by more than `_RESIDUAL_RTOL` relative
+  to the larger of the 2 at some x-value.
 
-The check repeats this procedure with the step sizes of its central differences multiplied by each scale of
-`_STEP_SCALES`, from the largest down, and accepts the way at the first scale at which every residual stays within
-`_RESIDUAL_RTOL`.
+The check repeats this procedure with the step sizes of its differences multiplied by each scale of `_STEP_SCALES`,
+from the largest down, and accepts the way at the first scale at which these steps accept it.
 
 A function with a structure finer than the largest step sizes, such as a ripple or a tooth, gives differences that the
 way's form cannot fit at those step sizes, but can at smaller ones.
@@ -30,6 +40,7 @@ one whose values are very large, the check cannot decide and returns None.
 """
 
 import math
+from typing import assert_never
 
 import numpy as np
 
@@ -40,12 +51,12 @@ from sunnbear._core.problems.core import CandidateTestProblem, EffectOfC
 _X_FRACTIONS = (0.13, 0.21, 0.29, 0.37, 0.43, 0.57, 0.63, 0.71, 0.79, 0.87)
 # _X_STEP_FRACTION is the step in x of a central difference, as a fraction of the interval's width.
 _X_STEP_FRACTION = 1e-6
-# _C_STEP is the step in c of a central difference. It is large enough that rounding in the function's evaluation stays
-# far below _RESIDUAL_RTOL also where c moves x only by c/n^2 at a degree n above 1000, and small enough that the
+# _C_STEP is the step in c of a difference. It is large enough that rounding in the function's evaluation stays far
+# below _RESIDUAL_RTOL also where c moves x only by c/n^2 at a degree n above 1000, and small enough that the
 # differences' truncation error does too.
 _C_STEP = 1e-4
-# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the larger function value, that a central
-# difference must reach to count: a smaller difference is mostly rounding error.
+# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in the difference,
+# that a difference must reach to count: a smaller difference is mostly rounding error.
 _MIN_SIGNIFICANT_ULPS = 1e4
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to the difference in c there, that still
 # counts as a fit.
@@ -60,7 +71,8 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
     """Return whether `candidate`'s function applies ``c`` as `effect_of_c` says, judged across its interval.
 
     Returns:
-        True if every residual stays within `_RESIDUAL_RTOL` at any scale of `_STEP_SCALES`. Otherwise:
+        True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL` and, for
+        `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the 2 sides' differences in c differ. Otherwise:
 
         - False if at least 1 scale decides;
         - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every scale.
@@ -83,6 +95,11 @@ def _follows_effect_of_c_at_step_scale(
 ) -> bool | None:
     """Return the check's verdict with its steps in x and c multiplied by `step_scale`, or None if it cannot decide."""
     # --- differences at each x-value ------------
+    # the domain-aware way has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
+    if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+        sides = (1, -1)
+    else:
+        sides = (0,)
     a, b = candidate.a, candidate.b
     h_x = step_scale * _X_STEP_FRACTION * (b - a)
     h_c = step_scale * _C_STEP
@@ -91,46 +108,94 @@ def _follows_effect_of_c_at_step_scale(
         x = a + fraction * (b - a)
         try:
             f = candidate.xc_fun(x, 0.0)
-            difference_c = _significant_difference(candidate.xc_fun(x, h_c), candidate.xc_fun(x, -h_c))
-            difference_x = _significant_difference(candidate.xc_fun(x + h_x, 0.0), candidate.xc_fun(x - h_x, 0.0))
+            differences_c = [_difference_in_c(candidate, x, f, h_c, side) for side in sides]
+            difference_x = _significant_difference(
+                (1.0, -1.0), (candidate.xc_fun(x + h_x, 0.0), candidate.xc_fun(x - h_x, 0.0))
+            )
         except (ArithmeticError, ValueError):
             continue
-        if math.isfinite(f) and difference_c is not None and difference_x is not None:
-            rows.append((x, f, difference_c, difference_x))
+        if math.isfinite(f) and difference_x is not None and None not in differences_c:
+            rows.append((x, f, difference_x, *differences_c))
     if len(rows) < _MIN_X_VALUES:
         return None
 
-    # --- fit of the way's form ------------------
-    x, f, difference_c, difference_x = (np.array(column) for column in zip(*rows, strict=True))
-    if effect_of_c is EffectOfC.SHIFTS_Y:
-        terms = np.ones((len(rows), 1))
-    elif effect_of_c is EffectOfC.SHIFTS_X:
-        terms = np.column_stack([difference_x, f])
+    # --- fit of the way's form, per side --------
+    x, f, difference_x, *differences_c = (np.array(column) for column in zip(*rows, strict=True))
+    follows_form_per_side = [
+        _follows_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
+    ]
+    if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+        # where the 2 sides' differences agree, the function only shifts or scales x
+        difference_above, difference_below = differences_c
+        weights = 1.0 / np.maximum(np.abs(difference_above), np.abs(difference_below))
+        are_sides_different = bool(np.max(np.abs(difference_above - difference_below) * weights) > _RESIDUAL_RTOL)
+        return all(follows_form_per_side) and are_sides_different
     else:
-        terms = np.column_stack([x * difference_x, f])
+        return follows_form_per_side[0]
+
+
+def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: float, side: int) -> float | None:
+    """Return about ``2*h_c`` times ``df/dc`` at ``c = 0``, or None where the difference is not significant.
+
+    A `side` of 0 takes the central difference ``f(x, h_c) - f(x, -h_c)``; a side of +1 or -1 takes the 1-sided
+    difference of 2nd order from that side, ``side*(-3*f(x, 0) + 4*f(x, side*h_c) - f(x, 2*side*h_c))``.
+    """
+    if side == 0:
+        return _significant_difference((1.0, -1.0), (candidate.xc_fun(x, h_c), candidate.xc_fun(x, -h_c)))
+    else:
+        return _significant_difference(
+            (-3.0 * side, 4.0 * side, -1.0 * side),
+            (f, candidate.xc_fun(x, side * h_c), candidate.xc_fun(x, 2 * side * h_c)),
+        )
+
+
+def _follows_form(
+    effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, difference_x: np.ndarray, difference_c: np.ndarray
+) -> bool:
+    """Return whether the differences in c fit the form of `effect_of_c`'s ``df/dc``, and, for a way that moves x,
+    whether the terms that move x are significant.
+
+    For `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the form is the one that holds on 1 side of ``c = 0``.
+    """
+    match effect_of_c:
+        case EffectOfC.SHIFTS_Y:
+            terms = np.ones((len(x), 1))
+            n_x_terms = 0
+        case EffectOfC.SHIFTS_X:
+            terms = np.column_stack([difference_x, f])
+            n_x_terms = 1
+        case EffectOfC.SCALES_X:
+            terms = np.column_stack([x * difference_x, f])
+            n_x_terms = 1
+        case EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+            terms = np.column_stack([x * difference_x, difference_x, f])
+            n_x_terms = 2
+        case _:
+            assert_never(effect_of_c)
     weights = 1.0 / np.abs(difference_c)
     coefficients, *_ = np.linalg.lstsq(terms * weights[:, np.newaxis], difference_c * weights, rcond=None)
     relative_residuals = np.abs(terms @ coefficients - difference_c) * weights
     is_fit = bool(np.max(relative_residuals) <= _RESIDUAL_RTOL)
 
-    # --- a way that moves x needs its x term ----
     # without this check, a function that c only multiplies by a factor g(c) would fit the form of a way that moves x,
-    # with a coefficient of 0 on the term that moves x
-    if effect_of_c is EffectOfC.SHIFTS_Y:
+    # with a coefficient of 0 on the terms that move x
+    if n_x_terms == 0:
         has_x_term_where_needed = True
     else:
-        has_x_term_where_needed = bool(np.max(np.abs(terms[:, 0] * coefficients[0]) * weights) > _RESIDUAL_RTOL)
+        fitted_x_terms = terms[:, :n_x_terms] @ coefficients[:n_x_terms]
+        has_x_term_where_needed = bool(np.max(np.abs(fitted_x_terms) * weights) > _RESIDUAL_RTOL)
     return is_fit and has_x_term_where_needed
 
 
-def _significant_difference(value_above: float, value_below: float) -> float | None:
-    """Return ``value_above - value_below``, or None where it is not finite or not well above float64 rounding.
+def _significant_difference(weights: tuple[float, ...], values: tuple[float, ...]) -> float | None:
+    """Return the sum of `values` weighted by `weights`, or None where that sum is not finite or not well above the
+    float64 rounding of the largest of `values`.
 
     The difference is not divided by its step: the steps are the same at every x-value, so they only scale the fit's
     coefficients.
     """
-    difference = value_above - value_below
-    min_significant_difference = _MIN_SIGNIFICANT_ULPS * math.ulp(max(abs(value_above), abs(value_below)))
+    difference = sum(weight * value for weight, value in zip(weights, values, strict=True))
+    min_significant_difference = _MIN_SIGNIFICANT_ULPS * math.ulp(max(abs(value) for value in values))
     if math.isfinite(difference) and abs(difference) > min_significant_difference:
         return difference
     else:

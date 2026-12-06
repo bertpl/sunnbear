@@ -339,9 +339,10 @@ def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
         assert _C_WAY_NAME_BY_EFFECT_OF_C[formula.effect_of_c] in ways, candidate.id
 
 
-def test_c_way_name_by_effect_of_c_covers_every_effect():
-    """`_C_WAY_NAME_BY_EFFECT_OF_C` names a way of `_c_ways_followed` for each member of `EffectOfC`."""
-    assert set(_C_WAY_NAME_BY_EFFECT_OF_C) == set(EffectOfC)
+def test_c_way_name_by_effect_of_c_covers_every_effect_but_shifts_x_domain_aware():
+    """`_C_WAY_NAME_BY_EFFECT_OF_C` names a way of `_c_ways_followed` for each member of `EffectOfC` except
+    `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, which is not a way of `ModifiedPublishedTestProblems`."""
+    assert set(_C_WAY_NAME_BY_EFFECT_OF_C) == set(EffectOfC) - {EffectOfC.SHIFTS_X_DOMAIN_AWARE}
 
 
 @pytest.mark.parametrize("formula", _CATEGORY_1_FORMULAS, ids=lambda formula: formula.label)
