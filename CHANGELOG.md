@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, for a formula that shifts its function along the x-axis, or stretches it about an end of its domain when the shift would move that end toward the interval's bound
+- Add `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, for a formula that shifts its function along the x-axis, or stretches it about an end of its domain when the shift would move that end toward the nearer bound of the interval
 
 ### Changed
 

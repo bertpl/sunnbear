@@ -39,7 +39,7 @@ class EffectOfC(StrEnum):
             case EffectOfC.SHIFTS_X_DOMAIN_AWARE:
                 return (
                     "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift "
-                    "would move that end toward the interval's bound."
+                    "would move that end toward the nearer bound of the interval."
                 )
             case _:
                 assert_never(self)

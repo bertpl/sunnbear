@@ -22,7 +22,7 @@ def test_every_member_has_a_sentence():
         "Shifts the function along the y-axis.",
         "Scales the function along the x-axis.",
         "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift would move "
-        "that end toward the interval's bound.",
+        "that end toward the nearer bound of the interval.",
     ]
 
 
@@ -30,7 +30,8 @@ def test_every_member_has_a_sentence():
 #  The check of how a formula applies c
 # ==================================================================================================
 def _stretch_about_0_or_shift(x: float, c: float, r: float) -> float:
-    """Stretch x about 0 for ``c > 0``, and shift it for ``c <= 0``."""
+    """Return x stretched about 0 for ``c > 0``, and shifted by ``c`` for ``c <= 0``; either way, the root ``r`` moves
+    to ``r + c``."""
     if c > 0.0:
         return x * r / (r + c)
     else:
@@ -38,7 +39,8 @@ def _stretch_about_0_or_shift(x: float, c: float, r: float) -> float:
 
 
 def _stretch_about_0_or_1(x: float, c: float, r: float) -> float:
-    """Stretch x about 0 for ``c > 0``, and about 1 for ``c <= 0``."""
+    """Return x stretched about 0 for ``c > 0``, and about 1 for ``c <= 0``; either way, the root ``r`` moves to
+    ``r + c``."""
     if c > 0.0:
         return x * r / (r + c)
     else:
@@ -46,12 +48,13 @@ def _stretch_about_0_or_1(x: float, c: float, r: float) -> float:
 
 
 # The test formula is the bump y*exp(-y) - r*exp(-r), with y computed from x by a map. Each map takes x, c and the root
-# r at c = 0 to y. For c > 0, the domain-aware maps stretch x about the domain's lower end 0; for c < 0, they:
+# r at c = 0 to y. The domain-aware maps treat the bump as defined on a domain with lower end 0: the half-line x >= 0,
+# or [0, 1]. For c > 0, they stretch x about 0; for c < 0, they:
 # - shift x on a half-line domain;
 # - stretch x about the upper end 1 of a bounded domain [0, 1].
 _BUMP_MAPS = {
     "shift": (EffectOfC.SHIFTS_X, lambda x, c, r: x - c),
-    "scaling about 0": (EffectOfC.SCALES_X, lambda x, c, r: x * r / (r + c)),
+    "stretch about 0": (EffectOfC.SCALES_X, lambda x, c, r: x * r / (r + c)),
     "domain-aware shift on a half-line domain": (EffectOfC.SHIFTS_X_DOMAIN_AWARE, _stretch_about_0_or_shift),
     "domain-aware shift on a bounded domain": (EffectOfC.SHIFTS_X_DOMAIN_AWARE, _stretch_about_0_or_1),
 }
@@ -68,6 +71,8 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
         declared_effect_of_c, to_y = _BUMP_MAPS[request.param]
 
         class MovedBump(Formula):
+            """A formula whose ``c`` moves the bump ``y*exp(-y) - r*exp(-r)`` by 1 map of `_BUMP_MAPS`."""
+
             number = (99, 901)
             name = "Moved bump"
             params = (FormulaParam("r"),)
@@ -87,9 +92,9 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
             def recipes(self) -> tuple[ParamRecipe, ...]:
                 """Return the single parameter value ``r = 0.3``, which puts the root at ``x = 0.3``.
 
-                The root lies off the middle of ``[0, 1]``: at ``r = 1/2``, the 2 stretches of the bounded domain
-                average to a shift, which the central differences in the checks of `EffectOfC.SHIFTS_X` and
-                `EffectOfC.SCALES_X` cannot tell from a real shift.
+                The root lies off the middle of ``[0, 1]``: at ``r = 1/2``, a central difference in c combines the
+                stretch about 0 for ``c > 0`` with the stretch about 1 for ``c < 0`` into the difference of a shift,
+                which the checks of `EffectOfC.SHIFTS_X` and `EffectOfC.SCALES_X` cannot tell from a real shift.
                 """
                 return (ParamProductGrid(axes=(ParamAxis("r", 0.3, 0.3, 1.0),)),)
 
