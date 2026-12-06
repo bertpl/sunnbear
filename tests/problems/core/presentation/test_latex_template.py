@@ -52,7 +52,7 @@ def test_longer_command_is_not_a_marker():
 #  Substitution
 # ==================================================================================================
 def test_substitute_wraps_each_replacement_in_prm_with_its_name():
-    r"""Each placeholder becomes ``\prm{name}{…}`` around its LaTeX, and every other part of the text stays."""
+    r"""Each placeholder becomes ``\prm{name}{…}``, also where 2 names share a LaTeX, and the rest of the text stays."""
     # --- arrange ----------------------
     template = LatexTemplate(r"\param{m} \x + (1 - \param{m}) \x^{\param{n_max}} + \c")
 

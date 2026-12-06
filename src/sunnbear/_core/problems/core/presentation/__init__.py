@@ -36,7 +36,7 @@ The LaTeX of both kinds uses this notation:
     parameter's name, such as ``c_scale``, so that a consumer can tell which parameter each replacement belongs to,
     even where 2 parameters have the same value.
 
-A consumer that renders the LaTeX defines each marker as a macro, such as one that colors its argument.
+A consumer that renders the LaTeX defines each marker as a macro, such as one that colors its last argument.
 `PLAIN_MARKER_MACROS` holds plain definitions, in the form of the ``macros`` option of KaTeX, so that a consumer that
 does not style the markers can still render the LaTeX.
 
