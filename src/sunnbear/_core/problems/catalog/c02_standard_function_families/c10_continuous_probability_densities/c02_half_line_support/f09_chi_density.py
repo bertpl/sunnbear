@@ -1,0 +1,166 @@
+"""This formula is the chi density minus its value at the root, ``p(y) - p(r)``."""
+
+import math
+
+import numba
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+    DENSITY_PARAM_CONDITIONS,
+    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_NOTE,
+    DOMAIN_AWARE_OFFSET_NOTE,
+    INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAMS,
+    SUPPORT_END_NOTE,
+    SUPPORT_END_PARAM_CONDITIONS,
+    density_at_end_of_power,
+    density_difference,
+    density_difference_off_support,
+    domain_aware_position,
+    interval_around_root,
+    is_density_param_tuple_valid,
+    log_position_ratio,
+)
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+)
+
+from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+
+
+class ChiDensity(Formula):
+    """`ChiDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y^2/2)``, the chi density.
+
+    ``k`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(k - 1)``, and its tail is
+    Gaussian. The category's docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from
+    `domain_aware_position`, the formula computes ``p(r)*expm1(D)``, with ``D = (k - 1)*log(y/r) - u*(2*r + u)/2``.
+    """
+
+    number = (2, 10, 2, 9)
+    name = "Chi density"
+    params = (
+        FormulaParam(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The degrees of freedom: next to the support's end $\fn{p}$ behaves as $\x^{\param{k} - 1}$; the "
+                r"mode lies at $\sqrt{\param{k} - 1}$ for $\param{k} \ge 1$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^2/2}"),
+            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+            (
+                r"\tmp{D}",
+                r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
+                r"\frac{\tmp{u} (2 \param{r} + \tmp{u})}{2}",
+            ),
+        ),
+        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
+        interval=INTERVAL_AROUND_ROOT_LATEX,
+        summary=(
+            r"The chi density, the half-normal curve or a bell with a Gaussian tail by its degrees of freedom, shifted "
+            r"down by its value at the root."
+        ),
+        notes=(
+            r"$\fn{p}$ is the density of the chi distribution without its normalizing constant "
+            r"$1 / \left(2^{\param{k}/2 - 1} \Gamma(\param{k}/2)\right)$.",
+            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
+            DOMAIN_AWARE_NOTE,
+            SUPPORT_END_NOTE,
+            r"Named cases on the axis of $\param{k}$, in both recipes: the half-normal density at $\param{k} = 1$, the "
+            r"Rayleigh density at 2, and the Maxwell density at 3.",
+            r"$\param{k}$ takes no values below 1: they are no degrees of freedom, and the gamma density covers the "
+            r"pole that they would give at the support's end.",
+            r"$\param{r}$ ends at $10^{1.5}$: further out, the level $\fn{p}(\param{r})$ falls below $2^{-1000}$.",
+        ),
+        param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        y, _, u = domain_aware_position(x, c, r, math.inf)
+        log_density_at_root = _log_density(r, k)
+        if 0.0 < y < math.inf:
+            log_ratio = (k - 1.0) * log_position_ratio(y, u, r) - 0.5 * u * (2.0 * r + u)
+            return density_difference(log_density_at_root, _log_density(y, k), log_ratio)
+        else:
+            # p tends to 0 at y = inf, where x - c overflows
+            return density_difference_off_support(y == 0.0, density_at_end_of_power(k - 1.0), log_density_at_root)
+
+    def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*r, r + d2*r]``."""
+        return interval_around_root(r, d1, d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 2 recipes, with the bound at the support's end and inside the support."""
+        k_axis = ParamAxis("k", 0.0, 1.5, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
+        return half_line_recipes(
+            shape_axes_at_end=(k_axis,),
+            shape_axes_inside=(k_axis,),
+            n_tuples=(200, 200),
+            highest_log10_r_at_end=1.0,
+            highest_log10_r_inside=1.5,
+        )
+
+    def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return k > 0.0 and is_density_param_tuple_valid(
+            self._compiled_formula(),
+            (k, r, d1, d2),
+            interval=self.interval_bounds(k, r, d1, d2),
+            log_density_at_root=_log_density(r, k),
+            support=(0.0, math.inf),
+            is_bound_on_pole=d1 == 1.0 and k < 1.0,
+        )
+
+    test_cases = (
+        # the root
+        FormulaTestCase.value(params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.0}, x=2.5, c=0.5, expected=0.0),
+        # p(3) - p(2) = 9*e^(-9/2) - 4*e^-2, at c = 2, where y = x*r/(r + c) = 12/4
+        FormulaTestCase.value(
+            params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
+            x=6.0,
+            c=2.0,
+            expected=9.0 * math.exp(-4.5) - 4.0 * math.exp(-2.0),
+            rtol=1e-14,
+        ),
+        # p(4) - p(2) = 16*e^-8 - 4*e^-2, at c = -1, where y = x - c
+        FormulaTestCase.value(
+            params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.5},
+            x=3.0,
+            c=-1.0,
+            expected=16.0 * math.exp(-8.0) - 4.0 * math.exp(-2.0),
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"k": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
+        FormulaTestCase.invalid(params={"k": 3.0, "r": 0.5, "d1": 0.5, "d2": 8.0}),  # the 2nd root, near 2.6, inside
+        # the level 10^4*e^-5000, below 2^-1000
+        FormulaTestCase.invalid(params={"k": 3.0, "r": 100.0, "d1": 0.1, "d2": 0.1}),
+        FormulaTestCase.interval_bounds(params={"k": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
+    )
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because numba cannot compile methods.
+@numba.njit
+def _log_density(y: float, k: float) -> float:
+    """Return ``log p(y) = (k - 1)*log(y) - y^2/2``, for ``y > 0``."""
+    return (k - 1.0) * math.log(y) - 0.5 * y * y

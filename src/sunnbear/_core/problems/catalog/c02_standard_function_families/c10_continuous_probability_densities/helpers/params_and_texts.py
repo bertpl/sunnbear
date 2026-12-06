@@ -25,7 +25,7 @@ ROOT_AND_DISTANCE_PARAMS = (
 # This is the LaTeX form of the interval of `interval_around_root`.
 INTERVAL_AROUND_ROOT_LATEX = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
 
-# These are the conditions of `is_density_param_tuple_valid`, in the order in which it checks them.
+# These are the conditions of `is_density_param_tuple_valid` for every density.
 DENSITY_PARAM_CONDITIONS = (
     r"$\param{d1} > 0$ and $\param{d2} > 0$",
     r"$\fn{p}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root",
@@ -33,16 +33,48 @@ DENSITY_PARAM_CONDITIONS = (
     r"level on the density's other flank",
 )
 
-# This is the note of every formula that computes f from the logarithm of the ratio of the 2 values of p.
-LOG_RATIO_NOTE = (
-    r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ with $\tmp{D} = \ln(\fn{p}(\param{r} + "
-    r"\tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full precision next to the root, where "
-    r"$\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ by more than a factor 2, and they "
-    r"are subtracted."
+# This is the part of the notes on D that the 2 ways of applying c share.
+_LOG_RATIO_FORM = (
+    r"with $\tmp{D} = \ln(\fn{p}(\param{r} + \tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full "
+    r"precision next to the root, where $\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ "
+    r"by more than a factor 2, and they are subtracted."
 )
+
+# This is the note of every formula that shifts x and computes f from the logarithm of the ratio of the 2 values of p.
+LOG_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_RATIO_FORM
+
+# This is the note of every formula that applies c the domain-aware way and computes f from the logarithm of the ratio
+# of the 2 values of p.
+DOMAIN_AWARE_LOG_RATIO_NOTE = r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_RATIO_FORM
 
 # This is the note of every formula on how it computes u, the signed offset of x from the root.
 OFFSET_FROM_ROOT_NOTE = (
     r"$\tmp{u}$ is computed from the exact sum of $\param{r}$ and $\c$, split into its rounded value and its rounding "
     r"error, so that it is not 0 on several floats of $\x$ around the root."
+)
+
+# These are the conditions that a density whose support has an end adds to `DENSITY_PARAM_CONDITIONS`.
+SUPPORT_END_PARAM_CONDITIONS = (
+    r"the interval lies inside the support of $\fn{p}$",
+    r"no bound lies on an end of the support where $\fn{p}$ has a pole",
+)
+
+# This is the note of every formula that applies c the domain-aware way, on how c moves the density.
+DOMAIN_AWARE_NOTE = (
+    r"Where a shift by $\c$ would move an end of the support toward the nearer bound of the interval, $\x$ is "
+    r"stretched about that end instead, so no end comes closer to its bound than at $\c = 0$; either way, the root "
+    r"lies at $\x = \param{r} + \c$."
+)
+
+# This is the note of every formula that applies c the domain-aware way, on how it computes y and u.
+DOMAIN_AWARE_OFFSET_NOTE = (
+    r"$\tmp{u}$ is the stretch factor times $\x - \c - \param{r}$, which is computed from the exact sum of "
+    r"$\param{r}$ and $\c$, so that $\tmp{u}$ is not 0 on several floats of $\x$ around the root; $\tmp{y}$ is "
+    r"computed from the distance of $\x$ to the support's end, so that it keeps full precision next to that end."
+)
+
+# This is the note of every formula whose support has an end, on the values of p at the end and past it.
+SUPPORT_END_NOTE = (
+    r"At an end of its support, $\fn{p}$ takes its limit from inside the support, capped at $10^{100}$ where that "
+    r"limit is a pole; past the end, $\fn{p}$ is 0."
 )

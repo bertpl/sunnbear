@@ -14,20 +14,29 @@ def is_density_param_tuple_valid(
     *,
     interval: tuple[float, float],
     log_density_at_root: float,
+    support: tuple[float, float] = (-math.inf, math.inf),
+    is_bound_on_pole: bool = False,
 ) -> bool:
-    """Return whether a density formula's tuple meets the conditions of `DENSITY_PARAM_CONDITIONS`.
+    """Return whether a density formula's tuple meets the conditions of its `param_conditions`.
+
+    Every density checks those of `DENSITY_PARAM_CONDITIONS`; a density whose support has an end also checks those of
+    `SUPPORT_END_PARAM_CONDITIONS`.
 
     Args:
         compiled_formula: The formula's compiled ``f(x, c, *param_values)``.
         param_values: The tuple, which ends with ``r``, ``d1`` and ``d2``.
         interval: The tuple's interval ``(a, b)``.
         log_density_at_root: ``log p(r)`` for the tuple.
+        support: The density's support ``(lower end, upper end)``, which must hold the interval; the default is the
+            whole line.
+        is_bound_on_pole: Whether a bound lies on an end of the support where the density has a pole.
     """
     d1, d2 = param_values[-2:]
-    if not (d1 > 0.0 and d2 > 0.0 and log_density_at_root >= LOWEST_LOG_DENSITY_AT_ROOT):
+    a, b = interval
+    has_valid_interval = d1 > 0.0 and d2 > 0.0 and support[0] <= a and b <= support[1] and not is_bound_on_pole
+    if not (has_valid_interval and log_density_at_root >= LOWEST_LOG_DENSITY_AT_ROOT):
         return False
     else:
-        a, b = interval
         value_at_a = compiled_formula(a, 0.0, *param_values)
         value_at_b = compiled_formula(b, 0.0, *param_values)
         return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a

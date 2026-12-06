@@ -57,6 +57,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   the subsets share no tuple, because each holds the distance toward the density's origin either up to 1 or above
 #   it. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out
 #   the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
+# - A formula of 2.10.2 has 2 subsets, which share no tuple: the lower bound on the support's end, d1 = 1, and inside
+#   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
+#   leaves out the 2nd root; with the bound on the end, also those whose density has no pole there.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -130,6 +133,15 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 10, 1, 7), 188 + 111, id="generalized_normal_density"),
     pytest.param((2, 10, 1, 8), 135 + 86 + 149 + 27, id="skew_normal_density"),
     pytest.param((2, 10, 1, 9), 166 + 136 + 171 + 53, id="exponentially_modified_gaussian_density"),
+    pytest.param((2, 10, 2, 1), 131 + 184, id="gamma_density"),
+    pytest.param((2, 10, 2, 2), 83 + 179, id="chi_squared_density"),
+    pytest.param((2, 10, 2, 3), 158 + 156, id="log_normal_density"),
+    pytest.param((2, 10, 2, 4), 149 + 192, id="weibull_density"),
+    pytest.param((2, 10, 2, 5), 158 + 187, id="f_density"),
+    pytest.param((2, 10, 2, 6), 206 + 166, id="inverse_gaussian_density"),
+    pytest.param((2, 10, 2, 7), 204 + 184, id="inverse_gamma_density"),
+    pytest.param((2, 10, 2, 8), 152 + 179, id="log_logistic_density"),
+    pytest.param((2, 10, 2, 9), 140 + 179, id="chi_density"),
 ]
 
 
