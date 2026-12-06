@@ -16,6 +16,7 @@ def is_density_param_tuple_valid(
     log_density_at_root: float,
     support: tuple[float, float] = (-math.inf, math.inf),
     has_pole_at_lower_end: bool = False,
+    has_pole_at_upper_end: bool = False,
 ) -> bool:
     """Return whether a density formula's tuple meets the conditions of `DENSITY_PARAM_CONDITIONS`.
 
@@ -29,10 +30,11 @@ def is_density_param_tuple_valid(
         support: The density's support ``(lower end, upper end)``; a tuple whose interval reaches outside it is
             invalid. The default is the whole line.
         has_pole_at_lower_end: Whether the density has a pole at the support's lower end, where no bound may lie.
+        has_pole_at_upper_end: Whether the density has a pole at the support's upper end, where no bound may lie.
     """
     d1, d2 = param_values[-2:]
     a, b = interval
-    is_bound_on_pole = has_pole_at_lower_end and a == support[0]
+    is_bound_on_pole = (has_pole_at_lower_end and a == support[0]) or (has_pole_at_upper_end and b == support[1])
     has_valid_interval = d1 > 0.0 and d2 > 0.0 and support[0] <= a and b <= support[1] and not is_bound_on_pole
     if not (has_valid_interval and log_density_at_root >= LOWEST_LOG_DENSITY_AT_ROOT):
         return False
