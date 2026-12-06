@@ -26,11 +26,11 @@ from sunnbear._core.problems.core import (
 )
 
 from .helpers import (
-    ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
-    bounded_position_latex,
-    bounded_recipe,
-    interval_in_bounded_support,
-    interval_in_bounded_support_latex,
+    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    interval_in_two_ended_support,
+    interval_in_two_ended_support_latex,
+    position_in_two_ended_support_latex,
+    two_ended_recipe,
 )
 
 
@@ -38,11 +38,12 @@ class IrwinHallDensity(Formula):
     """`IrwinHallDensity` is ``p(y) - p(r)``, with ``p = M_n``, the Irwin-Hall density on ``[0, n]``.
 
     ``M_n`` is the density of the sum of ``n`` independent random variables uniform on ``[0, 1]``. It is a polynomial
-    of degree ``n - 1`` between each 2 consecutive integers, its knots, where its ``(n - 1)``th derivative jumps. The
-    textbook sum ``sum((-1)^k*C(n, k)*(y - k)^(n - 1))/(n - 1)!`` cancels badly as ``n`` grows, so the formula
+    of degree ``n - 1`` between each 2 consecutive integers, its knots, where its ``(n - 1)``th derivative jumps.
+
+    The textbook sum ``sum((-1)^k*C(n, k)*(y - k)^(n - 1))/(n - 1)!`` cancels badly as ``n`` grows, so the formula
     evaluates ``M_n`` by the B-spline recursion of `_irwin_hall_density`, whose terms are all positive, and the
-    difference next to the root by the recursion of differences of `_irwin_hall_difference`. The category's docstring
-    describes the form and the other parameters.
+    difference next to the root by the recursion of differences of `_irwin_hall_density_difference`. The category's
+    docstring describes the form and the other parameters.
     """
 
     number = (2, 10, 3, 4)
@@ -56,7 +57,7 @@ class IrwinHallDensity(Formula):
                 r"$\param{n} - 1$ between each 2 consecutive integers, its knots."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     )
     presentation = FormulaPresentation(
         definitions=(
@@ -65,11 +66,11 @@ class IrwinHallDensity(Formula):
                 r"\frac{1}{(\param{n} - 1)!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
                 r"(\x - k)^{\param{n} - 1}",
             ),
-            (r"\tmp{y}", bounded_position_latex(r"\param{n}")),
+            (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
             (r"\tmp{u}", r"\tmp{y} - \param{r}"),
         ),
         expression=r"\fn{p}(\tmp{y}) - \fn{p}(\param{r})",
-        interval=interval_in_bounded_support_latex(r"\param{n}"),
+        interval=interval_in_two_ended_support_latex(r"\param{n}"),
         summary=(
             r"The Irwin-Hall density on $[0, \param{n}]$, a polynomial between each 2 consecutive integers, shifted "
             r"down by its value at the root."
@@ -79,18 +80,20 @@ class IrwinHallDensity(Formula):
             r"$[0, 1]$.",
             r"The sum that defines $\fn{p}$ cancels badly as $\param{n}$ grows. The code evaluates $\fn{p}$ by the "
             r"B-spline recursion $M_m(\x) = (\x M_{m - 1}(\x) + (m - \x) M_{m - 1}(\x - 1)) / (m - 1)$, from "
-            r"$M_1$, the indicator of $[0, 1)$, up to $\fn{p} = M_{\param{n}}$; its terms are all positive. Where "
-            r"$|\tmp{u}| \le 1$, it computes the difference of the 2 values of $\fn{p}$ by a recursion of the "
-            r"differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that it keeps full precision next "
-            r"to the root; further out, it subtracts the 2 values.",
+            r"$M_1$, the indicator of $[0, 1)$, up to $\fn{p} = M_{\param{n}}$; the recursion's terms are all "
+            r"positive.",
+            r"Where $|\tmp{u}| \le 1$, the code computes the difference of the 2 values of $\fn{p}$ by a recursion of "
+            r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that it keeps full precision "
+            r"next to the root; further out, it subtracts the 2 values.",
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\fn{p}$ is 0 at both ends of its support, for $\param{n} \ge 2$.",
             r"The exponents of $\param{r}$ on its logarithmic axis are offset from the multiples of 0.05, so that the "
-            r"recipes with that axis put no root on a knot; the recipe of the root at a knot puts it on an integer.",
-            r"The knots show for $\param{n} \le 3$; for a larger $\param{n}$, $\fn{p}$ is a smooth bell, whose variety "
-            r"comes from its lower tail, the power $\x^{\param{n} - 1} / (\param{n} - 1)!$.",
+            r"axis holds neither 1 nor 10, both knots; the recipe of the root at a knot puts it on an integer.",
+            r"The knots are visible in the graph of $\fn{p}$ only for $\param{n} \le 3$; for a larger $\param{n}$, "
+            r"$\fn{p}$ is a smooth bell, and $\param{n}$ changes mainly its lower tail, the power "
+            r"$\x^{\param{n} - 1} / (\param{n} - 1)!$.",
             r"Named case: the triangle density at $\param{n} = 2$. The uniform density, at $\param{n} = 1$, is left "
             r"out, because it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, "
             r"is this density on a scaled x-axis.",
@@ -106,10 +109,13 @@ class IrwinHallDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` by `_irwin_hall_difference`, and at or past an end of the support from ``p = 0``."""
+        """Evaluate ``p(y) - p(r)`` by `_irwin_hall_density_difference`.
+
+        At or past an end of the support, it evaluates ``p(y) - p(r)`` from ``p = 0``.
+        """
         y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, n)
         if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
-            return _irwin_hall_difference(int(n), y, r, u)
+            return _irwin_hall_density_difference(int(n), y, r, u)
         else:
             # p is 0 at both ends for n >= 2, and past them. y is inf where x - c, or the lower end's position on the
             # x-axis, overflows; y then lies past or at the upper end
@@ -117,28 +123,28 @@ class IrwinHallDensity(Formula):
 
     def interval_bounds(self, n: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*(n - r)]``."""
-        return interval_in_bounded_support(r, d1, d2, n)
+        return interval_in_two_ended_support(r, d1, d2, n)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 3 recipes: the lower bound on the lower end, inside the support, and the root at a knot."""
         n_axis = ParamAxis("n", 2.0, 32.0, 1.0)
         r_axis = ParamAxis("r", -2.48, 1.17, 0.05, ParamNotation.POW10)
         return (
-            bounded_recipe(
+            two_ended_recipe(
                 shape_axes=(n_axis,),
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=100,
                 summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
             ),
-            bounded_recipe(
+            two_ended_recipe(
                 shape_axes=(n_axis,),
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=100,
                 summary_start=r"The lower bound inside the support, $\param{d1} < 1$",
             ),
-            bounded_recipe(
+            two_ended_recipe(
                 shape_axes=(ParamAxis("n", 3.0, 8.0, 1.0),),
                 r_axis=ParamAxis("r", 1.0, 3.0, 1.0),
                 is_bound_at_lower_end=False,
@@ -153,6 +159,7 @@ class IrwinHallDensity(Formula):
             return False
         else:
             density_at_root = _irwin_hall_density(int(n), r)
+            # M_n(r) underflows to 0 for a small r at a large n; its log is then -inf, below the level 2^-1000.
             if density_at_root > 0.0:
                 log_density_at_root = math.log(density_at_root)
             else:
@@ -194,14 +201,14 @@ def _irwin_hall_density(n: int, y: float) -> float:
     """Return the Irwin-Hall density ``M_n(y)`` by the B-spline recursion, whose terms are all positive.
 
     ``M_n`` is the cardinal B-spline of order ``n``: ``M_1`` is the indicator of ``[0, 1)``, and
-    ``M_m(z) = (z*M_(m-1)(z) + (m - z)*M_(m-1)(z - 1))/(m - 1)``. The array holds the values at ``y - k`` for
-    ``k = 0 ... n``; each level updates it in place, in increasing ``k``, so that ``values[k + 1]`` still holds the
-    level below.
+    ``M_m(z) = (z*M_(m-1)(z) + (m - z)*M_(m-1)(z - 1))/(m - 1)``.
     """
     values = np.zeros(n + 2)
     for k in range(n + 1):
         if 0.0 <= y - k < 1.0:
             values[k] = 1.0
+    # values[k] holds M at y - k; each order m updates it in place, in increasing k, so that values[k + 1] still holds
+    # M_(m-1)
     for m in range(2, n + 1):
         for k in range(n + 1):
             z = y - k
@@ -210,7 +217,7 @@ def _irwin_hall_density(n: int, y: float) -> float:
 
 
 @numba.njit
-def _irwin_hall_difference(n: int, y: float, r: float, u: float) -> float:
+def _irwin_hall_density_difference(n: int, y: float, r: float, u: float) -> float:
     """Return ``M_n(y) - M_n(r)``, with ``M_n`` the Irwin-Hall density of `_irwin_hall_density` and ``u = y - r``.
 
     For ``|u| <= 1`` the difference ``Delta_m(z) = M_m(z + u) - M_m(z)`` follows the recursion of ``M_m`` with 1 more
@@ -221,8 +228,9 @@ def _irwin_hall_difference(n: int, y: float, r: float, u: float) -> float:
     Every term is a multiple of ``u``, so the difference keeps full precision next to the root. For a larger ``|u|``
     that recursion's terms grow far beyond the difference, and the function subtracts the 2 values of ``M_n``.
 
-    `u` decides on which side of a knot ``y`` lies at the lowest level, ``M_1``: next to a root on a knot, ``y`` can
-    round onto the knot while ``u`` is not 0, and the side of ``y`` must agree with the sign of ``u``.
+    `u`, not ``y``, decides on which side of a knot ``y`` lies in ``M_1``, where the recursion starts: next to a root
+    on a knot, ``y`` can round onto the knot while ``u`` is not 0, and the side of ``y`` must agree with the sign of
+    ``u``.
     """
     if abs(u) > 1.0:
         return _irwin_hall_density(n, y) - _irwin_hall_density(n, r)

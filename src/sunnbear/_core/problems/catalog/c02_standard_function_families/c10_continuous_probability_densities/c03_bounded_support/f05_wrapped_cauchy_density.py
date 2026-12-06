@@ -2,6 +2,8 @@
 
 import math
 
+import numba
+
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
@@ -22,7 +24,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import PERIOD, PERIODIC_PARAM_CONDITION, periodic_recipes
+from .helpers import PERIODIC_PARAM_CONDITION, is_periodic_root_and_interval_valid, periodic_recipes
 
 
 class WrappedCauchyDensity(Formula):
@@ -30,9 +32,12 @@ class WrappedCauchyDensity(Formula):
 
     ``p`` is the wrapped Cauchy density, with its mode at 0. ``gamma`` is the scale of the Cauchy density that it wraps
     around the circle: a narrow peak when small, a flat wave when large. The category's docstring describes the form
-    and the other parameters. The difference of the 2 values of ``p`` is a product, so with ``u = x - c - r`` from
-    `offset_from_root` and ``y = r + u``, the formula computes it as ``-sin(u/2)*sin(r + u/2)*p(y)*p(r)``, from
-    ``sin(r/2)^2 - sin(y/2)^2 = -sin(u/2)*sin(r + u/2)``.
+    and the other parameters.
+
+    The difference of the 2 values of ``p`` is a product, so with ``u = x - c - r`` from `offset_from_root` and
+    ``y = r + u``, the formula computes it as ``-sin(u/2)*sin(r + u/2)*p(y)*p(r)``, from
+    ``sin(r/2)^2 - sin(y/2)^2 = -sin(u/2)*sin(r + u/2)``, so that it keeps full precision next to the root, where ``u``
+    is small.
     """
 
     number = (2, 10, 3, 5)
@@ -68,8 +73,8 @@ class WrappedCauchyDensity(Formula):
             r"A periodic density has no ends: $\c$ only shifts it.",
             r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
             r"$\param{d1} \le 1$, or extends past it.",
-            r"Its test problems lie close to those of the von Mises and Cauchy densities; they stay, since the "
-            r"selection of the benchmark suites handles near-duplicates.",
+            r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; "
+            r"they stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
         ),
         param_conditions=(
             r"$\param{gamma} > 0$",
@@ -84,9 +89,8 @@ class WrappedCauchyDensity(Formula):
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as 1 product."""
         u = offset_from_root(x, c, r)
-        sinh_squared = math.sinh(0.5 * gamma) ** 2
-        reciprocal_density_at_root = sinh_squared + math.sin(0.5 * r) ** 2
-        reciprocal_density = sinh_squared + math.sin(0.5 * (r + u)) ** 2
+        reciprocal_density_at_root = _reciprocal_density(r, gamma)
+        reciprocal_density = _reciprocal_density(r + u, gamma)
         return -math.sin(0.5 * u) * math.sin(r + 0.5 * u) / (reciprocal_density * reciprocal_density_at_root)
 
     def interval_bounds(self, gamma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -103,14 +107,14 @@ class WrappedCauchyDensity(Formula):
 
     def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (gamma > 0.0 and 0.0 < r < math.pi and (d1 + d2) * r < PERIOD):
+        if not (gamma > 0.0 and is_periodic_root_and_interval_valid(r, d1, d2)):
             return False
         else:
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
-                log_density_at_root=-math.log(math.sinh(0.5 * gamma) ** 2 + math.sin(0.5 * r) ** 2),
+                log_density_at_root=-math.log(_reciprocal_density(r, gamma)),
             )
 
     # At gamma = 2*asinh(1), sinh(gamma/2)^2 = 1, so p(0) = 1, p(pi/2) = 2/3 and p(pi) = 1/2.
@@ -139,3 +143,13 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 0.5, "d2": 7.0}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because numba cannot compile methods.
+@numba.njit
+def _reciprocal_density(y: float, gamma: float) -> float:
+    """Return ``1/p(y) = sinh(gamma/2)^2 + sin(y/2)^2``."""
+    return math.sinh(0.5 * gamma) ** 2 + math.sin(0.5 * y) ** 2

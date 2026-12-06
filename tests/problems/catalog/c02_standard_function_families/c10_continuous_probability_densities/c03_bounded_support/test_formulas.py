@@ -60,7 +60,8 @@ def test_the_densities_name_every_formula_with_bounded_support():
 @pytest.mark.parametrize("formula_number", _DENSITIES)
 @pytest.mark.parametrize("c", [0.05, -0.07])
 def test_formula_changes_sign_beside_its_root(formula_number, c):
-    """Every candidate is nonzero, with opposite signs, 2 floats either side of the float nearest its root ``r + c``."""
+    """Every candidate's function is nonzero and has opposite signs 2 floats below and 2 floats above the float nearest
+    its root ``r + c``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
@@ -74,8 +75,8 @@ def test_formula_changes_sign_beside_its_root(formula_number, c):
 
 
 @pytest.mark.parametrize("formula_number", _DENSITIES)
-@pytest.mark.parametrize("c_fraction_of_r", [0.0, 0.3, -0.3])
-def test_formula_agrees_with_mpmath(formula_number, c_fraction_of_r):
+@pytest.mark.parametrize("c_fraction", [0.0, 0.3, -0.3])
+def test_formula_agrees_with_mpmath(formula_number, c_fraction):
     """At the first, middle and last valid tuple of each recipe, the formula is within 1e-12 of mpmath's
     ``p(y) - p(r)``, relatively, at x-values next to the root and across the interval, for ``c`` that shifts and that
     stretches."""
@@ -91,7 +92,7 @@ def test_formula_agrees_with_mpmath(formula_number, c_fraction_of_r):
             *shape_values, r, _, _ = param_values
             upper_end = upper_end_of(*shape_values) if upper_end_of is not None else None
             a, b = formula.interval_bounds(*param_values)
-            c = c_fraction_of_r * min(r, (upper_end - r) if upper_end is not None else r)
+            c = c_fraction * min(r, (upper_end - r) if upper_end is not None else r)
             x_root = r + c
             x_values = [0.5 * (a + c + x_root), x_root * (1.0 - 1e-9), x_root * (1.0 + 1e-12), 0.5 * (x_root + b + c)]
             for x in x_values:

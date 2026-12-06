@@ -1,18 +1,15 @@
 """This module holds what the densities with bounded support share: their interval, parameters, texts and recipes.
 
-The densities with 2 support ends, from 0 to an upper end, take the root at ``0 < r < upper end``, the lower bound
-``d1`` times ``r`` below the root and the upper bound ``d2`` times ``upper end - r`` above it, so a distance of 1 puts
-a bound on that end. The periodic densities have no ends: their bounds lie ``d1`` and ``d2`` times ``r`` from the root,
-as on the whole line, with the mode at 0.
+The category's docstring describes the interval of each kind of density.
 """
 
 import math
 
 from sunnbear._core.problems.core import FormulaParam, ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
-# These are the parameters of a density with 2 support ends, whose interval is `interval_in_bounded_support`; they
-# follow its shape parameters.
-ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT = (
+# These are the parameters of a density with 2 support ends, whose interval is `interval_in_two_ended_support`; they
+# follow the density's shape parameters.
+ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
     FormulaParam(
         "r",
         latex_symbol="r",
@@ -33,10 +30,10 @@ ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT = (
     ),
 )
 
-# This is the condition of every periodic density that `DENSITY_PARAM_CONDITIONS` does not hold.
+# Every periodic density adds this parameter condition to those in `DENSITY_PARAM_CONDITIONS`.
 PERIODIC_PARAM_CONDITION = r"the interval spans less than 1 period, $(\param{d1} + \param{d2}) \param{r} < 2 \pi$"
 
-# These are the steps of the recipes' logarithmic axes.
+# This is the step of the recipes' logarithmic axes.
 LOG10_STEP = 0.05
 
 # These are the ranges of the base-10 exponents of the distances from the root to the bounds of a density with 2
@@ -51,14 +48,14 @@ LOG10_RANGE_OF_D1_INSIDE = (-2.0, -0.05)
 # - of r, up to 10^0.45, just below pi;
 # - of d2, to the upper bound;
 # - of d1 before the mode, whose last value, 1, puts the lower bound on the mode;
-# - of d1 past the mode, up to 2, where the lower bound reaches the 2nd root at -r.
+# - of d1 past the mode, up to 10^0.3, about 2, where the lower bound reaches the 2nd root at -r.
 LOG10_RANGE_OF_R_PERIODIC = (-2.0, 0.45)
 LOG10_RANGE_OF_D2_PERIODIC = (-2.0, 2.0)
 LOG10_RANGE_OF_D1_BEFORE_MODE = (-2.0, 0.0)
 LOG10_RANGE_OF_D1_PAST_MODE = (0.05, 0.3)
 
 
-def interval_in_bounded_support(r: float, d1: float, d2: float, upper_end: float) -> tuple[float, float]:
+def interval_in_two_ended_support(r: float, d1: float, d2: float, upper_end: float) -> tuple[float, float]:
     """Return the interval ``[r - d1*r, r + d2*(upper_end - r)]``.
 
     A distance of 1 puts the bound exactly on its end of the support: ``r - r`` is 0, and ``d2 = 1`` returns
@@ -70,12 +67,12 @@ def interval_in_bounded_support(r: float, d1: float, d2: float, upper_end: float
         return (r - d1 * r, r + d2 * (upper_end - r))
 
 
-def interval_in_bounded_support_latex(upper_end_latex: str) -> str:
-    """Return the LaTeX of the interval of `interval_in_bounded_support`, for the upper end in `upper_end_latex`."""
+def interval_in_two_ended_support_latex(upper_end_latex: str) -> str:
+    """Return the LaTeX of the interval of `interval_in_two_ended_support`, for the upper end in `upper_end_latex`."""
     return rf"[\param{{r}} - \param{{d1}} \param{{r}}, \param{{r}} + \param{{d2}} ({upper_end_latex} - \param{{r}})]"
 
 
-def bounded_position_latex(upper_end_latex: str) -> str:
+def position_in_two_ended_support_latex(upper_end_latex: str) -> str:
     """Return the LaTeX of ``y``, the position of ``x`` on the density's own axis, for a support from 0 to an end.
 
     `upper_end_latex` is the upper end's LaTeX. ``x`` is stretched about 0 for ``c > 0`` and about the upper end for
@@ -89,7 +86,7 @@ def bounded_position_latex(upper_end_latex: str) -> str:
     )
 
 
-def bounded_recipe(
+def two_ended_recipe(
     *,
     shape_axes: tuple[ParamAxis, ...],
     r_axis: ParamAxis,
@@ -106,7 +103,7 @@ def bounded_recipe(
         is_bound_at_lower_end: Whether the lower bound lies on the lower end, ``d1 = 1``, or inside the support.
         n_tuples: The number of tuples.
         summary_start: The summary's 1st words, which name the case, such as "The lower bound on the support's lower
-            end"; the axes follow.
+            end"; the names of the swept parameters follow.
         reason: A sentence on the recipe's ranges or fixed values, appended to its summary, or "" for none.
     """
     if is_bound_at_lower_end:
@@ -155,5 +152,6 @@ def periodic_recipes(
     return tuple(recipes)
 
 
-# The periodic densities' period.
-PERIOD = 2.0 * math.pi
+def is_periodic_root_and_interval_valid(r: float, d1: float, d2: float) -> bool:
+    """Return whether the root lies on the falling flank, ``0 < r < pi``, and the interval spans less than 1 period."""
+    return 0.0 < r < math.pi and (d1 + d2) * r < math.tau

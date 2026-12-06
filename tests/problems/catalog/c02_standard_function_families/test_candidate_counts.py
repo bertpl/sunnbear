@@ -61,8 +61,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
 #   leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.
 # - A formula of 2.10.3 with 2 support ends has subsets with the lower bound on the support's lower end, d1 = 1, and
-#   inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root on a knot. A
-#   periodic formula has 2 subsets, with the interval before and past the mode. Each keeps only its valid tuples.
+#   inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root on an integer,
+#   where its polynomial pieces meet. A periodic formula has 2 subsets, with the interval before and past the mode.
+#   Each keeps only its valid tuples.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),

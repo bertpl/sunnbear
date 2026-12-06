@@ -2,6 +2,8 @@
 
 import math
 
+import numba
+
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
@@ -24,16 +26,17 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 
-from .helpers import PERIOD, PERIODIC_PARAM_CONDITION, periodic_recipes
+from .helpers import PERIODIC_PARAM_CONDITION, is_periodic_root_and_interval_valid, periodic_recipes
 
 
 class VonMisesDensity(Formula):
     """`VonMisesDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(kappa*(cos(y) - 1))``, the von Mises density.
 
     ``p`` takes its mode, 1, at 0. ``kappa`` is the concentration: a flat wave when small, a narrow bell around the
-    mode when large. The category's docstring describes the form and the other parameters. With ``u = x - c - r`` from
-    `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with ``D = -2*kappa*sin(u/2)*sin(r + u/2)``, from
-    ``cos(r + u) - cos(r) = -2*sin(u/2)*sin(r + u/2)``.
+    mode when large. The category's docstring describes the form and the other parameters.
+
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = -2*kappa*sin(u/2)*sin(r + u/2)``, from ``cos(r + u) - cos(r) = -2*sin(u/2)*sin(r + u/2)``.
     """
 
     number = (2, 10, 3, 2)
@@ -84,8 +87,8 @@ class VonMisesDensity(Formula):
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
         log_ratio = -2.0 * kappa * math.sin(0.5 * u) * math.sin(r + 0.5 * u)
-        log_density = -2.0 * kappa * math.sin(0.5 * (r + u)) ** 2
-        return density_difference(-2.0 * kappa * math.sin(0.5 * r) ** 2, log_density, log_ratio)
+        log_density = _log_density(r + u, kappa)
+        return density_difference(_log_density(r, kappa), log_density, log_ratio)
 
     def interval_bounds(self, kappa: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -101,14 +104,14 @@ class VonMisesDensity(Formula):
 
     def is_param_tuple_valid(self, kappa: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (kappa > 0.0 and 0.0 < r < math.pi and (d1 + d2) * r < PERIOD):
+        if not (kappa > 0.0 and is_periodic_root_and_interval_valid(r, d1, d2)):
             return False
         else:
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (kappa, r, d1, d2),
                 interval=self.interval_bounds(kappa, r, d1, d2),
-                log_density_at_root=-2.0 * kappa * math.sin(0.5 * r) ** 2,
+                log_density_at_root=_log_density(r, kappa),
             )
 
     test_cases = (
@@ -138,3 +141,13 @@ class VonMisesDensity(Formula):
         FormulaTestCase.invalid(params={"kappa": 1000.0, "r": 3.0, "d1": 0.01, "d2": 0.01}),
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because numba cannot compile methods.
+@numba.njit
+def _log_density(y: float, kappa: float) -> float:
+    """Return ``log p(y) = kappa*(cos(y) - 1)``, computed as ``-2*kappa*sin(y/2)^2``."""
+    return -2.0 * kappa * math.sin(0.5 * y) ** 2

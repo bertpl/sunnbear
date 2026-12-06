@@ -2,6 +2,8 @@
 
 import math
 
+import numba
+
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     DOMAIN_AWARE_LOG_RATIO_NOTE,
@@ -28,11 +30,11 @@ from sunnbear._core.problems.core import (
 )
 
 from .helpers import (
-    ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
-    bounded_position_latex,
-    bounded_recipe,
-    interval_in_bounded_support,
-    interval_in_bounded_support_latex,
+    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    interval_in_two_ended_support,
+    interval_in_two_ended_support_latex,
+    position_in_two_ended_support_latex,
+    two_ended_recipe,
 )
 
 
@@ -59,12 +61,12 @@ class BetaDensity(Formula):
             latex_symbol=r"\beta",
             meaning=r"The exponent at the support's upper end: a pole there for $\param{beta} < 1$, a zero above 1.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     )
     presentation = FormulaPresentation(
         definitions=(
             (r"\fn{p}(\x)", r"\x^{\param{alpha} - 1} (1 - \x)^{\param{beta} - 1}"),
-            (r"\tmp{y}", bounded_position_latex("1")),
+            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
             (r"\tmp{u}", r"\tmp{y} - \param{r}"),
             (
                 r"\tmp{D}",
@@ -73,7 +75,7 @@ class BetaDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=interval_in_bounded_support_latex("1"),
+        interval=interval_in_two_ended_support_latex("1"),
         summary=(
             r"The beta density on $[0, 1]$, with a pole, a finite value or a zero at each end, shifted down by its "
             r"value at the root."
@@ -107,12 +109,12 @@ class BetaDensity(Formula):
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past a support end from the limit of ``p``."""
         y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, 1.0)
-        log_density_at_root = (alpha - 1.0) * math.log(r) + (beta - 1.0) * math.log1p(-r)
+        log_density_at_root = _log_density(r, 1.0 - r, alpha, beta)
         if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
             log_ratio = (alpha - 1.0) * log_position_ratio(y, u, r) + (beta - 1.0) * log_position_ratio(
                 distance_to_upper_end, -u, 1.0 - r
             )
-            log_density = (alpha - 1.0) * math.log(y) + (beta - 1.0) * math.log(distance_to_upper_end)
+            log_density = _log_density(y, distance_to_upper_end, alpha, beta)
             return density_difference(log_density_at_root, log_density, log_ratio)
         elif y == 0.0:
             return density_difference_off_support(True, power_limit_at_end(alpha - 1.0), log_density_at_root)
@@ -123,12 +125,12 @@ class BetaDensity(Formula):
 
     def interval_bounds(self, alpha: float, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*(1 - r)]``."""
-        return interval_in_bounded_support(r, d1, d2, 1.0)
+        return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 5 recipes: the lower bound on the lower end, inside the support, and 3 named cases inside."""
         r_axis = ParamAxis("r", -4.0, -0.3, 0.05, ParamNotation.POW10)
-        exponent_axes = (
+        shape_axes = (
             ParamAxis("alpha", -0.5, 1.5, 0.05, ParamNotation.POW10),
             ParamAxis("beta", -0.5, 1.5, 0.05, ParamNotation.POW10),
         )
@@ -138,23 +140,23 @@ class BetaDensity(Formula):
             (2.0, 4.0, 100, "The PERT density with its mode at 1/4"),
         )
         return (
-            bounded_recipe(
-                shape_axes=(ParamAxis("alpha", 0.0, 1.5, 0.05, ParamNotation.POW10), exponent_axes[1]),
+            two_ended_recipe(
+                shape_axes=(ParamAxis("alpha", 0.0, 1.5, 0.05, ParamNotation.POW10), shape_axes[1]),
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=100,
                 summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
                 reason=r"$\param{alpha}$ starts at 1, so that the density has no pole on the bound.",
             ),
-            bounded_recipe(
-                shape_axes=exponent_axes,
+            two_ended_recipe(
+                shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=200,
                 summary_start=r"The lower bound inside the support, $\param{d1} < 1$",
             ),
             *(
-                bounded_recipe(
+                two_ended_recipe(
                     shape_axes=(ParamAxis("alpha", alpha, alpha, 1.0), ParamAxis("beta", beta, beta, 1.0)),
                     r_axis=r_axis,
                     is_bound_at_lower_end=False,
@@ -174,7 +176,7 @@ class BetaDensity(Formula):
                 self._compiled_formula(),
                 (alpha, beta, r, d1, d2),
                 interval=self.interval_bounds(alpha, beta, r, d1, d2),
-                log_density_at_root=(alpha - 1.0) * math.log(r) + (beta - 1.0) * math.log1p(-r),
+                log_density_at_root=_log_density(r, 1.0 - r, alpha, beta),
                 support=(0.0, 1.0),
                 has_pole_at_lower_end=alpha < 1.0,
                 has_pole_at_upper_end=beta < 1.0,
@@ -209,3 +211,16 @@ class BetaDensity(Formula):
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because numba cannot compile methods.
+@numba.njit
+def _log_density(y: float, distance_to_upper_end: float, alpha: float, beta: float) -> float:
+    """Return ``log p(y) = (alpha - 1)*log(y) + (beta - 1)*log(1 - y)``, for ``0 < y < 1``.
+
+    `distance_to_upper_end` is ``1 - y``, which the caller computes with full precision next to the upper end.
+    """
+    return (alpha - 1.0) * math.log(y) + (beta - 1.0) * math.log(distance_to_upper_end)

@@ -29,11 +29,11 @@ from sunnbear._core.problems.core import (
 )
 
 from .helpers import (
-    ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
-    bounded_position_latex,
-    bounded_recipe,
-    interval_in_bounded_support,
-    interval_in_bounded_support_latex,
+    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    interval_in_two_ended_support,
+    interval_in_two_ended_support_latex,
+    position_in_two_ended_support_latex,
+    two_ended_recipe,
 )
 
 
@@ -66,7 +66,7 @@ class LogitNormalDensity(Formula):
                 r"support when large."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_BOUNDED_SUPPORT,
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     )
     presentation = FormulaPresentation(
         definitions=(
@@ -74,7 +74,7 @@ class LogitNormalDensity(Formula):
                 r"\fn{p}(\x)",
                 r"\frac{1}{\x (1 - \x)} e^{-(\ln(\x / (1 - \x)) - \param{mu})^2 / (2 \param{sigma}^2)}",
             ),
-            (r"\tmp{y}", bounded_position_latex("1")),
+            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
             (r"\tmp{u}", r"\tmp{y} - \param{r}"),
             (r"\tmp{v_1}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
             (r"\tmp{v_2}", r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)"),
@@ -86,7 +86,7 @@ class LogitNormalDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=interval_in_bounded_support_latex("1"),
+        interval=interval_in_two_ended_support_latex("1"),
         summary=(
             r"The logit-normal density on $[0, 1]$, a bell or 2 peaks next to the ends, flat to all orders at both "
             r"ends, shifted down by its value at the root."
@@ -102,8 +102,8 @@ class LogitNormalDensity(Formula):
             r"term of $\tmp{D}$ is the change of the exponent of $\fn{p}$: the difference of its 2 squares, written "
             r"as a product that keeps full precision next to the root, where $\tmp{v_1}$ and $\tmp{v_2}$ are small.",
             r"Both ends of the support are flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
-            r"Next to an end, $f$ can equal its constant level $-\fn{p}(\param{r})$ to the last bit over part of the "
-            r"interval: that flat stretch is what the logit-normal density adds to the catalog, and it makes some of "
+            r"Next to an end, $f$ can round to exactly its constant level $-\fn{p}(\param{r})$ over part of the "
+            r"interval: the logit-normal density adds that flat stretch to the catalog, and the stretch makes some of "
             r"its test problems harder.",
         ),
         param_conditions=(r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
@@ -130,21 +130,21 @@ class LogitNormalDensity(Formula):
 
     def interval_bounds(self, mu: float, sigma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*(1 - r)]``."""
-        return interval_in_bounded_support(r, d1, d2, 1.0)
+        return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes: the lower bound on the support's lower end, and inside the support."""
         shape_axes = (ParamAxis("mu", -3.0, 3.0, 0.05), ParamAxis("sigma", -4.0, 2.0, 0.05, ParamNotation.POW2))
         r_axis = ParamAxis("r", -5.0, -0.3, 0.05, ParamNotation.POW10)
         return (
-            bounded_recipe(
+            two_ended_recipe(
                 shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=300,
                 summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
             ),
-            bounded_recipe(
+            two_ended_recipe(
                 shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
