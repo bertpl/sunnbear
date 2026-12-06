@@ -1430,15 +1430,15 @@ wheels = [
 
 [[package]]
 name = "snuffled"
-version = "0.1.11"
+version = "0.1.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numba" },
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/87/d5eac38936daeafa84cb212ba6fbde974b480d00e66ac07daf05124ea508/snuffled-0.1.11.tar.gz", hash = "sha256:a897e9074f86ce76dd8c45a38f0cd484cfe86c4cdba44ff605f39437c397a504", size = 51457, upload-time = "2026-10-12T20:17:34.918Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/e9/d6b666538a46367a97bdcff71091679b7f53381885896f53f12b8f3dc3b8/snuffled-0.1.12.tar.gz", hash = "sha256:9b5b9abc406ab7fc79a75ab0486a268774aa62a6c645f60a0eb2e36faa1ed1fc", size = 52374, upload-time = "2026-12-06T10:46:06.852Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/97/f6/f7d80bc2e2ac19fa7ca5c277344c6e177bb60899c219fb823a0710989066/snuffled-0.1.11-py3-none-any.whl", hash = "sha256:ff98654d59d291fcb3ffaddc3a53883beaf48c57ad1d6f97142d0f2f7ea3ec97", size = 69439, upload-time = "2026-10-12T20:17:33.388Z" },
+    { url = "https://files.pythonhosted.org/packages/05/47/086025224c08b966b4d4579d55a4b458416366ed4d11490c242213976768/snuffled-0.1.12-py3-none-any.whl", hash = "sha256:99e66f67dcfce3009e96c36fd93615d0c3b659f9292d86bcf10e05fd4ca73fe3", size = 70444, upload-time = "2026-12-06T10:46:05.584Z" },
 ]
 
 [[package]]
@@ -1504,7 +1504,7 @@ requires-dist = [
     { name = "pydantic", marker = "python_full_version == '3.13.*'", specifier = ">=2.9" },
     { name = "pydantic", marker = "python_full_version == '3.14.*'", specifier = ">=2.12" },
     { name = "pydantic", marker = "python_full_version >= '3.15'", specifier = ">=2.14" },
-    { name = "snuffled", specifier = ">=0.1.11" },
+    { name = "snuffled", specifier = ">=0.1.12" },
     { name = "typing-extensions", specifier = ">=4.4" },
 ]
 
