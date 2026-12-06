@@ -1,8 +1,8 @@
-"""This module holds the standard normal distribution's CDF, its logarithm and Mills ratio, and differences and ratios.
+"""This module holds the normal CDF, its logarithm, the Mills ratio, and the difference and log-ratio of 2 CDF values.
 
 ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. Far in the left tail, ``Phi(y)``
-underflows long before its logarithm does, so the functions of logarithms compute ``Phi`` as ``phi(y)*M(y)``, with
-``M(y) = Phi(y)/phi(y)`` the Mills ratio, and add the logarithms of the 2 factors.
+underflows long before its logarithm does, so the functions of logarithms compute ``Phi(y)`` as ``phi(y)*M(-y)``, with
+``M(z) = (1 - Phi(z))/phi(z)`` the Mills ratio, and add the logarithms of the 2 factors.
 """
 
 import math
@@ -21,12 +21,12 @@ _LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
 # density's exponent changes by at most about 1.
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(12)
 
-# Below this y, `log_normal_cdf` and `log_normal_cdf_ratio` compute Phi(y) as phi(y)*M(y): Phi(-5) is about 3e-7, so
+# Below this y, `normal_log_cdf` and `normal_log_cdf_ratio` compute Phi(y) as phi(y)*M(-y): Phi(-5) is about 3e-7, so
 # above it the 2 functions lose no precision to Phi's own rounding.
 _LOWEST_Y_OF_PLAIN_CDF = -5.0
 
 # From this z on, `_erfcx` evaluates the continued fraction of erfc, because exp(z^2)*erfc(z) would underflow in erfc
-# first; the fraction's 80 terms give full precision from there.
+# first; the fraction's `_N_CONTINUED_FRACTION_TERMS` terms give full precision from there.
 _LOWEST_Z_OF_CONTINUED_FRACTION = 4.0
 _N_CONTINUED_FRACTION_TERMS = 80
 
@@ -52,7 +52,7 @@ def normal_cdf_difference(y: float, dy: float) -> float:
     For ``|y|`` above about 38, ``phi(y)`` underflows to 0, and so does the quadrature.
     """
     if abs(dy) * (abs(y) + abs(dy)) <= 1.0:
-        return _INV_SQRT_2PI * math.exp(-0.5 * y * y) * _gaussian_factor_integral(y, dy)
+        return _INV_SQRT_2PI * math.exp(-0.5 * y * y) * _normal_density_ratio_integral(y, dy)
     elif y >= 0.0:
         return 0.5 * (math.erfc(y * _SQRT_HALF) - math.erfc((y + dy) * _SQRT_HALF))
     else:
@@ -60,19 +60,20 @@ def normal_cdf_difference(y: float, dy: float) -> float:
 
 
 @numba.njit
-def normal_mills_ratio(y: float) -> float:
-    """Return the Mills ratio ``M(y) = Phi(y)/phi(y)`` for ``y <= 0``, also where ``Phi(y)`` and ``phi(y)`` underflow.
+def normal_mills_ratio(z: float) -> float:
+    """Return the Mills ratio ``M(z) = (1 - Phi(z))/phi(z)`` for ``z >= 0``, also where ``1 - Phi(z)`` underflows.
 
-    It equals ``sqrt(pi/2)*erfcx(-y/sqrt(2))``, with ``erfcx`` the scaled complementary error function.
+    It equals ``sqrt(pi/2)*erfcx(z/sqrt(2))``, with ``erfcx`` the scaled complementary error function. By symmetry,
+    ``Phi(y) = phi(y)*M(-y)`` in the left tail.
     """
-    return _SQRT_HALF_PI * _erfcx(-y * _SQRT_HALF)
+    return _SQRT_HALF_PI * _erfcx(z * _SQRT_HALF)
 
 
 @numba.njit
-def log_normal_cdf(y: float) -> float:
+def normal_log_cdf(y: float) -> float:
     """Return ``log Phi(y)``, also far in the left tail, where ``Phi(y)`` itself underflows to 0.
 
-    For a positive ``y`` it is ``log1p`` of minus the upper tail; below -5 it is ``log phi(y) + log M(y)``, with ``M``
+    For a positive ``y`` it is ``log1p`` of minus the upper tail; below -5 it is ``log phi(y) + log M(-y)``, with ``M``
     the Mills ratio, because ``Phi`` itself underflows below about -38.
     """
     if y > 0.0:
@@ -80,42 +81,43 @@ def log_normal_cdf(y: float) -> float:
     elif y >= _LOWEST_Y_OF_PLAIN_CDF:
         return math.log(normal_cdf(y))
     else:
-        return -0.5 * y * y - _LOG_SQRT_2PI + math.log(normal_mills_ratio(y))
+        return -0.5 * y * y - _LOG_SQRT_2PI + math.log(normal_mills_ratio(-y))
 
 
 @numba.njit
-def log_normal_cdf_ratio(y: float, dy: float) -> float:
+def normal_log_cdf_ratio(y: float, dy: float) -> float:
     """Return ``log(Phi(y + dy)/Phi(y))``, with full precision next to ``dy = 0``.
 
     The function computes the logarithm in 1 of 3 ways:
 
     - from ``y = -5`` on, as ``log1p`` of `normal_cdf_difference` over ``Phi(y)``, unless that argument lies below
       -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted;
-    - below -5, with ``Phi = phi*M``, where ``|dy|*(|y| + |dy|) <= 1``: the ratio minus 1 is the integral of
-      ``exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, divided by ``M(y)``, by the quadrature of
+    - below -5, with ``Phi(y) = phi(y)*M(-y)``, where ``|dy|*(|y| + |dy|) <= 1``: the ratio minus 1 is the integral of
+      ``exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, divided by ``M(-y)``, by the quadrature of
       `normal_cdf_difference`;
     - elsewhere below -5, as the difference of the 2 logarithms; those differ by about 1 or more. Where both arguments
-      lie below -5, the difference of the Gaussian factors is written exactly, as ``-dy*(2*y + dy)/2``.
+      lie below -5, the difference of the logarithms of the 2 values of ``phi`` is written exactly, as
+      ``-dy*(2*y + dy)/2``.
     """
     if y >= _LOWEST_Y_OF_PLAIN_CDF:
-        argument = normal_cdf_difference(y, dy) / normal_cdf(y)
-        if argument > -0.5:
-            return math.log1p(argument)
+        relative_change = normal_cdf_difference(y, dy) / normal_cdf(y)
+        if relative_change > -0.5:
+            return math.log1p(relative_change)
         else:
-            return log_normal_cdf(y + dy) - log_normal_cdf(y)
+            return normal_log_cdf(y + dy) - normal_log_cdf(y)
     elif abs(dy) * (abs(y) + abs(dy)) <= 1.0:
-        return math.log1p(_gaussian_factor_integral(y, dy) / normal_mills_ratio(y))
+        return math.log1p(_normal_density_ratio_integral(y, dy) / normal_mills_ratio(-y))
     elif y + dy < _LOWEST_Y_OF_PLAIN_CDF:
-        return -0.5 * dy * (2.0 * y + dy) + math.log(normal_mills_ratio(y + dy) / normal_mills_ratio(y))
+        return -0.5 * dy * (2.0 * y + dy) + math.log(normal_mills_ratio(-(y + dy)) / normal_mills_ratio(-y))
     else:
-        return log_normal_cdf(y + dy) - log_normal_cdf(y)
+        return normal_log_cdf(y + dy) - normal_log_cdf(y)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _gaussian_factor_integral(y: float, dy: float) -> float:
+def _normal_density_ratio_integral(y: float, dy: float) -> float:
     """Return the integral of ``exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, by Gauss-Legendre quadrature.
 
     The integrand is ``phi(y + t)/phi(y)``; the quadrature keeps full precision where its exponent changes by at most
@@ -132,7 +134,7 @@ def _gaussian_factor_integral(y: float, dy: float) -> float:
 def _erfcx(z: float) -> float:
     """Return the scaled complementary error function ``exp(z^2)*erfc(z)`` for ``z >= 0``.
 
-    Below 4 it is computed as written; from 4 on by the continued fraction of ``erfc``, evaluated backward.
+    Next to 0 it is computed as written; further out by the continued fraction of ``erfc``, evaluated backward.
     """
     if z < _LOWEST_Z_OF_CONTINUED_FRACTION:
         return math.exp(z * z) * math.erfc(z)

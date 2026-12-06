@@ -1,8 +1,9 @@
-"""This module holds the parameters and the texts for a reader that every density formula shares."""
+"""This module holds the parameters and the texts for a reader of every density formula."""
 
 from sunnbear._core.problems.core import FormulaParam
 
-# The parameters of a density formula whose interval is `interval_around_root`, after its shape parameters.
+# These are the parameters of a density formula whose interval is `interval_around_root`; they follow its shape
+# parameters.
 ROOT_AND_DISTANCE_PARAMS = (
     FormulaParam("r", latex_symbol="r", meaning=r"The location of the root on the density's own x-axis, at $\c = 0$."),
     FormulaParam(
@@ -21,10 +22,10 @@ ROOT_AND_DISTANCE_PARAMS = (
     ),
 )
 
-# The interval that `interval_around_root` returns, in LaTeX.
-INTERVAL_AROUND_ROOT = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
+# This is the LaTeX form of the interval of `interval_around_root`.
+INTERVAL_AROUND_ROOT_LATEX = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
 
-# The conditions that `is_density_param_tuple_valid` checks, in the order in which it checks them.
+# These are the conditions of `is_density_param_tuple_valid`, in the order in which it checks them.
 DENSITY_PARAM_CONDITIONS = (
     r"$\param{d1} > 0$ and $\param{d2} > 0$",
     r"$\fn{p}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root",
@@ -32,7 +33,7 @@ DENSITY_PARAM_CONDITIONS = (
     r"level on the density's other flank",
 )
 
-# The note of every formula that computes f from the logarithm of the ratio of the 2 values of p.
+# This is the note of every formula that computes f from the logarithm of the ratio of the 2 values of p.
 LOG_RATIO_NOTE = (
     r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ with $\tmp{D} = \ln(\fn{p}(\param{r} + "
     r"\tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full precision next to the root, where "
@@ -40,8 +41,8 @@ LOG_RATIO_NOTE = (
     r"are subtracted."
 )
 
-# The note of every formula on how it computes u, the distance of x from the root.
-DISTANCE_FROM_ROOT_NOTE = (
+# This is the note of every formula on how it computes u, the signed offset of x from the root.
+OFFSET_FROM_ROOT_NOTE = (
     r"$\tmp{u}$ is computed from the exact sum of $\param{r}$ and $\c$, split into its rounded value and its rounding "
     r"error, so that it is not 0 on several floats of $\x$ around the root."
 )

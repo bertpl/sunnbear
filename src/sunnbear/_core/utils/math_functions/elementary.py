@@ -1,4 +1,4 @@
-"""This module holds the sign, the real odd root and e^t - 1 - t, which `math` lacks."""
+"""This module holds elementary functions that `math` lacks."""
 
 import math
 
@@ -31,8 +31,8 @@ def real_root(value: float, n: int) -> float:
         return value ** (1.0 / n)
 
 
-# Below this |t|, `expm1_minus_argument` sums the Taylor series of e^t - 1 - t, whose terms from t^2/2 to t^20/20!
-# give full precision there.
+# Below this |t|, `expm1_minus_argument` sums the Taylor series of e^t - 1 - t, whose terms up to the power
+# `_HIGHEST_POWER_OF_SERIES` give full precision there.
 _HIGHEST_ABS_T_OF_SERIES = 1.0
 _HIGHEST_POWER_OF_SERIES = 20
 
@@ -41,8 +41,8 @@ _HIGHEST_POWER_OF_SERIES = 20
 def expm1_minus_argument(t: float) -> float:
     """Return ``e^t - 1 - t`` with full precision, also next to ``t = 0``, where ``expm1(t) - t`` would cancel.
 
-    For ``|t| < 1`` it is the Taylor series ``t^2/2! + t^3/3! + ...`` up to ``t^20/20!``, evaluated by Horner's rule;
-    elsewhere ``expm1(t) - t``, which then loses at most a few bits.
+    Next to 0 it is the Taylor series ``t^2/2! + t^3/3! + ...``, evaluated by Horner's rule; elsewhere
+    ``expm1(t) - t``, which then loses at most a few bits.
     """
     if abs(t) < _HIGHEST_ABS_T_OF_SERIES:
         s = 1.0
@@ -51,3 +51,21 @@ def expm1_minus_argument(t: float) -> float:
         return 0.5 * t * t * s
     else:
         return math.expm1(t) - t
+
+
+@numba.njit
+def difference_of_abs_values(y: float, dy: float) -> float:
+    """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``.
+
+    While ``y + dy`` lies on the side of 0 that ``y`` lies on, it is ``+-dy``; across 0 it is ``+-(2*y + dy)``.
+    """
+    y_plus_dy = y + dy
+    if y >= 0.0:
+        if y_plus_dy >= 0.0:
+            return dy
+        else:
+            return -(2.0 * y + dy)
+    elif y_plus_dy <= 0.0:
+        return -dy
+    else:
+        return 2.0 * y + dy

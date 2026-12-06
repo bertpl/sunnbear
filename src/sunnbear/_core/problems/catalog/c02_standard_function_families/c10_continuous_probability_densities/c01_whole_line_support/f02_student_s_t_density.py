@@ -6,14 +6,14 @@ import numba
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
-    DISTANCE_FROM_ROOT_NOTE,
-    INTERVAL_AROUND_ROOT,
+    INTERVAL_AROUND_ROOT_LATEX,
     LOG_RATIO_NOTE,
+    OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
-    distance_from_root,
     interval_around_root,
     is_density_param_tuple_valid,
+    offset_from_root,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -33,7 +33,7 @@ class StudentsTDensity(Formula):
     """`StudentsTDensity` is ``p(x - c) - p(r)``, with ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``.
 
     ``nu`` is the degrees of freedom: the tails fall as ``|y|^(-nu - 1)``. The category's docstring describes the form
-    and the other parameters. With ``u = x - c - r`` from `distance_from_root`, the formula computes ``p(r)*expm1(D)``,
+    and the other parameters. With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``,
     with ``D = -(nu + 1)/2*log1p(u*(2*r + u)/(nu + r^2))``.
     """
 
@@ -56,7 +56,7 @@ class StudentsTDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT,
+        interval=INTERVAL_AROUND_ROOT_LATEX,
         summary=(
             r"Student's t density, a bell with power tails, shifted down by its value at the root, which lies on a "
             r"flank."
@@ -64,7 +64,7 @@ class StudentsTDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of Student's t distribution without its normalizing constant.",
             LOG_RATIO_NOTE,
-            DISTANCE_FROM_ROOT_NOTE,
+            OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DENSITY_NOTE,
             r"Named cases on the axis of $\param{nu}$: the Cauchy density at $\param{nu} = 1$, which also has its own "
             r"formula because a reader looks for it by name; the normal density is the limit of a large "
@@ -78,7 +78,7 @@ class StudentsTDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = distance_from_root(x, c, r)
+        u = offset_from_root(x, c, r)
         log_ratio = -0.5 * (nu + 1.0) * math.log1p(u * (2.0 * r + u) / (nu + r * r))
         return density_difference(_log_density(r, nu), _log_density(r + u, nu), log_ratio)
 
@@ -100,7 +100,7 @@ class StudentsTDensity(Formula):
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (nu, r, d1, d2),
-                interval=interval_around_root(r, d1, d2),
+                interval=self.interval_bounds(nu, r, d1, d2),
                 log_level=_log_density(r, nu),
             )
 

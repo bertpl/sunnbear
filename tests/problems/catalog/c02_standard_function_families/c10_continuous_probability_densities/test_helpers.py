@@ -8,14 +8,14 @@ import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     density_difference,
-    distance_from_root,
+    offset_from_root,
 )
 
 
 @pytest.mark.parametrize("r, c", [(0.1, -0.07), (-31.6, 0.05), (2.5, 1e-17), (-0.3, 0.29999), (100.0, -250.0)])
 @pytest.mark.parametrize("n_floats_from_root", [-3, -1, 0, 1, 3, 10_000])
 def test_distance_from_root_is_the_exact_distance_rounded_once(r, c, n_floats_from_root):
-    """`distance_from_root` equals ``x - c - r`` computed exactly and rounded once, at x-values a few floats from the
+    """`offset_from_root` equals ``x - c - r`` computed exactly and rounded once, at x-values a few floats from the
     root ``r + c``, also where ``|r + c|`` is smaller than ``|r|``."""
     # --- arrange ----------------------
     x = r + c
@@ -26,7 +26,7 @@ def test_distance_from_root_is_the_exact_distance_rounded_once(r, c, n_floats_fr
         expected = float(mpmath.mpf(x) - mpmath.mpf(c) - mpmath.mpf(r))
 
     # --- act --------------------------
-    value = distance_from_root(x, c, r)
+    value = offset_from_root(x, c, r)
 
     # --- assert -----------------------
     assert value == expected

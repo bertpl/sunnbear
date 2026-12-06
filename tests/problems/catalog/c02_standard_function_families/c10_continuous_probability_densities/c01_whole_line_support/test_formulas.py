@@ -8,12 +8,6 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-
-def _log_emg_density(y, lambda_):
-    """Return the logarithm of the exponentially modified Gaussian density without its factor ``lambda``, in mpmath."""
-    return lambda_ * lambda_ / 2 - lambda_ * y + mpmath.log(mpmath.ncdf(y - lambda_))
-
-
 # _LOG_DENSITIES maps each formula number to the logarithm of its density in mpmath, at its shape parameter, if any.
 _LOG_DENSITIES = {
     (2, 10, 1, 1): lambda y, shape: -y * y / 2,
@@ -24,7 +18,7 @@ _LOG_DENSITIES = {
     (2, 10, 1, 6): lambda y, shape: -y - mpmath.exp(-y),
     (2, 10, 1, 7): lambda y, beta: -(abs(y) ** beta),
     (2, 10, 1, 8): lambda y, alpha: -y * y / 2 + mpmath.log(mpmath.ncdf(alpha * y)),
-    (2, 10, 1, 9): _log_emg_density,
+    (2, 10, 1, 9): lambda y, lambda_: lambda_ * lambda_ / 2 - lambda_ * y + mpmath.log(mpmath.ncdf(y - lambda_)),
 }
 
 

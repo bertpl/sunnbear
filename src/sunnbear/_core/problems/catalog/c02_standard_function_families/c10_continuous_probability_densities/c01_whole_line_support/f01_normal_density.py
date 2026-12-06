@@ -4,14 +4,14 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
-    DISTANCE_FROM_ROOT_NOTE,
-    INTERVAL_AROUND_ROOT,
+    INTERVAL_AROUND_ROOT_LATEX,
     LOG_RATIO_NOTE,
+    OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
-    distance_from_root,
     interval_around_root,
     is_density_param_tuple_valid,
+    offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
 
@@ -21,7 +21,7 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 class NormalDensity(Formula):
     """`NormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)``, the normal density.
 
-    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `distance_from_root`,
+    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `offset_from_root`,
     the formula computes ``p(r)*expm1(D)``, with ``D = -u*(2*r + u)/2``.
     """
 
@@ -35,13 +35,13 @@ class NormalDensity(Formula):
             (r"\tmp{D}", r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u})"),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT,
+        interval=INTERVAL_AROUND_ROOT_LATEX,
         summary=r"The normal density, a Gaussian bell, shifted down by its value at the root, which lies on a flank.",
         notes=(
             r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
             r"$1 / \sqrt{2 \pi}$.",
             LOG_RATIO_NOTE,
-            DISTANCE_FROM_ROOT_NOTE,
+            OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DENSITY_NOTE,
             r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
             r"falls below $2^{-1000}$.",
@@ -53,7 +53,7 @@ class NormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = distance_from_root(x, c, r)
+        u = offset_from_root(x, c, r)
         return density_difference(-0.5 * r * r, -0.5 * (r + u) ** 2, -0.5 * u * (2.0 * r + u))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -71,7 +71,7 @@ class NormalDensity(Formula):
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         return is_density_param_tuple_valid(
-            self._compiled_formula(), (r, d1, d2), interval=interval_around_root(r, d1, d2), log_level=-0.5 * r * r
+            self._compiled_formula(), (r, d1, d2), interval=self.interval_bounds(r, d1, d2), log_level=-0.5 * r * r
         )
 
     test_cases = (

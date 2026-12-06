@@ -6,14 +6,14 @@ import numba
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
-    DISTANCE_FROM_ROOT_NOTE,
-    INTERVAL_AROUND_ROOT,
+    INTERVAL_AROUND_ROOT_LATEX,
     LOG_RATIO_NOTE,
+    OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
-    distance_from_root,
     interval_around_root,
     is_density_param_tuple_valid,
+    offset_from_root,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -25,7 +25,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import log_normal_cdf, log_normal_cdf_ratio, normal_mills_ratio
+from sunnbear._core.utils.math_functions import normal_log_cdf, normal_log_cdf_ratio, normal_mills_ratio
 
 from .helpers import whole_line_recipes
 
@@ -41,10 +41,13 @@ class ExponentiallyModifiedGaussianDensity(Formula):
 
     ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` is the density of a standard normal variable plus an
     exponential one of rate ``lambda``, at ``mu = 0`` and ``sigma = 1``, without its factor ``lambda``; ``Phi`` is the
-    CDF of the standard normal distribution. The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of a
-    large argument times a tiny ``erfc``. The category's docstring describes the form and the other parameters. With
-    ``u = x - c - r`` from `distance_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -lambda*u + log(Phi(r + u - lambda)/Phi(r - lambda))``, whose 2nd term `log_normal_cdf_ratio` gives with full
+    CDF of the standard normal distribution.
+
+    The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of a large argument times a tiny ``erfc``.
+
+    The category's docstring describes the form and the other parameters. With ``u = x - c - r`` from
+    `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = -lambda*u + log(Phi(r + u - lambda)/Phi(r - lambda))``, whose 2nd term `normal_log_cdf_ratio` gives with full
     precision.
     """
 
@@ -74,7 +77,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT,
+        interval=INTERVAL_AROUND_ROOT_LATEX,
         summary=(
             r"The exponentially modified Gaussian density, a bell with a long exponential tail on the right, shifted "
             r"down by its value at the root, which lies on either flank."
@@ -84,7 +87,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             r"$\fn{p}$ the density of the sum of a standard normal and an exponential variable of rate "
             r"$\param{lambda_}$, without its factor $\param{lambda_}$.",
             LOG_RATIO_NOTE,
-            DISTANCE_FROM_ROOT_NOTE,
+            OFFSET_FROM_ROOT_NOTE,
             r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
             r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
             r"terms of $\ln(\fn{p})$ that cancel are left out.",
@@ -99,8 +102,8 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = distance_from_root(x, c, r)
-        log_ratio = -lambda_ * u + log_normal_cdf_ratio(r - lambda_, u)
+        u = offset_from_root(x, c, r)
+        log_ratio = -lambda_ * u + normal_log_cdf_ratio(r - lambda_, u)
         return density_difference(_log_density(r, lambda_), _log_density(r + u, lambda_), log_ratio)
 
     def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -125,7 +128,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
-                interval=interval_around_root(r, d1, d2),
+                interval=self.interval_bounds(lambda_, r, d1, d2),
                 log_level=log_level,
             )
 
@@ -154,12 +157,12 @@ class ExponentiallyModifiedGaussianDensity(Formula):
 def _log_density(y: float, lambda_: float) -> float:
     """Return ``log p(y) = lambda^2/2 - lambda*y + log Phi(y - lambda)``.
 
-    Below ``w = y - lambda = -5``, ``Phi(w) = phi(w)*M(w)``, with ``phi`` the normal density and ``M`` the Mills ratio,
+    Below ``w = y - lambda = -5``, ``Phi(w) = phi(w)*M(-w)``, with ``phi`` the normal density and ``M`` the Mills ratio,
     and the terms ``lambda^2/2 - lambda*y - w^2/2`` of the logarithm sum to ``-y^2/2``; the function writes that sum
     directly, because its large terms would cancel.
     """
     w = y - lambda_
     if w < _LOWEST_ARGUMENT_OF_PLAIN_LOG:
-        return -0.5 * y * y - _LOG_SQRT_2PI + math.log(normal_mills_ratio(w))
+        return -0.5 * y * y - _LOG_SQRT_2PI + math.log(normal_mills_ratio(-w))
     else:
-        return lambda_ * (0.5 * lambda_ - y) + log_normal_cdf(w)
+        return lambda_ * (0.5 * lambda_ - y) + normal_log_cdf(w)

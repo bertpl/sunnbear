@@ -6,14 +6,14 @@ import numba
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
-    DISTANCE_FROM_ROOT_NOTE,
-    INTERVAL_AROUND_ROOT,
+    INTERVAL_AROUND_ROOT_LATEX,
     LOG_RATIO_NOTE,
+    OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
-    distance_from_root,
     interval_around_root,
     is_density_param_tuple_valid,
+    offset_from_root,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -25,7 +25,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import log_normal_cdf, log_normal_cdf_ratio
+from sunnbear._core.utils.math_functions import normal_log_cdf, normal_log_cdf_ratio
 
 from .helpers import whole_line_recipes
 
@@ -35,8 +35,8 @@ class SkewNormalDensity(Formula):
 
     ``Phi`` is the CDF of the standard normal distribution. ``alpha`` is the skewness: the normal density at 0, the
     half-normal density as it grows. The category's docstring describes the form and the other parameters. With
-    ``u = x - c - r`` from `distance_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `log_normal_cdf_ratio` gives with
+    ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = -u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `normal_log_cdf_ratio` gives with
     full precision.
     """
 
@@ -63,7 +63,7 @@ class SkewNormalDensity(Formula):
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT,
+        interval=INTERVAL_AROUND_ROOT_LATEX,
         summary=(
             r"The skew normal density, a Gaussian bell skewed to the right, shifted down by its value at the root, "
             r"which lies on either flank."
@@ -73,7 +73,7 @@ class SkewNormalDensity(Formula):
             r"$\fn{p}$ the density of the skew normal distribution without its normalizing constant 2 / "
             r"$\sqrt{2 \pi}$.",
             LOG_RATIO_NOTE,
-            DISTANCE_FROM_ROOT_NOTE,
+            OFFSET_FROM_ROOT_NOTE,
             r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
             r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
             r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
@@ -90,8 +90,8 @@ class SkewNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = distance_from_root(x, c, r)
-        log_ratio = -0.5 * u * (2.0 * r + u) + log_normal_cdf_ratio(alpha * r, alpha * u)
+        u = offset_from_root(x, c, r)
+        log_ratio = -0.5 * u * (2.0 * r + u) + normal_log_cdf_ratio(alpha * r, alpha * u)
         return density_difference(_log_density(r, alpha), _log_density(r + u, alpha), log_ratio)
 
     def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -111,7 +111,10 @@ class SkewNormalDensity(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         log_level = _log_density(r, alpha)
         return is_density_param_tuple_valid(
-            self._compiled_formula(), (alpha, r, d1, d2), interval=interval_around_root(r, d1, d2), log_level=log_level
+            self._compiled_formula(),
+            (alpha, r, d1, d2),
+            interval=self.interval_bounds(alpha, r, d1, d2),
+            log_level=log_level,
         )
 
     test_cases = (
@@ -145,4 +148,4 @@ class SkewNormalDensity(Formula):
 @numba.njit
 def _log_density(y: float, alpha: float) -> float:
     """Return ``log p(y) = -y^2/2 + log Phi(alpha*y)``, also where ``Phi(alpha*y)`` underflows."""
-    return -0.5 * y * y + log_normal_cdf(alpha * y)
+    return -0.5 * y * y + normal_log_cdf(alpha * y)
