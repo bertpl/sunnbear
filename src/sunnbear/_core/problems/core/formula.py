@@ -293,8 +293,8 @@ class Formula(FormulaTaxonomyNode, ABC):
     def latex_with_symbols(self, text: str) -> str:
         r"""Return `text`, in sunnbear's LaTeX notation, with each placeholder replaced by its parameter's symbol.
 
-        Each symbol is wrapped in ``\prm{…}`` (`LatexTemplate.substitute`). A formula's texts for a reader are always
-        rendered with its parameters' symbols.
+        Each symbol is wrapped in ``\prm{name}{…}`` (`LatexTemplate.substitute`). A formula's texts for a reader are
+        always rendered with its parameters' symbols.
 
         Raises:
             ValueError: If `text` breaks sunnbear's LaTeX notation (`LatexTemplate`), or names a parameter that the
@@ -307,12 +307,12 @@ class Formula(FormulaTaxonomyNode, ABC):
         r"""Return `text`, in sunnbear's LaTeX notation, with each placeholder replaced by a test problem's value.
 
         Each value is spelled as the test problem's id spells it, written in LaTeX
-        (`ParamNotation.spell_value_in_latex`), and wrapped in ``\prm{…}``. The values are substituted, not simplified:
-        ``1 - \param{m}`` at ``m = 0.5`` gives ``1 - \prm{0.5}``.
+        (`ParamNotation.spell_value_in_latex`), and wrapped in ``\prm{name}{…}``. The values are substituted, not
+        simplified: ``1 - \param{m}`` at ``m = 0.5`` gives ``1 - \prm{m}{0.5}``.
 
         A value that follows a number gets ``\cdot`` before it, so that the value does not read as part of the number
         before it; `LatexTemplate.substitute_values` states which texts count as a number. ``2 \param{n}`` at ``n = 4``
-        gives ``2 \cdot \prm{4}``.
+        gives ``2 \cdot \prm{n}{4}``.
 
         Args:
             text: A definition's side, the expression or the interval of the formula's presentation.

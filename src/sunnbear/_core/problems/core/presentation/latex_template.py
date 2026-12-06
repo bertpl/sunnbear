@@ -6,14 +6,16 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import ClassVar
 
-# ``#1`` stands for the marker's argument, as in KaTeX's `macros` option.
+# ``#1`` and ``#2`` stand for the marker's 1st and 2nd argument, as in KaTeX's `macros` option. ``\prm``'s plain
+# definition drops its 1st argument, the parameter's name, with ``\@secondoftwo``: KaTeX counts a macro's arguments from
+# ``#1`` up to the first number that the definition does not use, so a bare ``#2`` would define a macro without any.
 PLAIN_MARKER_MACROS = MappingProxyType(
     {
         r"\x": "x",
         r"\c": "c",
         r"\tmp": "#1",
         r"\fn": "#1",
-        r"\prm": "#1",
+        r"\prm": r"\@secondoftwo{#1}{#2}",
     }
 )
 
@@ -91,7 +93,11 @@ class LatexTemplate:
     #  Substitution
     # --------------------------------------------------------------------------
     def substitute(self, latex_by_name: Mapping[str, str]) -> str:
-        r"""Return the text with each placeholder replaced by the LaTeX for its name, wrapped in ``\prm{…}``.
+        r"""Return the text with each placeholder replaced by the LaTeX for its name, wrapped in ``\prm{name}{…}``.
+
+        The marker's 1st argument is the placeholder's parameter name, so that a consumer can tell which parameter
+        each replacement belongs to, also where 2 parameters have the same value: ``\param{n}`` with the LaTeX
+        ``10`` gives ``\prm{n}{10}``.
 
         Args:
             latex_by_name: The LaTeX for each parameter name, such as its symbol or its value; it may hold names that
@@ -104,7 +110,7 @@ class LatexTemplate:
         if missing:
             raise ValueError(f"LatexTemplate: no LaTeX for the placeholders {missing} of {self.text!r}.")
         else:
-            return self._PLACEHOLDER.sub(lambda match: rf"\prm{{{latex_by_name[match[1]]}}}", self.text)
+            return self._PLACEHOLDER.sub(lambda match: rf"\prm{{{match[1]}}}{{{latex_by_name[match[1]]}}}", self.text)
 
     def substitute_values(self, latex_by_name: Mapping[str, str]) -> str:
         r"""Return the text as `substitute` returns it, with ``\cdot`` before each value that follows a number.

@@ -115,8 +115,8 @@ def test_latex_with_symbols_and_with_values():
     with_values = formula.latex_with_values(text, (-1.0, 2.0))
 
     # --- assert -----------------------
-    assert with_symbols == r"(1 - \prm{m}) \prm{b}"
-    assert with_values == r"(1 - \prm{(-1)}) \prm{2}"
+    assert with_symbols == r"(1 - \prm{m}{m}) \prm{b}{b}"
+    assert with_values == r"(1 - \prm{m}{(-1)}) \prm{b}{2}"
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
@@ -137,8 +137,8 @@ def test_latex_with_symbols_needs_each_symbol():
 @pytest.mark.parametrize(
     "param_values, expected",
     [
-        (None, r"\begin{aligned} \tmp{u} &= \prm{m} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
-        ((0.5, 1.0), r"\begin{aligned} \tmp{u} &= \prm{0.5} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
+        (None, r"\begin{aligned} \tmp{u} &= \prm{m}{m} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
+        ((0.5, 1.0), r"\begin{aligned} \tmp{u} &= \prm{m}{0.5} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
     ],
 )
 def test_latex_display_with_definitions(param_values, expected):
@@ -157,7 +157,7 @@ def test_latex_display_with_definitions(param_values, expected):
 
 def test_latex_display_without_definitions():
     """Without definitions, the display is the 1 line ``f(x, c) = …``."""
-    assert ExampleCubic().latex_display((0.4,)) == r"f(\x, \c) = \x^3 - \prm{0.4} \x - \c"
+    assert ExampleCubic().latex_display((0.4,)) == r"f(\x, \c) = \x^3 - \prm{p1}{0.4} \x - \c"
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
