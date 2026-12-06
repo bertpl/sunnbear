@@ -10,7 +10,7 @@ import sunnbear._core.benchmark.runner.exceptions
 import sunnbear._core.benchmark.suites.pipeline
 import sunnbear._core.exceptions
 import sunnbear._core.problems.core
-import sunnbear._core.problems.function_plot
+import sunnbear._core.problems.function_curve
 import sunnbear._core.solvers.bracketing
 import sunnbear._core.solvers.core
 import sunnbear._core.solvers.core.exceptions
@@ -54,7 +54,7 @@ PUBLIC_AND_IMPLEMENTATION_MODULES = [
     (sunnbear.data, (sunnbear._core.artifacts.listing,)),
     (sunnbear.inspect, ()),
     (sunnbear.inspect.pipeline, (sunnbear._core.benchmark.suites.pipeline,)),
-    (sunnbear.inspect.problems, (sunnbear._core.problems.function_plot,)),
+    (sunnbear.inspect.problems, (sunnbear._core.problems.function_curve,)),
     (sunnbear.problems, (sunnbear._core.problems.core,)),
     (sunnbear.solvers, (sunnbear._core.solvers.core, sunnbear._core.solvers.bracketing, sunnbear._core.solvers.open)),
     (
