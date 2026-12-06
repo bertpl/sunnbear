@@ -56,6 +56,9 @@ class LatexTemplate:
         r"(?:(?<!_)\d|" + _PLACEHOLDER.pattern + r"|\^\{[^{}]*\})\s*$"
     )
 
+    # _EXPONENT_AT_START matches an exponent at the start of a text, after any spaces.
+    _EXPONENT_AT_START: ClassVar[re.Pattern[str]] = re.compile(r"\s*\^")
+
     def __post_init__(self) -> None:
         r"""Check that every ``\param``, ``\tmp`` and ``\fn`` in the text has a well-formed argument.
 
@@ -113,7 +116,7 @@ class LatexTemplate:
             return self._PLACEHOLDER.sub(lambda match: rf"\prm{{{match[1]}}}{{{latex_by_name[match[1]]}}}", self.text)
 
     def substitute_values(self, latex_by_name: Mapping[str, str]) -> str:
-        r"""Return the text as `substitute` returns it, with ``\cdot`` before each value that follows a number.
+        r"""Return the text as `substitute` returns it, with ``\cdot`` and parentheses where a value needs them.
 
         ``\cdot`` goes before each value that follows 1 of these, because the value would otherwise read as part of the
         number before it:
@@ -126,6 +129,10 @@ class LatexTemplate:
         as 24.
 
         A symbol needs no dot, because ``2 \param{n}`` with the symbol ``n`` reads as ``2n``.
+
+        A value written as a power, such as ``10^{1.5}``, goes in parentheses where an exponent follows it, because
+        ``\param{s}^2`` would otherwise render ``10^{1.5}^2``, which KaTeX rejects as a double superscript. A negative
+        value already comes in parentheses.
 
         Args:
             latex_by_name: The LaTeX of each parameter's value, such as ``"0.2"``; it may hold names that the text does
@@ -143,4 +150,15 @@ class LatexTemplate:
                 return match[0]
 
         text_with_dots = self._PLACEHOLDER.sub(placeholder_with_dot_where_needed, self.text)
-        return LatexTemplate(text_with_dots).substitute(latex_by_name)
+
+        def placeholder_in_parentheses_where_needed(match: re.Match[str]) -> str:
+            """Return the placeholder of `match`, in parentheses where its value is a power and an exponent follows."""
+            value_latex = latex_by_name.get(match[1], "")
+            is_power = "^" in value_latex and not value_latex.startswith("(")
+            if is_power and self._EXPONENT_AT_START.match(text_with_dots, match.end()):
+                return f"({match[0]})"
+            else:
+                return match[0]
+
+        text_with_parentheses = self._PLACEHOLDER.sub(placeholder_in_parentheses_where_needed, text_with_dots)
+        return LatexTemplate(text_with_parentheses).substitute(latex_by_name)
