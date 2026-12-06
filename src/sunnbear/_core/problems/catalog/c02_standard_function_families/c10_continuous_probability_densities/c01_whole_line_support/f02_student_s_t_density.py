@@ -38,7 +38,9 @@ class StudentsTDensity(Formula):
     number = (2, 10, 1, 2)
     name = "Student's t density"
     params = (
-        FormulaParam("nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\nu - 1}$."),
+        FormulaParam(
+            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
+        ),
         *ROOT_AND_BOUND_PARAMS,
     )
     presentation = FormulaPresentation(

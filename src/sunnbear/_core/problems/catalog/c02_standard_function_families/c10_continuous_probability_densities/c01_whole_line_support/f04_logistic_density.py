@@ -43,8 +43,8 @@ class LogisticDensity(Formula):
             (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
             (
                 r"\tmp{D}",
-                r"-2 \ln\left(1 + 2 \sinh^2\frac{\tmp{\delta}}{4} + \tanh\frac{|\param{r}|}{2} "
-                r"\sinh\frac{\tmp{\delta}}{2}\right)",
+                r"-2 \ln\left(1 + 2 \sinh^2\left(\frac{\tmp{\delta}}{4}\right) + "
+                r"\tanh\left(\frac{|\param{r}|}{2}\right) \sinh\left(\frac{\tmp{\delta}}{2}\right)\right)",
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",

@@ -19,9 +19,9 @@ DENSITY_PARAM_CONDITIONS = (
 
 # The note of every formula that computes f from the logarithm of the ratio of the 2 values of p.
 LOG_RATIO_NOTE = (
-    r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ with $\tmp{D} = \ln \fn{p}(\param{r} + "
-    r"\tmp{u}) - \ln \fn{p}(\param{r})$ written in a form that keeps full precision next to the root, where "
-    r"$\tmp{u}$ is small. Where $\tmp{D} > \ln 2$, the 2 values of $\fn{p}$ differ by more than a factor 2, and they "
+    r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ with $\tmp{D} = \ln(\fn{p}(\param{r} + "
+    r"\tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full precision next to the root, where "
+    r"$\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ by more than a factor 2, and they "
     r"are subtracted."
 )
 

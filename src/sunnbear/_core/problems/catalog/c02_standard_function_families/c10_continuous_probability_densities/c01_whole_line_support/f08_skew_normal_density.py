@@ -56,7 +56,8 @@ class SkewNormalDensity(Formula):
             (
                 r"\tmp{D}",
                 r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u}) + "
-                r"\ln\frac{\fn{\Phi}(\param{alpha} (\param{r} + \tmp{u}))}{\fn{\Phi}(\param{alpha} \param{r})}",
+                r"\ln\left(\frac{\fn{\Phi}(\param{alpha} (\param{r} + \tmp{u}))}"
+                r"{\fn{\Phi}(\param{alpha} \param{r})}\right)",
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",

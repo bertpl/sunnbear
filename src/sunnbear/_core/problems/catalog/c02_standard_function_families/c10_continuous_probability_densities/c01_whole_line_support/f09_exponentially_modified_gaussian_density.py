@@ -62,12 +62,13 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     presentation = FormulaPresentation(
         definitions=(
             (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (r"\fn{p}(\x)", r"e^{\param{lambda_}^2 / 2 - \param{lambda_} \x} \fn{\Phi}(\x - \param{lambda_})"),
+            (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})"),
             (r"\tmp{u}", r"\x - \c - \param{r}"),
             (
                 r"\tmp{D}",
                 r"-\param{lambda_} \tmp{u} + "
-                r"\ln\frac{\fn{\Phi}(\param{r} + \tmp{u} - \param{lambda_})}{\fn{\Phi}(\param{r} - \param{lambda_})}",
+                r"\ln\left(\frac{\fn{\Phi}(\param{r} + \tmp{u} - \param{lambda_})}"
+                r"{\fn{\Phi}(\param{r} - \param{lambda_})}\right)",
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
@@ -84,7 +85,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             DISTANCE_FROM_ROOT_NOTE,
             r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
             r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
-            r"terms of $\ln \fn{p}$ that cancel are left out.",
+            r"terms of $\ln(\fn{p})$ that cancel are left out.",
             r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
             r"$\tau = 1 / \param{lambda_}$.",
             r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
