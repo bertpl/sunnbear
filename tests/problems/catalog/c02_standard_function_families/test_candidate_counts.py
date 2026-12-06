@@ -146,11 +146,11 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 10, 2, 7), 204 + 184, id="inverse_gamma_density"),
     pytest.param((2, 10, 2, 8), 152 + 179, id="log_logistic_density"),
     pytest.param((2, 10, 2, 9), 140 + 179, id="chi_density"),
-    pytest.param((2, 10, 3, 1), 84 + 175 + 94 + 94 + 86, id="beta_density"),
-    pytest.param((2, 10, 3, 2), 166 + 166, id="von_mises_density"),
-    pytest.param((2, 10, 3, 3), 155 + 137, id="logit_normal_density"),
-    pytest.param((2, 10, 3, 4), 84 + 83 + 66, id="irwin_hall_density"),
-    pytest.param((2, 10, 3, 5), 83 + 166, id="wrapped_cauchy_density"),
+    pytest.param((2, 10, 3, 1), 88 + 182 + 94 + 94 + 92, id="beta_density"),
+    pytest.param((2, 10, 3, 2), 171 + 171, id="von_mises_density"),
+    pytest.param((2, 10, 3, 3), 109 + 143, id="logit_normal_density"),
+    pytest.param((2, 10, 3, 4), 85 + 84 + 73, id="irwin_hall_density"),
+    pytest.param((2, 10, 3, 5), 171 + 171, id="wrapped_cauchy_density"),
 ]
 
 

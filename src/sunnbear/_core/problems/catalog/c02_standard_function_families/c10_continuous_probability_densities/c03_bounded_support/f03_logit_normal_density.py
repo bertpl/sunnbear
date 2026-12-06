@@ -141,7 +141,7 @@ class LogitNormalDensity(Formula):
                 shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
-                n_tuples=300,
+                n_tuples=200,
                 summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
             ),
             two_ended_recipe(

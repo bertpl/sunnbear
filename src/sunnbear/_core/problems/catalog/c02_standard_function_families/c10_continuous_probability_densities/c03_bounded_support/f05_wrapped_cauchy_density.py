@@ -101,7 +101,7 @@ class WrappedCauchyDensity(Formula):
         """Return the 2 recipes: the interval before the mode, and past it."""
         return periodic_recipes(
             shape_axis=ParamAxis("gamma", -2.0, 0.0, 0.05, ParamNotation.POW10),
-            n_tuples_before_mode=100,
+            n_tuples_before_mode=200,
             n_tuples_past_mode=200,
         )
 
