@@ -153,6 +153,7 @@ class ChiSquaredDensity(Formula):
             expected=3.0 * math.exp(-1.5) - math.exp(-0.5),
             rtol=1e-14,
         ),
+        FormulaTestCase.invalid(params={"nu": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # nu <= 0
         FormulaTestCase.invalid(params={"nu": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
         FormulaTestCase.invalid(params={"nu": 4.0, "r": 0.5, "d1": 0.5, "d2": 12.0}),  # the 2nd root, near 5.2, inside
         FormulaTestCase.invalid(params={"nu": 4.0, "r": 2000.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000

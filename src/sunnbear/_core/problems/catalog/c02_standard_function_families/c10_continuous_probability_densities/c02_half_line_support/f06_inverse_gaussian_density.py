@@ -151,6 +151,7 @@ class InverseGaussianDensity(Formula):
             rtol=1e-14,
         ),
         # the 2nd root, near 1.4, inside
+        FormulaTestCase.invalid(params={"lambda_": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # lambda_ <= 0
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 0.1, "d1": 0.5, "d2": 20.0}),
         # the level, near e^-5000, below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 10.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),

@@ -163,6 +163,7 @@ class LogLogisticDensity(Formula):
             expected=3.0 / 100.0 - 1.0 / 4.0,
             rtol=1e-14,
         ),
+        FormulaTestCase.invalid(params={"beta": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # beta <= 0
         FormulaTestCase.invalid(params={"beta": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
         FormulaTestCase.invalid(
             params={"beta": 2.0, "r": 0.25, "d1": 0.5, "d2": 8.0}

@@ -155,6 +155,7 @@ class ChiDensity(Formula):
             expected=16.0 * math.exp(-8.0) - 4.0 * math.exp(-2.0),
             rtol=1e-14,
         ),
+        FormulaTestCase.invalid(params={"k": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # k <= 0
         FormulaTestCase.invalid(params={"k": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
         FormulaTestCase.invalid(params={"k": 3.0, "r": 0.5, "d1": 0.5, "d2": 8.0}),  # the 2nd root, near 2.6, inside
         # the level 10^4*e^-5000, below 2^-1000

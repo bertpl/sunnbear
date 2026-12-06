@@ -144,6 +144,7 @@ class LogNormalDensity(Formula):
             expected=math.exp(-0.5 * math.log(3.0) ** 2) / 3.0 - 1.0,
             rtol=1e-14,
         ),
+        FormulaTestCase.invalid(params={"sigma": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # sigma <= 0
         FormulaTestCase.invalid(
             params={"sigma": 1.0, "r": 0.2, "d1": 0.5, "d2": 4.0}
         ),  # the 2nd root, near 0.68, inside

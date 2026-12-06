@@ -163,6 +163,7 @@ class WeibullDensity(Formula):
             expected=3.0 * math.exp(-9.0) - math.exp(-1.0),
             rtol=1e-14,
         ),
+        FormulaTestCase.invalid(params={"k": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # k <= 0
         FormulaTestCase.invalid(params={"k": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
         FormulaTestCase.invalid(params={"k": 2.0, "r": 0.3, "d1": 0.5, "d2": 4.0}),  # the 2nd root, near 1.2, inside
         FormulaTestCase.invalid(params={"k": 2.0, "r": 30.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000

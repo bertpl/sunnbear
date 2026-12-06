@@ -146,6 +146,7 @@ class InverseGammaDensity(Formula):
             rtol=1e-14,
         ),
         # the 2nd root, near 1.2, inside
+        FormulaTestCase.invalid(params={"alpha": -1.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # alpha <= 0
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": 0.25, "d1": 0.5, "d2": 8.0}),
         # the level 10^6*e^-1000, below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": 0.001, "d1": 0.5, "d2": 0.5}),

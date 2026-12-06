@@ -184,6 +184,7 @@ class FDensity(Formula):
             rtol=1e-14,
         ),
         # the bound on the pole at 0
+        FormulaTestCase.invalid(params={"nu1": -1.0, "nu2": 2.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # nu1 <= 0
         FormulaTestCase.invalid(params={"nu1": 1.0, "nu2": 4.0, "r": 1.0, "d1": 1.0, "d2": 1.0}),
         # the 2nd root, near 0.9, inside
         FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 4.0, "r": 0.1, "d1": 0.5, "d2": 9.0}),
