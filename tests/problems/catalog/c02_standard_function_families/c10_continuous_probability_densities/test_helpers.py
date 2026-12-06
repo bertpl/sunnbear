@@ -1,5 +1,6 @@
-"""The helpers that every density formula shares compute the signed offset from the root and the difference of 2
-densities with full precision."""
+"""The helpers that every density formula shares map x onto the density's own axis and compute the signed offset
+from the root, log(y/r) and the difference of 2 densities with full precision, also at and past an end of the
+support."""
 
 import math
 
@@ -69,7 +70,8 @@ def test_domain_aware_position_and_offsets_keeps_the_ends_and_moves_the_root_by_
 
     # --- assert -----------------------
     assert y_at_root == pytest.approx(r, rel=1e-15)
-    assert u_at_root == pytest.approx(0.0, abs=1e-16)  # the float nearest r + c, a fraction of a float from it
+    # r + c rounds to the nearest float, so u is that rounding error, a fraction of a float, not exactly 0
+    assert u_at_root == pytest.approx(0.0, abs=1e-16)
     for x, (y, distance_to_upper_end, u) in zip(x_values, positions, strict=True):
         assert y == pytest.approx(r + u, rel=1e-14)
         assert distance_to_upper_end == pytest.approx(upper_end - y, rel=1e-14)

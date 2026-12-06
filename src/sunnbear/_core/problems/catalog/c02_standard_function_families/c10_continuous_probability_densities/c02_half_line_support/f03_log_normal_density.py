@@ -41,8 +41,8 @@ class LogNormalDensity(Formula):
     support's end. The category's docstring describes the form and the other parameters.
 
     With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
-    ``p(r)*expm1(D)``, with ``D = -v*(2*log(r) + v)/(2*sigma^2) - v``: the product is ``log(y)^2 - log(r)^2``, written
-    so that it keeps full precision next to the root.
+    ``p(r)*expm1(D)``, with ``D = -v*(2*log(r) + v)/(2*sigma^2) - v``: ``v*(2*log(r) + v)`` is
+    ``log(y)^2 - log(r)^2``, written so that it keeps full precision next to the root.
     """
 
     number = (2, 10, 2, 3)
@@ -95,7 +95,8 @@ class LogNormalDensity(Formula):
             log_ratio = -log_y_over_r * (2.0 * math.log(r) + log_y_over_r) / (2.0 * sigma * sigma) - log_y_over_r
             return density_difference(log_density_at_root, _log_density(y, sigma), log_ratio)
         else:
-            # p is flat to all orders at the support's end, so its limit there is 0
+            # p is flat to all orders at the support's end, so its limit there is 0; p also tends to 0 at y = inf,
+            # which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, 0.0, log_density_at_root)
 
     def interval_bounds(self, sigma: float, r: float, d1: float, d2: float) -> tuple[float, float]:

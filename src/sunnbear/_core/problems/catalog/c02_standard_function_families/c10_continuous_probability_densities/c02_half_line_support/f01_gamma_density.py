@@ -2,6 +2,8 @@
 
 import math
 
+import numba
+
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     DENSITY_PARAM_CONDITIONS,
     DOMAIN_AWARE_LOG_RATIO_NOTE,
@@ -37,8 +39,10 @@ class GammaDensity(Formula):
     """`GammaDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y)``, the gamma density.
 
     ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
-    docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from
-    `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with ``D = (k - 1)*log(y/r) - u``.
+    docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = (k - 1)*log(y/r) - u``.
     """
 
     number = (2, 10, 2, 1)
@@ -74,9 +78,9 @@ class GammaDensity(Formula):
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
-            r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$; the Erlang density, "
-            r"an integer $\param{k}$, appears on the axis only where $\param{k}$ is a power of 2: it adds no shape "
-            r"that a nearby $\param{k}$ lacks, so it has no recipe of its own.",
+            r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang "
+            r"density at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby "
+            r"$\param{k}$ lacks, so it has no recipe of its own.",
         ),
         param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
     )
@@ -86,11 +90,12 @@ class GammaDensity(Formula):
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = (k - 1.0) * math.log(r) - r
+        log_density_at_root = _log_density(r, k)
         if 0.0 < y < math.inf:
             log_ratio = (k - 1.0) * log_position_ratio(y, u, r) - u
-            return density_difference(log_density_at_root, (k - 1.0) * math.log(y) - y, log_ratio)
+            return density_difference(log_density_at_root, _log_density(y, k), log_ratio)
         else:
+            # p tends to 0 at y = inf, which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
 
     def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -117,7 +122,7 @@ class GammaDensity(Formula):
                 self._compiled_formula(),
                 (k, r, d1, d2),
                 interval=self.interval_bounds(k, r, d1, d2),
-                log_density_at_root=(k - 1.0) * math.log(r) - r,
+                log_density_at_root=_log_density(r, k),
                 support=(0.0, math.inf),
                 has_pole_at_lower_end=k < 1.0,
             )
@@ -145,3 +150,13 @@ class GammaDensity(Formula):
         FormulaTestCase.invalid(params={"k": 2.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because numba cannot compile methods.
+@numba.njit
+def _log_density(y: float, k: float) -> float:
+    """Return ``log p(y) = (k - 1)*log(y) - y``, for ``y > 0``."""
+    return (k - 1.0) * math.log(y) - y

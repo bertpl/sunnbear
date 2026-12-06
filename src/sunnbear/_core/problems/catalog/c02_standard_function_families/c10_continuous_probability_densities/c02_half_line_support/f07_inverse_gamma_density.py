@@ -38,8 +38,9 @@ class InverseGammaDensity(Formula):
     """`InverseGammaDensity` is ``p(y) - p(r)``, with ``p(y) = y^(-alpha - 1)*exp(-1/y)``, the inverse gamma density.
 
     ``alpha`` is the shape: the tail falls as ``y^(-alpha - 1)``, and the mode lies at ``1/(alpha + 1)``. ``p`` is flat
-    to all orders at the support's end. The category's docstring describes the form and the other parameters. With
-    ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
+    to all orders at the support's end. The category's docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
     ``D = -(alpha + 1)*log(y/r) + u/(r*y)``, whose 2nd term is ``1/r - 1/y``.
     """
 
@@ -97,8 +98,8 @@ class InverseGammaDensity(Formula):
             log_ratio = -(alpha + 1.0) * log_position_ratio(y, u, r) + u / r / y
             return density_difference(log_density_at_root, _log_density(y, alpha), log_ratio)
         else:
-            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, where x - c
-            # overflows
+            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, which y
+            # reaches when x - c overflows
             return density_difference_off_support(y == 0.0, 0.0, log_density_at_root)
 
     def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:

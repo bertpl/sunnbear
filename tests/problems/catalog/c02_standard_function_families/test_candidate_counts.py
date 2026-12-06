@@ -59,7 +59,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
 # - A formula of 2.10.2 has 2 subsets, which share no tuple: the lower bound on the support's end, d1 = 1, and inside
 #   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
-#   leaves out the 2nd root; with the bound on the end, also those whose density has no pole there.
+#   leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),

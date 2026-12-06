@@ -40,8 +40,9 @@ class ChiDensity(Formula):
     """`ChiDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y^2/2)``, the chi density.
 
     ``k`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(k - 1)``, and its tail is
-    Gaussian. The category's docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from
-    `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
+    Gaussian. The category's docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
     ``D = (k - 1)*log(y/r) - u*(2*r + u)/2``.
     """
 

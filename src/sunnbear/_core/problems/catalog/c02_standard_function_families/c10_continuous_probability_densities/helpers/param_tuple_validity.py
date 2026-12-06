@@ -19,7 +19,7 @@ def is_density_param_tuple_valid(
 ) -> bool:
     """Return whether a density formula's tuple meets the conditions of `DENSITY_PARAM_CONDITIONS`.
 
-    For a density whose support has an end, it also checks those of `SUPPORT_END_PARAM_CONDITIONS`.
+    For a density whose support has an end, the function also checks the conditions of `SUPPORT_END_PARAM_CONDITIONS`.
 
     Args:
         compiled_formula: The formula's compiled ``f(x, c, *param_values)``.

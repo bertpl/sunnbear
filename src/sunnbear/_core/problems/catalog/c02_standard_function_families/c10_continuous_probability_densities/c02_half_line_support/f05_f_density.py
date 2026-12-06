@@ -102,8 +102,8 @@ class FDensity(Formula):
             r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and "
             r"$d_2$; this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
             r"The beta prime density is this density on a scaled $\x$-axis, with exponents $\param{nu1}/2$ and "
-            r"$\param{nu2}/2$; it has no formula of its own, since its non-integer exponents add no variety that the "
-            r"gamma, Weibull and log-logistic densities lack.",
+            r"$\param{nu2}/2$; the beta prime density has no formula of its own, since its non-integer exponents add "
+            r"no variety that the gamma, Weibull and log-logistic densities lack.",
         ),
         param_conditions=(
             r"$\param{nu1} > 0$ and $\param{nu2} > 0$",
@@ -124,6 +124,7 @@ class FDensity(Formula):
             )
             return density_difference(log_density_at_root, _log_density(y, nu1, nu2), log_ratio)
         else:
+            # p tends to 0 at y = inf, which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu1 - 1.0), log_density_at_root)
 
     def interval_bounds(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> tuple[float, float]:

@@ -4,7 +4,7 @@ import math
 
 import numba
 
-# A density's value never exceeds this limit, also next to a pole, in the same way as `SignedReciprocalPower` caps its
+# A density's value never exceeds this limit, even next to a pole, in the same way as `SignedReciprocalPower` caps its
 # value at its own pole: a solver multiplies function values and their differences, and a product of 3 differences of
 # values of this size is still finite.
 HIGHEST_DENSITY_VALUE = 1e100

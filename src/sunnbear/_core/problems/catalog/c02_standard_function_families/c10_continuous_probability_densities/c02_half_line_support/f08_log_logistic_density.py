@@ -42,8 +42,8 @@ class LogLogisticDensity(Formula):
     ``beta`` is the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
     as ``y^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
 
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``l = log(y/r)``, the formula computes
-    ``p(r)*expm1(D)``, with ``D = (beta - 1)*l - 2*(softplus(beta*log(r) + beta*l) - softplus(beta*log(r)))``, since
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
+    ``p(r)*expm1(D)``, with ``D = (beta - 1)*v - 2*(softplus(beta*log(r) + beta*v) - softplus(beta*log(r)))``, since
     ``log(1 + y^beta)`` is softplus of ``beta*log(y)``. `softplus_difference` gives the difference of the 2 values of
     softplus with full precision next to the root.
     """
@@ -66,11 +66,11 @@ class LogLogisticDensity(Formula):
             (r"\fn{p}(\x)", r"\frac{\x^{\param{beta} - 1}}{\left(1 + \x^{\param{beta}}\right)^2}"),
             (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
             (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (r"\tmp{l}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
+            (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
             (
                 r"\tmp{D}",
-                r"(\param{beta} - 1) \tmp{l} - 2 \ln\left(1 + \frac{\param{r}^{\param{beta}}}{1 + "
-                r"\param{r}^{\param{beta}}} \left(e^{\param{beta} \tmp{l}} - 1\right)\right)",
+                r"(\param{beta} - 1) \tmp{v} - 2 \ln\left(1 + \frac{\param{r}^{\param{beta}}}{1 + "
+                r"\param{r}^{\param{beta}}} \left(e^{\param{beta} \tmp{v}} - 1\right)\right)",
             ),
         ),
         expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
@@ -88,8 +88,9 @@ class LogLogisticDensity(Formula):
             SUPPORT_END_NOTE,
             r"The 2nd term of $\tmp{D}$ is $-2 \ln\left((1 + \tmp{y}^{\param{beta}}) / (1 + "
             r"\param{r}^{\param{beta}})\right)$, written in a form that keeps full precision next to the root. Where "
-            r"$\param{beta} \tmp{l} > 1$, the 2 logarithms of $1 + \tmp{y}^{\param{beta}}$ and "
-            r"$1 + \param{r}^{\param{beta}}$ are subtracted, which this far from the root loses at most about 8 bits.",
+            r"$\param{beta} \tmp{v} > 1$, the 2 logarithms of $1 + \tmp{y}^{\param{beta}}$ and "
+            r"$1 + \param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most "
+            r"about 8 bits.",
             r"At $\param{beta} = 1$, $\fn{p}(\x)$ is $1 / (1 + \x)^2$.",
         ),
         param_conditions=(r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),

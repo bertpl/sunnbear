@@ -103,8 +103,8 @@ class InverseGaussianDensity(Formula):
             log_ratio = -1.5 * log_position_ratio(y, u, r) - 0.5 * lambda_ * (u - u / r / y)
             return density_difference(log_density_at_root, _log_density(y, lambda_), log_ratio)
         else:
-            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, where x - c
-            # overflows
+            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, which y
+            # reaches when x - c overflows
             return density_difference_off_support(y == 0.0, 0.0, log_density_at_root)
 
     def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
