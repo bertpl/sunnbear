@@ -189,6 +189,7 @@ class LogitNormalDensity(Formula):
             expected=math.exp(-0.5 * (math.log(1.5) - 0.5) ** 2) / 0.24 - 4.0 * math.exp(-0.125),
             rtol=1e-13,
         ),
+        FormulaTestCase.invalid(params={"mu": 0.5, "sigma": -1.0, "r": 0.5, "d1": 0.5, "d2": 0.5}),  # sigma <= 0
         FormulaTestCase.invalid(
             params={"mu": 0.0, "sigma": 1.0, "r": 0.3, "d1": 0.5, "d2": 0.9}
         ),  # the 2nd root, at 0.7, inside

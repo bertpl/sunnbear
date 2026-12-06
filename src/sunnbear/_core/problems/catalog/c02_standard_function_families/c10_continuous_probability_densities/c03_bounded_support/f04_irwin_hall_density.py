@@ -188,6 +188,7 @@ class IrwinHallDensity(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "r": 3.0, "d1": 0.5, "d2": 0.5}),  # r on the upper end
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.5, "d2": 0.9}),  # the 2nd root, at 2, inside
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-9, "d1": 0.5, "d2": 0.5}),  # the level, below 2^-1000
+        FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-12, "d1": 0.5, "d2": 0.5}),  # M_n(r) underflows to 0
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )
 

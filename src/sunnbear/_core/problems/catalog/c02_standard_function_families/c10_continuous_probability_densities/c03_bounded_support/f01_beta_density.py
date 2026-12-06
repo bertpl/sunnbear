@@ -203,6 +203,7 @@ class BetaDensity(Formula):
             expected=0.6 * 0.4**3 - 0.5 * 0.5**3,
             rtol=1e-13,
         ),
+        FormulaTestCase.invalid(params={"alpha": -1.0, "beta": 2.0, "r": 0.5, "d1": 0.5, "d2": 0.5}),  # alpha <= 0
         FormulaTestCase.invalid(params={"alpha": 0.5, "beta": 2.0, "r": 0.1, "d1": 1.0, "d2": 0.5}),  # pole on a
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 0.5, "r": 0.9, "d1": 0.1, "d2": 1.0}),  # pole on b
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.1, "d1": 0.5, "d2": 0.9}),  # 2nd root inside
