@@ -22,7 +22,10 @@ def cubic():
 
 
 class _ProblemWithNonFiniteStretches:
-    """A stand-in for a test problem on ``[-1, 1]`` whose f is finite only where `is_finite_at` returns True."""
+    """A `_ProblemWithNonFiniteStretches` stands in for a test problem on ``[-1, 1]``.
+
+    Its f is finite only where `is_finite_at` returns True.
+    """
 
     a, b = -1.0, 1.0
 
@@ -30,8 +33,8 @@ class _ProblemWithNonFiniteStretches:
         self.is_finite_at = is_finite_at
 
     def build_x_fun(self, c: float):
-        """Return f at `c`: ``x + c`` where `is_finite_at` returns True; elsewhere NaN for x < 0, and for x >= 0 an
-        exception."""
+        """Return f at `c`: ``x + c`` where `is_finite_at` returns True; elsewhere f returns NaN for x < 0 and raises
+        `ZeroDivisionError` for x >= 0."""
 
         def f(x: float) -> float:
             if self.is_finite_at(x):
@@ -84,7 +87,8 @@ def test_describe_gives_the_same_result_on_every_call(cubic):
 def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
     is_finite_at, x_resolution, expected_pieces
 ):
-    """A run of values that raise or are not finite is a non-finite piece, ending at a finite point or at a or b."""
+    """A run of x-values where f raises or is not finite becomes a non-finite piece, which ends at a finite point,
+    or at a or b."""
     # --- arrange ----------------------
     problem = _ProblemWithNonFiniteStretches(is_finite_at=is_finite_at)
 
@@ -99,7 +103,7 @@ def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
     assert description.pieces == expected_pieces
 
 
-def test_describe_writes_each_piece_s_kind_to_json_and_reads_it_back():
+def test_description_writes_each_piece_s_kind_to_json_and_reads_it_back():
     """The JSON of a description names each piece's kind, and reading it back gives the same description."""
     # --- arrange ----------------------
     problem = _ProblemWithNonFiniteStretches(is_finite_at=lambda x: x >= 0.0)

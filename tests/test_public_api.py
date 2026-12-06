@@ -105,6 +105,6 @@ def test_public_module_has_no_public_attribute_beyond_its_all(public_module):
     ],
 )
 def test_public_module_exports_every_name_of_its_implementation_module(public_module, implementation_module):
-    """A public module exports every public name of its implementation module, so that no name is missing from it."""
+    """Each public module listed here exports every public name of its implementation module."""
     # --- act / assert -----------------
     assert set(public_module.__all__) == _public_names(implementation_module)

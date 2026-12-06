@@ -1,4 +1,4 @@
-"""Each piece of a test problem's curve is finite and holds points, or non-finite and holds only its stretch."""
+"""Each piece of a test problem's curve is finite and holds its points, or non-finite and holds only its ends."""
 
 import itertools
 from enum import StrEnum
@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 #  FunctionCurvePieceKind
 # ==================================================================================================
 class FunctionCurvePieceKind(StrEnum):
-    """A `FunctionCurvePieceKind` names the kind of a piece of a test problem's curve, and so the class of the piece."""
+    """A `FunctionCurvePieceKind` says whether a piece of a curve is finite or non-finite, and so which class it has."""
 
     FINITE = "finite"
     NON_FINITE = "non_finite"
@@ -71,8 +71,10 @@ class NonFiniteFunctionCurvePiece(BaseModel):
     """A `NonFiniteFunctionCurvePiece` holds a stretch of a test problem's curve where f has no finite value.
 
     f has no finite value, or raises an exception, at every x-value that was evaluated inside the stretch, from
-    `x_start` to `x_end`. Each end of the stretch is either an end of the interval, where f has no finite value either,
-    or the x-value of the nearest point of the finite piece beside the stretch.
+    `x_start` to `x_end`.
+
+    Each end of the stretch is either an end of the interval, where f has no finite value either, or the x-value of the
+    nearest point of the finite piece beside the stretch.
 
     Attributes:
         kind: Always `FunctionCurvePieceKind.NON_FINITE`; it tells this class apart from `FiniteFunctionCurvePiece`.
@@ -97,6 +99,6 @@ class NonFiniteFunctionCurvePiece(BaseModel):
             return self
 
 
-# `FunctionCurvePiece` is a piece of a test problem's curve of either kind; pydantic picks its class from its field
-# `kind`.
+# `FunctionCurvePiece` is a piece of a test problem's curve of either kind; pydantic picks a piece's class from the
+# piece's field `kind`.
 FunctionCurvePiece = Annotated[FiniteFunctionCurvePiece | NonFiniteFunctionCurvePiece, Field(discriminator="kind")]

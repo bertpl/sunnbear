@@ -11,11 +11,11 @@ from sunnbear._core.problems.core import XFun
 from sunnbear._core.utils.even_grid import evaluate_on_even_grid
 
 from .curve_break import FunctionCurveBreak
-from .piece import FiniteFunctionCurvePiece, FunctionCurvePiece, NonFiniteFunctionCurvePiece
+from .curve_piece import FiniteFunctionCurvePiece, FunctionCurvePiece, NonFiniteFunctionCurvePiece
 
-# The steps of an even grid differ from ``(b - a) / n`` by rounding, so a step that should equal the largest allowed
-# distance between 2 points can exceed it by a few units in the last place; the check of that distance allows a
-# relative margin of this size.
+# The steps of an even grid of n intervals differ from ``(b - a) / n`` by rounding, so a step that should equal the
+# largest allowed distance between 2 points can exceed it by a few units in the last place; the check of that distance
+# allows a relative margin of this size.
 _STEP_ROUNDING_REL_TOL = 1e-9
 
 
@@ -27,17 +27,19 @@ class FunctionCurveDescription(BaseModel):
 
     It checks these guarantees when it is built:
 
-    - the pieces cover the interval from `a` to `b` in ascending order of x: a non-finite piece shares each of its ends
-      with the finite piece beside it, or with the interval, and only a break separates 2 consecutive finite pieces;
+    - the pieces cover the interval from `a` to `b` in ascending order of x: each end of a non-finite piece is the end
+      of the finite piece beside it, or `a` or `b`, and only a break separates 2 consecutive finite pieces;
     - no 2 non-finite pieces follow each other;
-    - in a finite piece, 2 consecutive points lie at most `x_resolution` apart, as a share of the interval's width;
+    - in a finite piece, 2 consecutive points lie at most `x_resolution` apart, as a fraction of the interval's width;
     - exactly 1 break lies between 2 consecutive finite pieces, at most `x_resolution` from each of them, and none lies
-      beside a non-finite piece; so no line between 2 points of a finite piece crosses a break.
+      beside a non-finite piece; so a plot that joins the consecutive points of each finite piece with lines never
+      draws a line across a break.
 
     Attributes:
         a: The start of the test problem's interval.
         b: The end of the test problem's interval.
-        x_resolution: The largest distance between 2 consecutive points of a finite piece, as a share of ``b - a``.
+        c: The value of ``c`` at which the curve is described.
+        x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of ``b - a``.
         pieces: The pieces of the curve, in ascending order of x.
         breaks: The breaks between consecutive finite pieces, in ascending order of x.
     """
@@ -131,17 +133,21 @@ class FunctionCurveDescription(BaseModel):
     def from_x_fun(cls, x_fun: XFun, *, a: float, b: float, c: float, x_resolution: float) -> Self:
         """Return the description of the curve of `x_fun` from `a` to `b`, without breaks.
 
-        `x_fun` is evaluated on an even grid whose steps are at most `x_resolution` of ``b - a``. Each run of
-        consecutive finite values becomes a finite piece, and each run of values that are not finite becomes a
-        non-finite piece that reaches to the finite point beside it on each side, or to the end of the interval.
+        `x_fun` is evaluated on an even grid whose steps are at most ``x_resolution * (b - a)`` long, and the grid
+        points become pieces:
+
+        - each run of consecutive finite values becomes a finite piece;
+        - each run of values that are not finite becomes a non-finite piece that reaches to the finite point beside it
+          on each side, or to the end of the interval.
 
         Args:
             x_fun: f at the value `c`, as a function of x.
             a: The start of the interval.
             b: The end of the interval.
-            c: The value of ``c`` at which `x_fun` evaluates f.
-            x_resolution: The largest distance between 2 consecutive points of a finite piece, as a share of ``b - a``;
-                above 0 and at most 1.
+            c: The value of ``c`` at which `x_fun` evaluates f; the description records it and does not check it
+                against `x_fun`.
+            x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of
+                ``b - a``; above 0 and at most 1.
 
         Raises:
             ValueError: If `x_resolution` does not lie in (0, 1].

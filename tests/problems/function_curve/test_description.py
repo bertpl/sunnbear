@@ -27,13 +27,14 @@ def _jump(x: float) -> FunctionCurveBreak:
     return FunctionCurveBreak(x=x, kind=FunctionCurveBreakKind.JUMP)
 
 
-def _description(pieces, breaks=(), x_resolution: float = 0.5) -> FunctionCurveDescription:
-    """Return a description on ``[0, 2]`` at ``c = 0``, so `x_resolution` 0.5 allows steps of up to 1."""
-    return FunctionCurveDescription(a=0.0, b=2.0, c=0.0, x_resolution=x_resolution, pieces=pieces, breaks=breaks)
+def _description(pieces, breaks=(), x_resolution: float = 0.5, b: float = 2.0) -> FunctionCurveDescription:
+    """Return a description on ``[0, b]`` at ``c = 0``; with b = 2, `x_resolution` 0.5 allows steps of up to 1."""
+    return FunctionCurveDescription(a=0.0, b=b, c=0.0, x_resolution=x_resolution, pieces=pieces, breaks=breaks)
 
 
 def test_description_accepts_every_kind_of_neighbor():
-    """Finite pieces with a break between them, and non-finite pieces sharing their ends, build a description."""
+    """Finite pieces with a break between them, and non-finite pieces whose ends are a neighbor's end or a or b,
+    build a description."""
     # --- act --------------------------
     description = _description(
         pieces=(_non_finite(0.0, 0.5), _finite(0.5, 1.0), _finite(1.5, 1.75), _non_finite(1.75, 2.0)),
@@ -45,33 +46,27 @@ def test_description_accepts_every_kind_of_neighbor():
 
 
 @pytest.mark.parametrize(
-    "pieces, breaks, x_resolution, match",
+    "pieces, breaks, x_resolution, b, match",
     [
-        ((_finite(0.0, 1.0, 2.0),), (), 0.0, "x_resolution"),
-        ((), (), 0.5, "at least 1 piece"),
-        ((_finite(0.5, 1.5, 2.0),), (), 0.5, "cover the interval"),
-        ((_finite(0.0, 1.0, 1.5),), (), 0.5, "cover the interval"),
-        ((_finite(0.0, 1.5, 2.0),), (), 0.5, "too far apart"),
-        ((_non_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (), 0.5, "follow each other"),
-        ((_finite(0.0, 1.0), _non_finite(1.5, 2.0)), (), 0.5, "share its end"),
-        ((_finite(0.0, 1.0), _finite(1.5, 2.0)), (), 0.5, "need 1 break each"),
-        ((_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (_jump(1.5),), 0.5, "need 1 break each"),
-        ((_finite(0.0, 0.5), _finite(1.5, 2.0)), (_jump(1.75),), 0.5, "between its 2 finite pieces"),
-        ((_finite(0.0, 0.25), _finite(1.75, 2.0)), (_jump(1.5),), 0.5, "too far from a finite piece"),
+        ((_finite(0.0),), (), 0.5, 0.0, "a < b"),
+        ((_finite(0.0, 1.0, 2.0),), (), 0.0, 2.0, "x_resolution"),
+        ((), (), 0.5, 2.0, "at least 1 piece"),
+        ((_finite(0.5, 1.5, 2.0),), (), 0.5, 2.0, "cover the interval"),
+        ((_finite(0.0, 1.0, 1.5),), (), 0.5, 2.0, "cover the interval"),
+        ((_finite(0.0, 1.5, 2.0),), (), 0.5, 2.0, "too far apart"),
+        ((_non_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (), 0.5, 2.0, "follow each other"),
+        ((_finite(0.0, 1.0), _non_finite(1.5, 2.0)), (), 0.5, 2.0, "share its end"),
+        ((_finite(0.0, 1.0), _finite(1.5, 2.0)), (), 0.5, 2.0, "need 1 break each"),
+        ((_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (_jump(1.5),), 0.5, 2.0, "need 1 break each"),
+        ((_finite(0.0, 0.5), _finite(1.5, 2.0)), (_jump(1.75),), 0.5, 2.0, "between its 2 finite pieces"),
+        ((_finite(0.0, 0.25), _finite(1.75, 2.0)), (_jump(1.5),), 0.5, 2.0, "too far from a finite piece"),
     ],
 )
-def test_description_refuses_a_broken_guarantee(pieces, breaks, x_resolution, match):
+def test_description_refuses_a_broken_guarantee(pieces, breaks, x_resolution, b, match):
     """A description that breaks a guarantee of its class docstring raises `ValidationError`."""
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match=match):
-        _description(pieces=pieces, breaks=breaks, x_resolution=x_resolution)
-
-
-def test_description_refuses_an_interval_without_width():
-    """A description whose interval has ``a >= b`` raises `ValidationError`."""
-    # --- act / assert -----------------
-    with pytest.raises(ValidationError, match="a < b"):
-        FunctionCurveDescription(a=1.0, b=1.0, c=0.0, x_resolution=0.5, pieces=(_finite(1.0),), breaks=())
+        _description(pieces=pieces, breaks=breaks, x_resolution=x_resolution, b=b)
 
 
 @pytest.mark.parametrize(
@@ -84,7 +79,7 @@ def test_description_refuses_an_interval_without_width():
     ],
 )
 def test_finite_piece_refuses_broken_points(x, y, match):
-    """A finite piece without points, with lengths that differ, unsorted x or a value that is not finite raises."""
+    """A finite piece that breaks 1 of its rules raises `ValidationError`."""
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match=match):
         FiniteFunctionCurvePiece(x=x, y=y)
