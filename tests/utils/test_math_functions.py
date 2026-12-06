@@ -6,14 +6,19 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import (
+    abs_value_difference,
     bessel_j0,
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    expm1_minus_argument,
     logistic,
     noise,
     normal_cdf,
     normal_cdf_difference,
+    normal_log_cdf,
+    normal_log_cdf_ratio,
+    normal_mills_ratio,
     normal_noise,
     real_root,
     sign,
@@ -90,19 +95,30 @@ def _mpmath_normal_cdf_difference(y, dy):
         return mpmath.ncdf(y + dy) - mpmath.ncdf(y)
 
 
+def _mpmath_normal_log_cdf_ratio(y, dy):
+    """Return ``log(Phi(y + dy)/Phi(y))`` in mpmath, as log1p of the difference over ``Phi(y)`` where the ratio is close
+    to 1, so that it keeps its digits, and as the difference of the 2 logarithms elsewhere."""
+    ratio_minus_1 = _mpmath_normal_cdf_difference(y, dy) / mpmath.ncdf(y)
+    if ratio_minus_1 > -0.5:
+        return mpmath.log1p(ratio_minus_1)
+    else:
+        return mpmath.log(mpmath.ncdf(y + dy)) - mpmath.log(mpmath.ncdf(y))
+
+
 @pytest.mark.parametrize(
     "function, mpmath_function",
     [
         (logistic, lambda y: 1 / (1 + mpmath.exp(-y))),
         (softplus, lambda y: mpmath.log(1 + mpmath.exp(y))),
         (normal_cdf, mpmath.ncdf),
+        (normal_log_cdf, lambda y: mpmath.log(mpmath.ncdf(y))),
     ],
 )
 @pytest.mark.parametrize("y", _Y_VALUES)
 def test_function_of_y_agrees_with_mpmath(function, mpmath_function, y):
-    """`logistic`, `softplus` and `normal_cdf` are within 1e-14 of mpmath's value, relatively, and never overflow.
+    """Each function of ``y`` is within 1e-14 of mpmath's value, relatively, and never overflows.
 
-    `normal_cdf` underflows to 0 below about -38, as its value does in float64.
+    `normal_cdf` underflows to 0 below about -38, as its value does in float64; `normal_log_cdf` does not.
     """
     # --- arrange ----------------------
     with mpmath.workdps(40):
@@ -122,12 +138,14 @@ def test_function_of_y_agrees_with_mpmath(function, mpmath_function, y):
         # mpmath takes the difference from the tail on the side of y, so that a difference of 2 values close to 1 keeps
         # its digits in mpmath too
         (normal_cdf_difference, _mpmath_normal_cdf_difference),
+        (normal_log_cdf_ratio, _mpmath_normal_log_cdf_ratio),
+        (abs_value_difference, lambda y, dy: abs(y + dy) - abs(y)),
     ],
 )
 @pytest.mark.parametrize("y, dy", _DIFFERENCE_ARGUMENTS)
 def test_difference_agrees_with_mpmath(difference_function, mpmath_difference, y, dy):
-    """`softplus_difference` and `normal_cdf_difference` are within 1e-12 of mpmath's difference, relatively, also
-    where ``dy`` is so small that subtracting the 2 values in float64 would cancel every digit."""
+    """Each difference function is within 1e-12 of mpmath's value, relatively, also where ``dy`` is so small that
+    subtracting the 2 values in float64 would cancel every digit."""
     # --- arrange ----------------------
     with mpmath.workdps(60):
         expected = float(mpmath_difference(mpmath.mpf(y), mpmath.mpf(dy)))
@@ -139,14 +157,41 @@ def test_difference_agrees_with_mpmath(difference_function, mpmath_difference, y
     assert value == pytest.approx(expected, rel=1e-12, abs=1e-300)
 
 
-@pytest.mark.parametrize("difference_function", [softplus_difference, normal_cdf_difference])
+@pytest.mark.parametrize("difference_function", [softplus_difference, normal_cdf_difference, normal_log_cdf_ratio])
 @pytest.mark.parametrize("y", [-3.7, -0.2, 0.0, 0.2, 3.7])
 def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_function, y):
-    """`softplus_difference` and `normal_cdf_difference` are exactly 0 at ``dy = 0``, and have the sign of ``dy``
-    next to it."""
+    """Each difference function is exactly 0 at ``dy = 0``, and has the sign of ``dy`` next to it."""
     assert difference_function(y, 0.0) == 0.0
     assert difference_function(y, 1e-300) > 0.0
     assert difference_function(y, -1e-300) < 0.0
+
+
+@pytest.mark.parametrize(
+    "function, mpmath_function, argument",
+    [
+        *[
+            (normal_mills_ratio, lambda z: mpmath.ncdf(-z) / mpmath.npdf(z), z)
+            for z in [0.0, 0.2, 3.7, 5.7, 40.0, 800.0]
+        ],
+        *[
+            (expm1_minus_argument, lambda t: mpmath.expm1(t) - t, t)
+            for t in [-30.0, -1.5, -1.0, -0.999, -1e-9, 0.0, 1e-12, 0.3, 0.999, 1.0, 2.5, 30.0]
+        ],
+    ],
+)
+def test_function_agrees_with_mpmath_on_both_sides_of_its_switch(function, mpmath_function, argument):
+    """`normal_mills_ratio` and `expm1_minus_argument` are within 1e-14 of mpmath's value, relatively, on both sides of
+    their switch of method: to the continued fraction at ``z = 4*sqrt(2)``, about 5.66, and from the Taylor series at
+    ``|t| = 1``."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath_function(mpmath.mpf(argument)))
+
+    # --- act --------------------------
+    value = function(argument)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
 
 
 @pytest.mark.parametrize("x", [-0.5, -7.0, -12.0])
