@@ -12,7 +12,7 @@ class FunctionCurveBreakKind(StrEnum):
     """A `FunctionCurveBreakKind` names how a test problem's curve breaks between 2 finite pieces.
 
     `describe_function_curve` does not search for breaks, so it returns none; the kinds are defined so that a search
-    for breaks can be added without a change to the schema of its result.
+    for breaks can be added without a change to the schema of the result of `describe_function_curve`.
     """
 
     POLE = "pole"  # f grows without bound toward the break, on at least 1 side of it
@@ -28,7 +28,6 @@ class FunctionCurveBreak(BaseModel):
     Attributes:
         x: The x-value of the break, between the last point of the finite piece before it and the first point of the
             finite piece after it.
-        kind: How the curve breaks there.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)

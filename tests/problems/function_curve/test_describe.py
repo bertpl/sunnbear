@@ -21,8 +21,8 @@ def cubic():
     return FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=1.0))
 
 
-class _ProblemWithoutFiniteValues:
-    """A stand-in for a test problem on ``[-1, 1]`` whose f has no finite value where `is_finite_at` says so."""
+class _ProblemWithNonFiniteStretches:
+    """A stand-in for a test problem on ``[-1, 1]`` whose f is finite only where `is_finite_at` returns True."""
 
     a, b = -1.0, 1.0
 
@@ -30,7 +30,8 @@ class _ProblemWithoutFiniteValues:
         self.is_finite_at = is_finite_at
 
     def build_x_fun(self, c: float):
-        """Return f at `c`: ``x + c`` where `is_finite_at`, NaN or an exception elsewhere."""
+        """Return f at `c`: ``x + c`` where `is_finite_at` returns True; elsewhere NaN for x < 0, and for x >= 0 an
+        exception."""
 
         def f(x: float) -> float:
             if self.is_finite_at(x):
@@ -65,38 +66,43 @@ def test_describe_gives_the_same_result_on_every_call(cubic):
     )
 
 
-def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece():
-    """Each run of values that raise or are not finite becomes a non-finite piece between its finite neighbors."""
+@pytest.mark.parametrize(
+    "is_finite_at, x_resolution, expected_pieces",
+    [
+        (
+            lambda x: -0.5 <= x <= 0.0,
+            0.125,
+            (
+                NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=-0.5),
+                FiniteFunctionCurvePiece(x=(-0.5, -0.25, 0.0), y=(-0.5, -0.25, 0.0)),
+                NonFiniteFunctionCurvePiece(x_start=0.0, x_end=1.0),
+            ),
+        ),
+        (lambda x: False, 0.5, (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)),
+    ],
+)
+def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
+    is_finite_at, x_resolution, expected_pieces
+):
+    """A run of values that raise or are not finite is a non-finite piece, ending at a finite point or at a or b."""
     # --- arrange ----------------------
-    problem = _ProblemWithoutFiniteValues(is_finite_at=lambda x: -0.5 <= x <= 0.0)
+    problem = _ProblemWithNonFiniteStretches(is_finite_at=is_finite_at)
 
     # --- act --------------------------
-    description = describe_function_curve(problem, c=0.0, x_resolution=0.125)  # ty: ignore[invalid-argument-type]
-
-    # --- assert -----------------------
-    assert description.pieces == (
-        NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=-0.5),
-        FiniteFunctionCurvePiece(x=(-0.5, -0.25, 0.0), y=(-0.5, -0.25, 0.0)),
-        NonFiniteFunctionCurvePiece(x_start=0.0, x_end=1.0),
+    description = describe_function_curve(
+        problem,  # ty: ignore[invalid-argument-type]
+        c=0.0,
+        x_resolution=x_resolution,
     )
 
-
-def test_describe_gives_1_non_finite_piece_for_a_curve_without_finite_values():
-    """A curve without any finite value is 1 non-finite piece from a to b."""
-    # --- arrange ----------------------
-    problem = _ProblemWithoutFiniteValues(is_finite_at=lambda x: False)
-
-    # --- act --------------------------
-    description = describe_function_curve(problem, c=0.0, x_resolution=0.5)  # ty: ignore[invalid-argument-type]
-
     # --- assert -----------------------
-    assert description.pieces == (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)
+    assert description.pieces == expected_pieces
 
 
 def test_describe_writes_each_piece_s_kind_to_json_and_reads_it_back():
     """The JSON of a description names each piece's kind, and reading it back gives the same description."""
     # --- arrange ----------------------
-    problem = _ProblemWithoutFiniteValues(is_finite_at=lambda x: x >= 0.0)
+    problem = _ProblemWithNonFiniteStretches(is_finite_at=lambda x: x >= 0.0)
     description = describe_function_curve(problem, c=0.0, x_resolution=0.5)  # ty: ignore[invalid-argument-type]
 
     # --- act --------------------------

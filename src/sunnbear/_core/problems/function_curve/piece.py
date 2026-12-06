@@ -1,4 +1,4 @@
-"""The pieces of a test problem's curve: a finite piece holds points, a non-finite piece only the stretch it covers."""
+"""Each piece of a test problem's curve is finite and holds points, or non-finite and holds only its stretch."""
 
 import itertools
 from enum import StrEnum
@@ -70,14 +70,12 @@ class FiniteFunctionCurvePiece(BaseModel):
 class NonFiniteFunctionCurvePiece(BaseModel):
     """A `NonFiniteFunctionCurvePiece` holds a stretch of a test problem's curve where f has no finite value.
 
-    f has no finite value, or raises an exception, at every x-value that was evaluated inside the stretch, and at an end
-    of the stretch that is also an end of the interval. Every other end is the x-value of the point of the finite piece
-    beside the stretch.
+    f has no finite value, or raises an exception, at every x-value that was evaluated inside the stretch, from
+    `x_start` to `x_end`. Each end of the stretch is either an end of the interval, where f has no finite value either,
+    or the x-value of the nearest point of the finite piece beside the stretch.
 
     Attributes:
         kind: Always `FunctionCurvePieceKind.NON_FINITE`; it tells this class apart from `FiniteFunctionCurvePiece`.
-        x_start: The x-value at which the stretch starts.
-        x_end: The x-value at which the stretch ends.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
@@ -99,5 +97,6 @@ class NonFiniteFunctionCurvePiece(BaseModel):
             return self
 
 
-# A piece of a test problem's curve, of either kind; pydantic picks its class from its field `kind`.
+# `FunctionCurvePiece` is a piece of a test problem's curve of either kind; pydantic picks its class from its field
+# `kind`.
 FunctionCurvePiece = Annotated[FiniteFunctionCurvePiece | NonFiniteFunctionCurvePiece, Field(discriminator="kind")]
