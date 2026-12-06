@@ -1,4 +1,4 @@
-"""This module holds the parameters and the texts for a reader of every density formula."""
+"""This module holds the parameters and the presentation texts that every density formula shares."""
 
 from sunnbear._core.problems.core import FormulaParam
 

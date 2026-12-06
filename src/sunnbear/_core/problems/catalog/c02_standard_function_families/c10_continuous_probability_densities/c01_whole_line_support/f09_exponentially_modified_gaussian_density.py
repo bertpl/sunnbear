@@ -25,15 +25,12 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import normal_log_cdf, normal_log_cdf_ratio, normal_mills_ratio
+from sunnbear._core.utils.math_functions import normal_log_cdf, normal_log_cdf_plus_half_square, normal_log_cdf_ratio
 
 from .helpers import whole_line_recipes
 
-_LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
-
-# Below this y - lambda, `_log_density` writes Phi as the normal density times the Mills ratio, and leaves out the large
-# terms of log p(y) that cancel.
-_LOWEST_ARGUMENT_OF_PLAIN_LOG = -5.0
+# Below this w = y - lambda, `_log_density` leaves out the large terms of log p(y) that cancel.
+_LOWEST_W_OF_PLAIN_LOG_CDF = -5.0
 
 
 class ExponentiallyModifiedGaussianDensity(Formula):
@@ -111,7 +108,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes of both flanks, with ``lambda_`` from 10^-2 to 10^1."""
+        """Return the 4 recipes of both flanks."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("lambda_", -2.0, 1.0, 0.02, ParamNotation.POW10),),
             n_tuples_left=(200, 200),
@@ -124,12 +121,12 @@ class ExponentiallyModifiedGaussianDensity(Formula):
         if not lambda_ > 0.0:
             return False
         else:
-            log_level = _log_density(r, lambda_)
+            log_density_at_root = _log_density(r, lambda_)
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
-                log_level=log_level,
+                log_density_at_root=log_density_at_root,
             )
 
     test_cases = (
@@ -152,17 +149,17 @@ class ExponentiallyModifiedGaussianDensity(Formula):
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# A module-level function, because numba cannot compile methods.
+# This function is module-level, because numba cannot compile methods.
 @numba.njit
 def _log_density(y: float, lambda_: float) -> float:
     """Return ``log p(y) = lambda^2/2 - lambda*y + log Phi(y - lambda)``.
 
-    Below ``w = y - lambda = -5``, ``Phi(w) = phi(w)*M(-w)``, with ``phi`` the normal density and ``M`` the Mills ratio,
-    and the terms ``lambda^2/2 - lambda*y - w^2/2`` of the logarithm sum to ``-y^2/2``; the function writes that sum
-    directly, because its large terms would cancel.
+    Where ``w = y - lambda`` lies below `_LOWEST_W_OF_PLAIN_LOG_CDF`, the logarithm is ``-y^2/2`` plus
+    `normal_log_cdf_plus_half_square` at ``w``: the terms ``lambda^2/2 - lambda*y - w^2/2`` sum to ``-y^2/2``, and the
+    function writes that sum directly, because its large terms would cancel.
     """
     w = y - lambda_
-    if w < _LOWEST_ARGUMENT_OF_PLAIN_LOG:
-        return -0.5 * y * y - _LOG_SQRT_2PI + math.log(normal_mills_ratio(-w))
+    if w < _LOWEST_W_OF_PLAIN_LOG_CDF:
+        return -0.5 * y * y + normal_log_cdf_plus_half_square(w)
     else:
         return lambda_ * (0.5 * lambda_ - y) + normal_log_cdf(w)

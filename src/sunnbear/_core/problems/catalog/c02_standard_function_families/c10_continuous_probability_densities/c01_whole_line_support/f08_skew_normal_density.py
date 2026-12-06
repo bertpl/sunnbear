@@ -34,7 +34,9 @@ class SkewNormalDensity(Formula):
     """`SkewNormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)*Phi(alpha*y)``.
 
     ``Phi`` is the CDF of the standard normal distribution. ``alpha`` is the skewness: the normal density at 0, the
-    half-normal density as it grows. The category's docstring describes the form and the other parameters. With
+    half-normal density as it grows.
+
+    The category's docstring describes the form and the other parameters. With
     ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
     ``D = -u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `normal_log_cdf_ratio` gives with
     full precision.
@@ -99,7 +101,7 @@ class SkewNormalDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes of both flanks, with ``alpha`` from 10^-1 to 10^1.5."""
+        """Return the 4 recipes of both flanks."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
             n_tuples_left=(200, 200),
@@ -109,12 +111,12 @@ class SkewNormalDensity(Formula):
 
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        log_level = _log_density(r, alpha)
+        log_density_at_root = _log_density(r, alpha)
         return is_density_param_tuple_valid(
             self._compiled_formula(),
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),
-            log_level=log_level,
+            log_density_at_root=log_density_at_root,
         )
 
     test_cases = (
@@ -144,7 +146,7 @@ class SkewNormalDensity(Formula):
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# A module-level function, because numba cannot compile methods.
+# This function is module-level, because numba cannot compile methods.
 @numba.njit
 def _log_density(y: float, alpha: float) -> float:
     """Return ``log p(y) = -y^2/2 + log Phi(alpha*y)``, also where ``Phi(alpha*y)`` underflows."""

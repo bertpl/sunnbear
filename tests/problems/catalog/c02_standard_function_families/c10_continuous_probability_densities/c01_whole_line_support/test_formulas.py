@@ -76,8 +76,9 @@ def test_formula_agrees_with_mpmath(formula_number):
                 x_values.append(0.0)
             for x in x_values:
                 with mpmath.workdps(60):
-                    log_level = log_density(mpmath.mpf(r), shape)
-                    # exp(L_r)*expm1(L_y - L_r), so that 60 digits suffice where the level is close to 1
-                    log_ratio = log_density(mpmath.mpf(x) - c, shape) - log_level
-                    expected = float(mpmath.exp(log_level) * mpmath.expm1(log_ratio))
+                    log_density_at_root = log_density(mpmath.mpf(r), shape)
+                    # The expected value is p(r)*expm1(log p(y) - log p(r)), so that 60 digits suffice where the level
+                    # is close to 1.
+                    log_ratio = log_density(mpmath.mpf(x) - c, shape) - log_density_at_root
+                    expected = float(mpmath.exp(log_density_at_root) * mpmath.expm1(log_ratio))
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=1e-300), (candidate.id, x)

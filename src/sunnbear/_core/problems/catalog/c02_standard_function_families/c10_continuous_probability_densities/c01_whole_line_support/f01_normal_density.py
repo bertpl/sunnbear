@@ -61,7 +61,7 @@ class NormalDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes of the left flank, with ``|r|`` up to 10^1.5.
+        """Return the 2 recipes of the left flank.
 
         From ``r = -10^1.58`` on, the level ``p(r)`` lies below ``2^-1000``; the recipes end a few steps earlier, at the
         rounder exponent 1.5.
@@ -71,7 +71,10 @@ class NormalDensity(Formula):
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         return is_density_param_tuple_valid(
-            self._compiled_formula(), (r, d1, d2), interval=self.interval_bounds(r, d1, d2), log_level=-0.5 * r * r
+            self._compiled_formula(),
+            (r, d1, d2),
+            interval=self.interval_bounds(r, d1, d2),
+            log_density_at_root=-0.5 * r * r,
         )
 
     test_cases = (

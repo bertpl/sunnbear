@@ -26,11 +26,11 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import difference_of_abs_values
+from sunnbear._core.utils.math_functions import abs_value_difference
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
-# This is the logarithm of the largest float64, above which ``|y|^beta`` overflows.
+# Where ``beta*log|y|`` exceeds this value, ``|y|^beta`` overflows.
 _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)
 
 # Where the exponent ``beta*log1p(delta/|r|)`` reaches this value, with ``delta = |r + u| - |r|`` and
@@ -50,9 +50,11 @@ class GeneralizedNormalDensity(Formula):
     - a flat top as it grows.
 
     The category's docstring describes the form and the other parameters. With ``u = x - c - r`` from
-    `offset_from_root` and ``delta = |r + u| - |r|`` from `difference_of_abs_values`, the formula computes
+    `offset_from_root` and ``delta = |r + u| - |r|`` from `abs_value_difference`, the formula computes
     ``p(r)*expm1(D)``, with ``D = -|r|^beta*expm1(beta*log1p(delta/|r|))``; at the mode, where ``delta/|r| = -1``,
-    ``D = |r|^beta``. Where ``|r + u|^beta`` exceeds ``e*|r|^beta``, ``D`` is the difference of the 2 log-densities.
+    ``D = |r|^beta``.
+
+    Where ``|r + u|^beta`` exceeds ``e*|r|^beta``, ``D`` is the difference of the 2 log-densities.
     """
 
     number = (2, 10, 1, 7)
@@ -101,23 +103,23 @@ class GeneralizedNormalDensity(Formula):
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        log_level = _log_density(r, beta)
+        log_density_at_root = _log_density(r, beta)
         log_density_at_y = _log_density(r + u, beta)
-        relative_change = difference_of_abs_values(r, u) / abs(r)
+        relative_change = abs_value_difference(r, u) / abs(r)
         if relative_change <= -1.0:
-            log_ratio = -log_level  # r + u = 0, the mode
+            log_ratio = -log_density_at_root  # r + u = 0, the mode
         elif beta * math.log1p(relative_change) < _HIGHEST_EXPONENT_OF_EXPM1_FORM:
-            log_ratio = log_level * math.expm1(beta * math.log1p(relative_change))
+            log_ratio = log_density_at_root * math.expm1(beta * math.log1p(relative_change))
         else:
-            log_ratio = log_density_at_y - log_level
-        return density_difference(log_level, log_density_at_y, log_ratio)
+            log_ratio = log_density_at_y - log_density_at_root
+        return density_difference(log_density_at_root, log_density_at_y, log_ratio)
 
     def interval_bounds(self, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes of the left flank, with ``beta`` from 2^-3 to 2^8."""
+        """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),), n_tuples_left=(300, 600)
         )
@@ -127,12 +129,12 @@ class GeneralizedNormalDensity(Formula):
         if not beta > 0.0:
             return False
         else:
-            log_level = _log_density(r, beta)
+            log_density_at_root = _log_density(r, beta)
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
-                log_level=log_level,
+                log_density_at_root=log_density_at_root,
             )
 
     test_cases = (
@@ -159,7 +161,7 @@ class GeneralizedNormalDensity(Formula):
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# A module-level function, because numba cannot compile methods.
+# This function is module-level, because numba cannot compile methods.
 @numba.njit
 def _log_density(y: float, beta: float) -> float:
     """Return ``log p(y) = -|y|^beta``, or minus infinity where the power overflows.

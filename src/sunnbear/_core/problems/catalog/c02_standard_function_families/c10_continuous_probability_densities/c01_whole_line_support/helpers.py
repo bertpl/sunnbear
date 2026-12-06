@@ -1,7 +1,8 @@
 """This module holds what the densities with whole-line support share: their recipes and a note.
 
-The recipes put the root on a flank, with the bounds ``d1`` and ``d2`` times ``|r|`` from the root, and split at the
-density's origin ``x = 0``, where the distance toward the origin is 1:
+The recipes put the root on a flank, with the bounds ``d1`` and ``d2`` times ``|r|`` from the root, and split where
+the bound on the origin's side lies on the density's origin ``x = 0``, that is, where the distance toward the origin
+is 1:
 
 - **left flank, before the origin:** ``r < 0``, ``d2 <= 1``;
 - **left flank, past the origin:** ``r < 0``, ``d2 > 1``;
@@ -26,8 +27,11 @@ SYMMETRIC_DENSITY_NOTE = (
 LOG10_STEP_OF_R = 0.02
 LOG10_STEP = 0.05
 
-# These are the ranges of the exponents of the distances from the root to the bounds: away from the origin, and toward
-# it before and past the origin, where the distance 1 puts the bound on the origin.
+# These are the ranges of the base-10 exponents of the distances from the root to the bounds:
+# - away from the origin;
+# - toward the origin, with the interval ending before it;
+# - toward the origin, with the interval extending past it.
+# A distance of 1 toward the origin puts the bound on the origin.
 LOG10_RANGE_AWAY_FROM_ORIGIN = (-2.0, 2.0)
 LOG10_RANGE_TOWARD_ORIGIN_BEFORE = (-2.0, 0.0)
 LOG10_RANGE_TOWARD_ORIGIN_PAST = (0.05, 1.0)

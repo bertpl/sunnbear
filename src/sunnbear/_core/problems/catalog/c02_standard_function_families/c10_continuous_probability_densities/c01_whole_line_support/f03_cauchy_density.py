@@ -72,7 +72,7 @@ class CauchyDensity(Formula):
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
-            log_level=-math.log1p(r * r),
+            log_density_at_root=-math.log1p(r * r),
         )
 
     test_cases = (

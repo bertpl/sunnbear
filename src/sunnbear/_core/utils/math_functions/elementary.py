@@ -41,7 +41,7 @@ _HIGHEST_POWER_OF_SERIES = 20
 def expm1_minus_argument(t: float) -> float:
     """Return ``e^t - 1 - t`` with full precision, also next to ``t = 0``, where ``expm1(t) - t`` would cancel.
 
-    Next to 0 it is the Taylor series ``t^2/2! + t^3/3! + ...``, evaluated by Horner's rule; elsewhere
+    Next to 0, ``e^t - 1 - t`` is the Taylor series ``t^2/2! + t^3/3! + ...``, evaluated by Horner's rule; elsewhere
     ``expm1(t) - t``, which then loses at most a few bits.
     """
     if abs(t) < _HIGHEST_ABS_T_OF_SERIES:
@@ -54,11 +54,8 @@ def expm1_minus_argument(t: float) -> float:
 
 
 @numba.njit
-def difference_of_abs_values(y: float, dy: float) -> float:
-    """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``.
-
-    While ``y + dy`` lies on the side of 0 that ``y`` lies on, it is ``+-dy``; across 0 it is ``+-(2*y + dy)``.
-    """
+def abs_value_difference(y: float, dy: float) -> float:
+    """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``."""
     y_plus_dy = y + dy
     if y >= 0.0:
         if y_plus_dy >= 0.0:

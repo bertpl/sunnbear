@@ -11,8 +11,7 @@ normalizing constant:
 - ``c`` shifts the density, so the root lies at ``x = r + c``.
 
 The distances are relative to ``|r|``, so that logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow
-relative to ``|r|`` at every ``r``; bounds on logarithmic axes of the density's own x-axis would rarely come close to a
-root far from 0.
+relative to ``|r|`` at every ``r``.
 
 A bell has a 2nd root on its other flank, at the same level. A tuple is valid only when, at ``c = 0``, ``f`` has
 opposite signs at the 2 bounds, which leaves that 2nd root out of the interval.
@@ -20,11 +19,12 @@ opposite signs at the 2 bounds, which leaves that 2nd root out of the interval.
 A tuple is also valid only when its level ``p(r)`` is at least ``2^-1000``. Next to the root, ``f`` is the level times
 a small factor, so a subnormal level would round ``f`` to 0 on both sides of the root.
 
-Each formula computes ``f`` as ``p(r)*expm1(D)``, with ``D = log p(x - c) - log p(r)`` written in a form that keeps
-full precision next to the root, so ``f`` is not 0 on a band of floats around it.
+Each formula except `CauchyDensity` computes ``f`` as ``p(r)*expm1(D)``, with ``D = log p(x - c) - log p(r)`` written
+in a form that keeps full precision next to the root, so ``f`` is not 0 on several consecutive floats around the root.
 
-The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width: a
-density scaled along x by a factor ``s`` gives the test problem of ``r`` scaled by ``s``, at the same ``d1`` and ``d2``.
+The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
+scaling the density along x by a factor ``s``, and its root ``r`` with it, gives the same test problem at the same
+``d1`` and ``d2``.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

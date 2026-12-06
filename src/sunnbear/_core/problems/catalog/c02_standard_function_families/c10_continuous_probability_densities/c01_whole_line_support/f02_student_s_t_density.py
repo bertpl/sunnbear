@@ -87,7 +87,7 @@ class StudentsTDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes of the left flank, with ``nu`` from 10^-1 to 10^2.5."""
+        """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),), n_tuples_left=(200, 300)
         )
@@ -101,7 +101,7 @@ class StudentsTDensity(Formula):
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
-                log_level=_log_density(r, nu),
+                log_density_at_root=_log_density(r, nu),
             )
 
     test_cases = (
@@ -126,7 +126,7 @@ class StudentsTDensity(Formula):
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# A module-level function, because numba cannot compile methods.
+# This function is module-level, because numba cannot compile methods.
 @numba.njit
 def _log_density(y: float, nu: float) -> float:
     """Return ``log p(y) = -(nu + 1)/2*log1p(y^2/nu)``."""

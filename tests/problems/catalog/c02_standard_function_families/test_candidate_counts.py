@@ -55,8 +55,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``a`` underflows to 0.
 # - A formula of 2.10.1 has 2 subsets with the root on the left flank, and the skewed ones 2 more on the right flank;
 #   the subsets share no tuple, because each holds the distance toward the density's origin either up to 1 or above
-#   it. Each keeps only its valid tuples: those with a level of at least 2^-1000 and an interval that leaves out the 2nd
-#   root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
+#   it. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out
+#   the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
