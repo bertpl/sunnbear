@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import ClassVar
 
-# ``#1`` and ``#2`` stand for the marker's 1st and 2nd argument, as in KaTeX's `macros` option. ``\prm``'s plain
-# definition drops its 1st argument, the parameter's name, with ``\@secondoftwo``: KaTeX counts a macro's arguments from
-# ``#1`` up to the first number that the definition does not use, so a bare ``#2`` would define a macro without any.
+# ``#1`` and ``#2`` stand for the marker's 1st and 2nd argument, as in KaTeX's `macros` option.
+#
+# ``\prm``'s plain definition drops its 1st argument, the parameter's name, with ``\@secondoftwo``. KaTeX takes a
+# macro's argument count from the consecutive numbers ``#1``, ``#2``, … in its definition: the definition ``#2`` alone
+# would give ``\prm`` no arguments, while ``\@secondoftwo{#1}{#2}`` uses both numbers and gives it 2.
 PLAIN_MARKER_MACROS = MappingProxyType(
     {
         r"\x": "x",
@@ -95,9 +97,7 @@ class LatexTemplate:
     def substitute(self, latex_by_name: Mapping[str, str]) -> str:
         r"""Return the text with each placeholder replaced by the LaTeX for its name, wrapped in ``\prm{name}{…}``.
 
-        The marker's 1st argument is the placeholder's parameter name, so that a consumer can tell which parameter
-        each replacement belongs to, also where 2 parameters have the same value: ``\param{n}`` with the LaTeX
-        ``10`` gives ``\prm{n}{10}``.
+        ``\param{n}`` with the LaTeX ``10`` gives ``\prm{n}{10}``.
 
         Args:
             latex_by_name: The LaTeX for each parameter name, such as its symbol or its value; it may hold names that

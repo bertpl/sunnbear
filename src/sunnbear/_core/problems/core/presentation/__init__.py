@@ -32,8 +32,9 @@ The LaTeX of both kinds uses this notation:
   - ``\c``, the parameter ``c``;
   - ``\tmp{…}``, a temporary variable, such as ``\tmp{u}`` or ``\tmp{t_1}``;
   - ``\fn{…}``, an intermediate function, such as ``\fn{g}(\x)``;
-  - ``\prm{name}{…}``, which wraps the symbol or the value that replaced a placeholder, with the parameter's name,
-    such as ``c_scale``, as its 1st argument.
+  - ``\prm{name}{…}``, which wraps the symbol or the value that replaced a placeholder; its 1st argument is the
+    parameter's name, such as ``c_scale``, so that a consumer can tell which parameter each replacement belongs to,
+    even where 2 parameters have the same value.
 
 A consumer that renders the LaTeX defines each marker as a macro, such as one that colors its argument.
 `PLAIN_MARKER_MACROS` holds plain definitions, in the form of the ``macros`` option of KaTeX, so that a consumer that
