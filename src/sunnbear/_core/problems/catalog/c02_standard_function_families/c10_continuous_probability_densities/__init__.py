@@ -8,9 +8,9 @@ normalizing constant, and ``y`` the position of ``x`` on that axis:
 - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound, as multiples of ``|r|``, the
   root's distance to 0: the interval is ``[r - d1*|r|, r + d2*|r|]``, and a distance of 1 puts a bound on 0, the
   density's origin or the end of its support;
-- ``c`` shifts the density, ``y = x - c``, so the root lies at ``x = r + c``; a density whose support has an end
-  stretches x about that end instead where the shift would move the end toward the nearer bound of the interval
-  (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), which keeps the root at ``x = r + c``.
+- ``c`` shifts the density, ``y = x - c``, so the root lies at ``x = r + c``. Where the shift would move an end of the
+  support toward the nearer bound of the interval, x is stretched about that end instead
+  (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), which also puts the root at ``x = r + c``.
 
 The distances are relative to ``|r|``, so that logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow
 relative to ``|r|`` at every ``r``.

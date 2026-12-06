@@ -14,13 +14,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
+    power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -46,9 +46,11 @@ class WeibullDensity(Formula):
     """`WeibullDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y^k)``, the Weibull density.
 
     ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
-    docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from `domain_aware_position`,
-    and ``v = log(y/r)``, the formula computes ``p(r)*expm1(D)``, with ``D = (k - 1)*v - r^k*expm1(k*v)``: the 2nd
-    term is ``y^k - r^k``, written so that it keeps full precision next to the root.
+    docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
+    ``p(r)*expm1(D)``, with ``D = (k - 1)*v - r^k*expm1(k*v)``: the 2nd term is ``y^k - r^k``, written so that it keeps
+    full precision next to the root.
     """
 
     number = (2, 10, 2, 4)
@@ -81,8 +83,8 @@ class WeibullDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the Weibull distribution without its normalizing constant $\param{k}$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\tmp{D}$ equals $(\param{k} - 1) \tmp{v} - (\tmp{y}^{\param{k}} - \param{r}^{\param{k}})$; the "
             r"difference of the 2 powers is written as $\param{r}^{\param{k}} (e^{\param{k} \tmp{v}} - 1)$, which "
@@ -98,10 +100,10 @@ class WeibullDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, k)
         if y <= 0.0:
-            return density_difference_off_support(y == 0.0, density_at_end_of_power(k - 1.0), log_density_at_root)
+            return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
         elif k * math.log(y) > _LOG_LARGEST_FLOAT:
             # y^k overflows, and p(y) lies far below the smallest float
             return density_difference(log_density_at_root, -math.inf, -math.inf)
@@ -124,20 +126,24 @@ class WeibullDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("k", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("k", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples=(200, 300),
+            n_tuples_at_end=200,
+            n_tuples_inside=300,
             reason_at_end=r"$\param{k}$ starts at 1, so that the density has no pole on the bound.",
         )
 
     def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return k > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (k, r, d1, d2),
-            interval=self.interval_bounds(k, r, d1, d2),
-            log_density_at_root=_log_density(r, k),
-            support=(0.0, math.inf),
-            is_bound_on_pole=d1 == 1.0 and k < 1.0,
-        )
+        if not k > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (k, r, d1, d2),
+                interval=self.interval_bounds(k, r, d1, d2),
+                log_density_at_root=_log_density(r, k),
+                support=(0.0, math.inf),
+                has_pole_at_lower_end=k < 1.0,
+            )
 
     test_cases = (
         FormulaTestCase.value(params={"k": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root

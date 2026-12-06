@@ -33,7 +33,7 @@ DENSITY_PARAM_CONDITIONS = (
     r"level on the density's other flank",
 )
 
-# This is the part of the notes on D that the 2 ways of applying c share.
+# This is the shared part of `LOG_RATIO_NOTE` and `DOMAIN_AWARE_LOG_RATIO_NOTE`.
 _LOG_RATIO_FORM = (
     r"with $\tmp{D} = \ln(\fn{p}(\param{r} + \tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full "
     r"precision next to the root, where $\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ "
@@ -53,7 +53,7 @@ OFFSET_FROM_ROOT_NOTE = (
     r"error, so that it is not 0 on several floats of $\x$ around the root."
 )
 
-# These are the conditions that a density whose support has an end adds to `DENSITY_PARAM_CONDITIONS`.
+# These are the extra conditions, on top of `DENSITY_PARAM_CONDITIONS`, of a density whose support has an end.
 SUPPORT_END_PARAM_CONDITIONS = (
     r"the interval lies inside the support of $\fn{p}$",
     r"no bound lies on an end of the support where $\fn{p}$ has a pole",
@@ -68,9 +68,10 @@ DOMAIN_AWARE_NOTE = (
 
 # This is the note of every formula that applies c the domain-aware way, on how it computes y and u.
 DOMAIN_AWARE_OFFSET_NOTE = (
-    r"$\tmp{u}$ is the stretch factor times $\x - \c - \param{r}$, which is computed from the exact sum of "
-    r"$\param{r}$ and $\c$, so that $\tmp{u}$ is not 0 on several floats of $\x$ around the root; $\tmp{y}$ is "
-    r"computed from the distance of $\x$ to the support's end, so that it keeps full precision next to that end."
+    r"$\tmp{u}$ is $\x - \c - \param{r}$ times the factor by which $\tmp{y}$ stretches $\x$, 1 where $\c$ shifts "
+    r"$\x$; $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that $\tmp{u}$ is not 0 "
+    r"on several floats of $\x$ around the root; $\tmp{y}$ is computed from the distance of $\x$ to the support's end, "
+    r"so that it keeps full precision next to that end."
 )
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.

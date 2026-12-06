@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
@@ -39,7 +39,7 @@ class InverseGammaDensity(Formula):
 
     ``alpha`` is the shape: the tail falls as ``y^(-alpha - 1)``, and the mode lies at ``1/(alpha + 1)``. ``p`` is flat
     to all orders at the support's end. The category's docstring describes the form and the other parameters. With
-    ``y`` and ``u = y - r`` from `domain_aware_position`, the formula computes ``p(r)*expm1(D)``, with
+    ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
     ``D = -(alpha + 1)*log(y/r) + u/(r*y)``, whose 2nd term is ``1/r - 1/y``.
     """
 
@@ -76,8 +76,8 @@ class InverseGammaDensity(Formula):
             r"$\fn{p}$ is the density of the inverse gamma distribution without its normalizing constant "
             r"$1 / \Gamma(\param{alpha})$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\fn{p}$ is flat to all orders at the support's end: its value and all its derivatives tend to 0.",
             r"Named case on the axis of $\param{alpha}$: the Lévy density at $\param{alpha} = 1/2$, up to a scale of "
@@ -90,7 +90,7 @@ class InverseGammaDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, alpha)
         if 0.0 < y < math.inf:
             # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
@@ -108,17 +108,22 @@ class InverseGammaDensity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes, with the bound at the support's end and inside the support."""
         alpha_axis = ParamAxis("alpha", -1.0, 5.0, 0.05, ParamNotation.POW2)
-        return half_line_recipes(shape_axes_at_end=(alpha_axis,), shape_axes_inside=(alpha_axis,), n_tuples=(400, 200))
+        return half_line_recipes(
+            shape_axes_at_end=(alpha_axis,), shape_axes_inside=(alpha_axis,), n_tuples_at_end=400, n_tuples_inside=200
+        )
 
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return alpha > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (alpha, r, d1, d2),
-            interval=self.interval_bounds(alpha, r, d1, d2),
-            log_density_at_root=_log_density(r, alpha),
-            support=(0.0, math.inf),
-        )
+        if not alpha > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (alpha, r, d1, d2),
+                interval=self.interval_bounds(alpha, r, d1, d2),
+                log_density_at_root=_log_density(r, alpha),
+                support=(0.0, math.inf),
+            )
 
     test_cases = (
         # the root

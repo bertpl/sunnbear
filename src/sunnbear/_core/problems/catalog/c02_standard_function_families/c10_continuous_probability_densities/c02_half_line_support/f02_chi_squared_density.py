@@ -11,13 +11,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
+    power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -39,7 +39,7 @@ class ChiSquaredDensity(Formula):
 
     ``nu`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(nu/2 - 1)``, a pole for
     ``nu < 2``. The category's docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from
-    `domain_aware_position`, the formula computes ``p(r)*expm1(D)``, with ``D = (nu/2 - 1)*log(y/r) - u/2``.
+    `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with ``D = (nu/2 - 1)*log(y/r) - u/2``.
     """
 
     number = (2, 10, 2, 2)
@@ -76,13 +76,14 @@ class ChiSquaredDensity(Formula):
             r"$\fn{p}$ is the density of the chi-squared distribution without its normalizing constant "
             r"$1 / (2^{\param{nu}/2} \Gamma(\param{nu}/2))$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"This density is the gamma density with shape $\param{nu}/2$ on an $\x$-axis scaled by 2; it has a "
             r"formula of its own because a reader looks for it by name.",
-            r"$\param{nu}$ takes every integer up to about 10 and fewer above, up to 100, where the test problems' "
-            r"difficulty stops rising, so its values differ from the rows 1 to 30 of a usual chi-squared table.",
+            r"$\param{nu}$ takes every integer up to about 10, then fewer and fewer integers up to 100, where the test "
+            r"problems' difficulty stops rising, so its values differ from the rows 1 to 30 of a usual chi-squared "
+            r"table.",
             r"Named case on the axis of $\param{nu}$: the exponential density at $\param{nu} = 2$.",
         ),
         param_conditions=(r"$\param{nu} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
@@ -92,15 +93,13 @@ class ChiSquaredDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = (0.5 * nu - 1.0) * math.log(r) - 0.5 * r
         if 0.0 < y < math.inf:
             log_ratio = (0.5 * nu - 1.0) * log_position_ratio(y, u, r) - 0.5 * u
             return density_difference(log_density_at_root, (0.5 * nu - 1.0) * math.log(y) - 0.5 * y, log_ratio)
         else:
-            return density_difference_off_support(
-                y == 0.0, density_at_end_of_power(0.5 * nu - 1.0), log_density_at_root
-            )
+            return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu - 1.0), log_density_at_root)
 
     def interval_bounds(self, nu: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -111,21 +110,25 @@ class ChiSquaredDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("nu", 0.3, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
             shape_axes_inside=(ParamAxis("nu", 0.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
-            n_tuples=(100, 200),
+            n_tuples_at_end=100,
+            n_tuples_inside=200,
             highest_log10_r_at_end=1.5,
             reason_at_end=r"$\param{nu}$ starts at 2, so that the density has no pole on the bound.",
         )
 
     def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return nu > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (nu, r, d1, d2),
-            interval=self.interval_bounds(nu, r, d1, d2),
-            log_density_at_root=(0.5 * nu - 1.0) * math.log(r) - 0.5 * r,
-            support=(0.0, math.inf),
-            is_bound_on_pole=d1 == 1.0 and nu < 2.0,
-        )
+        if not nu > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (nu, r, d1, d2),
+                interval=self.interval_bounds(nu, r, d1, d2),
+                log_density_at_root=(0.5 * nu - 1.0) * math.log(r) - 0.5 * r,
+                support=(0.0, math.inf),
+                has_pole_at_lower_end=nu < 2.0,
+            )
 
     test_cases = (
         FormulaTestCase.value(params={"nu": 4.0, "r": 1.5, "d1": 0.5, "d2": 0.5}, x=2.0, c=0.5, expected=0.0),  # root

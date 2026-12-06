@@ -13,13 +13,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
+    power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -41,7 +41,8 @@ class ChiDensity(Formula):
 
     ``k`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(k - 1)``, and its tail is
     Gaussian. The category's docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from
-    `domain_aware_position`, the formula computes ``p(r)*expm1(D)``, with ``D = (k - 1)*log(y/r) - u*(2*r + u)/2``.
+    `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = (k - 1)*log(y/r) - u*(2*r + u)/2``.
     """
 
     number = (2, 10, 2, 9)
@@ -78,14 +79,15 @@ class ChiDensity(Formula):
             r"$\fn{p}$ is the density of the chi distribution without its normalizing constant "
             r"$1 / \left(2^{\param{k}/2 - 1} \Gamma(\param{k}/2)\right)$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"Named cases on the axis of $\param{k}$, in both recipes: the half-normal density at $\param{k} = 1$, the "
             r"Rayleigh density at 2, and the Maxwell density at 3.",
-            r"$\param{k}$ takes no values below 1: they are no degrees of freedom, and the gamma density covers the "
-            r"pole that they would give at the support's end.",
-            r"$\param{r}$ ends at $10^{1.5}$: further out, the level $\fn{p}(\param{r})$ falls below $2^{-1000}$.",
+            r"$\param{k}$ takes no values below 1: a number of degrees of freedom is at least 1, and the gamma density "
+            r"already covers the pole that such a value would give at the support's end.",
+            r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: further out, the level "
+            r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
         ),
         param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
     )
@@ -94,14 +96,14 @@ class ChiDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, k)
         if 0.0 < y < math.inf:
             log_ratio = (k - 1.0) * log_position_ratio(y, u, r) - 0.5 * u * (2.0 * r + u)
             return density_difference(log_density_at_root, _log_density(y, k), log_ratio)
         else:
-            # p tends to 0 at y = inf, where x - c overflows
-            return density_difference_off_support(y == 0.0, density_at_end_of_power(k - 1.0), log_density_at_root)
+            # p tends to 0 at y = inf, which y reaches when x - c overflows
+            return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
 
     def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -113,21 +115,25 @@ class ChiDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(k_axis,),
             shape_axes_inside=(k_axis,),
-            n_tuples=(200, 200),
+            n_tuples_at_end=200,
+            n_tuples_inside=200,
             highest_log10_r_at_end=1.0,
             highest_log10_r_inside=1.5,
         )
 
     def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return k > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (k, r, d1, d2),
-            interval=self.interval_bounds(k, r, d1, d2),
-            log_density_at_root=_log_density(r, k),
-            support=(0.0, math.inf),
-            is_bound_on_pole=d1 == 1.0 and k < 1.0,
-        )
+        if not k > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (k, r, d1, d2),
+                interval=self.interval_bounds(k, r, d1, d2),
+                log_density_at_root=_log_density(r, k),
+                support=(0.0, math.inf),
+                has_pole_at_lower_end=k < 1.0,
+            )
 
     test_cases = (
         # the root

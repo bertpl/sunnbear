@@ -7,11 +7,11 @@ to the bounds, in that order.
 
 from .density_difference import (
     HIGHEST_DENSITY_VALUE,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
+    power_limit_at_end,
 )
-from .domain_aware_position import domain_aware_position
+from .domain_aware_position_and_offsets import domain_aware_position_and_offsets
 from .interval_around_root import interval_around_root
 from .log_position_ratio import log_position_ratio
 from .offset_from_root import offset_from_root
@@ -41,12 +41,12 @@ __all__ = [
     "ROOT_AND_DISTANCE_PARAMS",
     "SUPPORT_END_NOTE",
     "SUPPORT_END_PARAM_CONDITIONS",
-    "density_at_end_of_power",
     "density_difference",
     "density_difference_off_support",
-    "domain_aware_position",
+    "domain_aware_position_and_offsets",
     "interval_around_root",
     "is_density_param_tuple_valid",
     "log_position_ratio",
     "offset_from_root",
+    "power_limit_at_end",
 ]

@@ -13,13 +13,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
+    power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -41,10 +41,11 @@ class FDensity(Formula):
 
     ``nu1`` and ``nu2`` are the degrees of freedom of the numerator and the denominator: next to the support's end,
     ``p`` behaves as ``y^(nu1/2 - 1)``, a pole for ``nu1 < 2``, and its tail falls as ``y^(-nu2/2 - 1)``. The category's
-    docstring describes the form and the other parameters. With ``y`` and ``u = y - r`` from `domain_aware_position`,
-    the formula computes ``p(r)*expm1(D)``, with
-    ``D = (nu1/2 - 1)*log(y/r) - (nu1 + nu2)/2*log1p(nu1*u/(nu2 + nu1*r))``: the argument of ``log1p`` is the ratio
-    of the 2nd factor's values at ``y`` and ``r``, minus 1, written so that it keeps full precision next to the root.
+    docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = (nu1/2 - 1)*log(y/r) - (nu1 + nu2)/2*log1p(nu1*u/(nu2 + nu1*r))``: the argument of ``log1p`` is
+    ``(1 + nu1*y/nu2)/(1 + nu1*r/nu2) - 1``, written so that it keeps full precision next to the root.
     """
 
     number = (2, 10, 2, 5)
@@ -91,8 +92,8 @@ class FDensity(Formula):
             r"$\fn{p}$ is the density of the F distribution without its normalizing constant "
             r"$(\param{nu1} / \param{nu2})^{\param{nu1}/2} / \mathrm{B}(\param{nu1}/2, \param{nu2}/2)$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\tmp{D}$ equals $(\param{nu1}/2 - 1) \ln(\tmp{y} / \param{r}) - (\param{nu1} + \param{nu2})/2 "
             r"\ln((\param{nu2} + \param{nu1} \tmp{y}) / (\param{nu2} + \param{nu1} \param{r}))$; the 2nd ratio is "
@@ -115,7 +116,7 @@ class FDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, nu1, nu2)
         if 0.0 < y < math.inf:
             log_ratio = (0.5 * nu1 - 1.0) * log_position_ratio(y, u, r) - 0.5 * (nu1 + nu2) * math.log1p(
@@ -123,9 +124,7 @@ class FDensity(Formula):
             )
             return density_difference(log_density_at_root, _log_density(y, nu1, nu2), log_ratio)
         else:
-            return density_difference_off_support(
-                y == 0.0, density_at_end_of_power(0.5 * nu1 - 1.0), log_density_at_root
-            )
+            return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu1 - 1.0), log_density_at_root)
 
     def interval_bounds(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -143,7 +142,8 @@ class FDensity(Formula):
                 ParamAxis("nu1", 0.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                 nu2_axis,
             ),
-            n_tuples=(200, 200),
+            n_tuples_at_end=200,
+            n_tuples_inside=200,
             reason_at_end=r"$\param{nu1}$ starts at 2, so that the density has no pole on the bound.",
         )
 
@@ -158,7 +158,7 @@ class FDensity(Formula):
                 interval=self.interval_bounds(nu1, nu2, r, d1, d2),
                 log_density_at_root=_log_density(r, nu1, nu2),
                 support=(0.0, math.inf),
-                is_bound_on_pole=d1 == 1.0 and nu1 < 2.0,
+                has_pole_at_lower_end=nu1 < 2.0,
             )
 
     test_cases = (

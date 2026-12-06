@@ -8,12 +8,12 @@ import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
     HIGHEST_DENSITY_VALUE,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     log_position_ratio,
     offset_from_root,
+    power_limit_at_end,
 )
 
 
@@ -56,16 +56,16 @@ def test_density_difference_agrees_with_the_exact_difference(log_density_at_root
 
 @pytest.mark.parametrize("upper_end", [math.inf, 1.0])
 @pytest.mark.parametrize("c", [0.07, -0.05, 0.0])
-def test_domain_aware_position_keeps_the_ends_and_moves_the_root_by_c(upper_end, c):
-    """`domain_aware_position` maps the root ``r + c`` to ``r``, keeps the support's ends at least as far from the
-    interval as at ``c = 0``, and its 3 values agree with each other."""
+def test_domain_aware_position_and_offsets_keeps_the_ends_and_moves_the_root_by_c(upper_end, c):
+    """`domain_aware_position_and_offsets` maps the root ``r + c`` to ``r``, keeps the support's ends at least as far
+    from the interval as at ``c = 0``, and its 3 values agree with each other."""
     # --- arrange ----------------------
     r = 0.3
     x_values = [0.1, 0.2, 0.3 + c, 0.45, 0.6]
 
     # --- act --------------------------
-    positions = [domain_aware_position(x, c, r, upper_end) for x in x_values]
-    y_at_root, _, u_at_root = domain_aware_position(r + c, c, r, upper_end)
+    positions = [domain_aware_position_and_offsets(x, c, r, upper_end) for x in x_values]
+    y_at_root, _, u_at_root = domain_aware_position_and_offsets(r + c, c, r, upper_end)
 
     # --- assert -----------------------
     assert y_at_root == pytest.approx(r, rel=1e-15)
@@ -92,7 +92,7 @@ _CASES_NEXT_TO_AN_END = [
 
 
 @pytest.mark.parametrize("c, upper_end, x, end", _CASES_NEXT_TO_AN_END)
-def test_domain_aware_position_keeps_full_precision_next_to_each_end(c, upper_end, x, end):
+def test_domain_aware_position_and_offsets_keeps_full_precision_next_to_each_end(c, upper_end, x, end):
     """Next to the lower end, ``y`` is within 1e-14 of its exact value, relatively; next to a finite upper end, so is
     ``upper_end - y``."""
     # --- arrange ----------------------
@@ -108,7 +108,7 @@ def test_domain_aware_position_keeps_full_precision_next_to_each_end(c, upper_en
         expected = float(exact_y) if end == "lower" else float(upper_end - exact_y)
 
     # --- act --------------------------
-    y, distance_to_upper_end, _ = domain_aware_position(x, c, r, upper_end)
+    y, distance_to_upper_end, _ = domain_aware_position_and_offsets(x, c, r, upper_end)
 
     # --- assert -----------------------
     value = y if end == "lower" else distance_to_upper_end
@@ -130,6 +130,7 @@ def test_log_position_ratio_agrees_with_the_exact_logarithm(u):
 
 def test_density_difference_caps_a_pole():
     """Next to a pole, `density_difference` takes ``p(y)`` as `HIGHEST_DENSITY_VALUE`, so it stays finite."""
+    # --- act / assert -----------------
     assert density_difference(-1.0, 1000.0, 1001.0) == HIGHEST_DENSITY_VALUE - math.exp(-1.0)
 
 
@@ -142,7 +143,7 @@ def test_density_difference_off_support_takes_the_limit_at_the_end_and_0_past_it
 ):
     """At the support's end, ``p`` is its limit from inside, a pole capped at `HIGHEST_DENSITY_VALUE`; past it, 0."""
     # --- act --------------------------
-    value = density_difference_off_support(is_at_end, density_at_end_of_power(exponent_at_end), -1.0)
+    value = density_difference_off_support(is_at_end, power_limit_at_end(exponent_at_end), -1.0)
 
     # --- assert -----------------------
     assert value == expected_density - math.exp(-1.0)

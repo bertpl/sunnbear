@@ -9,7 +9,7 @@ lies at ``x = r + c``, unless the shift would move an end of the support toward 
 - for ``c < 0`` on a half-line, and for ``c = 0``, x is shifted.
 
 Each stretch keeps its end in place and moves the root to ``r + c``, as the shift would; no end comes closer to its
-bound than at ``c = 0``. This is `EffectOfC.SHIFTS_X_DOMAIN_AWARE`.
+bound than at ``c = 0``. This way of applying ``c`` is `EffectOfC.SHIFTS_X_DOMAIN_AWARE`.
 """
 
 import math
@@ -20,15 +20,15 @@ from .offset_from_root import offset_from_root
 
 
 @numba.njit
-def domain_aware_position(x: float, c: float, r: float, upper_end: float) -> tuple[float, float, float]:
+def domain_aware_position_and_offsets(x: float, c: float, r: float, upper_end: float) -> tuple[float, float, float]:
     """Return the position ``y`` of ``x`` on the density's own axis, ``upper_end - y`` and ``u = y - r``.
 
-    The map is affine, ``y = (x - x_lower)*k``, with ``x_lower`` where the lower end 0 lies on the x-axis and ``k`` the
-    stretch factor. Each of the 3 values is computed from a difference that is exact where the value is small:
+    The map is affine, ``y = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.
+    Each of the 3 values is computed from a difference that is exact where the value is small:
 
     - ``y`` from ``x - x_lower``, next to the lower end;
     - ``upper_end - y`` from ``x_upper - x``, next to the upper end, with ``x_upper`` where the upper end lies;
-    - ``u`` from `offset_from_root` times ``k``, next to the root.
+    - ``u`` from `offset_from_root` times ``stretch_factor``, next to the root.
 
     Args:
         x: The x-value.
@@ -38,13 +38,17 @@ def domain_aware_position(x: float, c: float, r: float, upper_end: float) -> tup
     """
     u = offset_from_root(x, c, r)
     if c > 0.0:
-        # stretched about the lower end 0, which stays at x = 0
-        k = r / (r + c)
-        return x * k, (upper_end - x) * k + upper_end * (c / (r + c)), u * k
+        # x is stretched about the lower end 0, which stays at x = 0
+        stretch_factor = r / (r + c)
+        return x * stretch_factor, (upper_end - x) * stretch_factor + upper_end * (c / (r + c)), u * stretch_factor
     elif c < 0.0 and upper_end < math.inf:
-        # stretched about the upper end, which stays at x = upper_end; the lower end lies at
+        # x is stretched about the upper end, which stays at x = upper_end; the lower end lies at
         # x = upper_end*c/(upper_end - r)
-        k = (upper_end - r) / (upper_end - r - c)
-        return (x - upper_end * (c / (upper_end - r))) * k, (upper_end - x) * k, u * k
+        stretch_factor = (upper_end - r) / (upper_end - r - c)
+        return (
+            (x - upper_end * (c / (upper_end - r))) * stretch_factor,
+            (upper_end - x) * stretch_factor,
+            u * stretch_factor,
+        )
     else:
         return x - c, upper_end - (x - c), u

@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
@@ -41,7 +41,7 @@ class InverseGaussianDensity(Formula):
     shape: a small value puts the mode next to the support's end, with a long tail; a large value gives a nearly normal
     bell around 1. The category's docstring describes the form and the other parameters.
 
-    With ``y`` and ``u = y - r`` from `domain_aware_position`, the formula computes ``p(r)*expm1(D)``, with
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
     ``D = -3/2*log(y/r) - lambda/2*u*(1 - 1/(r*y))``. The 2nd term is ``-lambda/2`` times
     ``(y - 1)^2/y - (r - 1)^2/r``, written as a multiple of ``u``: next to the root, the 2 quotients are nearly equal,
     and subtracting them would cancel their leading digits.
@@ -81,8 +81,8 @@ class InverseGaussianDensity(Formula):
             r"$\fn{p}$ is the density of the inverse Gaussian distribution with mean 1, without its normalizing "
             r"constant $\sqrt{\param{lambda_} / (2 \pi)}$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"The 2nd term of $\tmp{D}$ is $-\param{lambda_} / 2$ times "
             r"$(\tmp{y} - 1)^2 / \tmp{y} - (\param{r} - 1)^2 / \param{r}$, written as a multiple of $\tmp{u}$: next "
@@ -96,7 +96,7 @@ class InverseGaussianDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, lambda_)
         if 0.0 < y < math.inf:
             # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
@@ -115,18 +115,21 @@ class InverseGaussianDensity(Formula):
         """Return the 2 recipes, with the bound at the support's end and inside the support."""
         lambda_axis = ParamAxis("lambda_", -1.5, 2.0, 0.02, ParamNotation.POW10)
         return half_line_recipes(
-            shape_axes_at_end=(lambda_axis,), shape_axes_inside=(lambda_axis,), n_tuples=(400, 200)
+            shape_axes_at_end=(lambda_axis,), shape_axes_inside=(lambda_axis,), n_tuples_at_end=400, n_tuples_inside=200
         )
 
     def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return lambda_ > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (lambda_, r, d1, d2),
-            interval=self.interval_bounds(lambda_, r, d1, d2),
-            log_density_at_root=_log_density(r, lambda_),
-            support=(0.0, math.inf),
-        )
+        if not lambda_ > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (lambda_, r, d1, d2),
+                interval=self.interval_bounds(lambda_, r, d1, d2),
+                log_density_at_root=_log_density(r, lambda_),
+                support=(0.0, math.inf),
+            )
 
     test_cases = (
         # the root

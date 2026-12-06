@@ -13,13 +13,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    density_at_end_of_power,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
+    power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -42,7 +42,7 @@ class LogLogisticDensity(Formula):
     ``beta`` is the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
     as ``y^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
 
-    With ``y`` and ``u = y - r`` from `domain_aware_position`, and ``l = log(y/r)``, the formula computes
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``l = log(y/r)``, the formula computes
     ``p(r)*expm1(D)``, with ``D = (beta - 1)*l - 2*(softplus(beta*log(r) + beta*l) - softplus(beta*log(r)))``, since
     ``log(1 + y^beta)`` is softplus of ``beta*log(y)``. `softplus_difference` gives the difference of the 2 values of
     softplus with full precision next to the root.
@@ -83,13 +83,13 @@ class LogLogisticDensity(Formula):
             r"$\fn{p}$ is the density of the log-logistic distribution with scale 1, without its normalizing constant "
             r"$\param{beta}$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"The 2nd term of $\tmp{D}$ is $-2 \ln\left((1 + \tmp{y}^{\param{beta}}) / (1 + "
             r"\param{r}^{\param{beta}})\right)$, written in a form that keeps full precision next to the root. Where "
             r"$\param{beta} \tmp{l} > 1$, the 2 logarithms of $1 + \tmp{y}^{\param{beta}}$ and "
-            r"$1 + \param{r}^{\param{beta}}$ differ by more than 1, and they are subtracted.",
+            r"$1 + \param{r}^{\param{beta}}$ are subtracted, which this far from the root loses at most about 8 bits.",
             r"At $\param{beta} = 1$, $\fn{p}(\x)$ is $1 / (1 + \x)^2$.",
         ),
         param_conditions=(r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
@@ -99,21 +99,21 @@ class LogLogisticDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, beta)
         if 0.0 < y < math.inf:
-            log_y_ratio = log_position_ratio(y, u, r)
-            if beta * log_y_ratio <= 1.0:
-                softplus_change = softplus_difference(beta * math.log(r), beta * log_y_ratio)
+            log_y_over_r = log_position_ratio(y, u, r)
+            if beta * log_y_over_r <= 1.0:
+                softplus_change = softplus_difference(beta * math.log(r), beta * log_y_over_r)
             else:
-                # expm1(beta*log_y_ratio) in softplus_difference can overflow here; the 2 values of softplus differ
-                # by more than 1, so their difference loses no precision that matters
+                # expm1(beta*log_y_over_r) in softplus_difference can overflow here; this far from the root, the plain
+                # subtraction loses at most about 8 bits within the recipes' ranges of beta and r
                 softplus_change = softplus(beta * math.log(y)) - softplus(beta * math.log(r))
-            log_ratio = (beta - 1.0) * log_y_ratio - 2.0 * softplus_change
+            log_ratio = (beta - 1.0) * log_y_over_r - 2.0 * softplus_change
             return density_difference(log_density_at_root, _log_density(y, beta), log_ratio)
         else:
-            # p tends to 0 at y = inf, where x - c overflows
-            return density_difference_off_support(y == 0.0, density_at_end_of_power(beta - 1.0), log_density_at_root)
+            # p tends to 0 at y = inf, which y reaches when x - c overflows
+            return density_difference_off_support(y == 0.0, power_limit_at_end(beta - 1.0), log_density_at_root)
 
     def interval_bounds(self, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -124,20 +124,24 @@ class LogLogisticDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("beta", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("beta", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples=(200, 200),
+            n_tuples_at_end=200,
+            n_tuples_inside=200,
             reason_at_end=r"$\param{beta}$ starts at 1, so that the density has no pole on the bound.",
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return beta > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (beta, r, d1, d2),
-            interval=self.interval_bounds(beta, r, d1, d2),
-            log_density_at_root=_log_density(r, beta),
-            support=(0.0, math.inf),
-            is_bound_on_pole=d1 == 1.0 and beta < 1.0,
-        )
+        if not beta > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (beta, r, d1, d2),
+                interval=self.interval_bounds(beta, r, d1, d2),
+                log_density_at_root=_log_density(r, beta),
+                support=(0.0, math.inf),
+                has_pole_at_lower_end=beta < 1.0,
+            )
 
     test_cases = (
         # the root

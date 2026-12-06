@@ -4,9 +4,9 @@ import math
 
 import numba
 
-# A density's value never exceeds this limit, also next to a pole, as the signed reciprocal power (f2.3.5) caps its
-# pole: a solver multiplies function values and their differences, and a product of 3 differences of values of this
-# size is still finite.
+# A density's value never exceeds this limit, also next to a pole, in the same way as `SignedReciprocalPower` caps its
+# value at its own pole: a solver multiplies function values and their differences, and a product of 3 differences of
+# values of this size is still finite.
 HIGHEST_DENSITY_VALUE = 1e100
 
 _LOG_2 = math.log(2.0)
@@ -33,11 +33,14 @@ def density_difference(log_density_at_root: float, log_density_at_y: float, log_
 
 
 @numba.njit
-def density_at_end_of_power(exponent_at_end: float) -> float:
+def power_limit_at_end(exponent_at_end: float) -> float:
     """Return the limit at a support end of a density that behaves as ``z^exponent_at_end`` there.
 
-    ``z`` is the distance to the end, with coefficient 1. The limit is ``math.inf`` for a negative exponent, a pole; 1
-    at 0; 0 above.
+    ``z`` is the distance to the end, with coefficient 1. The limit is:
+
+    - ``math.inf`` for a negative exponent, a pole;
+    - 1 for an exponent of 0;
+    - 0 for a positive exponent.
     """
     if exponent_at_end < 0.0:
         return math.inf

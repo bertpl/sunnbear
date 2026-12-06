@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position,
+    domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
     log_position_ratio,
@@ -38,10 +38,11 @@ class LogNormalDensity(Formula):
     """`LogNormalDensity` is ``p(y) - p(r)``, with ``p(y) = exp(-log(y)^2/(2*sigma^2))/y``, the log-normal density.
 
     ``sigma`` is the standard deviation of ``log(y)``; the median lies at 1, and ``p`` is flat to all orders at the
-    support's end. The category's docstring describes the form and the other parameters. With ``y`` and ``u = y - r``
-    from `domain_aware_position`, and ``v = log(y/r)``, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -v*(2*log(r) + v)/(2*sigma^2) - v``: the product is ``log(y)^2 - log(r)^2``, written so that it keeps full
-    precision next to the root.
+    support's end. The category's docstring describes the form and the other parameters.
+
+    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
+    ``p(r)*expm1(D)``, with ``D = -v*(2*log(r) + v)/(2*sigma^2) - v``: the product is ``log(y)^2 - log(r)^2``, written
+    so that it keeps full precision next to the root.
     """
 
     number = (2, 10, 2, 3)
@@ -72,8 +73,8 @@ class LogNormalDensity(Formula):
             r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
             r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
             DOMAIN_AWARE_LOG_RATIO_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
             DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\tmp{D}$ equals $-(\ln(\tmp{y})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - \tmp{v}$; the difference "
             r"of the 2 squares is written as $\tmp{v} (2 \ln(\param{r}) + \tmp{v})$, which keeps full precision next "
@@ -87,7 +88,7 @@ class LogNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position(x, c, r, math.inf)
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = _log_density(r, sigma)
         if 0.0 < y < math.inf:
             log_y_over_r = log_position_ratio(y, u, r)
@@ -106,18 +107,22 @@ class LogNormalDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
             shape_axes_inside=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
-            n_tuples=(300, 200),
+            n_tuples_at_end=300,
+            n_tuples_inside=200,
         )
 
     def is_param_tuple_valid(self, sigma: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return sigma > 0.0 and is_density_param_tuple_valid(
-            self._compiled_formula(),
-            (sigma, r, d1, d2),
-            interval=self.interval_bounds(sigma, r, d1, d2),
-            log_density_at_root=_log_density(r, sigma),
-            support=(0.0, math.inf),
-        )
+        if not sigma > 0.0:
+            return False
+        else:
+            return is_density_param_tuple_valid(
+                self._compiled_formula(),
+                (sigma, r, d1, d2),
+                interval=self.interval_bounds(sigma, r, d1, d2),
+                log_density_at_root=_log_density(r, sigma),
+                support=(0.0, math.inf),
+            )
 
     test_cases = (
         # the root
