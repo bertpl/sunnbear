@@ -43,9 +43,10 @@ dependencies = [
     "platformdirs>=4.0",  # platformdirs finds the user's cache directory for downloaded data artifacts
     # backports.zstd provides zstd for the archives of downloaded data artifacts; the standard library has it from 3.14.
     "backports.zstd>=1.0.0; python_version < '3.14'",
-    # The benchmark suite pipeline needs snuffled 0.1.12. From 0.1.11 on, an analysis frees the memory of its function and
-    # its samples when it ends, and each worker process of the pipeline runs thousands of analyses. From 0.1.12 on, an
-    # analysis of a function whose values are close to the subnormal range neither raises nor misjudges that function's properties.
+    # The benchmark suite pipeline needs snuffled 0.1.12. From 0.1.11 on, snuffled's analysis of a function frees the
+    # memory of that function and its samples when it ends, and each worker process of the pipeline runs thousands of
+    # analyses. From 0.1.12 on, the pipeline's analysis of a function whose values are close to the subnormal range
+    # neither raises an exception nor misjudges that function's properties.
     "snuffled>=0.1.12",
     # Suite selection and the construction of the Monte Carlo (MC) tuple set run max-div's workers in dynamic groups on an
     # iteration budget; from max-div 0.22.0 on, such a run returns the same selection for the same seed and worker count. The construction
