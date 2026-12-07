@@ -1,8 +1,8 @@
 """`MCTuplesPopulation` holds a size's candidate base tuples, among which max-div picks the size's new base tuples.
 
 A base tuple stands for its 4 tuples (`rotations`). Its u and v lie in the lower-half LHS lanes of a size, those of
-[0, 0.5], so it lies in the LHS cell where 2 lower-half LHS lanes cross (`MCTuplesSize`). Each size has 3 populations,
-1 per max-div solve, all in the LHS cells of the size itself:
+[0, 0.5], so it lies in the LHS cell where 2 lower-half LHS lanes cross (`MCTuplesSize`). Each size has 1 population
+per max-div solve, all in the LHS cells of the size itself:
 
 - the cell selection's (`draw_in_free_cells`), in the free cells: the LHS cells where 2 different free lanes cross,
   inside a free tile;
@@ -13,10 +13,12 @@ The cell selection's population holds the same number of candidates in every fre
 position inside its cell. Its starting selection then takes 1 of them in each of a list of LHS cells
 (`pick_1_in_each_lhs_cell`).
 
-A refinement's population holds each base tuple, followed by `n` candidates in a square around it: an interval of a
-given width in LHS lanes along u and along v around the base tuple, moved inward where it would pass an edge of the
-base tuple's LHS lane (`MCTuplesSize.interval_in_lhs_lane`). Each of the 2 intervals is divided into `n` equal
-sub-intervals, which cross in `n` x `n` sub-cells, and the candidates are drawn in 2 steps:
+A refinement's population holds each base tuple, followed by `n` candidates in a square around it. Along u and along v,
+the square's side is an interval of a given width in LHS lanes, centered on the base tuple and moved inward where it
+would pass an edge of the base tuple's LHS lane (`MCTuplesSize.interval_in_lhs_lane`).
+
+Each of the 2 intervals is divided into `n` equal sub-intervals, which cross in `n` x `n` sub-cells, and the candidates
+are drawn in 2 steps:
 
 1. `sample_shifted_spread_grid_cells` picks `n` of the sub-cells, spread evenly over the square, with exactly 1 in
    each sub-interval along u and 1 in each sub-interval along v, and moves them by a random shift per square, which
@@ -75,13 +77,10 @@ class MCTuplesPopulation:
     def pick_1_in_each_lhs_cell(
         self, u_lane_indices: np.ndarray, v_lane_indices: np.ndarray, size: MCTuplesSize, rng: np.random.Generator
     ) -> np.ndarray:
-        """Return 1 random candidate of this population in each LHS cell that the 2 lane arrays name, ascending.
+        """Return the index of 1 random candidate in each LHS cell that the 2 lane arrays name, ascending.
 
         The LHS cell of `size` where LHS lane `u_lane_indices[i]` along u crosses LHS lane `v_lane_indices[i]` along v
         must hold at least 1 candidate.
-
-        Returns:
-            The picked candidates, as indices into this population, ascending.
         """
         # A cell's id is unique among the cells of `size`, so that sorting the ids groups the candidates by cell.
         cell_ids = size.lhs_lane_indices(self.u) * int(size) + size.lhs_lane_indices(self.v)
@@ -146,8 +145,7 @@ class MCTuplesPopulation:
         cells are ordered by their lane along u, then by their lane along v.
         """
         u_lanes, v_lanes = (lanes.ravel() for lanes in np.meshgrid(free_lanes, free_lanes, indexing="ij"))
-        lane_lows_u, lane_lows_v = size.lhs_lane_edges(u_lanes)[0], size.lhs_lane_edges(v_lanes)[0]
-        is_free_cell = (u_lanes != v_lanes) & np.isin(size.tile_indices(lane_lows_u, lane_lows_v), free_tiles)
+        is_free_cell = (u_lanes != v_lanes) & np.isin(size.tile_indices_of_lhs_cells(u_lanes, v_lanes), free_tiles)
         return cls.draw_1_in_each_lhs_cell(
             np.repeat(u_lanes[is_free_cell], n_candidates_per_free_cell),
             np.repeat(v_lanes[is_free_cell], n_candidates_per_free_cell),
@@ -167,8 +165,9 @@ class MCTuplesPopulation:
         """Return each base tuple of `base_tuple_array`, followed by candidates spread over a square around it.
 
         Candidate `i * (n_candidates_per_base_tuple + 1)` is the base tuple `i` itself. The
-        `n_candidates_per_base_tuple` candidates up to the next base tuple lie in the square of base tuple `i`, which
-        `MCTuplesSize.interval_in_lhs_lane` gives along each axis at `square_width_in_lanes` LHS lanes of `size`:
+        `n_candidates_per_base_tuple` candidates up to the next base tuple lie in the square of base tuple `i`, spread
+        evenly over it; along each axis, the square is the interval that `MCTuplesSize.interval_in_lhs_lane` returns at
+        a width of `square_width_in_lanes` LHS lanes of `size`:
 
         - the square's intervals along u and along v are each divided into `n_candidates_per_base_tuple` equal
           sub-intervals;
@@ -176,20 +175,22 @@ class MCTuplesPopulation:
         - each candidate lies at a uniform random position inside the sub-cell where its 2 sub-intervals cross.
         """
         n_base_tuples = base_tuple_array.shape[0]
-        n = n_candidates_per_base_tuple
-        sub_cells = sample_shifted_spread_grid_cells(n_samples=n_base_tuples, n_selected=n, shape=(n, n), rng=rng)
+        n_sub_intervals = n_candidates_per_base_tuple
+        sub_cells = sample_shifted_spread_grid_cells(
+            n_samples=n_base_tuples, n_selected=n_sub_intervals, shape=(n_sub_intervals, n_sub_intervals), rng=rng
+        )
         values_per_axis = []
         for axis in range(2):
             values = base_tuple_array[:, axis]
             square_lows, square_highs = size.interval_in_lhs_lane(values, square_width_in_lanes)
             sub_interval_indices = sub_cells[:, :, axis]
             lows, highs = (
-                square_lows[:, None] + (square_highs - square_lows)[:, None] * (indices / n)
+                square_lows[:, None] + (square_highs - square_lows)[:, None] * (indices / n_sub_intervals)
                 for indices in (sub_interval_indices, sub_interval_indices + 1)
             )
-            # A square's edges, unlike an LHS lane's, need not be exact in float64, so each last sub-interval takes
-            # its upper edge from the square itself, and no candidate leaves the square.
-            highs = np.where(sub_interval_indices == n - 1, square_highs[:, None], highs)
+            # A square's edges, unlike an LHS lane's, need not be exact in float64, so the last sub-interval along each
+            # axis takes the square's upper edge as its own, and no candidate leaves the square.
+            highs = np.where(sub_interval_indices == n_sub_intervals - 1, square_highs[:, None], highs)
             drawn_values = cls._draw_values_in_intervals(lows.ravel(), highs.ravel(), rng)
             values_per_axis.append(np.column_stack([values, drawn_values.reshape(n_base_tuples, -1)]).ravel())
         return cls(u=values_per_axis[0], v=values_per_axis[1])

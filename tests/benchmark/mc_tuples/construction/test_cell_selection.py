@@ -136,26 +136,27 @@ def test_the_random_starting_selection_fills_every_free_lane_and_free_tile_of_th
     size.check_lhs_lanes_and_tiles(tuple_array_of(base_tuple_array))
 
 
-def test_the_population_holds_the_given_number_of_candidates_in_each_free_cell():
-    """At size 16, the 6 free lanes cross in 30 off-diagonal LHS cells, of which 9 lie in the size below's tile (u in
-    lane 0, 2 or 3, and v in lane 5, 6 or 7), so 2 candidates per free cell give 2 * 21 candidates."""
+@pytest.mark.parametrize(
+    "size, required_base_tuple_array, n_candidates_per_free_cell, n_candidates",
+    [
+        # The 6 free lanes of size 16 cross in 30 off-diagonal LHS cells, of which 9 lie in the size below's tile (u in
+        # lane 0, 2 or 3, and v in lane 5, 6 or 7).
+        (MCTuplesSize.SIZE_16, _BASE_4, 2, 2 * (30 - 9)),
+        # Without a count, size 4 takes the default in each of its 2 free cells, the off-diagonal LHS cells of its 2
+        # free lanes.
+        (MCTuplesSize.SIZE_4, np.zeros((0, 2)), None, 2 * 36_864),
+    ],
+)
+def test_the_population_holds_the_given_or_the_default_number_of_candidates_in_each_free_cell(
+    size, required_base_tuple_array, n_candidates_per_free_cell, n_candidates
+):
+    """The population holds `n_candidates_per_free_cell` candidates in each free cell of the size, or, without it, the
+    number that `MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell` gives."""
     # --- act --------------------------
-    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_candidates_per_free_cell=2)
+    solve = _solve(size, required_base_tuple_array, n_candidates_per_free_cell)
 
     # --- assert -----------------------
-    assert solve.population.u.size == 2 * (30 - 9)
-
-
-def test_no_count_per_free_cell_gives_the_default():
-    """Without a count per free cell, size 4 draws the default number of candidates in each of its 2 free cells: of the
-    2 by 2 LHS cells of its free lanes, the 2 off the diagonal."""
-    # --- act --------------------------
-    solve = _solve(MCTuplesSize.SIZE_4, np.zeros((0, 2)), n_candidates_per_free_cell=None)
-
-    # --- assert -----------------------
-    assert solve.population.u.size == 2 * MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell(
-        MCTuplesSize.SIZE_4
-    )
+    assert solve.population.u.size == n_candidates
 
 
 DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE = {
@@ -177,8 +178,8 @@ def test_the_default_cases_name_every_size():
 def test_the_default_gives_each_size_s_grid_of_free_lanes_the_same_number_of_candidates(
     size, n_candidates_per_free_cell
 ):
-    """The default number of candidates per free cell is 1 at the largest size, and for every size it times the
-    number of LHS cells of its free lanes gives the same number of candidates."""
+    """The default number of candidates per free cell is 1 at the largest size, and for every size, that number times
+    the number of LHS cells of the size's free lanes is the same."""
     # --- act / assert -----------------
     assert MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell(size) == n_candidates_per_free_cell
     n_cells = size.n_free_lower_half_lhs_lanes**2

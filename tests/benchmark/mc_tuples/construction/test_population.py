@@ -26,7 +26,7 @@ _FREE_LANES = np.arange(0, _SIZE.n_lower_half_lhs_lanes, 2)
 # Every lower-half tile of size 256 (8 x 8 tiles of 16 x 16 LHS cells each) is free.
 _ALL_LOWER_HALF_TILES = _SIZE.lower_half_tile_indices
 
-# 3 base tuples of size 1024, each at a known position in its LHS cell.
+# Each of the 3 base tuples of size 1024 lies at a known position in its LHS cell.
 _BASE_TUPLE_ARRAY = np.array([[3.5, 400.25], [10.75, 2.5], [511.5, 255.9]]) / 1024
 
 
@@ -58,7 +58,7 @@ def test_draw_1_in_each_lhs_cell_draws_1_candidate_inside_each_given_cell():
 
 def test_pick_1_in_each_lhs_cell_picks_a_candidate_inside_each_cell():
     """Of 2 LHS cells of size 16, the first holds 2 of the population's 3 candidates and the second 1: each cell gets 1
-    of its own candidates, and the picks come back ascending."""
+    of its own candidates, and the picked candidates come back ascending."""
     # --- arrange ----------------------
     population = MCTuplesPopulation(u=np.array([0.45, 0.11, 0.12]), v=np.array([0.01, 0.41, 0.42]))
 
@@ -137,37 +137,39 @@ def test_draw_in_squares_around_puts_each_base_tuple_first_and_its_candidates_in
 
 
 def _sub_interval_indices_of_candidates(
-    population: MCTuplesPopulation, n_base_tuples: int, n: int, square_width_in_lanes: float
+    population: MCTuplesPopulation, n_base_tuples: int, n_sub_intervals: int, square_width_in_lanes: float
 ) -> np.ndarray:
     """Return the index of the sub-interval along u and along v of each drawn candidate of `draw_in_squares_around`.
 
-    The squares lie in LHS cells of size 1024, and each holds `n` candidates. Row `i` of the `(n_base_tuples, n, 2)`
-    array holds the candidates of base tuple `i`, without the base tuple itself.
+    The squares lie in LHS cells of size 1024, and each holds `n_sub_intervals` candidates. Row `i` of the
+    `(n_base_tuples, n_sub_intervals, 2)` array holds the candidates of base tuple `i`, without the base tuple itself.
     """
-    base_tuples_and_candidates = population.base_tuple_array.reshape(n_base_tuples, n + 1, 2)
-    indices = np.empty((n_base_tuples, n, 2), dtype=np.int64)
+    base_tuples_and_candidates = population.base_tuple_array.reshape(n_base_tuples, n_sub_intervals + 1, 2)
+    indices = np.empty((n_base_tuples, n_sub_intervals, 2), dtype=np.int64)
     for axis in range(2):
         lows, highs = MCTuplesSize.SIZE_1024.interval_in_lhs_lane(
             base_tuples_and_candidates[:, 0, axis], square_width_in_lanes
         )
         positions = (base_tuples_and_candidates[:, 1:, axis] - lows[:, None]) / (highs - lows)[:, None]
-        indices[:, :, axis] = np.floor(positions * n).astype(np.int64)
+        indices[:, :, axis] = np.floor(positions * n_sub_intervals).astype(np.int64)
     return indices
 
 
-@pytest.mark.parametrize("n", [1, 5, 16])
+@pytest.mark.parametrize("n_sub_intervals", [1, 5, 16])
 @pytest.mark.parametrize("square_width_in_lanes", [1.0, 0.125])
-def test_draw_in_squares_around_draws_1_candidate_in_each_sub_interval_of_a_square(n, square_width_in_lanes):
+def test_draw_in_squares_around_draws_1_candidate_in_each_sub_interval_of_a_square(
+    n_sub_intervals, square_width_in_lanes
+):
     """With `n` candidates per base tuple, each of the square's `n` sub-intervals along u holds exactly 1 of them, and
-    so does each of its `n` sub-intervals along v."""
+    so does each of its `n` sub-intervals along v; `n` is `n_sub_intervals`."""
     # --- act --------------------------
     population = MCTuplesPopulation.draw_in_squares_around(
-        _BASE_TUPLE_ARRAY, n, square_width_in_lanes, MCTuplesSize.SIZE_1024, np.random.default_rng(2)
+        _BASE_TUPLE_ARRAY, n_sub_intervals, square_width_in_lanes, MCTuplesSize.SIZE_1024, np.random.default_rng(2)
     )
 
     # --- assert -----------------------
-    sub_interval_indices = _sub_interval_indices_of_candidates(population, 3, n, square_width_in_lanes)
-    expected_indices = np.broadcast_to(np.arange(n)[None, :, None], (3, n, 2))
+    sub_interval_indices = _sub_interval_indices_of_candidates(population, 3, n_sub_intervals, square_width_in_lanes)
+    expected_indices = np.broadcast_to(np.arange(n_sub_intervals)[None, :, None], (3, n_sub_intervals, 2))
     assert np.array_equal(np.sort(sub_interval_indices, axis=1), expected_indices)
 
 

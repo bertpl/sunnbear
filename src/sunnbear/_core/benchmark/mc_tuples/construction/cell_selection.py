@@ -92,10 +92,12 @@ class MCTuplesCellSelectionSolve(MCTuplesSolve):
     def default_n_candidates_per_free_cell(size: MCTuplesSize) -> int:
         """Return the default number of candidates in each free cell of `size`.
 
-        The largest size gets 1 candidate per free cell, the fewest that leave every free cell open to the cell
-        selection. A smaller size gets the square of the ratio of the largest size's free lanes to its own, so that the
-        grid of each size's free lanes holds the same number of candidates. At a small size, the best cell depends on
-        where in the cell the tuple sits, and a dense population lets the cell selection search both together.
+        The largest size gets 1 candidate per free cell, the fewest that let the cell selection pick any free cell. A
+        smaller size gets the square of the ratio of the largest size's free lanes to its own, so that the grid of each
+        size's free lanes holds the same number of candidates.
+
+        At a small size, which cell is best depends on where in the cell the tuple sits, and a dense population lets
+        the cell selection choose the cell and the position inside it together.
         """
         return (max(MCTuplesSize).n_free_lower_half_lhs_lanes // size.n_free_lower_half_lhs_lanes) ** 2
 

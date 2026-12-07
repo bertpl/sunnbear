@@ -42,8 +42,8 @@ def test_constraints_hold_1_new_base_tuple_per_square_and_the_dummy_rotational_s
 
     # --- assert -----------------------
     assert len(constraints) == 12 + 1
-    for block, constraint in enumerate(constraints[:-1]):
-        assert constraint.int_set == set(range(5 + 9 * block, 5 + 9 * (block + 1)))
+    for i_block, constraint in enumerate(constraints[:-1]):
+        assert constraint.int_set == set(range(5 + 9 * i_block, 5 + 9 * (i_block + 1)))
         assert constraint.min_count == constraint.max_count == 1
     inclusion = constraints[-1]
     assert inclusion.int_set == set(range(5))

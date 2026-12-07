@@ -14,8 +14,9 @@ from .solve import MCTuplesSolveSettings
 # from these constants, so that the 3 cannot drift apart; `generate_mc_tuples` documents each argument.
 DEFAULT_N_WORKERS = 32
 DEFAULT_SEED = 42
-# 2 refinements of 256 candidates each place a tuple to about 1/128 of its LHS lane; a single refinement would need
-# about 16,000 candidates per tuple for that, and the time of a max-div iteration grows with the population.
+# With 2 refinements of 256 candidates each, a tuple is placed to within about 1/128 of an LHS lane; a single refinement
+# would need about 16,000 candidates per tuple for that precision, and the time of a max-div iteration grows with the
+# population.
 DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE = 256
 
 
@@ -72,9 +73,10 @@ class MCTuplesConstructionSettings:
     def refinement_square_widths_in_lanes(self) -> tuple[float, ...]:
         """Return the width of each refinement's squares, in LHS lanes of the size, in the order of the refinements.
 
-        Refinement 1 searches the base tuple's whole LHS cell, 1 lane wide. Its `n` candidates lie about `1 / sqrt(n)`
-        lanes apart, so its best position lies within about that distance of its pick, and refinement 2 searches a
-        square twice that wide, `2 / sqrt(n)` lanes, at most 1: 1/8 lane at the default of 256 candidates.
+        Refinement 1 searches the base tuple's whole LHS cell, 1 lane wide. Its
+        `n = n_refinement_candidates_per_base_tuple` candidates lie about `1 / sqrt(n)` lanes apart, so the best
+        position in the cell lies within about that distance of the candidate that refinement 1 picks. Refinement 2
+        therefore searches a square twice that wide, `2 / sqrt(n)` lanes, but at most 1 lane.
         """
         return (1.0, min(1.0, 2 / math.sqrt(self.n_refinement_candidates_per_base_tuple)))
 

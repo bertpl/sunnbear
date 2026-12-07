@@ -2,7 +2,7 @@
 
 - builds nested sizes that are symmetric under rotations by 90 degrees, with means of exactly 0.5, exactly 1 tuple per
   LHS lane and per tile, and an entropy of at least `MIN_ENTROPY_BITS` in every value;
-- reports each size, with the results of its 3 solves in order;
+- reports each size, with the results of its solves in order;
 - gives each size's solves the iterations per worker of `MCTuplesIterationBudgets`;
 - builds the same set from the same arguments.
 """

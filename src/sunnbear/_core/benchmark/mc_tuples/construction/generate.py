@@ -11,8 +11,8 @@ and exactly 1 in each of its tiles (`MCTuplesSize`).
 `_build_size` builds each size in 3 max-div solves over base tuples, each implemented in the module of this package
 named in parentheses, and each on the base tuples of the solve before it:
 
-1. the cell selection picks the new base tuples from a population in the free cells of [0, 0.5]^2, the LHS cells of
-   the lanes and tiles that the size below leaves free (`cell_selection`);
+1. the cell selection picks the new base tuples from a population in the free cells of [0, 0.5]^2: the LHS cells where
+   2 different lanes that the size below leaves free cross, inside a tile that it leaves free (`cell_selection`);
 2. refinement 1 moves each new base tuple within its LHS cell of the size (`refinement`);
 3. refinement 2 moves each new base tuple within a smaller square around it, inside the same LHS cell (`refinement`).
 
@@ -78,8 +78,8 @@ def generate_mc_tuples(
     Each size's new base tuples come from 3 max-div solves:
 
     - the cell selection picks them from a random population with `n_cell_selection_candidates_per_free_cell`
-      candidate base tuples in each free cell of the size: each LHS cell, the crossing of 2 LHS lanes of the size,
-      that the cell selection can pick;
+      candidate base tuples in each free cell of the size, the LHS cells that the cell selection can pick (an LHS cell
+      is the crossing of 2 LHS lanes of the size);
     - refinement 1 moves each new base tuple within its LHS cell of the size: it picks 1 base tuple per new base
       tuple among the base tuple itself and `n_refinement_candidates_per_base_tuple` random candidates that are spread
       evenly over that cell;
@@ -99,7 +99,9 @@ def generate_mc_tuples(
     near 1 count as close.
 
     Each solve runs `n_workers` max-div workers, and `MCTuplesIterationBudgets` sets the iterations of each worker from
-    `iteration_budget_factor`. A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the
+    `iteration_budget_factor`.
+
+    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the
     default `n_workers`, `n_cell_selection_candidates_per_free_cell` and `n_refinement_candidates_per_base_tuple`, and
     the time grows in proportion to the factor.
 
@@ -115,9 +117,11 @@ def generate_mc_tuples(
             `iteration_budget_factor` is, so a short run that wants fewer sizes passes a smaller `max_size`.
         n_cell_selection_candidates_per_free_cell: The number of candidate base tuples that the cell selection draws
             in each free cell of a size, at least 1, the same at every size; None, the default, gives the largest size
-            1 candidate per free cell and a smaller size more (`MCTuplesCellSelectionSolve`).
+            1 candidate per free cell and a smaller size more
+            (`MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell`).
         n_refinement_candidates_per_base_tuple: The number of random candidate base tuples that each refinement
-            draws around each new base tuple, spread evenly over its square; at least 1.
+            draws around each new base tuple, spread evenly over the base tuple's LHS cell in refinement 1 and over the
+            smaller square in refinement 2; at least 1.
 
     Raises:
         ValueError: If any of these holds:

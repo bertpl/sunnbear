@@ -74,7 +74,7 @@ def main() -> None:
         default=None,
         help=(
             "candidate base tuples in each free cell of a size's cell selection, the same at every size; "
-            "by default 1 at size 1024 and more at the smaller sizes"
+            "by default 1 at the largest size and more at the smaller sizes"
         ),
     )
     parser.add_argument(

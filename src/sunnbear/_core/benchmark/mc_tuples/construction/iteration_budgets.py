@@ -15,9 +15,9 @@ class MCTuplesIterationBudgets:
     Each solve's iterations per worker are its base budget times `iteration_budget_factor`, rounded to an integer and at
     least 1:
 
-    - the cell selection's base budget is `1000 + size^2 / 20`, because the number of free cells that it chooses from
-      grows with the square of the size. The sizes up to 256 reach their best score well within this budget, and
-      size 1024, which still gains from more iterations, gets most of the time;
+    - the cell selection's base budget is `1000 + size^2 / 20`, because the number of free cells grows with the square
+      of the size. The sizes up to 256 reach their best score well within this budget, and size 1024, which still gains
+      from more iterations, takes most of the construction's time;
     - each refinement's base budget is `5000` at every size: a refinement needs few iterations per new base tuple, and
       the time of each iteration grows about in proportion to the population, so a constant budget already gives a
       larger size a longer refinement.
