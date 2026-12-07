@@ -41,7 +41,7 @@ def test_owens_t_agrees_with_scipy(h, a):
         (1.0, math.nan),
     ],
 )
-def test_owens_t_of_negative_infinite_and_nan_arguments(h, a):
+def test_owens_t_of_nan_infinite_and_negative_arguments(h, a):
     """`owens_t` is even in ``h`` and odd in ``a``, has SciPy's limits at infinity, and is NaN for a NaN argument."""
     # --- arrange ----------------------
     expected = float(special.owens_t(h, a))

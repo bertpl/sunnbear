@@ -4,8 +4,11 @@
 It is even in ``h`` and odd in ``a``, and the CDF of the skew normal distribution is a normal CDF minus ``2*T``.
 
 The function follows the algorithm of Patefield and Tandy. It first maps its arguments to ``h >= 0`` and
-``0 <= a <= 1``. On that range it has 6 methods: 4 series, a quadrature, and the closed form at ``a = 1`` with a
-correction.
+``0 <= a <= 1``. On that range it has 6 methods:
+
+- 4 series;
+- a quadrature;
+- the closed form at ``a = 1`` with a correction.
 
 A table picks the method and its number of terms from the region in which ``(h, a)`` lies.
 
@@ -25,7 +28,6 @@ from .normal_distribution import normal_cdf
 
 _SQRT2 = math.sqrt(2.0)
 _SQRT_2PI = math.sqrt(2.0 * math.pi)
-_TWO_PI = 2.0 * math.pi
 
 # fmt: off
 # `_METHOD_AND_ORDER_INDEX_BY_REGION[ia][ih]` is the index into `_METHODS` and `_ORDERS` for the region with index `ia`
@@ -44,7 +46,7 @@ _METHOD_AND_ORDER_INDEX_BY_REGION = (
 _H_REGION_UPPER_BOUNDS = (0.02, 0.06, 0.09, 0.125, 0.26, 0.4, 0.6, 1.6, 1.7, 2.33, 2.4, 3.36, 3.4, 4.8)
 _A_REGION_UPPER_BOUNDS = (0.025, 0.09, 0.15, 0.36, 0.5, 0.9, 0.99999)
 # `_METHODS[index]` is the number of the method, 1 to 6, and `_ORDERS[index]` its number of terms; methods 3, 5 and 6
-# have a fixed number of terms, so their order is 0.
+# have a fixed number of terms, so their entry in `_ORDERS` is 0 and unused.
 _METHODS = (1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 6)
 _ORDERS = (2, 3, 4, 5, 7, 10, 12, 18, 10, 20, 30, 0, 4, 7, 8, 20, 0, 0)
 _T3_COEFFICIENTS = (
@@ -57,7 +59,8 @@ _T3_COEFFICIENTS = (
     0.13755358251638927, -0.060795276632595575, 0.021633768329987153, -0.005934056934551867,
     0.0011743414818332946, -0.0001489155613350369, 9.072354320794358e-06,
 )
-# These are the squared nodes and the weights of method 5's quadrature.
+# Method 5 substitutes x = a*t in the integral that defines T, so t runs from 0 to 1: `_T5_SQUARED_NODES` holds the
+# squares t^2 of the quadrature's nodes, and `_T5_WEIGHTS` its weights divided by 2*pi.
 _T5_SQUARED_NODES = (
     0.35082039676451715489e-02, 0.31279042338030753740e-01, 0.85266826283219451090e-01,
     0.16245071730812277011e+00, 0.25851196049125434828e+00, 0.36807553840697533536e+00,
@@ -80,7 +83,7 @@ _T5_WEIGHTS = (
 # ==================================================================================================
 @numba.njit
 def owens_t(h: float, a: float) -> float:
-    """Return Owen's T function ``T(h, a)``, for any real ``h`` and ``a``; NaN where either is NaN."""
+    """Return Owen's T function ``T(h, a)`` for any real ``h`` and ``a``, or NaN where either is NaN."""
     if math.isnan(h) or math.isnan(a):
         return math.nan
     else:
@@ -95,10 +98,10 @@ def owens_t(h: float, a: float) -> float:
         elif abs_a <= 1.0:
             result = _owens_t_of_a_up_to_1(h, abs_a, abs_ah)
         elif abs_ah <= 0.67:
-            # for |a| > 1, T(h, a) is computed from T(a*h, 1/a); this formula, built from erf, keeps its precision for
-            # a small a*h, and the next branch's formula, built from erfc, for a large a*h
-            normh = _normal_cdf_minus_half(h)
-            normah = _normal_cdf_minus_half(abs_ah)
+            # for |a| > 1, T(h, a) is computed from T(a*h, 1/a); this branch's formula is built from erf and keeps its
+            # precision for a small a*h, and the next branch's formula is built from erfc and keeps it for a large a*h
+            normh = math.erf(h / _SQRT2) / 2.0
+            normah = math.erf(abs_ah / _SQRT2) / 2.0
             result = 0.25 - normh * normah - _owens_t_of_a_up_to_1(abs_ah, 1.0 / abs_a, h)
         else:
             normh = normal_cdf(-h)
@@ -118,11 +121,12 @@ def owens_t(h: float, a: float) -> float:
 def _owens_t_of_a_up_to_1(h: float, a: float, ah: float) -> float:
     """Return ``T(h, a)`` for ``h >= 0`` and ``0 <= a <= 1``, given ``ah = a*h``.
 
-    The caller passes ``ah``, because after `owens_t` maps an ``a`` above 1 to ``1/a``, the product is the original
-    ``h`` exactly, where computing ``a*h`` again would round it.
+    The caller passes ``ah``, because when `owens_t` maps ``(h, a)`` with ``a`` above 1 to ``(a*h, 1/a)``, the product
+    of the new arguments is the original ``h``, which the caller holds exactly; computing it again as ``a*h`` would
+    round it.
     """
     if h == 0.0:
-        return math.atan(a) / _TWO_PI
+        return math.atan(a) / math.tau
     elif a == 0.0:
         return 0.0
     elif a == 1.0:
@@ -162,12 +166,6 @@ def _method_and_order_index(h: float, a: float) -> int:
 
 
 @numba.njit
-def _normal_cdf_minus_half(x: float) -> float:
-    """Return ``Phi(x) - 1/2``, with ``Phi`` the CDF of the standard normal distribution."""
-    return math.erf(x / _SQRT2) / 2.0
-
-
-@numba.njit
 def _t1(h: float, a: float, m: int) -> float:
     """Return ``T(h, a)`` by method 1 with ``m`` terms: a series in powers of ``a``, for a small ``h``."""
     j = 1
@@ -175,10 +173,10 @@ def _t1(h: float, a: float, m: int) -> float:
     hs = -0.5 * h * h
     dhs = math.exp(hs)
     as_ = a * a
-    aj = a / _TWO_PI
+    aj = a / math.tau
     dj = math.expm1(hs)
     gj = hs * dhs
-    val = math.atan(a) / _TWO_PI
+    val = math.atan(a) / math.tau
     while True:
         val += dj * aj / jj
         if m <= j:
@@ -201,7 +199,7 @@ def _t2(h: float, a: float, ah: float, m: int) -> float:
     y = 1.0 / hs
     val = 0.0
     vi = a * math.exp(-0.5 * ah * ah) / _SQRT_2PI
-    z = _normal_cdf_minus_half(ah) / h
+    z = math.erf(ah / _SQRT2) / 2.0 / h
     while True:
         val += z
         if maxi <= i:
@@ -219,7 +217,7 @@ def _t3(h: float, a: float, ah: float) -> float:
     hh = h * h
     y = 1.0 / hh
     vi = a * math.exp(-ah * ah / 2.0) / _SQRT_2PI
-    zi = _normal_cdf_minus_half(ah) / h
+    zi = math.erf(ah / _SQRT2) / 2.0 / h
     result = 0.0
     for i in range(len(_T3_COEFFICIENTS)):
         result += zi * _T3_COEFFICIENTS[i]
@@ -235,7 +233,7 @@ def _t4(h: float, a: float, m: int) -> float:
     hh = h * h
     naa = -a * a
     i = 1
-    ai = a * math.exp(-hh * (1.0 - naa) / 2.0) / _TWO_PI
+    ai = a * math.exp(-hh * (1.0 - naa) / 2.0) / math.tau
     yi = 1.0
     result = 0.0
     while True:
@@ -268,5 +266,5 @@ def _t6(h: float, a: float) -> float:
     r = math.atan2(y, 1.0 + a)
     result = normh * (1.0 - normh) / 2.0
     if r != 0.0:
-        result -= r * math.exp(-y * h * h / (2.0 * r)) / _TWO_PI
+        result -= r * math.exp(-y * h * h / (2.0 * r)) / math.tau
     return result

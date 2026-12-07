@@ -8,8 +8,10 @@ so the result keeps its relative precision far in a tail; the usual series for t
 because its terms cancel.
 
 The density is symmetric, so the lower half ``x <= 0`` gives both tails: the CDF at ``x > 0`` is 1 minus the CDF at
-``-x``, and the complement at ``x`` is the CDF at ``-x``. The same quadrature over the whole lower half gives half of
-the density's integral, which normalizes the CDF, so the functions need no Bessel function.
+``-x``, and the complement at ``x`` is the CDF at ``-x``.
+
+The same quadrature of ``exp(kappa*cos(x))`` over the whole lower half gives half of that function's integral, which is
+the CDF's normalizing constant, so the functions need no Bessel function.
 """
 
 import math
@@ -51,8 +53,8 @@ def von_mises_cdf(x: float, kappa: float) -> float:
 def von_mises_cdf_complement(x: float, kappa: float) -> float:
     """Return 1 minus the CDF at ``x`` of the von Mises distribution with mean 0 and concentration ``kappa >= 0``.
 
-    Where the complement is small, the function computes it without subtracting the CDF from 1, so that it keeps its
-    relative precision. It returns NaN where `von_mises_cdf` does.
+    Where the complement is small, the function computes the complement without subtracting the CDF from 1, so that
+    the complement keeps its relative precision. The function returns NaN where `von_mises_cdf` does.
     """
     return von_mises_cdf(-x, kappa)
 
@@ -65,9 +67,11 @@ def _cdf_at_or_below_mode(x: float, kappa: float) -> float:
     """Return the CDF at ``x <= 0``, from the density at ``x`` and 2 integrals of ratios of the density.
 
     The integral of the density from ``-pi`` to ``x`` is the density at ``x`` times the integral of the density's ratio
-    to its value at ``x``. The integral over the whole lower half is taken as a ratio to the density at the mode, so
-    the density at ``x`` enters as its ratio to the density at the mode, ``exp(-2*kappa*sin(x/2)^2)``. That factor is
-    tiny in a tail, so the function multiplies by it last.
+    to its value at ``x``; likewise, the integral over the whole lower half is the density at the mode times the
+    integral of the density's ratio to its value at the mode.
+
+    The CDF is the quotient of the 2, so the density enters only as the ratio of its value at ``x`` to its value at the
+    mode, ``exp(-2*kappa*sin(x/2)^2)``. That factor is tiny in a tail, so the function multiplies by it last.
     """
     # x + math.pi is exact next to -pi, so that adding the rounding error of pi gives the distance to the support's end
     distance_to_lower_end = (x + math.pi) + _PI_ROUNDING_ERROR
@@ -76,22 +80,26 @@ def _cdf_at_or_below_mode(x: float, kappa: float) -> float:
     else:
         sin_half_x = math.sin(0.5 * x)
         density_ratio_to_mode = math.exp(-2.0 * kappa * sin_half_x * sin_half_x)
-        integral_below_x = _density_ratio_integral(x, distance_to_lower_end, kappa)
-        integral_of_lower_half = _density_ratio_integral(0.0, math.pi, kappa)
-        return density_ratio_to_mode * integral_below_x / (2.0 * integral_of_lower_half)
+        ratio_integral_below_x = _density_ratio_integral(x, distance_to_lower_end, kappa)
+        ratio_integral_of_lower_half = _density_ratio_integral(0.0, math.pi, kappa)
+        return density_ratio_to_mode * (ratio_integral_below_x / (2.0 * ratio_integral_of_lower_half))
 
 
 @numba.njit
 def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float) -> float:
     """Return the integral over ``t`` from ``-pi`` to ``x <= 0`` of ``exp(kappa*(cos(t) - cos(x)))``.
 
-    The integrand is the density at ``t`` over the density at ``x``: 1 at ``x``, and falling toward ``-pi``. The
-    function integrates over the distance ``u = x - t`` below ``x``, in panels of equal width from ``u = 0`` up, and
-    stops at the support's end or where the integrand has become negligible.
+    The integrand is the density at ``t`` over the density at ``x``: 1 at ``x``, and falling toward ``-pi``.
+
+    The function integrates over the distance ``u = x - t`` below ``x``, in panels of equal width from ``u = 0`` up,
+    and stops at the support's end or where the integrand has become negligible.
 
     The panel width follows from the rate at which the exponent falls just below ``x``: ``kappa*|sin(x)|``, or
     ``sqrt(kappa)`` next to the mode, where the density is close to a normal density with standard deviation
     ``1/sqrt(kappa)``.
+
+    ``distance_to_lower_end`` is ``x + pi``; the caller computes it with the rounding error of `math.pi` added, so that
+    it stays exact next to ``-pi``.
     """
     panel_width = _EXPONENT_CHANGE_PER_PANEL / max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     total = 0.0

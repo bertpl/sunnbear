@@ -18,13 +18,17 @@ def _mpmath_cdf_at_or_below_mode(x, kappa):
     """Return the von Mises CDF at ``-pi <= x <= 0`` in mpmath.
 
     The CDF is the density at ``x`` times the integral of the density's ratio to that value. The integral runs over the
-    distance ``u`` below ``x``. It is split at values of ``u`` that double, because the ratio falls to 0 within a short
-    distance at a large concentration.
+    distance ``u`` below ``x``. It is split at a sequence of values of ``u``, each twice the one before, because the
+    ratio falls to 0 within a short distance at a large concentration.
     """
     kappa_mp, x_mp = mpmath.mpf(kappa), mpmath.mpf(x)
-    rate = max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
+    exponent_fall_rate = max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     distance_to_lower_end = mpmath.pi + x_mp
-    distances = [mpmath.mpf(2.0**j / rate) for j in range(-2, 14) if 2.0**j / rate < float(distance_to_lower_end)]
+    distances = [
+        mpmath.mpf(2.0**j / exponent_fall_rate)
+        for j in range(-2, 14)
+        if 2.0**j / exponent_fall_rate < float(distance_to_lower_end)
+    ]
     ratio_integral = mpmath.quad(
         lambda u: mpmath.exp(kappa_mp * (mpmath.cos(x_mp - u) - mpmath.cos(x_mp))),
         [mpmath.mpf(0), *distances, distance_to_lower_end],
@@ -37,10 +41,11 @@ def _mpmath_cdf_at_or_below_mode(x, kappa):
 @pytest.mark.parametrize("kappa", _KAPPA_VALUES)
 @pytest.mark.parametrize("x", _LOWER_HALF_X_VALUES)
 def test_von_mises_cdf_agrees_with_mpmath_in_both_tails(x, kappa):
-    """The CDF at ``x <= 0`` and the complement at ``-x`` are within 3e-13 of mpmath's value, relatively.
+    """The CDF at ``x <= 0`` and the complement at ``-x`` are within 1e-12 of mpmath's value, relatively.
 
     The 2 values are equal by the density's symmetry, and each is the smaller of the CDF and its complement at that
-    argument: far in a tail, a CDF value of 1e-270 still has that relative precision.
+    argument: far in a tail, a CDF value of 1e-270 is still within 1e-12 of mpmath's value, relatively. The density's
+    exponent is about -620 there, so each rounding error of 1e-16 in it weighs 620 times in the CDF.
     """
     # --- arrange ----------------------
     with mpmath.workdps(50):
@@ -51,7 +56,7 @@ def test_von_mises_cdf_agrees_with_mpmath_in_both_tails(x, kappa):
     complement = von_mises_cdf_complement(-x, kappa)
 
     # --- assert -----------------------
-    assert cdf == pytest.approx(expected, rel=3e-13, abs=1e-300)
+    assert cdf == pytest.approx(expected, rel=1e-12, abs=1e-300)
     assert complement == cdf
 
 
