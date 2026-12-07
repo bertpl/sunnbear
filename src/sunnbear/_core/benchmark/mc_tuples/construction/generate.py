@@ -105,7 +105,8 @@ def generate_mc_tuples(
     A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores when every other argument keeps its
     default, and the time grows in proportion to the factor.
 
-    A rerun with the same arguments gives the same set on any machine, because the budgets count iterations, not time.
+    A rerun with the same arguments gives the same set on the same machine, with the same versions of sunnbear and its
+    dependencies, because the budgets count iterations, not time.
 
     Args:
         iteration_budget_factor: The factor on every solve's iterations per worker, above 0.

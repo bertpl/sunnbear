@@ -1,6 +1,8 @@
 """This package holds the Monte Carlo (MC) tuple set: the class, its construction, and the shipped artifact.
 
-The MC tuples are the (u, v) tuples that every Monte Carlo benchmark run samples from.
+The MC tuples are the (u, v) tuples that every Monte Carlo benchmark run samples from. ``MC_TUPLE_CONSTRUCTION.md``
+beside this file states what the set must satisfy, what each solve of the construction may change, and how the shipped
+set is built.
 
 - `MCTuples` holds a set of tuples, maps them onto a test problem, reports their spread as `MCTuplesStats`, and
   reports the entropy of their values as `MCTuplesEntropyStats`;
