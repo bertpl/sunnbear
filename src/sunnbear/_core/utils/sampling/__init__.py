@@ -14,10 +14,9 @@ values of the MC tuple set.
 - `select_spread_grid_cells` is deterministic: it picks distinct cells of a grid of any dimension, spread evenly over
   it, with each index of each axis used about equally often, and the grid's corners on request. Use it for a fixed,
   evenly spread subset of the combinations of several axes, as the subset grids of the recipes do.
-- `sample_shifted_spread_grid_cells` is random: it gives samples of the cells of `select_spread_grid_cells`, each
-  sample moved by its own random shift, which wraps around the grid's edges. Each sample keeps the even spread and the
-  counts per index, and each of its cells is equally likely to be any cell of the grid. Use it for many random samples
-  that each cover a grid evenly, as the candidates of the MC tuple construction's refinement solve do.
+- `sample_shifted_spread_grid_cells` is random: each sample that it gives holds all the cells of
+  `select_spread_grid_cells`, moved by a random shift of its own, which wraps around the grid's edges. Use it for many
+  random samples that each cover a grid evenly, as the candidates of the MC tuple construction's refinement solve do.
 - `select_edge_biased_indices` is deterministic: it picks indices into a sorted array, closer together near both ends
   than in the middle. Use it to sample an ordered range whose ends matter most, as validation's snuffled check does.
 - `compute_r_d_points` is deterministic: it gives the points of Roberts' R_d sequence, which cover the unit cube more

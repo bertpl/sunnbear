@@ -194,22 +194,24 @@ def test_generate_mc_tuples_rejects_invalid_arguments(arguments, message):
         generate_mc_tuples(**arguments)
 
 
-@pytest.mark.parametrize(
-    "size, n_candidates_per_lhs_cell",
-    [
-        (MCTuplesSize.SIZE_4, 36_864),
-        (MCTuplesSize.SIZE_16, 4096),
-        (MCTuplesSize.SIZE_64, 256),
-        (MCTuplesSize.SIZE_256, 16),
-        (MCTuplesSize.SIZE_1024, 1),
-    ],
-)
+N_CANDIDATES_PER_LHS_CELL_BY_SIZE = {
+    MCTuplesSize.SIZE_4: 36_864,
+    MCTuplesSize.SIZE_16: 4096,
+    MCTuplesSize.SIZE_64: 256,
+    MCTuplesSize.SIZE_256: 16,
+    MCTuplesSize.SIZE_1024: 1,
+}
+
+
+def test_the_default_population_cases_name_every_size():
+    """The expected numbers of candidates per LHS cell of the default population name every `MCTuplesSize`."""
+    # --- act / assert -----------------
+    assert set(N_CANDIDATES_PER_LHS_CELL_BY_SIZE) == set(MCTuplesSize)
+
+
+@pytest.mark.parametrize("size, n_candidates_per_lhs_cell", list(N_CANDIDATES_PER_LHS_CELL_BY_SIZE.items()))
 def test_the_default_population_holds_a_whole_number_of_candidates_per_lhs_cell(size, n_candidates_per_lhs_cell):
     """`DEFAULT_N_POPULATION` holds 1 candidate for each LHS cell where 2 free lanes of the largest size cross, and a
     whole number of candidates for each such LHS cell of a smaller size, so that every LHS cell gets the same number."""
-    # --- arrange ----------------------
-    # each base tuple of the size below fills 2 lower-half LHS lanes of the size, 1 with its u and 1 with its v
-    n_free_lanes = size.n_lower_half_lhs_lanes - 2 * (size.n_required // 4)
-
     # --- act / assert -----------------
-    assert n_candidates_per_lhs_cell * n_free_lanes**2 == DEFAULT_N_POPULATION
+    assert n_candidates_per_lhs_cell * size.n_free_lower_half_lhs_lanes**2 == DEFAULT_N_POPULATION

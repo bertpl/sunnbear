@@ -44,8 +44,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
     Args:
         n_selected: The number of cells; at least `2^d` with `include_corners`, at least 1 without, and at most the
             number of cells of the grid.
-        shape: The length of each axis; each at least 2 with `include_corners`, since an axis of length 1 has no 2
-            ends for its corners, and at least 1 without.
+        shape: The length of each axis; each at least 2 with `include_corners`, since on an axis of length 1 both
+            ends are the same index, and at least 1 without.
         include_corners: Whether the `2^d` corner cells are among the cells.
 
     Returns:

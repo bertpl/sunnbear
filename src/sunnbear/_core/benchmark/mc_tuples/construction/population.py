@@ -19,9 +19,10 @@ The selection's starting selection then takes 1 candidate in each of a list of L
 a cell where the population holds none (`pick_or_draw_in_lhs_cells`).
 
 The refinement's population lies only in the LHS cells of given base tuples: each base tuple comes first, followed by
-`n_random_candidates_per_cell` candidates inside its LHS cell. With `n` such candidates, the cell's LHS lane along u and
-its LHS lane along v are each divided into `n` equal sub-lanes, which cross in `n` x `n` sub-cells, and the candidates
-are drawn in 2 steps:
+`n_random_candidates_per_cell` candidates inside its LHS cell.
+
+With `n` such candidates, the cell's LHS lane along u and its LHS lane along v are each divided into `n` equal
+sub-lanes, which cross in `n` x `n` sub-cells, and the candidates are drawn in 2 steps:
 
 1. `sample_shifted_spread_grid_cells` picks `n` of the sub-cells, spread evenly over the LHS cell, with exactly 1 in
    each sub-lane along u and 1 in each sub-lane along v, and moves them by a random shift per LHS cell, which wraps
@@ -29,8 +30,9 @@ are drawn in 2 steps:
 2. each candidate lies at its own uniform random position inside its sub-cell.
 
 The `n` candidates then cover their LHS cell more evenly than `n` uniform random positions do, along each axis and in
-2-D, so the refinement finds a candidate closer to any position in the cell. Each candidate by itself is still equally
-likely to lie anywhere in the cell, because the shift is uniform.
+2-D, so every position in the cell has a candidate closer to it, which the refinement solve can pick.
+
+Each candidate by itself is still equally likely to lie anywhere in the cell, because the shift is uniform.
 
 Every value and its mirror, 1 - value, become u values and v values of the set, so both have an entropy of at least
 `MIN_ENTROPY_BITS` (`sample_high_entropy_floats`).
@@ -174,8 +176,9 @@ class MCTuplesPopulation:
 
         Candidate `i * (n_random_candidates_per_cell + 1)` is the base tuple `i` itself. The
         `n_random_candidates_per_cell` candidates up to the next base tuple lie in the LHS cell of `size` of base tuple
-        `i`, each at a uniform random position inside its own sub-cell; the module docstring describes how the
-        sub-cells of an LHS cell are picked.
+        `i`: that cell's LHS lanes along u and v are each divided into `n_random_candidates_per_cell` equal sub-lanes,
+        each sub-lane along u and each sub-lane along v holds exactly 1 candidate, and each candidate lies at a uniform
+        random position inside the sub-cell where its 2 sub-lanes cross.
         """
         n_base_tuples = base_tuple_array.shape[0]
         n_sub_lanes = n_random_candidates_per_cell
@@ -186,12 +189,11 @@ class MCTuplesPopulation:
         for axis in range(2):
             values = base_tuple_array[:, axis]
             lane_lows, lane_highs = size.lhs_lane_edges(np.repeat(size.lhs_lane_indices(values), n_sub_lanes))
-            sub_lanes = sub_cells[:, :, axis].ravel()
-            # Sub-lane `j` spans the fractions `j / n_sub_lanes` to `(j + 1) / n_sub_lanes` of its LHS lane. The last
-            # sub-lane's upper fraction is exactly 1, and an LHS lane's edges and width are exact in float64, so that
-            # sub-lane ends exactly on the lane's upper edge, and no value leaves its LHS lane.
-            lows = lane_lows + (lane_highs - lane_lows) * (sub_lanes / n_sub_lanes)
-            highs = lane_lows + (lane_highs - lane_lows) * ((sub_lanes + 1) / n_sub_lanes)
+            sub_lane_indices = sub_cells[:, :, axis].ravel()
+            # The last sub-lane's upper fraction is exactly 1, and an LHS lane's edges and width are exact in
+            # float64, so the last sub-lane ends exactly on the lane's upper edge, and no value leaves its LHS lane.
+            lows = lane_lows + (lane_highs - lane_lows) * (sub_lane_indices / n_sub_lanes)
+            highs = lane_lows + (lane_highs - lane_lows) * ((sub_lane_indices + 1) / n_sub_lanes)
             random_values = cls._draw_values_in_intervals(lows, highs, rng)
             values_per_axis.append(np.column_stack([values, random_values.reshape(n_base_tuples, -1)]).ravel())
         return cls(u=values_per_axis[0], v=values_per_axis[1])

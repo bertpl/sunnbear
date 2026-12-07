@@ -103,6 +103,16 @@ class MCTuplesSize(IntEnum):
         """Return the number of LHS lanes of [0, 0.5] along each axis, half of the size's LHS lanes."""
         return int(self) // 2
 
+    @property
+    def n_free_lower_half_lhs_lanes(self) -> int:
+        """Return the number of LHS lanes of [0, 0.5] along each axis that the size below leaves free.
+
+        The size below holds exactly 1 tuple in each of its own LHS lanes, and each of those spans 4 LHS lanes of
+        this size, so the size below's values fill 1 of every 4 LHS lanes of this size and leave the other 3 free.
+        The smallest size has no size below, so all its LHS lanes are free.
+        """
+        return self.n_lower_half_lhs_lanes - self.n_required // 2
+
     def lhs_lane_indices(self, values: np.ndarray) -> np.ndarray:
         """Return the index of each value's LHS lane; LHS lane `i` holds the values in `[i, i + 1) / size`."""
         return np.floor(values * int(self)).astype(np.int64)

@@ -43,15 +43,16 @@ from .solve import MCTuplesSolveSettings
 # constants, so that the 3 cannot drift apart; `generate_mc_tuples` documents each argument.
 DEFAULT_N_WORKERS = 32
 DEFAULT_SEED = 42
-# The default population holds exactly 1 candidate in each LHS cell where 2 free lanes of the largest size cross. 3 of
-# every 4 lower-half LHS lanes of that size are free, since the size below fills the 4th. At every smaller size, the
-# same population holds a whole number of candidates per LHS cell where 2 of that size's free lanes cross, so each of
-# those LHS cells gets the same number.
+# The default population is the number of LHS cells where 2 free lanes of the largest size cross, so that size's
+# selection solve gets exactly 1 candidate in each LHS cell that it can pick.
+#
+# At every smaller size, the number of LHS cells where 2 of that size's free lanes cross divides the population
+# exactly, so `draw_in_off_diagonal_cells` gives each of those LHS cells the same number of candidates.
 #
 # A max-div iteration takes time in proportion to the population. More candidates per LHS cell would only add a choice
 # of positions inside a cell, which the refinement solve makes anyway, and fewer would leave LHS cells that the
 # selection solve cannot pick.
-DEFAULT_N_POPULATION = (3 * max(MCTuplesSize).n_lower_half_lhs_lanes // 4) ** 2
+DEFAULT_N_POPULATION = max(MCTuplesSize).n_free_lower_half_lhs_lanes ** 2
 DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL = 256
 
 
@@ -104,7 +105,7 @@ class MCTuplesGenerator:
     def generate(self, iteration_budget_factor: float, max_size: MCTuplesSize = MCTuplesSize.SIZE_1024) -> MCTuples:
         """Construct the nested set up to `max_size`; size `k` is its first `k` tuples.
 
-        An `iteration_budget_factor` of 1 takes about half an hour on a machine with 16 cores at the default
+        An `iteration_budget_factor` of 1 takes about 30 min on a machine with 16 cores at the default
         `n_workers` and `n_population`; `generate_mc_tuples`, which runs this method, documents how the factor sets
         each solve's iterations.
 
@@ -216,7 +217,7 @@ def generate_mc_tuples(
     - for the selection solve, `1000 + 20 * size`;
     - for the refinement solve, `10000` at every size.
 
-    A factor of 1 takes about half an hour of wall-clock time on a machine with 16 cores at the default `n_workers` and
+    A factor of 1 takes about 30 min of wall-clock time on a machine with 16 cores at the default `n_workers` and
     `n_population`, and the time grows in proportion to the factor. A rerun with the same arguments gives the same set
     on any machine, because the budgets count iterations, not time.
 
@@ -231,7 +232,8 @@ def generate_mc_tuples(
             candidates in a diagonal LHS cell, whose u and v share an LHS lane, and those in a tile that the size
             below's base tuples fill are dropped. max-div starts from 1 candidate in each tile that the size below
             leaves empty; where the LHS cell chosen for that candidate holds none, a new candidate is drawn in it. The
-            default gives the largest size exactly 1 candidate in each LHS cell that it can pick.
+            default gives the largest size's selection solve exactly 1 candidate in each LHS cell that this solve can
+            pick.
         n_refinement_random_candidates_per_cell: The number of random candidate base tuples that the refinement solve
             draws in each new base tuple's LHS cell of the largest size, spread evenly over that cell; at least 1.
 

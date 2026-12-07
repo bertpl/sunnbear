@@ -110,8 +110,10 @@ def test_draw_in_lhs_cells_of_puts_each_base_tuple_first_and_its_candidates_insi
         assert np.unique(values).size == 18
 
 
-def _sub_lanes_of_candidates(population: MCTuplesPopulation, n_base_tuples: int, n_sub_lanes: int) -> np.ndarray:
-    """Return the sub-lane along u and along v of each drawn candidate of `draw_in_lhs_cells_of` at size 1024.
+def _sub_lane_indices_of_candidates(population: MCTuplesPopulation, n_base_tuples: int, n_sub_lanes: int) -> np.ndarray:
+    """Return the index of the sub-lane along u and along v of each drawn candidate of `draw_in_lhs_cells_of`.
+
+    The candidates lie in LHS cells of size 1024.
 
     Row `i` of the `(n_base_tuples, n_sub_lanes, 2)` array holds the candidates of base tuple `i`, without the base
     tuple itself.
@@ -135,13 +137,14 @@ def test_draw_in_lhs_cells_of_draws_1_candidate_in_each_sub_lane_of_an_lhs_cell(
     )
 
     # --- assert -----------------------
-    sub_lanes = _sub_lanes_of_candidates(population, n_base_tuples=3, n_sub_lanes=n)
-    assert np.array_equal(np.sort(sub_lanes, axis=1), np.broadcast_to(np.arange(n)[None, :, None], (3, n, 2)))
+    sub_lane_indices = _sub_lane_indices_of_candidates(population, n_base_tuples=3, n_sub_lanes=n)
+    expected_indices = np.broadcast_to(np.arange(n)[None, :, None], (3, n, 2))
+    assert np.array_equal(np.sort(sub_lane_indices, axis=1), expected_indices)
 
 
 def test_draw_in_lhs_cells_of_gives_each_lhs_cell_its_own_sub_cells():
-    """2 LHS cells with 16 candidates each hold their candidates in different sub-cells, because each LHS cell takes
-    its own random shift."""
+    """The 2 LHS cells, with 16 candidates each, hold their candidates in different sub-cells, because each LHS cell
+    takes its own random shift."""
     # --- arrange ----------------------
     base_tuple_array = np.array([[3.5, 400.25], [10.75, 2.5]]) / 1024
 
@@ -151,8 +154,8 @@ def test_draw_in_lhs_cells_of_gives_each_lhs_cell_its_own_sub_cells():
     )
 
     # --- assert -----------------------
-    sub_lanes = _sub_lanes_of_candidates(population, n_base_tuples=2, n_sub_lanes=16)
-    sub_cells_per_lhs_cell = [set(map(tuple, sub_lanes[i].tolist())) for i in range(2)]
+    sub_lane_indices = _sub_lane_indices_of_candidates(population, n_base_tuples=2, n_sub_lanes=16)
+    sub_cells_per_lhs_cell = [set(map(tuple, sub_lane_indices[i].tolist())) for i in range(2)]
     assert sub_cells_per_lhs_cell[0] != sub_cells_per_lhs_cell[1]
 
 

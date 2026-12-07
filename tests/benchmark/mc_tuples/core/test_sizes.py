@@ -42,6 +42,21 @@ def test_n_required_and_n_new_split_a_size_into_the_size_below_and_its_new_tuple
     assert (size.n_required, size.n_new) == (n_required, n_new)
 
 
+@pytest.mark.parametrize(
+    "size, n_free_lower_half_lhs_lanes",
+    [
+        (MCTuplesSize.SIZE_4, 2),  # the smallest size has no size below, so both its lower-half LHS lanes are free
+        (MCTuplesSize.SIZE_16, 6),
+        (MCTuplesSize.SIZE_1024, 384),
+    ],
+)
+def test_the_size_below_leaves_3_of_every_4_lower_half_lhs_lanes_free(size, n_free_lower_half_lhs_lanes):
+    """A size's free LHS lanes of [0, 0.5] are those that the size below does not fill: 3 of every 4, and all of them
+    for the smallest size."""
+    # --- act / assert -----------------
+    assert size.n_free_lower_half_lhs_lanes == n_free_lower_half_lhs_lanes
+
+
 # ==================================================================================================
 #  LHS lanes and tiles
 # ==================================================================================================
