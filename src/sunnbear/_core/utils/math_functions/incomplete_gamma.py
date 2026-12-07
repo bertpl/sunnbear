@@ -4,6 +4,10 @@
 ``Q(a, x) = 1 - P(a, x)`` is the same integral from ``x`` to infinity. Both functions take ``a >= 0`` and ``x >= 0``,
 and return NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
 
+The docstrings below cite equations of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov),
+which calls ``P`` and ``Q`` the normalized incomplete gamma functions (8.2.4); "regularized" is another name for the
+same 2 functions.
+
 Where the value of a function is small, that function computes the value directly, not as 1 minus the other function,
 so that the value keeps its relative precision there; a caller that needs ``1 - P(a, x)`` next to ``P = 1`` calls the
 complement, because the subtraction would cancel.
