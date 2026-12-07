@@ -29,6 +29,10 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the new interval.
 
+    The formula returns 0 where ``|x - c_scale*c|`` is below ``1e-100``, around the pole of order 3 at
+    ``x = c_scale*c``, where the published function divides by 0 or overflows; everywhere else it is the published
+    function.
+
     The published test problem on ``[1e-05, 20]`` does not satisfy the benchmark suite inclusion conditions, because
     the published interval holds 2 roots, an even number, so that ``f(a)`` and ``f(b)`` have the same sign.
     """
@@ -40,8 +44,11 @@ class ModifiedBurkardt2016ProblemP06(Formula):
     presentation = FormulaPresentation(
         definitions=((r"\tmp{u}", r"\x - 10 \c"),),
         expression=(
-            r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 "
-            r"\tmp{u}\right)^{3}}"
+            r"\begin{cases} "
+            r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
+            r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 \tmp{u}\right)^{3}} "
+            r"& \text{otherwise} "
+            r"\end{cases}"
         ),
         interval="[0.08, 20]",
         summary=(
@@ -54,15 +61,24 @@ class ModifiedBurkardt2016ProblemP06(Formula):
                 "published interval's 2 roots: with an even number of roots, the function has the same "
                 "sign at both published bounds."
             ),
+            (
+                r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, around the pole at $\tmp{u} = 0$, where the "
+                "published function divides by 0 or overflows in float64."
+            ),
         ),
     )
     effect_of_c = EffectOfC.SHIFTS_X
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
+        """Evaluate f at ``x - c_scale*c``, with 0 around the pole; category 1 states the rule for ``c_scale``."""
         x = x - 10.0 * c
-        return math.exp(x) - 2.0 - 1.0 / (10.0 * x) ** 2 + 2.0 / (100.0 * x) ** 3
+        # 1e-100 lies above the band where 2/(100*x)**3 overflows, below about 2e-105, and divides by 0,
+        # below about 1.7e-110
+        if abs(x) < 1e-100:
+            return 0.0
+        else:
+            return math.exp(x) - 2.0 - 1.0 / (10.0 * x) ** 2 + 2.0 / (100.0 * x) ** 3
 
     def interval_bounds(self) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -74,5 +90,7 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={}, x=6.056, c=0.4975, expected=0.9390697531278249),
+        FormulaTestCase.value(params={}, x=5.0, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={}, x=1e-105, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.08, 20.0)),
     )
