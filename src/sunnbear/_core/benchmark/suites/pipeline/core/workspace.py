@@ -31,7 +31,7 @@ _TEMPORARY_FILE_SUFFIX = ".tmp"
 class PipelineWorkspace:
     """`PipelineWorkspace` writes the workspace's manifests, progress file and build details.
 
-    It reads back the progress file and the build details.
+    `PipelineWorkspace` also reads back the progress file and the build details.
     """
 
     def __init__(self, path: Path) -> None:

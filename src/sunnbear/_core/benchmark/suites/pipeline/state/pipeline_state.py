@@ -121,8 +121,8 @@ class PipelineState:
     ) -> None:
         """Run `stage` on the state accessor that the state creates for it, then record that the stage has finished.
 
-        The stage's start is reported to `progress_tracker`, and `stage` reports its work to `progress_tracker`; the
-        caller reports the stage's end, which needs the stage's manifest.
+        `run_stage` reports the stage's start to `progress_tracker`, and `stage` reports its work to `progress_tracker`;
+        the caller reports the stage's end, because that report carries the stage's manifest, which the caller builds.
 
         A stage that raises, for example `PipelineStopError`, does not finish, and the error propagates.
 

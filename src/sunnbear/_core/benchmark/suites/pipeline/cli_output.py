@@ -1,8 +1,6 @@
 """This module prints what the pipeline's command-line entry points report about a run, the same way in each of them.
 
-The entry points are `__main__` and the maintainers' script that generates the shipped build details. Each first
-makes stdout line-buffered with `sunnbear._core.utils.stdout.use_line_buffered_stdout`, so that a redirected log shows
-each line as it is printed, including the progress rows of suite selection's max-div searches. Each then prints:
+The entry points are `__main__` and the maintainers' script that generates the shipped build details. Each prints:
 
 - 1 line per stage as soon as the stage finishes, by passing `print_stage_line` to `run_pipeline`;
 - after the run, the rejections per formula of each finished stage, with `print_rejection_summaries`;

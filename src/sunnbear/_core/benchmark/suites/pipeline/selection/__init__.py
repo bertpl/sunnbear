@@ -17,8 +17,8 @@ the same objective in the same feature space:
   `ShareQuota`s, in `diverse_selection`;
 - `compute_diversity_score`, which scores a set of candidates by the objective of `select_diverse_problem_ids`, in
   `diverse_selection`;
-- `count_search_iterations_per_worker`, the iterations of each max-div worker of 1 search of
-  `select_diverse_problem_ids`, in `diverse_selection`.
+- `compute_search_iterations_per_worker`, which returns the budget of iterations of each max-div worker in 1 search
+  of `select_diverse_problem_ids`, in `diverse_selection`.
 
 This package imports nothing from the packages `state` and `stages` beside it, which import from this package.
 """
@@ -27,6 +27,6 @@ from .candidate_group import CandidateGroup, DifficultyTierCandidateGroup, Formu
 from .candidate_pool import CandidatePool
 from .count_quota import CountQuota
 from .difficulty_tier import DifficultyTier
-from .diverse_selection import compute_diversity_score, count_search_iterations_per_worker, select_diverse_problem_ids
+from .diverse_selection import compute_diversity_score, compute_search_iterations_per_worker, select_diverse_problem_ids
 from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota

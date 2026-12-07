@@ -14,8 +14,8 @@ The command also takes these optional flags:
 - ``--fidelity`` sets the `PipelineFidelity`, by the member's name in lower case; the default is ``low``, the fidelity
   for a quick rerun.
 
-As each stage ends, the command prints 1 line for it: the number of candidates that it received and kept, and its run
-time.
+As each stage finishes, the command prints 1 line for it: the number of candidates that it received and kept, and its
+run time.
 
 stdout is line-buffered, so that a redirected log shows each line as it is printed, including the progress rows that
 suite selection's max-div searches print. While the run goes on, the workspace's ``progress.json`` holds each

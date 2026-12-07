@@ -19,7 +19,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     FormulaCategoryCandidateGroup,
     ShareQuota,
     compute_diversity_score,
-    count_search_iterations_per_worker,
+    compute_search_iterations_per_worker,
     select_diverse_problem_ids,
 )
 from sunnbear._core.benchmark.suites.pipeline.state import SuiteSelectionDetails, SuiteSelectionStateAccessor
@@ -47,9 +47,9 @@ _SERIES_SELECTION_SPECS = (_SB_A_SERIES_SELECTION_SPEC, _SB_B_SERIES_SELECTION_S
 # `CANDIDATE_ITERATIONS_UNIT` is the unit in which the stage reports its progress: a search's iterations per worker
 # times its number of candidates.
 #
-# The time per iteration grows about linearly with the number of candidates, so a search's candidate iterations measure
-# its duration, and the searches of the smaller suites, which run on the members of the next larger suite, count for
-# little.
+# The time per iteration grows about linearly with the number of candidates, so a search's candidate iterations are
+# about proportional to its duration. A search for a smaller suite runs among the members of the next larger suite, so
+# it has fewer candidates and adds little to the stage's total.
 CANDIDATE_ITERATIONS_UNIT = "candidate iterations"
 
 
@@ -231,8 +231,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
         The suite is selected under the spec's quotas, only from the members of the spec's candidate group. The
         selection also holds every candidate of `required_problem_ids`, each of which must be a member of the spec's
-        candidate group; the suite holds only the selected candidates that are not required. The search is reported
-        to `selection_progress_reporter` once it ends.
+        candidate group; the suite holds only the selected candidates that are not required.
+
+        The search is reported to `selection_progress_reporter` once it ends.
         """
         required_problem_id_set = set(required_problem_ids)
         candidate_group = series_selection_spec.candidate_group
@@ -248,7 +249,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             seed=self.seed,
             iterations_per_candidate=self.iterations_per_candidate,
         )
-        selection_progress_reporter.record_finished_search(
+        selection_progress_reporter.record_search_finish(
             n_candidates=len(group_candidate_pool.feature_matrix.problem_ids)
         )
         suite_problem_ids = [
@@ -271,9 +272,11 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     ) -> list[int]:
         """Return the number of candidates of each search that `run` makes, in the order of `run`'s searches.
 
-        The largest suites of the a-series and the b-series are searched among all `n_candidates` candidates, and the
-        largest suite of the pub-series among the `n_pub_candidates` candidates of category 1. Each smaller suite of a
-        series is searched among the members of the series' next larger suite.
+        Each suite is searched among these candidates:
+
+        - the largest suites of the a-series and the b-series, among all `n_candidates` candidates;
+        - the largest suite of the pub-series, among the `n_pub_candidates` candidates of category 1;
+        - each smaller suite of a series, among the members of the series' next larger suite.
 
         The list must match the searches of `run`: `_SuiteSelectionProgressReporter` takes the stage's total of
         candidate iterations from it.
@@ -323,8 +326,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 class _SuiteSelectionProgressReporter:
     """`_SuiteSelectionProgressReporter` counts the candidate iterations of `SuiteSelectionStage`'s searches.
 
-    It reports them to the run's `PipelineProgressTracker`. The total is known before the first search, from the number
-    of candidates of each search that the stage plans.
+    The reporter reports the candidate iterations to the run's `PipelineProgressTracker`. The total is known before the
+    first search, from the number of candidates of each search that the stage plans.
     """
 
     def __init__(
@@ -336,26 +339,30 @@ class _SuiteSelectionProgressReporter:
     ) -> None:
         """Start at 0 candidate iterations done, and report the total to `progress_tracker`.
 
-        The total is the candidate iterations of the searches whose numbers of candidates `search_candidate_counts`
-        holds.
+        The total is the sum of the candidate iterations of the searches; `search_candidate_counts` holds each search's
+        number of candidates.
         """
         self.progress_tracker = progress_tracker
         self.iterations_per_candidate = iterations_per_candidate
         self.n_done = 0
-        self.n_total = sum(self._count_candidate_iterations(n_candidates) for n_candidates in search_candidate_counts)
-        self.progress_tracker.report_units(n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT)
+        self.n_total = sum(self._compute_candidate_iterations(n_candidates) for n_candidates in search_candidate_counts)
+        self.progress_tracker.record_units_done(
+            n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT
+        )
 
-    def record_finished_search(self, *, n_candidates: int) -> None:
+    def record_search_finish(self, *, n_candidates: int) -> None:
         """Count a finished search among `n_candidates` candidates, and report the stage's progress."""
-        self.n_done += self._count_candidate_iterations(n_candidates)
-        self.progress_tracker.report_units(n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT)
+        self.n_done += self._compute_candidate_iterations(n_candidates)
+        self.progress_tracker.record_units_done(
+            n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT
+        )
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _count_candidate_iterations(self, n_candidates: int) -> int:
+    def _compute_candidate_iterations(self, n_candidates: int) -> int:
         """Return the candidate iterations of a search among `n_candidates` candidates."""
         return (
-            count_search_iterations_per_worker(n_candidates, iterations_per_candidate=self.iterations_per_candidate)
+            compute_search_iterations_per_worker(n_candidates, iterations_per_candidate=self.iterations_per_candidate)
             * n_candidates
         )

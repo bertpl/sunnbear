@@ -1,5 +1,6 @@
 """`PipelineProgressTracker` keeps each stage's progress, estimates the running stage's remaining time, and has the
-workspace write the progress file at a stage's start and end, and in between at most once per interval."""
+workspace write the progress file at a stage's start and end, and in between at most once every
+`min_sec_between_writes`."""
 
 import datetime
 
@@ -11,7 +12,6 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineStageManifest,
     PipelineStageStatus,
     PipelineWorkspace,
-    progress_tracker,
 )
 
 _T0 = datetime.datetime(2026, 12, 7, 12, 0, tzinfo=datetime.UTC)
@@ -34,7 +34,7 @@ class _Clock:
 def clock(monkeypatch: pytest.MonkeyPatch) -> _Clock:
     """Return a clock that the tracker reads in place of the current time."""
     clock = _Clock()
-    monkeypatch.setattr(progress_tracker, "_utc_now", lambda: clock.now)
+    monkeypatch.setattr(PipelineProgressTracker, "_utc_now", staticmethod(lambda: clock.now))
     return clock
 
 
@@ -60,7 +60,7 @@ def test_the_running_stage_s_remaining_time_follows_its_time_per_unit_done(clock
 
     # --- act --------------------------
     clock.advance(30.0)
-    tracker.report_units(n_done=10, n_total=40, unit="candidates")
+    tracker.record_units_done(n_done=10, n_total=40, unit="candidates")
     progress = tracker.progress()
 
     # --- assert -----------------------
@@ -82,7 +82,7 @@ def test_a_stage_with_no_unit_done_has_no_remaining_time(clock):
 
     # --- act --------------------------
     clock.advance(5.0)
-    tracker.report_units(n_done=0, n_total=40, unit="candidates")
+    tracker.record_units_done(n_done=0, n_total=40, unit="candidates")
 
     # --- assert -----------------------
     running = tracker.progress().stages[0]
@@ -98,7 +98,7 @@ def test_a_finished_stage_records_its_counts_and_duration_and_calls_back(clock):
     finished_manifests = []
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS, on_stage_finished=finished_manifests.append)
     tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
-    tracker.report_units(n_done=1, n_total=4, unit="candidates")
+    tracker.record_units_done(n_done=1, n_total=4, unit="candidates")
     manifest = _manifest(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
@@ -116,7 +116,7 @@ def test_a_finished_stage_records_its_counts_and_duration_and_calls_back(clock):
 
 
 def test_a_stage_that_stops_the_run_is_recorded_as_stopped(clock):
-    """A stage that stops the run ends there, with no counts of candidates."""
+    """A stage that stops the run gets the status stopped and an end time, and no counts of candidates."""
     # --- arrange ----------------------
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS)
     tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
@@ -133,8 +133,8 @@ def test_a_stage_that_stops_the_run_is_recorded_as_stopped(clock):
 
 
 def test_reports_between_a_stage_s_start_and_end_are_written_at_most_once_per_interval(tmp_path, clock):
-    """With an interval of 10 s, a report 4 s after the last write leaves the file as it was, and a report 10 s after
-    the last write rewrites the file; the stage's end always rewrites the file."""
+    """With `min_sec_between_writes` at 10 s, a report 4 s after the file was last written leaves the file as it was,
+    and a report 10 s after the file was last written rewrites the file; the stage's end always rewrites the file."""
     # --- arrange ----------------------
     workspace = PipelineWorkspace(tmp_path)
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS, workspace=workspace, min_sec_between_writes=10.0)
@@ -142,13 +142,13 @@ def test_reports_between_a_stage_s_start_and_end_are_written_at_most_once_per_in
 
     # --- act --------------------------
     clock.advance(4.0)
-    tracker.report_units(n_done=1, n_total=4, unit="candidates")
+    tracker.record_units_done(n_done=1, n_total=4, unit="candidates")
     units_done_after_4_sec = workspace.read_progress().stages[0].n_units_done
     clock.advance(6.0)
-    tracker.report_units(n_done=2, n_total=4, unit="candidates")
+    tracker.record_units_done(n_done=2, n_total=4, unit="candidates")
     units_done_after_10_sec = workspace.read_progress().stages[0].n_units_done
     clock.advance(1.0)
-    tracker.report_units(n_done=4, n_total=4, unit="candidates")
+    tracker.record_units_done(n_done=4, n_total=4, unit="candidates")
     tracker.record_stage_finish(_manifest(PipelineStageId.CANDIDATE_GENERATION))
 
     # --- assert -----------------------
@@ -165,4 +165,4 @@ def test_a_report_with_no_running_stage_is_refused():
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="No stage is running"):
-        tracker.report_units(n_done=1, n_total=2, unit="candidates")
+        tracker.record_units_done(n_done=1, n_total=2, unit="candidates")

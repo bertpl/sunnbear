@@ -1,12 +1,12 @@
 """This module selects diverse candidates from a `CandidatePool` by max-div, and scores the diversity of candidates.
 
 `select_diverse_problem_ids` searches for the most diverse selection under quotas on groups of candidates, and
-`compute_diversity_score` scores a given set of candidates. `count_search_iterations_per_worker` gives each max-div
+`compute_diversity_score` scores a given set of candidates. `compute_search_iterations_per_worker` gives each max-div
 worker's budget of iterations in a search.
 
-Both use 1 objective, which `_build_max_div_problem` defines: the geometric mean, with equal weights, of the geometric
-mean separation under each of 2 distances, where a selected candidate's separation is its distance to the nearest
-other selected candidate:
+`select_diverse_problem_ids` and `compute_diversity_score` use 1 objective, which `_build_max_div_problem` defines:
+the geometric mean, with equal weights, of the geometric mean separation under each of 2 distances, where a selected
+candidate's separation is its distance to the nearest other selected candidate:
 
 - the L1 distance between the scaled feature vectors, in which every feature block has a mean pairwise L1 distance
   of 1;
@@ -150,7 +150,7 @@ def select_diverse_problem_ids(
                 .with_seed(seed)
                 .with_workers(
                     iterations(
-                        count_search_iterations_per_worker(
+                        compute_search_iterations_per_worker(
                             len(problem_ids), iterations_per_candidate=iterations_per_candidate
                         )
                     ),
@@ -175,9 +175,9 @@ def select_diverse_problem_ids(
 
 
 # ==================================================================================================
-#  count_search_iterations_per_worker
+#  compute_search_iterations_per_worker
 # ==================================================================================================
-def count_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
+def compute_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
     """Return the number of iterations per max-div worker of a `select_diverse_problem_ids` search.
 
     The search runs among `n_candidates` candidates. The budget is `iterations_per_candidate` per candidate, and at

@@ -66,6 +66,8 @@ def _select_suites(
     the build details of the run.
 
     The candidates of category 1 are of formula 1.900, which no catalog holds; the others are of formula 99.1.
+
+    The stage reports its progress to `progress_tracker`, or to a new tracker without a workspace if it is ``None``.
     """
     tiers = [tier for tier, count in tier_counts.items() for _ in range(count)]
     published_tiers = [tier for tier, count in (published_tier_counts or {}).items() for _ in range(count)]

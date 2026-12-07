@@ -7,8 +7,11 @@ then commits the artifact's manifest. The script:
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
   builds are not shipped yet; a run at a higher fidelity takes several times longer;
-- prints 1 line per stage as the stage ends and, after the run, the rejections per formula, as `__main__` of the
-  pipeline package does; the workspace's ``progress.json`` holds the running stage's estimated remaining time;
+- makes stdout line-buffered, so that a redirected log shows each line as it is printed, including the progress rows
+  of suite selection's max-div searches;
+- prints the same lines as `__main__` of the pipeline package: 1 line per stage as the stage finishes and, after the
+  run, the rejections per formula; while the run goes on, the workspace's ``progress.json`` holds the running stage's
+  estimated remaining time;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and

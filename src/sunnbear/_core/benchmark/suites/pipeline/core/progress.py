@@ -34,8 +34,8 @@ class PipelineProgress(BaseModel):
 class PipelineStageProgress(BaseModel):
     """A `PipelineStageProgress` records how far 1 stage of a run has come.
 
-    A stage counts its work in units of its own choice, such as candidates. The remaining time assumes that each of the
-    stage's remaining units takes as long as its units done so far took on average.
+    A stage counts its work in units of its own choice, such as candidates. `PipelineProgressTracker` estimates the
+    remaining time from the elapsed time per unit done.
 
     Pydantic's validation of the fields is strict: a value of the wrong type is refused, not converted, and unknown
     fields are refused.
@@ -48,8 +48,8 @@ class PipelineStageProgress(BaseModel):
         n_candidates_in: The number of candidates that the stage received; ``None`` until the stage finishes.
         n_candidates_out: The number of candidates that the stage kept; ``None`` until the stage finishes.
         unit: The stage's unit of work; ``None`` until the stage reports its work.
-        n_units_done: The units of work that the stage has done; ``None`` until the stage reports its work.
-        n_units_total: All units of work of the stage; ``None`` until the stage reports its work.
+        n_units_done: The number of units of work that the stage has done; ``None`` until the stage reports its work.
+        n_units_total: The number of units of work of the whole stage; ``None`` until the stage reports its work.
         elapsed_sec: The time since the stage started, or the stage's duration once it ended; ``None`` while it waits.
         remaining_sec: The estimated time until the running stage ends; ``None`` while no unit is done, and once the
             stage has ended.
