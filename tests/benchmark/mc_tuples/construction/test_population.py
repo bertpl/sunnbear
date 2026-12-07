@@ -3,7 +3,8 @@
 - `draw_1_in_each_lhs_cell` draws 1 candidate inside each given LHS cell;
 - `draw_in_off_diagonal_cells` spreads its candidates evenly over the off-diagonal LHS cells of the given lanes, inside
   the given tiles;
-- `draw_in_lhs_cells_of` draws its candidates inside the LHS cells of given base tuples;
+- `draw_in_lhs_cells_of` draws its candidates inside the LHS cells of given base tuples, 1 in each sub-lane of an LHS
+  cell along u and along v;
 
 and every value of all 3, and its mirror, has an entropy of at least `MIN_ENTROPY_BITS`. `pick_or_draw_in_lhs_cells`
 picks 1 candidate in each given LHS cell, and draws one where the population holds none.
@@ -107,6 +108,52 @@ def test_draw_in_lhs_cells_of_puts_each_base_tuple_first_and_its_candidates_insi
             size.lhs_lane_indices(values), np.repeat(size.lhs_lane_indices(base_tuple_array[:, column]), 6)
         )
         assert np.unique(values).size == 18
+
+
+def _sub_lanes_of_candidates(population: MCTuplesPopulation, n_base_tuples: int, n_sub_lanes: int) -> np.ndarray:
+    """Return the sub-lane along u and along v of each drawn candidate of `draw_in_lhs_cells_of` at size 1024.
+
+    Row `i` of the `(n_base_tuples, n_sub_lanes, 2)` array holds the candidates of base tuple `i`, without the base
+    tuple itself.
+    """
+    candidates = population.base_tuple_array.reshape(n_base_tuples, n_sub_lanes + 1, 2)[:, 1:, :]
+    positions_in_lhs_lane = candidates * 1024 - np.floor(candidates * 1024)
+    return np.floor(positions_in_lhs_lane * n_sub_lanes).astype(np.int64)
+
+
+@pytest.mark.parametrize("n_random_candidates_per_cell", [1, 5, 16])
+def test_draw_in_lhs_cells_of_draws_1_candidate_in_each_sub_lane_of_an_lhs_cell(n_random_candidates_per_cell):
+    """With `n` candidates per LHS cell, each of the cell's `n` sub-lanes along u holds exactly 1 of them, and so does
+    each of its `n` sub-lanes along v."""
+    # --- arrange ----------------------
+    n = n_random_candidates_per_cell
+    base_tuple_array = np.array([[3.5, 400.25], [10.75, 2.5], [511.5, 255.9]]) / 1024
+
+    # --- act --------------------------
+    population = MCTuplesPopulation.draw_in_lhs_cells_of(
+        base_tuple_array, n, MCTuplesSize.SIZE_1024, np.random.default_rng(2)
+    )
+
+    # --- assert -----------------------
+    sub_lanes = _sub_lanes_of_candidates(population, n_base_tuples=3, n_sub_lanes=n)
+    assert np.array_equal(np.sort(sub_lanes, axis=1), np.broadcast_to(np.arange(n)[None, :, None], (3, n, 2)))
+
+
+def test_draw_in_lhs_cells_of_gives_each_lhs_cell_its_own_sub_cells():
+    """2 LHS cells with 16 candidates each hold their candidates in different sub-cells, because each LHS cell takes
+    its own random shift."""
+    # --- arrange ----------------------
+    base_tuple_array = np.array([[3.5, 400.25], [10.75, 2.5]]) / 1024
+
+    # --- act --------------------------
+    population = MCTuplesPopulation.draw_in_lhs_cells_of(
+        base_tuple_array, 16, MCTuplesSize.SIZE_1024, np.random.default_rng(2)
+    )
+
+    # --- assert -----------------------
+    sub_lanes = _sub_lanes_of_candidates(population, n_base_tuples=2, n_sub_lanes=16)
+    sub_cells_per_lhs_cell = [set(map(tuple, sub_lanes[i].tolist())) for i in range(2)]
+    assert sub_cells_per_lhs_cell[0] != sub_cells_per_lhs_cell[1]
 
 
 def test_pick_or_draw_in_lhs_cells_picks_a_candidate_inside_each_cell_and_draws_one_where_none_lies():

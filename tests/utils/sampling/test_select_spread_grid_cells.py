@@ -72,7 +72,15 @@ def test_select_spread_grid_cells_with_corners(shape, n_selected):
 
 @pytest.mark.parametrize(
     "shape, n_selected",
-    [((100, 125), 500), ((7,), 3), ((5, 7), 35), ((20, 25, 30), 1000)],
+    [
+        ((100, 125), 500),
+        ((7,), 3),
+        ((5, 7), 35),
+        ((20, 25, 30), 1000),
+        # an axis of length 1, which every cell shares
+        ((1, 5), 3),
+        ((1, 1), 1),
+    ],
 )
 def test_select_spread_grid_cells_without_corners(shape, n_selected):
     """Without corners, the cells are distinct and every axis's counts are balanced, even with every cell selected."""
@@ -106,14 +114,16 @@ def test_select_spread_grid_cells_spaces_cells_apart():
     "shape, n_selected, include_corners, match",
     [
         ((), 1, False, "shape must have at least 1 axis"),
-        ((1, 5), 2, False, "each of length at least 2"),
+        ((1, 5), 4, True, "each of length at least 2"),
+        ((0, 5), 1, False, "each of length at least 1"),
         ((5, 5), 3, True, "n_selected must lie between 4 and the 25 cells"),
         ((5, 5), 0, False, "n_selected must lie between 1 and the 25 cells"),
         ((5, 5), 26, False, "n_selected must lie between 1 and the 25 cells"),
     ],
 )
 def test_select_spread_grid_cells_rejects_invalid_arguments(shape, n_selected, include_corners, match):
-    """An empty shape, an axis shorter than 2, or a size out of range raises a `ValueError`."""
+    """An empty shape, an axis that is too short, or a size out of range raises a `ValueError`: an axis needs a length
+    of at least 2 with corners, and of at least 1 without."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=match):
         select_spread_grid_cells(n_selected=n_selected, shape=shape, include_corners=include_corners)

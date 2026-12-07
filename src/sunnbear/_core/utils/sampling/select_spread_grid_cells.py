@@ -44,7 +44,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
     Args:
         n_selected: The number of cells; at least `2^d` with `include_corners`, at least 1 without, and at most the
             number of cells of the grid.
-        shape: The length of each axis; each at least 2.
+        shape: The length of each axis; each at least 2 with `include_corners`, since an axis of length 1 has no 2
+            ends for its corners, and at least 1 without.
         include_corners: Whether the `2^d` corner cells are among the cells.
 
     Returns:
@@ -52,15 +53,16 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include
         `itertools.product`, then the other cells in the order of their points in the sequence.
 
     Raises:
-        ValueError: If `shape` is empty or has an axis shorter than 2, or if `n_selected` is out of range.
+        ValueError: If `shape` is empty or has an axis that is too short, or if `n_selected` is out of range.
         RuntimeError: If no swap moves a point off a cell that another point or a corner holds, which happens only
             when `n_selected` is close to the number of cells of the grid.
     """
     d = len(shape)
     n_cells = math.prod(shape)
     n_corners = 2**d if include_corners else 0
-    if d == 0 or min(shape) < 2:
-        raise ValueError(f"shape must have at least 1 axis, each of length at least 2 (got {shape}).")
+    min_axis_length = 2 if include_corners else 1
+    if d == 0 or min(shape) < min_axis_length:
+        raise ValueError(f"shape must have at least 1 axis, each of length at least {min_axis_length} (got {shape}).")
     elif not max(n_corners, 1) <= n_selected <= n_cells:
         raise ValueError(
             f"n_selected must lie between {max(n_corners, 1)} and the {n_cells} cells of the grid (got {n_selected})."

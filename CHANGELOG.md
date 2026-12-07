@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rename `MCTuplesBitStats` to `MCTuplesEntropyStats` and `MCTuples.bit_stats()` to `MCTuples.entropy_stats()`, with their fields renamed to match
 - Speed up `generate_mc_tuples` by about 10 %; the same arguments give a slightly different tuple set
+- Change how `generate_mc_tuples` draws its candidate base tuples; the same arguments give a different tuple set
 
 ### Deprecated
 

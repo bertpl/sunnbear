@@ -4,7 +4,8 @@
   LHS lane and per tile, and an entropy of at least `MIN_ENTROPY_BITS` in every value;
 - reports each size;
 - gives each size's 2 solves `iteration_budget_factor` and their base iteration budgets;
-- builds the same set from the same arguments.
+- builds the same set from the same arguments;
+- has a default population that holds the same number of candidates in each LHS cell of a size's free lanes.
 """
 
 import math
@@ -13,6 +14,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import (
+    DEFAULT_N_POPULATION,
     MIN_ENTROPY_BITS,
     MCTuples,
     MCTuplesGenerator,
@@ -190,3 +192,24 @@ def test_generate_mc_tuples_rejects_invalid_arguments(arguments, message):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         generate_mc_tuples(**arguments)
+
+
+@pytest.mark.parametrize(
+    "size, n_candidates_per_lhs_cell",
+    [
+        (MCTuplesSize.SIZE_4, 36_864),
+        (MCTuplesSize.SIZE_16, 4096),
+        (MCTuplesSize.SIZE_64, 256),
+        (MCTuplesSize.SIZE_256, 16),
+        (MCTuplesSize.SIZE_1024, 1),
+    ],
+)
+def test_the_default_population_holds_a_whole_number_of_candidates_per_lhs_cell(size, n_candidates_per_lhs_cell):
+    """`DEFAULT_N_POPULATION` holds 1 candidate for each LHS cell where 2 free lanes of the largest size cross, and a
+    whole number of candidates for each such LHS cell of a smaller size, so that every LHS cell gets the same number."""
+    # --- arrange ----------------------
+    # each base tuple of the size below fills 2 lower-half LHS lanes of the size, 1 with its u and 1 with its v
+    n_free_lanes = size.n_lower_half_lhs_lanes - 2 * (size.n_required // 4)
+
+    # --- act / assert -----------------
+    assert n_candidates_per_lhs_cell * n_free_lanes**2 == DEFAULT_N_POPULATION
