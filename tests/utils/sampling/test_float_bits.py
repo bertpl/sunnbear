@@ -7,14 +7,14 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from sunnbear._core.utils.float_bits import (
-    _simplest_fraction_between,
+from sunnbear._core.utils.sampling import (
     draw_floats_with_min_n_bits,
     n_bits,
     n_bits_binary,
     n_bits_decimal,
     n_bits_rational,
 )
+from sunnbear._core.utils.sampling.float_bits import _simplest_fraction_between
 
 LOG2_10 = math.log2(10)
 

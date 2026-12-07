@@ -46,7 +46,7 @@ from enum import StrEnum
 from fractions import Fraction
 from typing import NamedTuple, assert_never
 
-from sunnbear._core.utils.spread_grid_cells import select_spread_grid_cells
+from sunnbear._core.utils.sampling import select_spread_grid_cells
 
 from .param_values import CANONICAL_DIGITS, ParamNotation, _round_argument
 

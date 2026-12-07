@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from sunnbear._core.stats import gpq
-from sunnbear._core.utils.float_bits import n_bits
+from sunnbear._core.utils.sampling import n_bits
 
 # The level of the geometric pseudo-quantile (`gpq`) that the construction maximizes and `MCTuplesStats` reports. At
 # 0.1 the gpq is a soft minimum: the smallest separations dominate it, but not the single smallest alone.

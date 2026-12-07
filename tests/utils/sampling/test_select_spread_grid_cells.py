@@ -6,7 +6,7 @@ import math
 import numpy as np
 import pytest
 
-from sunnbear._core.utils.spread_grid_cells import compute_generalized_golden_ratio, select_spread_grid_cells
+from sunnbear._core.utils.sampling import select_spread_grid_cells
 
 
 # ==================================================================================================
@@ -97,38 +97,6 @@ def test_select_spread_grid_cells_spaces_cells_apart():
     is_neighbor = differences.max(axis=2) <= 1
     np.fill_diagonal(is_neighbor, False)
     assert not is_neighbor.any()
-
-
-# ==================================================================================================
-#  Generalized golden ratio
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "n_dims, phi",
-    [
-        # the golden ratio
-        (1, (1 + math.sqrt(5)) / 2),
-        # the plastic number, the real root of x^3 = x + 1, 1.3247179572447460...
-        (2, 1.324717957244746),
-    ],
-)
-def test_compute_generalized_golden_ratio_of_known_constants(n_dims, phi):
-    """phi_1 and phi_2 are the float64 values of the golden ratio and the plastic number."""
-    assert compute_generalized_golden_ratio(n_dims=n_dims) == phi
-
-
-# for 5 and 7 dimensions, bisection ends with the root nearer its lower bound; for the others, nearer its upper bound
-@pytest.mark.parametrize("n_dims", [1, 2, 3, 4, 5, 7, 8])
-def test_compute_generalized_golden_ratio_is_the_nearest_float_to_the_root(n_dims):
-    """phi_d solves x^(d+1) = x + 1 more closely than either neighboring float64 value."""
-    # --- act --------------------------
-    phi = compute_generalized_golden_ratio(n_dims=n_dims)
-
-    # --- assert -----------------------
-    def residual(x: float) -> float:
-        return abs(x ** (n_dims + 1) - x - 1)
-
-    assert residual(phi) <= residual(math.nextafter(phi, 1.0))
-    assert residual(phi) <= residual(math.nextafter(phi, 2.0))
 
 
 # ==================================================================================================

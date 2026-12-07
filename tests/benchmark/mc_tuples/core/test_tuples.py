@@ -7,7 +7,7 @@ import pytest
 from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesBitStats, MCTuplesStats
 from sunnbear._core.benchmark.mc_tuples.core import GPQ_LEVEL
 from sunnbear._core.stats import gpq
-from sunnbear._core.utils.float_bits import n_bits
+from sunnbear._core.utils.sampling import n_bits
 
 # The diagonal set has 8 tuples with u rising and v falling, 1/8 apart on each axis, also across 0 and 1 from the last
 # tuple to the first, so every tuple's nearest neighbors lie diagonally at the cyclic L2 distance sqrt(2)/8.

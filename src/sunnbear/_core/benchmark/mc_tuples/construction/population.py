@@ -33,8 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from sunnbear._core.benchmark.mc_tuples.core import MIN_N_BITS, MCTuplesSize
-from sunnbear._core.utils.float_bits import draw_floats_with_min_n_bits, n_bits
-from sunnbear._core.utils.spread_over_grid import spread_evenly_over_grid
+from sunnbear._core.utils.sampling import draw_floats_with_min_n_bits, n_bits, spread_evenly_over_grid
 
 
 # ==================================================================================================

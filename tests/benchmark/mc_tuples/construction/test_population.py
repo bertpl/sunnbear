@@ -14,7 +14,7 @@ import pytest
 
 from sunnbear._core.benchmark.mc_tuples import MIN_N_BITS, MCTuplesSize
 from sunnbear._core.benchmark.mc_tuples.construction.population import MCTuplesPopulation
-from sunnbear._core.utils.float_bits import n_bits
+from sunnbear._core.utils.sampling import n_bits
 
 _SIZE = MCTuplesSize.SIZE_256
 
