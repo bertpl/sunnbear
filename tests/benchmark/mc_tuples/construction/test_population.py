@@ -147,3 +147,19 @@ def test_every_drawn_value_and_its_mirror_have_at_least_min_entropy_bits():
     assert drawn_values.size == 2 * off_diagonal.u.size + 2000
     assert min(compute_entropy_bits(float(value)) for value in drawn_values) >= MIN_ENTROPY_BITS
     assert min(compute_entropy_bits(1.0 - float(value)) for value in drawn_values) >= MIN_ENTROPY_BITS
+
+
+def test_every_drawn_value_lies_in_the_lower_half_of_the_unit_interval():
+    """Every value that the populations draw lies in (0, 0.5), the range for which the distance functions are
+    written."""
+    # --- arrange ----------------------
+    rng = np.random.default_rng(4)
+    base_tuple_array = np.array([[3.5, 400.25], [10.75, 2.5]]) / 1024
+
+    # --- act --------------------------
+    off_diagonal = MCTuplesPopulation.draw_in_off_diagonal_cells(2000, _FREE_LANES, _ALL_LOWER_HALF_TILES, _SIZE, rng)
+    in_lhs_cells = MCTuplesPopulation.draw_in_lhs_cells_of(base_tuple_array, 500, MCTuplesSize.SIZE_1024, rng)
+
+    # --- assert -----------------------
+    drawn_values = np.concatenate([off_diagonal.base_tuple_array.ravel(), in_lhs_cells.base_tuple_array.ravel()])
+    assert ((drawn_values > 0.0) & (drawn_values < 0.5)).all()

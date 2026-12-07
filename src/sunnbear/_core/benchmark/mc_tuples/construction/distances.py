@@ -31,6 +31,11 @@ distance.
 A base tuple's nearest-neighbor distance along an axis is then the smaller of the nearest-neighbor distances of its u
 and its v, and this distance is the same along u and along v.
 
+Every value of a base tuple lies in (0, 0.5), in the lower-half LHS lanes (`MCTuplesPopulation`), and so does its
+float32 copy, which max-div works on. On that half of the circle, the distance between 2 values is their plain
+difference, and the distance from a value to another value's mirror is the smaller of their sum and 1 minus it. The
+distance functions use these shorter forms, and give wrong distances for values above 0.5.
+
 numba compiles the distance functions that max-div calls through `DistanceMetric.custom`, so they are module-level.
 """
 
@@ -44,46 +49,59 @@ DUMMY_ROTATIONAL_SIBLING_TUPLE = np.array([-1.0, -1.0])
 
 
 @numba.njit(fastmath={"reassoc", "contract"})
-def _cyclic_distance(a: float, b: float) -> float:
-    """Return the distance between `a` and `b` on the circle of circumference 1."""
-    difference = abs(a - b)
-    return min(difference, 1.0 - difference)
+def _lower_half_distance(a: float, b: float) -> float:
+    """Return the cyclic distance between `a` and `b`, both in [0, 0.5], which is `|a - b|` there."""
+    return abs(a - b)
 
 
 @numba.njit(fastmath={"reassoc", "contract"})
-def _cyclic_squared_l2_distance(a_u: float, a_v: float, b_u: float, b_v: float) -> float:
-    """Return the squared L2 distance between the tuples (`a_u`, `a_v`) and (`b_u`, `b_v`) on the torus."""
-    du = _cyclic_distance(a_u, b_u)
-    dv = _cyclic_distance(a_v, b_v)
-    return du * du + dv * dv
+def _lower_half_distance_to_mirror(a: float, b: float) -> float:
+    """Return the cyclic distance from `a` to the mirror `1 - b`, with `a` and `b` in [0, 0.5].
+
+    The 2 arcs between `a` and `1 - b` are `1 - a - b` and `a + b`.
+    """
+    a_plus_b = a + b
+    return min(1.0 - a_plus_b, a_plus_b)
 
 
 @numba.njit(fastmath={"reassoc", "contract"})
-def _cyclic_distance_to_value_or_mirror(a: float, b: float) -> float:
-    """Return the distance on the circle from `a` to the nearer of `b` and its mirror `1 - b`."""
-    return min(_cyclic_distance(a, b), _cyclic_distance(a, 1.0 - b))
+def _lower_half_distance_to_value_or_mirror(a: float, b: float) -> float:
+    """Return the cyclic distance from `a` to the nearer of `b` and its mirror `1 - b`, with `a` and `b` in [0, 0.5].
+
+    The distance to the mirror is the smaller of `1 - a - b` and `a + b`, and `a + b` is never below `|a - b|`, so only
+    `1 - a - b` can undercut the distance to `b`.
+    """
+    return min(abs(a - b), 1.0 - a - b)
 
 
 @numba.njit(fastmath={"reassoc", "contract"})
 def base_tuple_squared_l2_distance(a: np.ndarray, b: np.ndarray) -> float:
     """Return the smallest squared cyclic L2 distance between base tuple `a` and the 4 tuples of base tuple `b`.
 
+    The rotations of `b` by 0, 90, 180 and 270 degrees are (u, v), (1 - v, u), (1 - u, 1 - v) and (v, 1 - u), so each
+    coordinate difference is a distance to a value or to a mirror.
+
     With the dummy rotational sibling tuple as `a`, return the squared distance from `b` to the nearer of its rotations
     by 90 and by 180 degrees; its rotation by 270 degrees lies as far from it as its rotation by 90 degrees.
     """
     b_u, b_v = float(b[0]), float(b[1])
     if a[0] < 0.0:
-        return min(
-            _cyclic_squared_l2_distance(b_u, b_v, 1.0 - b_v, b_u),
-            _cyclic_squared_l2_distance(b_u, b_v, 1.0 - b_u, 1.0 - b_v),
-        )
+        du_90 = _lower_half_distance_to_mirror(b_u, b_v)
+        dv_90 = _lower_half_distance(b_v, b_u)
+        du_180 = _lower_half_distance_to_mirror(b_u, b_u)
+        dv_180 = _lower_half_distance_to_mirror(b_v, b_v)
+        return min(du_90 * du_90 + dv_90 * dv_90, du_180 * du_180 + dv_180 * dv_180)
     else:
         a_u, a_v = float(a[0]), float(a[1])
+        du_0, dv_0 = _lower_half_distance(a_u, b_u), _lower_half_distance(a_v, b_v)
+        du_90, dv_90 = _lower_half_distance_to_mirror(a_u, b_v), _lower_half_distance(a_v, b_u)
+        du_180, dv_180 = _lower_half_distance_to_mirror(a_u, b_u), _lower_half_distance_to_mirror(a_v, b_v)
+        du_270, dv_270 = _lower_half_distance(a_u, b_v), _lower_half_distance_to_mirror(a_v, b_u)
         return min(
-            _cyclic_squared_l2_distance(a_u, a_v, b_u, b_v),
-            _cyclic_squared_l2_distance(a_u, a_v, 1.0 - b_v, b_u),
-            _cyclic_squared_l2_distance(a_u, a_v, 1.0 - b_u, 1.0 - b_v),
-            _cyclic_squared_l2_distance(a_u, a_v, b_v, 1.0 - b_u),
+            du_0 * du_0 + dv_0 * dv_0,
+            du_90 * du_90 + dv_90 * dv_90,
+            du_180 * du_180 + dv_180 * dv_180,
+            du_270 * du_270 + dv_270 * dv_270,
         )
 
 
@@ -97,17 +115,17 @@ def base_tuple_value_distance(a: np.ndarray, b: np.ndarray) -> float:
     b_u, b_v = float(b[0]), float(b[1])
     if a[0] < 0.0:
         return min(
-            _cyclic_distance_to_value_or_mirror(b_u, b_v),
-            _cyclic_distance(b_u, 1.0 - b_u),
-            _cyclic_distance(b_v, 1.0 - b_v),
+            _lower_half_distance_to_value_or_mirror(b_u, b_v),
+            _lower_half_distance_to_mirror(b_u, b_u),
+            _lower_half_distance_to_mirror(b_v, b_v),
         )
     else:
         a_u, a_v = float(a[0]), float(a[1])
         return min(
-            _cyclic_distance_to_value_or_mirror(a_u, b_u),
-            _cyclic_distance_to_value_or_mirror(a_u, b_v),
-            _cyclic_distance_to_value_or_mirror(a_v, b_u),
-            _cyclic_distance_to_value_or_mirror(a_v, b_v),
+            _lower_half_distance_to_value_or_mirror(a_u, b_u),
+            _lower_half_distance_to_value_or_mirror(a_u, b_v),
+            _lower_half_distance_to_value_or_mirror(a_v, b_u),
+            _lower_half_distance_to_value_or_mirror(a_v, b_v),
         )
 
 
