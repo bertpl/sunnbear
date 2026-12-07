@@ -3,12 +3,13 @@
 The maintainer runs this script by hand whenever the tuple set is regenerated, never at release
 time. The script:
 
-- runs `generate_mc_tuples_with_callback`, the construction of `sunnbear._core.benchmark.generate_mc_tuples`, so that
-  the script can report each size once that size is built;
+- runs `generate_mc_tuples_with_callback`, which runs the same construction as
+  `sunnbear._core.benchmark.generate_mc_tuples`, so that the script can report each size once that size is built;
 - prints the arguments of the construction before it starts, so that the log records the arguments even when
   `--no-save` skips saving the set and its manifest;
-- prints, as the construction goes, 1 line per size with its wall time, then 1 line per solve of the size with the
-  size's spread after that solve, as `MCTuplesStats` defines it;
+- prints, as the construction goes, for each size:
+  - 1 line with the size's wall time;
+  - 1 line per solve of the size, with the size's spread after that solve, as `MCTuplesStats` defines it;
 - with `--inspection-dir`, stores each size in that directory as CSV files of its tuples and pickle files of max-div's
   solutions, with their score checkpoints, where `<solve>` is the solve's name, such as `cell_selection`:
   - `size_<size>_<solve>.csv`, after each solve;
@@ -54,7 +55,10 @@ def main() -> None:
         "--iteration-budget-factor",
         type=float,
         required=True,
-        help="factor on every solve's iterations per worker, as `MCTuplesIterationBudgets` defines them",
+        help=(
+            "factor on every solve's iterations per worker, as `MCTuplesIterationBudgets` defines them; "
+            "a factor of 1 takes about 1 h on a machine with 16 cores at the default --n-workers and --n-population"
+        ),
     )
     parser.add_argument("--n-workers", type=int, default=DEFAULT_N_WORKERS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)

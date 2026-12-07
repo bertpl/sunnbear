@@ -58,33 +58,33 @@ class MCTuplesCellSelectionSolve(MCTuplesSolve):
         n_population: int,
         required_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
-        settings: MCTuplesSolveSettings,
+        solve_settings: MCTuplesSolveSettings,
         iteration_budgets: MCTuplesIterationBudgets,
     ) -> None:
         """Draw the population from `n_population` candidates in the free lanes and tiles, then a starting selection.
 
         The starting selection adds a candidate to the population in each LHS cell that the starting selection needs and
         that holds no candidate, so the starting selection never runs out of candidates. Both draws advance
-        `settings.rng`.
+        `solve_settings.rng`.
         """
         required_u, required_v = required_base_tuple_array[:, 0], required_base_tuple_array[:, 1]
         occupied_lanes = size.lhs_lane_indices(required_base_tuple_array.ravel())
         self.free_lanes = np.setdiff1d(np.arange(size.n_lower_half_lhs_lanes), occupied_lanes)
         self.free_tiles = np.setdiff1d(size.lower_half_tile_indices, size.tile_indices(required_u, required_v))
         population = MCTuplesPopulation.draw_in_off_diagonal_cells(
-            n_population, self.free_lanes, self.free_tiles, size, settings.rng
+            n_population, self.free_lanes, self.free_tiles, size, solve_settings.rng
         )
-        u_lanes, v_lanes = self._assign_lhs_lanes_to_tiles(self.free_lanes, self.free_tiles, size, settings.rng)
-        population, initial_new_selection = population.pick_or_draw_in_lhs_cells(u_lanes, v_lanes, size, settings.rng)
+        u_lanes, v_lanes = self._assign_lhs_lanes_to_tiles(self.free_lanes, self.free_tiles, size, solve_settings.rng)
+        population, initial_new_selection = population.pick_or_draw_in_lhs_cells(
+            u_lanes, v_lanes, size, solve_settings.rng
+        )
         super().__init__(
             name="cell selection",
             population=population,
             required_base_tuple_array=required_base_tuple_array,
             size=size,
-            settings=settings,
-            new_base_tuple_constraints=self._lane_and_tile_constraints(
-                population, size, n_always_selected_candidates=1 + required_base_tuple_array.shape[0]
-            ),
+            solve_settings=solve_settings,
+            new_base_tuple_constraints=self._lane_and_tile_constraints(population, size),
             initial_new_selection=initial_new_selection,
             n_iterations_per_worker=iteration_budgets.n_cell_selection_iterations_per_worker(size),
         )
@@ -93,24 +93,21 @@ class MCTuplesCellSelectionSolve(MCTuplesSolve):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _lane_and_tile_constraints(
-        population: MCTuplesPopulation, size: MCTuplesSize, *, n_always_selected_candidates: int
-    ) -> list[Constraint]:
-        """Return the constraints of the free lanes, then those of the free tiles, over the problem's candidates.
+    def _lane_and_tile_constraints(population: MCTuplesPopulation, size: MCTuplesSize) -> list[Constraint]:
+        """Return the constraints of the free lanes, then those of the free tiles, as indices into the population.
 
-        The population's candidates follow the `n_always_selected_candidates` in the problem. The constraint of a free
-        lane allows at most 1 new base tuple with its u or its v in that lane; the constraint of a free tile requires
-        exactly 1 new base tuple in that tile.
+        The constraint of a free lane allows at most 1 new base tuple with its u or its v in that lane; the constraint
+        of a free tile requires exactly 1 new base tuple in that tile.
         """
         u, v = population.u, population.v
         lanes = size.lhs_lane_indices(np.concatenate([u, v]))
-        candidates_of_values = n_always_selected_candidates + np.tile(np.arange(u.size), 2)
+        candidates_of_values = np.tile(np.arange(u.size), 2)
         lane_constraints = [
             Constraint(int_set=set(candidates_of_values[group].tolist()), min_count=0, max_count=1)
             for group in group_indices_by_id(lanes)
         ]
         tile_constraints = [
-            Constraint(int_set=set((n_always_selected_candidates + group).tolist()), min_count=1, max_count=1)
+            Constraint(int_set=set(group.tolist()), min_count=1, max_count=1)
             for group in group_indices_by_id(size.tile_indices(u, v))
         ]
         return lane_constraints + tile_constraints

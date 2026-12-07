@@ -22,8 +22,8 @@ class MCTuplesIterationBudgets:
       larger size a longer refinement.
 
     Attributes:
-        iteration_budget_factor: The factor on every solve's base budget, above 0. A factor of 1 takes about 1 h on a
-            machine with 16 cores at the construction's default arguments, and the time grows in proportion to it.
+        iteration_budget_factor: The factor on every solve's base budget, above 0; `generate_mc_tuples` states the
+            wall-clock time of a factor.
     """
 
     iteration_budget_factor: float

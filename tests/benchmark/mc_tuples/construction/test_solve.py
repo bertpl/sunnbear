@@ -1,5 +1,5 @@
 """`MCTuplesSolve` checks the size's tuples after every solve, and `MCTuplesSolveResult` gives a solve's tuples and the
-file name of its solve."""
+solve's name as file names use it."""
 
 import numpy as np
 import pytest
@@ -22,7 +22,7 @@ def _cell_selection_of_size_16() -> MCTuplesCellSelectionSolve:
         n_population=8192,
         required_base_tuple_array=_BASE_4,
         size=MCTuplesSize.SIZE_16,
-        settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
+        solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
         iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
     )
 
@@ -89,7 +89,7 @@ def test_the_check_refuses_a_refinement_that_puts_2_new_base_tuples_in_1_lhs_cel
         n_random_candidates_per_cell=8,
         cell_selection_base_tuple_array=cell_selection_base_tuple_array,
         size=MCTuplesSize.SIZE_16,
-        settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(6)),
+        solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(6)),
         iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
     )
     new = refinement.initial_new_selection.copy()

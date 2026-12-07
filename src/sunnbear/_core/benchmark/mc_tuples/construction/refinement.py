@@ -1,7 +1,7 @@
 """`MCTuplesRefinementSolve`, a size's second solve, moves each new base tuple within its LHS cell of the largest size.
 
 The cell selection (`cell_selection`) draws only a few candidates per LHS cell of the largest size, so each new base
-tuple that it picks can still move to a better position within that cell.
+tuple that the cell selection picks can still move to a better position within that cell.
 
 The refinement draws a population only in the new base tuples' LHS cells of the largest size: each base tuple,
 followed by many candidates spread evenly over its cell (`MCTuplesPopulation.draw_in_lhs_cells_of`).
@@ -44,36 +44,35 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
         n_random_candidates_per_cell: int,
         cell_selection_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
-        settings: MCTuplesSolveSettings,
+        solve_settings: MCTuplesSolveSettings,
         iteration_budgets: MCTuplesIterationBudgets,
     ) -> None:
         """Draw the population in the new base tuples' LHS cells of the largest size.
 
         `cell_selection_base_tuple_array` holds the size's base tuples after the cell selection: the size below's base
-        tuples first, then the new base tuples. Drawing the population advances `settings.rng`.
+        tuples first, then the new base tuples. Drawing the population advances `solve_settings.rng`.
         """
         self.n_random_candidates_per_cell = n_random_candidates_per_cell
         n_required_base_tuples = size.n_required // 4
-        n_new_base_tuples = size.n_new // 4
         n_per_cell = n_random_candidates_per_cell + 1
         population = MCTuplesPopulation.draw_in_lhs_cells_of(
             cell_selection_base_tuple_array[n_required_base_tuples:],
             n_random_candidates_per_cell,
             max(MCTuplesSize),
-            settings.rng,
+            solve_settings.rng,
         )
         # The population holds each new base tuple's candidates as 1 block, the base tuple first.
-        block_starts = 1 + n_required_base_tuples + n_per_cell * np.arange(n_new_base_tuples)
+        block_starts = np.arange(0, population.u.size, n_per_cell)
         super().__init__(
             name="refinement",
             population=population,
             required_base_tuple_array=cell_selection_base_tuple_array[:n_required_base_tuples],
             size=size,
-            settings=settings,
+            solve_settings=solve_settings,
             new_base_tuple_constraints=[
                 Constraint(int_set=set(range(start, start + n_per_cell)), min_count=1, max_count=1)
                 for start in block_starts.tolist()
             ],
-            initial_new_selection=n_per_cell * np.arange(n_new_base_tuples),
+            initial_new_selection=block_starts,
             n_iterations_per_worker=iteration_budgets.n_refinement_iterations_per_worker(size),
         )

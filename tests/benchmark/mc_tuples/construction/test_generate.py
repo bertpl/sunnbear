@@ -89,7 +89,7 @@ def test_the_construction_builds_nested_symmetric_sizes_and_reports_each_size():
     _assert_valid_nested_set(tuples, results)
     for result in results:
         assert [solve_result.name for solve_result in result.solve_results] == ["cell selection", "refinement"]
-        assert result.base_tuple_array.shape == (int(result.size) // 4, 2)
+        assert result.solve_results[-1].base_tuple_array.shape == (int(result.size) // 4, 2)
         assert all(solve_result.solution.score_checkpoints for solve_result in result.solve_results)
 
 
@@ -114,10 +114,21 @@ def test_the_construction_selects_and_refines_each_size_and_builds_the_next_on_i
     _assert_valid_nested_set(tuples, results)
     for result in results:
         n_required_base_tuples = result.size.n_required // 4
-        selected, refined = (solve_result.base_tuple_array for solve_result in result.solve_results)
-        assert np.array_equal(selected[:n_required_base_tuples], refined[:n_required_base_tuples])
-        assert not np.any(selected[n_required_base_tuples:] == refined[n_required_base_tuples:])
-        assert np.array_equal(max(MCTuplesSize).lhs_lane_indices(selected), max(MCTuplesSize).lhs_lane_indices(refined))
+        cell_selection_base_tuple_array, refinement_base_tuple_array = (
+            solve_result.base_tuple_array for solve_result in result.solve_results
+        )
+        assert np.array_equal(
+            cell_selection_base_tuple_array[:n_required_base_tuples],
+            refinement_base_tuple_array[:n_required_base_tuples],
+        )
+        assert not np.any(
+            cell_selection_base_tuple_array[n_required_base_tuples:]
+            == refinement_base_tuple_array[n_required_base_tuples:]
+        )
+        assert np.array_equal(
+            max(MCTuplesSize).lhs_lane_indices(cell_selection_base_tuple_array),
+            max(MCTuplesSize).lhs_lane_indices(refinement_base_tuple_array),
+        )
 
 
 def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(monkeypatch):

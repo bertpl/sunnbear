@@ -11,7 +11,7 @@ from .iteration_budgets import MCTuplesIterationBudgets
 DEFAULT_N_WORKERS = 32
 DEFAULT_SEED = 42
 # The default population is the number of LHS cells where 2 free lanes of the largest size cross, so that the largest
-# size's cell selection gets exactly 1 candidate in each LHS cell that it can pick.
+# size's cell selection gets exactly 1 candidate in each LHS cell that the cell selection can pick.
 #
 # At every smaller size, the number of LHS cells where 2 of that size's free lanes cross divides the population
 # exactly, so `MCTuplesPopulation.draw_in_off_diagonal_cells` gives each of those LHS cells the same number of
@@ -29,18 +29,7 @@ DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL = 256
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class MCTuplesConstructionSettings:
-    """`MCTuplesConstructionSettings` holds the arguments of 1 construction; `generate_mc_tuples` documents each one.
-
-    Attributes:
-        iteration_budget_factor: The factor on every solve's iterations per worker, above 0
-            (`MCTuplesIterationBudgets`).
-        n_workers: The number of max-div workers per solve, at least 1.
-        seed: The seed of every random draw and of every max-div solve.
-        max_size: The largest size to build, 1 of `MCTuplesSize`.
-        n_population: The number of candidate base tuples drawn for each size's cell selection, at least 1.
-        n_refinement_random_candidates_per_cell: The number of random candidate base tuples that the refinement draws
-            per new base tuple, at least 1.
-    """
+    """`MCTuplesConstructionSettings` holds the arguments of 1 construction; `generate_mc_tuples` documents each one."""
 
     iteration_budget_factor: float
     n_workers: int = DEFAULT_N_WORKERS

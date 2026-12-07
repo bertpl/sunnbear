@@ -144,8 +144,9 @@ def generate_mc_tuples_with_callback(
     """Construct the nested set of `settings` size by size, and report each size to `on_size_finished`.
 
     `generate_mc_tuples` documents the construction; this function also passes each size's `MCTuplesSizeResult` to
-    `on_size_finished` as soon as the size is built, None reporting nothing. It stays out of the public API, which would
-    otherwise have to expose `MCTuplesSizeResult` and the classes that it holds.
+    `on_size_finished` as soon as the size is built; an `on_size_finished` of None reports nothing.
+    `generate_mc_tuples_with_callback` stays out of the public API, which would otherwise have to expose
+    `MCTuplesSizeResult` and `MCTuplesSolveResult`.
 
     Raises:
         MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
@@ -169,35 +170,32 @@ def generate_mc_tuples_with_callback(
 def _build_size(
     size: MCTuplesSize,
     size_below_result: MCTuplesSizeResult | None,
-    settings: MCTuplesConstructionSettings,
+    construction_settings: MCTuplesConstructionSettings,
     solve_settings: MCTuplesSolveSettings,
 ) -> MCTuplesSizeResult:
-    """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`.
-
-    The size's solves run in order, each on the base tuples of the solve before it.
-    """
+    """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`."""
     t_start = time.perf_counter()
     if size_below_result is not None:
-        required_base_tuple_array = size_below_result.base_tuple_array
+        required_base_tuple_array = size_below_result.solve_results[-1].base_tuple_array
     else:
         required_base_tuple_array = np.zeros((0, 2))
-    iteration_budgets = settings.iteration_budgets
+    iteration_budgets = construction_settings.iteration_budgets
 
-    # --- cell selection ---------------------
+    # --- cell selection -------------------------
     cell_selection_result = MCTuplesCellSelectionSolve(
-        n_population=settings.n_population,
+        n_population=construction_settings.n_population,
         required_base_tuple_array=required_base_tuple_array,
         size=size,
-        settings=solve_settings,
+        solve_settings=solve_settings,
         iteration_budgets=iteration_budgets,
     ).run()
 
-    # --- refinement -------------------------
+    # --- refinement -----------------------------
     refinement_result = MCTuplesRefinementSolve(
-        n_random_candidates_per_cell=settings.n_refinement_random_candidates_per_cell,
+        n_random_candidates_per_cell=construction_settings.n_refinement_random_candidates_per_cell,
         cell_selection_base_tuple_array=cell_selection_result.base_tuple_array,
         size=size,
-        settings=solve_settings,
+        solve_settings=solve_settings,
         iteration_budgets=iteration_budgets,
     ).run()
 

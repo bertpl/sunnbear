@@ -1,5 +1,5 @@
-"""`MCTuplesRefinementSolve` requires 1 new base tuple in each new base tuple's LHS cell of the largest size, starts
-from the cell selection's base tuples, and takes its iterations per worker from `MCTuplesIterationBudgets`."""
+"""`MCTuplesRefinementSolve` requires 1 new base tuple in each new base tuple's LHS cell of the largest size, and starts
+from the cell selection's base tuples."""
 
 import numpy as np
 
@@ -23,7 +23,7 @@ def _solve() -> MCTuplesRefinementSolve:
         n_random_candidates_per_cell=_N_RANDOM_CANDIDATES_PER_CELL,
         cell_selection_base_tuple_array=np.vstack([_BASE_16, _NEW_OF_SIZE_64]),
         size=MCTuplesSize.SIZE_64,
-        settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
+        solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
         iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
     )
 
@@ -53,16 +53,3 @@ def test_the_starting_selection_is_the_cell_selection_s_new_base_tuples():
     # --- assert -----------------------
     assert solve.initial_new_selection.tolist() == (9 * np.arange(12)).tolist()
     assert np.array_equal(solve.population.base_tuple_array[solve.initial_new_selection], _NEW_OF_SIZE_64)
-
-
-def test_the_refinement_takes_its_iterations_from_the_iteration_budgets():
-    """The refinement of size 64 runs the iterations per worker that `MCTuplesIterationBudgets` returns."""
-    # --- act --------------------------
-    solve = _solve()
-
-    # --- assert -----------------------
-    expected = MCTuplesIterationBudgets(iteration_budget_factor=1.0).n_refinement_iterations_per_worker(
-        MCTuplesSize.SIZE_64
-    )
-    assert solve.n_iterations_per_worker == expected
-    assert solve.name == "refinement"

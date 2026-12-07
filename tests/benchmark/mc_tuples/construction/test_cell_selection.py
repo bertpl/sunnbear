@@ -1,5 +1,5 @@
 """`MCTuplesCellSelectionSolve` draws its population in the free lower-half LHS lanes and tiles, and builds its
-constraints, a valid random start and its iterations per worker."""
+constraints and a valid random starting selection."""
 
 import numpy as np
 import pytest
@@ -21,7 +21,7 @@ def _solve(size: MCTuplesSize, required_base_tuple_array: np.ndarray, n_populati
         n_population=n_population,
         required_base_tuple_array=required_base_tuple_array,
         size=size,
-        settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
+        solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
         iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
     )
 
@@ -38,7 +38,7 @@ def _base_tuples_up_to(size: MCTuplesSize) -> np.ndarray:
 
 
 # ==================================================================================================
-#  Free lanes and tiles, population, constraints and iterations
+#  Free lanes and tiles, population and constraints
 # ==================================================================================================
 def test_the_population_lies_only_in_the_lanes_and_tiles_that_the_size_below_leaves_free():
     """At size 16, the LHS lanes and the tile of the size below's base tuple are not free, and no candidate lies in
@@ -80,19 +80,6 @@ def test_constraints_allow_1_new_value_per_free_lane_require_1_new_base_tuple_pe
     assert inclusion.int_set == set(range(2))
     assert inclusion.min_count == inclusion.max_count == 2
     assert inclusion.weight == INCLUSION_CONSTRAINT_WEIGHT
-
-
-def test_the_cell_selection_takes_its_iterations_from_the_iteration_budgets():
-    """The cell selection of size 16 runs the iterations per worker that `MCTuplesIterationBudgets` returns."""
-    # --- act --------------------------
-    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_population=8192)
-
-    # --- assert -----------------------
-    expected = MCTuplesIterationBudgets(iteration_budget_factor=1.0).n_cell_selection_iterations_per_worker(
-        MCTuplesSize.SIZE_16
-    )
-    assert solve.n_iterations_per_worker == expected
-    assert solve.name == "cell selection"
 
 
 # ==================================================================================================

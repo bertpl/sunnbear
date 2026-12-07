@@ -26,8 +26,8 @@ of the size below (`INCLUSION_CONSTRAINT_WEIGHT`).
 
 max-div satisfies its constraints before it raises the diversity score, so it finds a selection that meets every
 constraint within its first iterations. An iteration budget that runs out before max-div meets every constraint leaves
-a constraint unmet, so `run` checks the size's tuples after every solve: the selection keeps the dummy rotational
-sibling tuple and the size below, and the size holds exactly 1 tuple in each of its LHS lanes and tiles.
+a constraint unmet, so after every solve `run` checks that the selection keeps the dummy rotational sibling tuple and
+the size below's base tuples, and that the size holds exactly 1 tuple in each of its LHS lanes and tiles.
 """
 
 import warnings
@@ -73,8 +73,8 @@ class MCTuplesSolve:
         required_base_tuple_array: The base tuples of the size below, as an `(n, 2)` array; empty for the smallest
             size.
         size: The size under construction, in tuples.
-        settings: The construction's settings, the same for every max-div solve.
-        new_base_tuple_constraints: The constraints on the new base tuples, over the problem's candidates.
+        solve_settings: The settings that every max-div solve of the construction shares.
+        new_base_tuple_constraints: The constraints on the new base tuples, as indices into the population.
         initial_new_selection: The starting selection of new candidates, ascending, as indices into the population.
         n_iterations_per_worker: The iterations of each max-div worker, at least 1.
     """
@@ -86,17 +86,17 @@ class MCTuplesSolve:
         population: MCTuplesPopulation,
         required_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
-        settings: "MCTuplesSolveSettings",
+        solve_settings: "MCTuplesSolveSettings",
         new_base_tuple_constraints: list[Constraint],
         initial_new_selection: np.ndarray,
         n_iterations_per_worker: int,
     ) -> None:
-        """Set the solve's name, population, size below, size, settings, constraints, start and iterations."""
+        """Store the solve's inputs, which each subclass computes in its own constructor."""
         self.name = name
         self.population = population
         self.required_base_tuple_array = required_base_tuple_array
         self.size = size
-        self.settings = settings
+        self.solve_settings = solve_settings
         self.new_base_tuple_constraints = new_base_tuple_constraints
         self.initial_new_selection = initial_new_selection
         self.n_iterations_per_worker = n_iterations_per_worker
@@ -151,8 +151,8 @@ class MCTuplesSolve:
             warnings.simplefilter("ignore", ParallelSolvingWarning)
             solver = (
                 ParallelMaxDivSolverBuilder(problem)
-                .with_seed(self.settings.seed)
-                .with_workers(iterations(self.n_iterations_per_worker), self.settings.n_workers)
+                .with_seed(self.solve_settings.seed)
+                .with_workers(iterations(self.n_iterations_per_worker), self.solve_settings.n_workers)
                 .with_initial_selection(initial_selection)
                 # Every checkpoint also stores its selection, so the solution shows how the selection changed.
                 .with_intermediate_selections()
@@ -167,9 +167,22 @@ class MCTuplesSolve:
     #  Helpers
     # --------------------------------------------------------------------------
     def _constraints(self) -> list[Constraint]:
-        """Return the new base tuples' constraints, plus the weighted one that keeps the always-selected candidates."""
+        """Return the new base tuples' constraints, plus the weighted one that keeps the always-selected candidates.
+
+        The population follows the always-selected candidates in the problem, so each index of
+        `new_base_tuple_constraints` is shifted by `n_always_selected_candidates`.
+        """
+        offset = self.n_always_selected_candidates
         return [
-            *self.new_base_tuple_constraints,
+            *(
+                Constraint(
+                    int_set={offset + i for i in constraint.int_set},
+                    min_count=constraint.min_count,
+                    max_count=constraint.max_count,
+                    weight=constraint.weight,
+                )
+                for constraint in self.new_base_tuple_constraints
+            ),
             Constraint(
                 int_set=set(range(self.n_always_selected_candidates)),
                 min_count=self.n_always_selected_candidates,

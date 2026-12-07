@@ -12,7 +12,7 @@ from sunnbear._core.benchmark.mc_tuples.construction.iteration_budgets import MC
         (1.0, MCTuplesSize.SIZE_4, 1160, 10000),
         (1.0, MCTuplesSize.SIZE_1024, 41960, 10000),
         (2.5, MCTuplesSize.SIZE_64, 8900, 25000),
-        (0.0001, MCTuplesSize.SIZE_4, 1, 1),  # rounds to 0, kept at 1
+        (0.0001, MCTuplesSize.SIZE_4, 1, 1),  # The cell selection's budget rounds to 0 and is kept at 1.
     ],
 )
 def test_the_iterations_per_worker_are_the_factor_times_the_base_budget(factor, size, n_cell_selection, n_refinement):
