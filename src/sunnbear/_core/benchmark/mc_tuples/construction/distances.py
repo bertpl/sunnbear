@@ -31,9 +31,10 @@ distance.
 A base tuple's nearest-neighbor distance along an axis is then the smaller of the nearest-neighbor distances of its u
 and its v, and this distance is the same along u and along v.
 
-Every value of a base tuple lies in (0, 0.5), because `MCTuplesPopulation` draws it there, and so does each value's
-float32 copy, which max-div works on. On the half of the circle from 0 to 0.5, the distance functions use 2 formulas,
-and give wrong distances for values above 0.5:
+Every value of a base tuple lies in (0, 0.5), because `MCTuplesPopulation` draws it there; the float32 copy of each
+value, which max-div works on, lies there too. The distance functions use 2 formulas that hold only on that half of the
+circle, and give wrong distances for values above 0.5; they need fewer operations than `min(d, 1 - d)`, and max-div
+evaluates them many times per iteration:
 
 - the distance between 2 values `a` and `b` is `|a - b|`;
 - the distance from a value `a` to the mirror `1 - b` of another value `b` is the smaller of `a + b` and `1 - a - b`.
@@ -81,7 +82,8 @@ def base_tuple_squared_l2_distance(a: np.ndarray, b: np.ndarray) -> float:
     by 90 and by 180 degrees; its rotation by 270 degrees lies as far from it as its rotation by 90 degrees.
     """
     # The rotations of `b` by 0, 90, 180 and 270 degrees are (u, v), (1 - v, u), (1 - u, 1 - v) and (v, 1 - u), so
-    # each coordinate difference is a distance to a value or to a mirror.
+    # each coordinate of a rotation is a value of `b` or the mirror of one, and its distance to the tuple that it is
+    # compared with uses 1 of the 2 formulas of the module docstring.
     b_u, b_v = float(b[0]), float(b[1])
     if a[0] < 0.0:
         du_90 = _lower_half_distance_to_mirror(b_u, b_v)

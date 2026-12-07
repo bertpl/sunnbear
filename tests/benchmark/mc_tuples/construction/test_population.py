@@ -150,7 +150,7 @@ def test_every_drawn_value_and_its_mirror_have_at_least_min_entropy_bits():
 
 
 def test_every_drawn_value_lies_in_the_lower_half_of_the_unit_interval():
-    """Every value that the populations draw lies in (0, 0.5), the range for which the distance functions are
+    """Every value that `MCTuplesPopulation` draws lies in (0, 0.5), the range for which the distance functions are
     written."""
     # --- arrange ----------------------
     rng = np.random.default_rng(4)
