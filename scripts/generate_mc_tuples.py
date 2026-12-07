@@ -35,8 +35,7 @@ import numpy as np
 
 from sunnbear._core.artifacts import ArtifactStore
 from sunnbear._core.benchmark.mc_tuples import (
-    DEFAULT_N_POPULATION,
-    DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
+    DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
     DEFAULT_N_WORKERS,
     DEFAULT_SEED,
     MCTuplesConstructionSettings,
@@ -57,7 +56,7 @@ def main() -> None:
         required=True,
         help=(
             "factor on every solve's iterations per worker, as `MCTuplesIterationBudgets` defines them; "
-            "a factor of 1 takes about 1 h on a machine with 16 cores at the default --n-workers and --n-population"
+            "a factor of 1 takes about 1 h on a machine with 16 cores at the default --n-workers and candidate counts"
         ),
     )
     parser.add_argument("--n-workers", type=int, default=DEFAULT_N_WORKERS)
@@ -70,19 +69,19 @@ def main() -> None:
         help="the largest size to build, for a trial run of the smaller sizes",
     )
     parser.add_argument(
-        "--n-population",
+        "--n-cell-selection-candidates-per-free-cell",
         type=int,
-        default=DEFAULT_N_POPULATION,
-        help="candidate base tuples drawn for each size's cell selection",
+        default=None,
+        help=(
+            "candidate base tuples in each free cell of a size's cell selection, the same at every size; "
+            "by default 1 at the largest size and more at the smaller sizes"
+        ),
     )
     parser.add_argument(
-        "--n-refinement-random-candidates-per-cell",
+        "--n-refinement-candidates-per-base-tuple",
         type=int,
-        default=DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
-        help=(
-            "candidate base tuples per new base tuple in the refinement, "
-            "in that base tuple's LHS cell of the largest size"
-        ),
+        default=DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
+        help="candidate base tuples around each new base tuple in each refinement",
     )
     parser.add_argument("--inspection-dir", type=Path, help="directory for the tuples and solutions of each size")
     parser.add_argument(
@@ -95,8 +94,8 @@ def main() -> None:
         n_workers=args.n_workers,
         seed=args.seed,
         max_size=MCTuplesSize(args.max_size),
-        n_population=args.n_population,
-        n_refinement_random_candidates_per_cell=args.n_refinement_random_candidates_per_cell,
+        n_cell_selection_candidates_per_free_cell=args.n_cell_selection_candidates_per_free_cell,
+        n_refinement_candidates_per_base_tuple=args.n_refinement_candidates_per_base_tuple,
     )
     arguments = dataclasses.asdict(settings)
     print("Arguments of the construction:")
@@ -136,7 +135,7 @@ def report_size(result: MCTuplesSizeResult, inspection_dir: Path | None) -> None
     for solve_result in result.solve_results:
         stats = MCTuplesStats(solve_result.tuple_array)
         print(
-            f"  after the {solve_result.name}: gpq(0.1) u / v / L2 {stats.gpq_u_fraction:.1%} / "
+            f"  after {solve_result.name}: gpq(0.1) u / v / L2 {stats.gpq_u_fraction:.1%} / "
             f"{stats.gpq_v_fraction:.1%} / {stats.gpq_l2_fraction:.1%}, score {stats.score:.1%}",
             flush=True,
         )

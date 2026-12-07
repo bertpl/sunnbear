@@ -19,7 +19,7 @@ _BASE_4 = np.array([[0.1, 0.3]])
 def _cell_selection_of_size_16() -> MCTuplesCellSelectionSolve:
     """Return the cell selection of size 16 on `_BASE_4`."""
     return MCTuplesCellSelectionSolve(
-        n_population=8192,
+        n_candidates_per_free_cell=8,
         required_base_tuple_array=_BASE_4,
         size=MCTuplesSize.SIZE_16,
         solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
@@ -82,12 +82,18 @@ def test_the_check_refuses_a_refinement_that_puts_2_new_base_tuples_in_1_lhs_cel
     puts 2 values in 1 LHS lane, which the check refuses."""
     # --- arrange ----------------------
     cell_selection = _cell_selection_of_size_16()
-    cell_selection_base_tuple_array = np.vstack(
-        [_BASE_4, cell_selection.population.base_tuple_array[cell_selection.initial_new_selection]]
+    cell_selection_result = MCTuplesSolveResult(
+        name="cell selection",
+        base_tuple_array=np.vstack(
+            [_BASE_4, cell_selection.population.base_tuple_array[cell_selection.initial_new_selection]]
+        ),
+        solution=None,
     )
     refinement = MCTuplesRefinementSolve(
-        n_random_candidates_per_cell=8,
-        cell_selection_base_tuple_array=cell_selection_base_tuple_array,
+        name="refinement 1",
+        n_candidates_per_base_tuple=8,
+        square_width_in_lanes=1.0,
+        previous_solve_result=cell_selection_result,
         size=MCTuplesSize.SIZE_16,
         solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(6)),
         iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
@@ -96,7 +102,7 @@ def test_the_check_refuses_a_refinement_that_puts_2_new_base_tuples_in_1_lhs_cel
     new[1] = 1
 
     # --- act / assert -----------------
-    with pytest.raises(MCTuplesConstructionError, match="Size 16, refinement: LHS lanes along u"):
+    with pytest.raises(MCTuplesConstructionError, match="Size 16, refinement 1: LHS lanes along u"):
         refinement._checked_base_tuple_array(np.concatenate([[0, 1], 2 + np.sort(new)]))
 
 

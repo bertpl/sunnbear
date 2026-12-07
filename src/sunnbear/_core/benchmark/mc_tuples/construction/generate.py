@@ -8,21 +8,23 @@ The construction builds the sizes bottom-up, the smallest first, and each larger
 so every size is a prefix of the next. Every size holds exactly 1 tuple in each of its LHS lanes, along u and along v,
 and exactly 1 in each of its tiles (`MCTuplesSize`).
 
-`_build_size` builds each size in 2 max-div solves over base tuples, each implemented in the module of this package
-named in parentheses:
+`_build_size` builds each size in 3 max-div solves over base tuples, each implemented in the module of this package
+named in parentheses, and each on the base tuples of the solve before it:
 
-1. the cell selection picks the new base tuples from a population over the LHS lanes and tiles of [0, 0.5]^2 that
-   the size below leaves free (`cell_selection`);
-2. the refinement moves each new base tuple within its LHS cell of the largest size (`refinement`).
+1. the cell selection picks the new base tuples from a population in the free cells of [0, 0.5]^2: the LHS cells where
+   2 different free lanes cross, inside a free tile, where the free lanes and free tiles are those that the size below
+   leaves free (`cell_selection`);
+2. refinement 1 moves each new base tuple within its LHS cell of the size (`refinement`);
+3. refinement 2 moves each new base tuple within a smaller square around it, inside the same LHS cell (`refinement`).
 
-Both solves share:
+The 3 solves share:
 
 - the max-div objective, the constraint that keeps the size below's base tuples, and the check of the size's tuples
   after the solve (`solve`);
 - the distances between base tuples (`distances`);
 - the rule for their iterations per worker (`iteration_budgets`).
 
-Both solves draw their populations so that every value, and its mirror 1 - value, has an entropy of at least
+The 3 solves draw their populations so that every value, and its mirror 1 - value, has an entropy of at least
 `MIN_ENTROPY_BITS` (`population`).
 
 `generate_mc_tuples_with_callback` passes each size's result, an `MCTuplesSizeResult`, to the caller's
@@ -39,8 +41,7 @@ from sunnbear._core.benchmark.mc_tuples.core import MCTuples, MCTuplesSize
 
 from .cell_selection import MCTuplesCellSelectionSolve
 from .construction_settings import (
-    DEFAULT_N_POPULATION,
-    DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
+    DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
     DEFAULT_N_WORKERS,
     DEFAULT_SEED,
     MCTuplesConstructionSettings,
@@ -59,8 +60,8 @@ def generate_mc_tuples(
     n_workers: int = DEFAULT_N_WORKERS,
     seed: int = DEFAULT_SEED,
     max_size: MCTuplesSize = MCTuplesSize.SIZE_1024,
-    n_population: int = DEFAULT_N_POPULATION,
-    n_refinement_random_candidates_per_cell: int = DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
+    n_cell_selection_candidates_per_free_cell: int | None = None,
+    n_refinement_candidates_per_base_tuple: int = DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
 ) -> MCTuples:
     """Construct a nested Monte Carlo (u, v) tuple set up to `max_size`, with max-div's iterations scaled by a factor.
 
@@ -75,15 +76,20 @@ def generate_mc_tuples(
     u and along v, and exactly 1 tuple in each of its tiles, the squares of a `sqrt(n)` by `sqrt(n)` grid
     (`MCTuplesSize`).
 
-    Each size's new base tuples come from 2 max-div solves:
+    Each size's new base tuples come from 3 max-div solves:
 
-    - the cell selection picks them from a random population of about `n_population` candidate base tuples, by
-      default exactly 1 in each LHS cell that the largest size's cell selection can pick;
-    - the refinement moves each new base tuple within its LHS cell of the largest size, the crossing of 2 LHS
-      lanes of that size: it picks 1 base tuple per such cell among the base tuple itself and
-      `n_refinement_random_candidates_per_cell` random candidates that are spread evenly over that cell.
+    - the cell selection picks them from a random population with `n_cell_selection_candidates_per_free_cell`
+      candidate base tuples in each free cell of the size; an LHS cell is the crossing of 2 LHS lanes of the size,
+      and a free cell is an LHS cell that the cell selection can pick;
+    - refinement 1 moves each new base tuple within its LHS cell of the size: for each new base tuple, it picks 1
+      among that base tuple itself and `n_refinement_candidates_per_base_tuple` random candidates that are spread
+      evenly over that cell;
+    - refinement 2 does the same in a smaller square around the base tuple that refinement 1 picked, inside the same
+      LHS cell.
 
-    Both solves maximize the geomean of 3 values of gpq(0.1), the geometric pseudo-quantile at level 0.1, a soft
+    A new base tuple never leaves its LHS cell of the size, so it keeps that size's LHS lanes and tile.
+
+    The 3 solves maximize the geomean of 3 values of gpq(0.1), the geometric pseudo-quantile at level 0.1, a soft
     minimum that `MCTuplesStats` reports: one over each tuple's distance to its nearest other tuple along u, one along v
     and one in squared L2.
 
@@ -94,8 +100,10 @@ def generate_mc_tuples(
     near 1 count as close.
 
     Each solve runs `n_workers` max-div workers, and `MCTuplesIterationBudgets` sets the iterations of each worker from
-    `iteration_budget_factor`. A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the
-    default `n_workers` and `n_population`, and the time grows in proportion to the factor.
+    `iteration_budget_factor`.
+
+    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores when every other argument keeps its
+    default, and the time grows in proportion to the factor.
 
     A rerun with the same arguments gives the same set on any machine, because the budgets count iterations, not time.
 
@@ -107,18 +115,20 @@ def generate_mc_tuples(
         seed: The seed of every random draw and of every max-div solve.
         max_size: The largest size to build, 1 of `MCTuplesSize`; every size up to it is built, however small
             `iteration_budget_factor` is, so a short run that wants fewer sizes passes a smaller `max_size`.
-        n_population: The number of candidate base tuples drawn for each size's cell selection, at least 1; the
-            candidates in a diagonal LHS cell, whose u and v share an LHS lane, and those in a tile that the size
-            below's base tuples fill are dropped. max-div starts from 1 candidate in each tile that the size below
-            leaves empty; where the LHS cell chosen for that candidate holds none, a new candidate is drawn in it.
-        n_refinement_random_candidates_per_cell: The number of random candidate base tuples that the refinement
-            draws in each new base tuple's LHS cell of the largest size, spread evenly over that cell; at least 1.
+        n_cell_selection_candidates_per_free_cell: The number of candidate base tuples that the cell selection draws
+            in each free cell of a size, at least 1, the same at every size; None, the default, gives the largest size
+            1 candidate per free cell and a smaller size more
+            (`MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell`).
+        n_refinement_candidates_per_base_tuple: The number of random candidate base tuples that each refinement
+            draws around each new base tuple, spread evenly over the base tuple's LHS cell in refinement 1 and over the
+            smaller square in refinement 2; at least 1.
 
     Raises:
         ValueError: If any of these holds:
 
             - `iteration_budget_factor` is not above 0;
-            - `n_workers`, `n_population` or `n_refinement_random_candidates_per_cell` is below 1;
+            - `n_workers`, `n_cell_selection_candidates_per_free_cell` or `n_refinement_candidates_per_base_tuple` is
+              below 1;
             - `max_size` is not 1 of `MCTuplesSize`.
         MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
             `iteration_budget_factor` is too small for max-div to meet them.
@@ -128,8 +138,8 @@ def generate_mc_tuples(
         n_workers=n_workers,
         seed=seed,
         max_size=max_size,
-        n_population=n_population,
-        n_refinement_random_candidates_per_cell=n_refinement_random_candidates_per_cell,
+        n_cell_selection_candidates_per_free_cell=n_cell_selection_candidates_per_free_cell,
+        n_refinement_candidates_per_base_tuple=n_refinement_candidates_per_base_tuple,
     )
     return generate_mc_tuples_with_callback(construction_settings)
 
@@ -172,7 +182,11 @@ def _build_size(
     construction_settings: MCTuplesConstructionSettings,
     solve_settings: MCTuplesSolveSettings,
 ) -> MCTuplesSizeResult:
-    """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`."""
+    """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`.
+
+    The size's solves run in order, each on the result of the solve before it: the cell selection, then 1 refinement per
+    width of `construction_settings.refinement_square_widths_in_lanes`, named by its place in that order.
+    """
     t_start = time.perf_counter()
     if size_below_result is not None:
         required_base_tuple_array = size_below_result.base_tuple_array
@@ -181,25 +195,27 @@ def _build_size(
     iteration_budgets = construction_settings.iteration_budgets
 
     # --- cell selection -------------------------
-    cell_selection_result = MCTuplesCellSelectionSolve(
-        n_population=construction_settings.n_population,
-        required_base_tuple_array=required_base_tuple_array,
-        size=size,
-        solve_settings=solve_settings,
-        iteration_budgets=iteration_budgets,
-    ).run()
+    solve_results = [
+        MCTuplesCellSelectionSolve(
+            n_candidates_per_free_cell=construction_settings.n_cell_selection_candidates_per_free_cell,
+            required_base_tuple_array=required_base_tuple_array,
+            size=size,
+            solve_settings=solve_settings,
+            iteration_budgets=iteration_budgets,
+        ).run()
+    ]
 
-    # --- refinement -----------------------------
-    refinement_result = MCTuplesRefinementSolve(
-        n_random_candidates_per_cell=construction_settings.n_refinement_random_candidates_per_cell,
-        cell_selection_base_tuple_array=cell_selection_result.base_tuple_array,
-        size=size,
-        solve_settings=solve_settings,
-        iteration_budgets=iteration_budgets,
-    ).run()
+    # --- refinements ----------------------------
+    for i, square_width_in_lanes in enumerate(construction_settings.refinement_square_widths_in_lanes, start=1):
+        refinement = MCTuplesRefinementSolve(
+            name=f"refinement {i}",
+            n_candidates_per_base_tuple=construction_settings.n_refinement_candidates_per_base_tuple,
+            square_width_in_lanes=square_width_in_lanes,
+            previous_solve_result=solve_results[-1],
+            size=size,
+            solve_settings=solve_settings,
+            iteration_budgets=iteration_budgets,
+        )
+        solve_results.append(refinement.run())
 
-    return MCTuplesSizeResult(
-        size=size,
-        t_wall_sec=time.perf_counter() - t_start,
-        solve_results=(cell_selection_result, refinement_result),
-    )
+    return MCTuplesSizeResult(size=size, t_wall_sec=time.perf_counter() - t_start, solve_results=tuple(solve_results))

@@ -79,10 +79,6 @@ class MCTuples:
             raise ValueError(f"size must lie in [2, {self.size}] (got {size}).")
         return MCTuples(self._u[:size], self._v[:size])
 
-    def extended_by(self, other: "MCTuples") -> "MCTuples":
-        """Return this set followed by the tuples of `other`."""
-        return MCTuples(np.concatenate([self._u, other.u]), np.concatenate([self._v, other.v]))
-
     # --------------------------------------------------------------------------
     #  Spread
     # --------------------------------------------------------------------------

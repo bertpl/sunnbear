@@ -15,10 +15,12 @@ from sunnbear._core.benchmark.mc_tuples.construction.solve import INCLUSION_CONS
 _BASE_4 = np.array([[0.1, 0.3]])
 
 
-def _solve(size: MCTuplesSize, required_base_tuple_array: np.ndarray, n_population: int) -> MCTuplesCellSelectionSolve:
-    """Return the cell selection of `size` on `required_base_tuple_array`, with `n_population` candidates drawn."""
+def _solve(
+    size: MCTuplesSize, required_base_tuple_array: np.ndarray, n_candidates_per_free_cell: int | None
+) -> MCTuplesCellSelectionSolve:
+    """Return the cell selection of `size` on `required_base_tuple_array`, with `n_candidates_per_free_cell`."""
     return MCTuplesCellSelectionSolve(
-        n_population=n_population,
+        n_candidates_per_free_cell=n_candidates_per_free_cell,
         required_base_tuple_array=required_base_tuple_array,
         size=size,
         solve_settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
@@ -31,7 +33,7 @@ def _base_tuples_up_to(size: MCTuplesSize) -> np.ndarray:
     on a small population, without running max-div."""
     base_tuple_array = np.zeros((0, 2))
     for each_size in MCTuplesSize.up_to(size):
-        solve = _solve(each_size, base_tuple_array, n_population=2**10)
+        solve = _solve(each_size, base_tuple_array, n_candidates_per_free_cell=1)
         new = solve.population.base_tuple_array[solve.initial_new_selection]
         base_tuple_array = np.vstack([base_tuple_array, new])
     return base_tuple_array
@@ -44,7 +46,7 @@ def test_the_population_lies_only_in_the_lanes_and_tiles_that_the_size_below_lea
     """At size 16, the LHS lanes and the tile of the size below's base tuple are not free, and no candidate lies in
     them."""
     # --- act --------------------------
-    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_population=8192)
+    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_candidates_per_free_cell=8)
 
     # --- assert -----------------------
     assert solve.free_lanes.tolist() == [0, 2, 3, 5, 6, 7]
@@ -60,7 +62,7 @@ def test_constraints_allow_1_new_value_per_free_lane_require_1_new_base_tuple_pe
     free tile that requires exactly 1 candidate in that tile, and the weighted constraint that keeps the dummy
     rotational sibling tuple and the only base tuple of the size below."""
     # --- arrange ----------------------
-    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_population=8192)
+    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_candidates_per_free_cell=8)
     u, v = solve.population.u, solve.population.v
 
     # --- act --------------------------
@@ -94,7 +96,7 @@ def test_the_assignment_gives_each_free_tile_a_lane_of_its_tile_column_and_one_o
         required_base_tuple_array = np.zeros((0, 2))
     else:
         required_base_tuple_array = _base_tuples_up_to(size.size_below)
-    solve = _solve(size, required_base_tuple_array, n_population=16)
+    solve = _solve(size, required_base_tuple_array, n_candidates_per_free_cell=1)
 
     # --- act --------------------------
     u_lanes, v_lanes = solve._assign_lhs_lanes_to_tiles(
@@ -109,18 +111,14 @@ def test_the_assignment_gives_each_free_tile_a_lane_of_its_tile_column_and_one_o
 
 
 @pytest.mark.parametrize(
-    "size, n_population",
-    [
-        (MCTuplesSize.SIZE_4, 8192),
-        (MCTuplesSize.SIZE_64, 8192),
-        (MCTuplesSize.SIZE_1024, 8192),  # about 1 candidate per 18 LHS cells: most cells take a new candidate
-        (MCTuplesSize.SIZE_64, 1),  # every needed cell takes a new candidate
-    ],
+    "size, n_candidates_per_free_cell",
+    [(MCTuplesSize.SIZE_4, 3), (MCTuplesSize.SIZE_64, 1), (MCTuplesSize.SIZE_1024, 1)],
 )
-def test_the_random_starting_selection_fills_every_free_lane_and_free_tile_of_the_size(size, n_population):
+def test_the_random_starting_selection_fills_every_free_lane_and_free_tile_of_the_size(
+    size, n_candidates_per_free_cell
+):
     """The starting selection holds as many candidates as the size has new base tuples, ascending, and with the size
-    below's base tuples it holds exactly 1 tuple in each LHS lane and tile of the size, however few candidates the
-    population drew."""
+    below's base tuples it holds exactly 1 tuple in each LHS lane and tile of the size."""
     # --- arrange ----------------------
     if size.size_below is None:
         required_base_tuple_array = np.zeros((0, 2))
@@ -128,7 +126,7 @@ def test_the_random_starting_selection_fills_every_free_lane_and_free_tile_of_th
         required_base_tuple_array = _base_tuples_up_to(size.size_below)
 
     # --- act --------------------------
-    solve = _solve(size, required_base_tuple_array, n_population)
+    solve = _solve(size, required_base_tuple_array, n_candidates_per_free_cell)
     start = solve.initial_new_selection
 
     # --- assert -----------------------
@@ -138,14 +136,51 @@ def test_the_random_starting_selection_fills_every_free_lane_and_free_tile_of_th
     size.check_lhs_lanes_and_tiles(tuple_array_of(base_tuple_array))
 
 
-def test_the_random_starting_selection_adds_no_candidate_where_the_population_holds_one():
-    """At size 16, 36 candidates, 1 per LHS cell of the 6 free lanes, leave 1 candidate in each of the 21 off-diagonal
-    cells of the free tiles, so the starting selection adds no candidate.
-
-    The other 9 off-diagonal cells lie in the size below's tile: u in lane 0, 2 or 3, and v in lane 5, 6 or 7.
-    """
+@pytest.mark.parametrize(
+    "size, required_base_tuple_array, n_candidates_per_free_cell, n_candidates",
+    [
+        # The 6 free lanes of size 16 cross in 30 off-diagonal LHS cells, of which 9 lie in the size below's tile (u in
+        # lane 0, 2 or 3, and v in lane 5, 6 or 7).
+        (MCTuplesSize.SIZE_16, _BASE_4, 2, 2 * (30 - 9)),
+        # Without a count, size 4 takes the default in each of its 2 free cells, the off-diagonal LHS cells of its 2
+        # free lanes.
+        (MCTuplesSize.SIZE_4, np.zeros((0, 2)), None, 2 * 36_864),
+    ],
+)
+def test_the_population_holds_the_given_or_the_default_number_of_candidates_in_each_free_cell(
+    size, required_base_tuple_array, n_candidates_per_free_cell, n_candidates
+):
+    """The population holds `n_candidates_per_free_cell` candidates in each free cell of the size, or, without it, the
+    number that `MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell` gives."""
     # --- act --------------------------
-    solve = _solve(MCTuplesSize.SIZE_16, _BASE_4, n_population=6 * 6)
+    solve = _solve(size, required_base_tuple_array, n_candidates_per_free_cell)
 
     # --- assert -----------------------
-    assert solve.population.u.size == 30 - 9
+    assert solve.population.u.size == n_candidates
+
+
+DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE = {
+    MCTuplesSize.SIZE_4: 36_864,
+    MCTuplesSize.SIZE_16: 4096,
+    MCTuplesSize.SIZE_64: 256,
+    MCTuplesSize.SIZE_256: 16,
+    MCTuplesSize.SIZE_1024: 1,
+}
+
+
+def test_the_expected_default_n_candidates_per_free_cell_covers_every_size():
+    """The cases of the default number of candidates per free cell cover every `MCTuplesSize`."""
+    # --- act / assert -----------------
+    assert set(DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE) == set(MCTuplesSize)
+
+
+@pytest.mark.parametrize("size, n_candidates_per_free_cell", list(DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE.items()))
+def test_the_default_gives_each_size_s_grid_of_free_lanes_the_same_number_of_candidates(
+    size, n_candidates_per_free_cell
+):
+    """The default number of candidates per free cell is 1 at the largest size, and for every size, that number times
+    the number of LHS cells of the size's free lanes is the same."""
+    # --- act / assert -----------------
+    assert MCTuplesCellSelectionSolve.default_n_candidates_per_free_cell(size) == n_candidates_per_free_cell
+    n_cells = size.n_free_lower_half_lhs_lanes**2
+    assert n_candidates_per_free_cell * n_cells == max(MCTuplesSize).n_free_lower_half_lhs_lanes ** 2

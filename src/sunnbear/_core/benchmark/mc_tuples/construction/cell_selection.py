@@ -11,8 +11,8 @@ the free lanes and the free tiles.
 The size's new base tuples fill them exactly: their u and v values are as many as the free lanes, and the new base
 tuples are as many as the free tiles.
 
-The population lies in the free tiles, in the LHS cells of the free lanes, except the diagonal cells, whose u and v
-share an LHS lane (`MCTuplesPopulation.draw_in_off_diagonal_cells`). A candidate anywhere else could never be picked:
+The population holds the same number of candidates in every free cell: an LHS cell where 2 different free lanes cross,
+inside a free tile (`MCTuplesPopulation.draw_in_free_cells`). A candidate anywhere else could never be picked:
 
 - a lane that the size below uses would hold 2 values;
 - a diagonal cell holds u and v in 1 LHS lane, which would put 2 tuples in 1 LHS lane on each axis;
@@ -27,7 +27,7 @@ constraints are:
 
 max-div starts from a random selection that meets these constraints: the assignment of LHS lanes to tiles
 (`_assign_lhs_lanes_to_tiles`) gives each free tile 1 free lane along u and 1 along v, and each tile takes a candidate
-in the LHS cell of its 2 lanes (`MCTuplesPopulation.pick_or_draw_in_lhs_cells`).
+in the LHS cell of its 2 lanes (`MCTuplesPopulation.pick_1_in_each_lhs_cell`), which is a free cell.
 """
 
 import numpy as np
@@ -55,29 +55,28 @@ class MCTuplesCellSelectionSolve(MCTuplesSolve):
     def __init__(
         self,
         *,
-        n_population: int,
+        n_candidates_per_free_cell: int | None,
         required_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
         solve_settings: MCTuplesSolveSettings,
         iteration_budgets: MCTuplesIterationBudgets,
     ) -> None:
-        """Draw the population from `n_population` candidates in the free lanes and tiles, then a starting selection.
+        """Draw the population in the free cells, then a starting selection; both draws advance `solve_settings.rng`.
 
-        The starting selection adds a candidate to the population in each LHS cell that the starting selection needs and
-        that holds no candidate, so the starting selection never runs out of candidates. Both draws advance
-        `solve_settings.rng`.
+        `n_candidates_per_free_cell` is the number of candidates in each free cell, at least 1, or None for
+        `default_n_candidates_per_free_cell(size)`.
         """
         required_u, required_v = required_base_tuple_array[:, 0], required_base_tuple_array[:, 1]
         occupied_lanes = size.lhs_lane_indices(required_base_tuple_array.ravel())
         self.free_lanes = np.setdiff1d(np.arange(size.n_lower_half_lhs_lanes), occupied_lanes)
         self.free_tiles = np.setdiff1d(size.lower_half_tile_indices, size.tile_indices(required_u, required_v))
-        population = MCTuplesPopulation.draw_in_off_diagonal_cells(
-            n_population, self.free_lanes, self.free_tiles, size, solve_settings.rng
+        if n_candidates_per_free_cell is None:
+            n_candidates_per_free_cell = self.default_n_candidates_per_free_cell(size)
+        population = MCTuplesPopulation.draw_in_free_cells(
+            n_candidates_per_free_cell, self.free_lanes, self.free_tiles, size, solve_settings.rng
         )
         u_lanes, v_lanes = self._assign_lhs_lanes_to_tiles(self.free_lanes, self.free_tiles, size, solve_settings.rng)
-        population, initial_new_selection = population.pick_or_draw_in_lhs_cells(
-            u_lanes, v_lanes, size, solve_settings.rng
-        )
+        initial_new_selection = population.pick_1_in_each_lhs_cell(u_lanes, v_lanes, size, solve_settings.rng)
         super().__init__(
             name="cell selection",
             population=population,
@@ -88,6 +87,20 @@ class MCTuplesCellSelectionSolve(MCTuplesSolve):
             initial_new_selection=initial_new_selection,
             n_iterations_per_worker=iteration_budgets.n_cell_selection_iterations_per_worker(size),
         )
+
+    @staticmethod
+    def default_n_candidates_per_free_cell(size: MCTuplesSize) -> int:
+        """Return the default number of candidates in each free cell of `size`.
+
+        The largest size gets 1 candidate per free cell, the fewest that let the cell selection pick any free cell.
+
+        A smaller size gets the square of the ratio of the largest size's number of free lanes to its own, so that the
+        grid of each size's free lanes holds the same number of candidates.
+
+        At a small size, which cell is best depends on where in the cell the tuple sits, and a dense population lets
+        the cell selection choose the cell and the position inside it together.
+        """
+        return (max(MCTuplesSize).n_free_lower_half_lhs_lanes // size.n_free_lower_half_lhs_lanes) ** 2
 
     # --------------------------------------------------------------------------
     #  Helpers

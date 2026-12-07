@@ -118,23 +118,21 @@ class MCTuplesSize(IntEnum):
         """
         return lane_indices / int(self), (lane_indices + 1) / int(self)
 
-    def lhs_sub_lane_edges(
-        self, lane_indices: np.ndarray, sub_lane_indices: np.ndarray, n_sub_lanes: int
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Return the lower and the upper edges of sub-lane `sub_lane_indices[i]` of LHS lane `lane_indices[i]`.
+    def interval_in_lhs_lane(self, values: np.ndarray, width_in_lanes: float) -> tuple[np.ndarray, np.ndarray]:
+        """Return, for each value, the lower and the upper edge of an interval around it inside its LHS lane.
 
-        Each LHS lane is divided into `n_sub_lanes` equal sub-lanes, numbered from 0 at the lane's lower edge.
+        Each interval is `width_in_lanes` LHS lanes wide, at most 1, and centered on its value; where it would pass an
+        edge of the value's LHS lane, it is moved inward until it ends at that edge. At a width of 1, each interval is
+        the value's LHS lane.
 
-        For the last sub-lane, `(sub_lane_indices + 1) / n_sub_lanes` is exactly 1, and an LHS lane's edges and width
-        are exact in float64, so the last sub-lane's upper edge equals its LHS lane's upper edge, and no sub-lane
-        leaves its LHS lane.
+        Every size is a power of 2, so an LHS lane's edges and a width of 1 lane are exact in float64, and an interval
+        of width 1 is exactly its LHS lane. The edges are clipped to the lane's edges, so an interval never leaves its
+        LHS lane.
         """
-        lane_lows, lane_highs = self.lhs_lane_edges(lane_indices)
-        lane_widths = lane_highs - lane_lows
-        return (
-            lane_lows + lane_widths * (sub_lane_indices / n_sub_lanes),
-            lane_lows + lane_widths * ((sub_lane_indices + 1) / n_sub_lanes),
-        )
+        lane_lows, lane_highs = self.lhs_lane_edges(self.lhs_lane_indices(values))
+        width = width_in_lanes / int(self)
+        lows = np.maximum(np.minimum(values - width / 2, lane_highs - width), lane_lows)
+        return lows, np.minimum(lows + width, lane_highs)
 
     # --------------------------------------------------------------------------
     #  Tiles
@@ -167,6 +165,13 @@ class MCTuplesSize(IntEnum):
     def tile_columns_of_lhs_lanes(self, lane_indices: np.ndarray) -> np.ndarray:
         """Return the tile column that holds each LHS lane in `lane_indices`, or the tile row for a lane along v."""
         return lane_indices // (int(self) // self.n_tiles_per_axis)
+
+    def tile_indices_of_lhs_cells(self, u_lane_indices: np.ndarray, v_lane_indices: np.ndarray) -> np.ndarray:
+        """Return the index of the tile that holds each LHS cell: `tile_indices` of the cell's lower corner.
+
+        LHS cell `i` is where LHS lane `u_lane_indices[i]` along u crosses LHS lane `v_lane_indices[i]` along v.
+        """
+        return self.tile_indices(self.lhs_lane_edges(u_lane_indices)[0], self.lhs_lane_edges(v_lane_indices)[0])
 
     # --------------------------------------------------------------------------
     #  Check of a size's tuples

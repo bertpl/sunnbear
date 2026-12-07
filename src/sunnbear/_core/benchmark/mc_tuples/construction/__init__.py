@@ -4,8 +4,7 @@ The `generate` module documents the construction and names the module that imple
 """
 
 from .construction_settings import (
-    DEFAULT_N_POPULATION,
-    DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
+    DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
     DEFAULT_N_WORKERS,
     DEFAULT_SEED,
     MCTuplesConstructionSettings,

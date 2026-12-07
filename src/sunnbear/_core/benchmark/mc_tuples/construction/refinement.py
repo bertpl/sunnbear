@@ -1,18 +1,27 @@
-"""`MCTuplesRefinementSolve`, a size's second solve, moves each new base tuple within its LHS cell of the largest size.
+"""`MCTuplesRefinementSolve` moves each new base tuple of a size within a square around it, inside its LHS cell.
 
-The cell selection (`cell_selection`) draws only a few candidates per LHS cell of the largest size, so each new base
-tuple that the cell selection picks can still move to a better position within that cell.
+The cell selection (`cell_selection`) picks each new base tuple's LHS cell, but at the larger sizes its population
+holds few candidates per cell, so each new base tuple can still move to a better position within its cell.
 
-The refinement draws a population only in the new base tuples' LHS cells of the largest size: each base tuple,
-followed by many candidates spread evenly over its cell (`MCTuplesPopulation.draw_in_lhs_cells_of`).
+A refinement with a square narrower than the LHS cell searches around the base tuple that the solve before it picked.
+
+A refinement's population holds each new base tuple, followed by candidates spread evenly over a square around it,
+inside its LHS cell of the size (`MCTuplesPopulation.draw_in_squares_around`).
 
 Besides the weighted constraint that keeps the dummy rotational sibling tuple and the size below (`solve`), 1 constraint
-per new base tuple's LHS cell of the largest size requires exactly 1 new base tuple in that cell.
+per new base tuple requires exactly 1 selected candidate among that base tuple and its candidates.
 
-Every size's LHS lanes are made of whole LHS lanes of the largest size, and its tiles of whole LHS cells of the largest
-size, so a base tuple that moves within its LHS cell of the largest size keeps its LHS lanes and its tile at every size.
+A base tuple that moves within its LHS cell of the size keeps its LHS lanes and its tile at that size, because a tile
+is made of whole LHS cells.
 
-max-div starts from the cell selection's base tuples, so the refinement ends with a score at least as high as theirs.
+A refined base tuple also ends at a position that the cell selection's population could have held, because the cell
+selection draws its candidates anywhere in a free cell.
+
+So each larger size, built afterward in the lanes and tiles that this size leaves free, starts from base tuples that the
+cell selection alone could have produced.
+
+max-div starts from the base tuples of the solve before, which the population holds, so a refinement ends with a score
+at least as high as the score of the solve before.
 """
 
 import numpy as np
@@ -22,55 +31,57 @@ from sunnbear._core.benchmark.mc_tuples.core import MCTuplesSize
 
 from .iteration_budgets import MCTuplesIterationBudgets
 from .population import MCTuplesPopulation
-from .solve import MCTuplesSolve, MCTuplesSolveSettings
+from .solve import MCTuplesSolve, MCTuplesSolveResult, MCTuplesSolveSettings
 
 
 # ==================================================================================================
 #  MCTuplesRefinementSolve
 # ==================================================================================================
 class MCTuplesRefinementSolve(MCTuplesSolve):
-    """`MCTuplesRefinementSolve` is the max-div solve that moves a size's new base tuples within their LHS cells.
-
-    Their LHS cells are those of the largest size.
+    """`MCTuplesRefinementSolve` is a max-div solve that moves a size's new base tuples within squares around them.
 
     Attributes:
-        n_random_candidates_per_cell: The number of candidates that the population draws in each LHS cell of the largest
-            size of a new base tuple, besides that base tuple.
+        n_candidates_per_base_tuple: The number of candidates that the population draws in the square of each new base
+            tuple, besides that base tuple.
     """
 
     def __init__(
         self,
         *,
-        n_random_candidates_per_cell: int,
-        cell_selection_base_tuple_array: np.ndarray,
+        name: str,
+        n_candidates_per_base_tuple: int,
+        square_width_in_lanes: float,
+        previous_solve_result: MCTuplesSolveResult,
         size: MCTuplesSize,
         solve_settings: MCTuplesSolveSettings,
         iteration_budgets: MCTuplesIterationBudgets,
     ) -> None:
-        """Draw the population in the new base tuples' LHS cells of the largest size.
+        """Draw the population in the squares around the new base tuples of `previous_solve_result`.
 
-        `cell_selection_base_tuple_array` holds the size's base tuples after the cell selection: the size below's base
-        tuples first, then the new base tuples. Drawing the population advances `solve_settings.rng`.
+        `previous_solve_result` is the result of the solve before this one at `size`: its base tuples are the size
+        below's, then the new ones. `square_width_in_lanes` is the width of each square, in LHS lanes of the size, at
+        most 1; at 1, a square is the base tuple's LHS cell. Drawing the population advances `solve_settings.rng`.
         """
-        self.n_random_candidates_per_cell = n_random_candidates_per_cell
+        self.n_candidates_per_base_tuple = n_candidates_per_base_tuple
         n_required_base_tuples = size.n_required // 4
-        n_candidates_per_cell = n_random_candidates_per_cell + 1
-        population = MCTuplesPopulation.draw_in_lhs_cells_of(
-            cell_selection_base_tuple_array[n_required_base_tuples:],
-            n_random_candidates_per_cell,
-            max(MCTuplesSize),
+        population = MCTuplesPopulation.draw_in_squares_around(
+            previous_solve_result.base_tuple_array[n_required_base_tuples:],
+            n_candidates_per_base_tuple,
+            square_width_in_lanes,
+            size,
             solve_settings.rng,
         )
         # The population holds each new base tuple's candidates as 1 block, the base tuple first.
-        block_starts = np.arange(0, population.u.size, n_candidates_per_cell)
+        n_candidates_per_block = n_candidates_per_base_tuple + 1
+        block_starts = np.arange(0, population.u.size, n_candidates_per_block)
         super().__init__(
-            name="refinement",
+            name=name,
             population=population,
-            required_base_tuple_array=cell_selection_base_tuple_array[:n_required_base_tuples],
+            required_base_tuple_array=previous_solve_result.base_tuple_array[:n_required_base_tuples],
             size=size,
             solve_settings=solve_settings,
             new_base_tuple_constraints=[
-                Constraint(int_set=set(range(start, start + n_candidates_per_cell)), min_count=1, max_count=1)
+                Constraint(int_set=set(range(start, start + n_candidates_per_block)), min_count=1, max_count=1)
                 for start in block_starts.tolist()
             ],
             initial_new_selection=block_starts,

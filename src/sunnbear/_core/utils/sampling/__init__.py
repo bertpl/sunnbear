@@ -8,9 +8,6 @@ values of the MC tuple set.
 
 **Samplers of a grid**, each with its own properties:
 
-- `spread_evenly_over_grid` is random: it assigns each of a number of items to a cell of a 2-D grid, with every cell,
-  row and column holding the same number of items, give or take 1. Use it for a random population that covers a grid
-  evenly, as the MC tuple construction's populations do.
 - `select_spread_grid_cells` is deterministic: it picks distinct cells of a grid of any dimension, spread evenly over
   it, with each index of each axis used about equally often, and the grid's corners on request. Use it for a fixed,
   evenly spread subset of the combinations of several axes, as the subset grids of the recipes do.
@@ -36,4 +33,3 @@ from .high_entropy import (
 from .sample_shifted_spread_grid_cells import sample_shifted_spread_grid_cells
 from .select_edge_biased_indices import select_edge_biased_indices
 from .select_spread_grid_cells import select_spread_grid_cells
-from .spread_evenly_over_grid import spread_evenly_over_grid
