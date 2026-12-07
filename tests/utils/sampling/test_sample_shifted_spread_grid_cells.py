@@ -11,10 +11,10 @@ from sunnbear._core.utils.sampling import sample_shifted_spread_grid_cells, sele
 @pytest.mark.parametrize(
     "n_selected, shape",
     [
-        (16, (16, 16)),  # as many cells as each axis is long
+        (16, (16, 16)),  # the sample holds as many cells as each axis is long
         (10, (4, 7)),
         (12, (3, 4, 5)),
-        (1, (1, 1)),  # a grid of 1 cell, which no shift moves
+        (1, (1, 1)),  # the grid has 1 cell, which no shift moves
     ],
 )
 def test_each_sample_holds_the_selected_cells_moved_by_its_own_shift(n_selected, shape):

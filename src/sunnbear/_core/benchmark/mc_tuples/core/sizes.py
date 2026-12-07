@@ -109,6 +109,7 @@ class MCTuplesSize(IntEnum):
 
         The size below holds exactly 1 tuple in each of its own LHS lanes, and each of those spans 4 LHS lanes of
         this size, so the size below's values fill 1 of every 4 LHS lanes of this size and leave the other 3 free.
+
         The smallest size has no size below, so all its LHS lanes are free.
         """
         return self.n_lower_half_lhs_lanes - self.n_required // 2
@@ -123,6 +124,24 @@ class MCTuplesSize(IntEnum):
         `lhs_lane_indices` puts a value in LHS lane `i` when it lies in `[lower, upper)` of that lane.
         """
         return lane_indices / int(self), (lane_indices + 1) / int(self)
+
+    def lhs_sub_lane_edges(
+        self, lane_indices: np.ndarray, sub_lane_indices: np.ndarray, n_sub_lanes: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return the lower and the upper edges of sub-lane `sub_lane_indices[i]` of LHS lane `lane_indices[i]`.
+
+        Each LHS lane is divided into `n_sub_lanes` equal sub-lanes, numbered from 0 at the lane's lower edge.
+
+        For the last sub-lane, `(sub_lane_indices + 1) / n_sub_lanes` is exactly 1, and an LHS lane's edges and width
+        are exact in float64, so the last sub-lane's upper edge equals its LHS lane's upper edge, and no sub-lane
+        leaves its LHS lane.
+        """
+        lane_lows, lane_highs = self.lhs_lane_edges(lane_indices)
+        lane_widths = lane_highs - lane_lows
+        return (
+            lane_lows + lane_widths * (sub_lane_indices / n_sub_lanes),
+            lane_lows + lane_widths * ((sub_lane_indices + 1) / n_sub_lanes),
+        )
 
     # --------------------------------------------------------------------------
     #  Tiles

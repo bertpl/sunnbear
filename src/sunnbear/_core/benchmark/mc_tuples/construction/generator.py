@@ -43,11 +43,12 @@ from .solve import MCTuplesSolveSettings
 # constants, so that the 3 cannot drift apart; `generate_mc_tuples` documents each argument.
 DEFAULT_N_WORKERS = 32
 DEFAULT_SEED = 42
-# The default population is the number of LHS cells where 2 free lanes of the largest size cross, so that size's
-# selection solve gets exactly 1 candidate in each LHS cell that it can pick.
+# The default population is the number of LHS cells where 2 free lanes of the largest size cross, so that the largest
+# size's selection solve gets exactly 1 candidate in each LHS cell that it can pick.
 #
 # At every smaller size, the number of LHS cells where 2 of that size's free lanes cross divides the population
-# exactly, so `draw_in_off_diagonal_cells` gives each of those LHS cells the same number of candidates.
+# exactly, so `MCTuplesPopulation.draw_in_off_diagonal_cells` gives each of those LHS cells the same number of
+# candidates.
 #
 # A max-div iteration takes time in proportion to the population. More candidates per LHS cell would only add a choice
 # of positions inside a cell, which the refinement solve makes anyway, and fewer would leave LHS cells that the
@@ -196,7 +197,8 @@ def generate_mc_tuples(
 
     Each size's new base tuples come from 2 max-div solves:
 
-    - the selection solve picks them from a random population of about `n_population` candidate base tuples;
+    - the selection solve picks them from a random population of about `n_population` candidate base tuples, by
+      default exactly 1 in each LHS cell that the largest size's selection solve can pick;
     - the refinement solve moves each new base tuple within its LHS cell of the largest size, the crossing of 2 LHS
       lanes of that size: it picks 1 base tuple per such cell among the base tuple itself and
       `n_refinement_random_candidates_per_cell` random candidates that are spread evenly over that cell.
@@ -214,12 +216,13 @@ def generate_mc_tuples(
     Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor * n` iterations, where
     `n` is:
 
-    - for the selection solve, `2000 + 40 * size`;
-    - for the refinement solve, `20000` at every size.
+    - for the selection solve, `1600 + 32 * size`;
+    - for the refinement solve, `16000` at every size.
 
     A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the default `n_workers` and
-    `n_population`, and the time grows in proportion to the factor. A rerun with the same arguments gives the same set
-    on any machine, because the budgets count iterations, not time.
+    `n_population`, and the time grows in proportion to the factor.
+
+    A rerun with the same arguments gives the same set on any machine, because the budgets count iterations, not time.
 
     Args:
         iteration_budget_factor: The factor on every solve's iterations per worker, above 0.
@@ -231,9 +234,7 @@ def generate_mc_tuples(
         n_population: The number of candidate base tuples drawn for each size's selection solve, at least 1; the
             candidates in a diagonal LHS cell, whose u and v share an LHS lane, and those in a tile that the size
             below's base tuples fill are dropped. max-div starts from 1 candidate in each tile that the size below
-            leaves empty; where the LHS cell chosen for that candidate holds none, a new candidate is drawn in it. The
-            default gives the largest size's selection solve exactly 1 candidate in each LHS cell that this solve can
-            pick.
+            leaves empty; where the LHS cell chosen for that candidate holds none, a new candidate is drawn in it.
         n_refinement_random_candidates_per_cell: The number of random candidate base tuples that the refinement solve
             draws in each new base tuple's LHS cell of the largest size, spread evenly over that cell; at least 1.
 

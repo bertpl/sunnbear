@@ -30,7 +30,7 @@ sub-lanes, which cross in `n` x `n` sub-cells, and the candidates are drawn in 2
 2. each candidate lies at its own uniform random position inside its sub-cell.
 
 The `n` candidates then cover their LHS cell more evenly than `n` uniform random positions do, along each axis and in
-2-D, so every position in the cell has a candidate closer to it, which the refinement solve can pick.
+2-D, so the refinement solve can pick a candidate closer to any position in the cell.
 
 Each candidate by itself is still equally likely to lie anywhere in the cell, because the shift is uniform.
 
@@ -176,9 +176,11 @@ class MCTuplesPopulation:
 
         Candidate `i * (n_random_candidates_per_cell + 1)` is the base tuple `i` itself. The
         `n_random_candidates_per_cell` candidates up to the next base tuple lie in the LHS cell of `size` of base tuple
-        `i`: that cell's LHS lanes along u and v are each divided into `n_random_candidates_per_cell` equal sub-lanes,
-        each sub-lane along u and each sub-lane along v holds exactly 1 candidate, and each candidate lies at a uniform
-        random position inside the sub-cell where its 2 sub-lanes cross.
+        `i`, spread evenly over it:
+
+        - the cell's LHS lanes along u and along v are each divided into `n_random_candidates_per_cell` equal sub-lanes;
+        - each sub-lane along u and each sub-lane along v holds exactly 1 candidate;
+        - each candidate lies at a uniform random position inside the sub-cell where its 2 sub-lanes cross.
         """
         n_base_tuples = base_tuple_array.shape[0]
         n_sub_lanes = n_random_candidates_per_cell
@@ -188,12 +190,9 @@ class MCTuplesPopulation:
         values_per_axis = []
         for axis in range(2):
             values = base_tuple_array[:, axis]
-            lane_lows, lane_highs = size.lhs_lane_edges(np.repeat(size.lhs_lane_indices(values), n_sub_lanes))
-            sub_lane_indices = sub_cells[:, :, axis].ravel()
-            # The last sub-lane's upper fraction is exactly 1, and an LHS lane's edges and width are exact in
-            # float64, so the last sub-lane ends exactly on the lane's upper edge, and no value leaves its LHS lane.
-            lows = lane_lows + (lane_highs - lane_lows) * (sub_lane_indices / n_sub_lanes)
-            highs = lane_lows + (lane_highs - lane_lows) * ((sub_lane_indices + 1) / n_sub_lanes)
-            random_values = cls._draw_values_in_intervals(lows, highs, rng)
+            sub_lane_lows, sub_lane_highs = size.lhs_sub_lane_edges(
+                np.repeat(size.lhs_lane_indices(values), n_sub_lanes), sub_cells[:, :, axis].ravel(), n_sub_lanes
+            )
+            random_values = cls._draw_values_in_intervals(sub_lane_lows, sub_lane_highs, rng)
             values_per_axis.append(np.column_stack([values, random_values.reshape(n_base_tuples, -1)]).ravel())
         return cls(u=values_per_axis[0], v=values_per_axis[1])

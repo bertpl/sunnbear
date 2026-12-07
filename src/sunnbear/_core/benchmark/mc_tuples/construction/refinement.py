@@ -71,7 +71,7 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
         proportion to the population. A constant budget therefore already gives a larger size a longer refinement, in
         proportion to its work, as the selection's growing budget does.
         """
-        return 20000
+        return 16000
 
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return 1 constraint per new base tuple's LHS cell of the largest size.

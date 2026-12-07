@@ -8,12 +8,10 @@ from .select_spread_grid_cells import select_spread_grid_cells
 def sample_shifted_spread_grid_cells(
     *, n_samples: int, n_selected: int, shape: tuple[int, ...], rng: np.random.Generator
 ) -> np.ndarray:
-    """Return `n_samples` random samples of `n_selected` distinct cells of a grid of `shape`, each spread evenly.
+    """Return `n_samples` random samples, each of `n_selected` distinct cells spread evenly over a grid of `shape`.
 
     Every sample holds the cells of `select_spread_grid_cells` without corners, moved by a shift of its own: 1 uniform
     random number of indices per axis, added to the index of every cell on that axis, modulo the axis's length.
-
-    A cell that the shift moves off the grid on 1 side therefore enters it on the other side.
 
     The shift makes each sample random, and keeps the properties of the selected cells:
 

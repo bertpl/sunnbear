@@ -72,7 +72,7 @@ def test_generator_builds_nested_symmetric_sizes_and_reports_each_size():
 
     # --- act --------------------------
     generator = MCTuplesGenerator(n_workers=2, n_population=2**14, on_size_finished=results.append)
-    tuples = generator.generate(iteration_budget_factor=0.005, max_size=MCTuplesSize.SIZE_64)
+    tuples = generator.generate(iteration_budget_factor=0.006, max_size=MCTuplesSize.SIZE_64)
 
     # --- assert -----------------------
     assert tuples.size == 64
@@ -124,8 +124,8 @@ def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(m
 
 
 def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monkeypatch):
-    """Each size's solves get the factor passed to `generate` and a base budget per worker of `2000 + 40 * size`
-    iterations for the selection and `20000` for the refinement."""
+    """Each size's solves get the factor passed to `generate` and a base budget per worker of `1600 + 32 * size`
+    iterations for the selection and `16000` for the refinement."""
     # --- arrange ----------------------
     budgets: list[tuple[str, int, float, int]] = []
 
@@ -153,7 +153,7 @@ def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monk
     assert budgets == [
         (solve, size, 2.5, base_iteration_budget)
         for size in (4, 16, 64)
-        for solve, base_iteration_budget in (("selection", 2000 + 40 * size), ("refinement", 20000))
+        for solve, base_iteration_budget in (("selection", 1600 + 32 * size), ("refinement", 16000))
     ]
 
 
@@ -164,7 +164,7 @@ def test_2_constructions_with_the_same_arguments_give_the_same_set():
     # --- act --------------------------
     tuple_arrays = [
         MCTuplesGenerator(n_workers=2, n_population=2**12)
-        .generate(iteration_budget_factor=0.005, max_size=MCTuplesSize.SIZE_16)
+        .generate(iteration_budget_factor=0.006, max_size=MCTuplesSize.SIZE_16)
         .tuple_array
         for _ in range(2)
     ]
@@ -194,7 +194,7 @@ def test_generate_mc_tuples_rejects_invalid_arguments(arguments, message):
         generate_mc_tuples(**arguments)
 
 
-N_CANDIDATES_PER_LHS_CELL_BY_SIZE = {
+DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE = {
     MCTuplesSize.SIZE_4: 36_864,
     MCTuplesSize.SIZE_16: 4096,
     MCTuplesSize.SIZE_64: 256,
@@ -204,14 +204,14 @@ N_CANDIDATES_PER_LHS_CELL_BY_SIZE = {
 
 
 def test_the_default_population_cases_name_every_size():
-    """The expected numbers of candidates per LHS cell of the default population name every `MCTuplesSize`."""
+    """The expected numbers of candidates per LHS cell of the default population cover every `MCTuplesSize`."""
     # --- act / assert -----------------
-    assert set(N_CANDIDATES_PER_LHS_CELL_BY_SIZE) == set(MCTuplesSize)
+    assert set(DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE) == set(MCTuplesSize)
 
 
-@pytest.mark.parametrize("size, n_candidates_per_lhs_cell", list(N_CANDIDATES_PER_LHS_CELL_BY_SIZE.items()))
-def test_the_default_population_holds_a_whole_number_of_candidates_per_lhs_cell(size, n_candidates_per_lhs_cell):
+@pytest.mark.parametrize("size, n_population_per_lhs_cell", list(DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE.items()))
+def test_the_default_population_holds_a_whole_number_of_candidates_per_lhs_cell(size, n_population_per_lhs_cell):
     """`DEFAULT_N_POPULATION` holds 1 candidate for each LHS cell where 2 free lanes of the largest size cross, and a
     whole number of candidates for each such LHS cell of a smaller size, so that every LHS cell gets the same number."""
     # --- act / assert -----------------
-    assert n_candidates_per_lhs_cell * size.n_free_lower_half_lhs_lanes**2 == DEFAULT_N_POPULATION
+    assert n_population_per_lhs_cell * size.n_free_lower_half_lhs_lanes**2 == DEFAULT_N_POPULATION

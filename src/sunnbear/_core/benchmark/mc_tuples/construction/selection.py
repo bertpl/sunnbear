@@ -90,7 +90,7 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
 
         The selection's work grows with the number of new tuples that it picks.
         """
-        return 2000 + 40 * int(self.size)
+        return 1600 + 32 * int(self.size)
 
     def _new_base_tuple_constraints(self) -> list[Constraint]:
         """Return the constraints of the free lanes, then those of the free tiles.

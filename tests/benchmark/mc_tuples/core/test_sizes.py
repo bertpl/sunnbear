@@ -85,6 +85,17 @@ def test_lhs_lane_edges_bound_the_values_that_lhs_lane_indices_puts_in_each_lane
     assert MCTuplesSize.SIZE_16.lhs_lane_indices((lows + highs) / 2).tolist() == [0, 5, 15]
 
 
+def test_lhs_sub_lane_edges_divide_an_lhs_lane_into_equal_sub_lanes():
+    """With 4 sub-lanes per LHS lane of size 16, sub-lane 0 of LHS lane 0 and sub-lane 3 of LHS lane 5 each span a
+    quarter of their lane, and the last sub-lane ends exactly on its lane's upper edge."""
+    # --- act --------------------------
+    lows, highs = MCTuplesSize.SIZE_16.lhs_sub_lane_edges(np.array([0, 5]), np.array([0, 3]), 4)
+
+    # --- assert -----------------------
+    assert (lows * 16).tolist() == [0, 5.75]
+    assert (highs * 16).tolist() == [0.25, 6]
+
+
 @pytest.mark.parametrize(
     "size, n_lower_half_lhs_lanes, n_tiles_per_axis",
     [(MCTuplesSize.SIZE_4, 2, 2), (MCTuplesSize.SIZE_64, 32, 8), (MCTuplesSize.SIZE_1024, 512, 32)],

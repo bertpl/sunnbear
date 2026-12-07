@@ -77,7 +77,7 @@ def test_select_spread_grid_cells_with_corners(shape, n_selected):
         ((7,), 3),
         ((5, 7), 35),
         ((20, 25, 30), 1000),
-        # an axis of length 1, on which every cell has index 0
+        # axis 0 has length 1, so every cell has index 0 on it
         ((1, 5), 3),
         ((1, 1), 1),
     ],
