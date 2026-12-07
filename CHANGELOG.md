@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix formula f1.99.3.1.6 raising `ZeroDivisionError` at its pole
+
 ### Security
 
 ## 0.4.30 (2026-12-07)
