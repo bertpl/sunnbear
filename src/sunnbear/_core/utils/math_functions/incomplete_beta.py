@@ -4,9 +4,11 @@
 ``B(a, b)``. Both functions take ``a > 0``, ``b > 0`` and ``0 <= x <= 1``, and return NaN outside that domain.
 
 The complement is the same function with ``a`` and ``b`` exchanged and ``x`` replaced by ``1 - x``:
-``1 - I_x(a, b) = I_(1-x)(b, a)``. Where its value is small, each function computes that value directly, not as 1 minus
-the other function, so that it keeps its relative precision there; a caller that needs ``1 - I_x(a, b)`` next to
-``I = 1`` calls the complement, because the subtraction would cancel.
+``1 - I_x(a, b) = I_(1-x)(b, a)``.
+
+Where the value of a function is small, that function computes the value directly, not as 1 minus the other function,
+so that the value keeps its relative precision there; a caller that needs ``1 - I_x(a, b)`` next to ``I = 1`` calls the
+complement, because the subtraction would cancel.
 
 The arguments select 1 of 3 methods:
 
@@ -38,9 +40,9 @@ _MAX_N_STEPS = 300
 _BIG = 4.503599627370496e15  # 2^52
 _BIGINV = 2.22044604925031308085e-16  # 2^-52
 
-# `_log_beta` uses the asymptotic expansion where the larger argument exceeds this value and this multiple of the
-# smaller one.
-_LOG_BETA_ASYMPTOTIC_FACTOR = 1e6
+# `_log_beta` uses the asymptotic expansion where the larger argument exceeds both this constant and this constant times
+# the smaller argument.
+_LOG_BETA_ASYMPTOTIC_THRESHOLD = 1e6
 
 
 # ==================================================================================================
@@ -59,8 +61,8 @@ def regularized_incomplete_beta(a: float, b: float, x: float) -> float:
 def regularized_incomplete_beta_complement(a: float, b: float, x: float) -> float:
     """Return ``1 - I_x(a, b)``, for ``a > 0``, ``b > 0`` and ``0 <= x <= 1``.
 
-    Where the complement is small, the function computes it without subtracting ``I`` from 1, so that it keeps its
-    relative precision. Outside that domain the function returns NaN.
+    Outside that domain the function returns NaN. Where the complement is small, the function computes it without
+    subtracting ``I`` from 1, so that it keeps its relative precision.
     """
     return _regularized_incomplete_beta_given_x_and_xc(b, a, 1.0 - x, x)
 
@@ -89,7 +91,8 @@ def _regularized_incomplete_beta_given_x_and_xc(a: float, b: float, x: float, xc
             t = _by_power_series(b, a, xc)
         else:
             t = _by_continued_fraction(b, a, xc, x)
-        # where t is negligible, the value is 1 - _MACHEP, the largest float64 below 1, not 1
+        # where t is negligible, the value is 1 - _MACHEP, the largest float64 below 1, so that I_x(a, b) stays below 1
+        # for every x below 1
         if t <= _MACHEP:
             return 1.0 - _MACHEP
         else:
@@ -164,11 +167,12 @@ def _by_continued_fraction(a: float, b: float, x: float, xc: float) -> float:
 
 @numba.njit
 def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) -> float:
-    """Return the value of 1 of the 2 continued fractions of the incomplete beta function at ``z``.
+    """Return the value at ``z`` of 1 of the 2 continued fractions of the incomplete beta function.
 
-    The 2 fractions share their recurrence and differ in 2 of its 8 coefficients. Each step of the loop adds 2 partial
-    quotients. A step whose denominator or whose numerator is 0 gives no convergent: it leaves the value as it is and
-    counts as not converged.
+    ``z`` is ``x`` for the fraction in ``x`` (`is_fraction_in_x`), and ``x/(1 - x)`` for the other fraction. The 2
+    fractions share their recurrence and differ only in the coefficients ``k2`` and ``k6``. Each step of the loop adds
+    2 partial quotients. A step whose denominator or whose numerator is 0 gives no convergent: the step keeps the
+    previous convergent and counts as not converged.
     """
     if is_fraction_in_x:
         k2 = a + b
@@ -263,7 +267,7 @@ def _log_beta(a: float, b: float) -> float:
     """Return the logarithm of the beta function ``B(a, b)``, for ``a > 0`` and ``b > 0``."""
     if a < b:
         a, b = b, a
-    if a > _LOG_BETA_ASYMPTOTIC_FACTOR * b and a > _LOG_BETA_ASYMPTOTIC_FACTOR:
+    if a > _LOG_BETA_ASYMPTOTIC_THRESHOLD * b and a > _LOG_BETA_ASYMPTOTIC_THRESHOLD:
         # lgamma(a + b) - lgamma(a) would cancel, so log B comes from its expansion in b/a and (1 - b)/a
         t = b / a
         u = (1.0 - b) / a

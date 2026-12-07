@@ -12,6 +12,7 @@ from sunnbear._core.utils.math_functions import (
     bessel_y0,
     bessel_y1,
     expm1_minus_argument,
+    log1p_minus_argument,
     logistic,
     noise,
     normal_cdf,
@@ -192,6 +193,20 @@ def test_function_agrees_with_mpmath_on_both_sides_of_its_switch(function, mpmat
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
+
+
+@pytest.mark.parametrize("x", [-0.9, -0.5, -0.3, -1e-9, 0.0, 1e-9, 0.3, 0.5, 4.0])
+def test_log1p_minus_argument_agrees_with_mpmath(x):
+    """`log1p_minus_argument` is within 1e-15 of mpmath's value, relatively, on both sides of its switch at 0.5."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.log1p(mpmath.mpf(x)) - mpmath.mpf(x))
+
+    # --- act --------------------------
+    value = log1p_minus_argument(x)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-15, abs=0.0)
 
 
 @pytest.mark.parametrize("x", [-0.5, -7.0, -12.0])

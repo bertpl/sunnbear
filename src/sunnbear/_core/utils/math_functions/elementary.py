@@ -59,15 +59,15 @@ def expm1_minus_argument(t: float) -> float:
 # the sum, and up to `_MAX_N_TERMS_OF_LOG1P_SERIES` terms at most.
 _HIGHEST_ABS_X_OF_LOG1P_SERIES = 0.5
 _MAX_N_TERMS_OF_LOG1P_SERIES = 500
-_HALF_MACHINE_EPSILON = 2.0**-53
+_MACHEP = 2.0**-53
 
 
 @numba.njit
 def log1p_minus_argument(x: float) -> float:
     """Return ``log(1 + x) - x`` with full precision, also next to ``x = 0``, where ``log1p(x) - x`` would cancel.
 
-    Next to 0, ``log(1 + x) - x`` is the Taylor series ``-x^2/2 + x^3/3 - ...``; elsewhere ``log1p(x) - x``, which then
-    loses at most a few bits.
+    For ``|x| < 0.5`` the function sums the Taylor series ``-x^2/2 + x^3/3 - ...`` of ``log(1 + x) - x``; elsewhere it
+    computes ``log1p(x) - x``, which then loses at most a few bits.
     """
     if abs(x) < _HIGHEST_ABS_X_OF_LOG1P_SERIES:
         xfac = x
@@ -78,7 +78,7 @@ def log1p_minus_argument(x: float) -> float:
             term = xfac / n
             res += term
             n += 1
-            if abs(term) < _HALF_MACHINE_EPSILON * abs(res) or n >= _MAX_N_TERMS_OF_LOG1P_SERIES:
+            if abs(term) < _MACHEP * abs(res) or n >= _MAX_N_TERMS_OF_LOG1P_SERIES:
                 break
         return res
     else:

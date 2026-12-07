@@ -18,22 +18,22 @@ _ARGUMENTS = [(a, b, x) for a in _A_AND_B_VALUES for b in _A_AND_B_VALUES for x 
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_arguments",
+    "function, to_mpmath_arguments",
     [
         (regularized_incomplete_beta, lambda a, b, x: (a, b, x)),
         (regularized_incomplete_beta_complement, lambda a, b, x: (b, a, 1 - x)),
     ],
 )
 @pytest.mark.parametrize("a, b, x", _ARGUMENTS)
-def test_regularized_incomplete_beta_agrees_with_mpmath(function, mpmath_arguments, a, b, x):
+def test_regularized_incomplete_beta_agrees_with_mpmath(function, to_mpmath_arguments, a, b, x):
     """Each function is within 2e-12 of mpmath's value, relatively, also far in a tail.
 
-    mpmath computes the complement as ``I_(1-x)(b, a)`` with an exact ``1 - x``, as an integral from 0, which keeps its
-    digits where it is small.
+    mpmath computes the complement as ``I_(1-x)(b, a)``, an integral from 0 with an exact ``1 - x``, so it keeps the
+    complement's digits where the complement is small.
     """
     # --- arrange ----------------------
     with mpmath.workdps(60):
-        mpmath_a, mpmath_b, mpmath_x = mpmath_arguments(a, b, mpmath.mpf(x))
+        mpmath_a, mpmath_b, mpmath_x = to_mpmath_arguments(a, b, mpmath.mpf(x))
         expected = float(mpmath.betainc(mpmath_a, mpmath_b, 0, mpmath_x, regularized=True))
 
     # --- act --------------------------
@@ -102,7 +102,7 @@ def test_regularized_incomplete_beta_underflows_to_0():
         (1.0, -11.0, 0.5, 2047 / 11264),
     ],
 )
-def test_continued_fraction_goes_on_past_a_step_without_a_convergent(a, b, z, expected):
+def test_continued_fraction_skips_a_step_without_a_convergent(a, b, z, expected):
     """The continued fraction in ``x`` skips a step whose denominator or numerator is 0, and still converges.
 
     The expected value is ``a`` times the integral of ``t^(a-1)*(1-t)^(b-1)`` from 0 to ``z``, divided by

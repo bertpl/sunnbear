@@ -6,7 +6,6 @@ from scipy import special
 
 from sunnbear._core.utils.math_functions import (
     incomplete_gamma,
-    log1p_minus_argument,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
 )
@@ -63,7 +62,7 @@ def test_regularized_incomplete_gamma_agrees_with_scipy(function, scipy_function
         (2.0, math.inf),
     ],
 )
-def test_regularized_incomplete_gamma_at_domain_edge(function, scipy_function, a, x):
+def test_regularized_incomplete_gamma_outside_open_domain(function, scipy_function, a, x):
     """Each function returns SciPy's value where an argument is 0 or infinite, and NaN outside its domain."""
     # --- arrange ----------------------
     expected = float(scipy_function(a, x))
@@ -99,20 +98,6 @@ def test_asymptotic_series_stops_at_its_smallest_term(is_complement, scipy_funct
     assert value == pytest.approx(expected, rel=1e-9, abs=0.0)
 
 
-@pytest.mark.parametrize("x", [-0.9, -0.5, -0.3, -1e-9, 0.0, 1e-9, 0.3, 0.5, 4.0])
-def test_log1p_minus_argument_agrees_with_mpmath(x):
-    """`log1p_minus_argument` is within 1e-15 of mpmath's value, relatively, on both sides of its switch at 0.5."""
-    # --- arrange ----------------------
-    with mpmath.workdps(40):
-        expected = float(mpmath.log1p(mpmath.mpf(x)) - mpmath.mpf(x))
-
-    # --- act --------------------------
-    value = log1p_minus_argument(x)
-
-    # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=1e-15, abs=0.0)
-
-
 @pytest.mark.parametrize("x", [-0.5, -0.3, -1e-12, 0.0, 1e-12, 0.5, 0.7, 1.0, 1.3, 1.5, 6.0])
 def test_log_gamma_1p_agrees_with_mpmath(x):
     """`_log_gamma_1p` is within 4e-15 of mpmath's value, relatively, next to its zeros at 0 and 1 and far from them."""
@@ -141,8 +126,8 @@ def test_zeta_at_integers_are_mpmath_values():
     assert zeta_after_table == 1.0
 
 
-def test_continued_fraction_skips_a_denominator_of_0():
-    """The continued fraction of ``Q`` goes on past a step whose denominator is 0, and still converges.
+def test_continued_fraction_skips_a_step_without_a_convergent():
+    """The continued fraction of ``Q`` skips a step whose denominator is 0, and still converges.
 
     At ``a = 2.75`` and ``x = 0.25``, the first denominator of the recurrence is exactly 0. The 2 public functions never
     use the fraction there, because ``x`` lies below ``a``.

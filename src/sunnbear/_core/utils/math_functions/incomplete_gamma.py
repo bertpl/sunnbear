@@ -4,9 +4,11 @@
 ``Q(a, x) = 1 - P(a, x)`` is the same integral from ``x`` to infinity. Both functions take ``a >= 0`` and ``x >= 0``,
 and return NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
 
-Where its value is small, each function computes that value directly, not as 1 minus the other function, so that it
-keeps its relative precision there; a caller that needs ``1 - P(a, x)`` next to ``P = 1`` calls the complement, because
-the subtraction would cancel. The arguments select 1 of 4 methods:
+Where the value of a function is small, that function computes the value directly, not as 1 minus the other function,
+so that the value keeps its relative precision there; a caller that needs ``1 - P(a, x)`` next to ``P = 1`` calls the
+complement, because the subtraction would cancel.
+
+The arguments select 1 of 4 methods:
 
 - a power series of ``P``, where ``x`` is small against ``a``;
 - a power series of ``Q``, where ``a`` and ``x`` are both small;
@@ -29,11 +31,11 @@ from .incomplete_gamma_asymptotic_coefficients import ASYMPTOTIC_SERIES_COEFFICI
 _MACHEP = 1.1102230246251565404236316680908203125e-16  # 2^-53
 _MAXLOG = 7.097827128933839730962063185871e2  # log of the largest float64
 _EULER = 0.577215664901532860606512090082402431  # Euler's constant
-# From this a on, a*log(x) and lgamma(a) can overflow.
+# From this value of a on, a*log(x) and lgamma(a) can overflow.
 _LOWEST_A_OF_OVERFLOW = sys.float_info.max / _MAXLOG
 
-# These bound the region of the asymptotic series: a above `_SMALL_A` with |x - a|/a below `_SMALL_A_RATIO`, or a above
-# `_LARGE_A` with |x - a|/a below `_LARGE_A_RATIO_TIMES_SQRT_A/sqrt(a)`.
+# These 4 constants bound the region where the functions use the asymptotic series: a above `_SMALL_A` with |x - a|/a
+# below `_SMALL_A_RATIO`, or a above `_LARGE_A` with |x - a|/a below `_LARGE_A_RATIO_TIMES_SQRT_A/sqrt(a)`.
 _SMALL_A = 20.0
 _LARGE_A = 200.0
 _SMALL_A_RATIO = 0.3
@@ -47,9 +49,9 @@ _BIG = 4.503599627370496e15  # 2^52
 _BIGINV = 2.22044604925031308085e-16  # 2^-52
 
 # fmt: off
-# `_LANCZOS_G` and the 2 coefficient tuples define the Lanczos approximation of the gamma function with 13 terms, in the
-# form that is scaled by exp(-g), where g is `_LANCZOS_G`. Each tuple holds a polynomial's coefficients from the highest
-# power down.
+# `_LANCZOS_G` and the 2 coefficient tuples define the Lanczos approximation of the gamma function with 13 terms, with
+# the Lanczos sum multiplied by exp(-g), where g is `_LANCZOS_G`. Each tuple holds a polynomial's coefficients from the
+# highest power down.
 _LANCZOS_G = 6.024680040776729583740234375
 _LANCZOS_NUM = (
     0.006061842346248906525783753964555936883222, 0.5098416655656676188125178644804694509993,
@@ -89,15 +91,15 @@ _ZETA_AT_INTEGERS = (
 def regularized_incomplete_gamma(a: float, x: float) -> float:
     """Return ``P(a, x)``, the regularized lower incomplete gamma function, for ``a >= 0`` and ``x >= 0``.
 
-    It returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
+    The function returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
     """
     if not (0.0 < a < math.inf and 0.0 < x < math.inf):
         return _value_outside_open_domain(a, x)
     elif _is_in_asymptotic_region(a, x):
         return _by_asymptotic_series(a, x, False)
     elif (x > 1.0 and x > a) or a < _MACHEP:
-        # P is not small here, so the subtraction does not cancel: for a tiny a, Q is about a*E1(x) (DLMF 8.4.4), at
-        # most about 746*a at the smallest positive float64 x
+        # P is not small here, so the subtraction does not cancel. For a tiny a, Q is about a*E1(x) (DLMF 8.4.4), which
+        # is at most about 746*a even at the smallest positive float64 x, so P is close to 1.
         return 1.0 - regularized_incomplete_gamma_complement(a, x)
     else:
         return _by_power_series(a, x)
@@ -107,8 +109,8 @@ def regularized_incomplete_gamma(a: float, x: float) -> float:
 def regularized_incomplete_gamma_complement(a: float, x: float) -> float:
     """Return ``Q(a, x) = 1 - P(a, x)``, the regularized upper incomplete gamma function, for ``a >= 0`` and ``x >= 0``.
 
-    Where ``Q`` is small, the function computes it without subtracting ``P`` from 1, so that it keeps its relative
-    precision. It returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
+    The function returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite. Where ``Q`` is
+    small, the function computes it without subtracting ``P`` from 1, so that it keeps its relative precision.
     """
     if not (0.0 < a < math.inf and 0.0 < x < math.inf):
         return 1.0 - _value_outside_open_domain(a, x)
@@ -208,7 +210,7 @@ def _complement_by_power_series(a: float, x: float) -> float:
     logx = math.log(x)
     term = -math.expm1(a * logx - _log_gamma_1p(a))
     if a < _MACHEP:
-        # 1/Gamma(a) is a to float64's precision here (DLMF 5.7.1)
+        # 1/Gamma(a) and a agree to float64's precision here (DLMF 5.7.1)
         return term - math.exp(a * logx) * a * total
     else:
         return term - math.exp(a * logx - math.lgamma(a)) * total
@@ -324,7 +326,7 @@ def _power_exp_over_gamma(a: float, x: float) -> float:
     """
     if abs(a - x) > 0.4 * abs(a):
         if a < _MACHEP:
-            # 1/Gamma(a) is a to float64's precision here (DLMF 5.7.1); exp(-lgamma(a)) would lose precision
+            # 1/Gamma(a) and a agree to float64's precision here (DLMF 5.7.1); exp(-lgamma(a)) would lose precision
             return math.exp(a * math.log(x) - x) * a
         elif a >= _LOWEST_A_OF_OVERFLOW:
             return 0.0
@@ -349,9 +351,10 @@ def _power_exp_over_gamma(a: float, x: float) -> float:
 
 @numba.njit
 def _lanczos_sum_expg_scaled(x: float) -> float:
-    """Return the Lanczos sum at ``x``, scaled by ``exp(-g)``: the ratio of 2 polynomials of degree 12.
+    """Return the Lanczos sum at ``x``, scaled by ``exp(-g)``.
 
-    Above ``|x| = 1`` the function evaluates both polynomials in ``1/x``, so that no power of ``x`` overflows.
+    The sum is the ratio of the polynomials of `_LANCZOS_NUM` and `_LANCZOS_DENOM`. Above ``|x| = 1`` the function
+    evaluates both polynomials in ``1/x``, so that no power of ``x`` overflows.
     """
     if abs(x) > 1.0:
         y = 1.0 / x

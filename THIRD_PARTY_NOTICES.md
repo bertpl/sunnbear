@@ -43,9 +43,17 @@ SOFTWARE.
   - `incomplete_beta.py`: `regularized_incomplete_beta` and `regularized_incomplete_beta_complement`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:
   - at commit `473a8f81df855a1426d5148448babcbcb7696403`: the functions `j0`, `y0`, `j1` and `y1` of `j0.h` and `j1.h`, with `polevl` and `p1evl` of `polevl.h`;
-  - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`: the functions `igam` and `igamc` of `igam.h`, with the table of `igam_asymp_coeff.h`, `log1pmx` and `lgam1p` of `unity.h`, and `ratevl` of `polevl.h`; and the function `incbet` of `incbet.h`, with `beta` and `lbeta` of `beta.h`.
+  - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`:
+    - the functions `igam` and `igamc` of `igam.h`, with the table of `igam_asymp_coeff.h`;
+    - `log1pmx` and `lgam1p` of `unity.h`, and `ratevl` of `polevl.h`;
+    - the function `incbet` of `incbet.h`, with `beta` and `lbeta` of `beta.h`.
 
-  SciPy's developers translated these files into C++ from the Cephes Math Library, apart from the asymptotic series of `igam.h` with its table, and `log1pmx` and `lgam1p`, which are SciPy's own additions. The translated files keep their Cephes header, such as "Cephes Math Library Release 2.8: June, 2000. Copyright 1984, 1987, 1989, 2000 by Stephen L. Moshier" in `j0.h`.
+  SciPy's developers translated these files into C++ from the Cephes Math Library, apart from SciPy's own additions:
+  - the asymptotic series of `igam.h` with its table, and its series of `igamc` for small arguments;
+  - `log1pmx` and `lgam1p` of `unity.h`;
+  - `ratevl` of `polevl.h`.
+
+  The translated files keep their Cephes header, such as "Cephes Math Library Release 2.8: June, 2000. Copyright 1984, 1987, 1989, 2000 by Stephen L. Moshier" in `j0.h`.
 - **License:** BSD 3-Clause:
 
 ```text
