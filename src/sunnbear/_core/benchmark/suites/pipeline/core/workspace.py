@@ -4,7 +4,8 @@ The workspace directory holds:
 
 - under ``manifests``, the `PipelineStageManifest` of each stage that ran, as a JSON file named after the stage's
   `PipelineStageId`;
-- under ``benchmark_suites_build_details``, the files of the run's build details.
+- under ``benchmark_suites_build_details``, the files of the run's build details;
+- ``progress.json``, the run's latest `PipelineProgress`, rewritten while the run goes on.
 
 Every file is written under a temporary name and then renamed, so a file under its final name is always complete.
 """
@@ -14,10 +15,12 @@ import shutil
 from collections.abc import Mapping
 from pathlib import Path
 
+from .progress import PipelineProgress
 from .stage_manifest import PipelineStageManifest
 
 _MANIFESTS_DIR_NAME = "manifests"
 _BUILD_DETAILS_DIR_NAME = "benchmark_suites_build_details"
+_PROGRESS_FILE_NAME = "progress.json"
 _MANIFEST_FILE_SUFFIX = ".json"
 _TEMPORARY_FILE_SUFFIX = ".tmp"
 
@@ -26,7 +29,10 @@ _TEMPORARY_FILE_SUFFIX = ".tmp"
 #  PipelineWorkspace
 # ==================================================================================================
 class PipelineWorkspace:
-    """`PipelineWorkspace` writes the workspace's manifests and build details, and reads the build details back."""
+    """`PipelineWorkspace` writes the workspace's manifests, progress file and build details.
+
+    `PipelineWorkspace` also reads back the progress file and the build details.
+    """
 
     def __init__(self, path: Path) -> None:
         """Create a workspace for the directory at `path`, which need not exist yet."""
@@ -40,6 +46,15 @@ class PipelineWorkspace:
         manifest_file = self.path / _MANIFESTS_DIR_NAME / f"{manifest.stage_id}{_MANIFEST_FILE_SUFFIX}"
         manifest_json = json.dumps(manifest.model_dump(mode="json"), sort_keys=True, indent=2) + "\n"
         self._write_atomically(manifest_file, manifest_json.encode())
+
+    def write_progress(self, progress: PipelineProgress) -> None:
+        """Write `progress` to the progress file, replacing the progress written before."""
+        progress_json = json.dumps(progress.model_dump(mode="json"), sort_keys=True, indent=2) + "\n"
+        self._write_atomically(self.path / _PROGRESS_FILE_NAME, progress_json.encode())
+
+    def read_progress(self) -> PipelineProgress:
+        """Return the `PipelineProgress` in the progress file."""
+        return PipelineProgress.model_validate_json((self.path / _PROGRESS_FILE_NAME).read_text())
 
     def write_build_details_files(self, files: Mapping[str, bytes]) -> None:
         """Write the files of a run's build details, given as file names mapped to their contents.

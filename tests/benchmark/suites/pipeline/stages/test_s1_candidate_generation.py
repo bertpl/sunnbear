@@ -2,7 +2,7 @@
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.stages import CandidateGenerationStage
 from sunnbear._core.benchmark.suites.pipeline.state import IntervalBounds, PipelineState
 from sunnbear._core.problems.core import FormulaRegistry
@@ -26,7 +26,9 @@ def test_the_candidates_are_added_formula_by_formula_in_the_given_order(formula_
 
     # --- act --------------------------
     CandidateGenerationStage(formulas).run(
-        state.create_state_accessor(PipelineStageId.CANDIDATE_GENERATION), worker_pool=WorkerPool(n_workers=1)
+        state.create_state_accessor(PipelineStageId.CANDIDATE_GENERATION),
+        worker_pool=WorkerPool(n_workers=1),
+        progress_tracker=PipelineProgressTracker(),
     )
 
     # --- assert -----------------------

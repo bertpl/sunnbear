@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateValidationStateAccessor
 from sunnbear._core.utils.worker_pool import WorkerPool
 
@@ -21,7 +21,13 @@ class CandidateValidationStage(PipelineStage[CandidateValidationStateAccessor]):
 
     stage_id = PipelineStageId.CANDIDATE_VALIDATION
 
-    def run(self, state_accessor: CandidateValidationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CandidateValidationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Reject each candidate at its first failed check, then store the c-range of each candidate that passes.
 
         The checks run in order, and each runs only on the candidates that passed the checks before it. The checks
@@ -42,6 +48,7 @@ class CandidateValidationStage(PipelineStage[CandidateValidationStateAccessor]):
                 problem_id_key=lambda problem_id: problem_id,
                 build_task=lambda batch: FunctionEvaluatingChecksTask(problem_ids=batch),
                 worker_pool=worker_pool,
+                progress_tracker=progress_tracker,
             )
         )
 

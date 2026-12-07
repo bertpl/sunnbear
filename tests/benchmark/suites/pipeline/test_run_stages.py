@@ -5,6 +5,8 @@
 - a rerun replaces the manifests and leaves no temporary files;
 - stages out of run order are refused;
 - a stage that raises `PipelineStopError` ends the run, which returns the stop with the earlier stages' manifests;
+- the progress file records each finished stage and the stage that stopped the run, and each finished stage's
+  manifest reaches `on_stage_finished` before the next stage starts;
 - a stage that runs tasks in the worker pool gives the same information with 1 or 2 workers.
 """
 
@@ -13,9 +15,11 @@ from dataclasses import dataclass
 import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.core import (
+    PipelineProgressTracker,
     PipelineStage,
     PipelineStageId,
     PipelineStageManifest,
+    PipelineStageStatus,
     PipelineStop,
     PipelineStopError,
     PipelineWorkspace,
@@ -41,7 +45,13 @@ class _ExampleGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
 
-    def run(self, state_accessor: CandidateGenerationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CandidateGenerationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Add the candidates, each on ``[-1, 1]``."""
         state_accessor.add_candidates(dict.fromkeys(_PROBLEM_IDS, IntervalBounds(a=-1.0, b=1.0)))
 
@@ -67,7 +77,13 @@ class _ExampleValidationStage(PipelineStage[CandidateValidationStateAccessor]):
         """Return an example parameter."""
         return {"n_rejected": 1}
 
-    def run(self, state_accessor: CandidateValidationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CandidateValidationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Reject the first candidate; compute the c-range of the n-th candidate in a task, as ``[-n, n]``."""
         [rejected_problem_id, *kept_problem_ids] = state_accessor.remaining_problem_ids
         state_accessor.reject(rejected_problem_id, "example_reason")
@@ -86,19 +102,30 @@ class _ExampleStoppingStage(PipelineStage[CharacterizationStateAccessor]):
 
     stage_id = PipelineStageId.CHARACTERIZATION
 
-    def run(self, state_accessor: CharacterizationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CharacterizationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Raise `PipelineStopError`, which names the number of candidates."""
         raise PipelineStopError(f"{len(state_accessor.remaining_problem_ids)} candidates are too few.")
 
 
 def test_the_stages_run_in_order_and_their_manifests_are_written(tmp_path):
     """Each manifest file holds its stage's manifest, which counts the candidates at the stage's start and end and
-    records its parameters; the run's build details hold the stages' information."""
+    records its parameters; the run's build details hold the stages' information. Each manifest reaches
+    `on_stage_finished` as its stage finishes, and the progress file records both stages as finished."""
+    # --- arrange ----------------------
+    finished_manifests = []
+
     # --- act --------------------------
     result = run_stages(
         PipelineWorkspace(tmp_path),
         [_ExampleGenerationStage(), _ExampleValidationStage()],
         worker_pool=_IN_PROCESS_WORKER_POOL,
+        on_stage_finished=finished_manifests.append,
     )
 
     # --- assert -----------------------
@@ -114,6 +141,12 @@ def test_the_stages_run_in_order_and_their_manifests_are_written(tmp_path):
         _PROBLEM_IDS[1]: CRange(c_min=-1.0, c_max=1.0),
         _PROBLEM_IDS[2]: CRange(c_min=-2.0, c_max=2.0),
     }
+    assert finished_manifests == list(result.manifests)
+    progress = PipelineWorkspace(tmp_path).read_progress()
+    assert [(stage.stage_id, stage.status, stage.n_candidates_out) for stage in progress.stages] == [
+        (PipelineStageId.CANDIDATE_GENERATION, PipelineStageStatus.FINISHED, 3),
+        (PipelineStageId.CANDIDATE_VALIDATION, PipelineStageStatus.FINISHED, 2),
+    ]
 
 
 def test_a_rerun_replaces_the_manifests_and_leaves_no_temporary_files(tmp_path):
@@ -144,6 +177,7 @@ def test_a_rerun_replaces_the_manifests_and_leaves_no_temporary_files(tmp_path):
     assert sorted(path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*.*")) == [
         *(f"benchmark_suites_build_details/{name}" for name in build_details_files),
         *(f"manifests/{stage_id}.json" for stage_id in stage_ids),
+        "progress.json",
     ]
 
 
@@ -156,7 +190,7 @@ def test_stages_out_of_run_order_are_refused(tmp_path):
 
 def test_a_stage_that_raises_a_pipeline_stop_error_ends_the_run(tmp_path):
     """The stopping stage writes no manifest; the result holds the earlier stages' manifests and the stop, with the
-    stopping stage's id and the error's message."""
+    stopping stage's id and the error's message. The progress file records the stopping stage as stopped."""
     # --- act --------------------------
     result = run_stages(
         PipelineWorkspace(tmp_path),
@@ -177,6 +211,12 @@ def test_a_stage_that_raises_a_pipeline_stop_error_ends_the_run(tmp_path):
         PipelineStageId.CANDIDATE_VALIDATION,
     )
     assert not (tmp_path / "manifests" / f"{PipelineStageId.CHARACTERIZATION}.json").exists()
+    progress = PipelineWorkspace(tmp_path).read_progress()
+    assert [stage.status for stage in progress.stages] == [
+        PipelineStageStatus.FINISHED,
+        PipelineStageStatus.FINISHED,
+        PipelineStageStatus.STOPPED,
+    ]
 
 
 def test_a_stage_that_runs_tasks_in_the_worker_pool_gives_the_same_information_with_1_or_2_workers(tmp_path):

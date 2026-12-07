@@ -13,7 +13,7 @@ import math
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     EDI_GPQ_LEVEL,
     SOLVERS_GPQ_LEVELS,
@@ -47,7 +47,7 @@ def _characterize(
         c_range=CRange(c_min=-0.5, c_max=0.5),
     )
     calls = record_calls(monkeypatch, CharacterizationStateAccessor, "set_characterization_results")
-    state.run_stage(stage, worker_pool=WorkerPool(n_workers=1))
+    state.run_stage(stage, worker_pool=WorkerPool(n_workers=1), progress_tracker=PipelineProgressTracker())
     [(results,)] = calls
     return state, results
 
@@ -140,7 +140,7 @@ def test_the_stage_gives_the_same_results_with_1_or_2_workers():
                 CandidateValidationStage(),
                 CharacterizationStage(PipelineFidelity.LOW.characterization_settings),
             ]:
-                state.run_stage(stage, worker_pool=worker_pool)
+                state.run_stage(stage, worker_pool=worker_pool, progress_tracker=PipelineProgressTracker())
         accessor = state.create_state_accessor(PipelineStageId.SUITE_SELECTION)
         feature_matrices.append(accessor.candidate_pool().feature_matrix)
 

@@ -4,7 +4,7 @@ c-ranges of the valid candidates, and gives the same results with 1 or 2 workers
 import math
 from collections.abc import Sequence
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.stages import CandidateGenerationStage, CandidateValidationStage
 from sunnbear._core.benchmark.suites.pipeline.state import PipelineState
 from sunnbear._core.problems.core import CRange, Formula, FormulaRegistry, ProblemId
@@ -17,7 +17,7 @@ def _validate(formulas: Sequence[Formula], worker_pool: WorkerPool) -> tuple[Pip
     """Return the state after generation and validation of `formulas`' candidates, and the stored c-ranges."""
     state = PipelineState()
     for stage in [CandidateGenerationStage(formulas), CandidateValidationStage()]:
-        state.run_stage(stage, worker_pool=worker_pool)
+        state.run_stage(stage, worker_pool=worker_pool, progress_tracker=PipelineProgressTracker())
     return state, state.create_state_accessor(PipelineStageId.CHARACTERIZATION).c_ranges()
 
 

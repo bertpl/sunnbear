@@ -1,11 +1,12 @@
 """This module selects diverse candidates from a `CandidatePool` by max-div, and scores the diversity of candidates.
 
 `select_diverse_problem_ids` searches for the most diverse selection under quotas on groups of candidates, and
-`compute_diversity_score` scores a given set of candidates.
+`compute_diversity_score` scores a given set of candidates. `compute_search_iterations_per_worker` gives each max-div
+worker's budget of iterations in a search.
 
-Both use 1 objective, which `_build_max_div_problem` defines: the geometric mean, with equal weights, of the geometric
-mean separation under each of 2 distances, where a selected candidate's separation is its distance to the nearest
-other selected candidate:
+`select_diverse_problem_ids` and `compute_diversity_score` use 1 objective, which `_build_max_div_problem` defines:
+the geometric mean, with equal weights, of the geometric mean separation under each of 2 distances, where a selected
+candidate's separation is its distance to the nearest other selected candidate:
 
 - the L1 distance between the scaled feature vectors, in which every feature block has a mean pairwise L1 distance
   of 1;
@@ -25,6 +26,9 @@ The search is reproducible, because:
 - each worker has a budget of iterations, not of time, so the workers share their best selections at the same
   iteration counts in every run;
 - the workers' seeds derive from the given seed.
+
+Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
+number of rows grows only with the logarithm of the search's duration.
 """
 
 import warnings
@@ -81,6 +85,8 @@ def select_diverse_problem_ids(
     max-div meets every constraint that can be met. When the quotas cannot all be met, for example because a group
     holds fewer candidates than its quota's smallest count, max-div returns the selection that comes closest to them,
     and the returned `QuotaFulfillment`s show each quota that the selection misses.
+
+    The search prints max-div's tabular progress rows to stdout.
 
     Args:
         candidate_pool: The candidates to select from.
@@ -143,11 +149,16 @@ def select_diverse_problem_ids(
                 ParallelMaxDivSolverBuilder(max_div_problem)
                 .with_seed(seed)
                 .with_workers(
-                    iterations(max(1, iterations_per_candidate * len(problem_ids))), n_workers=SELECTION_N_WORKERS
+                    iterations(
+                        compute_search_iterations_per_worker(
+                            len(problem_ids), iterations_per_candidate=iterations_per_candidate
+                        )
+                    ),
+                    n_workers=SELECTION_N_WORKERS,
                 )
                 .build()
             )
-            i_selected = solver.solve(verbosity=Verbosity.SILENT).i_selected
+            i_selected = solver.solve(verbosity=Verbosity.TABULAR).i_selected
 
         # --- check and fulfillments -------------
         selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected))
@@ -161,6 +172,18 @@ def select_diverse_problem_ids(
             return selected_problem_ids, tuple(
                 count_quota.fulfillment(selected_problem_ids) for count_quota in count_quotas
             )
+
+
+# ==================================================================================================
+#  compute_search_iterations_per_worker
+# ==================================================================================================
+def compute_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
+    """Return the number of iterations per max-div worker of a `select_diverse_problem_ids` search.
+
+    The search runs among `n_candidates` candidates. The budget is `iterations_per_candidate` per candidate, and at
+    least 1 iteration.
+    """
+    return max(1, iterations_per_candidate * n_candidates)
 
 
 # ==================================================================================================
