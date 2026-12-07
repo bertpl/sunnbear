@@ -31,7 +31,7 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     The formula returns 0 where ``|x - c_scale*c|`` is below ``1e-100``, a band around the pole of order 3 at
     ``x = c_scale*c`` that holds every point at which the published function divides by 0 or overflows; everywhere else
-    it is the published function.
+    the formula equals the published function at ``x - c_scale*c``.
 
     The published test problem on ``[1e-05, 20]`` does not satisfy the benchmark suite inclusion conditions, because
     the published interval holds 2 roots, an even number, so that ``f(a)`` and ``f(b)`` have the same sign.
@@ -73,8 +73,8 @@ class ModifiedBurkardt2016ProblemP06(Formula):
     def parametrized_fun(x: float, c: float) -> float:
         """Evaluate f at ``x - c_scale*c``, with 0 around the pole; category 1 states the rule for ``c_scale``."""
         x = x - 10.0 * c
-        # The term 2/(100*x)**3 overflows below about 2e-105 and divides by 0 below about 1.7e-110; the guard's
-        # threshold 1e-100 lies above both.
+        # The term 2/(100*x)**3 overflows for |x| below about 2e-105, and divides by 0 for |x| below about 1.7e-110,
+        # where (100*x)**3 underflows to 0; the guard's threshold 1e-100 lies above both.
         if abs(x) < 1e-100:
             return 0.0
         else:
