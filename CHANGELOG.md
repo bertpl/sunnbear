@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the continuous probability densities to category 2, with 9 densities of whole-line support, 9 of half-line support and 5 of bounded support
 - Add `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, for a formula that shifts its function along the x-axis, or stretches it about an end of its domain when the shift would move that end toward the nearer bound of the interval
 
 ### Changed
