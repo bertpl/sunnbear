@@ -14,7 +14,15 @@ from sunnbear._core.utils.math_functions import (
 _A_AND_B_VALUES = [0.05, 0.5, 1.0, 2.0, 7.5, 31.6, 158.0, 500.0]
 # _X_VALUES reach both ends of [0, 1], and both sides of 0.95, up to which the power series is used.
 _X_VALUES = [1e-12, 1e-5, 0.01, 0.1, 0.3, 0.5, 0.7, 0.9, 0.96, 0.99, 1 - 1e-5, 1 - 1e-12]
-_ARGUMENTS = [(a, b, x) for a in _A_AND_B_VALUES for b in _A_AND_B_VALUES for x in _X_VALUES]
+# _ARGUMENTS holds every combination with the relative bound of its comparison. The bound is 2e-12, and 2e-11 where
+# an argument is 500: the functions then add logarithms of gamma values of up to 5900, and the rounding errors of those
+# logarithms, about 1e-12 each, carry over to the result.
+_ARGUMENTS = [
+    (a, b, x, 2e-11 if max(a, b) >= 500.0 else 2e-12)
+    for a in _A_AND_B_VALUES
+    for b in _A_AND_B_VALUES
+    for x in _X_VALUES
+]
 
 
 @pytest.mark.parametrize(
@@ -24,9 +32,9 @@ _ARGUMENTS = [(a, b, x) for a in _A_AND_B_VALUES for b in _A_AND_B_VALUES for x 
         (regularized_incomplete_beta_complement, lambda a, b, x: (b, a, 1 - x)),
     ],
 )
-@pytest.mark.parametrize("a, b, x", _ARGUMENTS)
-def test_regularized_incomplete_beta_agrees_with_mpmath(function, to_mpmath_arguments, a, b, x):
-    """Each function is within 2e-12 of mpmath's value, relatively, also far in a tail.
+@pytest.mark.parametrize("a, b, x, relative_bound", _ARGUMENTS)
+def test_regularized_incomplete_beta_agrees_with_mpmath(function, to_mpmath_arguments, a, b, x, relative_bound):
+    """Each function is within its relative bound of mpmath's value, also far in a tail.
 
     mpmath computes the complement as ``I_(1-x)(b, a)``, an integral from 0 with an exact ``1 - x``, so it keeps the
     complement's digits where the complement is small.
@@ -40,7 +48,7 @@ def test_regularized_incomplete_beta_agrees_with_mpmath(function, to_mpmath_argu
     value = function(a, b, x)
 
     # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=2e-12, abs=1e-300)
+    assert value == pytest.approx(expected, rel=relative_bound, abs=1e-300)
 
 
 @pytest.mark.parametrize("function", [regularized_incomplete_beta, regularized_incomplete_beta_complement])
