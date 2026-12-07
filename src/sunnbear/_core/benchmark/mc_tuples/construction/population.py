@@ -10,8 +10,8 @@ per max-div solve, all in the LHS cells of the size itself:
   cell.
 
 The cell selection's population holds the same number of candidates in every free cell, each at its own uniform random
-position inside its cell. Its starting selection then takes 1 of them in each of a list of LHS cells
-(`pick_1_in_each_lhs_cell`).
+position inside its cell. The cell selection's starting selection then takes 1 of them in each LHS cell that the caller
+names (`pick_1_in_each_lhs_cell`).
 
 A refinement's population holds each base tuple, followed by `n` candidates in a square around it. Along u and along v,
 the square's side is an interval of a given width in LHS lanes, centered on the base tuple and moved inward where it
@@ -141,8 +141,10 @@ class MCTuplesPopulation:
         """Draw `n_candidates_per_free_cell` candidates inside every free cell of `size`.
 
         `free_lanes` are LHS lanes of `size`, and `free_tiles` are tiles of `size`. A free cell is an LHS cell where 2
-        different free lanes cross, inside a free tile. The candidates of a free cell are consecutive, and the free
-        cells are ordered by their lane along u, then by their lane along v.
+        different free lanes cross, inside a free tile.
+
+        The candidates of a free cell are consecutive, and the free cells are ordered by their lane along u, then by
+        their lane along v.
         """
         u_lanes, v_lanes = (lanes.ravel() for lanes in np.meshgrid(free_lanes, free_lanes, indexing="ij"))
         is_free_cell = (u_lanes != v_lanes) & np.isin(size.tile_indices_of_lhs_cells(u_lanes, v_lanes), free_tiles)
@@ -164,10 +166,11 @@ class MCTuplesPopulation:
     ) -> "MCTuplesPopulation":
         """Return each base tuple of `base_tuple_array`, followed by candidates spread over a square around it.
 
-        Candidate `i * (n_candidates_per_base_tuple + 1)` is the base tuple `i` itself. The
-        `n_candidates_per_base_tuple` candidates up to the next base tuple lie in the square of base tuple `i`, spread
-        evenly over it; along each axis, the square is the interval that `MCTuplesSize.interval_in_lhs_lane` returns at
-        a width of `square_width_in_lanes` LHS lanes of `size`:
+        Candidate `i * (n_candidates_per_base_tuple + 1)` is the base tuple `i` itself.
+
+        The `n_candidates_per_base_tuple` candidates up to the next base tuple lie in the square of base tuple `i`,
+        spread evenly over it; along each axis, the square is the interval that `MCTuplesSize.interval_in_lhs_lane`
+        returns at a width of `square_width_in_lanes` LHS lanes of `size`:
 
         - the square's intervals along u and along v are each divided into `n_candidates_per_base_tuple` equal
           sub-intervals;

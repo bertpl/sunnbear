@@ -30,13 +30,6 @@ _ALL_LOWER_HALF_TILES = _SIZE.lower_half_tile_indices
 _BASE_TUPLE_ARRAY = np.array([[3.5, 400.25], [10.75, 2.5], [511.5, 255.9]]) / 1024
 
 
-def _cell_counts(population: MCTuplesPopulation, size: MCTuplesSize) -> np.ndarray:
-    """Return the number of candidates in each LHS cell of `size`, as a `(size, size)` array indexed by lane."""
-    counts = np.zeros((int(size), int(size)), dtype=np.int64)
-    np.add.at(counts, (size.lhs_lane_indices(population.u), size.lhs_lane_indices(population.v)), 1)
-    return counts
-
-
 # ==================================================================================================
 #  draw_1_in_each_lhs_cell and pick_1_in_each_lhs_cell
 # ==================================================================================================
@@ -87,7 +80,8 @@ def test_draw_in_free_cells_draws_the_given_number_in_every_off_diagonal_cell_of
     )
 
     # --- assert -----------------------
-    counts = _cell_counts(population, _SIZE)
+    counts = np.zeros((int(_SIZE), int(_SIZE)), dtype=np.int64)
+    np.add.at(counts, (_SIZE.lhs_lane_indices(population.u), _SIZE.lhs_lane_indices(population.v)), 1)
     free_cells = counts[np.ix_(_FREE_LANES, _FREE_LANES)]
     is_off_diagonal = ~np.eye(_FREE_LANES.size, dtype=bool)
     assert np.all(free_cells[is_off_diagonal] == n_candidates_per_free_cell)

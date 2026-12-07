@@ -12,7 +12,8 @@ and exactly 1 in each of its tiles (`MCTuplesSize`).
 named in parentheses, and each on the base tuples of the solve before it:
 
 1. the cell selection picks the new base tuples from a population in the free cells of [0, 0.5]^2: the LHS cells where
-   2 different lanes that the size below leaves free cross, inside a tile that it leaves free (`cell_selection`);
+   2 different free lanes cross, inside a free tile, where the free lanes and free tiles are those that the size below
+   leaves free (`cell_selection`);
 2. refinement 1 moves each new base tuple within its LHS cell of the size (`refinement`);
 3. refinement 2 moves each new base tuple within a smaller square around it, inside the same LHS cell (`refinement`).
 
@@ -78,10 +79,10 @@ def generate_mc_tuples(
     Each size's new base tuples come from 3 max-div solves:
 
     - the cell selection picks them from a random population with `n_cell_selection_candidates_per_free_cell`
-      candidate base tuples in each free cell of the size, the LHS cells that the cell selection can pick (an LHS cell
-      is the crossing of 2 LHS lanes of the size);
-    - refinement 1 moves each new base tuple within its LHS cell of the size: it picks 1 base tuple per new base
-      tuple among the base tuple itself and `n_refinement_candidates_per_base_tuple` random candidates that are spread
+      candidate base tuples in each free cell of the size; an LHS cell is the crossing of 2 LHS lanes of the size,
+      and a free cell is an LHS cell that the cell selection can pick;
+    - refinement 1 moves each new base tuple within its LHS cell of the size: for each new base tuple, it picks 1
+      among that base tuple itself and `n_refinement_candidates_per_base_tuple` random candidates that are spread
       evenly over that cell;
     - refinement 2 does the same in a smaller square around the base tuple that refinement 1 picked, inside the same
       LHS cell.
@@ -101,9 +102,8 @@ def generate_mc_tuples(
     Each solve runs `n_workers` max-div workers, and `MCTuplesIterationBudgets` sets the iterations of each worker from
     `iteration_budget_factor`.
 
-    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the
-    default `n_workers`, `n_cell_selection_candidates_per_free_cell` and `n_refinement_candidates_per_base_tuple`, and
-    the time grows in proportion to the factor.
+    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores when every other argument keeps its
+    default, and the time grows in proportion to the factor.
 
     A rerun with the same arguments gives the same set on any machine, because the budgets count iterations, not time.
 

@@ -168,7 +168,7 @@ DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE = {
 }
 
 
-def test_the_default_cases_name_every_size():
+def test_the_expected_default_n_candidates_per_free_cell_covers_every_size():
     """The cases of the default number of candidates per free cell cover every `MCTuplesSize`."""
     # --- act / assert -----------------
     assert set(DEFAULT_N_CANDIDATES_PER_FREE_CELL_BY_SIZE) == set(MCTuplesSize)

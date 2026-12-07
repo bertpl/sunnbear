@@ -3,22 +3,22 @@
 The cell selection (`cell_selection`) picks each new base tuple's LHS cell, but at the larger sizes its population
 holds few candidates per cell, so each new base tuple can still move to a better position within its cell.
 
-`_build_size` (`generate`) runs 1 refinement per square width, each on the base tuples of the solve before it, so a
-refinement with a square narrower than the LHS cell searches around the base tuple that the refinement before it
-picked.
+A refinement with a square narrower than the LHS cell searches around the base tuple that the solve before it picked.
 
 A refinement's population holds each new base tuple, followed by candidates spread evenly over a square around it,
 inside its LHS cell of the size (`MCTuplesPopulation.draw_in_squares_around`).
 
 Besides the weighted constraint that keeps the dummy rotational sibling tuple and the size below (`solve`), 1 constraint
-per new base tuple requires exactly 1 new base tuple among that base tuple and its candidates.
+per new base tuple requires exactly 1 selected candidate among that base tuple and its candidates.
 
 A base tuple that moves within its LHS cell of the size keeps its LHS lanes and its tile at that size, because a tile
 is made of whole LHS cells.
 
-It also ends at a position that the cell selection's population could have held, because the cell selection draws its
-candidates anywhere in a free cell. So the larger sizes, which are built afterward in the lanes and tiles that are then
-free, start from base tuples that the cell selection alone could have produced.
+A refined base tuple also ends at a position that the cell selection's population could have held, because the cell
+selection draws its candidates anywhere in a free cell.
+
+So each larger size, built afterward in the lanes and tiles that this size leaves free, starts from base tuples that the
+cell selection alone could have produced.
 
 max-div starts from the base tuples of the solve before, which the population holds, so a refinement ends with a score
 at least as high as the score of the solve before.
@@ -58,8 +58,9 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
     ) -> None:
         """Draw the population in the squares around the new base tuples of `previous_solve_result`.
 
-        `square_width_in_lanes` is the width of each square, in LHS lanes of the size, at most 1; at 1, a square is the
-        base tuple's LHS cell. Drawing the population advances `solve_settings.rng`.
+        `previous_solve_result` is the result of the solve before this one at `size`: its base tuples are the size
+        below's, then the new ones. `square_width_in_lanes` is the width of each square, in LHS lanes of the size, at
+        most 1; at 1, a square is the base tuple's LHS cell. Drawing the population advances `solve_settings.rng`.
         """
         self.n_candidates_per_base_tuple = n_candidates_per_base_tuple
         n_required_base_tuples = size.n_required // 4

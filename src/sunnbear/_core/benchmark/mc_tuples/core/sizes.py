@@ -126,7 +126,8 @@ class MCTuplesSize(IntEnum):
         the value's LHS lane.
 
         Every size is a power of 2, so an LHS lane's edges and a width of 1 lane are exact in float64, and an interval
-        never leaves its LHS lane.
+        of width 1 is exactly its LHS lane. The edges are clipped to the lane's edges, so an interval never leaves its
+        LHS lane.
         """
         lane_lows, lane_highs = self.lhs_lane_edges(self.lhs_lane_indices(values))
         width = width_in_lanes / int(self)
@@ -166,7 +167,7 @@ class MCTuplesSize(IntEnum):
         return lane_indices // (int(self) // self.n_tiles_per_axis)
 
     def tile_indices_of_lhs_cells(self, u_lane_indices: np.ndarray, v_lane_indices: np.ndarray) -> np.ndarray:
-        """Return the index of the tile that holds each LHS cell, `tile_indices` of the cell's lower corner.
+        """Return the index of the tile that holds each LHS cell: `tile_indices` of the cell's lower corner.
 
         LHS cell `i` is where LHS lane `u_lane_indices[i]` along u crosses LHS lane `v_lane_indices[i]` along v.
         """
