@@ -85,15 +85,26 @@ def test_lhs_lane_edges_bound_the_values_that_lhs_lane_indices_puts_in_each_lane
     assert MCTuplesSize.SIZE_16.lhs_lane_indices((lows + highs) / 2).tolist() == [0, 5, 15]
 
 
-def test_lhs_sub_lane_edges_divide_an_lhs_lane_into_equal_sub_lanes():
-    """With 4 sub-lanes per LHS lane of size 16, sub-lane 0 of LHS lane 0 and sub-lane 3 of LHS lane 5 each span a
-    quarter of their lane, and the last sub-lane ends exactly on its lane's upper edge."""
+@pytest.mark.parametrize(
+    "values_in_lanes, width_in_lanes, lows_in_lanes, highs_in_lanes",
+    [
+        ([5.5, 0.125, 7.875], 1.0, [5, 0, 7], [6, 1, 8]),  # the whole LHS lane
+        ([5.5], 0.25, [5.375], [5.625]),  # centered on the value
+        ([0.0625], 0.25, [0], [0.25]),  # moved up to the lane's lower edge
+        ([7.9375], 0.25, [7.75], [8]),  # moved down to the lane's upper edge
+    ],
+)
+def test_interval_in_lhs_lane_centers_an_interval_on_each_value_and_keeps_it_in_the_value_s_lane(
+    values_in_lanes, width_in_lanes, lows_in_lanes, highs_in_lanes
+):
+    """At size 16, an interval of a given width in LHS lanes lies centered on its value, or against the edge of the
+    value's LHS lane that it would pass; at a width of 1 it is the LHS lane."""
     # --- act --------------------------
-    lows, highs = MCTuplesSize.SIZE_16.lhs_sub_lane_edges(np.array([0, 5]), np.array([0, 3]), 4)
+    lows, highs = MCTuplesSize.SIZE_16.interval_in_lhs_lane(np.array(values_in_lanes) / 16, width_in_lanes)
 
     # --- assert -----------------------
-    assert (lows * 16).tolist() == [0, 5.75]
-    assert (highs * 16).tolist() == [0.25, 6]
+    assert (lows * 16).tolist() == lows_in_lanes
+    assert (highs * 16).tolist() == highs_in_lanes
 
 
 @pytest.mark.parametrize(

@@ -11,9 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Change `generate_mc_tuples` to refine each size's new tuples in 2 passes, and to give the larger sizes a larger share of its iterations; the same arguments give a different tuple set
+- Rename the arguments `n_population` and `n_refinement_random_candidates_per_cell` of `generate_mc_tuples` to `n_cell_selection_candidates_per_free_cell` and `n_refinement_candidates_per_base_tuple`; the first now counts candidates per cell
+
 ### Deprecated
 
 ### Removed
+
+- Remove `MCTuples.extended_by`
 
 ### Fixed
 

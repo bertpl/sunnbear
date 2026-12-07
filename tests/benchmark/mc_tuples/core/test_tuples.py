@@ -141,13 +141,3 @@ def test_entropy_stats_report_the_lowest_and_the_mean_entropy_per_axis():
     assert entropy_stats.min_entropy_bits_v == pytest.approx(min(compute_entropy_bits(x) for x in v))
     assert entropy_stats.mean_entropy_bits_v == pytest.approx(np.mean([compute_entropy_bits(x) for x in v]))
     assert entropy_stats.min_entropy_bits_v > 45
-
-
-def test_extended_by_appends_the_other_set_s_tuples():
-    """`extended_by` returns this set's tuples followed by the other set's, in order."""
-    # --- act --------------------------
-    extended = MCTuples([0.1, 0.2], [0.3, 0.4]).extended_by(MCTuples([0.5, 0.6], [0.7, 0.8]))
-
-    # --- assert -----------------------
-    assert extended.u.tolist() == [0.1, 0.2, 0.5, 0.6]
-    assert extended.v.tolist() == [0.3, 0.4, 0.7, 0.8]

@@ -1,4 +1,4 @@
-"""`MCTuplesSolve` is 1 max-div solve of a size: the cell selection or the refinement.
+"""`MCTuplesSolve` is 1 max-div solve of a size: the cell selection or a refinement.
 
 A candidate of the max-div problem is a base tuple, which stands for its 4 tuples (`rotations`), so a size of `S`
 tuples selects `S/4` base tuples. Each solve picks the size's new base tuples from its own population of candidates.
@@ -38,7 +38,7 @@ a constraint unmet, so `run` checks 2 things after every solve:
 - the size holds exactly 1 tuple in each of its LHS lanes and tiles.
 
 That check also covers each subclass's own constraints: a refinement that leaves 2 new base tuples in 1 LHS cell of
-the largest size puts 2 values in 1 LHS lane of the size.
+the size puts 2 values in 1 LHS lane of the size.
 """
 
 import warnings

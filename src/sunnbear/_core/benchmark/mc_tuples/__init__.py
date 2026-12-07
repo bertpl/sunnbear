@@ -8,7 +8,7 @@ The MC tuples are the (u, v) tuples that every Monte Carlo benchmark run samples
   `MIN_ENTROPY_BITS` is the lowest entropy, in bits, that `generate_mc_tuples` leaves in any value;
 - `generate_mc_tuples` constructs a nested set that is symmetric under rotations by 90 degrees around (0.5, 0.5), so
   every size's means are 0.5 on both axes, and every size holds exactly 1 tuple in each of its LHS lanes and tiles. It
-  runs 2 max-div solves per size (`construction`); `generate_mc_tuples_with_callback` runs the same construction from
+  runs 3 max-div solves per size (`construction`); `generate_mc_tuples_with_callback` runs the same construction from
   an `MCTuplesConstructionSettings`, and reports each size's `MCTuplesSizeResult`, which holds an
   `MCTuplesSolveResult` per solve;
 - `generate_mc_tuples` raises `MCTuplesConstructionError` when a size cannot meet its constraints;
@@ -19,8 +19,7 @@ The MC tuples are the (u, v) tuples that every Monte Carlo benchmark run samples
 
 from .artifact import MCTuplesDeclaration, load_mc_tuples
 from .construction import (
-    DEFAULT_N_POPULATION,
-    DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
+    DEFAULT_N_REFINEMENT_CANDIDATES_PER_BASE_TUPLE,
     DEFAULT_N_WORKERS,
     DEFAULT_SEED,
     MIN_ENTROPY_BITS,
