@@ -1,4 +1,4 @@
-"""`MCTuplesSolve` is the base class of a size's 2 max-div solves: the selection and the refinement.
+"""`MCTuplesSolve` is 1 max-div solve of a size: the cell selection or the refinement.
 
 A candidate of the max-div problem is a base tuple, which stands for its 4 tuples (`rotations`), so a size of `S`
 tuples selects `S/4` base tuples. Each solve picks the size's new base tuples from its own population of candidates.
@@ -17,25 +17,20 @@ The objective is the geomean of 2 gpq terms at `GPQ_LEVEL` over the nearest-neig
 The axis term stands for both u and v, so the weights make the objective that of 3 equal terms, along u, along v and in
 squared L2.
 
-A subclass passes its population to the constructor, and its hooks set:
-
-- the iterations of each max-div worker at an `iteration_budget_factor` of 1 (`_base_iteration_budget`);
-- the constraints on the new base tuples (`_new_base_tuple_constraints`);
-- the starting selection (`_initial_new_selection`);
-- the check of the selection (`_check_new_selection`).
-
-The `generator` module names the 2 subclasses and the order in which they run.
+Each solve's subclass computes its population, its constraints on the new base tuples, its starting selection and its
+iterations per worker, and passes them to `MCTuplesSolve`'s constructor; the `generate` module names the subclasses
+and the order in which they run.
 
 Besides the subclass's constraints, a weighted constraint keeps the dummy rotational sibling tuple and every base tuple
 of the size below (`INCLUSION_CONSTRAINT_WEIGHT`).
 
 max-div satisfies its constraints before it raises the diversity score, so it finds a selection that meets every
 constraint within its first iterations. An iteration budget that runs out before max-div meets every constraint leaves
-a constraint unmet, so `run` checks max-div's selected candidates before it returns them.
+a constraint unmet, so `run` checks the size's tuples after every solve: the selection keeps the dummy rotational
+sibling tuple and the size below, and the size holds exactly 1 tuple in each of its LHS lanes and tiles.
 """
 
 import warnings
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 import numpy as np
@@ -59,6 +54,7 @@ from .distances import (
 )
 from .exceptions import MCTuplesConstructionError
 from .population import MCTuplesPopulation
+from .rotations import tuple_array_of
 
 # The constraint that keeps the dummy rotational sibling tuple and the size below outweighs the other constraints, so
 # max-div meets it first.
@@ -68,29 +64,42 @@ INCLUSION_CONSTRAINT_WEIGHT = 10.0
 # ==================================================================================================
 #  MCTuplesSolve
 # ==================================================================================================
-class MCTuplesSolve(ABC):
+class MCTuplesSolve:
     """`MCTuplesSolve` is 1 max-div solve that picks the new base tuples of 1 size from a population of candidates.
 
     Attributes:
+        name: The solve's name, such as "cell selection", which its result and its error messages use.
         population: The solve's candidate base tuples for the size's new base tuples.
         required_base_tuple_array: The base tuples of the size below, as an `(n, 2)` array; empty for the smallest
             size.
         size: The size under construction, in tuples.
         settings: The construction's settings, the same for every max-div solve.
+        new_base_tuple_constraints: The constraints on the new base tuples, over the problem's candidates.
+        initial_new_selection: The starting selection of new candidates, ascending, as indices into the population.
+        n_iterations_per_worker: The iterations of each max-div worker, at least 1.
     """
 
     def __init__(
         self,
+        *,
+        name: str,
         population: MCTuplesPopulation,
         required_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
         settings: "MCTuplesSolveSettings",
+        new_base_tuple_constraints: list[Constraint],
+        initial_new_selection: np.ndarray,
+        n_iterations_per_worker: int,
     ) -> None:
-        """Set the solve's population, the size below's base tuples, the size and the settings."""
+        """Set the solve's name, population, size below, size, settings, constraints, start and iterations."""
+        self.name = name
         self.population = population
         self.required_base_tuple_array = required_base_tuple_array
         self.size = size
         self.settings = settings
+        self.new_base_tuple_constraints = new_base_tuple_constraints
+        self.initial_new_selection = initial_new_selection
+        self.n_iterations_per_worker = n_iterations_per_worker
 
     @property
     def n_always_selected_candidates(self) -> int:
@@ -108,22 +117,13 @@ class MCTuplesSolve(ABC):
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def run(self) -> tuple[np.ndarray, ParallelMaxDivSolution]:
-        """Run the solve and return the size's base tuples and max-div's solution.
-
-        Each max-div worker runs `settings.iteration_budget_factor * _base_iteration_budget` iterations, rounded to an
-        integer and at least 1.
-
-        Returns:
-            The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the new base
-            tuples in ascending candidate order; and max-div's solution of the solve, with its score checkpoints and
-            timeline.
+    def run(self) -> "MCTuplesSolveResult":
+        """Run the solve, check the size's tuples, and return the solve's result.
 
         Raises:
-            MCTuplesConstructionError: If the solve cannot form a starting selection, or its selection misses the
-                dummy rotational sibling tuple or a base tuple of the size below, or breaks a constraint of the
-                subclass, which can happen when `settings.iteration_budget_factor` is too small for max-div to
-                meet the constraints.
+            MCTuplesConstructionError: If the selection misses the dummy rotational sibling tuple or a base tuple of the
+                size below, or the size's tuples do not hold exactly 1 tuple in each LHS lane and tile of the size,
+                which can happen when the iterations per worker are too few for max-div to meet the constraints.
         """
         gpq = DiversityMetric.gpq_separation(GPQ_LEVEL)
         problem = MaxDivProblem.new(
@@ -142,10 +142,9 @@ class MCTuplesSolve(ABC):
         initial_selection = np.concatenate(
             [
                 np.arange(self.n_always_selected_candidates),
-                self.n_always_selected_candidates + self._initial_new_selection(),
+                self.n_always_selected_candidates + self.initial_new_selection,
             ]
         )
-        n_iterations_per_worker = max(1, round(self.settings.iteration_budget_factor * self._base_iteration_budget))
         with warnings.catch_warnings():
             # max-div warns when a solve runs 1 worker and when the workers outnumber the cores; both are deliberate
             # here: a caller such as a test may pass 1 worker, and more workers than cores search from more seeds.
@@ -153,7 +152,7 @@ class MCTuplesSolve(ABC):
             solver = (
                 ParallelMaxDivSolverBuilder(problem)
                 .with_seed(self.settings.seed)
-                .with_workers(iterations(n_iterations_per_worker), self.settings.n_workers)
+                .with_workers(iterations(self.n_iterations_per_worker), self.settings.n_workers)
                 .with_initial_selection(initial_selection)
                 # Every checkpoint also stores its selection, so the solution shows how the selection changed.
                 .with_intermediate_selections()
@@ -161,64 +160,48 @@ class MCTuplesSolve(ABC):
                 .build()
             )
         solution = solver.solve(verbosity=Verbosity.SILENT)
-        new = self._validated_new_selection(np.sort(np.asarray(solution.i_selected, dtype=np.int64)))
-        return np.vstack([self.required_base_tuple_array, self.population.base_tuple_array[new]]), solution
-
-    # --------------------------------------------------------------------------
-    #  Subclass hooks
-    # --------------------------------------------------------------------------
-    @property
-    @abstractmethod
-    def _base_iteration_budget(self) -> int:
-        """Return the iterations of each max-div worker at an `iteration_budget_factor` of 1."""
-
-    @abstractmethod
-    def _new_base_tuple_constraints(self) -> list[Constraint]:
-        """Return the constraints on the new base tuples, over the problem's candidates."""
-
-    @abstractmethod
-    def _initial_new_selection(self) -> np.ndarray:
-        """Return the starting selection of new candidates, ascending, as indices into the population."""
-
-    @abstractmethod
-    def _check_new_selection(self, new_selection: np.ndarray) -> None:
-        """Raise `MCTuplesConstructionError` if `new_selection` breaks a constraint on the new base tuples.
-
-        `new_selection` holds the selected new candidates, as indices into the population.
-        """
+        base_tuple_array = self._checked_base_tuple_array(np.sort(np.asarray(solution.i_selected, dtype=np.int64)))
+        return MCTuplesSolveResult(name=self.name, base_tuple_array=base_tuple_array, solution=solution)
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
     def _constraints(self) -> list[Constraint]:
-        """Return the subclass's constraints, plus the weighted one that keeps the always-selected candidates."""
-        constraints = self._new_base_tuple_constraints()
-        constraints.append(
+        """Return the new base tuples' constraints, plus the weighted one that keeps the always-selected candidates."""
+        return [
+            *self.new_base_tuple_constraints,
             Constraint(
                 int_set=set(range(self.n_always_selected_candidates)),
                 min_count=self.n_always_selected_candidates,
                 max_count=self.n_always_selected_candidates,
                 weight=INCLUSION_CONSTRAINT_WEIGHT,
-            )
-        )
-        return constraints
+            ),
+        ]
 
-    def _validated_new_selection(self, selection: np.ndarray) -> np.ndarray:
-        """Return the selected new candidates as indices into the population, after checking the constraints.
+    def _checked_base_tuple_array(self, selection: np.ndarray) -> np.ndarray:
+        """Return the size's base tuples of a selection of the problem's candidates, after checking them.
+
+        Returns:
+            The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the selected
+            new base tuples in ascending candidate order.
 
         Raises:
             MCTuplesConstructionError: If the dummy rotational sibling tuple or a base tuple of the size below is
-                missing, or the new candidates break a constraint of the subclass.
+                missing, or the size's tuples do not pass `MCTuplesSize.check_lhs_lanes_and_tiles`.
         """
         n_missing = self.n_always_selected_candidates - int((selection < self.n_always_selected_candidates).sum())
         if n_missing > 0:
             raise MCTuplesConstructionError(
-                f"Size {self.size}: {n_missing} of the dummy rotational sibling tuple and the size below's base tuples "
-                "are not selected."
+                f"Size {self.size}, {self.name}: {n_missing} of the dummy rotational sibling tuple and the size "
+                "below's base tuples are not selected."
             )
         new = selection[selection >= self.n_always_selected_candidates] - self.n_always_selected_candidates
-        self._check_new_selection(new)
-        return new
+        base_tuple_array = np.vstack([self.required_base_tuple_array, self.population.base_tuple_array[new]])
+        try:
+            self.size.check_lhs_lanes_and_tiles(tuple_array_of(base_tuple_array))
+        except ValueError as error:
+            raise MCTuplesConstructionError(f"Size {self.size}, {self.name}: {error}") from error
+        return base_tuple_array
 
 
 # ==================================================================================================
@@ -230,22 +213,39 @@ class MCTuplesSolveSettings:
 
     Attributes:
         n_workers: The number of max-div workers of each solve.
-        iteration_budget_factor: The factor on each max-div worker's number of iterations, above 0;
-            `MCTuplesSolve.run` applies it.
         seed: The seed of each max-div solve.
         rng: The random generator of the construction's own draws: the populations and the starting selections.
     """
 
     n_workers: int
-    iteration_budget_factor: float
     seed: int
     rng: np.random.Generator
 
-    def __post_init__(self) -> None:
-        """Check the settings.
 
-        Raises:
-            ValueError: If `iteration_budget_factor` is not above 0.
-        """
-        if not self.iteration_budget_factor > 0:
-            raise ValueError(f"iteration_budget_factor must be above 0 (got {self.iteration_budget_factor}).")
+# ==================================================================================================
+#  MCTuplesSolveResult
+# ==================================================================================================
+@dataclass(frozen=True, kw_only=True)
+class MCTuplesSolveResult:
+    """`MCTuplesSolveResult` records 1 finished solve of a size, for the next solve, progress reports and inspection.
+
+    Attributes:
+        name: The solve's name, such as "cell selection".
+        base_tuple_array: The size's base tuples after the solve, as a `(size / 4, 2)` array: the size below's base
+            tuples first, then the new base tuples.
+        solution: max-div's solution of the solve, with its score checkpoints and timeline.
+    """
+
+    name: str
+    base_tuple_array: np.ndarray
+    solution: ParallelMaxDivSolution
+
+    @property
+    def tuple_array(self) -> np.ndarray:
+        """Return the size's tuples after the solve, with the size below's tuples first."""
+        return tuple_array_of(self.base_tuple_array)
+
+    @property
+    def snake_case_name(self) -> str:
+        """Return the solve's name as file names use it, such as `cell_selection`."""
+        return self.name.replace(" ", "_")

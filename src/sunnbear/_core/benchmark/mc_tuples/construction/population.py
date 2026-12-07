@@ -4,10 +4,10 @@ A base tuple stands for its 4 tuples (`rotations`). Its u and v lie in the lower
 [0, 0.5], so it lies in the LHS cell where 2 lower-half LHS lanes cross (`MCTuplesSize`). Each size has 2 populations,
 1 per max-div solve:
 
-- the selection's (`draw_in_off_diagonal_cells`), in the LHS cells of the size itself;
+- the cell selection's (`draw_in_off_diagonal_cells`), in the LHS cells of the size itself;
 - the refinement's (`draw_in_lhs_cells_of`), in the LHS cells of the largest size.
 
-The selection's population is drawn in 3 steps:
+The cell selection's population is drawn in 3 steps:
 
 1. `spread_evenly_over_grid` picks each candidate's LHS cell at random on the grid whose rows and columns are the given
    LHS lanes, so that every lane and every LHS cell holds the same number of candidates, give or take 1; the
@@ -15,8 +15,8 @@ The selection's population is drawn in 3 steps:
 2. each candidate lies at its own uniform random position inside its LHS cell;
 3. the candidates outside the given tiles are dropped.
 
-The selection's starting selection then takes 1 candidate in each of a list of LHS cells, and draws a new candidate in
-a cell where the population holds none (`pick_or_draw_in_lhs_cells`).
+The cell selection's starting selection then takes 1 candidate in each of a list of LHS cells, and draws a new
+candidate in a cell where the population holds none (`pick_or_draw_in_lhs_cells`).
 
 The refinement's population lies only in the LHS cells of given base tuples: each base tuple comes first, followed by
 `n_random_candidates_per_cell` candidates inside its LHS cell.
@@ -30,7 +30,7 @@ sub-lanes, which cross in `n` x `n` sub-cells, and the candidates are drawn in 2
 2. each candidate lies at its own uniform random position inside its sub-cell.
 
 The `n` candidates then cover their LHS cell more evenly than `n` uniform random positions do, along each axis and in
-2-D, so the refinement solve can pick a candidate closer to any position in the cell.
+2-D, so the refinement can pick a candidate closer to any position in the cell.
 
 Each candidate by itself is still equally likely to lie anywhere in the cell, because the shift is uniform.
 
@@ -45,13 +45,18 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples.core import MIN_ENTROPY_BITS, MCTuplesSize
+from sunnbear._core.benchmark.mc_tuples.core import MCTuplesSize
 from sunnbear._core.utils.sampling import (
     compute_entropy_bits,
     sample_high_entropy_floats,
     sample_shifted_spread_grid_cells,
     spread_evenly_over_grid,
 )
+
+# `MIN_ENTROPY_BITS` is the lowest entropy (`compute_entropy_bits`) that the construction leaves in any u value or v
+# value, so that no short binary, decimal or rational description reproduces a value exactly; a random float64 value
+# has an entropy of about 51 to 54 bits.
+MIN_ENTROPY_BITS = 50
 
 
 # ==================================================================================================

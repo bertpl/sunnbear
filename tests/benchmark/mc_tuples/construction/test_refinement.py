@@ -1,10 +1,10 @@
-"""`MCTuplesRefinementSolve` requires 1 new base tuple in each selected new base tuple's LHS cell of the largest size,
-starts from those base tuples, and refuses a selection that breaks an LHS cell's constraint."""
+"""`MCTuplesRefinementSolve` requires 1 new base tuple in each new base tuple's LHS cell of the largest size, starts
+from the cell selection's base tuples, and takes its iterations per worker from `MCTuplesIterationBudgets`."""
 
 import numpy as np
-import pytest
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesConstructionError, MCTuplesSize
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
+from sunnbear._core.benchmark.mc_tuples.construction.iteration_budgets import MCTuplesIterationBudgets
 from sunnbear._core.benchmark.mc_tuples.construction.refinement import MCTuplesRefinementSolve
 from sunnbear._core.benchmark.mc_tuples.construction.solve import INCLUSION_CONSTRAINT_WEIGHT, MCTuplesSolveSettings
 
@@ -18,17 +18,16 @@ _N_RANDOM_CANDIDATES_PER_CELL = 8
 
 
 def _solve() -> MCTuplesRefinementSolve:
-    """Return the refinement of size 64 on `_BASE_16`, with `_NEW_OF_SIZE_64` as the selected new base tuples."""
-    settings = MCTuplesSolveSettings(n_workers=1, iteration_budget_factor=1.0, seed=42, rng=np.random.default_rng(5))
-    selected_base_tuple_array = np.vstack([_BASE_16, _NEW_OF_SIZE_64])
+    """Return the refinement of size 64 on `_BASE_16`, with `_NEW_OF_SIZE_64` as the new base tuples."""
     return MCTuplesRefinementSolve(
-        _N_RANDOM_CANDIDATES_PER_CELL, selected_base_tuple_array, MCTuplesSize.SIZE_64, settings
+        n_random_candidates_per_cell=_N_RANDOM_CANDIDATES_PER_CELL,
+        cell_selection_base_tuple_array=np.vstack([_BASE_16, _NEW_OF_SIZE_64]),
+        size=MCTuplesSize.SIZE_64,
+        settings=MCTuplesSolveSettings(n_workers=1, seed=42, rng=np.random.default_rng(5)),
+        iteration_budgets=MCTuplesIterationBudgets(iteration_budget_factor=1.0),
     )
 
 
-# ==================================================================================================
-#  Constraints and starting selection
-# ==================================================================================================
 def test_constraints_hold_1_new_base_tuple_per_lhs_cell_and_the_dummy_rotational_sibling_tuple_and_the_size_below():
     """Size 64 gets 1 constraint per LHS cell of its 12 new base tuples, each over that cell's 9 candidates, and the
     weighted constraint that keeps the dummy rotational sibling tuple and the 4 base tuples of the size below."""
@@ -45,41 +44,25 @@ def test_constraints_hold_1_new_base_tuple_per_lhs_cell_and_the_dummy_rotational
     assert inclusion.weight == INCLUSION_CONSTRAINT_WEIGHT
 
 
-def test_the_starting_selection_is_the_selected_new_base_tuples():
-    """The starting selection holds the first candidate of each LHS cell, which is the selected new base tuple in that
-    cell."""
-    # --- arrange ----------------------
+def test_the_starting_selection_is_the_cell_selection_s_new_base_tuples():
+    """The starting selection holds the first candidate of each LHS cell, which is the cell selection's new base tuple
+    in that cell."""
+    # --- act --------------------------
     solve = _solve()
 
+    # --- assert -----------------------
+    assert solve.initial_new_selection.tolist() == (9 * np.arange(12)).tolist()
+    assert np.array_equal(solve.population.base_tuple_array[solve.initial_new_selection], _NEW_OF_SIZE_64)
+
+
+def test_the_refinement_takes_its_iterations_from_the_iteration_budgets():
+    """The refinement of size 64 runs the iterations per worker that `MCTuplesIterationBudgets` returns."""
     # --- act --------------------------
-    start = solve._initial_new_selection()
+    solve = _solve()
 
     # --- assert -----------------------
-    assert start.tolist() == (9 * np.arange(12)).tolist()
-    assert np.array_equal(solve.population.base_tuple_array[start], _NEW_OF_SIZE_64)
-
-
-# ==================================================================================================
-#  Validation
-# ==================================================================================================
-def test_validation_returns_a_selection_with_1_new_base_tuple_per_lhs_cell():
-    """Validating a selection of the 5 kept candidates and the last candidate of each LHS cell returns those last
-    candidates."""
-    # --- arrange ----------------------
-    new = 9 * np.arange(12) + 8
-
-    # --- act / assert -----------------
-    assert _solve()._validated_new_selection(np.concatenate([np.arange(5), 5 + new])).tolist() == new.tolist()
-
-
-def test_validation_refuses_2_new_base_tuples_in_1_lhs_cell():
-    """A selection that takes 2 candidates of the first LHS cell, and none of the second, raises an error."""
-    # --- arrange ----------------------
-    new = 9 * np.arange(12)
-    new[1] = 1
-
-    # --- act / assert -----------------
-    with pytest.raises(
-        MCTuplesConstructionError, match="2 LHS cells of the largest size do not hold exactly 1 new base tuple"
-    ):
-        _solve()._validated_new_selection(np.concatenate([np.arange(5), 5 + np.sort(new)]))
+    expected = MCTuplesIterationBudgets(iteration_budget_factor=1.0).n_refinement_iterations_per_worker(
+        MCTuplesSize.SIZE_64
+    )
+    assert solve.n_iterations_per_worker == expected
+    assert solve.name == "refinement"

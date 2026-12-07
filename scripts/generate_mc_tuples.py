@@ -3,23 +3,20 @@
 The maintainer runs this script by hand whenever the tuple set is regenerated, never at release
 time. The script:
 
-- runs `MCTuplesGenerator`, as `sunnbear._core.benchmark.generate_mc_tuples` does, so that the script can report each
-  size once that size is built;
-- prints the arguments of its `MCTuplesGenerator` calls before the construction starts, so that the log records the
-  arguments even when `--no-save` skips saving the set and its manifest;
-- prints 2 lines per size as the construction goes:
-  - line 1 holds the size's wall time;
-  - line 2 holds the size's spread, as `MCTuplesStats` defines it, after the selection solve and after the refinement
-    solve;
+- runs `generate_mc_tuples_with_callback`, the construction of `sunnbear._core.benchmark.generate_mc_tuples`, so that
+  the script can report each size once that size is built;
+- prints the arguments of the construction before it starts, so that the log records the arguments even when
+  `--no-save` skips saving the set and its manifest;
+- prints, as the construction goes, 1 line per size with its wall time, then 1 line per solve of the size with the
+  size's spread after that solve, as `MCTuplesStats` defines it;
 - with `--inspection-dir`, stores each size in that directory as CSV files of its tuples and pickle files of max-div's
-  solutions, with their score checkpoints:
-  - `k<size>_selected.csv`, after the selection solve;
-  - `k<size>.csv`, after the refinement solve;
-  - `k<size>_selection_solution.pkl` and `k<size>_refinement_solution.pkl`;
-- prints the spread of every size, its means, and the overall score;
+  solutions, with their score checkpoints, where `<solve>` is the solve's name, such as `cell_selection`:
+  - `size_<size>_<solve>.csv`, after each solve;
+  - `size_<size>_<solve>_solution.pkl`, max-div's solution of each solve;
+  - `size_<size>.csv`, the size's final tuples;
+- prints the spread of every size and the overall score;
 - saves the set through `ArtifactStore`, which records in the artifact's manifest the `generate_mc_tuples` call with
-  the arguments that the script passes to `MCTuplesGenerator`, and max-div's version; `--no-save` skips saving the
-  set, for a trial run.
+  the arguments of the construction, and max-div's version; `--no-save` skips saving the set, for a trial run.
 
 Usage:
 
@@ -27,6 +24,7 @@ Usage:
 """
 
 import argparse
+import dataclasses
 import importlib.metadata
 import math
 import pickle
@@ -40,11 +38,12 @@ from sunnbear._core.benchmark.mc_tuples import (
     DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
     DEFAULT_N_WORKERS,
     DEFAULT_SEED,
+    MCTuplesConstructionSettings,
     MCTuplesDeclaration,
-    MCTuplesGenerator,
     MCTuplesSize,
     MCTuplesSizeResult,
     MCTuplesStats,
+    generate_mc_tuples_with_callback,
 )
 
 
@@ -55,11 +54,7 @@ def main() -> None:
         "--iteration-budget-factor",
         type=float,
         required=True,
-        help=(
-            "factor on every solve's iterations per worker; "
-            "a factor of 1 takes about 1 h on a machine with 16 cores "
-            "at the default --n-workers and --n-population"
-        ),
+        help="factor on every solve's iterations per worker, as `MCTuplesIterationBudgets` defines them",
     )
     parser.add_argument("--n-workers", type=int, default=DEFAULT_N_WORKERS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -70,13 +65,15 @@ def main() -> None:
         choices=[int(size) for size in MCTuplesSize],
         help="the largest size to build, for a trial run of the smaller sizes",
     )
-    parser.add_argument("--n-population", type=int, default=DEFAULT_N_POPULATION, help="candidate base tuples per size")
+    parser.add_argument(
+        "--n-population", type=int, default=DEFAULT_N_POPULATION, help="candidate base tuples per cell selection"
+    )
     parser.add_argument(
         "--n-refinement-random-candidates-per-cell",
         type=int,
         default=DEFAULT_N_REFINEMENT_RANDOM_CANDIDATES_PER_CELL,
         help=(
-            "candidate base tuples per new base tuple in the refinement solve, "
+            "candidate base tuples per new base tuple in the refinement, "
             "in that base tuple's LHS cell of the largest size"
         ),
     )
@@ -86,38 +83,31 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    arguments = {
-        "iteration_budget_factor": args.iteration_budget_factor,
-        "n_workers": args.n_workers,
-        "seed": args.seed,
-        "max_size": MCTuplesSize(args.max_size),
-        "n_population": args.n_population,
-        "n_refinement_random_candidates_per_cell": args.n_refinement_random_candidates_per_cell,
-    }
+    settings = MCTuplesConstructionSettings(
+        iteration_budget_factor=args.iteration_budget_factor,
+        n_workers=args.n_workers,
+        seed=args.seed,
+        max_size=MCTuplesSize(args.max_size),
+        n_population=args.n_population,
+        n_refinement_random_candidates_per_cell=args.n_refinement_random_candidates_per_cell,
+    )
+    arguments = dataclasses.asdict(settings)
     print("Arguments of the construction:")
     for name, value in arguments.items():
         print(f"  {name} = {value}", flush=True)
-    generator = MCTuplesGenerator(
-        n_workers=arguments["n_workers"],
-        seed=arguments["seed"],
-        n_population=arguments["n_population"],
-        n_refinement_random_candidates_per_cell=arguments["n_refinement_random_candidates_per_cell"],
-        on_size_finished=lambda result: report_size(result, args.inspection_dir),
+    tuples = generate_mc_tuples_with_callback(
+        settings, on_size_finished=lambda result: report_size(result, args.inspection_dir)
     )
-    tuples = generator.generate(arguments["iteration_budget_factor"], arguments["max_size"])
 
-    print("| size | min separation L2 / u / v | gpq(0.1) u / v / L2 | score | mean offset u / v |")
-    print("|---|---|---|---|---|")
+    print("| size | gpq(0.1) u / v / L2 | score |")
+    print("|---|---|---|")
     scores = []
     for size in (size for size in MCTuplesSize if size <= tuples.size):
-        size_tuples = tuples.first(size)
-        stats = size_tuples.stats()
+        stats = tuples.first(size).stats()
         scores.append(stats.score)
-        offsets = [math.fsum(values) / size - 0.5 for values in (size_tuples.u, size_tuples.v)]
         print(
-            f"| {size} | {stats.min_separation_l2_fraction:.1%} / {stats.min_separation_u_fraction:.1%} / "
-            f"{stats.min_separation_v_fraction:.1%} | {stats.gpq_u_fraction:.1%} / {stats.gpq_v_fraction:.1%} / "
-            f"{stats.gpq_l2_fraction:.1%} | {stats.score:.1%} | {offsets[0]:+.1e} / {offsets[1]:+.1e} |"
+            f"| {size} | {stats.gpq_u_fraction:.1%} / {stats.gpq_v_fraction:.1%} / {stats.gpq_l2_fraction:.1%} "
+            f"| {stats.score:.1%} |"
         )
     print(f"Overall score, the geomean of the sizes' scores: {math.exp(np.mean(np.log(scores))):.1%}")
 
@@ -134,38 +124,30 @@ def main() -> None:
 
 
 def report_size(result: MCTuplesSizeResult, inspection_dir: Path | None) -> None:
-    """Print the size's wall time and spread, and store the size in `inspection_dir` if given."""
-    spreads = [MCTuplesStats(result.selected_tuple_array), result.tuples.stats()]
-    print(f"k={int(result.size)}: wall {result.t_wall_sec:.0f} s", flush=True)
-    print(
-        f"  gpq(0.1) u / v / L2 and score, after the selection solve → after the refinement solve: "
-        f"{' → '.join(format_spread(stats) for stats in spreads)}",
-        flush=True,
-    )
+    """Print the size's wall time and its spread after each solve, and store the size in `inspection_dir` if given."""
+    print(f"size {int(result.size)}: wall {result.t_wall_sec:.0f} s", flush=True)
+    for solve_result in result.solve_results:
+        stats = MCTuplesStats(solve_result.tuple_array)
+        print(
+            f"  after the {solve_result.name}: gpq(0.1) u / v / L2 {stats.gpq_u_fraction:.1%} / "
+            f"{stats.gpq_v_fraction:.1%} / {stats.gpq_l2_fraction:.1%}, score {stats.score:.1%}",
+            flush=True,
+        )
     if inspection_dir is not None:
         inspection_dir.mkdir(parents=True, exist_ok=True)
-        stem = f"k{int(result.size)}"
-        for suffix, tuple_array in (("_selected", result.selected_tuple_array), ("", result.tuples.tuple_array)):
+        stem = f"size_{int(result.size)}"
+        tuple_array_per_file_stem = {
+            f"{stem}_{solve_result.snake_case_name}": solve_result.tuple_array for solve_result in result.solve_results
+        }
+        tuple_array_per_file_stem[stem] = result.tuples.tuple_array
+        for file_stem, tuple_array in tuple_array_per_file_stem.items():
             # Writing 17 significant digits lets `np.loadtxt` read every float64 back exactly.
             np.savetxt(
-                inspection_dir / f"{stem}{suffix}.csv",
-                tuple_array,
-                fmt="%.17g",
-                delimiter=",",
-                header="u,v",
-                comments="",
+                inspection_dir / f"{file_stem}.csv", tuple_array, fmt="%.17g", delimiter=",", header="u,v", comments=""
             )
-        for solve_name, solution in (
-            ("selection", result.selection_solution),
-            ("refinement", result.refinement_solution),
-        ):
-            with (inspection_dir / f"{stem}_{solve_name}_solution.pkl").open("wb") as file:
-                pickle.dump(solution, file)
-
-
-def format_spread(stats: MCTuplesStats) -> str:
-    """Return the 3 gpq(0.1) fractions and the score of a size."""
-    return f"{stats.gpq_u_fraction:.1%} / {stats.gpq_v_fraction:.1%} / {stats.gpq_l2_fraction:.1%}, {stats.score:.1%}"
+        for solve_result in result.solve_results:
+            with (inspection_dir / f"{stem}_{solve_result.snake_case_name}_solution.pkl").open("wb") as file:
+                pickle.dump(solve_result.solution, file)
 
 
 if __name__ == "__main__":
