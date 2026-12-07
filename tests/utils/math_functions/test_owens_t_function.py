@@ -1,7 +1,7 @@
 import math
 
+import mpmath
 import pytest
-from scipy import special
 
 from sunnbear._core.utils.math_functions import owens_t, owens_t_function
 
@@ -12,16 +12,33 @@ _H_VALUES = [0.0, 0.01, 0.05, 0.08, 0.1, 0.2, 0.3, 0.5, 1.0, 1.65, 2.0, 2.35, 3.
 _A_VALUES = [0.0, 0.01, 0.05, 0.1, 0.2, 0.4, 0.7, 0.95, 0.999995, 1.0, 1.5, 3.0, 10.0, 31.6, 1e3]
 
 
+def _mpmath_owens_t(h, a):
+    """Return Owen's T function in mpmath, by quadrature of the integral that defines it.
+
+    The integrand falls to 0 within a distance of ``1/h`` or of 1, far below a large ``a``. The integral is therefore
+    split at a sequence of points, each twice the one before, up to ``a``.
+    """
+    h_mp, a_mp = mpmath.mpf(h), mpmath.mpf(a)
+    points = [mpmath.mpf(0), *(a_mp / 2**k for k in range(20, -1, -1))]
+    integral = mpmath.quad(
+        lambda x: mpmath.exp(-h_mp * h_mp * (1 + x * x) / 2) / (1 + x * x),
+        points,
+        maxdegree=10,
+    )
+    return integral / (2 * mpmath.pi)
+
+
 @pytest.mark.parametrize("h", _H_VALUES)
 @pytest.mark.parametrize("a", _A_VALUES)
-def test_owens_t_agrees_with_scipy(h, a):
-    """`owens_t` is within 1e-12 of SciPy's value, relatively, in every region of its method table.
+def test_owens_t_agrees_with_mpmath(h, a):
+    """`owens_t` is within 1e-12 of mpmath's value, relatively, in every region of its method table.
 
     Far in a tail, a rounding error of 1e-16 in the argument of ``erfc`` weighs ``2*x^2`` times in its value, which is
     300 times at ``h = 12``.
     """
     # --- arrange ----------------------
-    expected = float(special.owens_t(h, a))
+    with mpmath.workdps(50):
+        expected = float(_mpmath_owens_t(h, a))
 
     # --- act --------------------------
     value = owens_t(h, a)
@@ -30,31 +47,42 @@ def test_owens_t_agrees_with_scipy(h, a):
     assert value == pytest.approx(expected, rel=1e-12, abs=1e-300)
 
 
-@pytest.mark.parametrize(
-    "h, a",
-    [
-        (-1.0, 0.5),
-        (1.0, -0.5),
-        (-2.0, -3.0),
-        (math.inf, 0.5),
-        (0.5, math.inf),
-        (0.5, -math.inf),
-        (math.inf, math.inf),
-        (0.0, math.inf),
-        (math.nan, 1.0),
-        (1.0, math.nan),
-    ],
-)
-def test_owens_t_of_nan_infinite_and_negative_arguments(h, a):
-    """`owens_t` is even in ``h`` and odd in ``a``, has SciPy's limits at infinity, and is NaN for a NaN argument."""
+@pytest.mark.parametrize("h, a", [(1.0, 0.5), (0.3, 1.0), (2.0, 3.0), (7.0, 40.0)])
+def test_owens_t_is_even_in_h_and_odd_in_a(h, a):
+    """`owens_t` has the same value at ``-h`` as at ``h``, and the opposite value at ``-a``."""
+    assert owens_t(-h, a) == owens_t(h, a)
+    assert owens_t(h, -a) == -owens_t(h, a)
+    assert owens_t(-h, -a) == -owens_t(h, a)
+
+
+@pytest.mark.parametrize("h", [0.0, 0.5, 3.0])
+def test_owens_t_of_an_infinite_a(h):
+    """At an infinite ``a``, `owens_t` is half the upper tail of the normal distribution at ``h``, with the sign of
+    ``a``."""
     # --- arrange ----------------------
-    expected = float(special.owens_t(h, a))
+    with mpmath.workdps(40):
+        expected = float(mpmath.ncdf(-h) / 2)
 
     # --- act --------------------------
-    value = owens_t(h, a)
+    value = owens_t(h, math.inf)
+    value_at_minus_infinity = owens_t(h, -math.inf)
 
     # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=1e-12, abs=0.0, nan_ok=True)
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
+    assert value_at_minus_infinity == -value
+
+
+@pytest.mark.parametrize("a", [0.0, 0.5, 2.0, math.inf])
+def test_owens_t_of_an_infinite_h_is_0(a):
+    """At an infinite ``h``, `owens_t` is 0 for every ``a``."""
+    assert owens_t(math.inf, a) == 0.0
+    assert owens_t(-math.inf, a) == 0.0
+
+
+@pytest.mark.parametrize("h, a", [(math.nan, 1.0), (1.0, math.nan), (math.nan, math.nan)])
+def test_owens_t_of_a_nan_argument_is_nan(h, a):
+    """`owens_t` returns NaN where an argument is NaN."""
+    assert math.isnan(owens_t(h, a))
 
 
 def test_method_6_at_a_of_1_is_the_closed_form():
