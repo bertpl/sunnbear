@@ -105,7 +105,7 @@ class MCTuplesGenerator:
     def generate(self, iteration_budget_factor: float, max_size: MCTuplesSize = MCTuplesSize.SIZE_1024) -> MCTuples:
         """Construct the nested set up to `max_size`; size `k` is its first `k` tuples.
 
-        An `iteration_budget_factor` of 1 takes about 30 min on a machine with 16 cores at the default
+        An `iteration_budget_factor` of 1 takes about 1 h on a machine with 16 cores at the default
         `n_workers` and `n_population`; `generate_mc_tuples`, which runs this method, documents how the factor sets
         each solve's iterations.
 
@@ -214,10 +214,10 @@ def generate_mc_tuples(
     Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor * n` iterations, where
     `n` is:
 
-    - for the selection solve, `1000 + 20 * size`;
-    - for the refinement solve, `10000` at every size.
+    - for the selection solve, `2000 + 40 * size`;
+    - for the refinement solve, `20000` at every size.
 
-    A factor of 1 takes about 30 min of wall-clock time on a machine with 16 cores at the default `n_workers` and
+    A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the default `n_workers` and
     `n_population`, and the time grows in proportion to the factor. A rerun with the same arguments gives the same set
     on any machine, because the budgets count iterations, not time.
 

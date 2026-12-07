@@ -57,7 +57,7 @@ def main() -> None:
         required=True,
         help=(
             "factor on every solve's iterations per worker; "
-            "a factor of 1 takes about 30 min on a machine with 16 cores "
+            "a factor of 1 takes about 1 h on a machine with 16 cores "
             "at the default --n-workers and --n-population"
         ),
     )
