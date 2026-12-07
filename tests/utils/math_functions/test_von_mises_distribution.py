@@ -14,11 +14,12 @@ _LOWER_HALF_X_VALUES = [-math.pi, -3.14159, -3.1, -3.0, -2.5, -2.0, -1.5708, -1.
 _LOWER_HALF_X_VALUES += [-1e-3, -1e-6, -1e-12, 0.0]
 
 
-def _mpmath_cdf_of_lower_half(x, kappa):
-    """Return the von Mises CDF at ``-pi <= x <= 0`` in mpmath, as the density at ``x`` times an integral of ratios.
+def _mpmath_cdf_at_or_below_mode(x, kappa):
+    """Return the von Mises CDF at ``-pi <= x <= 0`` in mpmath.
 
-    The integral runs over the distance below ``x``, of the density's ratio to its value at ``x``. It is split at
-    distances that double, because the ratio falls to 0 within a short distance at a large concentration.
+    The CDF is the density at ``x`` times the integral of the density's ratio to that value. The integral runs over the
+    distance ``u`` below ``x``. It is split at values of ``u`` that double, because the ratio falls to 0 within a short
+    distance at a large concentration.
     """
     kappa_mp, x_mp = mpmath.mpf(kappa), mpmath.mpf(x)
     rate = max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
@@ -29,8 +30,8 @@ def _mpmath_cdf_of_lower_half(x, kappa):
         [mpmath.mpf(0), *distances, distance_to_lower_end],
         maxdegree=10,
     )
-    density_integral = 2 * mpmath.pi * mpmath.besseli(0, kappa_mp) * mpmath.exp(-kappa_mp)
-    return mpmath.exp(kappa_mp * (mpmath.cos(x_mp) - 1)) * ratio_integral / density_integral
+    ratio_to_mode_integral = 2 * mpmath.pi * mpmath.besseli(0, kappa_mp) * mpmath.exp(-kappa_mp)
+    return mpmath.exp(kappa_mp * (mpmath.cos(x_mp) - 1)) * ratio_integral / ratio_to_mode_integral
 
 
 @pytest.mark.parametrize("kappa", _KAPPA_VALUES)
@@ -38,12 +39,12 @@ def _mpmath_cdf_of_lower_half(x, kappa):
 def test_von_mises_cdf_agrees_with_mpmath_in_both_tails(x, kappa):
     """The CDF at ``x <= 0`` and the complement at ``-x`` are within 3e-13 of mpmath's value, relatively.
 
-    The 2 values are equal by the density's symmetry, and each is the small one of its function: far in a tail, a CDF
-    value of 1e-270 still has that relative precision.
+    The 2 values are equal by the density's symmetry, and each is the smaller of the CDF and its complement at that
+    argument: far in a tail, a CDF value of 1e-270 still has that relative precision.
     """
     # --- arrange ----------------------
     with mpmath.workdps(50):
-        expected = float(_mpmath_cdf_of_lower_half(x, kappa))
+        expected = float(_mpmath_cdf_at_or_below_mode(x, kappa))
 
     # --- act --------------------------
     cdf = von_mises_cdf(x, kappa)
@@ -57,9 +58,8 @@ def test_von_mises_cdf_agrees_with_mpmath_in_both_tails(x, kappa):
 @pytest.mark.parametrize("kappa", [0.0, 1.0, 31.6, 316.0])
 @pytest.mark.parametrize("x", [0.01, 0.3, 1.0, 2.0, 3.1])
 def test_von_mises_cdf_above_the_mode_is_1_minus_the_cdf_at_minus_x(x, kappa):
-    """Above the mode, the CDF is 1 minus the CDF at ``-x``, and the complement is the CDF at ``-x``."""
+    """Above the mode, the CDF is 1 minus the CDF at ``-x``."""
     assert von_mises_cdf(x, kappa) == 1.0 - von_mises_cdf(-x, kappa)
-    assert von_mises_cdf_complement(x, kappa) == von_mises_cdf(-x, kappa)
 
 
 @pytest.mark.parametrize("kappa", [0.0, 2.5, 316.0, 1e300])

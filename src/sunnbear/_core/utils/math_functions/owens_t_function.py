@@ -5,29 +5,33 @@ It is even in ``h`` and odd in ``a``, and the CDF of the skew normal distributio
 
 The function follows the algorithm of Patefield and Tandy. It first maps its arguments to ``h >= 0`` and
 ``0 <= a <= 1``. On that range it has 6 methods: 4 series, a quadrature, and the closed form at ``a = 1`` with a
-correction. A table picks the method and its number of terms from the region in which ``(h, a)`` lies.
+correction.
+
+A table picks the method and its number of terms from the region in which ``(h, a)`` lies.
 
 References:
     M. Patefield and D. Tandy (2000), "Fast and accurate calculation of Owen's T function", Journal of Statistical
     Software 5(5), 1-25, https://doi.org/10.18637/jss.v005.i05.
 """
 
-# This function is ported from C++ code under the Boost Software License 1.0, © 2012 Benjamin Sobotta, as SciPy's
-# developers translated it; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
+# `owens_t` and its helpers are ported from C++ code under the Boost Software License 1.0, © 2012 Benjamin Sobotta, as
+# SciPy's developers translated it; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
 
 import math
 
 import numba
+
+from .normal_distribution import normal_cdf
 
 _SQRT2 = math.sqrt(2.0)
 _SQRT_2PI = math.sqrt(2.0 * math.pi)
 _TWO_PI = 2.0 * math.pi
 
 # fmt: off
-# `_METHOD_INDEX_BY_REGION[ia][ih]` is the index into `_METHODS` and `_ORDERS` for the region with index `ia` along a
-# and `ih` along h. Region `i` along h runs up to `_H_RANGE[i]`, and the last region lies above the last value;
-# likewise along a, with `_A_RANGE`.
-_METHOD_INDEX_BY_REGION = (
+# `_METHOD_AND_ORDER_INDEX_BY_REGION[ia][ih]` is the index into `_METHODS` and `_ORDERS` for the region with index `ia`
+# along a and `ih` along h. Region `i` along h runs up to `_H_REGION_UPPER_BOUNDS[i]`, and the last region lies above
+# `_H_REGION_UPPER_BOUNDS[-1]`; likewise along a, with `_A_REGION_UPPER_BOUNDS`.
+_METHOD_AND_ORDER_INDEX_BY_REGION = (
     (0, 0, 1, 12, 12, 12, 12, 12, 12, 12, 12, 15, 15, 15, 8),
     (0, 1, 1, 2, 2, 4, 4, 13, 13, 14, 14, 15, 15, 15, 8),
     (1, 1, 2, 2, 2, 4, 4, 14, 14, 14, 14, 15, 15, 15, 9),
@@ -37,13 +41,12 @@ _METHOD_INDEX_BY_REGION = (
     (1, 2, 3, 3, 5, 5, 7, 7, 16, 16, 16, 16, 16, 11, 11),
     (1, 2, 3, 3, 5, 5, 17, 17, 17, 17, 16, 16, 16, 11, 11),
 )
-_H_RANGE = (0.02, 0.06, 0.09, 0.125, 0.26, 0.4, 0.6, 1.6, 1.7, 2.33, 2.4, 3.36, 3.4, 4.8)
-_A_RANGE = (0.025, 0.09, 0.15, 0.36, 0.5, 0.9, 0.99999)
+_H_REGION_UPPER_BOUNDS = (0.02, 0.06, 0.09, 0.125, 0.26, 0.4, 0.6, 1.6, 1.7, 2.33, 2.4, 3.36, 3.4, 4.8)
+_A_REGION_UPPER_BOUNDS = (0.025, 0.09, 0.15, 0.36, 0.5, 0.9, 0.99999)
 # `_METHODS[index]` is the number of the method, 1 to 6, and `_ORDERS[index]` its number of terms; methods 3, 5 and 6
 # have a fixed number of terms, so their order is 0.
 _METHODS = (1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 6)
 _ORDERS = (2, 3, 4, 5, 7, 10, 12, 18, 10, 20, 30, 0, 4, 7, 8, 20, 0, 0)
-# These are the coefficients of method 3's series.
 _T3_COEFFICIENTS = (
     1.0, -1.0, 1.0, -0.9999999999999998,
     0.9999999999999839, -0.9999999999993063, 0.9999999999797337, -0.9999999995749584,
@@ -55,7 +58,7 @@ _T3_COEFFICIENTS = (
     0.0011743414818332946, -0.0001489155613350369, 9.072354320794358e-06,
 )
 # These are the squared nodes and the weights of method 5's quadrature.
-_T5_POINTS = (
+_T5_SQUARED_NODES = (
     0.35082039676451715489e-02, 0.31279042338030753740e-01, 0.85266826283219451090e-01,
     0.16245071730812277011e+00, 0.25851196049125434828e+00, 0.36807553840697533536e+00,
     0.48501092905604697475e+00, 0.60277514152618576821e+00, 0.71477884217753226516e+00,
@@ -86,19 +89,20 @@ def owens_t(h: float, a: float) -> float:
         abs_a = abs(a)
         abs_ah = abs_a * h
         if abs_a == math.inf:
-            result = 0.5 * _normal_upper_tail(h)
+            result = 0.5 * normal_cdf(-h)
         elif h == math.inf:
             result = 0.0
         elif abs_a <= 1.0:
             result = _owens_t_of_a_up_to_1(h, abs_a, abs_ah)
         elif abs_ah <= 0.67:
-            # an a above 1 is mapped to 1/a, with h and a*h exchanged; this form keeps its precision for a small a*h
+            # for |a| > 1, T(h, a) is computed from T(a*h, 1/a); this formula, built from erf, keeps its precision for
+            # a small a*h, and the next branch's formula, built from erfc, for a large a*h
             normh = _normal_cdf_minus_half(h)
             normah = _normal_cdf_minus_half(abs_ah)
             result = 0.25 - normh * normah - _owens_t_of_a_up_to_1(abs_ah, 1.0 / abs_a, h)
         else:
-            normh = _normal_upper_tail(h)
-            normah = _normal_upper_tail(abs_ah)
+            normh = normal_cdf(-h)
+            normah = normal_cdf(-abs_ah)
             result = (normh + normah) / 2.0 - normh * normah - _owens_t_of_a_up_to_1(abs_ah, 1.0 / abs_a, h)
         # T is odd in a
         if a < 0.0:
@@ -112,15 +116,19 @@ def owens_t(h: float, a: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _owens_t_of_a_up_to_1(h: float, a: float, ah: float) -> float:
-    """Return ``T(h, a)`` for ``h >= 0`` and ``0 <= a <= 1``, given ``ah = a*h``."""
+    """Return ``T(h, a)`` for ``h >= 0`` and ``0 <= a <= 1``, given ``ah = a*h``.
+
+    The caller passes ``ah``, because after `owens_t` maps an ``a`` above 1 to ``1/a``, the product is the original
+    ``h`` exactly, where computing ``a*h`` again would round it.
+    """
     if h == 0.0:
         return math.atan(a) / _TWO_PI
     elif a == 0.0:
         return 0.0
     elif a == 1.0:
-        return _normal_upper_tail(-h) * _normal_upper_tail(h) / 2.0
+        return normal_cdf(h) * normal_cdf(-h) / 2.0
     else:
-        index = _method_index(h, a)
+        index = _method_and_order_index(h, a)
         method = _METHODS[index]
         m = _ORDERS[index]
         if method == 1:
@@ -138,31 +146,25 @@ def _owens_t_of_a_up_to_1(h: float, a: float, ah: float) -> float:
 
 
 @numba.njit
-def _method_index(h: float, a: float) -> int:
+def _method_and_order_index(h: float, a: float) -> int:
     """Return the index into `_METHODS` and `_ORDERS` of the region in which ``(h, a)`` lies."""
-    ih = len(_H_RANGE)
-    for i in range(len(_H_RANGE)):
-        if h <= _H_RANGE[i]:
+    ih = len(_H_REGION_UPPER_BOUNDS)
+    for i in range(len(_H_REGION_UPPER_BOUNDS)):
+        if h <= _H_REGION_UPPER_BOUNDS[i]:
             ih = i
             break
-    ia = len(_A_RANGE)
-    for i in range(len(_A_RANGE)):
-        if a <= _A_RANGE[i]:
+    ia = len(_A_REGION_UPPER_BOUNDS)
+    for i in range(len(_A_REGION_UPPER_BOUNDS)):
+        if a <= _A_REGION_UPPER_BOUNDS[i]:
             ia = i
             break
-    return _METHOD_INDEX_BY_REGION[ia][ih]
+    return _METHOD_AND_ORDER_INDEX_BY_REGION[ia][ih]
 
 
 @numba.njit
 def _normal_cdf_minus_half(x: float) -> float:
     """Return ``Phi(x) - 1/2``, with ``Phi`` the CDF of the standard normal distribution."""
     return math.erf(x / _SQRT2) / 2.0
-
-
-@numba.njit
-def _normal_upper_tail(x: float) -> float:
-    """Return ``1 - Phi(x)``, with ``Phi`` the CDF of the standard normal distribution."""
-    return math.erfc(x / _SQRT2) / 2.0
 
 
 @numba.njit
@@ -252,8 +254,8 @@ def _t5(h: float, a: float) -> float:
     aa = a * a
     nhh = -0.5 * h * h
     result = 0.0
-    for i in range(len(_T5_POINTS)):
-        r = 1.0 + aa * _T5_POINTS[i]
+    for i in range(len(_T5_SQUARED_NODES)):
+        r = 1.0 + aa * _T5_SQUARED_NODES[i]
         result += _T5_WEIGHTS[i] * math.exp(nhh * r) / r
     return result * a
 
@@ -261,7 +263,7 @@ def _t5(h: float, a: float) -> float:
 @numba.njit
 def _t6(h: float, a: float) -> float:
     """Return ``T(h, a)`` by method 6: the closed form at ``a = 1`` minus a correction, for an ``a`` next to 1."""
-    normh = _normal_upper_tail(h)
+    normh = normal_cdf(-h)
     y = 1.0 - a
     r = math.atan2(y, 1.0 + a)
     result = normh * (1.0 - normh) / 2.0

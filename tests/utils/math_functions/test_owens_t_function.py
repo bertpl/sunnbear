@@ -6,7 +6,8 @@ from scipy import special
 from sunnbear._core.utils.math_functions import owens_t, owens_t_function
 
 # _H_VALUES and _A_VALUES reach every region of the table that picks the method: they lie on both sides of each bound
-# of a region along h, and of most bounds along a, with values of a above 1, which the function maps to 1/a.
+# of a region along h, and of most bounds along a. _A_VALUES also holds values of a above 1, which the function maps to
+# 1/a.
 _H_VALUES = [0.0, 0.01, 0.05, 0.08, 0.1, 0.2, 0.3, 0.5, 1.0, 1.65, 2.0, 2.35, 3.0, 3.38, 4.0, 5.0, 8.0, 12.0, 38.0]
 _A_VALUES = [0.0, 0.01, 0.05, 0.1, 0.2, 0.4, 0.7, 0.95, 0.999995, 1.0, 1.5, 3.0, 10.0, 31.6, 1e3]
 

@@ -91,7 +91,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - **Used in:** the package `src/sunnbear/_core/utils/math_functions/`:
   - `incomplete_gamma.py`: the coefficients of its Lanczos approximation of the gamma function;
-  - `owens_t_function.py`: the function `owens_t`, ported from this C++ code.
+  - `owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function.
 - **Source:** https://github.com/scipy/xsf, at commit `022708892681a253b8d80c5f6eb457425a7eee0e`, its folder `include/xsf/cephes/`:
   - `lanczos.h`, which SciPy's developers formed from `lanczos.hpp` of Boost.Math, and which keeps that file's notice: "(C) Copyright John Maddock 2006.";
   - `owens_t.h`, SciPy's translation of Boost.Math's code for Owen's T function, which keeps that code's notice: "Copyright Benjamin Sobotta 2012".

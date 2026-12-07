@@ -1,13 +1,15 @@
 """This module holds the CDF of the von Mises distribution and its complement.
 
 The distribution has the density ``exp(kappa*cos(x))/(2*pi*I_0(kappa))`` on ``[-pi, pi]``, with mean 0, a
-concentration ``kappa >= 0`` and ``I_0`` the modified Bessel function of order 0. Its CDF has no closed form. The
-functions compute it by Gauss-Legendre quadrature of the density, because every term of a quadrature is positive, so
-the result keeps its relative precision far in a tail; the usual series for this CDF ends with a sum that cancels there.
+concentration ``kappa >= 0`` and ``I_0`` the modified Bessel function of order 0. Its CDF has no closed form.
+
+The functions compute it by Gauss-Legendre quadrature of the density, because every term of a quadrature is positive,
+so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision there,
+because its terms cancel.
 
 The density is symmetric, so the lower half ``x <= 0`` gives both tails: the CDF at ``x > 0`` is 1 minus the CDF at
 ``-x``, and the complement at ``x`` is the CDF at ``-x``. The same quadrature over the whole lower half gives half of
-the density's integral, so the functions need no Bessel function.
+the density's integral, which normalizes the CDF, so the functions need no Bessel function.
 """
 
 import math
@@ -15,10 +17,11 @@ import math
 import numba
 import numpy as np
 
-# These are the nodes and weights of the Gauss-Legendre quadrature on [-1, 1] that every panel uses.
+# The integration splits its range into intervals of equal width, called panels, and applies to each panel the
+# Gauss-Legendre quadrature on [-1, 1] with these nodes and weights.
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(20)
 
-# A panel is so wide that the density's exponent changes by about this much over the first panel below x.
+# The panel width is set so that the density's exponent changes by about this much over the first panel below x.
 _EXPONENT_CHANGE_PER_PANEL = 1.5
 # The quadrature stops at the panel below which the density is less than this fraction of its value at x.
 _NEGLIGIBLE_DENSITY_RATIO = 1e-19
@@ -39,9 +42,9 @@ def von_mises_cdf(x: float, kappa: float) -> float:
     if math.isnan(x) or not (0.0 <= kappa < math.inf):
         return math.nan
     elif x <= 0.0:
-        return _cdf_of_lower_half(x, kappa)
+        return _cdf_at_or_below_mode(x, kappa)
     else:
-        return 1.0 - _cdf_of_lower_half(-x, kappa)
+        return 1.0 - _cdf_at_or_below_mode(-x, kappa)
 
 
 @numba.njit
@@ -58,12 +61,13 @@ def von_mises_cdf_complement(x: float, kappa: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _cdf_of_lower_half(x: float, kappa: float) -> float:
-    """Return the CDF at ``x <= 0``, as the density at ``x`` times the ratio of 2 integrals of density ratios.
+def _cdf_at_or_below_mode(x: float, kappa: float) -> float:
+    """Return the CDF at ``x <= 0``, from the density at ``x`` and 2 integrals of ratios of the density.
 
     The integral of the density from ``-pi`` to ``x`` is the density at ``x`` times the integral of the density's ratio
-    to that value. The density at ``x`` is far smaller than that integral's terms in a tail, so the function multiplies
-    by it last, and in the form ``exp(-2*kappa*sin(x/2)^2)``, its ratio to the density at the mode.
+    to its value at ``x``. The integral over the whole lower half is taken as a ratio to the density at the mode, so
+    the density at ``x`` enters as its ratio to the density at the mode, ``exp(-2*kappa*sin(x/2)^2)``. That factor is
+    tiny in a tail, so the function multiplies by it last.
     """
     # x + math.pi is exact next to -pi, so that adding the rounding error of pi gives the distance to the support's end
     distance_to_lower_end = (x + math.pi) + _PI_ROUNDING_ERROR
@@ -83,9 +87,11 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
 
     The integrand is the density at ``t`` over the density at ``x``: 1 at ``x``, and falling toward ``-pi``. The
     function integrates over the distance ``u = x - t`` below ``x``, in panels of equal width from ``u = 0`` up, and
-    stops at the support's end or where the integrand has become negligible. The panel width follows from the rate at
-    which the exponent falls just below ``x``: ``kappa*|sin(x)|``, or ``sqrt(kappa)`` next to the mode, where the
-    density is a bell curve of that inverse width.
+    stops at the support's end or where the integrand has become negligible.
+
+    The panel width follows from the rate at which the exponent falls just below ``x``: ``kappa*|sin(x)|``, or
+    ``sqrt(kappa)`` next to the mode, where the density is close to a normal density with standard deviation
+    ``1/sqrt(kappa)``.
     """
     panel_width = _EXPONENT_CHANGE_PER_PANEL / max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     total = 0.0
