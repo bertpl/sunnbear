@@ -1,4 +1,12 @@
-"""This module computes the points of Roberts' R_d sequence, a low-discrepancy sequence in `d` dimensions."""
+"""This module computes the points of Roberts' R_d sequence, a low-discrepancy sequence in `d` dimensions.
+
+The sequence generalizes the additive recurrence of the golden ratio to `d` dimensions, and its points cover the unit
+cube more evenly than random points do.
+
+References:
+    Roberts, M. (2018). *The Unreasonable Effectiveness of Quasirandom Sequences*.
+    https://extremelearning.com.au/unreasonable-effectiveness-of-quasirandom-sequences/
+"""
 
 import functools
 import math

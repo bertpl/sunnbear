@@ -7,7 +7,7 @@ import pytest
 from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesBitStats, MCTuplesStats
 from sunnbear._core.benchmark.mc_tuples.core import GPQ_LEVEL
 from sunnbear._core.stats import gpq
-from sunnbear._core.utils.sampling import n_bits
+from sunnbear._core.utils.sampling import compute_entropy_bits
 
 # The diagonal set has 8 tuples with u rising and v falling, 1/8 apart on each axis, also across 0 and 1 from the last
 # tuple to the first, so every tuple's nearest neighbors lie diagonally at the cyclic L2 distance sqrt(2)/8.
@@ -126,7 +126,7 @@ def test_stats_measures_the_l2_separation_along_the_shorter_arc_of_each_axis():
 
 
 def test_bit_stats_report_the_fewest_and_the_mean_bits_per_axis():
-    """Per axis, `bit_stats` reports the fewest and the mean `n_bits` of the values."""
+    """Per axis, `bit_stats` reports the lowest and the mean entropy (`compute_entropy_bits`) of the values."""
     # --- arrange ----------------------
     # The v values are e/10 and 1/sqrt(2) to 16 digits, so no short description reproduces them.
     u, v = [0.5, 1 / 3], [0.2718281828459045, 0.7071067811865476]
@@ -138,8 +138,8 @@ def test_bit_stats_report_the_fewest_and_the_mean_bits_per_axis():
     assert isinstance(bit_stats, MCTuplesBitStats)
     assert bit_stats.min_n_bits_u == pytest.approx(1.0)
     assert bit_stats.mean_n_bits_u == pytest.approx((1.0 + np.log2(3)) / 2)
-    assert bit_stats.min_n_bits_v == pytest.approx(min(n_bits(x) for x in v))
-    assert bit_stats.mean_n_bits_v == pytest.approx(np.mean([n_bits(x) for x in v]))
+    assert bit_stats.min_n_bits_v == pytest.approx(min(compute_entropy_bits(x) for x in v))
+    assert bit_stats.mean_n_bits_v == pytest.approx(np.mean([compute_entropy_bits(x) for x in v]))
     assert bit_stats.min_n_bits_v > 45
 
 

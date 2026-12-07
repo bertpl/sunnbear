@@ -1,7 +1,7 @@
 """`MCTuplesGenerator`, which `generate_mc_tuples` runs:
 
 - builds nested sizes that are symmetric under rotations by 90 degrees, with means of exactly 0.5, exactly 1 tuple per
-  LHS lane and per tile, and at least `MIN_N_BITS` bits in every value;
+  LHS lane and per tile, and an entropy of at least `MIN_ENTROPY_BITS` in every value;
 - reports each size;
 - gives each size's 2 solves `iteration_budget_factor` and their base iteration budgets;
 - builds the same set from the same arguments.
@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import (
-    MIN_N_BITS,
+    MIN_ENTROPY_BITS,
     MCTuples,
     MCTuplesGenerator,
     MCTuplesSize,
@@ -43,7 +43,7 @@ def _assert_valid_nested_set(tuples: MCTuples, results: list[MCTuplesSizeResult]
     - the u values and the v values are the same set;
     - the u and v means are exactly 0.5;
     - each LHS lane and each tile holds exactly 1 tuple;
-    - every value holds at least `MIN_N_BITS` bits of information.
+    - every value has an entropy of at least `MIN_ENTROPY_BITS`.
     """
     for result in results:
         size_tuples = tuples.first(result.size)
@@ -52,7 +52,7 @@ def _assert_valid_nested_set(tuples: MCTuples, results: list[MCTuplesSizeResult]
         assert math.fsum(size_tuples.u) / result.size == 0.5
         result.size.check_lhs_lanes_and_tiles(size_tuples.tuple_array)
         bit_stats = size_tuples.bit_stats()
-        assert min(bit_stats.min_n_bits_u, bit_stats.min_n_bits_v) >= MIN_N_BITS
+        assert min(bit_stats.min_n_bits_u, bit_stats.min_n_bits_v) >= MIN_ENTROPY_BITS
 
 
 # ==================================================================================================

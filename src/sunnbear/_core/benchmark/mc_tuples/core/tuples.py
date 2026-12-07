@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from sunnbear._core.stats import gpq
-from sunnbear._core.utils.sampling import n_bits
+from sunnbear._core.utils.sampling import compute_entropy_bits
 
 # The level of the geometric pseudo-quantile (`gpq`) that the construction maximizes and `MCTuplesStats` reports. At
 # 0.1 the gpq is a soft minimum: the smallest separations dominate it, but not the single smallest alone.
@@ -237,8 +237,9 @@ class MCTuplesStats:
 class MCTuplesBitStats:
     """`MCTuplesBitStats` reports how many bits of information the u values and the v values hold, per axis.
 
-    A value holds as many bits as `n_bits` measures. A value is trivial when a few binary or decimal digits or a small
-    fraction reproduce it exactly, so that it holds far fewer bits than a random float64 value.
+    A value holds as many bits of information as its entropy, which `compute_entropy_bits` measures. A value is trivial
+    when a few binary or decimal digits or a small fraction reproduce it exactly, so that it holds far fewer bits than a
+    random float64 value.
 
     A function treated as a black box can have a root or another special point exactly at a trivial value: for
     example, `sin(100*pi*x)` has its roots at the multiples of 0.01, so a value such as `x = 0.25` sits exactly on a
@@ -278,4 +279,4 @@ class MCTuplesBitStats:
     @cached_property
     def _n_bits_per_value(self) -> np.ndarray:
         """Return the bits of information of each value, as an `(n, 2)` array with a u column and a v column."""
-        return np.array([[n_bits(float(value)) for value in row] for row in self._tuple_array])
+        return np.array([[compute_entropy_bits(float(value)) for value in row] for row in self._tuple_array])

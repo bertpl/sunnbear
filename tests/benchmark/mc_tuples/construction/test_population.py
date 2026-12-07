@@ -5,16 +5,16 @@
   the given tiles;
 - `draw_in_lhs_cells_of` draws its candidates inside the LHS cells of given base tuples;
 
-and every value of all 3, and its mirror, holds at least `MIN_N_BITS` bits. `pick_or_draw_in_lhs_cells` picks 1
-candidate in each given LHS cell, and draws one where the population holds none.
+and every value of all 3, and its mirror, has an entropy of at least `MIN_ENTROPY_BITS`. `pick_or_draw_in_lhs_cells`
+picks 1 candidate in each given LHS cell, and draws one where the population holds none.
 """
 
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.mc_tuples import MIN_N_BITS, MCTuplesSize
+from sunnbear._core.benchmark.mc_tuples import MIN_ENTROPY_BITS, MCTuplesSize
 from sunnbear._core.benchmark.mc_tuples.construction.population import MCTuplesPopulation
-from sunnbear._core.utils.sampling import n_bits
+from sunnbear._core.utils.sampling import compute_entropy_bits
 
 _SIZE = MCTuplesSize.SIZE_256
 
@@ -129,9 +129,9 @@ def test_pick_or_draw_in_lhs_cells_picks_a_candidate_inside_each_cell_and_draws_
     assert size.lhs_lane_indices(extended.base_tuple_array[3]).tolist() == [7, 0]
 
 
-def test_every_drawn_value_and_its_mirror_hold_at_least_min_n_bits():
-    """Every value that the populations draw holds at least `MIN_N_BITS` bits, and so does its mirror 1 - value, which
-    the set also holds; drawn at random, about 1 mirror in 5 holds fewer."""
+def test_every_drawn_value_and_its_mirror_have_at_least_min_entropy_bits():
+    """Every value that the populations draw has an entropy of at least `MIN_ENTROPY_BITS`, and so does its mirror
+    1 - value, which the set also holds; drawn at random, about 1 mirror in 5 has a lower entropy."""
     # --- arrange ----------------------
     rng = np.random.default_rng(3)
     base_tuple_array = np.array([[3.5, 400.25], [10.75, 2.5]]) / 1024
@@ -145,5 +145,5 @@ def test_every_drawn_value_and_its_mirror_hold_at_least_min_n_bits():
         [off_diagonal.u, off_diagonal.v, np.delete(in_lhs_cells.base_tuple_array, np.s_[::501], axis=0).ravel()]
     )
     assert drawn_values.size == 2 * off_diagonal.u.size + 2000
-    assert min(n_bits(float(value)) for value in drawn_values) >= MIN_N_BITS
-    assert min(n_bits(1.0 - float(value)) for value in drawn_values) >= MIN_N_BITS
+    assert min(compute_entropy_bits(float(value)) for value in drawn_values) >= MIN_ENTROPY_BITS
+    assert min(compute_entropy_bits(1.0 - float(value)) for value in drawn_values) >= MIN_ENTROPY_BITS

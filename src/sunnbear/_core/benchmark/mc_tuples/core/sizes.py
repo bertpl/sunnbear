@@ -8,7 +8,7 @@ A size of `n` tuples divides the unit square in 2 ways:
 Each size of the shipped set holds exactly 1 tuple in each of its LHS lanes, along u and along v, and exactly 1 in each
 of its tiles; `MCTuplesSize.check_lhs_lanes_and_tiles` checks a size's tuples for both.
 
-The construction gives each value at least `MIN_N_BITS` bits of information.
+The construction gives each value an entropy of at least `MIN_ENTROPY_BITS`.
 """
 
 import math
@@ -17,10 +17,10 @@ from typing import NoReturn
 
 import numpy as np
 
-# `MIN_N_BITS` is the fewest bits of information (`n_bits`) that the construction leaves in any u value or v value, so
-# that no short binary, decimal or rational description reproduces a value exactly; a random float64 value holds about
-# 51 to 54 bits.
-MIN_N_BITS = 50
+# `MIN_ENTROPY_BITS` is the lowest entropy (`compute_entropy_bits`) that the construction leaves in any u value or v
+# value, so that no short binary, decimal or rational description reproduces a value exactly; a random float64 value
+# has an entropy of about 51 to 54 bits.
+MIN_ENTROPY_BITS = 50
 
 
 # ==================================================================================================

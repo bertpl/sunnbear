@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 
-from .r_d_sequence import compute_r_d_points
+from .compute_r_d_points import compute_r_d_points
 
 
 def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include_corners: bool) -> np.ndarray:

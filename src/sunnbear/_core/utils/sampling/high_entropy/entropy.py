@@ -1,26 +1,22 @@
-"""This module measures how many bits of information a float64 value holds, in 3 representations.
+"""This module measures the entropy of a float64 value: the length, in bits, of the shortest description of the value.
 
-A value is trivial when a short description reproduces it exactly: a few binary digits, a few decimal digits, or a
-fraction with a small numerator and denominator.
+Here the entropy of a value is not the Shannon entropy of a distribution, and not the 64 bits of storage that every
+float64 value takes: it is the information that the value holds. A value has low entropy when a short description
+reproduces it exactly: a few binary digits, a few decimal digits, or a fraction with a small numerator and denominator.
 
-Each measure returns the length of the shortest such description in bits. A random float64 value scores
-about 51 to 54 bits in each representation, and a trivial value far less:
+Each measure returns the length of the shortest such description in bits. A random float64 value scores about 51 to
+54 bits in each representation, and a value such as 0.1 or 3/7 far less:
 
-- `n_bits_binary`: the binary description;
-- `n_bits_decimal`: the decimal description;
-- `n_bits_rational`: the rational description;
-- `n_bits`: the smallest of the 3.
+- `compute_binary_entropy_bits`: the binary description;
+- `compute_decimal_entropy_bits`: the decimal description;
+- `compute_rational_entropy_bits`: the rational description;
+- `compute_entropy_bits`: the smallest of the 3.
 
-A multiple of a constant such as π or e does not count as trivial, because there are too many such constants to check.
-Each measure takes a finite value, and returns 0 for 0.
-
-`draw_floats_with_min_n_bits` draws random values in given intervals, each with at least a given number of bits as
-`n_bits` counts them.
+A multiple of a constant such as π or e does not count as a short description, because there are too many such
+constants to check. Each measure takes a finite value, and returns 0 for 0.
 """
 
 import math
-
-import numpy as np
 
 LOG2_10 = math.log2(10)
 
@@ -28,7 +24,7 @@ LOG2_10 = math.log2(10)
 # ==================================================================================================
 #  Measures
 # ==================================================================================================
-def n_bits_binary(x: float) -> float:
+def compute_binary_entropy_bits(x: float) -> float:
     """Return the number of significant bits of `x`, the bit length of the odd integer `m` in `|x| = m · 2^e`.
 
     `x` must be finite.
@@ -40,7 +36,7 @@ def n_bits_binary(x: float) -> float:
     return float(m.bit_length())
 
 
-def n_bits_decimal(x: float) -> float:
+def compute_decimal_entropy_bits(x: float) -> float:
     """Return the number of significant digits of the shortest decimal that rounds back to `x`, times log2(10).
 
     `x` must be finite.
@@ -51,7 +47,7 @@ def n_bits_decimal(x: float) -> float:
     return len(digits) * LOG2_10
 
 
-def n_bits_rational(x: float) -> float:
+def compute_rational_entropy_bits(x: float) -> float:
     """Return log2(p) + log2(q) for the fraction p/q that rounds to `|x|` and has the smallest q.
 
     The fraction rounds to `|x|` when it lies between the midpoints between `|x|` and its 2 float64 neighbors; both
@@ -65,37 +61,12 @@ def n_bits_rational(x: float) -> float:
         return math.log2(p) + math.log2(q)
 
 
-def n_bits(x: float) -> float:
-    """Return the smallest of `n_bits_binary`, `n_bits_decimal` and `n_bits_rational`: the bits of information of `x`.
+def compute_entropy_bits(x: float) -> float:
+    """Return the entropy of `x`: the smallest of its binary, decimal and rational entropies.
 
     `x` must be finite.
     """
-    return min(n_bits_binary(x), n_bits_decimal(x), n_bits_rational(x))
-
-
-# ==================================================================================================
-#  Values with a minimum number of bits
-# ==================================================================================================
-def draw_floats_with_min_n_bits(
-    lows: np.ndarray, highs: np.ndarray, min_n_bits: float, rng: np.random.Generator
-) -> np.ndarray:
-    """Return 1 uniform random value in each open interval `(lows[i], highs[i])` with at least `min_n_bits` bits.
-
-    A value on an edge of its open interval (from a random draw of exactly 0, or from rounding), or with fewer than
-    `min_n_bits` bits, is drawn again until it fits, so the call never returns if an interval holds no such value. At
-    50 bits, about 1 draw in 4 to 7 is drawn again.
-    """
-    values = np.empty(lows.size)
-    needs_draw = np.ones(lows.size, dtype=bool)
-    while needs_draw.any():
-        indices = np.flatnonzero(needs_draw)
-        values[indices] = lows[indices] + (highs[indices] - lows[indices]) * rng.random(indices.size)
-        for i in indices.tolist():
-            if lows[i] < values[i] < highs[i]:
-                needs_draw[i] = n_bits(float(values[i])) < min_n_bits
-            else:
-                needs_draw[i] = True
-    return values
+    return min(compute_binary_entropy_bits(x), compute_decimal_entropy_bits(x), compute_rational_entropy_bits(x))
 
 
 # ==================================================================================================
@@ -106,7 +77,7 @@ def _rounding_interval(x: float) -> tuple[int, int, int, int]:
 
     The interval's bounds are the midpoints between `x` and its 2 float64 neighbors. `x` and its 2 float64 neighbors are
     dyadic fractions, so the bounds are exact over a common power-of-2 denominator. The bounds are computed on
-    integers, because `fractions.Fraction` arithmetic makes `n_bits_rational` about 3 times slower.
+    integers, because `fractions.Fraction` arithmetic makes `compute_rational_entropy_bits` about 3 times slower.
     """
     ratios = [value.as_integer_ratio() for value in (math.nextafter(x, 0.0), x, math.nextafter(x, math.inf))]
     denominator = max(den for _, den in ratios)
