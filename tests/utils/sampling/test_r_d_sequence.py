@@ -13,19 +13,19 @@ from sunnbear._core.utils.sampling import compute_generalized_golden_ratio, comp
 #  R_d points
 # ==================================================================================================
 def test_compute_r_d_points_steps_by_the_inverse_powers_of_phi_d():
-    """In 2 dimensions, point k lies at `frac(0.5 + k*alpha_j)` along axis `j`, with `alpha_1 = 1/phi_2` and
-    `alpha_2 = alpha_1/phi_2`, starting at k = 1."""
+    """In 2 dimensions, point k lies at `frac(0.5 + k*alpha_j)` along axis `j`, with `alpha_0 = 1/phi_2` and
+    `alpha_1 = alpha_0/phi_2`, starting at k = 1."""
     # --- arrange ----------------------
     phi = compute_generalized_golden_ratio(n_dims=2)
-    alpha_1 = 1.0 / phi
-    alpha_2 = alpha_1 / phi
+    alpha_0 = 1.0 / phi
+    alpha_1 = alpha_0 / phi
     ks = np.arange(1, 6, dtype=np.float64)
 
     # --- act --------------------------
     points = compute_r_d_points(n_points=5, n_dims=2)
 
     # --- assert -----------------------
-    expected = np.column_stack([(0.5 + ks * alpha_1) % 1.0, (0.5 + ks * alpha_2) % 1.0])
+    expected = np.column_stack([(0.5 + ks * alpha_0) % 1.0, (0.5 + ks * alpha_1) % 1.0])
     np.testing.assert_array_equal(points, expected)
 
 

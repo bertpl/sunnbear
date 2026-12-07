@@ -1,8 +1,4 @@
-"""This module computes the points of Roberts' R_d sequence, a low-discrepancy sequence in `d` dimensions.
-
-The sequence is built on phi_d, the generalized golden ratio of `d` dimensions: its k-th point moves by a fixed step
-of `phi_d^-(j+1)` along each axis `j`, modulo 1, so that consecutive points spread evenly over the unit cube.
-"""
+"""This module computes the points of Roberts' R_d sequence, a low-discrepancy sequence in `d` dimensions."""
 
 import functools
 import math
