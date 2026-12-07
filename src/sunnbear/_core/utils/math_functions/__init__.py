@@ -14,6 +14,8 @@ from .normal_distribution import (
     normal_log_cdf_ratio,
     normal_mills_ratio,
 )
+from .owens_t_function import owens_t
+from .von_mises_distribution import von_mises_cdf, von_mises_cdf_complement
 
 __all__ = [
     "abs_value_difference",
@@ -31,6 +33,7 @@ __all__ = [
     "normal_log_cdf_ratio",
     "normal_mills_ratio",
     "normal_noise",
+    "owens_t",
     "real_root",
     "regularized_incomplete_beta",
     "regularized_incomplete_beta_complement",
@@ -40,4 +43,6 @@ __all__ = [
     "softplus",
     "softplus_difference",
     "uniform_noise",
+    "von_mises_cdf",
+    "von_mises_cdf_complement",
 ]
