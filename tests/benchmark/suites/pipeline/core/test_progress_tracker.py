@@ -9,7 +9,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineProgressTracker,
     PipelineStageId,
     PipelineStageManifest,
-    PipelineStageState,
+    PipelineStageStatus,
     PipelineWorkspace,
     progress_tracker,
 )
@@ -19,7 +19,7 @@ _STAGE_IDS = (PipelineStageId.CANDIDATE_GENERATION, PipelineStageId.CANDIDATE_VA
 
 
 class _Clock:
-    """A clock that a test moves forward by hand, in place of the tracker's clock."""
+    """`_Clock` is a clock that a test moves forward by hand, in place of the tracker's clock."""
 
     def __init__(self) -> None:
         """Start the clock at `_T0`."""
@@ -56,7 +56,7 @@ def test_the_running_stage_s_remaining_time_follows_its_time_per_unit_done(clock
     """A stage that took 30 s for 10 of its 40 units has 90 s left, and is expected to end 90 s after now."""
     # --- arrange ----------------------
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS)
-    tracker.start_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
     clock.advance(30.0)
@@ -65,12 +65,12 @@ def test_the_running_stage_s_remaining_time_follows_its_time_per_unit_done(clock
 
     # --- assert -----------------------
     running, waiting = progress.stages
-    assert running.state == PipelineStageState.RUNNING
+    assert running.status == PipelineStageStatus.RUNNING
     assert (running.n_units_done, running.n_units_total, running.unit) == (10, 40, "candidates")
     assert running.elapsed_sec == 30.0
     assert running.remaining_sec == 90.0
     assert running.expected_end == clock.now + datetime.timedelta(seconds=90.0)
-    assert waiting.state == PipelineStageState.WAITING
+    assert waiting.status == PipelineStageStatus.WAITING
     assert waiting.started_at is None
 
 
@@ -78,7 +78,7 @@ def test_a_stage_with_no_unit_done_has_no_remaining_time(clock):
     """Before its first unit is done, a running stage's remaining time is unknown."""
     # --- arrange ----------------------
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS)
-    tracker.start_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
     clock.advance(5.0)
@@ -97,18 +97,18 @@ def test_a_finished_stage_records_its_counts_and_duration_and_calls_back(clock):
     # --- arrange ----------------------
     finished_manifests = []
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS, on_stage_finished=finished_manifests.append)
-    tracker.start_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
     tracker.report_units(n_done=1, n_total=4, unit="candidates")
     manifest = _manifest(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
     clock.advance(12.0)
-    tracker.finish_stage(manifest)
+    tracker.record_stage_finish(manifest)
     clock.advance(100.0)
 
     # --- assert -----------------------
     finished = tracker.progress().stages[0]
-    assert finished.state == PipelineStageState.FINISHED
+    assert finished.status == PipelineStageStatus.FINISHED
     assert (finished.n_candidates_in, finished.n_candidates_out) == (10, 7)
     assert finished.elapsed_sec == 12.0
     assert finished.remaining_sec is None
@@ -119,26 +119,26 @@ def test_a_stage_that_stops_the_run_is_recorded_as_stopped(clock):
     """A stage that stops the run ends there, with no counts of candidates."""
     # --- arrange ----------------------
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS)
-    tracker.start_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
     clock.advance(3.0)
-    tracker.stop_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_run_stop(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- assert -----------------------
     stopped = tracker.progress().stages[0]
-    assert stopped.state == PipelineStageState.STOPPED
+    assert stopped.status == PipelineStageStatus.STOPPED
     assert stopped.ended_at == clock.now
     assert stopped.n_candidates_out is None
 
 
 def test_reports_between_a_stage_s_start_and_end_are_written_at_most_once_per_interval(tmp_path, clock):
     """With an interval of 10 s, a report 4 s after the last write leaves the file as it was, and a report 10 s after
-    it rewrites the file; the stage's end always rewrites it."""
+    the last write rewrites the file; the stage's end always rewrites the file."""
     # --- arrange ----------------------
     workspace = PipelineWorkspace(tmp_path)
     tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS, workspace=workspace, min_sec_between_writes=10.0)
-    tracker.start_stage(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
 
     # --- act --------------------------
     clock.advance(4.0)
@@ -149,13 +149,13 @@ def test_reports_between_a_stage_s_start_and_end_are_written_at_most_once_per_in
     units_done_after_10_sec = workspace.read_progress().stages[0].n_units_done
     clock.advance(1.0)
     tracker.report_units(n_done=4, n_total=4, unit="candidates")
-    tracker.finish_stage(_manifest(PipelineStageId.CANDIDATE_GENERATION))
+    tracker.record_stage_finish(_manifest(PipelineStageId.CANDIDATE_GENERATION))
 
     # --- assert -----------------------
     assert units_done_after_4_sec is None
     assert units_done_after_10_sec == 2
     final = workspace.read_progress().stages[0]
-    assert (final.state, final.n_units_done) == (PipelineStageState.FINISHED, 4)
+    assert (final.status, final.n_units_done) == (PipelineStageStatus.FINISHED, 4)
 
 
 def test_a_report_with_no_running_stage_is_refused():

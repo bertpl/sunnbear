@@ -6,7 +6,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineProgress,
     PipelineStageId,
     PipelineStageProgress,
-    PipelineStageState,
+    PipelineStageStatus,
     PipelineWorkspace,
 )
 
@@ -32,7 +32,7 @@ def test_the_progress_file_holds_the_latest_progress_and_reads_back(tmp_path):
     first = PipelineProgress(
         recorded_at=datetime.datetime(2026, 12, 7, 12, 0, tzinfo=datetime.UTC),
         stages=(
-            PipelineStageProgress(stage_id=PipelineStageId.CANDIDATE_GENERATION, state=PipelineStageState.WAITING),
+            PipelineStageProgress(stage_id=PipelineStageId.CANDIDATE_GENERATION, status=PipelineStageStatus.WAITING),
         ),
     )
     second = first.model_copy(update={"recorded_at": datetime.datetime(2026, 12, 7, 12, 1, tzinfo=datetime.UTC)})

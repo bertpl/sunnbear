@@ -19,7 +19,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineStage,
     PipelineStageId,
     PipelineStageManifest,
-    PipelineStageState,
+    PipelineStageStatus,
     PipelineStop,
     PipelineStopError,
     PipelineWorkspace,
@@ -143,9 +143,9 @@ def test_the_stages_run_in_order_and_their_manifests_are_written(tmp_path):
     }
     assert finished_manifests == list(result.manifests)
     progress = PipelineWorkspace(tmp_path).read_progress()
-    assert [(stage.stage_id, stage.state, stage.n_candidates_out) for stage in progress.stages] == [
-        (PipelineStageId.CANDIDATE_GENERATION, PipelineStageState.FINISHED, 3),
-        (PipelineStageId.CANDIDATE_VALIDATION, PipelineStageState.FINISHED, 2),
+    assert [(stage.stage_id, stage.status, stage.n_candidates_out) for stage in progress.stages] == [
+        (PipelineStageId.CANDIDATE_GENERATION, PipelineStageStatus.FINISHED, 3),
+        (PipelineStageId.CANDIDATE_VALIDATION, PipelineStageStatus.FINISHED, 2),
     ]
 
 
@@ -212,10 +212,10 @@ def test_a_stage_that_raises_a_pipeline_stop_error_ends_the_run(tmp_path):
     )
     assert not (tmp_path / "manifests" / f"{PipelineStageId.CHARACTERIZATION}.json").exists()
     progress = PipelineWorkspace(tmp_path).read_progress()
-    assert [stage.state for stage in progress.stages] == [
-        PipelineStageState.FINISHED,
-        PipelineStageState.FINISHED,
-        PipelineStageState.STOPPED,
+    assert [stage.status for stage in progress.stages] == [
+        PipelineStageStatus.FINISHED,
+        PipelineStageStatus.FINISHED,
+        PipelineStageStatus.STOPPED,
     ]
 
 

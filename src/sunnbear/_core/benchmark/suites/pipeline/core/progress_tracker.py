@@ -3,7 +3,7 @@
 import datetime
 from collections.abc import Callable, Sequence
 
-from .progress import PipelineProgress, PipelineStageProgress, PipelineStageState
+from .progress import PipelineProgress, PipelineStageProgress, PipelineStageStatus
 from .stage_id import PipelineStageId
 from .stage_manifest import PipelineStageManifest
 from .workspace import PipelineWorkspace
@@ -19,9 +19,11 @@ MIN_SEC_BETWEEN_PROGRESS_WRITES = 10.0
 class PipelineProgressTracker:
     """`PipelineProgressTracker` keeps the progress of each stage of a run, and has the workspace write it.
 
-    `PipelineState.run_stage` reports when a stage starts, and `run_stages` when it finishes or stops the run. While a
-    stage runs, it reports its units of work done out of its total, in a unit of its own choice. The tracker estimates
-    the running stage's remaining time from its elapsed time per unit done, the same way for every stage.
+    `PipelineState.run_stage` reports when a stage starts, and `run_stages` when the stage finishes or stops the run.
+
+    While a stage runs, the stage reports its units of work done out of its total, in a unit of its own choice. The
+    tracker estimates the running stage's remaining time from its elapsed time per unit done, the same way for every
+    stage.
 
     The tracker has the workspace write the progress file when a stage starts, finishes, or stops the run, and between
     these moments at most once every `min_sec_between_writes`. It prints nothing; a caller that wants a line per
@@ -49,7 +51,7 @@ class PipelineProgressTracker:
         self.on_stage_finished = on_stage_finished
         self.min_sec_between_writes = min_sec_between_writes
         self._stage_progresses = {
-            stage_id: PipelineStageProgress(stage_id=stage_id, state=PipelineStageState.WAITING)
+            stage_id: PipelineStageProgress(stage_id=stage_id, status=PipelineStageStatus.WAITING)
             for stage_id in stage_ids
         }
         self._running_stage_id: PipelineStageId | None = None
@@ -58,16 +60,17 @@ class PipelineProgressTracker:
     # --------------------------------------------------------------------------
     #  Events of the run
     # --------------------------------------------------------------------------
-    def start_stage(self, stage_id: PipelineStageId) -> None:
+    def record_stage_start(self, stage_id: PipelineStageId) -> None:
         """Record that the stage `stage_id` has started, and write the progress file."""
         self._running_stage_id = stage_id
-        self._update_stage(stage_id, state=PipelineStageState.RUNNING, started_at=_utc_now())
+        self._update_stage(stage_id, status=PipelineStageStatus.RUNNING, started_at=_utc_now())
         self._write()
 
     def report_units(self, *, n_done: int, n_total: int, unit: str) -> None:
         """Record that the running stage has done `n_done` of its `n_total` units of work, counted in `unit`.
 
-        The progress file is written only if the last write lies at least `min_sec_between_writes` back.
+        The progress file is written only if at least `min_sec_between_writes` seconds have passed since the progress
+        file was last written.
 
         Raises:
             ValueError: If no stage is running.
@@ -83,11 +86,11 @@ class PipelineProgressTracker:
             ):
                 self._write()
 
-    def finish_stage(self, manifest: PipelineStageManifest) -> None:
+    def record_stage_finish(self, manifest: PipelineStageManifest) -> None:
         """Record that the stage of `manifest` has finished, write the progress file, and call `on_stage_finished`."""
         self._update_stage(
             manifest.stage_id,
-            state=PipelineStageState.FINISHED,
+            status=PipelineStageStatus.FINISHED,
             ended_at=_utc_now(),
             n_candidates_in=manifest.n_candidates_in,
             n_candidates_out=manifest.n_candidates_out,
@@ -97,9 +100,9 @@ class PipelineProgressTracker:
         if self.on_stage_finished is not None:
             self.on_stage_finished(manifest)
 
-    def stop_stage(self, stage_id: PipelineStageId) -> None:
+    def record_run_stop(self, stage_id: PipelineStageId) -> None:
         """Record that the stage `stage_id` has stopped the run, and write the progress file."""
-        self._update_stage(stage_id, state=PipelineStageState.STOPPED, ended_at=_utc_now())
+        self._update_stage(stage_id, status=PipelineStageStatus.STOPPED, ended_at=_utc_now())
         self._running_stage_id = None
         self._write()
 
@@ -107,7 +110,10 @@ class PipelineProgressTracker:
     #  Progress
     # --------------------------------------------------------------------------
     def progress(self) -> PipelineProgress:
-        """Return the progress of every stage now, with each stage's elapsed time and the running stage's estimate."""
+        """Return the progress of every stage now.
+
+        Each stage that started gets its elapsed time, and the running stage its estimated remaining time.
+        """
         now = _utc_now()
         return PipelineProgress(
             recorded_at=now,
@@ -144,7 +150,7 @@ class PipelineProgressTracker:
             elapsed_sec = (end - stage_progress.started_at).total_seconds()
             n_done = stage_progress.n_units_done
             n_total = stage_progress.n_units_total
-            if stage_progress.state == PipelineStageState.RUNNING and n_done and n_total is not None:
+            if stage_progress.status == PipelineStageStatus.RUNNING and n_done and n_total is not None:
                 remaining_sec = elapsed_sec / n_done * (n_total - n_done)
                 return stage_progress.model_copy(
                     update={

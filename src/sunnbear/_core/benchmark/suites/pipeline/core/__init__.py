@@ -21,7 +21,7 @@ A stage drops a candidate with a plain string as its reason, such as ``bisection
 drops the candidate chooses the string, so no list of reasons exists.
 """
 
-from .progress import PipelineProgress, PipelineStageProgress, PipelineStageState
+from .progress import PipelineProgress, PipelineStageProgress, PipelineStageStatus
 from .progress_tracker import PipelineProgressTracker
 from .root_seed import PIPELINE_ROOT_SEED
 from .stage import CANDIDATES_UNIT, PipelineStage

@@ -272,9 +272,15 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
 
 
 def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done():
-    """Of 160 candidates, 140 of category 1, the stage runs 4 searches: `sb-64a` and `sb-64b` among all 160 candidates,
-    `pub-128` among the 140 and `pub-64` among the 128 of `pub-128`. Its total of candidate iterations is each search's
-    iterations per worker times its candidates, and the searches done reach that total."""
+    """The stage's total of candidate iterations is the sum, over its searches, of each search's iterations per worker
+    times its number of candidates, and the searches done reach that total.
+
+    Of 160 candidates, 140 of category 1, the stage runs 4 searches:
+
+    - `sb-64a` and `sb-64b` among all 160 candidates;
+    - `pub-128` among the 140 of category 1;
+    - `pub-64` among the 128 of `pub-128`.
+    """
     # --- arrange ----------------------
     progress_tracker = PipelineProgressTracker(stage_ids=[PipelineStageId.SUITE_SELECTION])
 

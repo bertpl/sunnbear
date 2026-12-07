@@ -3,7 +3,7 @@
 import io
 import sys
 
-from sunnbear._core.benchmark.suites.pipeline.cli_output import use_line_buffered_stdout
+from sunnbear._core.utils.stdout import use_line_buffered_stdout
 
 
 def test_a_text_file_stdout_becomes_line_buffered(monkeypatch):

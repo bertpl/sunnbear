@@ -15,8 +15,10 @@ The command also takes these optional flags:
   for a quick rerun.
 
 As each stage ends, the command prints 1 line for it: the number of candidates that it received and kept, and its run
-time. stdout is line-buffered, so that a redirected log shows each line as it is printed, and so do the progress rows
-that suite selection's max-div searches print. While the run goes on, the workspace's ``progress.json`` holds each
+time.
+
+stdout is line-buffered, so that a redirected log shows each line as it is printed, including the progress rows that
+suite selection's max-div searches print. While the run goes on, the workspace's ``progress.json`` holds each
 stage's progress and the running stage's estimated remaining time.
 
 After the run, for each stage that ran to its end and rejected candidates as invalid, the command prints:
@@ -32,8 +34,9 @@ import argparse
 from pathlib import Path
 
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.utils.stdout import use_line_buffered_stdout
 
-from .cli_output import print_rejection_summaries, print_stage_line, print_stop, use_line_buffered_stdout
+from .cli_output import print_rejection_summaries, print_stage_line, print_stop
 from .fidelity import PipelineFidelity
 from .runner import run_pipeline
 

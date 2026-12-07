@@ -48,15 +48,12 @@ class PipelineWorkspace:
         self._write_atomically(manifest_file, manifest_json.encode())
 
     def write_progress(self, progress: PipelineProgress) -> None:
-        """Write `progress` to the progress file, replacing the progress written before.
-
-        The JSON has sorted keys, as a manifest's has.
-        """
+        """Write `progress` to the progress file, replacing the progress written before."""
         progress_json = json.dumps(progress.model_dump(mode="json"), sort_keys=True, indent=2) + "\n"
         self._write_atomically(self.path / _PROGRESS_FILE_NAME, progress_json.encode())
 
     def read_progress(self) -> PipelineProgress:
-        """Return the progress that the progress file holds."""
+        """Return the `PipelineProgress` in the progress file."""
         return PipelineProgress.model_validate_json((self.path / _PROGRESS_FILE_NAME).read_text())
 
     def write_build_details_files(self, files: Mapping[str, bytes]) -> None:

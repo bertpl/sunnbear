@@ -38,7 +38,7 @@ def test_a_formula_with_many_candidates_is_split_over_tasks_of_limited_size():
     small_formula_problem_ids = [ProblemId.from_string(f"f99.902[n={n}.0]") for n in range(3)]
     tasks: list[_ExampleProblemIdTextTask] = []
     progress_tracker = PipelineProgressTracker(stage_ids=[PipelineStageId.CANDIDATE_VALIDATION])
-    progress_tracker.start_stage(PipelineStageId.CANDIDATE_VALIDATION)
+    progress_tracker.record_stage_start(PipelineStageId.CANDIDATE_VALIDATION)
 
     def build_task(batch: tuple[ProblemId, ...]) -> _ExampleProblemIdTextTask:
         """Build the task for `batch` and record it in `tasks`."""

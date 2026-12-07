@@ -44,10 +44,12 @@ _PUB_SERIES_SELECTION_SPEC = SeriesSelectionSpec(series=PUB_SERIES, candidate_gr
 # The stage stores the suites of each series in the order of these specs, which is the order of `BUILT_IN_SERIES`.
 _SERIES_SELECTION_SPECS = (_SB_A_SERIES_SELECTION_SPEC, _SB_B_SERIES_SELECTION_SPEC, _PUB_SERIES_SELECTION_SPEC)
 
-# `CANDIDATE_ITERATIONS_UNIT` is the stage's unit of work, as it reports its progress: a search's iterations per worker
-# times its number of candidates. The time per iteration grows about linearly with the number of candidates, so a
-# search's candidate iterations measure its duration, and the searches of the smaller suites, which run on the members
-# of the next larger suite, count for little.
+# `CANDIDATE_ITERATIONS_UNIT` is the unit in which the stage reports its progress: a search's iterations per worker
+# times its number of candidates.
+#
+# The time per iteration grows about linearly with the number of candidates, so a search's candidate iterations measure
+# its duration, and the searches of the smaller suites, which run on the members of the next larger suite, count for
+# little.
 CANDIDATE_ITERATIONS_UNIT = "candidate iterations"
 
 
@@ -149,10 +151,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         state_accessor.set_difficulty_tiers(candidate_pool.difficulty_tiers)
         n_pub_candidates = len(_PUB_CANDIDATE_GROUP.member_ids(candidate_pool))
         largest_pub_suite_size = self._choose_largest_suite_size(n_pub_candidates, disjoint_series=(PUB_SERIES,))
-        search_progress = _SearchProgress(
+        selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
             iterations_per_candidate=self.iterations_per_candidate,
-            search_pool_sizes=self._list_search_pool_sizes(
+            search_candidate_counts=self._list_search_candidate_counts(
                 n_candidates=n_candidates,
                 n_pub_candidates=n_pub_candidates,
                 largest_sb_suite_size=largest_sb_suite_size,
@@ -165,7 +167,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             candidate_pool,
             series_selection_spec=_SB_A_SERIES_SELECTION_SPEC,
             size=largest_sb_suite_size,
-            search_progress=search_progress,
+            selection_progress_reporter=selection_progress_reporter,
         )
         largest_details_by_series_id = {
             SB_A_SERIES.series_id: largest_a_series_details,
@@ -174,7 +176,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 series_selection_spec=_SB_B_SERIES_SELECTION_SPEC,
                 size=largest_sb_suite_size,
                 required_problem_ids=largest_a_series_details.benchmark_suite.problem_ids,
-                search_progress=search_progress,
+                selection_progress_reporter=selection_progress_reporter,
             ),
         }
         if largest_pub_suite_size is not None:
@@ -182,7 +184,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 candidate_pool,
                 series_selection_spec=_PUB_SERIES_SELECTION_SPEC,
                 size=largest_pub_suite_size,
-                search_progress=search_progress,
+                selection_progress_reporter=selection_progress_reporter,
             )
 
         # --- drops ------------------------------
@@ -203,12 +205,12 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 selection_details = largest_details_by_series_id[series.series_id]
                 largest_suite_size = len(selection_details.benchmark_suite.problem_ids)
                 all_selection_details.append(selection_details)
-                for size in sorted((size for size in series.sizes if size < largest_suite_size), reverse=True):
+                for size in self._list_smaller_suite_sizes(series, largest_suite_size=largest_suite_size):
                     selection_details = self._select_suite_details(
                         candidate_pool.subset(selection_details.benchmark_suite.problem_ids),
                         series_selection_spec=series_selection_spec,
                         size=size,
-                        search_progress=search_progress,
+                        selection_progress_reporter=selection_progress_reporter,
                     )
                     all_selection_details.append(selection_details)
         state_accessor.set_suite_selection_details(all_selection_details)
@@ -223,14 +225,14 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         series_selection_spec: SeriesSelectionSpec,
         size: int,
         required_problem_ids: Collection[ProblemId] = (),
-        search_progress: "_SearchProgress",
+        selection_progress_reporter: "_SuiteSelectionProgressReporter",
     ) -> SuiteSelectionDetails:
         """Return the details of the suite of `size` in the series of `series_selection_spec`, from `candidate_pool`.
 
         The suite is selected under the spec's quotas, only from the members of the spec's candidate group. The
         selection also holds every candidate of `required_problem_ids`, each of which must be a member of the spec's
         candidate group; the suite holds only the selected candidates that are not required. The search is reported
-        to `search_progress` once it ends.
+        to `selection_progress_reporter` once it ends.
         """
         required_problem_id_set = set(required_problem_ids)
         candidate_group = series_selection_spec.candidate_group
@@ -246,7 +248,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             seed=self.seed,
             iterations_per_candidate=self.iterations_per_candidate,
         )
-        search_progress.add_search(n_candidates=len(group_candidate_pool.feature_matrix.problem_ids))
+        selection_progress_reporter.record_finished_search(
+            n_candidates=len(group_candidate_pool.feature_matrix.problem_ids)
+        )
         suite_problem_ids = [
             problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set
         ]
@@ -256,8 +260,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             diversity=compute_diversity_score(candidate_pool.subset(suite_problem_ids)),
         )
 
-    @staticmethod
-    def _list_search_pool_sizes(
+    @classmethod
+    def _list_search_candidate_counts(
+        cls,
         *,
         n_candidates: int,
         n_pub_candidates: int,
@@ -269,23 +274,31 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         The largest suites of the a-series and the b-series are searched among all `n_candidates` candidates, and the
         largest suite of the pub-series among the `n_pub_candidates` candidates of category 1. Each smaller suite of a
         series is searched among the members of the series' next larger suite.
+
+        The list must match the searches of `run`: `_SuiteSelectionProgressReporter` takes the stage's total of
+        candidate iterations from it.
         """
-        pool_sizes = [n_candidates, n_candidates]
+        candidate_counts = [n_candidates, n_candidates]
         largest_suite_sizes = {
             SB_A_SERIES.series_id: largest_sb_suite_size,
             SB_B_SERIES.series_id: largest_sb_suite_size,
         }
         if largest_pub_suite_size is not None:
-            pool_sizes.append(n_pub_candidates)
+            candidate_counts.append(n_pub_candidates)
             largest_suite_sizes[PUB_SERIES.series_id] = largest_pub_suite_size
         for series_selection_spec in _SERIES_SELECTION_SPECS:
             series = series_selection_spec.series
             if series.series_id in largest_suite_sizes:
                 next_larger_suite_size = largest_suite_sizes[series.series_id]
-                for size in sorted((size for size in series.sizes if size < next_larger_suite_size), reverse=True):
-                    pool_sizes.append(next_larger_suite_size)
+                for size in cls._list_smaller_suite_sizes(series, largest_suite_size=next_larger_suite_size):
+                    candidate_counts.append(next_larger_suite_size)
                     next_larger_suite_size = size
-        return pool_sizes
+        return candidate_counts
+
+    @staticmethod
+    def _list_smaller_suite_sizes(series: BenchmarkSuiteSeries, *, largest_suite_size: int) -> list[int]:
+        """Return the sizes of `series` below `largest_suite_size`, largest first, as `run` selects them."""
+        return sorted((size for size in series.sizes if size < largest_suite_size), reverse=True)
 
     @staticmethod
     def _choose_largest_suite_size(n_candidates: int, *, disjoint_series: Sequence[BenchmarkSuiteSeries]) -> int | None:
@@ -305,12 +318,13 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
 
 # ==================================================================================================
-#  _SearchProgress
+#  _SuiteSelectionProgressReporter
 # ==================================================================================================
-class _SearchProgress:
-    """`_SearchProgress` counts the candidate iterations of `SuiteSelectionStage`'s searches, and reports them.
+class _SuiteSelectionProgressReporter:
+    """`_SuiteSelectionProgressReporter` counts the candidate iterations of `SuiteSelectionStage`'s searches.
 
-    The total is known before the first search, from the number of candidates of each search that the stage plans.
+    It reports them to the run's `PipelineProgressTracker`. The total is known before the first search, from the number
+    of candidates of each search that the stage plans.
     """
 
     def __init__(
@@ -318,19 +332,23 @@ class _SearchProgress:
         *,
         progress_tracker: PipelineProgressTracker,
         iterations_per_candidate: int,
-        search_pool_sizes: Sequence[int],
+        search_candidate_counts: Sequence[int],
     ) -> None:
-        """Count no search done yet, and report the total of the searches of `search_pool_sizes` to the tracker."""
+        """Start at 0 candidate iterations done, and report the total to `progress_tracker`.
+
+        The total is the candidate iterations of the searches whose numbers of candidates `search_candidate_counts`
+        holds.
+        """
         self.progress_tracker = progress_tracker
         self.iterations_per_candidate = iterations_per_candidate
         self.n_done = 0
-        self.n_total = sum(self._count_candidate_iterations(n_candidates) for n_candidates in search_pool_sizes)
-        self._report()
+        self.n_total = sum(self._count_candidate_iterations(n_candidates) for n_candidates in search_candidate_counts)
+        self.progress_tracker.report_units(n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT)
 
-    def add_search(self, *, n_candidates: int) -> None:
+    def record_finished_search(self, *, n_candidates: int) -> None:
         """Count a finished search among `n_candidates` candidates, and report the stage's progress."""
         self.n_done += self._count_candidate_iterations(n_candidates)
-        self._report()
+        self.progress_tracker.report_units(n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT)
 
     # --------------------------------------------------------------------------
     #  Helpers
@@ -341,7 +359,3 @@ class _SearchProgress:
             count_search_iterations_per_worker(n_candidates, iterations_per_candidate=self.iterations_per_candidate)
             * n_candidates
         )
-
-    def _report(self) -> None:
-        """Report the candidate iterations done and the total to the tracker."""
-        self.progress_tracker.report_units(n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT)

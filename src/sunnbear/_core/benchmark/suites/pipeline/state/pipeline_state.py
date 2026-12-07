@@ -121,8 +121,8 @@ class PipelineState:
     ) -> None:
         """Run `stage` on the state accessor that the state creates for it, then record that the stage has finished.
 
-        The stage's start is reported to `progress_tracker`, and `stage` reports its work to it; the caller reports
-        the stage's end, which needs the stage's manifest.
+        The stage's start is reported to `progress_tracker`, and `stage` reports its work to `progress_tracker`; the
+        caller reports the stage's end, which needs the stage's manifest.
 
         A stage that raises, for example `PipelineStopError`, does not finish, and the error propagates.
 
@@ -130,6 +130,6 @@ class PipelineState:
             ValueError: If `stage` is not the next stage in run order.
         """
         state_accessor = self.create_state_accessor(stage.stage_id)
-        progress_tracker.start_stage(stage.stage_id)
+        progress_tracker.record_stage_start(stage.stage_id)
         stage.run(state_accessor, worker_pool=worker_pool, progress_tracker=progress_tracker)
         self.finish_stage(stage.stage_id)

@@ -86,6 +86,8 @@ def select_diverse_problem_ids(
     holds fewer candidates than its quota's smallest count, max-div returns the selection that comes closest to them,
     and the returned `QuotaFulfillment`s show each quota that the selection misses.
 
+    The search prints max-div's tabular progress rows to stdout.
+
     Args:
         candidate_pool: The candidates to select from.
         selection_size: The number of selected candidates beyond the required ones; each quota's shares of
@@ -176,9 +178,10 @@ def select_diverse_problem_ids(
 #  count_search_iterations_per_worker
 # ==================================================================================================
 def count_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
-    """Return the iterations of each max-div worker of `select_diverse_problem_ids` on a pool of `n_candidates`.
+    """Return the number of iterations per max-div worker of a `select_diverse_problem_ids` search.
 
-    The budget is `iterations_per_candidate` per candidate of the pool, and at least 1 iteration.
+    The search runs among `n_candidates` candidates. The budget is `iterations_per_candidate` per candidate, and at
+    least 1 iteration.
     """
     return max(1, iterations_per_candidate * n_candidates)
 

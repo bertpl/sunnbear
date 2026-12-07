@@ -122,7 +122,7 @@ def run_stages(
             state.run_stage(stage, worker_pool=worker_pool, progress_tracker=progress_tracker)
         except PipelineStopError as error:
             stop = PipelineStop(stage_id=stage.stage_id, reason=str(error))
-            progress_tracker.stop_stage(stage.stage_id)
+            progress_tracker.record_run_stop(stage.stage_id)
             break
         duration_sec = time.perf_counter() - t_start
         manifest = PipelineStageManifest.from_stage_run(
@@ -135,7 +135,7 @@ def run_stages(
         )
         workspace.write_manifest(manifest)
         manifests.append(manifest)
-        progress_tracker.finish_stage(manifest)
+        progress_tracker.record_stage_finish(manifest)
     build_details = state.create_build_details(stop=stop)
     workspace.write_build_details_files(build_details.to_files())
     return PipelineRunResult(manifests=tuple(manifests), build_details=build_details)
