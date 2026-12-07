@@ -1,7 +1,8 @@
 """This module selects diverse candidates from a `CandidatePool` by max-div, and scores the diversity of candidates.
 
 `select_diverse_problem_ids` searches for the most diverse selection under quotas on groups of candidates, and
-`compute_diversity_score` scores a given set of candidates.
+`compute_diversity_score` scores a given set of candidates. `count_search_iterations_per_worker` gives each max-div
+worker's budget of iterations in a search.
 
 Both use 1 objective, which `_build_max_div_problem` defines: the geometric mean, with equal weights, of the geometric
 mean separation under each of 2 distances, where a selected candidate's separation is its distance to the nearest
@@ -25,6 +26,9 @@ The search is reproducible, because:
 - each worker has a budget of iterations, not of time, so the workers share their best selections at the same
   iteration counts in every run;
 - the workers' seeds derive from the given seed.
+
+Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
+number of rows grows only with the logarithm of the search's duration.
 """
 
 import warnings
@@ -143,11 +147,16 @@ def select_diverse_problem_ids(
                 ParallelMaxDivSolverBuilder(max_div_problem)
                 .with_seed(seed)
                 .with_workers(
-                    iterations(max(1, iterations_per_candidate * len(problem_ids))), n_workers=SELECTION_N_WORKERS
+                    iterations(
+                        count_search_iterations_per_worker(
+                            len(problem_ids), iterations_per_candidate=iterations_per_candidate
+                        )
+                    ),
+                    n_workers=SELECTION_N_WORKERS,
                 )
                 .build()
             )
-            i_selected = solver.solve(verbosity=Verbosity.SILENT).i_selected
+            i_selected = solver.solve(verbosity=Verbosity.TABULAR).i_selected
 
         # --- check and fulfillments -------------
         selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected))
@@ -161,6 +170,17 @@ def select_diverse_problem_ids(
             return selected_problem_ids, tuple(
                 count_quota.fulfillment(selected_problem_ids) for count_quota in count_quotas
             )
+
+
+# ==================================================================================================
+#  count_search_iterations_per_worker
+# ==================================================================================================
+def count_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
+    """Return the iterations of each max-div worker of `select_diverse_problem_ids` on a pool of `n_candidates`.
+
+    The budget is `iterations_per_candidate` per candidate of the pool, and at least 1 iteration.
+    """
+    return max(1, iterations_per_candidate * n_candidates)
 
 
 # ==================================================================================================

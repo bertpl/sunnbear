@@ -2,7 +2,12 @@
 
 from typing import Any
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId, PipelineStop
+from sunnbear._core.benchmark.suites.pipeline.core import (
+    PipelineProgressTracker,
+    PipelineStage,
+    PipelineStageId,
+    PipelineStop,
+)
 from sunnbear._core.problems.core import ProblemId
 from sunnbear._core.utils.worker_pool import WorkerPool
 
@@ -111,13 +116,20 @@ class PipelineState:
                 storage=self._storage, finished_stage_ids=self.finished_stage_ids, stop=stop
             )
 
-    def run_stage(self, stage: PipelineStage[Any], *, worker_pool: WorkerPool) -> None:
+    def run_stage(
+        self, stage: PipelineStage[Any], *, worker_pool: WorkerPool, progress_tracker: PipelineProgressTracker
+    ) -> None:
         """Run `stage` on the state accessor that the state creates for it, then record that the stage has finished.
+
+        The stage's start is reported to `progress_tracker`, and `stage` reports its work to it; the caller reports
+        the stage's end, which needs the stage's manifest.
 
         A stage that raises, for example `PipelineStopError`, does not finish, and the error propagates.
 
         Raises:
             ValueError: If `stage` is not the next stage in run order.
         """
-        stage.run(self.create_state_accessor(stage.stage_id), worker_pool=worker_pool)
+        state_accessor = self.create_state_accessor(stage.stage_id)
+        progress_tracker.start_stage(stage.stage_id)
+        stage.run(state_accessor, worker_pool=worker_pool, progress_tracker=progress_tracker)
         self.finish_stage(stage.stage_id)

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     CharacterizationSettings,
     DiversityFeatureFactory,
@@ -53,7 +53,13 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
         """Return the stage's settings, as `CharacterizationSettings.to_json_values` gives them."""
         return self.settings.to_json_values()
 
-    def run(self, state_accessor: CharacterizationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CharacterizationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Characterize the candidates, reject those whose solves or analyses fail, and store the results.
 
         The candidates are characterized in `CandidateCharacterizationTask` tasks on `worker_pool`.
@@ -67,6 +73,7 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
                 candidates=batch, characterization_settings=self.settings
             ),
             worker_pool=worker_pool,
+            progress_tracker=progress_tracker,
         )
 
         # --- rejections -------------------------

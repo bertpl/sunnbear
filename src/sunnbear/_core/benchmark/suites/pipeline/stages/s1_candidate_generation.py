@@ -9,7 +9,7 @@ from its id, so the state holds nothing more.
 
 from collections.abc import Sequence
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateGenerationStateAccessor, IntervalBounds
 from sunnbear._core.problems.core import Formula
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -27,7 +27,13 @@ class CandidateGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
         """Create the stage for `formulas`, the corpus of the pipeline run."""
         self.formulas = formulas
 
-    def run(self, state_accessor: CandidateGenerationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CandidateGenerationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Add every candidate of every formula.
 
         Raises:

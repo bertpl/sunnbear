@@ -7,6 +7,8 @@ then commits the artifact's manifest. The script:
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
   builds are not shipped yet; a run at a higher fidelity takes several times longer;
+- prints 1 line per stage as the stage ends, and after the run the rejections per formula, as `__main__` of the
+  pipeline package does; the workspace's ``progress.json`` holds the running stage's estimated remaining time;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and
@@ -32,6 +34,12 @@ from sunnbear._core.benchmark.suites.pipeline import (
     PipelineFidelity,
     run_pipeline,
 )
+from sunnbear._core.benchmark.suites.pipeline.cli_output import (
+    print_rejection_summaries,
+    print_stage_line,
+    print_stop,
+    use_line_buffered_stdout,
+)
 from sunnbear._core.problems.core import FormulaRegistry
 
 
@@ -49,14 +57,18 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    use_line_buffered_stdout()
     fidelity = PipelineFidelity.from_cli_name(args.fidelity)
     result = run_pipeline(
-        workspace_dir=args.workspace, formulas=FormulaRegistry.formulas(), n_workers=args.n_workers, fidelity=fidelity
+        workspace_dir=args.workspace,
+        formulas=FormulaRegistry.formulas(),
+        n_workers=args.n_workers,
+        fidelity=fidelity,
+        on_stage_finished=print_stage_line,
     )
-    for manifest in result.manifests:
-        print(f"{manifest.stage_id}: {manifest.n_candidates_out} of {manifest.n_candidates_in} candidates kept")
+    print_rejection_summaries(result.build_details)
     if result.build_details.stop is not None:
-        print(f"{result.build_details.stop.stage_id}: stopped: {result.build_details.stop.reason}")
+        print_stop(result.build_details.stop)
         print("Not saved: the run stopped.")
         raise SystemExit(1)
 

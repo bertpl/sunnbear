@@ -13,6 +13,7 @@
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems;
 - the stage records max-div's iterations per candidate and seed in its parameters;
+- the stage reports its progress in candidate iterations, whose total its last search completes;
 - the stage declares 1 selection spec per built-in series, in the order of the series.
 """
 
@@ -25,7 +26,7 @@ import pytest
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES, PUB_SERIES, SB_A_SERIES, SB_B_SERIES
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStopError
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId, PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     DifficultyTier,
@@ -33,7 +34,10 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     compute_diversity_score,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
-from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import _SERIES_SELECTION_SPECS
+from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import (
+    _SERIES_SELECTION_SPECS,
+    CANDIDATE_ITERATIONS_UNIT,
+)
 from sunnbear._core.benchmark.suites.pipeline.state import BenchmarkSuitesBuildDetails
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -56,6 +60,7 @@ def _select_suites(
     stage: SuiteSelectionStage,
     *,
     published_tier_counts: dict[DifficultyTier, int] | None = None,
+    progress_tracker: PipelineProgressTracker | None = None,
 ) -> BenchmarkSuitesBuildDetails:
     """Run `stage` on `tier_counts` candidates of each tier, and `published_tier_counts` more of category 1, and return
     the build details of the run.
@@ -74,7 +79,11 @@ def _select_suites(
         for problem_id, tier in zip(problem_ids, tiers, strict=True)
     }
     state = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids, edis=edis)
-    state.run_stage(stage, worker_pool=_TWO_WORKER_POOL)
+    state.run_stage(
+        stage,
+        worker_pool=_TWO_WORKER_POOL,
+        progress_tracker=progress_tracker if progress_tracker is not None else PipelineProgressTracker(),
+    )
     return state.create_build_details()
 
 
@@ -158,7 +167,9 @@ def test_the_stage_stops_the_pipeline_below_2_suites_of_the_smallest_size():
         match=r"^There are 127 candidates, fewer than the 128 that 2 benchmark suites of 64 test problems need\.$",
     ):
         state.run_stage(
-            SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE), worker_pool=_TWO_WORKER_POOL
+            SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
+            worker_pool=_TWO_WORKER_POOL,
+            progress_tracker=PipelineProgressTracker(),
         )
 
 
@@ -258,6 +269,28 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
         "not_in_any_suite": 160 - len(kept_problem_id_set)
     }
     _check_series_and_quotas(build_details)
+
+
+def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done():
+    """Of 160 candidates, 140 of category 1, the stage runs 4 searches: `sb-64a` and `sb-64b` among all 160 candidates,
+    `pub-128` among the 140 and `pub-64` among the 128 of `pub-128`. Its total of candidate iterations is each search's
+    iterations per worker times its candidates, and the searches done reach that total."""
+    # --- arrange ----------------------
+    progress_tracker = PipelineProgressTracker(stage_ids=[PipelineStageId.SUITE_SELECTION])
+
+    # --- act --------------------------
+    _select_suites(
+        {A: 5, B: 5, C: 5, D: 5},
+        SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
+        published_tier_counts={A: 35, B: 35, C: 35, D: 35},
+        progress_tracker=progress_tracker,
+    )
+
+    # --- assert -----------------------
+    [stage_progress] = progress_tracker.progress().stages
+    expected_total = sum(_ITERATIONS_PER_CANDIDATE * n**2 for n in (160, 160, 140, 128))
+    assert stage_progress.unit == CANDIDATE_ITERATIONS_UNIT
+    assert (stage_progress.n_units_done, stage_progress.n_units_total) == (expected_total, expected_total)
 
 
 def test_the_stage_declares_a_selection_spec_per_built_in_series():

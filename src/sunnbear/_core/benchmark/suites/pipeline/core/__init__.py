@@ -12,6 +12,8 @@ The package holds these parts:
   information of earlier stages and writes its own.
 - `PipelineStageManifest` records how a stage ran: with which code and parameters, on how many candidates, and when;
   `PipelineWorkspace` writes the manifests into the workspace directory.
+- `PipelineProgressTracker` follows the run's stages and has the workspace write their `PipelineProgress` to the
+  progress file while the run goes on, with an estimate of the running stage's remaining time.
 - A stage that raises `PipelineStopError` stops the run, which records the stop as a `PipelineStop`.
 - `PIPELINE_ROOT_SEED` is the root seed of every random draw of the pipeline.
 
@@ -19,8 +21,10 @@ A stage drops a candidate with a plain string as its reason, such as ``bisection
 drops the candidate chooses the string, so no list of reasons exists.
 """
 
+from .progress import PipelineProgress, PipelineStageProgress, PipelineStageState
+from .progress_tracker import PipelineProgressTracker
 from .root_seed import PIPELINE_ROOT_SEED
-from .stage import PipelineStage
+from .stage import CANDIDATES_UNIT, PipelineStage
 from .stage_id import PipelineStageId
 from .stage_manifest import PipelineStageExecutionInfo, PipelineStageManifest
 from .stop_error import PipelineStop, PipelineStopError

@@ -14,8 +14,12 @@ The command also takes these optional flags:
 - ``--fidelity`` sets the `PipelineFidelity`, by the member's name in lower case; the default is ``low``, the fidelity
   for a quick rerun.
 
-After the run, the command prints 1 line per stage that ran to its end: the number of candidates that it received and
-kept, and its run time. Then, for each such stage that rejected candidates as invalid, it prints:
+As each stage ends, the command prints 1 line for it: the number of candidates that it received and kept, and its run
+time. stdout is line-buffered, so that a redirected log shows each line as it is printed, and so do the progress rows
+that suite selection's max-div searches print. While the run goes on, the workspace's ``progress.json`` holds each
+stage's progress and the running stage's estimated remaining time.
+
+After the run, for each stage that ran to its end and rejected candidates as invalid, the command prints:
 
 - the stage's id, then the number of formulas with rejected candidates;
 - One line per such formula, with its counts of kept candidates and of rejections per reason.
@@ -29,6 +33,7 @@ from pathlib import Path
 
 from sunnbear._core.problems.core import FormulaRegistry
 
+from .cli_output import print_rejection_summaries, print_stage_line, print_stop, use_line_buffered_stdout
 from .fidelity import PipelineFidelity
 from .runner import run_pipeline
 
@@ -38,6 +43,7 @@ def main() -> None:
 
     If a stage stopped the run, print that stage and why, and exit with status 1.
     """
+    use_line_buffered_stdout()
     parser = argparse.ArgumentParser(
         prog="python -m sunnbear._core.benchmark.suites.pipeline",
         description="Run the benchmark suite pipeline over the shipped formulas.",
@@ -52,23 +58,11 @@ def main() -> None:
         formulas=FormulaRegistry.formulas(),
         n_workers=args.n_workers,
         fidelity=PipelineFidelity.from_cli_name(args.fidelity),
+        on_stage_finished=print_stage_line,
     )
-    for manifest in result.manifests:
-        print(
-            f"{manifest.stage_id}: {manifest.n_candidates_out} of {manifest.n_candidates_in} candidates kept, "
-            f"in {manifest.duration_sec:.2f} s"
-        )
-    build_details = result.build_details
-    for stage_id in build_details.finished_stage_ids:
-        rejections = build_details.rejections_per_formula(stage_id)
-        if rejections:
-            n_formulas = build_details.candidate_counts(stage_id).height
-            print(f"{stage_id}: formulas with rejected candidates: {len(rejections)} of {n_formulas}")
-            for formula_id, n_candidates, n_kept, n_rejected_per_reason in rejections:
-                reasons = ", ".join(f"{reason}: {n}" for reason, n in n_rejected_per_reason.items())
-                print(f"  {formula_id}: {n_kept} of {n_candidates} candidates kept; {reasons}")
-    if build_details.stop is not None:
-        print(f"{build_details.stop.stage_id}: stopped: {build_details.stop.reason}")
+    print_rejection_summaries(result.build_details)
+    if result.build_details.stop is not None:
+        print_stop(result.build_details.stop)
         raise SystemExit(1)
 
 

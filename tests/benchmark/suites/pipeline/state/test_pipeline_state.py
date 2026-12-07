@@ -3,7 +3,7 @@ its accessor, and gives each candidate's drop."""
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStage, PipelineStageId
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CandidateDrop,
     CandidateGenerationStateAccessor,
@@ -88,7 +88,13 @@ class _ExampleGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
 
-    def run(self, state_accessor: CandidateGenerationStateAccessor, *, worker_pool: WorkerPool) -> None:
+    def run(
+        self,
+        state_accessor: CandidateGenerationStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
         """Add the candidates, each on ``[-1, 1]``."""
         state_accessor.add_candidates(dict.fromkeys(example_problem_ids(2), IntervalBounds(a=-1.0, b=1.0)))
 
@@ -99,7 +105,9 @@ def test_the_state_runs_a_stage_on_its_accessor_and_finishes_it():
     state = PipelineState()
 
     # --- act --------------------------
-    state.run_stage(_ExampleGenerationStage(), worker_pool=WorkerPool(n_workers=1))
+    state.run_stage(
+        _ExampleGenerationStage(), worker_pool=WorkerPool(n_workers=1), progress_tracker=PipelineProgressTracker()
+    )
 
     # --- assert -----------------------
     assert state.n_remaining_candidates == 2

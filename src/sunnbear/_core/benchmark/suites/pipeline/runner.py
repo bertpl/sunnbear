@@ -6,7 +6,7 @@
 
 import datetime
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -16,6 +16,7 @@ from sunnbear._core.utils.module_imports import worker_pool_for_modules
 from sunnbear._core.utils.worker_pool import WorkerPool
 
 from .core import (
+    PipelineProgressTracker,
     PipelineStage,
     PipelineStageExecutionInfo,
     PipelineStageManifest,
@@ -38,6 +39,7 @@ def run_pipeline(
     formulas: Sequence[Formula],
     n_workers: int | None = None,
     fidelity: PipelineFidelity,
+    on_stage_finished: Callable[[PipelineStageManifest], None] | None = None,
 ) -> "PipelineRunResult":
     """Run every stage of the benchmark suite pipeline on `formulas`, into the workspace directory `workspace_dir`.
 
@@ -51,6 +53,7 @@ def run_pipeline(
             define `formulas` and `DiversityFeatureFactory.solver_configs`, so with more than 1 worker, no formula may
             be defined in an interactive session.
         fidelity: The `PipelineFidelity`, whose attributes set how much work the stages do.
+        on_stage_finished: Called with each stage's manifest as soon as the stage finishes, as `run_stages` describes.
 
     Returns:
         The run's result, as `run_stages` describes it.
@@ -71,14 +74,20 @@ def run_pipeline(
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs
     }
     with worker_pool_for_modules(n_workers=n_workers, module_names=module_names) as worker_pool:
-        return run_stages(PipelineWorkspace(workspace_dir), stages, worker_pool=worker_pool)
+        return run_stages(
+            PipelineWorkspace(workspace_dir), stages, worker_pool=worker_pool, on_stage_finished=on_stage_finished
+        )
 
 
 # ==================================================================================================
 #  run_stages
 # ==================================================================================================
 def run_stages(
-    workspace: PipelineWorkspace, stages: Sequence[PipelineStage[Any]], *, worker_pool: WorkerPool
+    workspace: PipelineWorkspace,
+    stages: Sequence[PipelineStage[Any]],
+    *,
+    worker_pool: WorkerPool,
+    on_stage_finished: Callable[[PipelineStageManifest], None] | None = None,
 ) -> "PipelineRunResult":
     """Run `stages` in order on 1 new `PipelineState`; write each stage's manifest and the build details to `workspace`.
 
@@ -92,10 +101,17 @@ def run_stages(
     A stage that raises `PipelineStopError` stops the run: it writes no manifest, and the stages after it do not run.
     Whether a stage stops the run or not, the run then creates its build details and writes their files to `workspace`.
 
+    While the run goes on, a `PipelineProgressTracker` keeps the progress file of `workspace` up to date, and calls
+    `on_stage_finished` with each stage's manifest as soon as the stage finishes, so that a caller can print a line per
+    stage while later stages still run.
+
     Raises:
         ValueError: If `stages` do not follow the run order of `PipelineStageId`.
     """
     state = PipelineState()
+    progress_tracker = PipelineProgressTracker(
+        stage_ids=[stage.stage_id for stage in stages], workspace=workspace, on_stage_finished=on_stage_finished
+    )
     manifests: list[PipelineStageManifest] = []
     stop: PipelineStop | None = None
     for stage in stages:
@@ -103,9 +119,10 @@ def run_stages(
         started_at = datetime.datetime.now(datetime.UTC)
         t_start = time.perf_counter()
         try:
-            state.run_stage(stage, worker_pool=worker_pool)
+            state.run_stage(stage, worker_pool=worker_pool, progress_tracker=progress_tracker)
         except PipelineStopError as error:
             stop = PipelineStop(stage_id=stage.stage_id, reason=str(error))
+            progress_tracker.stop_stage(stage.stage_id)
             break
         duration_sec = time.perf_counter() - t_start
         manifest = PipelineStageManifest.from_stage_run(
@@ -118,6 +135,7 @@ def run_stages(
         )
         workspace.write_manifest(manifest)
         manifests.append(manifest)
+        progress_tracker.finish_stage(manifest)
     build_details = state.create_build_details(stop=stop)
     workspace.write_build_details_files(build_details.to_files())
     return PipelineRunResult(manifests=tuple(manifests), build_details=build_details)
