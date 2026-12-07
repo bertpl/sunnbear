@@ -57,7 +57,8 @@ def main() -> None:
         required=True,
         help=(
             "factor on every solve's iterations per worker; "
-            "a factor of 1 takes about 1 h on a machine with 16 cores at the default --n-workers"
+            "a factor of 1 takes about 1 h on a machine with 16 cores "
+            "at the default --n-workers and --n-population"
         ),
     )
     parser.add_argument("--n-workers", type=int, default=DEFAULT_N_WORKERS)

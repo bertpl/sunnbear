@@ -4,7 +4,7 @@ The selection solve (`selection`) draws only a few candidates per LHS cell of th
 that it picks can still move to a better position within that cell.
 
 The refinement solve draws a population only in the selected new base tuples' LHS cells of the largest size: each base
-tuple, followed by many candidates inside its cell (`MCTuplesPopulation.draw_in_lhs_cells_of`).
+tuple, followed by many candidates spread evenly over its cell (`MCTuplesPopulation.draw_in_lhs_cells_of`).
 
 Besides the weighted constraint that keeps the dummy rotational sibling tuple and the size below (`solve`), 1 constraint
 per new base tuple's LHS cell of the largest size requires exactly 1 new base tuple in that cell.

@@ -4,7 +4,8 @@
   LHS lane and per tile, and an entropy of at least `MIN_ENTROPY_BITS` in every value;
 - reports each size;
 - gives each size's 2 solves `iteration_budget_factor` and their base iteration budgets;
-- builds the same set from the same arguments.
+- builds the same set from the same arguments;
+- has a default population that holds the same number of candidates in each LHS cell of a size's free lanes.
 """
 
 import math
@@ -13,6 +14,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import (
+    DEFAULT_N_POPULATION,
     MIN_ENTROPY_BITS,
     MCTuples,
     MCTuplesGenerator,
@@ -122,7 +124,7 @@ def test_generate_mc_tuples_returns_the_largest_size_with_means_of_exactly_0_5(m
 
 
 def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monkeypatch):
-    """Each size's solves get the factor passed to `generate` and a base budget per worker of `1000 + 20 * size`
+    """Each size's solves get the factor passed to `generate` and a base budget per worker of `1000 + 40 * size`
     iterations for the selection and `10000` for the refinement."""
     # --- arrange ----------------------
     budgets: list[tuple[str, int, float, int]] = []
@@ -151,7 +153,7 @@ def test_generator_gives_each_solve_the_factor_on_its_base_iteration_budget(monk
     assert budgets == [
         (solve, size, 2.5, base_iteration_budget)
         for size in (4, 16, 64)
-        for solve, base_iteration_budget in (("selection", 1000 + 20 * size), ("refinement", 10000))
+        for solve, base_iteration_budget in (("selection", 1000 + 40 * size), ("refinement", 10000))
     ]
 
 
@@ -190,3 +192,26 @@ def test_generate_mc_tuples_rejects_invalid_arguments(arguments, message):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         generate_mc_tuples(**arguments)
+
+
+DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE = {
+    MCTuplesSize.SIZE_4: 36_864,
+    MCTuplesSize.SIZE_16: 4096,
+    MCTuplesSize.SIZE_64: 256,
+    MCTuplesSize.SIZE_256: 16,
+    MCTuplesSize.SIZE_1024: 1,
+}
+
+
+def test_the_default_population_cases_name_every_size():
+    """The expected numbers of candidates per LHS cell of the default population cover every `MCTuplesSize`."""
+    # --- act / assert -----------------
+    assert set(DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE) == set(MCTuplesSize)
+
+
+@pytest.mark.parametrize("size, n_population_per_lhs_cell", list(DEFAULT_N_POPULATION_PER_LHS_CELL_BY_SIZE.items()))
+def test_the_default_population_holds_a_whole_number_of_candidates_per_lhs_cell(size, n_population_per_lhs_cell):
+    """`DEFAULT_N_POPULATION` holds 1 candidate for each LHS cell where 2 free lanes of the largest size cross, and a
+    whole number of candidates for each such LHS cell of a smaller size, so that every LHS cell gets the same number."""
+    # --- act / assert -----------------
+    assert n_population_per_lhs_cell * size.n_free_lower_half_lhs_lanes**2 == DEFAULT_N_POPULATION

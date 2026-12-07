@@ -42,6 +42,21 @@ def test_n_required_and_n_new_split_a_size_into_the_size_below_and_its_new_tuple
     assert (size.n_required, size.n_new) == (n_required, n_new)
 
 
+@pytest.mark.parametrize(
+    "size, n_free_lower_half_lhs_lanes",
+    [
+        (MCTuplesSize.SIZE_4, 2),  # the smallest size has no size below, so both its lower-half LHS lanes are free
+        (MCTuplesSize.SIZE_16, 6),
+        (MCTuplesSize.SIZE_1024, 384),
+    ],
+)
+def test_the_size_below_leaves_3_of_every_4_lower_half_lhs_lanes_free(size, n_free_lower_half_lhs_lanes):
+    """A size's free LHS lanes of [0, 0.5] are those that the size below does not fill: 3 of every 4, and all of them
+    for the smallest size."""
+    # --- act / assert -----------------
+    assert size.n_free_lower_half_lhs_lanes == n_free_lower_half_lhs_lanes
+
+
 # ==================================================================================================
 #  LHS lanes and tiles
 # ==================================================================================================
@@ -68,6 +83,17 @@ def test_lhs_lane_edges_bound_the_values_that_lhs_lane_indices_puts_in_each_lane
     assert (lows * 16).tolist() == [0, 5, 15]
     assert (highs * 16).tolist() == [1, 6, 16]
     assert MCTuplesSize.SIZE_16.lhs_lane_indices((lows + highs) / 2).tolist() == [0, 5, 15]
+
+
+def test_lhs_sub_lane_edges_divide_an_lhs_lane_into_equal_sub_lanes():
+    """With 4 sub-lanes per LHS lane of size 16, sub-lane 0 of LHS lane 0 and sub-lane 3 of LHS lane 5 each span a
+    quarter of their lane, and the last sub-lane ends exactly on its lane's upper edge."""
+    # --- act --------------------------
+    lows, highs = MCTuplesSize.SIZE_16.lhs_sub_lane_edges(np.array([0, 5]), np.array([0, 3]), 4)
+
+    # --- assert -----------------------
+    assert (lows * 16).tolist() == [0, 5.75]
+    assert (highs * 16).tolist() == [0.25, 6]
 
 
 @pytest.mark.parametrize(

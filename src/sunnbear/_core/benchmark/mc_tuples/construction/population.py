@@ -19,7 +19,20 @@ The selection's starting selection then takes 1 candidate in each of a list of L
 a cell where the population holds none (`pick_or_draw_in_lhs_cells`).
 
 The refinement's population lies only in the LHS cells of given base tuples: each base tuple comes first, followed by
-`n_random_candidates_per_cell` candidates at uniform random positions inside its LHS cell.
+`n_random_candidates_per_cell` candidates inside its LHS cell.
+
+With `n` such candidates, the cell's LHS lane along u and its LHS lane along v are each divided into `n` equal
+sub-lanes, which cross in `n` x `n` sub-cells, and the candidates are drawn in 2 steps:
+
+1. `sample_shifted_spread_grid_cells` picks `n` of the sub-cells, spread evenly over the LHS cell, with exactly 1 in
+   each sub-lane along u and 1 in each sub-lane along v, and moves them by a random shift per LHS cell, which wraps
+   around at the cell's edges;
+2. each candidate lies at its own uniform random position inside its sub-cell.
+
+The `n` candidates then cover their LHS cell more evenly than `n` uniform random positions do, along each axis and in
+2-D, so the refinement solve can pick a candidate closer to any position in the cell.
+
+Each candidate by itself is still equally likely to lie anywhere in the cell, because the shift is uniform.
 
 Every value and its mirror, 1 - value, become u values and v values of the set, so both have an entropy of at least
 `MIN_ENTROPY_BITS` (`sample_high_entropy_floats`).
@@ -33,7 +46,12 @@ from dataclasses import dataclass
 import numpy as np
 
 from sunnbear._core.benchmark.mc_tuples.core import MIN_ENTROPY_BITS, MCTuplesSize
-from sunnbear._core.utils.sampling import compute_entropy_bits, sample_high_entropy_floats, spread_evenly_over_grid
+from sunnbear._core.utils.sampling import (
+    compute_entropy_bits,
+    sample_high_entropy_floats,
+    sample_shifted_spread_grid_cells,
+    spread_evenly_over_grid,
+)
 
 
 # ==================================================================================================
@@ -87,12 +105,11 @@ class MCTuplesPopulation:
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _draw_values_in_lhs_lanes(lane_indices: np.ndarray, size: MCTuplesSize, rng: np.random.Generator) -> np.ndarray:
-        """Return 1 random value inside each LHS lane of `size` in `lane_indices`.
+    def _draw_values_in_intervals(lows: np.ndarray, highs: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+        """Return 1 uniform random value inside each open interval `(lows[i], highs[i])`.
 
         Each value and its mirror, 1 - value, have an entropy of at least `MIN_ENTROPY_BITS`.
         """
-        lows, highs = size.lhs_lane_edges(lane_indices)
         values = sample_high_entropy_floats(lows, highs, min_entropy_bits=MIN_ENTROPY_BITS, rng=rng)
         to_check = np.arange(values.size)
         while to_check.size > 0:
@@ -118,8 +135,8 @@ class MCTuplesPopulation:
         along v.
         """
         return cls(
-            u=cls._draw_values_in_lhs_lanes(u_lane_indices, size, rng),
-            v=cls._draw_values_in_lhs_lanes(v_lane_indices, size, rng),
+            u=cls._draw_values_in_intervals(*size.lhs_lane_edges(u_lane_indices), rng),
+            v=cls._draw_values_in_intervals(*size.lhs_lane_edges(v_lane_indices), rng),
         )
 
     @classmethod
@@ -155,16 +172,27 @@ class MCTuplesPopulation:
         size: MCTuplesSize,
         rng: np.random.Generator,
     ) -> "MCTuplesPopulation":
-        """Return each base tuple of `base_tuple_array`, followed by random candidates inside its LHS cell of `size`.
+        """Return each base tuple of `base_tuple_array`, followed by candidates spread over its LHS cell of `size`.
 
-        Candidate `i * (n_random_candidates_per_cell + 1)` is the base tuple `i` itself, and the
-        `n_random_candidates_per_cell` candidates up to the next base tuple lie at uniform random positions inside the
-        LHS cell of `size` of base tuple `i`.
+        Candidate `i * (n_random_candidates_per_cell + 1)` is the base tuple `i` itself. The
+        `n_random_candidates_per_cell` candidates up to the next base tuple lie in the LHS cell of `size` of base tuple
+        `i`, spread evenly over it:
+
+        - the cell's LHS lanes along u and along v are each divided into `n_random_candidates_per_cell` equal sub-lanes;
+        - each sub-lane along u and each sub-lane along v holds exactly 1 candidate;
+        - each candidate lies at a uniform random position inside the sub-cell where its 2 sub-lanes cross.
         """
         n_base_tuples = base_tuple_array.shape[0]
+        n_sub_lanes = n_random_candidates_per_cell
+        sub_cells = sample_shifted_spread_grid_cells(
+            n_samples=n_base_tuples, n_selected=n_sub_lanes, shape=(n_sub_lanes, n_sub_lanes), rng=rng
+        )
         values_per_axis = []
-        for values in (base_tuple_array[:, 0], base_tuple_array[:, 1]):
-            lanes = np.repeat(size.lhs_lane_indices(values), n_random_candidates_per_cell)
-            random_values = cls._draw_values_in_lhs_lanes(lanes, size, rng)
+        for axis in range(2):
+            values = base_tuple_array[:, axis]
+            sub_lane_lows, sub_lane_highs = size.lhs_sub_lane_edges(
+                np.repeat(size.lhs_lane_indices(values), n_sub_lanes), sub_cells[:, :, axis].ravel(), n_sub_lanes
+            )
+            random_values = cls._draw_values_in_intervals(sub_lane_lows, sub_lane_highs, rng)
             values_per_axis.append(np.column_stack([values, random_values.reshape(n_base_tuples, -1)]).ravel())
         return cls(u=values_per_axis[0], v=values_per_axis[1])
