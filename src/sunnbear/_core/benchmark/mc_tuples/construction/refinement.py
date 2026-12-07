@@ -54,7 +54,7 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
         """
         self.n_random_candidates_per_cell = n_random_candidates_per_cell
         n_required_base_tuples = size.n_required // 4
-        n_per_cell = n_random_candidates_per_cell + 1
+        n_candidates_per_cell = n_random_candidates_per_cell + 1
         population = MCTuplesPopulation.draw_in_lhs_cells_of(
             cell_selection_base_tuple_array[n_required_base_tuples:],
             n_random_candidates_per_cell,
@@ -62,7 +62,7 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
             solve_settings.rng,
         )
         # The population holds each new base tuple's candidates as 1 block, the base tuple first.
-        block_starts = np.arange(0, population.u.size, n_per_cell)
+        block_starts = np.arange(0, population.u.size, n_candidates_per_cell)
         super().__init__(
             name="refinement",
             population=population,
@@ -70,7 +70,7 @@ class MCTuplesRefinementSolve(MCTuplesSolve):
             size=size,
             solve_settings=solve_settings,
             new_base_tuple_constraints=[
-                Constraint(int_set=set(range(start, start + n_per_cell)), min_count=1, max_count=1)
+                Constraint(int_set=set(range(start, start + n_candidates_per_cell)), min_count=1, max_count=1)
                 for start in block_starts.tolist()
             ],
             initial_new_selection=block_starts,

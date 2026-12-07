@@ -70,7 +70,10 @@ def main() -> None:
         help="the largest size to build, for a trial run of the smaller sizes",
     )
     parser.add_argument(
-        "--n-population", type=int, default=DEFAULT_N_POPULATION, help="candidate base tuples per cell selection"
+        "--n-population",
+        type=int,
+        default=DEFAULT_N_POPULATION,
+        help="candidate base tuples drawn for each size's cell selection",
     )
     parser.add_argument(
         "--n-refinement-random-candidates-per-cell",

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from sunnbear._core.benchmark.mc_tuples.core import MCTuples, MCTuplesSize
 
 from .solve import MCTuplesSolveResult
@@ -25,6 +27,11 @@ class MCTuplesSizeResult:
     size: MCTuplesSize
     t_wall_sec: float
     solve_results: tuple[MCTuplesSolveResult, ...]
+
+    @property
+    def base_tuple_array(self) -> np.ndarray:
+        """Return the size's final base tuples, as a `(size / 4, 2)` array, with the size below's base tuples first."""
+        return self.solve_results[-1].base_tuple_array
 
     @property
     def tuples(self) -> MCTuples:

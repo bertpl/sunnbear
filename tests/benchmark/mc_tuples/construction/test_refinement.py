@@ -1,5 +1,5 @@
-"""`MCTuplesRefinementSolve` requires 1 new base tuple in each new base tuple's LHS cell of the largest size, and starts
-from the cell selection's base tuples."""
+"""`MCTuplesRefinementSolve` requires exactly 1 selected candidate in each new base tuple's LHS cell of the largest
+size, and starts from the cell selection's base tuples."""
 
 import numpy as np
 

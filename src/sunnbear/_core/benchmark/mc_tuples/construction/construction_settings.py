@@ -2,9 +2,12 @@
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from sunnbear._core.benchmark.mc_tuples.core import MCTuplesSize
 
 from .iteration_budgets import MCTuplesIterationBudgets
+from .solve import MCTuplesSolveSettings
 
 # `generate_mc_tuples`, `MCTuplesConstructionSettings` and `scripts/generate_mc_tuples.py` take their argument defaults
 # from these constants, so that the 3 cannot drift apart; `generate_mc_tuples` documents each argument.
@@ -65,3 +68,7 @@ class MCTuplesConstructionSettings:
     def iteration_budgets(self) -> MCTuplesIterationBudgets:
         """Return the iterations per max-div worker of every solve, at `iteration_budget_factor`."""
         return MCTuplesIterationBudgets(iteration_budget_factor=self.iteration_budget_factor)
+
+    def new_solve_settings(self) -> MCTuplesSolveSettings:
+        """Return the settings that the construction's max-div solves share, with a new generator seeded with `seed`."""
+        return MCTuplesSolveSettings(n_workers=self.n_workers, seed=self.seed, rng=np.random.default_rng(self.seed))

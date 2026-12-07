@@ -17,21 +17,32 @@ The objective is the geomean of 2 gpq terms at `GPQ_LEVEL` over the nearest-neig
 The axis term stands for both u and v, so the weights make the objective that of 3 equal terms, along u, along v and in
 squared L2.
 
-Each solve's subclass computes its population, its constraints on the new base tuples, its starting selection and its
-iterations per worker, and passes them to `MCTuplesSolve`'s constructor; the `generate` module names the subclasses
-and the order in which they run.
+Each solve's subclass computes the following inputs in its own constructor and passes them to `MCTuplesSolve`'s
+constructor:
+
+- its population;
+- its constraints on the new base tuples;
+- its starting selection;
+- its iterations per worker.
+
+The `generate` module names the subclasses and the order in which they run.
 
 Besides the subclass's constraints, a weighted constraint keeps the dummy rotational sibling tuple and every base tuple
 of the size below (`INCLUSION_CONSTRAINT_WEIGHT`).
 
 max-div satisfies its constraints before it raises the diversity score, so it finds a selection that meets every
 constraint within its first iterations. An iteration budget that runs out before max-div meets every constraint leaves
-a constraint unmet, so after every solve `run` checks that the selection keeps the dummy rotational sibling tuple and
-the size below's base tuples, and that the size holds exactly 1 tuple in each of its LHS lanes and tiles.
+a constraint unmet, so `run` checks 2 things after every solve:
+
+- the selection keeps the dummy rotational sibling tuple and the size below's base tuples;
+- the size holds exactly 1 tuple in each of its LHS lanes and tiles.
+
+That check also covers each subclass's own constraints: a refinement that leaves 2 new base tuples in 1 LHS cell of
+the largest size puts 2 values in 1 LHS lane of the size.
 """
 
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from max_div import Constraint, MaxDivProblem
@@ -73,7 +84,7 @@ class MCTuplesSolve:
         required_base_tuple_array: The base tuples of the size below, as an `(n, 2)` array; empty for the smallest
             size.
         size: The size under construction, in tuples.
-        solve_settings: The settings that every max-div solve of the construction shares.
+        solve_settings: The shared settings of the construction's max-div solves (`MCTuplesSolveSettings`).
         new_base_tuple_constraints: The constraints on the new base tuples, as indices into the population.
         initial_new_selection: The starting selection of new candidates, ascending, as indices into the population.
         n_iterations_per_worker: The iterations of each max-div worker, at least 1.
@@ -119,6 +130,10 @@ class MCTuplesSolve:
     # --------------------------------------------------------------------------
     def run(self) -> "MCTuplesSolveResult":
         """Run the solve, check the size's tuples, and return the solve's result.
+
+        max-div runs `solve_settings.n_workers` workers, each starting from the dummy rotational sibling tuple, the size
+        below's base tuples and `initial_new_selection`, and stops each worker after `n_iterations_per_worker`
+        iterations.
 
         Raises:
             MCTuplesConstructionError: If the selection misses the dummy rotational sibling tuple or a base tuple of the
@@ -175,12 +190,7 @@ class MCTuplesSolve:
         offset = self.n_always_selected_candidates
         return [
             *(
-                Constraint(
-                    int_set={offset + i for i in constraint.int_set},
-                    min_count=constraint.min_count,
-                    max_count=constraint.max_count,
-                    weight=constraint.weight,
-                )
+                replace(constraint, int_set={offset + i for i in constraint.int_set})
                 for constraint in self.new_base_tuple_constraints
             ),
             Constraint(
@@ -192,7 +202,7 @@ class MCTuplesSolve:
         ]
 
     def _checked_base_tuple_array(self, selection: np.ndarray) -> np.ndarray:
-        """Return the size's base tuples of a selection of the problem's candidates, after checking them.
+        """Return the size's base tuples that `selection` picks among the problem's candidates, after checking them.
 
         Returns:
             The size's base tuples, as a `(size / 4, 2)` array: the size below's base tuples first, then the selected

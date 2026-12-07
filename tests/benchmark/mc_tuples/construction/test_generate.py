@@ -89,7 +89,7 @@ def test_the_construction_builds_nested_symmetric_sizes_and_reports_each_size():
     _assert_valid_nested_set(tuples, results)
     for result in results:
         assert [solve_result.name for solve_result in result.solve_results] == ["cell selection", "refinement"]
-        assert result.solve_results[-1].base_tuple_array.shape == (int(result.size) // 4, 2)
+        assert result.base_tuple_array.shape == (int(result.size) // 4, 2)
         assert all(solve_result.solution.score_checkpoints for solve_result in result.solve_results)
 
 

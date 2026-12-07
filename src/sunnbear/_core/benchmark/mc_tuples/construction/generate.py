@@ -102,7 +102,8 @@ def generate_mc_tuples(
     Args:
         iteration_budget_factor: The factor on every solve's iterations per worker, above 0.
         n_workers: The number of max-div workers per solve; more workers search from more seeds, and may exceed the
-            number of cores. The set depends on it, so a rerun that should give the same set passes the same count.
+            number of cores. The set depends on the number of workers, so a rerun that should give the same set passes
+            the same count.
         seed: The seed of every random draw and of every max-div solve.
         max_size: The largest size to build, 1 of `MCTuplesSize`; every size up to it is built, however small
             `iteration_budget_factor` is, so a short run that wants fewer sizes passes a smaller `max_size`.
@@ -122,7 +123,7 @@ def generate_mc_tuples(
         MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
             `iteration_budget_factor` is too small for max-div to meet them.
     """
-    settings = MCTuplesConstructionSettings(
+    construction_settings = MCTuplesConstructionSettings(
         iteration_budget_factor=iteration_budget_factor,
         n_workers=n_workers,
         seed=seed,
@@ -130,18 +131,18 @@ def generate_mc_tuples(
         n_population=n_population,
         n_refinement_random_candidates_per_cell=n_refinement_random_candidates_per_cell,
     )
-    return generate_mc_tuples_with_callback(settings)
+    return generate_mc_tuples_with_callback(construction_settings)
 
 
 # ==================================================================================================
 #  generate_mc_tuples_with_callback
 # ==================================================================================================
 def generate_mc_tuples_with_callback(
-    settings: MCTuplesConstructionSettings,
+    construction_settings: MCTuplesConstructionSettings,
     *,
     on_size_finished: Callable[[MCTuplesSizeResult], None] | None = None,
 ) -> MCTuples:
-    """Construct the nested set of `settings` size by size, and report each size to `on_size_finished`.
+    """Construct the nested set of `construction_settings` size by size, and report each size to `on_size_finished`.
 
     `generate_mc_tuples` documents the construction; this function also passes each size's `MCTuplesSizeResult` to
     `on_size_finished` as soon as the size is built; an `on_size_finished` of None reports nothing.
@@ -150,14 +151,12 @@ def generate_mc_tuples_with_callback(
 
     Raises:
         MCTuplesConstructionError: If a size cannot be built within its constraints, which can happen when
-            `settings.iteration_budget_factor` is too small for max-div to meet them.
+            `construction_settings.iteration_budget_factor` is too small for max-div to meet them.
     """
-    solve_settings = MCTuplesSolveSettings(
-        n_workers=settings.n_workers, seed=settings.seed, rng=np.random.default_rng(settings.seed)
-    )
+    solve_settings = construction_settings.new_solve_settings()
     result: MCTuplesSizeResult | None = None
-    for size in MCTuplesSize.up_to(settings.max_size):
-        result = _build_size(size, result, settings, solve_settings)
+    for size in MCTuplesSize.up_to(construction_settings.max_size):
+        result = _build_size(size, result, construction_settings, solve_settings)
         if on_size_finished is not None:
             on_size_finished(result)
     assert result is not None  # noqa: S101 -- MCTuplesSize.up_to never returns an empty tuple
@@ -176,7 +175,7 @@ def _build_size(
     """Build `size` on `size_below_result`, None for the smallest size, and return the result of `size`."""
     t_start = time.perf_counter()
     if size_below_result is not None:
-        required_base_tuple_array = size_below_result.solve_results[-1].base_tuple_array
+        required_base_tuple_array = size_below_result.base_tuple_array
     else:
         required_base_tuple_array = np.zeros((0, 2))
     iteration_budgets = construction_settings.iteration_budgets
