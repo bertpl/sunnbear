@@ -5,9 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.31 (2026-12-07)
 
 ### Changed
 
@@ -15,15 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Speed up each iteration of `generate_mc_tuples` by about 10 %; the same arguments give a slightly different tuple set
 - Change how `generate_mc_tuples` draws its candidate base tuples, lower its default `n_population`, and give its selection solve more iterations at a given `iteration_budget_factor`, so that a factor of 1 still takes about 1 h; the same arguments give a different tuple set
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Fix formula f1.99.3.1.6 raising `ZeroDivisionError` at its pole
-
-### Security
 
 ## 0.4.30 (2026-12-07)
 
