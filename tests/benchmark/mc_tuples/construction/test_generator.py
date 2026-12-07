@@ -51,8 +51,8 @@ def _assert_valid_nested_set(tuples: MCTuples, results: list[MCTuplesSizeResult]
         assert np.array_equal(np.sort(size_tuples.u), np.sort(size_tuples.v))
         assert math.fsum(size_tuples.u) / result.size == 0.5
         result.size.check_lhs_lanes_and_tiles(size_tuples.tuple_array)
-        bit_stats = size_tuples.bit_stats()
-        assert min(bit_stats.min_n_bits_u, bit_stats.min_n_bits_v) >= MIN_ENTROPY_BITS
+        entropy_stats = size_tuples.entropy_stats()
+        assert min(entropy_stats.min_entropy_bits_u, entropy_stats.min_entropy_bits_v) >= MIN_ENTROPY_BITS
 
 
 # ==================================================================================================

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rename `MCTuplesBitStats` to `MCTuplesEntropyStats` and `MCTuples.bit_stats()` to `MCTuples.entropy_stats()`, with their fields renamed to match
+
 ### Deprecated
 
 ### Removed

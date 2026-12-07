@@ -89,10 +89,10 @@ def test_each_shipped_size_has_the_same_set_of_u_values_as_of_v_values(size):
 def test_every_shipped_value_has_at_least_min_entropy_bits():
     """Every u value and v value of the shipped set has an entropy of at least `MIN_ENTROPY_BITS`."""
     # --- act --------------------------
-    bit_stats = load_mc_tuples(max(MCTuplesSize)).bit_stats()
+    entropy_stats = load_mc_tuples(max(MCTuplesSize)).entropy_stats()
 
     # --- assert -----------------------
-    assert min(bit_stats.min_n_bits_u, bit_stats.min_n_bits_v) >= MIN_ENTROPY_BITS
+    assert min(entropy_stats.min_entropy_bits_u, entropy_stats.min_entropy_bits_v) >= MIN_ENTROPY_BITS
 
 
 def test_load_mc_tuples_rejects_an_unsupported_size():
