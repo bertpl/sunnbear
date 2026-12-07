@@ -10,7 +10,10 @@ The function follows the algorithm of Patefield and Tandy. It first maps its arg
 - a quadrature;
 - the closed form at ``a = 1`` with a correction.
 
-A table picks the method and its number of terms from the region in which ``(h, a)`` lies.
+A table picks the method and its number of terms from the region in which ``(h, a)`` lies. Each method has a fixed
+number of terms, 31 at most, so the cost of a call hardly depends on its arguments.
+
+The relative error is at most about 1e-13, also where ``T`` is tiny at a large ``h``.
 
 References:
     M. Patefield and D. Tandy (2000), "Fast and accurate calculation of Owen's T function", Journal of Statistical
@@ -19,6 +22,11 @@ References:
 
 # `owens_t` and its helpers are ported from C++ code under the Boost Software License 1.0, © 2012 Benjamin Sobotta, as
 # SciPy's developers translated it; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
+#
+# The port differs from the C++ code in 2 ways:
+# - the upper tail of the normal distribution comes from `normal_cdf`, which computes the argument of erfc as a product
+#   where the C++ code divides, so a value can differ in its last bit;
+# - the method is chosen by an if-chain, without the C++ code's NaN for a method number that the table does not hold.
 
 import math
 
@@ -87,7 +95,7 @@ def owens_t(h: float, a: float) -> float:
     if math.isnan(h) or math.isnan(a):
         return math.nan
     else:
-        # T is even in h
+        # the article's equation 2 reduces every argument to h >= 0 and 0 <= a <= 1; T is even in h
         h = abs(h)
         abs_a = abs(a)
         abs_ah = abs_a * h
@@ -167,7 +175,12 @@ def _method_and_order_index(h: float, a: float) -> int:
 
 @numba.njit
 def _t1(h: float, a: float, m: int) -> float:
-    """Return ``T(h, a)`` by method 1 with ``m`` terms: a series in powers of ``a``, for a small ``h``."""
+    """Return ``T(h, a)`` by method 1 with ``m`` terms, for a small ``h`` (the article's equation 3).
+
+    The method is the series ``(atan(a) + sum over j from 1 to m of d_j * a^(2*j-1) / (2*j-1)) / (2*pi)``, with
+    ``d_j = (-1)^j * (1 - exp(-h^2/2) * sum over i from 0 to j-1 of (h^2/2)^i / i!)``.
+    """
+    # dj is d_j, aj is a^(2*j-1)/(2*pi) and jj is 2*j-1; gj is (-h^2/2)^j/j! * exp(-h^2/2), which turns d_j into d_(j+1)
     j = 1
     jj = 1
     hs = -0.5 * h * h
@@ -191,7 +204,14 @@ def _t1(h: float, a: float, m: int) -> float:
 
 @numba.njit
 def _t2(h: float, a: float, ah: float, m: int) -> float:
-    """Return ``T(h, a)`` by method 2 with ``m`` terms: a series in powers of ``1/h^2``, for a large ``h``."""
+    """Return ``T(h, a)`` by method 2 with ``m`` terms, for a large ``h`` (the article's equation 4).
+
+    The method replaces ``1/(1 + x^2)`` by its power series up to ``x^(2*m)`` and integrates term by term. That gives
+    ``exp(-h^2/2)/sqrt(2*pi)`` times the sum over ``i`` from 1 to ``m + 1`` of ``(-1)^(i-1) * z_i``, with
+    ``z_1 = (Phi(a*h) - 1/2)/h`` and ``z_(i+1) = ((2*i-1)*z_i - a^(2*i-1)*exp(-a^2*h^2/2)/sqrt(2*pi)) / h^2``.
+    """
+    # z is (-1)^(i-1) * z_i, and vi is (-1)^(i-1) * a^(2*i-1)*exp(-a^2*h^2/2)/sqrt(2*pi); the variable i holds the
+    # formula's 2*i - 1
     i = 1
     maxi = 2 * m + 1
     hs = h * h
@@ -212,7 +232,13 @@ def _t2(h: float, a: float, ah: float, m: int) -> float:
 
 @numba.njit
 def _t3(h: float, a: float, ah: float) -> float:
-    """Return ``T(h, a)`` by method 3: method 2's series with fixed coefficients that speed up its convergence."""
+    """Return ``T(h, a)`` by method 3 (the article's equation 5).
+
+    The method is method 2's, with ``1/(1 + x^2)`` replaced by the polynomial of its degree that has the smallest
+    maximum error on ``[-1, 1]``: the sum of ``C_i * z_i``, with method 2's ``z_i`` and the coefficients ``C_i`` of
+    `_T3_COEFFICIENTS`.
+    """
+    # zi is z_(i+1), and vi is a^(2*i+1)*exp(-a^2*h^2/2)/sqrt(2*pi)
     aa = a * a
     hh = h * h
     y = 1.0 / hh
@@ -228,7 +254,12 @@ def _t3(h: float, a: float, ah: float) -> float:
 
 @numba.njit
 def _t4(h: float, a: float, m: int) -> float:
-    """Return ``T(h, a)`` by method 4 with ``m`` terms: a series in powers of ``a^2``, for a moderate ``h``."""
+    """Return ``T(h, a)`` by method 4 with ``m`` terms, for a moderate ``h``.
+
+    The method is ``a*exp(-h^2*(1 + a^2)/2)/(2*pi)`` times the sum over ``i`` from 0 to ``m`` of ``(-a^2)^i * y_i``,
+    with ``y_0 = 1`` and ``y_i = (1 - h^2*y_(i-1))/(2*i + 1)``.
+    """
+    # ai is the factor before the sum times (-a^2)^i, and yi is y_i; the variable i holds the formula's 2*i + 1
     maxi = 2 * m + 1
     hh = h * h
     naa = -a * a
@@ -248,7 +279,11 @@ def _t4(h: float, a: float, m: int) -> float:
 
 @numba.njit
 def _t5(h: float, a: float) -> float:
-    """Return ``T(h, a)`` by method 5: a Gauss quadrature of the integral that defines ``T``."""
+    """Return ``T(h, a)`` by method 5: a Gauss quadrature of the integral that defines ``T``.
+
+    The integrand is even in ``x``, so a quadrature over ``[-a, a]`` needs only its positive nodes, which
+    `_T5_SQUARED_NODES` and `_T5_WEIGHTS` hold.
+    """
     aa = a * a
     nhh = -0.5 * h * h
     result = 0.0
@@ -260,7 +295,11 @@ def _t5(h: float, a: float) -> float:
 
 @numba.njit
 def _t6(h: float, a: float) -> float:
-    """Return ``T(h, a)`` by method 6: the closed form at ``a = 1`` minus a correction, for an ``a`` next to 1."""
+    """Return ``T(h, a)`` by method 6, for an ``a`` next to 1.
+
+    The method is the closed form at ``a = 1``, ``Phi(h)*(1 - Phi(h))/2``, minus ``r*exp(-(1 - a)*h^2/(2*r))/(2*pi)``
+    with ``r = atan((1 - a)/(1 + a))``. The result is an upper bound of ``T`` that is close to ``T`` next to ``a = 1``.
+    """
     normh = normal_cdf(-h)
     y = 1.0 - a
     r = math.atan2(y, 1.0 + a)

@@ -12,6 +12,13 @@ The density is symmetric, so the lower half ``x <= 0`` gives both tails: the CDF
 
 The same quadrature of ``exp(kappa*cos(x))`` over the whole lower half gives half of that function's integral, which is
 the CDF's normalizing constant, so the functions need no Bessel function.
+
+The relative error is a few times 1e-16 next to the mode. In a tail it is about 1e-16 times the density's exponent
+``2*kappa*sin(x/2)^2``, because the rounding error of that exponent carries over to the value: about 7e-14 at an
+exponent of 600.
+
+A call computes 2 quadratures, of a few dozen panels at most. The 2nd one, the normalizing constant, depends on
+``kappa`` alone, and every call computes it anew.
 """
 
 import math
@@ -40,6 +47,9 @@ def von_mises_cdf(x: float, kappa: float) -> float:
 
     The CDF is 0 for ``x`` at or below ``-pi`` and 1 at or above ``pi``: the function does not continue the
     distribution periodically. It returns NaN for a NaN ``x``, and for a ``kappa`` that is negative, infinite or NaN.
+
+    Each call integrates the density twice: below ``x``, and over the whole lower half for the normalizing constant.
+    A caller that evaluates many ``x`` at 1 ``kappa`` pays for the 2nd integral in every call.
     """
     if math.isnan(x) or not (0.0 <= kappa < math.inf):
         return math.nan
