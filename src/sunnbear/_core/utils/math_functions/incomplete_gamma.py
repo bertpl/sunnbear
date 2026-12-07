@@ -2,11 +2,11 @@
 
 ``P(a, x)`` is the integral of ``t^(a-1)*exp(-t)`` over ``t`` from 0 to ``x``, divided by ``Gamma(a)``, and
 ``Q(a, x) = 1 - P(a, x)`` is the same integral from ``x`` to infinity. Both functions take ``a >= 0`` and ``x >= 0``,
-and return NaN outside that domain.
+and return NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
 
-Each function computes its own value where that value is small, so that it keeps its relative precision there; a
-caller that needs ``1 - P(a, x)`` next to ``P = 1`` calls the complement, because the subtraction would cancel. The
-arguments select 1 of 4 methods:
+Where its value is small, each function computes that value directly, not as 1 minus the other function, so that it
+keeps its relative precision there; a caller that needs ``1 - P(a, x)`` next to ``P = 1`` calls the complement, because
+the subtraction would cancel. The arguments select 1 of 4 methods:
 
 - a power series of ``P``, where ``x`` is small against ``a``;
 - a power series of ``Q``, where ``a`` and ``x`` are both small;
@@ -23,6 +23,7 @@ import sys
 
 import numba
 
+from .elementary import log1p_minus_argument
 from .incomplete_gamma_asymptotic_coefficients import ASYMPTOTIC_SERIES_COEFFICIENTS
 
 _MACHEP = 1.1102230246251565404236316680908203125e-16  # 2^-53
@@ -32,16 +33,14 @@ _EULER = 0.577215664901532860606512090082402431  # Euler's constant
 _LOWEST_A_OF_OVERFLOW = sys.float_info.max / _MAXLOG
 
 # These bound the region of the asymptotic series: a above `_SMALL_A` with |x - a|/a below `_SMALL_A_RATIO`, or a above
-# `_LARGE_A` with |x - a|/a below `_LARGE_A_RATIO/sqrt(a)`.
+# `_LARGE_A` with |x - a|/a below `_LARGE_A_RATIO_TIMES_SQRT_A/sqrt(a)`.
 _SMALL_A = 20.0
 _LARGE_A = 200.0
 _SMALL_A_RATIO = 0.3
-_LARGE_A_RATIO = 4.5
+_LARGE_A_RATIO_TIMES_SQRT_A = 4.5
 
 # Each power series and the continued fraction stop after this number of terms at the latest.
 _MAX_N_TERMS = 2000
-# `_log1p_minus_argument` stops its series after this number of terms at the latest.
-_MAX_N_LOG1P_TERMS = 500
 # The continued fraction rescales its numerators and denominators by `_BIGINV` once a numerator exceeds `_BIG`, so
 # that they do not overflow.
 _BIG = 4.503599627370496e15  # 2^52
@@ -49,7 +48,8 @@ _BIGINV = 2.22044604925031308085e-16  # 2^-52
 
 # fmt: off
 # `_LANCZOS_G` and the 2 coefficient tuples define the Lanczos approximation of the gamma function with 13 terms, in the
-# form that is scaled by exp(-g). Each tuple holds a polynomial's coefficients from the highest power down.
+# form that is scaled by exp(-g), where g is `_LANCZOS_G`. Each tuple holds a polynomial's coefficients from the highest
+# power down.
 _LANCZOS_G = 6.024680040776729583740234375
 _LANCZOS_NUM = (
     0.006061842346248906525783753964555936883222, 0.5098416655656676188125178644804694509993,
@@ -64,8 +64,8 @@ _LANCZOS_DENOM = (
     1.0, 66.0, 1925.0, 32670.0, 357423.0, 2637558.0, 13339535.0, 45995730.0, 105258076.0, 150917976.0, 120543840.0,
     39916800.0, 0.0,
 )
-# `_ZETA_AT_INTEGERS[n - 2]` is the Riemann zeta function at the integer n, from 2 up to 53; from 54 on, it is 1 in
-# float64.
+# `_ZETA_AT_INTEGERS[n - 2]` is the Riemann zeta function at the integer n, from 2 up to the last n at which it
+# differs from 1 in float64.
 _ZETA_AT_INTEGERS = (
     1.6449340668482264, 1.2020569031595942, 1.0823232337111381, 1.03692775514337, 1.0173430619844492,
     1.008349277381923, 1.0040773561979444, 1.0020083928260821, 1.000994575127818, 1.0004941886041194,
@@ -87,13 +87,17 @@ _ZETA_AT_INTEGERS = (
 # ==================================================================================================
 @numba.njit
 def regularized_incomplete_gamma(a: float, x: float) -> float:
-    """Return ``P(a, x)``, the regularized lower incomplete gamma function, for ``a >= 0`` and ``x >= 0``."""
+    """Return ``P(a, x)``, the regularized lower incomplete gamma function, for ``a >= 0`` and ``x >= 0``.
+
+    It returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
+    """
     if not (0.0 < a < math.inf and 0.0 < x < math.inf):
-        return _lower_value_at_domain_edge(a, x)
+        return _value_outside_open_domain(a, x)
     elif _is_in_asymptotic_region(a, x):
         return _by_asymptotic_series(a, x, False)
     elif (x > 1.0 and x > a) or a < _MACHEP:
-        # P is not small here, so the subtraction does not cancel: for a tiny a, Q is at most about 746*a (DLMF 8.4.4)
+        # P is not small here, so the subtraction does not cancel: for a tiny a, Q is about a*E1(x) (DLMF 8.4.4), at
+        # most about 746*a at the smallest positive float64 x
         return 1.0 - regularized_incomplete_gamma_complement(a, x)
     else:
         return _by_power_series(a, x)
@@ -104,10 +108,10 @@ def regularized_incomplete_gamma_complement(a: float, x: float) -> float:
     """Return ``Q(a, x) = 1 - P(a, x)``, the regularized upper incomplete gamma function, for ``a >= 0`` and ``x >= 0``.
 
     Where ``Q`` is small, the function computes it without subtracting ``P`` from 1, so that it keeps its relative
-    precision.
+    precision. It returns NaN outside that domain and where ``a`` and ``x`` are both 0 or both infinite.
     """
     if not (0.0 < a < math.inf and 0.0 < x < math.inf):
-        return 1.0 - _lower_value_at_domain_edge(a, x)
+        return 1.0 - _value_outside_open_domain(a, x)
     elif _is_in_asymptotic_region(a, x):
         return _by_asymptotic_series(a, x, True)
     elif x > 1.1:
@@ -131,7 +135,7 @@ def regularized_incomplete_gamma_complement(a: float, x: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _lower_value_at_domain_edge(a: float, x: float) -> float:
+def _value_outside_open_domain(a: float, x: float) -> float:
     """Return ``P(a, x)`` where ``a`` or ``x`` is 0 or infinite, and NaN where either is NaN or negative."""
     if math.isnan(a) or math.isnan(x) or a < 0.0 or x < 0.0:
         return math.nan
@@ -155,9 +159,12 @@ def _lower_value_at_domain_edge(a: float, x: float) -> float:
 def _is_in_asymptotic_region(a: float, x: float) -> bool:
     """Return whether ``a`` is large and ``x`` close enough to ``a`` for the asymptotic series."""
     relative_distance = abs(x - a) / a
-    return (_SMALL_A < a < _LARGE_A and relative_distance < _SMALL_A_RATIO) or (
-        a > _LARGE_A and relative_distance < _LARGE_A_RATIO / math.sqrt(a)
-    )
+    if _SMALL_A < a < _LARGE_A:
+        return relative_distance < _SMALL_A_RATIO
+    elif a > _LARGE_A:
+        return relative_distance < _LARGE_A_RATIO_TIMES_SQRT_A / math.sqrt(a)
+    else:
+        return False
 
 
 @numba.njit
@@ -255,9 +262,9 @@ def _complement_by_continued_fraction(a: float, x: float) -> float:
 def _by_asymptotic_series(a: float, x: float, is_complement: bool) -> float:
     """Return ``P(a, x)``, or ``Q(a, x)`` if `is_complement`, by the uniform asymptotic series (DLMF 8.12.3, 8.12.4).
 
-    The leading term is a normal tail, ``erfc(-+eta*sqrt(a/2))/2``, with ``eta`` the signed root of
-    ``2*(x/a - 1 - log(x/a))``. The series corrects it with a sum over ``k`` of ``c_k(eta)/a^k``, and stops at the term
-    that no longer changes the sum, or that exceeds the term before it.
+    The leading term is a normal tail, ``erfc(s*eta*sqrt(a/2))/2``, with ``s = -1`` for ``P`` and ``s = 1`` for ``Q``,
+    and ``eta`` the signed root of ``2*(x/a - 1 - log(x/a))``. The series corrects the leading term with a sum over
+    ``k`` of ``c_k(eta)/a^k``, and stops at the term that no longer changes the sum, or that exceeds the term before it.
     """
     if is_complement:
         sgn = 1.0
@@ -266,9 +273,9 @@ def _by_asymptotic_series(a: float, x: float, is_complement: bool) -> float:
     lambda_ = x / a
     sigma = (x - a) / a
     if lambda_ > 1.0:
-        eta = math.sqrt(-2.0 * _log1p_minus_argument(sigma))
+        eta = math.sqrt(-2.0 * log1p_minus_argument(sigma))
     elif lambda_ < 1.0:
-        eta = -math.sqrt(-2.0 * _log1p_minus_argument(sigma))
+        eta = -math.sqrt(-2.0 * log1p_minus_argument(sigma))
     else:
         eta = 0.0
     res = 0.5 * math.erfc(sgn * eta * math.sqrt(a / 2.0))
@@ -310,7 +317,7 @@ def _asymptotic_series_coefficient(k: int, eta: float) -> float:
 
 @numba.njit
 def _power_exp_over_gamma(a: float, x: float) -> float:
-    """Return ``x^a * exp(-x) / Gamma(a)``, the factor of both power series of ``P`` and of the continued fraction.
+    """Return ``x^a * exp(-x) / Gamma(a)``, the factor shared by the power series of ``P`` and the fraction of ``Q``.
 
     Where ``x`` is close to ``a``, the 3 factors are huge or tiny while their product is not, so the function combines
     them through the Lanczos approximation of ``Gamma(a)``; elsewhere it adds their logarithms.
@@ -334,8 +341,10 @@ def _power_exp_over_gamma(a: float, x: float) -> float:
         if a < 200.0 and x < 200.0:
             return res * math.exp(a - x) * (x / fac) ** a
         else:
+            # from 200 on, exp(a - x) and (x/fac)^a can overflow or underflow while their product does not, so the
+            # product is formed from its logarithm
             num = x - a - _LANCZOS_G + 0.5
-            return res * math.exp(a * _log1p_minus_argument(num / fac) + x * (0.5 - _LANCZOS_G) / fac)
+            return res * math.exp(a * log1p_minus_argument(num / fac) + x * (0.5 - _LANCZOS_G) / fac)
 
 
 @numba.njit
@@ -362,28 +371,6 @@ def _lanczos_sum_expg_scaled(x: float) -> float:
 
 
 @numba.njit
-def _log1p_minus_argument(x: float) -> float:
-    """Return ``log(1 + x) - x``, with full precision next to ``x = 0``, where the 2 terms would cancel.
-
-    Below ``|x| = 0.5`` the function sums the Taylor series ``-x^2/2 + x^3/3 - ...``.
-    """
-    if abs(x) < 0.5:
-        xfac = x
-        res = 0.0
-        n = 2
-        while True:
-            xfac *= -x
-            term = xfac / n
-            res += term
-            n += 1
-            if abs(term) < _MACHEP * abs(res) or n >= _MAX_N_LOG1P_TERMS:
-                break
-        return res
-    else:
-        return math.log1p(x) - x
-
-
-@numba.njit
 def _log_gamma_1p(x: float) -> float:
     """Return ``lgamma(1 + x)``, with full precision next to ``x = 0`` and ``x = 1``, where it is close to 0."""
     if abs(x) <= 0.5:
@@ -399,7 +386,7 @@ def _log_gamma_1p_taylor(x: float) -> float:
     """Return ``lgamma(1 + x)`` for ``|x| <= 0.5``, by its Taylor series around ``x = 0``.
 
     The series is ``-gamma*x + zeta(2)*x^2/2 - zeta(3)*x^3/3 + ...``, with ``gamma`` Euler's constant. Its terms shrink
-    by a factor 2 or more, so it converges within the tabulated values of zeta.
+    by a factor 2 or more, so it reaches float64 precision before it uses up the tabulated zeta values.
     """
     res = -_EULER * x
     xfac = -x

@@ -6,6 +6,7 @@ from scipy import special
 
 from sunnbear._core.utils.math_functions import (
     incomplete_gamma,
+    log1p_minus_argument,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
 )
@@ -17,7 +18,7 @@ _A_VALUES = [1e-20, 1e-3, 0.05, 0.5, 1.0, 2.5, 8.0, 19.9, 20.5, 50.0, 199.0, 250
 # on both sides of 0.5, 1 and 1.1, where the functions switch between their methods.
 _X_RATIOS = [1e-3, 0.3, 0.75, 0.99, 1.0, 1.01, 1.25, 2.0, 20.0]
 _X_VALUES = [1e-12, 0.2, 0.7, 1.05, 1.2]
-_A_AND_X_VALUES = [(a, x) for a in _A_VALUES for x in [a * ratio for ratio in _X_RATIOS] + _X_VALUES]
+_ARGUMENTS = [(a, x) for a in _A_VALUES for x in [a * ratio for ratio in _X_RATIOS] + _X_VALUES]
 
 
 @pytest.mark.parametrize(
@@ -27,7 +28,7 @@ _A_AND_X_VALUES = [(a, x) for a in _A_VALUES for x in [a * ratio for ratio in _X
         (regularized_incomplete_gamma_complement, special.gammaincc),
     ],
 )
-@pytest.mark.parametrize("a, x", _A_AND_X_VALUES)
+@pytest.mark.parametrize("a, x", _ARGUMENTS)
 def test_regularized_incomplete_gamma_agrees_with_scipy(function, scipy_function, a, x):
     """Each function is within 1e-12 of SciPy's value, relatively, also where that value is far in a tail."""
     # --- arrange ----------------------
@@ -100,13 +101,13 @@ def test_asymptotic_series_stops_at_its_smallest_term(is_complement, scipy_funct
 
 @pytest.mark.parametrize("x", [-0.9, -0.5, -0.3, -1e-9, 0.0, 1e-9, 0.3, 0.5, 4.0])
 def test_log1p_minus_argument_agrees_with_mpmath(x):
-    """`_log1p_minus_argument` is within 1e-15 of mpmath's value, relatively, on both sides of its switch at 0.5."""
+    """`log1p_minus_argument` is within 1e-15 of mpmath's value, relatively, on both sides of its switch at 0.5."""
     # --- arrange ----------------------
     with mpmath.workdps(40):
         expected = float(mpmath.log1p(mpmath.mpf(x)) - mpmath.mpf(x))
 
     # --- act --------------------------
-    value = incomplete_gamma._log1p_minus_argument(x)
+    value = log1p_minus_argument(x)
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=1e-15, abs=0.0)
@@ -127,7 +128,7 @@ def test_log_gamma_1p_agrees_with_mpmath(x):
 
 
 def test_zeta_at_integers_are_mpmath_values():
-    """`_ZETA_AT_INTEGERS` holds the Riemann zeta function at every integer from 2 up to the last one below which it
+    """`_ZETA_AT_INTEGERS` holds the Riemann zeta function at every integer from 2 up to the last integer at which it
     differs from 1 in float64."""
     # --- arrange ----------------------
     n_values = range(2, 2 + len(incomplete_gamma._ZETA_AT_INTEGERS))

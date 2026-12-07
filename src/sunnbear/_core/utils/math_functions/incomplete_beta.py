@@ -3,12 +3,17 @@
 ``I_x(a, b)`` is the integral of ``t^(a-1)*(1-t)^(b-1)`` over ``t`` from 0 to ``x``, divided by the beta function
 ``B(a, b)``. Both functions take ``a > 0``, ``b > 0`` and ``0 <= x <= 1``, and return NaN outside that domain.
 
-The complement is the same function from the other end, ``1 - I_x(a, b) = I_(1-x)(b, a)``. Each function computes its
-own value where that value is small, so that it keeps its relative precision there; a caller that needs
-``1 - I_x(a, b)`` next to ``I = 1`` calls the complement, because the subtraction would cancel.
+The complement is the same function with ``a`` and ``b`` exchanged and ``x`` replaced by ``1 - x``:
+``1 - I_x(a, b) = I_(1-x)(b, a)``. Where its value is small, each function computes that value directly, not as 1 minus
+the other function, so that it keeps its relative precision there; a caller that needs ``1 - I_x(a, b)`` next to
+``I = 1`` calls the complement, because the subtraction would cancel.
 
-Below the mean ``a/(a + b)``, a value comes from a power series in ``x`` where ``b*x`` is small, and from 1 of 2
-continued fractions elsewhere; above the mean, it is 1 minus the value from the other end.
+The arguments select 1 of 3 methods:
+
+- where ``b*x <= 1`` and ``x <= 0.95``, a power series in ``x``;
+- elsewhere, for an ``x`` up to the mean ``a/(a + b)``, 1 of 2 continued fractions;
+- elsewhere, for an ``x`` above the mean, ``1 - I_(1-x)(b, a)``, with ``I_(1-x)(b, a)`` from the power series or a
+  continued fraction.
 """
 
 # These functions are ported from C++ code under the BSD 3-Clause license, © 2024 SciPy, itself translated from the
@@ -43,8 +48,11 @@ _LOG_BETA_ASYMPTOTIC_FACTOR = 1e6
 # ==================================================================================================
 @numba.njit
 def regularized_incomplete_beta(a: float, b: float, x: float) -> float:
-    """Return ``I_x(a, b)``, the regularized incomplete beta function, for ``a > 0``, ``b > 0`` and ``0 <= x <= 1``."""
-    return _incomplete_beta_from_both_ends(a, b, x, 1.0 - x)
+    """Return ``I_x(a, b)``, the regularized incomplete beta function, for ``a > 0``, ``b > 0`` and ``0 <= x <= 1``.
+
+    Outside that domain the function returns NaN.
+    """
+    return _regularized_incomplete_beta_given_x_and_xc(a, b, x, 1.0 - x)
 
 
 @numba.njit
@@ -52,20 +60,20 @@ def regularized_incomplete_beta_complement(a: float, b: float, x: float) -> floa
     """Return ``1 - I_x(a, b)``, for ``a > 0``, ``b > 0`` and ``0 <= x <= 1``.
 
     Where the complement is small, the function computes it without subtracting ``I`` from 1, so that it keeps its
-    relative precision.
+    relative precision. Outside that domain the function returns NaN.
     """
-    return _incomplete_beta_from_both_ends(b, a, 1.0 - x, x)
+    return _regularized_incomplete_beta_given_x_and_xc(b, a, 1.0 - x, x)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _incomplete_beta_from_both_ends(a: float, b: float, x: float, xc: float) -> float:
+def _regularized_incomplete_beta_given_x_and_xc(a: float, b: float, x: float, xc: float) -> float:
     """Return ``I_x(a, b)``, given ``x`` and ``xc = 1 - x``.
 
-    The caller passes both, because either can be the one that it knows exactly: ``1 - x`` computed from a rounded ``x``
-    next to 1 has lost the digits of the distance to 1.
+    The caller passes both, because only one of them may be exact: next to ``x = 1``, computing ``1 - x`` from a rounded
+    ``x`` loses the digits of the distance to 1.
     """
     if not (a > 0.0 and b > 0.0 and 0.0 <= x <= 1.0):
         return math.nan
@@ -76,11 +84,12 @@ def _incomplete_beta_from_both_ends(a: float, b: float, x: float, xc: float) -> 
     elif b * x <= 1.0 and x <= 0.95:
         return _by_power_series(a, b, x)
     elif x > a / (a + b):
-        # x lies above the mean, so the value from the other end, I_xc(b, a), is the smaller one
+        # x lies above the mean, so I_xc(b, a) = 1 - I_x(a, b) is the smaller of the 2 values
         if a * xc <= 1.0 and xc <= 0.95:
             t = _by_power_series(b, a, xc)
         else:
             t = _by_continued_fraction(b, a, xc, x)
+        # where t is negligible, the value is 1 - _MACHEP, the largest float64 below 1, not 1
         if t <= _MACHEP:
             return 1.0 - _MACHEP
         else:
@@ -157,10 +166,9 @@ def _by_continued_fraction(a: float, b: float, x: float, xc: float) -> float:
 def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) -> float:
     """Return the value of 1 of the 2 continued fractions of the incomplete beta function at ``z``.
 
-    The 2 fractions share their recurrence and differ in 2 of its 8 coefficients: the fraction in ``x`` runs ``a + b``
-    upward and ``b - 1`` downward, and the fraction in ``x/(1 - x)`` has those 2 exchanged. Each step of the loop adds
-    2 partial quotients. A step whose denominator or whose convergent is 0 leaves the value as it is and counts as not
-    converged.
+    The 2 fractions share their recurrence and differ in 2 of its 8 coefficients. Each step of the loop adds 2 partial
+    quotients. A step whose denominator or whose numerator is 0 gives no convergent: it leaves the value as it is and
+    counts as not converged.
     """
     if is_fraction_in_x:
         k2 = a + b

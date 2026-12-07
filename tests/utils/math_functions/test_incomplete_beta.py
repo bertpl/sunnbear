@@ -9,46 +9,35 @@ from sunnbear._core.utils.math_functions import (
     regularized_incomplete_beta_complement,
 )
 
-# _A_AND_B_VALUES run from far below 1 to above 171.6, from where the functions combine their factors through
-# logarithms.
+# _A_AND_B_VALUES run from far below 1 to above 171.6, the largest argument at which the gamma function is finite in
+# float64; above it, the functions combine their factors through logarithms.
 _A_AND_B_VALUES = [0.05, 0.5, 1.0, 2.0, 7.5, 31.6, 158.0, 500.0]
 # _X_VALUES reach both ends of [0, 1], and both sides of 0.95, up to which the power series is used.
 _X_VALUES = [1e-12, 1e-5, 0.01, 0.1, 0.3, 0.5, 0.7, 0.9, 0.96, 0.99, 1 - 1e-5, 1 - 1e-12]
 _ARGUMENTS = [(a, b, x) for a in _A_AND_B_VALUES for b in _A_AND_B_VALUES for x in _X_VALUES]
 
 
-def _mpmath_incomplete_beta(a, b, x):
-    """Return ``I_x(a, b)`` in mpmath, as the integral from 0 to ``x``, which keeps its digits where it is small."""
-    return mpmath.betainc(a, b, 0, x, regularized=True)
-
-
+@pytest.mark.parametrize(
+    "function, mpmath_arguments",
+    [
+        (regularized_incomplete_beta, lambda a, b, x: (a, b, x)),
+        (regularized_incomplete_beta_complement, lambda a, b, x: (b, a, 1 - x)),
+    ],
+)
 @pytest.mark.parametrize("a, b, x", _ARGUMENTS)
-def test_regularized_incomplete_beta_agrees_with_mpmath(a, b, x):
-    """`regularized_incomplete_beta` is within 2e-12 of mpmath's value, relatively, also far in the lower tail."""
-    # --- arrange ----------------------
-    with mpmath.workdps(60):
-        expected = float(_mpmath_incomplete_beta(a, b, mpmath.mpf(x)))
+def test_regularized_incomplete_beta_agrees_with_mpmath(function, mpmath_arguments, a, b, x):
+    """Each function is within 2e-12 of mpmath's value, relatively, also far in a tail.
 
-    # --- act --------------------------
-    value = regularized_incomplete_beta(a, b, x)
-
-    # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=2e-12, abs=1e-300)
-
-
-@pytest.mark.parametrize("a, b, x", _ARGUMENTS)
-def test_regularized_incomplete_beta_complement_agrees_with_mpmath(a, b, x):
-    """`regularized_incomplete_beta_complement` is within 2e-12 of mpmath's value, relatively, also far in the upper
-    tail.
-
-    mpmath computes the complement from the other end, as ``I_(1-x)(b, a)`` with an exact ``1 - x``.
+    mpmath computes the complement as ``I_(1-x)(b, a)`` with an exact ``1 - x``, as an integral from 0, which keeps its
+    digits where it is small.
     """
     # --- arrange ----------------------
     with mpmath.workdps(60):
-        expected = float(_mpmath_incomplete_beta(b, a, 1 - mpmath.mpf(x)))
+        mpmath_a, mpmath_b, mpmath_x = mpmath_arguments(a, b, mpmath.mpf(x))
+        expected = float(mpmath.betainc(mpmath_a, mpmath_b, 0, mpmath_x, regularized=True))
 
     # --- act --------------------------
-    value = regularized_incomplete_beta_complement(a, b, x)
+    value = function(a, b, x)
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=2e-12, abs=1e-300)
@@ -86,8 +75,8 @@ def test_regularized_incomplete_beta_of_a_huge_argument(a, b, x):
     """For an ``a`` or ``b`` of 1e7, each function is still within 1e-8 of mpmath's value, relatively."""
     # --- arrange ----------------------
     with mpmath.workdps(60):
-        expected = float(_mpmath_incomplete_beta(a, b, mpmath.mpf(x)))
-        expected_complement = float(_mpmath_incomplete_beta(b, a, 1 - mpmath.mpf(x)))
+        expected = float(mpmath.betainc(a, b, 0, mpmath.mpf(x), regularized=True))
+        expected_complement = float(mpmath.betainc(b, a, 0, 1 - mpmath.mpf(x), regularized=True))
 
     # --- act --------------------------
     value = regularized_incomplete_beta(a, b, x)

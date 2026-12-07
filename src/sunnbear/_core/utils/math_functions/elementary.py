@@ -53,6 +53,38 @@ def expm1_minus_argument(t: float) -> float:
         return math.expm1(t) - t
 
 
+# `log1p_minus_argument` is ported from C++ code under the BSD 3-Clause license, © 2024 SciPy; THIRD_PARTY_NOTICES.md
+# holds that code's copyright and license notice.
+# Below this |x|, `log1p_minus_argument` sums the Taylor series of log(1 + x) - x, up to the term that no longer changes
+# the sum, and up to `_MAX_N_TERMS_OF_LOG1P_SERIES` terms at most.
+_HIGHEST_ABS_X_OF_LOG1P_SERIES = 0.5
+_MAX_N_TERMS_OF_LOG1P_SERIES = 500
+_HALF_MACHINE_EPSILON = 2.0**-53
+
+
+@numba.njit
+def log1p_minus_argument(x: float) -> float:
+    """Return ``log(1 + x) - x`` with full precision, also next to ``x = 0``, where ``log1p(x) - x`` would cancel.
+
+    Next to 0, ``log(1 + x) - x`` is the Taylor series ``-x^2/2 + x^3/3 - ...``; elsewhere ``log1p(x) - x``, which then
+    loses at most a few bits.
+    """
+    if abs(x) < _HIGHEST_ABS_X_OF_LOG1P_SERIES:
+        xfac = x
+        res = 0.0
+        n = 2
+        while True:
+            xfac *= -x
+            term = xfac / n
+            res += term
+            n += 1
+            if abs(term) < _HALF_MACHINE_EPSILON * abs(res) or n >= _MAX_N_TERMS_OF_LOG1P_SERIES:
+                break
+        return res
+    else:
+        return math.log1p(x) - x
+
+
 @numba.njit
 def abs_value_difference(y: float, dy: float) -> float:
     """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``."""
