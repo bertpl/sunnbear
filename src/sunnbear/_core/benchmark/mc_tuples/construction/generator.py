@@ -216,8 +216,8 @@ def generate_mc_tuples(
     Each solve runs `n_workers` max-div workers, and each worker runs `iteration_budget_factor * n` iterations, where
     `n` is:
 
-    - for the selection solve, `1600 + 32 * size`;
-    - for the refinement solve, `16000` at every size.
+    - for the selection solve, `1000 + 40 * size`;
+    - for the refinement solve, `10000` at every size.
 
     A factor of 1 takes about 1 h of wall-clock time on a machine with 16 cores at the default `n_workers` and
     `n_population`, and the time grows in proportion to the factor.
