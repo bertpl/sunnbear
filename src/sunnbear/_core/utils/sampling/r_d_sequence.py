@@ -32,7 +32,7 @@ def compute_generalized_golden_ratio(*, n_dims: int) -> float:
     """Return phi_d, the root above 1 of `x^(d+1) = x + 1` for `d = n_dims`, on which Roberts' R_d sequence is built.
 
     phi_1 is the golden ratio, and phi_2 the plastic number. Bisection between 1 and 2 finds the root to float64
-    precision; it evaluates the power by repeated multiplication, not `**`, whose rounding may differ between
+    precision; bisection evaluates the power by repeated multiplication, not `**`, whose rounding may differ between
     platforms, so the root is the same on every platform.
     """
 
@@ -40,7 +40,8 @@ def compute_generalized_golden_ratio(*, n_dims: int) -> float:
         return math.prod([x] * (n_dims + 1)) - x - 1.0
 
     # the residual is -1 at x = 1 and at least 1 at x = 2, and it increases between them, so the root lies between;
-    # bisection stops once no float64 lies strictly between lo and hi, and the one with the smaller residual wins
+    # bisection stops once no float64 lies strictly between lo and hi, and whichever of lo and hi has the smaller
+    # residual is returned
     lo, hi = 1.0, 2.0
     mid = (lo + hi) / 2
     while mid not in (lo, hi):

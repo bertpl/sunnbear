@@ -13,8 +13,8 @@ from sunnbear._core.utils.sampling import compute_generalized_golden_ratio, comp
 #  R_d points
 # ==================================================================================================
 def test_compute_r_d_points_steps_by_the_inverse_powers_of_phi_d():
-    """In 2 dimensions, point k lies at `frac(0.5 + k*alpha_j)` along axis `j`, with `alpha_0 = 1/phi_2` and
-    `alpha_1 = alpha_0/phi_2`, starting at k = 1."""
+    """In 2 dimensions, point k, counted from 1, lies at `frac(0.5 + k*alpha_j)` along axis `j`, with
+    `alpha_0 = 1/phi_2` and `alpha_1 = alpha_0/phi_2`."""
     # --- arrange ----------------------
     phi = compute_generalized_golden_ratio(n_dims=2)
     alpha_0 = 1.0 / phi
@@ -35,9 +35,9 @@ def test_compute_r_d_points_steps_by_the_inverse_powers_of_phi_d():
 @pytest.mark.parametrize(
     "n_dims, phi",
     [
-        # the golden ratio
+        # phi_1 is the golden ratio
         (1, (1 + math.sqrt(5)) / 2),
-        # the plastic number, the real root of x^3 = x + 1, 1.3247179572447460...
+        # phi_2 is the plastic number, the real root of x^3 = x + 1, 1.3247179572447460...
         (2, 1.324717957244746),
     ],
 )
