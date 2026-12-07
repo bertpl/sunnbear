@@ -6,8 +6,5 @@ from sunnbear._core.exceptions import SunnbearError
 class MCTuplesConstructionError(SunnbearError):
     """`MCTuplesConstructionError` is raised when `generate_mc_tuples` cannot build a size that meets its constraints.
 
-    - the selection misses the dummy rotational sibling tuple or a base tuple of the size below;
-    - after the selection solve, an LHS lane or a tile of the size does not hold exactly 1 tuple;
-    - after the refinement solve, a selected new base tuple's LHS cell of the largest size does not hold exactly 1 new
-      base tuple.
+    `MCTuplesSolve.run` raises it when a solve's selection fails the check that `MCTuplesSolve.run` documents.
     """

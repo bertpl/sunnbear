@@ -1,4 +1,4 @@
-"""`MCTuplesSelectionSolve` picks a size's new base tuples from its population in the size's first max-div solve.
+"""`MCTuplesCellSelectionSolve` picks a size's new base tuples from its population in the size's first max-div solve.
 
 A size holds exactly 1 tuple in each of its LHS lanes and tiles when its base tuples' values fill its lower-half LHS
 lanes, 1 value per lane, and its base tuples fill its tiles in [0, 0.5]^2, the lower-half tiles, 1 per tile
@@ -28,8 +28,6 @@ constraints are:
 max-div starts from a random selection that meets these constraints: the assignment of LHS lanes to tiles
 (`_assign_lhs_lanes_to_tiles`) gives each free tile 1 free lane along u and 1 along v, and each tile takes a candidate
 in the LHS cell of its 2 lanes (`MCTuplesPopulation.pick_or_draw_in_lhs_cells`).
-
-After the solve, `MCTuplesSize.check_lhs_lanes_and_tiles` checks the size's tuples.
 """
 
 import numpy as np
@@ -38,17 +36,16 @@ from max_div import Constraint
 from sunnbear._core.benchmark.mc_tuples.core import MCTuplesSize
 from sunnbear._core.utils.grouping import group_indices_by_id
 
-from .exceptions import MCTuplesConstructionError
+from .iteration_budgets import MCTuplesIterationBudgets
 from .population import MCTuplesPopulation
-from .rotations import tuple_array_of
 from .solve import MCTuplesSolve, MCTuplesSolveSettings
 
 
 # ==================================================================================================
-#  MCTuplesSelectionSolve
+#  MCTuplesCellSelectionSolve
 # ==================================================================================================
-class MCTuplesSelectionSolve(MCTuplesSolve):
-    """`MCTuplesSelectionSolve` is the max-div solve that picks the new base tuples of 1 size from its population.
+class MCTuplesCellSelectionSolve(MCTuplesSolve):
+    """`MCTuplesCellSelectionSolve` is the max-div solve that picks the new base tuples of 1 size from its population.
 
     Attributes:
         free_lanes: The size's lower-half LHS lanes that hold no value of the size below's base tuples, ascending.
@@ -57,75 +54,64 @@ class MCTuplesSelectionSolve(MCTuplesSolve):
 
     def __init__(
         self,
+        *,
         n_population: int,
         required_base_tuple_array: np.ndarray,
         size: MCTuplesSize,
-        settings: MCTuplesSolveSettings,
+        solve_settings: MCTuplesSolveSettings,
+        iteration_budgets: MCTuplesIterationBudgets,
     ) -> None:
         """Draw the population from `n_population` candidates in the free lanes and tiles, then a starting selection.
 
         The starting selection adds a candidate to the population in each LHS cell that the starting selection needs and
         that holds no candidate, so the starting selection never runs out of candidates. Both draws advance
-        `settings.rng`.
+        `solve_settings.rng`.
         """
         required_u, required_v = required_base_tuple_array[:, 0], required_base_tuple_array[:, 1]
         occupied_lanes = size.lhs_lane_indices(required_base_tuple_array.ravel())
         self.free_lanes = np.setdiff1d(np.arange(size.n_lower_half_lhs_lanes), occupied_lanes)
         self.free_tiles = np.setdiff1d(size.lower_half_tile_indices, size.tile_indices(required_u, required_v))
         population = MCTuplesPopulation.draw_in_off_diagonal_cells(
-            n_population, self.free_lanes, self.free_tiles, size, settings.rng
+            n_population, self.free_lanes, self.free_tiles, size, solve_settings.rng
         )
-        u_lanes, v_lanes = self._assign_lhs_lanes_to_tiles(self.free_lanes, self.free_tiles, size, settings.rng)
-        population, self._initial_new_selection_indices = population.pick_or_draw_in_lhs_cells(
-            u_lanes, v_lanes, size, settings.rng
+        u_lanes, v_lanes = self._assign_lhs_lanes_to_tiles(self.free_lanes, self.free_tiles, size, solve_settings.rng)
+        population, initial_new_selection = population.pick_or_draw_in_lhs_cells(
+            u_lanes, v_lanes, size, solve_settings.rng
         )
-        super().__init__(population, required_base_tuple_array, size, settings)
+        super().__init__(
+            name="cell selection",
+            population=population,
+            required_base_tuple_array=required_base_tuple_array,
+            size=size,
+            solve_settings=solve_settings,
+            new_base_tuple_constraints=self._lane_and_tile_constraints(population, size),
+            initial_new_selection=initial_new_selection,
+            n_iterations_per_worker=iteration_budgets.n_cell_selection_iterations_per_worker(size),
+        )
 
     # --------------------------------------------------------------------------
-    #  Subclass hooks
+    #  Helpers
     # --------------------------------------------------------------------------
-    @property
-    def _base_iteration_budget(self) -> int:
-        """Return the iterations of each worker at a factor of 1, which grow linearly with the size.
-
-        The selection's work grows with the number of new tuples that it picks.
-        """
-        return 1000 + 40 * int(self.size)
-
-    def _new_base_tuple_constraints(self) -> list[Constraint]:
-        """Return the constraints of the free lanes, then those of the free tiles.
+    @staticmethod
+    def _lane_and_tile_constraints(population: MCTuplesPopulation, size: MCTuplesSize) -> list[Constraint]:
+        """Return the constraints of the free lanes, then those of the free tiles, as indices into the population.
 
         The constraint of a free lane allows at most 1 new base tuple with its u or its v in that lane; the constraint
         of a free tile requires exactly 1 new base tuple in that tile.
         """
-        u, v = self.population.u, self.population.v
-        lanes = self.size.lhs_lane_indices(np.concatenate([u, v]))
-        candidates_of_values = self.n_always_selected_candidates + np.tile(np.arange(u.size), 2)
+        u, v = population.u, population.v
+        lanes = size.lhs_lane_indices(np.concatenate([u, v]))
+        candidates_of_values = np.tile(np.arange(u.size), 2)
         lane_constraints = [
             Constraint(int_set=set(candidates_of_values[group].tolist()), min_count=0, max_count=1)
             for group in group_indices_by_id(lanes)
         ]
         tile_constraints = [
-            Constraint(int_set=set((self.n_always_selected_candidates + group).tolist()), min_count=1, max_count=1)
-            for group in group_indices_by_id(self.size.tile_indices(u, v))
+            Constraint(int_set=set(group.tolist()), min_count=1, max_count=1)
+            for group in group_indices_by_id(size.tile_indices(u, v))
         ]
         return lane_constraints + tile_constraints
 
-    def _initial_new_selection(self) -> np.ndarray:
-        """Return the random starting selection that the constructor drew, as indices into the population, ascending."""
-        return self._initial_new_selection_indices
-
-    def _check_new_selection(self, new_selection: np.ndarray) -> None:
-        """Raise `MCTuplesConstructionError` if the size's tuples break `MCTuplesSize.check_lhs_lanes_and_tiles`."""
-        base_tuple_array = np.vstack([self.required_base_tuple_array, self.population.base_tuple_array[new_selection]])
-        try:
-            self.size.check_lhs_lanes_and_tiles(tuple_array_of(base_tuple_array))
-        except ValueError as error:
-            raise MCTuplesConstructionError(f"Size {self.size}: {error}") from error
-
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
     @staticmethod
     def _assign_lhs_lanes_to_tiles(
         free_lanes: np.ndarray, free_tiles: np.ndarray, size: MCTuplesSize, rng: np.random.Generator
