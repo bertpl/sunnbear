@@ -16,10 +16,28 @@ The arguments select 1 of 3 methods:
 - elsewhere, for an ``x`` up to the mean ``a/(a + b)``, 1 of 2 continued fractions;
 - elsewhere, for an ``x`` above the mean, ``1 - I_(1-x)(b, a)``, with ``I_(1-x)(b, a)`` from the power series or a
   continued fraction.
+
+The relative error of either function is about 2e-13 for ``a`` and ``b`` up to 150, also far in a tail. It grows with
+the arguments, because the functions then add logarithms of gamma values, whose rounding errors carry over to the
+value: about 2e-12 at an argument of 500, and about 1e-9 at 1e7. A value below the smallest float64 is 0, and a
+subnormal ``a`` or ``b`` can give NaN.
+
+The docstrings below cite equations of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov).
 """
 
 # These functions are ported from C++ code under the BSD 3-Clause license, © 2024 SciPy, itself translated from the
 # Cephes Math Library, © Stephen L. Moshier; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
+#
+# The port differs from the C++ code in 5 ways:
+# - `math.gamma` and `math.lgamma` replace the C++ code's own gamma functions, and its beta function and the logarithm
+#   of it are reduced to positive arguments;
+# - the C++ code's 2 continued fractions are 1 function here, which takes the fraction to evaluate as a flag;
+# - a step of a fraction whose denominator is 0 counts as not converged, where the C++ code ends the fraction at the
+#   convergent before it;
+# - the shared function takes both x and 1 - x from its caller, so that the complement keeps its exact x; the C++ code
+#   has no complement, and computes 1 - x itself;
+# - a NaN argument returns NaN at once, and each fraction checks its limit on the number of steps in the same condition
+#   as its convergence test, so that a test can reach every branch.
 
 import math
 import sys
@@ -103,7 +121,13 @@ def _regularized_incomplete_beta_given_x_and_xc(a: float, b: float, x: float, xc
 
 @numba.njit
 def _by_power_series(a: float, b: float, x: float) -> float:
-    """Return ``I_x(a, b)`` by its power series in ``x``, for a small ``b*x`` and an ``x`` not too close to 1."""
+    """Return ``I_x(a, b)`` by its power series in ``x`` (DLMF 8.17.7).
+
+    The value is ``x^a/B(a, b)`` times the sum over ``n`` from 0 of ``(1-b)*(2-b)*...*(n-b) * x^n / (n! * (a+n))``. The
+    series suits a small ``b*x`` and an ``x`` not too close to 1.
+    """
+    # t is (1-b)*(2-b)*...*(n-b) * x^n / n!, v the term t/(a + n), and s the sum of the terms from n = 2 on; the 2
+    # largest terms, 1/a and t1, are added last, so that the small terms are not lost in them
     ai = 1.0 / a
     u = (1.0 - b) * x
     v = u / (a + 1.0)
@@ -138,8 +162,8 @@ def _by_power_series(a: float, b: float, x: float) -> float:
 def _by_continued_fraction(a: float, b: float, x: float, xc: float) -> float:
     """Return ``I_x(a, b)`` by a continued fraction, for an ``x`` up to the mean ``a/(a + b)``, with ``xc = 1 - x``.
 
-    The value is the fraction times ``x^a * xc^b / (a*B(a, b))``. Of the 2 fractions, the one in ``x`` converges faster
-    below the mode of the integrand, and the one in ``x/xc`` above it.
+    The value is the fraction times ``x^a * xc^b / (a*B(a, b))``. Of the 2 fractions, the one in ``x`` (DLMF 8.17.22)
+    converges faster below the mode of the integrand, and the one in ``x/xc`` above it.
     """
     if x * (a + b - 2.0) - (a - 1.0) < 0.0:
         w = _continued_fraction(a, b, x, True)
@@ -173,7 +197,10 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
     fractions share their recurrence and differ only in the coefficients ``k2`` and ``k6``. Each step of the loop adds
     2 partial quotients. A step whose denominator or whose numerator is 0 gives no convergent: the step keeps the
     previous convergent and counts as not converged.
+
+    For the fraction in ``x``, the 2 partial quotients of a step are ``d_(2m+1)`` and ``d_(2m+2)`` of DLMF 8.17.23.
     """
+    # k1 to k4 form the 1st partial quotient of a step, -z*k1*k2/(k3*k4), and k5 to k8 the 2nd, z*k5*k6/(k7*k8)
     if is_fraction_in_x:
         k2 = a + b
         k2_step = 1.0
@@ -191,6 +218,7 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
     k7 = a + 1.0
     k8 = a + 2.0
 
+    # pk/qk is the newest convergent of the fraction; pkm1/qkm1 and pkm2/qkm2 are the 2 convergents before it
     pkm2 = 0.0
     qkm2 = 1.0
     pkm1 = 1.0
@@ -199,6 +227,7 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
     thresh = 3.0 * _MACHEP
     n_steps = 0
     while True:
+        # the 1st partial quotient of the step, through the 3-term recurrence
         xk = -(z * k1 * k2) / (k3 * k4)
         pk = pkm1 + pkm2 * xk
         qk = qkm1 + qkm2 * xk
@@ -207,6 +236,7 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
         qkm2 = qkm1
         qkm1 = qk
 
+        # the 2nd partial quotient of the step
         xk = (z * k5 * k6) / (k7 * k8)
         pk = pkm1 + pkm2 * xk
         qk = qkm1 + qkm2 * xk
@@ -215,6 +245,7 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
         qkm2 = qkm1
         qkm1 = qk
 
+        # t is the relative change of the convergent over this step
         if qk != 0.0 and pk != 0.0:
             r = pk / qk
             t = abs((convergent - r) / r)
@@ -222,6 +253,7 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
         else:
             t = 1.0
 
+        # the 8 coefficients of the next step
         k1 += 1.0
         k2 += k2_step
         k3 += 2.0
@@ -230,6 +262,8 @@ def _continued_fraction(a: float, b: float, z: float, is_fraction_in_x: bool) ->
         k6 += k6_step
         k7 += 2.0
         k8 += 2.0
+        # numerators and denominators can grow or shrink without bound; scaling all 4 by the same factor leaves the
+        # convergents as they are
         if abs(qk) + abs(pk) > _BIG:
             pkm2 *= _BIGINV
             pkm1 *= _BIGINV

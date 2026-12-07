@@ -18,11 +18,25 @@ The arguments select 1 of 4 methods:
 - a power series of ``Q``, where ``a`` and ``x`` are both small;
 - a continued fraction of ``Q``, where ``x`` is large against ``a``;
 - an asymptotic series in powers of ``1/a``, where ``a`` is large and ``x`` is close to ``a``.
+
+The relative error of either function is about 1e-13 for an ``a`` up to 50, also far in a tail. It grows with ``a``,
+to a few times 1e-13 at ``a = 1000``: far from ``x = a`` the functions add logarithms of the size of
+``a*log(x)``, and the rounding errors of those logarithms carry over to the value. A value below the smallest float64
+is 0.
 """
 
 # These functions are ported from C++ code under the BSD 3-Clause license, © 2024 SciPy, itself translated from the
 # Cephes Math Library, © Stephen L. Moshier. The Lanczos coefficients come from Boost, © 2006 John Maddock, under the
 # Boost Software License 1.0. THIRD_PARTY_NOTICES.md holds the copyright and license notices of both.
+#
+# The port differs from the C++ code in 4 ways, none of which changes the arithmetic of a series or of the fraction:
+# - `math.gamma` and `math.lgamma` replace the C++ code's own gamma functions, and 1/Gamma(a) of a tiny a is a itself;
+# - `_ZETA_AT_INTEGERS` replaces the C++ code's zeta function, which the Taylor series of lgamma(1 + x) only calls at
+#   the integers;
+# - each loop checks its iteration limit in the same condition as its convergence test, and the asymptotic series
+#   computes the powers of eta anew for each coefficient, so that a test can reach every branch;
+# - an a so large that a*log(x) overflows is handled before any logarithm is taken, because `math.lgamma` raises there
+#   in plain Python, where the C++ code's gamma function returns infinity.
 
 import math
 import sys
@@ -120,12 +134,15 @@ def regularized_incomplete_gamma_complement(a: float, x: float) -> float:
         return 1.0 - _value_outside_open_domain(a, x)
     elif _is_in_asymptotic_region(a, x):
         return _by_asymptotic_series(a, x, True)
+    # Each branch below computes Q directly where Q is the smaller of the 2 functions, and as 1 - P where P is. The 3
+    # thresholds on a follow the line along which P is about 0.6, so the subtraction never loses more than 2 bits.
     elif x > 1.1:
         if x < a:
             return 1.0 - _by_power_series(a, x)
         else:
             return _complement_by_continued_fraction(a, x)
     elif x <= 0.5:
+        # for a small x, P is about x^a/Gamma(a + 1), which is small unless a is small too
         if -0.4 / math.log(x) < a:
             return 1.0 - _by_power_series(a, x)
         else:
@@ -180,6 +197,7 @@ def _by_power_series(a: float, x: float) -> float:
     if ax == 0.0:
         return 0.0
     else:
+        # c is the term x^n/((a + 1)*(a + 2)*...*(a + n)), and total the sum of the terms from n = 0 on
         r = a
         c = 1.0
         total = 1.0
@@ -201,6 +219,7 @@ def _complement_by_power_series(a: float, x: float) -> float:
     ``Q`` is ``1 - x^a/Gamma(a + 1)`` minus a series. The function computes the first part as minus ``expm1`` of
     ``a*log(x) - lgamma(a + 1)``, which keeps its precision where that exponent is small.
     """
+    # fac is (-x)^n/n!, and total the sum of fac/(a + n) from n = 1 on
     fac = 1.0
     total = 0.0
     n = 1
@@ -211,6 +230,7 @@ def _complement_by_power_series(a: float, x: float) -> float:
         n += 1
         if abs(term) <= _MACHEP * abs(total) or n >= _MAX_N_TERMS:
             break
+    # term is 1 - x^a/Gamma(a + 1); the series is then scaled by a*x^a/Gamma(a + 1) = x^a/Gamma(a)
     logx = math.log(x)
     term = -math.expm1(a * logx - _log_gamma_1p(a))
     if a < _MACHEP:
@@ -227,6 +247,7 @@ def _complement_by_continued_fraction(a: float, x: float) -> float:
     if ax == 0.0:
         return 0.0
     else:
+        # pk/qk is the k-th convergent of the fraction; pkm1/qkm1 and pkm2/qkm2 are the 2 convergents before it
         y = 1.0 - a
         z = x - a + 2.0
         c = 0.0
@@ -237,12 +258,15 @@ def _complement_by_continued_fraction(a: float, x: float) -> float:
         convergent = pkm1 / qkm1
         n_terms = 0
         while True:
+            # the 3-term recurrence gives the next numerator and denominator
             c += 1.0
             y += 1.0
             z += 2.0
             yc = y * c
             pk = pkm1 * z - pkm2 * yc
             qk = qkm1 * z - qkm2 * yc
+            # t is the relative change of the convergent; a denominator of 0 gives no convergent, and the fraction
+            # goes on
             if qk != 0.0:
                 r = pk / qk
                 t = abs((convergent - r) / r)
@@ -253,6 +277,8 @@ def _complement_by_continued_fraction(a: float, x: float) -> float:
             pkm1 = pk
             qkm2 = qkm1
             qkm1 = qk
+            # numerators and denominators grow without bound; scaling all 4 by the same factor leaves the convergents
+            # as they are
             if abs(pk) > _BIG:
                 pkm2 *= _BIGINV
                 pkm1 *= _BIGINV
@@ -276,6 +302,7 @@ def _by_asymptotic_series(a: float, x: float, is_complement: bool) -> float:
         sgn = 1.0
     else:
         sgn = -1.0
+    # eta^2/2 = x/a - 1 - log(x/a), computed from sigma = x/a - 1 without cancellation; eta has the sign of sigma
     lambda_ = x / a
     sigma = (x - a) / a
     if lambda_ > 1.0:
@@ -286,6 +313,7 @@ def _by_asymptotic_series(a: float, x: float, is_complement: bool) -> float:
         eta = 0.0
     res = 0.5 * math.erfc(sgn * eta * math.sqrt(a / 2.0))
 
+    # total sums the terms c_k(eta)/a^k, with afac = 1/a^k
     total = 0.0
     afac = 1.0
     absoldterm = math.inf
@@ -293,6 +321,7 @@ def _by_asymptotic_series(a: float, x: float, is_complement: bool) -> float:
     while True:
         term = _asymptotic_series_coefficient(k, eta) * afac
         absterm = abs(term)
+        # the series is asymptotic: from the term that exceeds the term before it, more terms make the sum worse
         if absterm > absoldterm:
             break
         total += term
@@ -333,6 +362,7 @@ def _power_exp_over_gamma(a: float, x: float) -> float:
             # 1/Gamma(a) and a agree to float64's precision here (DLMF 5.7.1); exp(-lgamma(a)) would lose precision
             return math.exp(a * math.log(x) - x) * a
         elif a >= _LOWEST_A_OF_OVERFLOW:
+            # the factor underflows for every x this far from a, and a*log(x) or lgamma(a) would overflow
             return 0.0
         else:
             # ax is at most log(sqrt(a)) - a/16 here (DLMF 5.6.1), so exp(ax) cannot overflow
