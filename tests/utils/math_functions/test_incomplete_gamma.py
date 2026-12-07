@@ -2,7 +2,6 @@ import math
 
 import mpmath
 import pytest
-from scipy import special
 
 from sunnbear._core.utils.math_functions import (
     incomplete_gamma,
@@ -17,61 +16,70 @@ _A_VALUES = [1e-20, 1e-3, 0.05, 0.5, 1.0, 2.5, 8.0, 19.9, 20.5, 50.0, 199.0, 250
 # on both sides of 0.5, 1 and 1.1, where the functions switch between their methods.
 _X_RATIOS = [1e-3, 0.3, 0.75, 0.99, 1.0, 1.01, 1.25, 2.0, 20.0]
 _X_VALUES = [1e-12, 0.2, 0.7, 1.05, 1.2]
-_ARGUMENTS = [(a, x) for a in _A_VALUES for x in [a * ratio for ratio in _X_RATIOS] + _X_VALUES]
+# _ARGUMENTS holds every combination with the relative bound of its comparison. The bound is 2e-12, and 2e-11 from an
+# ``a`` of 199 up: the functions then add logarithms of several thousand, and the rounding errors of those logarithms,
+# up to 1e-12 each, carry over to the result.
+_ARGUMENTS = [
+    (a, x, 2e-11 if a >= 199.0 else 2e-12) for a in _A_VALUES for x in [a * ratio for ratio in _X_RATIOS] + _X_VALUES
+]
+
+
+def _mpmath_regularized_incomplete_gamma(a, x, is_complement):
+    """Return ``P(a, x)``, or ``Q(a, x)`` if `is_complement`, in mpmath.
+
+    mpmath computes ``P`` directly up to ``x = a`` and ``Q`` directly above it, and the other one as 1 minus that value:
+    its series for ``P`` does not converge at a large ``x``, and each function keeps its digits where it is small.
+    """
+    if x <= a:
+        p = mpmath.gammainc(a, 0, x, regularized=True)
+        q = 1 - p
+    else:
+        q = mpmath.gammainc(a, x, mpmath.inf, regularized=True)
+        p = 1 - q
+    if is_complement:
+        return q
+    else:
+        return p
 
 
 @pytest.mark.parametrize(
-    "function, scipy_function",
-    [
-        (regularized_incomplete_gamma, special.gammainc),
-        (regularized_incomplete_gamma_complement, special.gammaincc),
-    ],
+    "function, is_complement",
+    [(regularized_incomplete_gamma, False), (regularized_incomplete_gamma_complement, True)],
 )
-@pytest.mark.parametrize("a, x", _ARGUMENTS)
-def test_regularized_incomplete_gamma_agrees_with_scipy(function, scipy_function, a, x):
-    """Each function is within 1e-12 of SciPy's value, relatively, also where that value is far in a tail."""
+@pytest.mark.parametrize("a, x, relative_bound", _ARGUMENTS)
+def test_regularized_incomplete_gamma_agrees_with_mpmath(function, is_complement, a, x, relative_bound):
+    """Each function is within its relative bound of mpmath's value, also where that value is far in a tail."""
     # --- arrange ----------------------
-    expected = float(scipy_function(a, x))
+    with mpmath.workdps(60):
+        expected = float(_mpmath_regularized_incomplete_gamma(a, x, is_complement))
 
     # --- act --------------------------
     value = function(a, x)
 
     # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=1e-12, abs=1e-300)
+    assert value == pytest.approx(expected, rel=relative_bound, abs=1e-300)
 
 
 @pytest.mark.parametrize(
-    "function, scipy_function",
+    "a, x, expected",
     [
-        (regularized_incomplete_gamma, special.gammainc),
-        (regularized_incomplete_gamma_complement, special.gammaincc),
+        (math.nan, 1.0, math.nan),
+        (1.0, math.nan, math.nan),
+        (-1.0, 1.0, math.nan),
+        (1.0, -1.0, math.nan),
+        (0.0, 0.0, math.nan),
+        (0.0, 2.0, 1.0),
+        (2.0, 0.0, 0.0),
+        (math.inf, 2.0, 0.0),
+        (math.inf, math.inf, math.nan),
+        (2.0, math.inf, 1.0),
     ],
 )
-@pytest.mark.parametrize(
-    "a, x",
-    [
-        (math.nan, 1.0),
-        (1.0, math.nan),
-        (-1.0, 1.0),
-        (1.0, -1.0),
-        (0.0, 0.0),
-        (0.0, 2.0),
-        (2.0, 0.0),
-        (math.inf, 2.0),
-        (math.inf, math.inf),
-        (2.0, math.inf),
-    ],
-)
-def test_regularized_incomplete_gamma_outside_open_domain(function, scipy_function, a, x):
-    """Each function returns SciPy's value where an argument is 0 or infinite, and NaN outside its domain."""
-    # --- arrange ----------------------
-    expected = float(scipy_function(a, x))
-
-    # --- act --------------------------
-    value = function(a, x)
-
-    # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=0.0, abs=0.0, nan_ok=True)
+def test_regularized_incomplete_gamma_outside_open_domain(a, x, expected):
+    """Where an argument is 0 or infinite, ``P`` is its limit there and ``Q`` is 1 minus it; both are NaN where that
+    limit does not exist, and outside their domain."""
+    assert regularized_incomplete_gamma(a, x) == pytest.approx(expected, abs=0.0, nan_ok=True)
+    assert regularized_incomplete_gamma_complement(a, x) == pytest.approx(1.0 - expected, abs=0.0, nan_ok=True)
 
 
 def test_regularized_incomplete_gamma_of_a_huge_a():
@@ -80,8 +88,8 @@ def test_regularized_incomplete_gamma_of_a_huge_a():
     assert regularized_incomplete_gamma_complement(1e306, 1e300) == 1.0
 
 
-@pytest.mark.parametrize("is_complement, scipy_function", [(False, special.gammainc), (True, special.gammaincc)])
-def test_asymptotic_series_stops_at_its_smallest_term(is_complement, scipy_function):
+@pytest.mark.parametrize("is_complement", [False, True])
+def test_asymptotic_series_stops_at_its_smallest_term(is_complement):
     """The asymptotic series stops at the term that exceeds the term before it, and is then as accurate as that term.
 
     At ``a = 3`` and ``x = 4`` the terms start to grow before they are negligible, and the series still gives 9 digits.
@@ -89,7 +97,8 @@ def test_asymptotic_series_stops_at_its_smallest_term(is_complement, scipy_funct
     """
     # --- arrange ----------------------
     a, x = 3.0, 4.0
-    expected = float(scipy_function(a, x))
+    with mpmath.workdps(40):
+        expected = float(_mpmath_regularized_incomplete_gamma(a, x, is_complement))
 
     # --- act --------------------------
     value = incomplete_gamma._by_asymptotic_series(a, x, is_complement)
@@ -134,7 +143,8 @@ def test_continued_fraction_skips_a_step_without_a_convergent():
     """
     # --- arrange ----------------------
     a, x = 2.75, 0.25
-    expected = float(special.gammaincc(a, x))
+    with mpmath.workdps(40):
+        expected = float(_mpmath_regularized_incomplete_gamma(a, x, True))
 
     # --- act --------------------------
     value = incomplete_gamma._complement_by_continued_fraction(a, x)
