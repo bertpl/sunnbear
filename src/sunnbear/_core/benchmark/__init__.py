@@ -16,7 +16,7 @@ Importing it registers the `mc_tuples` artifact declaration with `ArtifactRegist
 """
 
 from .aggregation import DERIVED_RESULTS_SCHEMA, add_derived_results, summarize_results
-from .mc_tuples import MCTuples, MCTuplesBitStats, MCTuplesSize, MCTuplesStats, generate_mc_tuples, load_mc_tuples
+from .mc_tuples import MCTuples, MCTuplesEntropyStats, MCTuplesSize, MCTuplesStats, generate_mc_tuples, load_mc_tuples
 from .protocol import (
     DEFAULT_N_BISECTION_FEVALS,
     MAX_FEVALS_FACTOR,
@@ -35,7 +35,7 @@ __all__ = [
     "BenchmarkSuite",
     "BenchmarkSuiteSeries",
     "MCTuples",
-    "MCTuplesBitStats",
+    "MCTuplesEntropyStats",
     "MCTuplesSize",
     "MCTuplesStats",
     "add_derived_results",

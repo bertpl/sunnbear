@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.utils.spread_over_grid import spread_evenly_over_grid
+from sunnbear._core.utils.sampling import spread_evenly_over_grid
 
 
 def _count_items_per_cell(n_items: int, n_rows: int, n_cols: int, seed: int) -> np.ndarray:

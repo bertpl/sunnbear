@@ -20,8 +20,8 @@ Both solves share:
 - the max-div objective and the constraint that keeps the size below's base tuples (`solve`);
 - the distances between base tuples (`distances`).
 
-Both solves draw their populations so that every value, and its mirror 1 - value, holds at least `MIN_N_BITS` bits of
-information (`population`).
+Both solves draw their populations so that every value, and its mirror 1 - value, has an entropy of at least
+`MIN_ENTROPY_BITS` (`population`).
 
 `MCTuplesGenerator` passes each size's result, an `MCTuplesSizeResult`, to the caller's `on_size_finished`, so that a
 long construction can show its progress and store its tuples and max-div's solutions as it goes.

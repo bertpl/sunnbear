@@ -6,8 +6,8 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
 - `load_mc_tuples(size)` returns the first `size` tuples of the shipped (u, v) tuple set, which every run uses, as an
   `MCTuples`; `generate_mc_tuples` constructs such a tuple set, so that a user can rebuild the shipped set and compare
   the two sets' spread statistics;
-- `MCTuples.stats()` returns a tuple set's spread statistics as an `MCTuplesStats`, and `MCTuples.bit_stats()`
-  returns statistics of the bits of information in the set's u and v values as an `MCTuplesBitStats`;
+- `MCTuples.stats()` returns a tuple set's spread statistics as an `MCTuplesStats`, and `MCTuples.entropy_stats()`
+  returns statistics of the entropy of the set's u and v values as an `MCTuplesEntropyStats`;
 - `run_benchmark` runs the solvers and writes the rows to a run directory, which `load_results` reads back as a
   results table with the columns of `RESULTS_SCHEMA`;
 - `compute_xtol_range` returns the range of `xtol` values on which bisection spends exactly a given number of
@@ -31,7 +31,7 @@ from ._core.benchmark import (
     BenchmarkSuite,
     BenchmarkSuiteSeries,
     MCTuples,
-    MCTuplesBitStats,
+    MCTuplesEntropyStats,
     MCTuplesSize,
     MCTuplesStats,
     add_derived_results,
@@ -54,7 +54,7 @@ __all__ = [
     "BenchmarkSuite",
     "BenchmarkSuiteSeries",
     "MCTuples",
-    "MCTuplesBitStats",
+    "MCTuplesEntropyStats",
     "MCTuplesSize",
     "MCTuplesStats",
     "add_derived_results",

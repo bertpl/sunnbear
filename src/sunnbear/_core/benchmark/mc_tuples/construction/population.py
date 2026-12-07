@@ -21,8 +21,8 @@ a cell where the population holds none (`pick_or_draw_in_lhs_cells`).
 The refinement's population lies only in the LHS cells of given base tuples: each base tuple comes first, followed by
 `n_random_candidates_per_cell` candidates at uniform random positions inside its LHS cell.
 
-Every value and its mirror, 1 - value, become u values and v values of the set, so both hold at least `MIN_N_BITS`
-bits of information (`draw_floats_with_min_n_bits`).
+Every value and its mirror, 1 - value, become u values and v values of the set, so both have an entropy of at least
+`MIN_ENTROPY_BITS` (`sample_high_entropy_floats`).
 
 An LHS lane's edges are multiples of 1 / size, and every size is a power of 2, so each edge holds fewer bits than a
 drawn value, and no value lands on an edge of any size's LHS lanes.
@@ -32,9 +32,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples.core import MIN_N_BITS, MCTuplesSize
-from sunnbear._core.utils.float_bits import draw_floats_with_min_n_bits, n_bits
-from sunnbear._core.utils.spread_over_grid import spread_evenly_over_grid
+from sunnbear._core.benchmark.mc_tuples.core import MIN_ENTROPY_BITS, MCTuplesSize
+from sunnbear._core.utils.sampling import compute_entropy_bits, sample_high_entropy_floats, spread_evenly_over_grid
 
 
 # ==================================================================================================
@@ -91,17 +90,19 @@ class MCTuplesPopulation:
     def _draw_values_in_lhs_lanes(lane_indices: np.ndarray, size: MCTuplesSize, rng: np.random.Generator) -> np.ndarray:
         """Return 1 random value inside each LHS lane of `size` in `lane_indices`.
 
-        Each value and its mirror, 1 - value, hold at least `MIN_N_BITS` bits.
+        Each value and its mirror, 1 - value, have an entropy of at least `MIN_ENTROPY_BITS`.
         """
         lows, highs = size.lhs_lane_edges(lane_indices)
-        values = draw_floats_with_min_n_bits(lows, highs, MIN_N_BITS, rng)
+        values = sample_high_entropy_floats(lows, highs, min_entropy_bits=MIN_ENTROPY_BITS, rng=rng)
         to_check = np.arange(values.size)
         while to_check.size > 0:
-            has_too_few_bits = np.array(
-                [n_bits(1.0 - float(values[i])) < MIN_N_BITS for i in to_check.tolist()], dtype=bool
+            has_low_entropy_mirror = np.array(
+                [compute_entropy_bits(1.0 - float(values[i])) < MIN_ENTROPY_BITS for i in to_check.tolist()], dtype=bool
             )
-            to_check = to_check[has_too_few_bits]
-            values[to_check] = draw_floats_with_min_n_bits(lows[to_check], highs[to_check], MIN_N_BITS, rng)
+            to_check = to_check[has_low_entropy_mirror]
+            values[to_check] = sample_high_entropy_floats(
+                lows[to_check], highs[to_check], min_entropy_bits=MIN_ENTROPY_BITS, rng=rng
+            )
         return values
 
     # --------------------------------------------------------------------------

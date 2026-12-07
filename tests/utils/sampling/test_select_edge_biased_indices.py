@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.utils.edge_biased_indices import select_edge_biased_indices
+from sunnbear._core.utils.sampling import select_edge_biased_indices
 
 
 @pytest.mark.parametrize(

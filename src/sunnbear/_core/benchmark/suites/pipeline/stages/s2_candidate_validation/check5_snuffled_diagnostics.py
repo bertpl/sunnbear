@@ -20,7 +20,7 @@ from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
 from sunnbear._core.problems.core import TestProblem
-from sunnbear._core.utils.edge_biased_indices import select_edge_biased_indices
+from sunnbear._core.utils.sampling import select_edge_biased_indices
 
 N_SNUFFLED_TUPLES = 32
 # snuffled analyzes f at the HIGH budget at these positions among the sampled tuples, sorted by ``c``: the 2 outermost,

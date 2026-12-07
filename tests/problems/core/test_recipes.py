@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
     ParamTable,
 )
-from sunnbear._core.utils.spread_grid_cells import select_spread_grid_cells
+from sunnbear._core.utils.sampling import select_spread_grid_cells
 
 
 # ==================================================================================================
