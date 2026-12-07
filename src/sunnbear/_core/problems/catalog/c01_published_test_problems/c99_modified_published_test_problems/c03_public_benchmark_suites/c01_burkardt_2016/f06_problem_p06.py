@@ -29,9 +29,9 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the new interval.
 
-    The formula returns 0 where ``|x - c_scale*c|`` is below ``1e-100``, around the pole of order 3 at
-    ``x = c_scale*c``, where the published function divides by 0 or overflows; everywhere else it is the published
-    function.
+    The formula returns 0 where ``|x - c_scale*c|`` is below ``1e-100``, a band around the pole of order 3 at
+    ``x = c_scale*c`` that holds every point at which the published function divides by 0 or overflows; everywhere else
+    it is the published function.
 
     The published test problem on ``[1e-05, 20]`` does not satisfy the benchmark suite inclusion conditions, because
     the published interval holds 2 roots, an even number, so that ``f(a)`` and ``f(b)`` have the same sign.
@@ -62,8 +62,8 @@ class ModifiedBurkardt2016ProblemP06(Formula):
                 "sign at both published bounds."
             ),
             (
-                r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, around the pole at $\tmp{u} = 0$, where the "
-                "published function divides by 0 or overflows in float64."
+                r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, a band around the pole at $\tmp{u} = 0$ that holds "
+                "every point at which the published function divides by 0 or overflows in float64."
             ),
         ),
     )
@@ -73,8 +73,8 @@ class ModifiedBurkardt2016ProblemP06(Formula):
     def parametrized_fun(x: float, c: float) -> float:
         """Evaluate f at ``x - c_scale*c``, with 0 around the pole; category 1 states the rule for ``c_scale``."""
         x = x - 10.0 * c
-        # 1e-100 lies above the band where 2/(100*x)**3 overflows, below about 2e-105, and divides by 0,
-        # below about 1.7e-110
+        # The term 2/(100*x)**3 overflows below about 2e-105 and divides by 0 below about 1.7e-110; the guard's
+        # threshold 1e-100 lies above both.
         if abs(x) < 1e-100:
             return 0.0
         else:
