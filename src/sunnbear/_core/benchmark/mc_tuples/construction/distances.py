@@ -13,13 +13,16 @@ A rotation keeps every cyclic distance, so the shortest distance between the 4 t
 of base tuple q is the shortest distance from p to the 4 tuples of q; each of the 4 tuples of p has the same
 nearest-neighbor distance.
 
-A tuple's nearest neighbor can also be 1 of its rotational siblings, the other 3 tuples of its own base tuple. To count
-these neighbors, every problem holds the dummy rotational sibling tuple at index 0: a vector with u < 0, which stands
-for no real tuple and which every selection includes.
+A tuple's nearest neighbor can also be 1 of its rotational siblings, the other 3 tuples of its own base tuple. max-div
+measures each selected candidate's distance to its nearest other selected candidate, and a base tuple's rotational
+siblings are no candidates. So on its own, max-div would see a base tuple next to the center of the square, or next to
+a diagonal, as well separated, while its own 4 tuples crowd each other.
 
-The distance from the dummy rotational sibling tuple to a base tuple is that base tuple's distance to its nearest
-rotational sibling. max-div calls a distance function with the vector of the lower index first, so the dummy rotational
-sibling tuple is always the first vector.
+The dummy rotational sibling tuple makes max-div count these neighbors: every problem holds it at index 0, as a vector
+with u < 0 that stands for no real tuple, and every selection includes it. The distance functions recognize it by its
+u < 0, and give, as its distance to a base tuple, that base tuple's distance to its nearest rotational sibling. That
+distance thereby enters the base tuple's nearest-neighbor distance. max-div calls a distance function with the vector
+of the lower index first, so the dummy rotational sibling tuple is always the first vector.
 
 Along an axis, the 4 tuples of a base tuple hold 4 values, its u and v and their mirrors 1 - u and 1 - v, but max-div
 gives each candidate only 1 nearest-neighbor distance.
@@ -78,13 +81,15 @@ def base_tuple_squared_l2_distance(a: np.ndarray, b: np.ndarray) -> float:
     Every value of `a` and `b` must lie in [0, 0.5], except those of the dummy rotational sibling tuple; a value above
     0.5 gives a wrong distance.
 
-    With the dummy rotational sibling tuple as `a`, return the squared distance from `b` to the nearer of its rotations
-    by 90 and by 180 degrees; its rotation by 270 degrees lies as far from it as its rotation by 90 degrees.
+    With the dummy rotational sibling tuple as `a` (the module docstring explains it), return the squared distance from
+    `b` to the nearer of its rotations by 90 and by 180 degrees; its rotation by 270 degrees lies as far from it as its
+    rotation by 90 degrees.
     """
     # The rotations of `b` by 0, 90, 180 and 270 degrees are (u, v), (1 - v, u), (1 - u, 1 - v) and (v, 1 - u), so
     # each coordinate of a rotation is a value of `b` or the mirror of one, and its distance to the tuple that it is
     # compared with uses 1 of the 2 formulas of the module docstring.
     b_u, b_v = float(b[0]), float(b[1])
+    # `a` is the dummy rotational sibling tuple, the only vector with u < 0
     if a[0] < 0.0:
         du_90 = _lower_half_distance_to_mirror(b_u, b_v)
         dv_90 = abs(b_v - b_u)
@@ -112,10 +117,11 @@ def base_tuple_value_distance(a: np.ndarray, b: np.ndarray) -> float:
     Every value of `a` and `b` must lie in [0, 0.5], except those of the dummy rotational sibling tuple; a value above
     0.5 gives a wrong distance.
 
-    With the dummy rotational sibling tuple as `a`, return the smallest of 3 distances: from the u of `b` to its v or to
-    1 - v, from u to 1 - u, and from v to 1 - v.
+    With the dummy rotational sibling tuple as `a` (the module docstring explains it), return the smallest of 3
+    distances: from the u of `b` to its v or to 1 - v, from u to 1 - u, and from v to 1 - v.
     """
     b_u, b_v = float(b[0]), float(b[1])
+    # `a` is the dummy rotational sibling tuple, the only vector with u < 0
     if a[0] < 0.0:
         return min(
             _lower_half_distance_to_value_or_mirror(b_u, b_v),
