@@ -4,8 +4,9 @@ A benchmark run solves every test problem with every solver at every (u, v) tupl
 each tuple mapped to a tolerance `xtol` and a value of the test problem's parameter `c`, and stores 1 row per solve.
 
 - `load_mc_tuples(size)` returns the first `size` tuples of the shipped (u, v) tuple set, which every run uses, as an
-  `MCTuples`; `generate_mc_tuples` constructs such a tuple set, and rebuilds the shipped set when run with the
-  arguments and the versions of sunnbear and max-div that the shipped set's manifest records, on the same machine;
+  `MCTuples`; `generate_mc_tuples` constructs such a tuple set, and rebuilds the shipped set when run on the machine
+  that built it, with the arguments that the shipped set's manifest records and the same versions of sunnbear and its
+  dependencies;
 - `MCTuples.stats()` returns a tuple set's spread statistics as an `MCTuplesStats`, and `MCTuples.entropy_stats()`
   returns statistics of the entropy of the set's u and v values as an `MCTuplesEntropyStats`;
 - `run_benchmark` runs the solvers and writes the rows to a run directory, which `load_results` reads back as a
