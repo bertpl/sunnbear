@@ -86,7 +86,7 @@ class GaussianErrorLinearUnit(Formula):
         """Evaluate ``GELU(u - x0) - GELU(-x0)``, with ``u = x - c``, without cancellation next to the root."""
         u = x - c
         y_root = -x0
-        return u * normal_cdf(y_root + u) + y_root * normal_cdf_difference(y_root, u)
+        return u * normal_cdf(y_root + u) + y_root * normal_cdf_difference(u, y_root)
 
     def interval_bounds(self, x0: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""

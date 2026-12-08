@@ -24,7 +24,7 @@ def skew_normal_log_density_ratio(u: float, r: float, alpha: float) -> float:
     The difference is ``-u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `normal_log_cdf_ratio`
     gives.
     """
-    return -0.5 * u * (2.0 * r + u) + normal_log_cdf_ratio(alpha * r, alpha * u)
+    return -0.5 * u * (2.0 * r + u) + normal_log_cdf_ratio(alpha * u, alpha * r)
 
 
 @numba.njit
