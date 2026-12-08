@@ -1,4 +1,3 @@
-import functools
 import math
 
 import mpmath
@@ -188,21 +187,21 @@ _CASES = {
     ),
     "gamma, k = 2000": (
         _make_gamma_difference(2000.0),
-        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=2000),
+        lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, 2000),
         [1950.0, 2000.5, 2080.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 2, far tail": (
         _make_gamma_difference(2.0),
-        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=2),
+        lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, 2),
         [0.002, 40.0, 200.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 0.01, pole at 0": (
         _make_gamma_difference(0.01),
-        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=mpmath.mpf(0.01)),
+        lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, mpmath.mpf(0.01)),
         [1e-6, 1e-3, 0.1],
         (0.0, math.inf),
         1e-13,

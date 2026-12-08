@@ -69,6 +69,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root; for the
 #   generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail recipe, keeps only
 #   part of its tuples.
+# - A formula of 2.11.2 has 4 subsets: body, lower tail, upper tail and step, in that order. They share no tuple. Each
+#   keeps only its valid tuples, with a density of at least 2^-1000 at the root.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -165,6 +167,15 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 11, 1, 7), 3 * 250 + 121, id="generalized_normal_cdf"),
     pytest.param((2, 11, 1, 8), 7 * 200 + 142, id="skew_normal_cdf"),
     pytest.param((2, 11, 1, 9), 7 * 200 + 195, id="exponentially_modified_gaussian_cdf"),
+    pytest.param((2, 11, 2, 1), 120 + 100 + 100 + 180, id="gamma_cdf"),
+    pytest.param((2, 11, 2, 2), 120 + 95 + 100 + 180, id="chi_squared_cdf"),
+    pytest.param((2, 11, 2, 3), 120 + 86 + 80 + 172, id="log_normal_cdf"),
+    pytest.param((2, 11, 2, 4), 120 + 100 + 63 + 169, id="weibull_cdf"),
+    pytest.param((2, 11, 2, 5), 120 + 120 + 120 + 190, id="f_cdf"),
+    pytest.param((2, 11, 2, 6), 120 + 81 + 80 + 180, id="inverse_gaussian_cdf"),
+    pytest.param((2, 11, 2, 7), 120 + 100 + 100 + 180, id="inverse_gamma_cdf"),
+    pytest.param((2, 11, 2, 8), 120 + 100 + 100 + 180, id="log_logistic_cdf"),
+    pytest.param((2, 11, 2, 9), 120 + 100 + 100 + 180, id="chi_cdf"),
 ]
 
 

@@ -4,6 +4,9 @@ Each function takes ``(r, y, *shape)`` as mpmath numbers, with the distribution 
 `sunnbear._core.utils.math_functions.distributions`. It subtracts 2 tail probabilities on the side of ``r``:
 of ``F`` where ``F(r) <= 1/2``, and of ``1 - F`` otherwise. The precision that the caller sets with `mpmath.workdps`
 then suffices also where ``F(r)`` is close to 1: far in the upper tail, 2 values of ``F`` would cancel to 0.
+
+`MPMATH_CDFS_AND_COMPLEMENTS` holds, per distribution with half-line support, its CDF and the CDF's complement, from
+which `_make_cdf_difference_from_tails` builds the CDF difference; each takes ``(y, *shape)``.
 """
 
 import mpmath
@@ -15,14 +18,6 @@ def _normal_cdf_difference(r, y):
         return mpmath.ncdf(-r) - mpmath.ncdf(-y)
     else:
         return mpmath.ncdf(y) - mpmath.ncdf(r)
-
-
-def _gamma_cdf_difference(r, y, k):
-    """Return ``F(y) - F(r)`` of the gamma distribution of shape `k`."""
-    if mpmath.gammainc(k, 0, r, regularized=True) <= 0.5:
-        return mpmath.gammainc(k, 0, y, regularized=True) - mpmath.gammainc(k, 0, r, regularized=True)
-    else:
-        return mpmath.gammainc(k, r, mpmath.inf, regularized=True) - mpmath.gammainc(k, y, mpmath.inf, regularized=True)
 
 
 def _symmetric_cdf_difference(cdf, r, y):
@@ -143,6 +138,76 @@ def _exponentially_modified_gaussian_cdf_difference(r, y, lambda_):
         return mpmath.ncdf(-r) + normal_cdf_minus_cdf(r) - mpmath.ncdf(-y) - normal_cdf_minus_cdf(y)
 
 
+def _inverse_gaussian_cdf(y, lambda_):
+    """Return ``F(y) = Phi(z1) + exp(2*lambda)*Phi(-z2)`` of the inverse Gaussian distribution with mean 1."""
+    sqrt_lambda_over_y = mpmath.sqrt(lambda_ / y)
+    return mpmath.ncdf(sqrt_lambda_over_y * (y - 1)) + mpmath.exp(2 * lambda_) * mpmath.ncdf(
+        -sqrt_lambda_over_y * (y + 1)
+    )
+
+
+def _inverse_gaussian_cdf_complement(y, lambda_):
+    """Return ``1 - F(y) = Phi(-z1) - exp(2*lambda)*Phi(-z2)``, whose 2 terms cancel in the upper tail.
+
+    The cancellation loses about 3 digits at ``y = 1000`` and ``lambda = 0.03``, so the caller sets a precision with
+    `mpmath.workdps` that leaves room for them.
+    """
+    sqrt_lambda_over_y = mpmath.sqrt(lambda_ / y)
+    return mpmath.ncdf(-sqrt_lambda_over_y * (y - 1)) - mpmath.exp(2 * lambda_) * mpmath.ncdf(
+        -sqrt_lambda_over_y * (y + 1)
+    )
+
+
+# MPMATH_CDFS_AND_COMPLEMENTS maps each distribution with half-line support, by its prefix, to its CDF and the CDF's
+# complement.
+MPMATH_CDFS_AND_COMPLEMENTS = {
+    "gamma": (
+        lambda y, k: mpmath.gammainc(k, 0, y, regularized=True),
+        lambda y, k: mpmath.gammainc(k, y, mpmath.inf, regularized=True),
+    ),
+    "chi_squared": (
+        lambda y, nu: mpmath.gammainc(nu / 2, 0, y / 2, regularized=True),
+        lambda y, nu: mpmath.gammainc(nu / 2, y / 2, mpmath.inf, regularized=True),
+    ),
+    "log_normal": (
+        lambda y, sigma: mpmath.ncdf(mpmath.log(y) / sigma),
+        lambda y, sigma: mpmath.ncdf(-mpmath.log(y) / sigma),
+    ),
+    "weibull": (lambda y, k: -mpmath.expm1(-(y**k)), lambda y, k: mpmath.exp(-(y**k))),
+    "f_distribution": (
+        lambda y, nu1, nu2: mpmath.betainc(nu1 / 2, nu2 / 2, 0, nu1 * y / (nu1 * y + nu2), regularized=True),
+        lambda y, nu1, nu2: mpmath.betainc(nu2 / 2, nu1 / 2, 0, nu2 / (nu1 * y + nu2), regularized=True),
+    ),
+    "inverse_gaussian": (_inverse_gaussian_cdf, _inverse_gaussian_cdf_complement),
+    "inverse_gamma": (
+        lambda y, alpha: mpmath.gammainc(alpha, 1 / y, mpmath.inf, regularized=True),
+        lambda y, alpha: mpmath.gammainc(alpha, 0, 1 / y, regularized=True),
+    ),
+    "log_logistic": (lambda y, beta: 1 / (1 + y ** (-beta)), lambda y, beta: 1 / (1 + y**beta)),
+    "chi": (
+        lambda y, k: mpmath.gammainc(k / 2, 0, y * y / 2, regularized=True),
+        lambda y, k: mpmath.gammainc(k / 2, y * y / 2, mpmath.inf, regularized=True),
+    ),
+}
+
+
+def _make_cdf_difference_from_tails(prefix):
+    """Return the CDF difference ``(r, y, *shape) -> F(y) - F(r)`` of 1 distribution of `MPMATH_CDFS_AND_COMPLEMENTS`.
+
+    `prefix` names the distribution.
+    """
+    cdf, cdf_complement = MPMATH_CDFS_AND_COMPLEMENTS[prefix]
+
+    def cdf_difference(r, y, *shape):
+        """Return ``F(y) - F(r)`` from the tail probabilities on the side of ``r``, as the module docstring says."""
+        if cdf(r, *shape) <= 0.5:
+            return cdf(y, *shape) - cdf(r, *shape)
+        else:
+            return cdf_complement(r, *shape) - cdf_complement(y, *shape)
+
+    return cdf_difference
+
+
 # MPMATH_CDF_DIFFERENCES maps a distribution's prefix, as in its module's function names, to its CDF difference.
 MPMATH_CDF_DIFFERENCES = {
     "normal": _normal_cdf_difference,
@@ -154,5 +219,5 @@ MPMATH_CDF_DIFFERENCES = {
     "generalized_normal": _generalized_normal_cdf_difference,
     "skew_normal": _skew_normal_cdf_difference,
     "exponentially_modified_gaussian": _exponentially_modified_gaussian_cdf_difference,
-    "gamma": _gamma_cdf_difference,
+    **{prefix: _make_cdf_difference_from_tails(prefix) for prefix in MPMATH_CDFS_AND_COMPLEMENTS},
 }

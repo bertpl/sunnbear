@@ -62,4 +62,13 @@ MPMATH_LOG_NORMALIZING_CONSTANTS = {
     "generalized_normal": lambda beta: mpmath.log(beta / 2) - mpmath.loggamma(1 / beta),
     "skew_normal": lambda alpha: mpmath.log(2 / mpmath.sqrt(2 * mpmath.pi)),
     "exponentially_modified_gaussian": mpmath.log,
+    "gamma": lambda k: -mpmath.loggamma(k),
+    "chi_squared": lambda nu: -nu / 2 * mpmath.log(2) - mpmath.loggamma(nu / 2),
+    "log_normal": lambda sigma: -mpmath.log(sigma * mpmath.sqrt(2 * mpmath.pi)),
+    "weibull": mpmath.log,
+    "f_distribution": lambda nu1, nu2: nu1 / 2 * mpmath.log(nu1 / nu2) - mpmath.log(mpmath.beta(nu1 / 2, nu2 / 2)),
+    "inverse_gaussian": lambda lambda_: mpmath.log(lambda_ / (2 * mpmath.pi)) / 2,
+    "inverse_gamma": lambda alpha: -mpmath.loggamma(alpha),
+    "log_logistic": mpmath.log,
+    "chi": lambda k: -(k / 2 - 1) * mpmath.log(2) - mpmath.loggamma(k / 2),
 }
