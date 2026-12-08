@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     domain_aware_position_and_offsets,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
 )
 from sunnbear._core.problems.core import (
@@ -148,7 +148,7 @@ class LogitNormalDensity(Formula):
         if not (sigma > 0.0 and 0.0 < r < 1.0):
             return False
         else:
-            return is_density_param_tuple_valid(
+            return is_distribution_param_tuple_valid(
                 self._compiled_formula(),
                 (mu, sigma, r, d1, d2),
                 interval=self.interval_bounds(mu, sigma, r, d1, d2),

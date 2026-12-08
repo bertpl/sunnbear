@@ -13,7 +13,7 @@ ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
     FormulaParam(
         "r",
         latex_symbol="r",
-        meaning=r"The location of the root on the density's own x-axis, at $\c = 0$, inside the "
+        meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$, inside the "
         r"support.",
     ),
     FormulaParam(

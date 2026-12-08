@@ -1,0 +1,39 @@
+"""This category holds the CDFs of continuous probability distributions, grouped by their support.
+
+The category mirrors category 2.10, the densities: its families and formulas have the numbers of the densities' families
+and formulas, and each formula takes the parameters of its density's formula.
+
+Every formula is ``F(y) - F(r)``, with ``F`` the CDF of a distribution at scale 1 and ``y`` the position of ``x`` on the
+distribution's own x-axis:
+
+- ``r`` is the location of the root on that axis at ``c = 0``;
+- ``d1`` and ``d2`` are the distances from the root to the bounds, as category 2.10 defines them;
+- ``c`` acts on ``x`` as in the density's formula of category 2.10, so the root lies at ``x = r + c``.
+
+A CDF increases from 0 to 1, so ``f`` has 1 root and no pole.
+
+A tuple is valid only when the density at the root, the CDF's slope there, is at least ``2^-1000``: next to the root,
+``f`` is that slope times a small factor, so a subnormal slope would round ``f`` to 0 on both sides of the root.
+
+Next to the root, the 2 values of ``F`` nearly cancel. Most formulas compute ``f`` with their distribution's
+``<name>_cdf_difference`` in `sunnbear._core.utils.math_functions.distributions`, which `make_cdf_difference` builds:
+next to the root, ``<name>_cdf_difference`` integrates the density. A formula that computes ``f`` another way states
+how in its own docstring.
+
+Like the formulas of category 2.10, these formulas have no scale parameter; category 2.10's docstring gives the reason.
+"""
+
+from sunnbear._core.problems.core import FormulaCategory
+
+from . import c01_whole_line_support, c02_half_line_support, c03_bounded_support
+
+
+class ContinuousCumulativeDistributions(FormulaCategory):
+    """`ContinuousCumulativeDistributions` is the category of the CDFs of continuous probability distributions."""
+
+    number = (2, 11)
+    name = "Continuous cumulative distributions"
+    description = (
+        "Cumulative distribution functions of continuous probability distributions, shifted down by their value at "
+        "the root, grouped by the distribution's support, as the densities of category 2.10."
+    )

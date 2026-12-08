@@ -12,7 +12,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     domain_aware_position_and_offsets,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
 )
 from sunnbear._core.problems.core import (
@@ -158,7 +158,7 @@ class IrwinHallDensity(Formula):
         if not (n >= 2.0 and n == math.floor(n) and 0.0 < r < n):
             return False
         else:
-            return is_density_param_tuple_valid(
+            return is_distribution_param_tuple_valid(
                 self._compiled_formula(),
                 (n, r, d1, d2),
                 interval=self.interval_bounds(n, r, d1, d2),

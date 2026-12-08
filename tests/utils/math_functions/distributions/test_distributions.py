@@ -181,3 +181,18 @@ def test_function_returns_its_limit_where_a_power_or_an_exponential_overflows(fu
     does not raise; at the generalized normal density's mode, the derivative is 0."""
     # --- act / assert -----------------
     assert function(*args) == expected
+
+
+@pytest.mark.parametrize("y", [-40.0, -1.5, 0.0, 0.7])
+def test_normal_log_normalized_density_agrees_with_mpmath(y):
+    """`normal_log_normalized_density` is within 1e-15 of mpmath's ``log phi(y)``, relatively, also at ``y = -40``,
+    where ``phi(y)`` itself underflows to 0."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.log(mpmath.npdf(y)))
+
+    # --- act --------------------------
+    value = distributions.normal_log_normalized_density(y)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-15)

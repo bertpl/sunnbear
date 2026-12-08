@@ -13,6 +13,7 @@ from . import (
     c08_pathological_classical_functions,
     c09_activation_functions,
     c10_continuous_probability_densities,
+    c11_continuous_cumulative_distributions,
 )
 
 

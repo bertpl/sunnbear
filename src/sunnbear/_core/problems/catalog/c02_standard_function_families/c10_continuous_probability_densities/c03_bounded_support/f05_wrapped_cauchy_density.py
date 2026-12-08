@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
     offset_from_root,
 )
@@ -102,7 +102,7 @@ class WrappedCauchyDensity(Formula):
         if not (gamma > 0.0 and is_periodic_root_and_interval_valid(r, d1, d2)):
             return False
         else:
-            return is_density_param_tuple_valid(
+            return is_distribution_param_tuple_valid(
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
