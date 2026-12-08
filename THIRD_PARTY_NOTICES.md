@@ -37,10 +37,10 @@ SOFTWARE.
 ## xsf
 
 - **Used in:** the package `src/sunnbear/_core/utils/math_functions/`, whose functions below are ported from this C++ code:
-  - `bessel.py`: the Bessel functions `bessel_j0`, `bessel_j1`, `bessel_y0` and `bessel_y1`;
-  - `elementary.py`: `log1p_minus_argument`;
-  - `incomplete_gamma.py`, with the table of `incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
-  - `incomplete_beta.py`: `regularized_incomplete_beta` and `regularized_incomplete_beta_complement`.
+  - `special_functions/bessel.py`: the Bessel functions `bessel_j0`, `bessel_j1`, `bessel_y0` and `bessel_y1`;
+  - `elementary_functions/elementary_functions.py`: `log1p_minus_argument`;
+  - `special_functions/incomplete_gamma.py`, with the table of `special_functions/incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
+  - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta` and `regularized_incomplete_beta_complement`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:
   - at commit `473a8f81df855a1426d5148448babcbcb7696403`: the functions `j0`, `y0`, `j1` and `y1` of `j0.h` and `j1.h`, with `polevl` and `p1evl` of `polevl.h`;
   - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`:
@@ -90,8 +90,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Boost.Math
 
 - **Used in:** the package `src/sunnbear/_core/utils/math_functions/`:
-  - `incomplete_gamma.py`: the coefficients of its Lanczos approximation of the gamma function;
-  - `owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function.
+  - `special_functions/incomplete_gamma.py`: the coefficients of its Lanczos approximation of the gamma function;
+  - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function.
 - **Source:** https://github.com/scipy/xsf, at commit `022708892681a253b8d80c5f6eb457425a7eee0e`, its folder `include/xsf/cephes/`:
   - `lanczos.h`, which SciPy's developers formed from `lanczos.hpp` of Boost.Math, and which keeps that file's notice: "(C) Copyright John Maddock 2006.";
   - `owens_t.h`, SciPy's translation of Boost.Math's code for Owen's T function, which keeps that code's notice: "Copyright Benjamin Sobotta 2012".

@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
     power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
@@ -31,8 +29,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import gamma_log_density, gamma_log_density_ratio
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class GammaDensity(Formula):
@@ -40,9 +39,6 @@ class GammaDensity(Formula):
 
     ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
     docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = (k - 1)*log(y/r) - u``.
     """
 
     number = (2, 10, 2, 1)
@@ -74,7 +70,7 @@ class GammaDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant "
             r"$1 / \Gamma(\param{k})$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -90,10 +86,9 @@ class GammaDensity(Formula):
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, k)
+        log_density_at_root = gamma_log_density(r, k)
         if 0.0 < y < math.inf:
-            log_ratio = (k - 1.0) * log_position_ratio(y, u, r) - u
-            return density_difference(log_density_at_root, _log_density(y, k), log_ratio)
+            return density_difference(log_density_at_root, gamma_log_density(y, k), gamma_log_density_ratio(y, u, r, k))
         else:
             # p tends to 0 at y = inf, which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
@@ -122,7 +117,7 @@ class GammaDensity(Formula):
                 self._compiled_formula(),
                 (k, r, d1, d2),
                 interval=self.interval_bounds(k, r, d1, d2),
-                log_density_at_root=_log_density(r, k),
+                log_density_at_root=gamma_log_density(r, k),
                 support=(0.0, math.inf),
                 has_pole_at_lower_end=k < 1.0,
             )
@@ -151,13 +146,3 @@ class GammaDensity(Formula):
         FormulaTestCase.invalid(params={"k": 2.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, k: float) -> float:
-    """Return ``log p(y) = (k - 1)*log(y) - y``, for ``y > 0``."""
-    return (k - 1.0) * math.log(y) - y

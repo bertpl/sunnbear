@@ -1,8 +1,6 @@
 """This formula is the Cauchy density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = 1/(1 + y^2)``."""
 
-import math
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
@@ -12,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+from sunnbear._core.utils.math_functions import cauchy_density_difference, cauchy_log_density
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
@@ -19,9 +18,10 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 class CauchyDensity(Formula):
     """`CauchyDensity` is ``p(x - c) - p(r)``, with ``p(y) = 1/(1 + y^2)``, the Cauchy density.
 
-    The category's docstring describes the form and its parameters. The difference of the 2 values of ``p`` is
-    rational, so with ``u = x - c - r`` from `offset_from_root` and ``y = r + u``, the formula computes it as 1
-    fraction, ``-u*(2*r + u)/((1 + r^2)*(1 + y^2))``.
+    The category's docstring describes the form and its parameters.
+
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
+    ``p`` as 1 fraction, by `cauchy_density_difference`.
     """
 
     number = (2, 10, 1, 3)
@@ -55,8 +55,7 @@ class CauchyDensity(Formula):
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as 1 fraction."""
         u = offset_from_root(x, c, r)
-        y = r + u
-        return -u * (2.0 * r + u) / ((1.0 + r * r) * (1.0 + y * y))
+        return cauchy_density_difference(u, r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -72,7 +71,7 @@ class CauchyDensity(Formula):
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
-            log_density_at_root=-math.log1p(r * r),
+            log_density_at_root=cauchy_log_density(r),
         )
 
     test_cases = (

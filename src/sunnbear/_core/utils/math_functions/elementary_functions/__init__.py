@@ -1,0 +1,5 @@
+"""This package holds the elementary functions that `math` lacks."""
+
+from .elementary_functions import abs_value_difference, expm1_minus_argument, log1p_minus_argument, real_root, sign
+
+__all__ = ["abs_value_difference", "expm1_minus_argument", "log1p_minus_argument", "real_root", "sign"]

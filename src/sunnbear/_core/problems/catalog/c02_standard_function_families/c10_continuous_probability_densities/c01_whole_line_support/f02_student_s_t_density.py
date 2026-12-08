@@ -1,13 +1,9 @@
 """This formula is Student's t density minus its value at the root, ``p(x - c) - p(r)``."""
 
-import math
-
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -25,6 +21,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import students_t_log_density, students_t_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
@@ -33,8 +30,7 @@ class StudentsTDensity(Formula):
     """`StudentsTDensity` is ``p(x - c) - p(r)``, with ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``.
 
     ``nu`` is the degrees of freedom: the tails fall as ``|y|^(-nu - 1)``. The category's docstring describes the form
-    and the other parameters. With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``,
-    with ``D = -(nu + 1)/2*log1p(u*(2*r + u)/(nu + r^2))``.
+    and the other parameters.
     """
 
     number = (2, 10, 1, 2)
@@ -63,7 +59,7 @@ class StudentsTDensity(Formula):
         ),
         notes=(
             r"$\fn{p}$ is the density of Student's t distribution without its normalizing constant.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DENSITY_NOTE,
             r"Named cases on the axis of $\param{nu}$: the Cauchy density at $\param{nu} = 1$, which also has its own "
@@ -79,8 +75,9 @@ class StudentsTDensity(Formula):
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        log_ratio = -0.5 * (nu + 1.0) * math.log1p(u * (2.0 * r + u) / (nu + r * r))
-        return density_difference(_log_density(r, nu), _log_density(r + u, nu), log_ratio)
+        return density_difference(
+            students_t_log_density(r, nu), students_t_log_density(r + u, nu), students_t_log_density_ratio(u, r, nu)
+        )
 
     def interval_bounds(self, nu: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -101,7 +98,7 @@ class StudentsTDensity(Formula):
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
-                log_density_at_root=_log_density(r, nu),
+                log_density_at_root=students_t_log_density(r, nu),
             )
 
     test_cases = (
@@ -121,13 +118,3 @@ class StudentsTDensity(Formula):
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, nu: float) -> float:
-    """Return ``log p(y) = -(nu + 1)/2*log1p(y^2/nu)``."""
-    return -0.5 * (nu + 1.0) * math.log1p(y * y / nu)

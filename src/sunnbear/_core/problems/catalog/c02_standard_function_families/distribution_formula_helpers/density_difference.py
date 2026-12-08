@@ -14,18 +14,18 @@ _LOG_HIGHEST_DENSITY_VALUE = math.log(HIGHEST_DENSITY_VALUE)
 
 
 @numba.njit
-def density_difference(log_density_at_root: float, log_density_at_y: float, log_ratio: float) -> float:
-    """Return ``p(y) - p(r)`` from ``log p(r)``, ``log p(y)`` and ``log_ratio = log p(y) - log p(r)``.
+def density_difference(log_density_at_root: float, log_density_at_y: float, log_density_ratio: float) -> float:
+    """Return ``p(y) - p(r)`` from ``log p(r)``, ``log p(y)`` and ``log_density_ratio = log p(y) - log p(r)``.
 
-    `log_ratio` is computed with full precision next to the root, so for ``log_ratio <= log(2)`` the difference is
-    ``p(r)*expm1(log_ratio)``.
+    `log_density_ratio` is computed with full precision next to the root, so for ``log_density_ratio <= log(2)`` the
+    difference is ``p(r)*expm1(log_density_ratio)``.
 
-    Above ``log(2)``, or for a NaN `log_ratio`, the function subtracts the 2 values: they differ by more than a factor
-    2, so their difference loses at most 1 bit, and ``expm1`` of a large `log_ratio` cannot overflow while ``p(r)`` is
-    tiny. Next to a pole, ``p(y)`` is capped at `HIGHEST_DENSITY_VALUE`.
+    Above ``log(2)``, or for a NaN `log_density_ratio`, the function subtracts the 2 values: they differ by more than a
+    factor 2, so their difference loses at most 1 bit, and ``expm1`` of a large `log_density_ratio` cannot overflow
+    while ``p(r)`` is tiny. Next to a pole, ``p(y)`` is capped at `HIGHEST_DENSITY_VALUE`.
     """
-    if log_ratio <= _LOG_2:
-        return math.exp(log_density_at_root) * math.expm1(log_ratio)
+    if log_density_ratio <= _LOG_2:
+        return math.exp(log_density_at_root) * math.expm1(log_density_ratio)
     elif log_density_at_y > _LOG_HIGHEST_DENSITY_VALUE:
         return HIGHEST_DENSITY_VALUE - math.exp(log_density_at_root)
     else:

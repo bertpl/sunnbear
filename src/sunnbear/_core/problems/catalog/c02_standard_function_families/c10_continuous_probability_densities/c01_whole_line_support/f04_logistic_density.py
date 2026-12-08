@@ -2,12 +2,10 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -16,27 +14,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
-from sunnbear._core.utils.math_functions import abs_value_difference
+from sunnbear._core.utils.math_functions import logistic_log_density, logistic_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
-
-# Up to this |delta|, with delta = |r + u| - |r| and u = x - c - r, the formula's log-ratio is
-# -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to the root. Beyond it,
-# toward the mode the 2 terms after the 1 are large and cancel, and away from it sinh overflows; there the log-ratio is
-# -delta - 2*(log1p(e^-|r + u|) - log1p(e^-|r|)), in which delta enters exactly.
-_HIGHEST_ABS_DELTA_OF_SINH_FORM = 1.0
 
 
 class LogisticDensity(Formula):
     """`LogisticDensity` is ``p(x - c) - p(r)``, with ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``.
 
-    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `offset_from_root`
-    and ``delta = |r + u| - |r|`` from `abs_value_difference`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2))``, from
-    ``cosh(A + B)/cosh(A) = cosh(B) + tanh(A)*sinh(B)``.
-
-    For ``|delta|`` above `_HIGHEST_ABS_DELTA_OF_SINH_FORM`, where that form loses precision,
-    ``D = -delta - 2*(log1p(e^-|r + u|) - log1p(e^-|r|))``.
+    The category's docstring describes the form and its parameters.
     """
 
     number = (2, 10, 1, 4)
@@ -61,7 +47,7 @@ class LogisticDensity(Formula):
         ),
         notes=(
             r"$\fn{p}$ is the density of the standard logistic distribution, which needs no normalizing constant.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             r"Where $|\tmp{\delta}| > 1$, $\tmp{D} = -\tmp{\delta} - 2 \left(\ln(1 + e^{-|\param{r} + \tmp{u}|}) - "
             r"\ln(1 + e^{-|\param{r}|})\right)$: toward the mode, the 2 terms of $\tmp{D}$ after the 1 are large and "
@@ -76,16 +62,9 @@ class LogisticDensity(Formula):
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        delta = abs_value_difference(r, u)
-        log_density_at_root = _log_density(r)
-        log_density_at_y = _log_density(r + u)
-        if abs(delta) <= _HIGHEST_ABS_DELTA_OF_SINH_FORM:
-            log_ratio = -2.0 * math.log1p(
-                2.0 * math.sinh(0.25 * delta) ** 2 + math.tanh(0.5 * abs(r)) * math.sinh(0.5 * delta)
-            )
-        else:
-            log_ratio = -delta - 2.0 * (math.log1p(math.exp(-abs(r + u))) - math.log1p(math.exp(-abs(r))))
-        return density_difference(log_density_at_root, log_density_at_y, log_ratio)
+        return density_difference(
+            logistic_log_density(r), logistic_log_density(r + u), logistic_log_density_ratio(u, r)
+        )
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -101,7 +80,7 @@ class LogisticDensity(Formula):
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
-            log_density_at_root=_log_density(r),
+            log_density_at_root=logistic_log_density(r),
         )
 
     test_cases = (
@@ -126,14 +105,3 @@ class LogisticDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float) -> float:
-    """Return ``log p(y) = -|y| - 2*log1p(e^-|y|)``, which does not overflow for any finite ``y``."""
-    t = abs(y)
-    return -t - 2.0 * math.log1p(math.exp(-t))

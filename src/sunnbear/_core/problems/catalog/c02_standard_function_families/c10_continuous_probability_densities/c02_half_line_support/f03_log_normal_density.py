@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -30,8 +28,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import log_normal_log_density, log_normal_log_density_ratio
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class LogNormalDensity(Formula):
@@ -39,10 +38,6 @@ class LogNormalDensity(Formula):
 
     ``sigma`` is the standard deviation of ``log(y)``; the median lies at 1, and ``p`` is flat to all orders at the
     support's end. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
-    ``p(r)*expm1(D)``, with ``D = -v*(2*log(r) + v)/(2*sigma^2) - v``: ``v*(2*log(r) + v)`` is
-    ``log(y)^2 - log(r)^2``, written so that it keeps full precision next to the root.
     """
 
     number = (2, 10, 2, 3)
@@ -72,7 +67,7 @@ class LogNormalDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
             r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -89,11 +84,11 @@ class LogNormalDensity(Formula):
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, sigma)
+        log_density_at_root = log_normal_log_density(r, sigma)
         if 0.0 < y < math.inf:
-            log_y_over_r = log_position_ratio(y, u, r)
-            log_ratio = -log_y_over_r * (2.0 * math.log(r) + log_y_over_r) / (2.0 * sigma * sigma) - log_y_over_r
-            return density_difference(log_density_at_root, _log_density(y, sigma), log_ratio)
+            return density_difference(
+                log_density_at_root, log_normal_log_density(y, sigma), log_normal_log_density_ratio(y, u, r, sigma)
+            )
         else:
             # p is flat to all orders at the support's end, so its limit there is 0; p also tends to 0 at y = inf,
             # which y reaches when x - c overflows
@@ -121,7 +116,7 @@ class LogNormalDensity(Formula):
                 self._compiled_formula(),
                 (sigma, r, d1, d2),
                 interval=self.interval_bounds(sigma, r, d1, d2),
-                log_density_at_root=_log_density(r, sigma),
+                log_density_at_root=log_normal_log_density(r, sigma),
                 support=(0.0, math.inf),
             )
 
@@ -151,14 +146,3 @@ class LogNormalDensity(Formula):
         FormulaTestCase.invalid(params={"sigma": 0.1, "r": 100.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"sigma": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, sigma: float) -> float:
-    """Return ``log p(y) = -log(y)^2/(2*sigma^2) - log(y)``."""
-    log_y = math.log(y)
-    return -log_y * log_y / (2.0 * sigma * sigma) - log_y

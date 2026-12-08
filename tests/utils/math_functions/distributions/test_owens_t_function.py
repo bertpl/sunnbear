@@ -3,7 +3,8 @@ import math
 import mpmath
 import pytest
 
-from sunnbear._core.utils.math_functions import owens_t, owens_t_function
+from sunnbear._core.utils.math_functions import owens_t
+from sunnbear._core.utils.math_functions.distributions import owens_t_function
 
 # _H_VALUES and _A_VALUES reach every region of the table that picks the method: they lie on both sides of each bound
 # of a region along h, and of most bounds along a. _A_VALUES also holds values of a above 1, which the function maps to

@@ -4,10 +4,10 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import (
-    incomplete_beta,
     regularized_incomplete_beta,
     regularized_incomplete_beta_complement,
 )
+from sunnbear._core.utils.math_functions.special_functions import incomplete_beta
 
 # _A_AND_B_VALUES run from far below 1 to above 171.6, the largest argument at which the gamma function is finite in
 # float64; above it, the functions combine their factors through logarithms.

@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
     power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
@@ -32,8 +30,9 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamRounding,
 )
+from sunnbear._core.utils.math_functions import chi_squared_log_density, chi_squared_log_density_ratio
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class ChiSquaredDensity(Formula):
@@ -41,9 +40,6 @@ class ChiSquaredDensity(Formula):
 
     ``nu`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(nu/2 - 1)``, a pole for
     ``nu < 2``. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = (nu/2 - 1)*log(y/r) - u/2``.
     """
 
     number = (2, 10, 2, 2)
@@ -79,7 +75,7 @@ class ChiSquaredDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the chi-squared distribution without its normalizing constant "
             r"$1 / (2^{\param{nu}/2} \Gamma(\param{nu}/2))$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -98,10 +94,11 @@ class ChiSquaredDensity(Formula):
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, nu)
+        log_density_at_root = chi_squared_log_density(r, nu)
         if 0.0 < y < math.inf:
-            log_ratio = (0.5 * nu - 1.0) * log_position_ratio(y, u, r) - 0.5 * u
-            return density_difference(log_density_at_root, _log_density(y, nu), log_ratio)
+            return density_difference(
+                log_density_at_root, chi_squared_log_density(y, nu), chi_squared_log_density_ratio(y, u, r, nu)
+            )
         else:
             # p tends to 0 at y = inf, which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu - 1.0), log_density_at_root)
@@ -130,7 +127,7 @@ class ChiSquaredDensity(Formula):
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
-                log_density_at_root=_log_density(r, nu),
+                log_density_at_root=chi_squared_log_density(r, nu),
                 support=(0.0, math.inf),
                 has_pole_at_lower_end=nu < 2.0,
             )
@@ -159,13 +156,3 @@ class ChiSquaredDensity(Formula):
         FormulaTestCase.invalid(params={"nu": 4.0, "r": 2000.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"nu": 4.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, nu: float) -> float:
-    """Return ``log p(y) = (nu/2 - 1)*log(y) - y/2``, for ``y > 0``."""
-    return (0.5 * nu - 1.0) * math.log(y) - 0.5 * y

@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
     power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
@@ -31,9 +29,12 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import softplus, softplus_difference
+from sunnbear._core.utils.math_functions import (
+    log_logistic_log_density,
+    log_logistic_log_density_ratio,
+)
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class LogLogisticDensity(Formula):
@@ -41,11 +42,6 @@ class LogLogisticDensity(Formula):
 
     ``beta`` is the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
     as ``y^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, and ``v = log(y/r)``, the formula computes
-    ``p(r)*expm1(D)``, with ``D = (beta - 1)*v - 2*(softplus(beta*log(r) + beta*v) - softplus(beta*log(r)))``, since
-    ``log(1 + y^beta)`` is softplus of ``beta*log(y)``. `softplus_difference` gives the difference of the 2 values of
-    softplus with full precision next to the root.
     """
 
     number = (2, 10, 2, 8)
@@ -82,7 +78,7 @@ class LogLogisticDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the log-logistic distribution with scale 1, without its normalizing constant "
             r"$\param{beta}$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -101,17 +97,11 @@ class LogLogisticDensity(Formula):
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, beta)
+        log_density_at_root = log_logistic_log_density(r, beta)
         if 0.0 < y < math.inf:
-            log_y_over_r = log_position_ratio(y, u, r)
-            if beta * log_y_over_r <= 1.0:
-                softplus_change = softplus_difference(beta * math.log(r), beta * log_y_over_r)
-            else:
-                # expm1(beta*log_y_over_r) in softplus_difference can overflow here; this far from the root, the plain
-                # subtraction loses at most about 8 bits within the recipes' ranges of beta and r
-                softplus_change = softplus(beta * math.log(y)) - softplus(beta * math.log(r))
-            log_ratio = (beta - 1.0) * log_y_over_r - 2.0 * softplus_change
-            return density_difference(log_density_at_root, _log_density(y, beta), log_ratio)
+            return density_difference(
+                log_density_at_root, log_logistic_log_density(y, beta), log_logistic_log_density_ratio(y, u, r, beta)
+            )
         else:
             # p tends to 0 at y = inf, which y reaches when x - c overflows
             return density_difference_off_support(y == 0.0, power_limit_at_end(beta - 1.0), log_density_at_root)
@@ -139,7 +129,7 @@ class LogLogisticDensity(Formula):
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
-                log_density_at_root=_log_density(r, beta),
+                log_density_at_root=log_logistic_log_density(r, beta),
                 support=(0.0, math.inf),
                 has_pole_at_lower_end=beta < 1.0,
             )
@@ -172,14 +162,3 @@ class LogLogisticDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 4.0, "r": 1e100, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.interval_bounds(params={"beta": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, beta: float) -> float:
-    """Return ``log p(y) = (beta - 1)*log(y) - 2*softplus(beta*log(y))``, for ``y > 0``."""
-    log_y = math.log(y)
-    return (beta - 1.0) * log_y - 2.0 * softplus(beta * log_y)

@@ -33,19 +33,21 @@ DENSITY_PARAM_CONDITIONS = (
     r"level on the density's other flank",
 )
 
-# This is the shared part of `LOG_RATIO_NOTE` and `DOMAIN_AWARE_LOG_RATIO_NOTE`.
-_LOG_RATIO_FORM = (
+# This is the shared part of `LOG_DENSITY_RATIO_NOTE` and `DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE`.
+_LOG_DENSITY_RATIO_FORM = (
     r"with $\tmp{D} = \ln(\fn{p}(\param{r} + \tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full "
     r"precision next to the root, where $\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ "
     r"by more than a factor 2, and they are subtracted."
 )
 
 # This is the note of every formula that shifts x and computes f from the logarithm of the ratio of the 2 values of p.
-LOG_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_RATIO_FORM
+LOG_DENSITY_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
 
 # This is the note of every formula that applies c the domain-aware way and computes f from the logarithm of the ratio
 # of the 2 values of p.
-DOMAIN_AWARE_LOG_RATIO_NOTE = r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_RATIO_FORM
+DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE = (
+    r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
+)
 
 # This is the note of every formula on how it computes u, the signed offset of x from the root.
 OFFSET_FROM_ROOT_NOTE = (

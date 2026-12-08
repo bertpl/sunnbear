@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -30,8 +28,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import inverse_gaussian_log_density, inverse_gaussian_log_density_ratio
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class InverseGaussianDensity(Formula):
@@ -40,11 +39,6 @@ class InverseGaussianDensity(Formula):
     ``p`` is the inverse Gaussian density with mean 1, flat to all orders at the support's end. ``lambda_`` is the
     shape: a small value puts the mode next to the support's end, with a long tail; a large value gives a nearly normal
     bell around 1. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -3/2*log(y/r) - lambda/2*u*(1 - 1/(r*y))``. The 2nd term is ``-lambda/2`` times
-    ``(y - 1)^2/y - (r - 1)^2/r``, written as a multiple of ``u``: next to the root, the 2 quotients are nearly equal,
-    and subtracting them would cancel their leading digits.
     """
 
     number = (2, 10, 2, 6)
@@ -80,7 +74,7 @@ class InverseGaussianDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the inverse Gaussian distribution with mean 1, without its normalizing "
             r"constant $\sqrt{\param{lambda_} / (2 \pi)}$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -97,11 +91,13 @@ class InverseGaussianDensity(Formula):
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, lambda_)
+        log_density_at_root = inverse_gaussian_log_density(r, lambda_)
         if 0.0 < y < math.inf:
-            # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
-            log_ratio = -1.5 * log_position_ratio(y, u, r) - 0.5 * lambda_ * (u - u / r / y)
-            return density_difference(log_density_at_root, _log_density(y, lambda_), log_ratio)
+            return density_difference(
+                log_density_at_root,
+                inverse_gaussian_log_density(y, lambda_),
+                inverse_gaussian_log_density_ratio(y, u, r, lambda_),
+            )
         else:
             # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, which y
             # reaches when x - c overflows
@@ -127,7 +123,7 @@ class InverseGaussianDensity(Formula):
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
-                log_density_at_root=_log_density(r, lambda_),
+                log_density_at_root=inverse_gaussian_log_density(r, lambda_),
                 support=(0.0, math.inf),
             )
 
@@ -157,13 +153,3 @@ class InverseGaussianDensity(Formula):
         FormulaTestCase.invalid(params={"lambda_": 10.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, lambda_: float) -> float:
-    """Return ``log p(y) = -3/2*log(y) - lambda/2*(y - 1)^2/y``, for ``y > 0``."""
-    return -1.5 * math.log(y) - 0.5 * lambda_ * (y - 1.0) * (y - 1.0) / y
