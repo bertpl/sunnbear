@@ -2,7 +2,7 @@
   "build_date": "2026-12-08",
   "built_with": {
     "max-div": "0.22.0",
-    "sunnbear": "0.4.31+dev"
+    "sunnbear": "0.4.32"
   },
   "content_hash": "5c726726a6b3764eca19b3bbf1b56e9b082eadff52c9dc7ba0ae215686f59558",
   "files": [

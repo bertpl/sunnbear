@@ -5,9 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.32 (2026-12-08)
 
 ### Changed
 
@@ -15,15 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rename the arguments `n_population` and `n_refinement_random_candidates_per_cell` of `generate_mc_tuples` to `n_cell_selection_candidates_per_free_cell` and `n_refinement_candidates_per_base_tuple`; the first now counts candidates per cell
 - Rebuild the MC tuple set with an iteration budget factor of 6; every test problem's characterization changes with it
 
-### Deprecated
-
 ### Removed
 
 - Remove `MCTuples.extended_by`
-
-### Fixed
-
-### Security
 
 ## 0.4.31 (2026-12-07)
 
