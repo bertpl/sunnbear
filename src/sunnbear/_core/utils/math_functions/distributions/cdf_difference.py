@@ -5,8 +5,8 @@ Next to ``u = 0``, the 2 values of the CDF ``F`` are nearly equal, and subtracti
 the difference in 1 of 2 ways:
 
 - **next to the root,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))``
-  over ``t`` from ``r`` to ``y = r + u``, by Gauss-Legendre quadrature: the integrand is evaluated at a fixed set of
-  points inside the interval, its nodes, and summed with fixed weights;
+  over ``t`` from ``r`` to ``y = r + u``, by Gauss-Legendre quadrature: the integrand is evaluated at fixed positions
+  inside the interval, its nodes, and summed with fixed weights;
 - **elsewhere,** as the difference of the 2 tail values on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and
   ``1 - F`` otherwise.
 
