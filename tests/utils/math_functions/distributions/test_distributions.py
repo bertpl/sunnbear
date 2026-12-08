@@ -201,6 +201,7 @@ def test_the_normalizing_constants_name_every_distribution_with_a_normalized_den
     assert set(MPMATH_LOG_NORMALIZING_CONSTANTS) == prefixes
 
 
+@pytest.mark.parametrize("y", [-40.0, -1.5, 0.0, 0.7])
 @pytest.mark.parametrize(
     "prefix, shape",
     [
@@ -209,17 +210,18 @@ def test_the_normalizing_constants_name_every_distribution_with_a_normalized_den
         for shape in _CASES[prefix][1]
     ],
 )
-def test_log_normalized_density_agrees_with_mpmath(prefix, shape):
+def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
     """Each ``<prefix>_log_normalized_density`` is within 1e-14 of mpmath's, relatively, also at ``y = -40``, where the
     normalized density itself may underflow to 0."""
     # --- arrange ----------------------
     log_normalized_density = getattr(distributions, f"{prefix}_log_normalized_density")
+    with mpmath.workdps(40):
+        expected = float(
+            MPMATH_LOG_DENSITIES[prefix](mpmath.mpf(y), *shape) + MPMATH_LOG_NORMALIZING_CONSTANTS[prefix](*shape)
+        )
 
-    # --- act / assert -----------------
-    for y in (-40.0, -1.5, 0.0, 0.7):
-        with mpmath.workdps(40):
-            expected = float(
-                MPMATH_LOG_DENSITIES[prefix](mpmath.mpf(y), *shape) + MPMATH_LOG_NORMALIZING_CONSTANTS[prefix](*shape)
-            )
-        value = log_normalized_density(y, *shape)
-        assert value == pytest.approx(expected, rel=1e-14), y
+    # --- act --------------------------
+    value = log_normalized_density(y, *shape)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14)

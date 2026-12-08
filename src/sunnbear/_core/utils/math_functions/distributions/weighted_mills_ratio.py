@@ -2,8 +2,10 @@
 
 The weighted Mills ratio of a weight ``g`` at ``z >= 0`` is the integral of ``exp(-z*s - s^2/2)*g(s)`` over ``s`` from 0
 to infinity, which equals ``exp(z^2/2)`` times the integral of ``exp(-t^2/2)*g(t - z)`` over ``t`` from ``z`` to
-infinity. With ``g = 1`` it is the Mills ratio ``M(z) = (1 - Phi(z))/phi(z)``, with ``Phi`` and ``phi`` the CDF and the
-density of the standard normal distribution.
+infinity.
+
+With ``g = 1`` it is the Mills ratio ``M(z) = (1 - Phi(z))/phi(z)``, with ``Phi`` and ``phi`` the CDF and the density of
+the standard normal distribution.
 
 A CDF that is such an integral with a positive weight keeps full precision where its closed form subtracts 2 nearly
 equal values.
@@ -43,7 +45,8 @@ def weighted_mills_ratio(weight: Callable, z: float, params: tuple) -> float:
     if z >= _LOWEST_Z_OF_LAGUERRE_QUADRATURE:
         return _laguerre_quadrature(weight, z, 0.0, params)
     else:
-        # Gauss-Legendre quadrature over s from 0 to s_end, at which z + s reaches the Gauss-Laguerre quadrature's z
+        # Integrate by Gauss-Legendre quadrature over s from 0 to s_end, at which z + s reaches the Gauss-Laguerre
+        # quadrature's z
         s_end = _LOWEST_Z_OF_LAGUERRE_QUADRATURE - z
         half_width = 0.5 * s_end
         total = 0.0

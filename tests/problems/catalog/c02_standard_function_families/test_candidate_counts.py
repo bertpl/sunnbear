@@ -66,9 +66,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   Each keeps only its valid tuples.
 # - A formula of 2.11.1 has 4 subsets, near-linear, body, tail and step, with the root left of the origin, and a
 #   skewed one has 4 more with the root right of it. The subsets share no tuple, because the ranges of ``r`` or of the
-#   distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root: of the
-#   formulas with a shape parameter, the left tail recipe keeps 121 of 250 tuples for the generalized normal CDF and 142
-#   of 200 for the skew normal CDF, and the right tail recipe 195 of 200 for the EMG CDF.
+#   distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root; for the
+#   generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail recipe, keeps only
+#   part of its tuples.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),

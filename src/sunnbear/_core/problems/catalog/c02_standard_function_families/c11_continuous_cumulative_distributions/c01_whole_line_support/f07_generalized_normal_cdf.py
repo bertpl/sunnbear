@@ -35,7 +35,7 @@ class GeneralizedNormalCDF(Formula):
 
     ``beta`` is the exponent of the density:
 
-    - a cusp at the mode below 1;
+    - below 1, a cusp at the mode;
     - the Laplace density at 1;
     - the normal density at 2;
     - a flat top as it grows, over which the CDF rises nearly straight.
@@ -49,7 +49,7 @@ class GeneralizedNormalCDF(Formula):
         FormulaParam(
             "beta",
             latex_symbol=r"\beta",
-            meaning="The exponent of the density: a flat top as it grows, a cusp at the mode below 1.",
+            meaning="The exponent of the density: below 1, a cusp at the mode; as it grows, a flat top.",
         ),
         *ROOT_AND_DISTANCE_PARAMS,
     )
@@ -73,16 +73,17 @@ class GeneralizedNormalCDF(Formula):
             r"$e^{-|\x|^{\param{beta}}}$, and $P$ the regularized lower incomplete gamma function.",
             CDF_DIFFERENCE_NOTE,
             r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the integral is taken in "
-            r"the variable $\ln(|\x|)$, so that the density's cusp at 0 never lies inside it; where they lie on either "
-            r"side of 0, the difference is the sum of the 2 parts on either side, which do not cancel.",
+            r"the variable $\ln(|\x|)$, so that the density's cusp at 0 never lies inside it.",
+            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
+            r"parts on either side, which do not cancel.",
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
             r"Named cases on the axis of $\param{beta}$: the Laplace CDF at $\param{beta} = 1$ and the normal CDF, at "
             r"scale $1 / \sqrt{2}$, at $\param{beta} = 2$; both also have their own formula.",
-            r"$\param{beta}$ ends at $2^{2.5}$ in the near-linear and body recipes, and at $2^{8}$ in the others: from "
-            r"$\param{beta} = 2^{3}$ on, the flat top of the density makes the CDF exactly straight in float64 next to "
-            r"the median, and validation rejects as straight every near-linear test problem and most test problems of "
-            r"the body recipe.",
+            r"$\param{beta}$ ends at $2^{2.5}$ in the near-linear and body recipes, and at $2^{8}$ in the others.",
+            r"The near-linear and body recipes stop lower because, from $\param{beta} = 2^{3}$ on, the flat top of the "
+            r"density makes the CDF exactly straight in float64 next to the median; validation then rejects as "
+            r"straight every near-linear test problem and most test problems of the body recipe.",
         ),
         param_conditions=(r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS),
     )

@@ -39,10 +39,11 @@ class GumbelCDF(Formula):
         ),
         notes=(
             r"$\fn{F}$ is the CDF of the standard Gumbel distribution.",
-            r"The ratio of the 2 values of $\fn{F}$ is $e^{e^{-\param{r}} (1 - e^{-\tmp{u}})}$. Where its exponent "
-            r"lies between -1 and 1, the difference is computed as $\fn{F}(\param{r})$ times that ratio minus 1, from "
-            r"the exponent with full precision, which keeps full precision next to the root; elsewhere the 2 values "
-            r"differ by more than a factor $e$, and they are subtracted.",
+            r"The ratio of the 2 values of $\fn{F}$ is $e^{z}$, with $z = e^{-\param{r}} (1 - e^{-\tmp{u}})$. Where "
+            r"$z$ lies between -1 and 1, the difference is computed as $\fn{F}(\param{r}) (e^{z} - 1)$, with "
+            r"$e^{z} - 1$ taken directly from $z$, which keeps full precision next to the root.",
+            r"Where $z$ lies outside $[-1, 1]$, the 2 values of $\fn{F}$ differ by more than a factor $e$, and they "
+            r"are subtracted.",
             OFFSET_FROM_ROOT_NOTE,
             r"The recipes split at the origin $\x - \c = 0$, the mode, not at the median $-\ln(\ln(2))$.",
             r"The left tail recipe's $|\param{r}|$ ends at $10^{0.8}$, because from $|\param{r}| = 10^{0.82}$ on, the "

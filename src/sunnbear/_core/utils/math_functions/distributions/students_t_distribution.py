@@ -74,9 +74,7 @@ def students_t_cdf_complement(y: float, nu: float) -> float:
 def students_t_cdf_difference(u: float, r: float, nu: float) -> float:
     """Return ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``.
 
-    The module `cdf_difference` measures the derivative of ``log p`` at the 2 ends of the interval from ``r`` to
-    ``r + u``, to decide whether its quadrature is accurate, which assumes that the derivative is largest in magnitude
-    at an end.
+    `make_cdf_difference` requires the derivative of ``log p`` to be largest in magnitude at an end of every interval.
 
     The derivative of Student's t log-density peaks in magnitude at ``y = sqrt(nu)`` and ``-sqrt(nu)``, so the
     function splits the interval at each of ``-sqrt(nu)`` and ``sqrt(nu)`` that lies inside it, and adds the CDF

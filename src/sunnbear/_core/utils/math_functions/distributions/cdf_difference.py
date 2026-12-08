@@ -103,9 +103,9 @@ def make_cdf_difference(
             function.
         log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``u = 0``; ``p`` may lack its
             normalizing constant.
-        log_density_derivative: The derivative of ``log p`` at a position. The returned function reads it at the 2 ends
-            of the interval only, so its magnitude must be largest at an end of every interval that the function is
-            called with.
+        log_density_derivative: The derivative of ``log p`` at a position. The returned function reads it at ``r`` and
+            ``r + u`` only, so the magnitude of the derivative must be largest at ``r`` or ``r + u`` for every interval
+            from ``r`` to ``r + u`` that the returned function is called with.
         density: The normalized density at a position.
         cdf: The CDF ``F`` at a position.
         cdf_complement: ``1 - F`` at a position, with full precision where it is small.

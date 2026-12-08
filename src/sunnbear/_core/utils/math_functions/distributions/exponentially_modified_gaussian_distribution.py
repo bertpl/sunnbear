@@ -8,7 +8,7 @@ normalized density and its logarithm.
 The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of
 a large argument times a tiny ``erfc``.
 
-The CDF is ``F(y) = Phi(y) - p(y)/lambda``, and ``p(y)/lambda = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` equals
+The CDF is ``F(y) = Phi(y) - p(y)``, and ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` equals
 ``phi(y)*M(lambda - y)``, with ``M`` the Mills ratio.
 
 Left of 0, ``F(y) = phi(y)*(M(-y) - M(lambda - y))``, whose 2 Mills ratios nearly cancel where ``lambda`` is small
@@ -37,7 +37,7 @@ from .weighted_mills_ratio import weighted_mills_ratio
 # Below this lambda, `exponentially_modified_gaussian_cdf` computes the CDF left of 0 as an integral. With a larger
 # lambda, the closed form loses at most about a factor 1 + |y|/lambda of relative precision to cancellation, and the
 # Gauss-Laguerre quadrature of the integral loses precision, because e^(-lambda*s) then falls much faster than the
-# quadrature's weight function e^(-w).
+# quadrature's weight function, which the docstring of `weighted_mills_ratio` describes.
 _HIGHEST_LAMBDA_OF_INTEGRAL_FORM = 1.0
 
 # Below this w = y - lambda, `exponentially_modified_gaussian_log_density` leaves out the large terms of log p(y) that
@@ -90,7 +90,7 @@ def exponentially_modified_gaussian_density(y: float, lambda_: float) -> float:
 
 @numba.njit
 def exponentially_modified_gaussian_cdf(y: float, lambda_: float) -> float:
-    """Return the CDF ``F(y) = Phi(y) - p(y)/lambda``, with full precision also where it is small, far in the left tail.
+    """Return the CDF ``F(y) = Phi(y) - p(y)``, with full precision also where it is small, far in the left tail.
 
     Left of 0 with ``lambda`` below `_HIGHEST_LAMBDA_OF_INTEGRAL_FORM`, the CDF is ``phi(y)`` times the integral of the
     module docstring.
@@ -103,7 +103,7 @@ def exponentially_modified_gaussian_cdf(y: float, lambda_: float) -> float:
 
 @numba.njit
 def exponentially_modified_gaussian_cdf_complement(y: float, lambda_: float) -> float:
-    """Return ``1 - F(y) = 1 - Phi(y) + p(y)/lambda``, a sum of 2 positive terms."""
+    """Return ``1 - F(y) = 1 - Phi(y) + p(y)``, a sum of 2 positive terms."""
     return normal_cdf_complement(y) + _normal_cdf_minus_cdf(y, lambda_)
 
 
@@ -124,10 +124,10 @@ exponentially_modified_gaussian_cdf_difference = make_cdf_difference(
 # ==================================================================================================
 @numba.njit
 def _normal_cdf_minus_cdf(y: float, lambda_: float) -> float:
-    """Return ``Phi(y) - F(y) = p(y)/lambda``, the chance that the normal variable lies below `y` and the sum above.
+    """Return ``Phi(y) - F(y) = p(y)``, the chance that the normal variable lies below `y` and the sum above.
 
-    Below ``y = lambda`` it is ``phi(y)*M(lambda - y)``; from ``y = lambda`` on, ``exp(lambda^2/2 - lambda*y)*Phi(y -
-    lambda)``, whose exponent is at most ``-lambda^2/2``. Neither form overflows.
+    Below ``y = lambda``, ``p(y)`` is ``phi(y)*M(lambda - y)``; from ``y = lambda`` on,
+    ``exp(lambda^2/2 - lambda*y)*Phi(y - lambda)``, whose exponent is at most ``-lambda^2/2``. Neither form overflows.
     """
     if y < lambda_:
         return normal_density(y) * normal_mills_ratio(lambda_ - y)

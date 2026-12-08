@@ -14,8 +14,8 @@ def _mpmath_skew_normal_cdf_by_owens_t(y, alpha):
     n_digits_lost = int((1 + alpha_mp**2) * y_mp**2 / 2 / mpmath.log(10))
     with mpmath.workdps(40 + n_digits_lost):
         points = [0, min(alpha_mp, 1 / abs(y_mp)), min(alpha_mp, 4 / abs(y_mp)), alpha_mp]
-        owens_t = mpmath.quad(lambda x: mpmath.exp(-y_mp * y_mp * (1 + x * x) / 2) / (1 + x * x), points)
-        return mpmath.ncdf(y_mp) - owens_t / mpmath.pi
+        two_pi_owens_t = mpmath.quad(lambda x: mpmath.exp(-y_mp * y_mp * (1 + x * x) / 2) / (1 + x * x), points)
+        return mpmath.ncdf(y_mp) - two_pi_owens_t / mpmath.pi
 
 
 @pytest.mark.parametrize(

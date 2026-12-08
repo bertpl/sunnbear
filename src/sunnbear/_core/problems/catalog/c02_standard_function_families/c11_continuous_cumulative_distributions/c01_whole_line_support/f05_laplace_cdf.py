@@ -43,7 +43,9 @@ class LaplaceCDF(Formula):
             r"$\fn{F}$ is the CDF of the standard Laplace distribution.",
             r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the difference is computed as "
             r"$e^{\param{r}} (e^{\tmp{u}} - 1) / 2$, or its mirror image right of 0, which keeps full precision next "
-            r"to the root; where they lie on either side, as the sum of the 2 parts on either side of 0.",
+            r"to the root.",
+            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
+            r"parts on either side of 0.",
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
             r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "

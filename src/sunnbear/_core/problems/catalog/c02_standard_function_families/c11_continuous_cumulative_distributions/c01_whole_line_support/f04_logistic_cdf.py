@@ -41,8 +41,9 @@ class LogisticCDF(Formula):
             r"$\fn{F}$ is the CDF of the standard logistic distribution, the logistic function.",
             r"Where $|\tmp{u}| \le 1$, the difference is computed as the product "
             r"$\fn{F}(\param{r}) \fn{F}(-\param{r} - \tmp{u}) (e^{\tmp{u}} - 1)$, which keeps full precision next to "
-            r"the root; further from the root, as the difference of 2 tail probabilities on the root's side: of "
-            r"$\fn{F}$ where $\param{r} \le 0$, and of $1 - \fn{F}$ otherwise.",
+            r"the root.",
+            r"Where $|\tmp{u}| > 1$, the difference is that of 2 tail probabilities on the root's side: of $\fn{F}$ "
+            r"where $\param{r} \le 0$, and of $1 - \fn{F}$ otherwise.",
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
             r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "

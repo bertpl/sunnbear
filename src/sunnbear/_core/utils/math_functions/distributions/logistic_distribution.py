@@ -15,9 +15,8 @@ import numba
 
 from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference
 
-# Up to this |u|, `logistic_cdf_difference` computes the difference as the product F(r)*F(-(r + u))*expm1(u), which
-# keeps full precision next to u = 0; beyond it, the 2 values of the CDF's tail on the side of r differ by at least a
-# factor 1.46, and their difference loses at most 2 bits.
+# Up to this |u|, `logistic_cdf_difference` computes the difference as the product of its docstring; beyond it, the 2
+# values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2 bits.
 _HIGHEST_ABS_U_OF_PRODUCT_FORM = 1.0
 
 # Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form

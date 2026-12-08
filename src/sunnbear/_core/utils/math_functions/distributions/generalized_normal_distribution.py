@@ -39,7 +39,7 @@ _HIGHEST_EXPONENT_OF_EXPM1_FORM = 1.0
 
 # Below this t^beta, P(1/beta, t^beta) equals its leading term t/Gamma(1 + 1/beta) to within a relative error of about
 # t^beta, which lies below float64's precision.
-_HIGHEST_POWER_OF_LEADING_TERM = 2.0**-60
+_HIGHEST_POWER_OF_LEADING_TERM_FORM = 2.0**-60
 
 
 @numba.njit
@@ -102,7 +102,9 @@ def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
     """Return ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``.
 
     With ``y = r + u`` on the same side of the mode 0 as ``r``, the difference is ``(G(|y|) - G(|r|))/2`` with the sign
-    of ``r``. `_absolute_value_cdf_difference` computes it as the module `cdf_difference` describes, with an integral in
+    of ``r``.
+
+    `_folded_cdf_difference` computes that difference as the module `cdf_difference` describes, with an integral in
     the logarithm of the distance to the mode, so the cusp of the density at the mode, for ``beta < 1``, never lies
     inside the integral.
 
@@ -111,55 +113,55 @@ def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
     """
     y = r + u
     if r <= 0.0 <= y or y <= 0.0 <= r:
-        return 0.5 * (sign(y) * _absolute_value_cdf(abs(y), beta) - sign(r) * _absolute_value_cdf(abs(r), beta))
+        return 0.5 * (sign(y) * _folded_cdf(abs(y), beta) - sign(r) * _folded_cdf(abs(r), beta))
     elif r > 0.0:
-        return 0.5 * _absolute_value_cdf_difference(y, u, r, beta)
+        return 0.5 * _folded_cdf_difference(y, u, r, beta)
     else:
-        return -0.5 * _absolute_value_cdf_difference(-y, -u, -r, beta)
+        return -0.5 * _folded_cdf_difference(-y, -u, -r, beta)
 
 
 # ==================================================================================================
-#  The distribution of |Y|, for the CDF difference
+#  The folded distribution, of |Y|, for the CDF difference
 # ==================================================================================================
 @numba.njit
-def _absolute_value_log_density_ratio(t: float, u: float, r: float, beta: float) -> float:
+def _folded_log_density_ratio(t: float, u: float, r: float, beta: float) -> float:
     """Return ``log p(t) - log p(r)`` for ``|Y|``, in the argument order ``(t, u, r)`` of the positive half-line."""
     return generalized_normal_log_density_ratio(u, r, beta)
 
 
 @numba.njit
-def _absolute_value_density(t: float, beta: float) -> float:
+def _folded_density(t: float, beta: float) -> float:
     """Return the normalized density of ``|Y|`` at ``t >= 0``, twice that of ``Y``."""
     return 2.0 * math.exp(generalized_normal_log_normalized_density(t, beta))
 
 
 @numba.njit
-def _absolute_value_cdf(t: float, beta: float) -> float:
+def _folded_cdf(t: float, beta: float) -> float:
     """Return the CDF of ``|Y|``, ``G(t) = P(1/beta, t^beta)``, with full precision also where it is small.
 
     ``t^beta`` is ``-log p(t)``, which is infinite where the power overflows. Below ``t^beta =
-    _HIGHEST_POWER_OF_LEADING_TERM``, the function returns the leading term of ``P``'s power series,
+    _HIGHEST_POWER_OF_LEADING_TERM_FORM``, the function returns the leading term of ``P``'s power series,
     ``t/Gamma(1 + 1/beta)``, computed from ``t`` itself: for a large ``beta``, ``t^beta`` underflows to 0, or to a
     subnormal number with few bits, long before ``t`` does.
     """
     power = -generalized_normal_log_density(t, beta)
-    if power < _HIGHEST_POWER_OF_LEADING_TERM:
+    if power < _HIGHEST_POWER_OF_LEADING_TERM_FORM:
         return t * math.exp(-math.lgamma(1.0 + 1.0 / beta))
     else:
         return regularized_incomplete_gamma(1.0 / beta, power)
 
 
 @numba.njit
-def _absolute_value_cdf_complement(t: float, beta: float) -> float:
+def _folded_cdf_complement(t: float, beta: float) -> float:
     """Return ``1 - G(t)`` for ``|Y|``, with full precision also where it is small."""
     return regularized_incomplete_gamma_complement(1.0 / beta, -generalized_normal_log_density(t, beta))
 
 
-_absolute_value_cdf_difference = make_cdf_difference(
+_folded_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
-    log_density_ratio=_absolute_value_log_density_ratio,
+    log_density_ratio=_folded_log_density_ratio,
     log_density_derivative=generalized_normal_log_density_derivative,
-    density=_absolute_value_density,
-    cdf=_absolute_value_cdf,
-    cdf_complement=_absolute_value_cdf_complement,
+    density=_folded_density,
+    cdf=_folded_cdf,
+    cdf_complement=_folded_cdf_complement,
 )

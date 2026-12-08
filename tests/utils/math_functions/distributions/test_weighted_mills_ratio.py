@@ -19,7 +19,7 @@ def _exponential_weight(s, rate):
     return -math.expm1(-rate * s)
 
 
-# The values of z lie on both sides of the threshold of 3 between the 2 quadratures.
+# The values of z lie on both sides of `_LOWEST_Z_OF_LAGUERRE_QUADRATURE`, the threshold between the 2 quadratures.
 _Z_VALUES = [0.0, 0.4, 1.7, 2.999, 3.0, 5.0, 12.0, 40.0]
 
 
