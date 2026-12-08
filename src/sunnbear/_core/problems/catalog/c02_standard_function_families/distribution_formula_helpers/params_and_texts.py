@@ -1,11 +1,11 @@
-"""This module holds the parameters and the presentation texts that every density formula shares."""
+"""This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
 from sunnbear._core.problems.core import FormulaParam
 
 # These are the parameters of a density formula whose interval is `interval_around_root`; they follow its shape
 # parameters.
 ROOT_AND_DISTANCE_PARAMS = (
-    FormulaParam("r", latex_symbol="r", meaning=r"The location of the root on the density's own x-axis, at $\c = 0$."),
+    FormulaParam("r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."),
     FormulaParam(
         "d1",
         latex_symbol="d_1",
@@ -25,12 +25,24 @@ ROOT_AND_DISTANCE_PARAMS = (
 # This is the LaTeX form of the interval of `interval_around_root`.
 INTERVAL_AROUND_ROOT_LATEX = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
 
-# These are the conditions of `is_density_param_tuple_valid` for every density.
+# This is the condition on the distances to the bounds of every density and CDF formula.
+_POSITIVE_DISTANCES_CONDITION = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+
+# These are the conditions of `is_distribution_param_tuple_valid` for every density.
 DENSITY_PARAM_CONDITIONS = (
-    r"$\param{d1} > 0$ and $\param{d2} > 0$",
+    _POSITIVE_DISTANCES_CONDITION,
     r"$\fn{p}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root",
     r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval leaves out the 2nd root, at the same "
     r"level on the density's other flank",
+)
+
+# These are the conditions of `is_distribution_param_tuple_valid` for every CDF. A CDF increases, so f has no 2nd root;
+# the conditions name the density as the CDF's derivative, so that a CDF formula need not define it.
+CDF_PARAM_CONDITIONS = (
+    _POSITIVE_DISTANCES_CONDITION,
+    r"the density at the root, $\fn{F}'(\param{r})$, is at least $2^{-1000}$, so that $f$ stays nonzero on both "
+    r"sides of the root",
+    r"$f$ has opposite signs at the 2 bounds at $\c = 0$",
 )
 
 # This is the shared part of `LOG_DENSITY_RATIO_NOTE` and `DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE`.
@@ -80,4 +92,13 @@ DOMAIN_AWARE_OFFSET_NOTE = (
 SUPPORT_END_NOTE = (
     r"At an end of its support, $\fn{p}$ takes its limit from inside the support, capped at $10^{100}$ where that "
     r"limit is a pole; past the end, $\fn{p}$ is 0."
+)
+
+# This is the note of every CDF formula that computes f with its distribution's CDF difference, the function that
+# `make_cdf_difference` builds.
+CDF_DIFFERENCE_NOTE = (
+    r"Next to the root, $\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})$ is computed as the integral of the density "
+    r"$\fn{F}'$ from $\param{r}$ to $\param{r} + \tmp{u}$, by Gauss-Legendre quadrature, so that it keeps full "
+    r"precision; further from the root, as the difference of the 2 values of the tail on the root's side: $\fn{F}$ "
+    r"where $\fn{F}(\param{r}) \le 1/2$, and $1 - \fn{F}$ otherwise."
 )

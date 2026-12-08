@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
@@ -118,7 +118,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             return False
         else:
             log_density_at_root = exponentially_modified_gaussian_log_density(r, lambda_)
-            return is_density_param_tuple_valid(
+            return is_distribution_param_tuple_valid(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),

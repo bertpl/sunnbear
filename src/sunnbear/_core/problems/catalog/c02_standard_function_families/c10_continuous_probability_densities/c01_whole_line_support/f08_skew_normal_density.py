@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
@@ -113,7 +113,7 @@ class SkewNormalDensity(Formula):
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         log_density_at_root = skew_normal_log_density(r, alpha)
-        return is_density_param_tuple_valid(
+        return is_distribution_param_tuple_valid(
             self._compiled_formula(),
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),

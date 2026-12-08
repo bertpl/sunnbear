@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
@@ -70,7 +70,7 @@ class NormalDensity(Formula):
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_density_param_tuple_valid(
+        return is_distribution_param_tuple_valid(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),

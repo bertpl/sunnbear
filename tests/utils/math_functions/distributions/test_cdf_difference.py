@@ -18,6 +18,7 @@ from sunnbear._core.utils.math_functions import (
 )
 from sunnbear._core.utils.math_functions.distributions.cdf_difference import SupportType, make_cdf_difference
 from sunnbear._core.utils.math_functions.special_functions.incomplete_gamma import _power_exp_over_gamma
+from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMATH_CDF_DIFFERENCES
 
 
 # ==================================================================================================
@@ -100,29 +101,9 @@ def _make_beta_difference(alpha, beta):
     return lambda r, u: _beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
 
 
-def _mpmath_normal_difference(r, y):
-    """Return ``Phi(y) - Phi(r)`` in mpmath from the tail on the side of ``r``, so that it keeps its digits."""
-    if r >= 0:
-        return mpmath.ncdf(-r) - mpmath.ncdf(-y)
-    else:
-        return mpmath.ncdf(y) - mpmath.ncdf(r)
-
-
 def _make_mpmath_gamma_difference(k):
-    """Return ``(r, y) -> F(y) - F(r)`` of the gamma distribution in mpmath, from the tail on the side of ``r``.
-
-    mpmath subtracts 2 values of the lower tail otherwise, which cancel to 0 far in the upper tail.
-    """
-
-    def difference(r, y):
-        if mpmath.gammainc(k, 0, r, regularized=True) <= 0.5:
-            return mpmath.gammainc(k, 0, y, regularized=True) - mpmath.gammainc(k, 0, r, regularized=True)
-        else:
-            return mpmath.gammainc(k, r, mpmath.inf, regularized=True) - mpmath.gammainc(
-                k, y, mpmath.inf, regularized=True
-            )
-
-    return difference
+    """Return ``(r, y) -> F(y) - F(r)`` of the gamma distribution of shape `k` in mpmath."""
+    return lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, k)
 
 
 # ==================================================================================================
@@ -138,13 +119,13 @@ def _make_mpmath_gamma_difference(k):
 _CASES = {
     "normal": (
         _normal_difference,
-        _mpmath_normal_difference,
+        MPMATH_CDF_DIFFERENCES["normal"],
         [-8.0, -2.0, 0.0, 0.3, 4.0],
         (-math.inf, math.inf),
         1e-13,
     ),
     # in the normal's far tail, rounding the argument of erfc costs about r^2 eps in the tail difference
-    "normal, far tail": (_normal_difference, _mpmath_normal_difference, [-30.0], (-math.inf, math.inf), 1e-12),
+    "normal, far tail": (_normal_difference, MPMATH_CDF_DIFFERENCES["normal"], [-30.0], (-math.inf, math.inf), 1e-12),
     "gamma, k = 2000": (
         _make_gamma_difference(2000.0),
         _make_mpmath_gamma_difference(2000),

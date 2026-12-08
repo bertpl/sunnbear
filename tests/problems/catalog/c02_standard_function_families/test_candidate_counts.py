@@ -64,6 +64,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root on an integer,
 #   where its polynomial pieces meet. A periodic formula has 2 subsets, with the interval before and past the mode.
 #   Each keeps only its valid tuples.
+# - A formula of 2.11.1 has 4 subsets with the root left of the origin, and a skewed one 4 more right of it: near-linear,
+#   body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the distances of any 2 differ.
+#   Each keeps only its valid tuples, with a density of at least 2^-1000 at the root.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -151,6 +154,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 10, 3, 3), 109 + 143, id="logit_normal_density"),
     pytest.param((2, 10, 3, 4), 85 + 84 + 73, id="irwin_hall_density"),
     pytest.param((2, 10, 3, 5), 171 + 171, id="wrapped_cauchy_density"),
+    pytest.param((2, 11, 1, 1), 4 * 150, id="normal_cdf"),
 ]
 
 

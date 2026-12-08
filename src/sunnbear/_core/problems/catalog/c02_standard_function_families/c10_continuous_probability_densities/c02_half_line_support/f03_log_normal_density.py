@@ -16,7 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     domain_aware_position_and_offsets,
     interval_around_root,
-    is_density_param_tuple_valid,
+    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -112,7 +112,7 @@ class LogNormalDensity(Formula):
         if not sigma > 0.0:
             return False
         else:
-            return is_density_param_tuple_valid(
+            return is_distribution_param_tuple_valid(
                 self._compiled_formula(),
                 (sigma, r, d1, d2),
                 interval=self.interval_bounds(sigma, r, d1, d2),

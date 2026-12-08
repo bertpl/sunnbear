@@ -1,7 +1,8 @@
 """This package holds the shared code of the formulas of continuous probability distributions.
 
 A formula of category 2.10, the continuous probability densities, is ``p(y) - p(r)`` on an interval around the root
-``r``, with ``p`` a density and ``y`` the position of ``x`` on the density's own axis. Its parameters end with ``r``
+``r``, with ``p`` a density and ``y`` the position of ``x`` on the distribution's own axis; a formula of category 2.11,
+the continuous cumulative distributions, is ``F(y) - F(r)``, with ``F`` a CDF. The parameters of both end with ``r``
 and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order.
 
 The package holds:
@@ -26,8 +27,10 @@ from .domain_aware_position_and_offsets import domain_aware_position_and_offsets
 from .half_line_support import HALF_LINE_POSITION_LATEX
 from .interval_around_root import interval_around_root
 from .offset_from_root import offset_from_root
-from .param_tuple_validity import is_density_param_tuple_valid
+from .param_tuple_validity import is_distribution_param_tuple_valid
 from .params_and_texts import (
+    CDF_DIFFERENCE_NOTE,
+    CDF_PARAM_CONDITIONS,
     DENSITY_PARAM_CONDITIONS,
     DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
@@ -48,6 +51,8 @@ from .two_ended_support import (
 )
 
 __all__ = [
+    "CDF_DIFFERENCE_NOTE",
+    "CDF_PARAM_CONDITIONS",
     "DENSITY_PARAM_CONDITIONS",
     "DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE",
     "DOMAIN_AWARE_NOTE",
@@ -68,7 +73,7 @@ __all__ = [
     "interval_around_root",
     "interval_in_two_ended_support",
     "interval_in_two_ended_support_latex",
-    "is_density_param_tuple_valid",
+    "is_distribution_param_tuple_valid",
     "is_periodic_root_and_interval_valid",
     "offset_from_root",
     "position_in_two_ended_support_latex",
