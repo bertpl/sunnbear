@@ -3,8 +3,8 @@
 - that every formula shifts x by ``c`` itself, bit for bit, which `follows_effect_of_c` cannot judge for the rough
   formulas;
 - the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath,
-  their symmetries, the known values of `TakagiLandsbergFunction`, and that f is exactly 0 on no band around their
-  roots;
+  their symmetries, the known values of `TakagiLandsbergFunction`, and that f is not exactly 0 throughout any band
+  around their roots;
 - that `CantorFunction`, `MinkowskiQuestionMarkFunction` and `SalemSingularFunction` increase, their functional
   equations, symmetries and known values, their agreement with exact arithmetic, and how f avoids exact zeros next to
   the root; and that half the derivative of `SalemSingularFunction` with respect to ``q``, at ``q = 1/2``, is the
@@ -170,16 +170,17 @@ def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n
 # Several tests bind the formula at d = 0, a level that the formula's conditions leave out.
 
 
+# In each base, n is the largest that the recipes give it; base 2 also takes the smallest n and the lowest and highest
+# alpha of the recipes.
 @pytest.mark.parametrize(
     "n, r, alpha", [(1, 2, 1.0), (41, 2, 0.5), (41, 2, 1.0), (41, 2, 2.0), (26, 3, 1.0), (13, 10, 1.0), (10, 20, 1.0)]
 )
 def test_takagi_landsberg_function_agrees_with_mpmath(n, r, alpha):
     """`TakagiLandsbergFunction` agrees with its sum computed by mpmath, to within 1e-14.
 
-    The formula sums ``r^(-alpha*k)*s(r^k*u)`` over ``k = 0 ... n-1``, with ``s`` the distance to the nearest integer
-    and ``u = x`` at ``c = 0``. In a base ``r`` other than 2, the product ``r^k*u`` rounds by up to about ``r^k*u``
-    times the float64 epsilon. At ``alpha = 1``, the only ``alpha`` that the recipes use in such a base, the weight
-    ``r^-k`` scales that error back down to about ``u`` times the epsilon per term, which keeps the sum within 1e-14.
+    In a base other than 2, ``r^k*u`` rounds by up to about ``r^k*u`` times the float64 epsilon. The recipes use such
+    a base only at ``alpha = 1``, where the weight ``r^-k`` scales that error back down to about ``u`` times the
+    epsilon per term, so the sum stays within 1e-14.
     """
     # --- arrange ----------------------
     takagi_landsberg = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), alpha, 0.0))

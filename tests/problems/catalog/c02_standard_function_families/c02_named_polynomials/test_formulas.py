@@ -30,8 +30,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 MPMATH_DIGITS = 50
 
 # mpmath sums a series until the sum reaches the requested relative precision. Where a polynomial is exactly 0, as
-# ``U_2(1/2)`` is, the sum never reaches it. With `zeroprec` set to this many bits, mpmath returns 0 for a sum that
-# cancels below ``2^-ZEROPREC_BITS``.
+# ``U_2(1/2)`` is, the sum never reaches that precision. With `zeroprec` set to this many bits, mpmath returns 0 for a
+# sum whose terms cancel to less than ``2^-ZEROPREC_BITS`` times their size.
 ZEROPREC_BITS = 1000
 
 
@@ -57,8 +57,8 @@ def _jacobi(x: float, c: float, n: float, alpha: float, beta: float) -> float:
     """Return mpmath's Jacobi polynomial, divided by its value at 1, at ``x - c/n^2`` rounded to a float as the formula
     rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
-        value = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS)
-        return float(value / mpmath.jacobi(int(n), alpha, beta, 1))
+        value_at_argument = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS)
+        return float(value_at_argument / mpmath.jacobi(int(n), alpha, beta, 1))
 
 
 def _gegenbauer(x: float, c: float, n: float, alpha: float) -> float:

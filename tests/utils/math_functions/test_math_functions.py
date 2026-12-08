@@ -189,7 +189,7 @@ def test_function_agrees_with_mpmath_on_both_sides_of_its_switch(function, mpmat
     """Each function is within 1e-14 of mpmath's value, relatively, on both sides of its switch of method:
 
     - `normal_mills_ratio`: to the continued fraction at ``z = 4*sqrt(2)``, about 5.66;
-    - `normal_log_cdf_plus_half_square`: to the same continued fraction, which it reaches at ``y = -z``;
+    - `normal_log_cdf_plus_half_square`: to the same continued fraction, at ``y = -4*sqrt(2)``;
     - `expm1_minus_argument`: from the Taylor series at ``|t| = 1``.
     """
     # --- arrange ----------------------

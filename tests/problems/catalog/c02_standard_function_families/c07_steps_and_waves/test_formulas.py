@@ -188,7 +188,8 @@ def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formu
 # ==================================================================================================
 def test_smoothstep_agrees_with_mpmath():
     """At every order of the recipes, the Bernstein form of `Smoothstep` at the level 0 agrees with mpmath's
-    regularized incomplete beta function ``I_t(n + 1, n + 1)``, which equals ``S_n(t)``, to within a relative 1e-10.
+    regularized incomplete beta function ``I_t(n + 1, n + 1)``, which equals the generalized smoothstep ``S_n(t)`` of
+    order ``n``, to within a relative 1e-10.
 
     The tolerance covers the rounding of the binomial coefficients, which the formula computes from ``lgamma``, with a
     margin for Linux, whose ``lgamma`` rounds differently than macOS's. A value of ``S_n`` that underflows in float64
