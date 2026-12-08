@@ -2,12 +2,13 @@
 
 import pytest
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.c11_continuous_cumulative_distributions.c01_whole_line_support.helpers import (  # noqa: E501
-    WholeLineRecipeSizes,
-    whole_line_recipes,
+from sunnbear._core.problems.catalog.c02_standard_function_families.c11_continuous_cumulative_distributions import (
+    c01_whole_line_support,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
 
+WholeLineRecipeSizes = c01_whole_line_support.helpers.WholeLineRecipeSizes
+whole_line_recipes = c01_whole_line_support.helpers.whole_line_recipes
 _SIZES = WholeLineRecipeSizes(near_linear=150, body=150, tail=150, step=150)
 
 
@@ -19,7 +20,7 @@ _SIZES = WholeLineRecipeSizes(near_linear=150, body=150, tail=150, step=150)
     ],
 )
 def test_whole_line_recipes_put_the_root_on_each_side_that_has_sizes(sizes_right, expected_signs_of_r):
-    """A symmetric distribution's 4 recipes put the root left of the origin; a skewed one's 4 more put it right of it."""
+    """A symmetric distribution's 4 recipes put the root left of the origin; a skewed one adds 4 right of it."""
     # --- act --------------------------
     recipes = whole_line_recipes(sizes_left=_SIZES, sizes_right=sizes_right)
 
