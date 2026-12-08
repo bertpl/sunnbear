@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rename the aliases of the a-series' benchmark suites to `sb-xlarge` (`sb-1024a`) through `sb-xsmall` (`sb-64a`), and give `sb-1024a` the alias `sb-default`
+- Shorten the names of the Chebyshev polynomials, of the category "Articles of solvers that sunnbear implements" and of the sources with 4 or more authors
+
 ### Deprecated
 
 ### Removed

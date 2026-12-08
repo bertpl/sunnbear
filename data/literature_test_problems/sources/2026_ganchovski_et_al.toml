@@ -1,4 +1,4 @@
-title = 'Ganchovski, Smith, Rackauckas, Tomov, Traykov (2026): improvements to modAB'
+title = 'Ganchovski et al. (2026): improvements to modAB'
 reference = "Ganchovski, N., Smith, O., Rackauckas, C., Tomov, L., Traykov, A. (2026). Improvements to the modified Anderson–Björck (modAB) root-finding algorithm. Algorithms 19(5), 332. https://doi.org/10.3390/a19050332. Supplementary materials: https://www.mdpi.com/article/10.3390/a19050332/s1, also in the folder `MDPI-Algorithms-Data` of the authors' repository https://github.com/Proektsoft-EOOD/ModAB-Root-Finding."
 year = 2026
 subcategory = '1.1'

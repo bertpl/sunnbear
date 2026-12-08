@@ -33,8 +33,8 @@ beyond that limit.
 from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
-    f01_chebyshev_polynomial_of_the_first_kind,
-    f02_chebyshev_polynomial_of_the_second_kind,
+    f01_chebyshev_polynomial_1st_kind,
+    f02_chebyshev_polynomial_2nd_kind,
     f03_legendre_polynomial,
     f04_gegenbauer_polynomial,
     f05_jacobi_polynomial,
