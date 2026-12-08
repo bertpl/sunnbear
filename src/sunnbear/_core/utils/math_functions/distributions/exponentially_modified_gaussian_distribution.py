@@ -44,7 +44,7 @@ def exponentially_modified_gaussian_log_density_ratio(u: float, r: float, lambda
     The difference is ``-lambda*u + log(Phi(r + u - lambda)/Phi(r - lambda))``, whose 2nd term `normal_log_cdf_ratio`
     gives.
     """
-    return -lambda_ * u + normal_log_cdf_ratio(r - lambda_, u)
+    return -lambda_ * u + normal_log_cdf_ratio(u, r - lambda_)
 
 
 @numba.njit

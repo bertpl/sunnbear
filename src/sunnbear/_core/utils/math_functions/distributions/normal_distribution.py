@@ -1,8 +1,8 @@
-"""This module holds the functions of the standard normal distribution: its log-density, the CDF and its logarithm.
+"""This module holds the standard normal distribution's density and log-density, its CDF and the CDF's logarithm.
 
-The log-density functions use ``p(y) = exp(-y^2/2)``, the density without its normalizing constant ``1/sqrt(2*pi)``.
-The CDF functions compute the CDF, its logarithm, and quantities derived from them, such as the Mills ratio and the
-difference of 2 CDF values.
+The log-density functions use ``p(y) = exp(-y^2/2)``, the density without its normalizing constant ``1/sqrt(2*pi)``;
+`normal_density` is the normalized density. The CDF functions compute the CDF, its logarithm, and quantities derived
+from them, such as the Mills ratio and the difference of 2 CDF values.
 
 ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. Far in the left tail, ``Phi(y)``
 underflows long before its logarithm does, so the functions that return a logarithm compute ``Phi(y)`` as
@@ -12,18 +12,19 @@ underflows long before its logarithm does, so the functions that return a logari
 import math
 
 import numba
-import numpy as np
+
+from .cdf_difference import (
+    SupportType,
+    density_ratio_integral,
+    is_density_ratio_integral_accurate,
+    make_cdf_difference,
+)
 
 _SQRT_HALF = math.sqrt(0.5)
 _SQRT_PI = math.sqrt(math.pi)
 _SQRT_HALF_PI = math.sqrt(0.5 * math.pi)
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
 _LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
-
-# These are the nodes and weights of the 12-point Gauss-Legendre quadrature on [-1, 1]. The quadrature integrates a
-# polynomial of degree up to 23 exactly, so it integrates the normal density to full precision over a range on which the
-# density's exponent changes by at most about 1.
-_GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(12)
 
 # Below this y, `normal_log_cdf` and `normal_log_cdf_ratio` compute Phi(y) as phi(y)*M(-y): Phi(-5) is about 3e-7, so
 # above it the 2 functions lose no precision to Phi's own rounding.
@@ -54,31 +55,34 @@ def normal_log_density_derivative(y: float) -> float:
 
 
 @numba.njit
+def normal_density(y: float) -> float:
+    """Return the density of the standard normal distribution, ``phi(y) = exp(-y^2/2)/sqrt(2*pi)``."""
+    return _INV_SQRT_2PI * math.exp(-0.5 * y * y)
+
+
+@numba.njit
 def normal_cdf(y: float) -> float:
     """Return the CDF of the standard normal distribution, ``Phi(y) = erfc(-y/sqrt(2))/2``."""
     return 0.5 * math.erfc(-y * _SQRT_HALF)
 
 
 @numba.njit
-def normal_cdf_difference(y: float, dy: float) -> float:
-    """Return ``Phi(y + dy) - Phi(y)``, with ``Phi`` the CDF of the standard normal distribution, with full precision.
+def normal_cdf_complement(y: float) -> float:
+    """Return ``1 - Phi(y) = erfc(y/sqrt(2))/2``, with full precision also where it is small."""
+    return 0.5 * math.erfc(y * _SQRT_HALF)
 
-    The difference is the integral of the normal density ``phi`` over ``[y, y + dy]``; subtracting the 2 values of
-    ``Phi`` would cancel their leading digits next to ``dy = 0``. The function computes the difference in 1 of 2 ways:
 
-    - where ``|dy|*(|y| + |dy|) <= 1``, as ``phi(y)`` times the integral of ``exp(-y*t - t^2/2)`` over ``t`` from 0 to
-      ``dy``, a Gauss-Legendre quadrature; on that range the exponent ``-y*t - t^2/2`` changes by at most about 1;
-    - otherwise, as the difference of 2 values of the tail on the side of ``y``: ``Phi`` for a negative ``y`` and
-      ``1 - Phi`` for a positive one. Those 2 values then differ enough that their difference loses only a few bits.
-
-    For ``|y|`` above about 38, ``phi(y)`` underflows to 0, and so does the quadrature.
-    """
-    if abs(dy) * (abs(y) + abs(dy)) <= 1.0:
-        return _INV_SQRT_2PI * math.exp(-0.5 * y * y) * _normal_density_ratio_integral(y, dy)
-    elif y >= 0.0:
-        return 0.5 * (math.erfc(y * _SQRT_HALF) - math.erfc((y + dy) * _SQRT_HALF))
-    else:
-        return 0.5 * (math.erfc(-(y + dy) * _SQRT_HALF) - math.erfc(-y * _SQRT_HALF))
+# `normal_cdf_difference(u, r)` returns ``Phi(r + u) - Phi(r)`` with full precision, also next to ``u = 0``, as the
+# module `cdf_difference` describes. For ``|r|`` above about 38, ``phi(r)`` underflows to 0, and so does the difference
+# next to ``u = 0``.
+normal_cdf_difference = make_cdf_difference(
+    support_type=SupportType.WHOLE_LINE,
+    log_density_ratio=normal_log_density_ratio,
+    log_density_derivative=normal_log_density_derivative,
+    density=normal_density,
+    cdf=normal_cdf,
+    cdf_complement=normal_cdf_complement,
+)
 
 
 @numba.njit
@@ -112,7 +116,7 @@ def normal_log_cdf(y: float) -> float:
       about -38.
     """
     if y > 0.0:
-        return math.log1p(-0.5 * math.erfc(y * _SQRT_HALF))
+        return math.log1p(-normal_cdf_complement(y))
     elif y >= _LOWEST_Y_OF_PLAIN_CDF:
         return math.log(normal_cdf(y))
     else:
@@ -138,50 +142,33 @@ def normal_log_cdf_derivative(y: float) -> float:
     if y < 0.0:
         return 1.0 / normal_mills_ratio(-y)
     else:
-        return _INV_SQRT_2PI * math.exp(-0.5 * y * y) / normal_cdf(y)
+        return normal_density(y) / normal_cdf(y)
 
 
 @numba.njit
-def normal_log_cdf_ratio(y: float, dy: float) -> float:
-    """Return ``log(Phi(y + dy)/Phi(y))``, with full precision next to ``dy = 0``.
+def normal_log_cdf_ratio(u: float, r: float) -> float:
+    """Return ``log(Phi(r + u)/Phi(r))``, with full precision next to ``u = 0``.
 
     The function computes the logarithm in 1 of 3 ways:
 
-    - from ``y = _LOWEST_Y_OF_PLAIN_CDF`` on, as ``log1p`` of `normal_cdf_difference` over ``Phi(y)``, unless that
+    - from ``r = _LOWEST_Y_OF_PLAIN_CDF`` on, as ``log1p`` of `normal_cdf_difference` over ``Phi(r)``, unless that
       argument lies below -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted;
-    - below `_LOWEST_Y_OF_PLAIN_CDF`, with ``Phi(y) = phi(y)*M(-y)``, where ``|dy|*(|y| + |dy|) <= 1``: the ratio minus
-      1 is the integral of ``exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, computed by the quadrature of
-      `normal_cdf_difference`, divided by ``M(-y)``;
+    - below `_LOWEST_Y_OF_PLAIN_CDF`, with ``Phi(r) = phi(r)*M(-r)``, where `is_density_ratio_integral_accurate` holds:
+      the ratio minus 1 is `density_ratio_integral`, the integral of ``phi(r + t)/phi(r)`` over ``t`` from 0 to ``u``,
+      divided by ``M(-r)``;
     - elsewhere below `_LOWEST_Y_OF_PLAIN_CDF`, as the difference of the 2 logarithms; those differ by about 1 or more.
       Where both arguments lie below `_LOWEST_Y_OF_PLAIN_CDF`, the difference of the logarithms of the 2 values of
-      ``phi`` is written exactly, as ``-dy*(2*y + dy)/2``.
+      ``phi`` is written exactly, as ``-u*(2*r + u)/2``.
     """
-    if y >= _LOWEST_Y_OF_PLAIN_CDF:
-        relative_change = normal_cdf_difference(y, dy) / normal_cdf(y)
+    if r >= _LOWEST_Y_OF_PLAIN_CDF:
+        relative_change = normal_cdf_difference(u, r) / normal_cdf(r)
         if relative_change > -0.5:
             return math.log1p(relative_change)
         else:
-            return normal_log_cdf(y + dy) - normal_log_cdf(y)
-    elif abs(dy) * (abs(y) + abs(dy)) <= 1.0:
-        return math.log1p(_normal_density_ratio_integral(y, dy) / normal_mills_ratio(-y))
-    elif y + dy < _LOWEST_Y_OF_PLAIN_CDF:
-        return -0.5 * dy * (2.0 * y + dy) + math.log(normal_mills_ratio(-(y + dy)) / normal_mills_ratio(-y))
+            return normal_log_cdf(r + u) - normal_log_cdf(r)
+    elif is_density_ratio_integral_accurate(normal_log_density_derivative, u, r, ()):
+        return math.log1p(density_ratio_integral(normal_log_density_ratio, u, r, ()) / normal_mills_ratio(-r))
+    elif r + u < _LOWEST_Y_OF_PLAIN_CDF:
+        return normal_log_density_ratio(u, r) + math.log(normal_mills_ratio(-(r + u)) / normal_mills_ratio(-r))
     else:
-        return normal_log_cdf(y + dy) - normal_log_cdf(y)
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-@numba.njit
-def _normal_density_ratio_integral(y: float, dy: float) -> float:
-    """Return the integral of ``exp(-y*t - t^2/2)`` over ``t`` from 0 to ``dy``, by Gauss-Legendre quadrature.
-
-    The integrand is ``phi(y + t)/phi(y)``; the quadrature keeps full precision where its exponent changes by at most
-    about 1, that is where ``|dy|*(|y| + |dy|) <= 1``.
-    """
-    total = 0.0
-    for i in range(len(_GAUSS_LEGENDRE_NODES)):
-        t = 0.5 * dy * (1.0 + _GAUSS_LEGENDRE_NODES[i])
-        total += _GAUSS_LEGENDRE_WEIGHTS[i] * math.exp(-y * t - 0.5 * t * t)
-    return 0.5 * dy * total
+        return normal_log_cdf(r + u) - normal_log_cdf(r)

@@ -13,7 +13,8 @@ A log-density ratio keeps full precision where its 2 positions are nearly equal:
 2 positions, which the caller computes with full precision.
 
 Some modules hold more of their distribution, such as its CDF. `owens_t_function` holds Owen's T function, which gives
-the CDF of the skew normal distribution.
+the CDF of the skew normal distribution. `cdf_difference` builds a distribution's CDF difference from its functions,
+with full precision where its 2 positions are nearly equal.
 """
 
 from .beta_distribution import beta_log_density, beta_log_density_derivative, beta_log_density_ratio
@@ -89,7 +90,9 @@ from .logit_normal_distribution import (
 )
 from .normal_distribution import (
     normal_cdf,
+    normal_cdf_complement,
     normal_cdf_difference,
+    normal_density,
     normal_log_cdf,
     normal_log_cdf_derivative,
     normal_log_cdf_plus_half_square,
@@ -182,7 +185,9 @@ __all__ = [
     "logit_normal_log_density_derivative",
     "logit_normal_log_density_ratio",
     "normal_cdf",
+    "normal_cdf_complement",
     "normal_cdf_difference",
+    "normal_density",
     "normal_log_cdf",
     "normal_log_cdf_derivative",
     "normal_log_cdf_plus_half_square",
