@@ -1,4 +1,5 @@
-"""Each distribution's log-density, its difference between 2 positions and its derivative agree with mpmath."""
+"""Each distribution's log-density, its difference between 2 positions and its derivative agree with mpmath, and so do
+the CDF functions of the distributions with half-line support."""
 
 import math
 
@@ -6,6 +7,10 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import distributions
+from tests.utils.math_functions.distributions.mpmath_cdf_differences import (
+    MPMATH_CDF_DIFFERENCES,
+    MPMATH_CDFS_AND_COMPLEMENTS,
+)
 from tests.utils.math_functions.distributions.mpmath_log_densities import (
     MPMATH_LOG_DENSITIES,
     MPMATH_LOG_NORMALIZING_CONSTANTS,
@@ -201,18 +206,23 @@ def test_the_normalizing_constants_name_every_distribution_with_a_normalized_den
     assert set(MPMATH_LOG_NORMALIZING_CONSTANTS) == prefixes
 
 
-@pytest.mark.parametrize("y", [-40.0, -1.5, 0.0, 0.7])
+# _NORMALIZED_DENSITY_POSITIONS holds the y-values of the normalized densities' test per kind of support, out to where
+# the normalized density itself may underflow to 0.
+_NORMALIZED_DENSITY_POSITIONS = {"whole line or circle": [-40.0, -1.5, 0.0, 0.7], "starts at 0": [1e-3, 0.7, 3.0, 40.0]}
+
+
 @pytest.mark.parametrize(
-    "prefix, shape",
+    "prefix, shape, y",
     [
-        pytest.param(prefix, shape, id=f"{prefix}-{shape}")
+        pytest.param(prefix, shape, y, id=f"{prefix}-{shape}-{y}")
         for prefix in MPMATH_LOG_NORMALIZING_CONSTANTS
         for shape in _CASES[prefix][1]
+        for y in _NORMALIZED_DENSITY_POSITIONS[_CASES[prefix][0]]
     ],
 )
 def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
-    """Each ``<prefix>_log_normalized_density`` is within 1e-14 of mpmath's, relatively, also at ``y = -40``, where the
-    normalized density itself may underflow to 0."""
+    """Each ``<prefix>_log_normalized_density`` is within 1e-14 of mpmath's, relatively, also where the normalized
+    density itself may underflow to 0."""
     # --- arrange ----------------------
     log_normalized_density = getattr(distributions, f"{prefix}_log_normalized_density")
     with mpmath.workdps(40):
@@ -225,3 +235,106 @@ def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=1e-14)
+
+
+# ==================================================================================================
+#  CDFs
+# ==================================================================================================
+# _CDF_CASES maps each distribution with half-line support, as `MPMATH_CDFS_AND_COMPLEMENTS` lists them, to its shape
+# tuples and its roots r. The roots reach both tails and the body. The shape tuples reach:
+# - a pole of the density at the support's end;
+# - a nearly normal shape;
+# - a shape with a power tail.
+_CDF_CASES = {
+    "gamma": ([(0.25,), (3.0,), (64.0,)], [1e-3, 0.5, 3.0, 60.0, 300.0]),
+    "chi_squared": ([(1.0,), (7.0,), (100.0,)], [1e-2, 0.5, 6.0, 100.0, 400.0]),
+    "log_normal": ([(0.01,), (0.3,), (2.0,)], [1e-6, 0.2, 0.99, 1.0, 3.0, 1e5]),
+    "weibull": ([(0.6,), (3.0,), (128.0,)], [1e-3, 0.4, 0.99, 1.0, 1.5, 30.0]),
+    "f_distribution": ([(1.0, 5.0), (10.0, 3.0), (1000.0, 1000.0)], [1e-4, 0.3, 1.0, 2.5, 1e4]),
+    "inverse_gaussian": ([(0.03,), (1.0,), (10000.0,)], [1e-3, 0.3, 0.99, 1.0, 1.8, 300.0]),
+    "inverse_gamma": ([(0.5,), (4.0,), (64.0,)], [5e-3, 0.02, 0.1, 2.0, 1e3]),
+    "log_logistic": ([(0.7,), (4.0,), (128.0,)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
+    "chi": ([(1.0,), (5.0,), (250.0,)], [1e-2, 0.4, 2.5, 15.8, 30.0]),
+}
+
+# _CDF_STEPS are the positions of y relative to the root, as multiples of r: next to the root, where the 2 values of the
+# CDF nearly cancel, and far from it on both sides.
+_CDF_STEPS = [1e-12, -1e-9, 1e-4, -0.01, 0.3, -0.45, -0.99, 3.0, 300.0]
+
+
+def _cdf_cases():
+    """Return a `pytest.param` per distribution, shape tuple and root whose density at the root is at least 2^-1000.
+
+    Below that density, no formula of category 2.11 takes the root.
+    """
+    params = []
+    for prefix, (shapes, roots) in _CDF_CASES.items():
+        log_normalized_density = getattr(distributions, f"{prefix}_log_normalized_density")
+        for shape in shapes:
+            for r in roots:
+                if log_normalized_density(r, *shape) >= -1000.0 * math.log(2.0):
+                    params.append(pytest.param(prefix, shape, r, id=f"{prefix}-{shape}-{r}"))
+    return params
+
+
+def test_the_cdf_tables_name_every_distribution_with_a_cdf_difference():
+    """`MPMATH_CDF_DIFFERENCES` names exactly the distributions whose module defines a CDF difference, and `_CDF_CASES`
+    exactly those of `MPMATH_CDFS_AND_COMPLEMENTS`."""
+    # --- arrange ----------------------
+    prefixes = {
+        name.removesuffix("_cdf_difference") for name in distributions.__all__ if name.endswith("_cdf_difference")
+    }
+
+    # --- act / assert -----------------
+    assert set(MPMATH_CDF_DIFFERENCES) == prefixes
+    assert set(_CDF_CASES) == set(MPMATH_CDFS_AND_COMPLEMENTS)
+
+
+@pytest.mark.parametrize("prefix, shape, r", _cdf_cases())
+def test_cdf_and_its_complement_agree_with_mpmath(prefix, shape, r):
+    """The CDF and its complement are each within 1e-12 of mpmath's, relatively, also where they are small."""
+    # --- arrange ----------------------
+    cdf = getattr(distributions, f"{prefix}_cdf")
+    cdf_complement = getattr(distributions, f"{prefix}_cdf_complement")
+    mpmath_cdf, mpmath_cdf_complement = MPMATH_CDFS_AND_COMPLEMENTS[prefix]
+    with mpmath.workdps(60):
+        expected = float(mpmath_cdf(mpmath.mpf(r), *shape))
+        expected_complement = float(mpmath_cdf_complement(mpmath.mpf(r), *shape))
+
+    # --- act / assert -----------------
+    assert cdf(r, *shape) == pytest.approx(expected, rel=1e-12, abs=1e-300)
+    assert cdf_complement(r, *shape) == pytest.approx(expected_complement, rel=1e-12, abs=1e-300)
+
+
+@pytest.mark.parametrize("prefix, shape, r", _cdf_cases())
+def test_cdf_difference_agrees_with_mpmath(prefix, shape, r):
+    """The CDF difference ``F(y) - F(r)`` is within 1e-12 of mpmath's, relatively, next to the root, where subtracting
+    the 2 values of the CDF in float64 would cancel every digit, and far from it on both sides; at ``y = r`` it is 0."""
+    # --- arrange ----------------------
+    cdf_difference = getattr(distributions, f"{prefix}_cdf_difference")
+    mpmath_cdf_difference = MPMATH_CDF_DIFFERENCES[prefix]
+
+    # --- act / assert -----------------
+    assert cdf_difference(r, 0.0, r, *shape) == 0.0
+    for step in _CDF_STEPS:
+        y = r * (1.0 + step)
+        u = y - r
+        with mpmath.workdps(60):
+            expected = float(mpmath_cdf_difference(mpmath.mpf(r), mpmath.mpf(y), *shape))
+        assert cdf_difference(y, u, r, *shape) == pytest.approx(expected, rel=1e-12, abs=1e-300), y
+
+
+@pytest.mark.parametrize(
+    "function, args, expected",
+    [
+        pytest.param(distributions.weibull_cdf, (0.0, 2.0), 0.0, id="weibull-cdf-at-0"),
+        pytest.param(distributions.weibull_cdf_complement, (1e300, 10.0), 0.0, id="weibull-complement-overflow"),
+        pytest.param(
+            distributions.weibull_cdf_difference, (1e300, 1e300, 1.0, 10.0), math.exp(-1.0), id="weibull-difference"
+        ),
+    ],
+)
+def test_weibull_cdf_functions_take_their_limits_where_the_power_is_0_or_overflows(function, args, expected):
+    """Where ``y^k`` is 0 or overflows, the Weibull CDF functions return their limits and do not raise."""
+    # --- act / assert -----------------
+    assert function(*args) == expected

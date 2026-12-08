@@ -105,3 +105,9 @@ CDF_DIFFERENCE_NOTE = (
     r"precision; further from the root, as the difference of 2 tail probabilities on the root's side: of $\fn{F}$ "
     r"where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
 )
+
+# These are the extra conditions, on top of `CDF_PARAM_CONDITIONS`, of a CDF whose support has an end.
+CDF_SUPPORT_END_PARAM_CONDITIONS = (r"the interval lies inside the support of the distribution",)
+
+# This is the note of every CDF formula whose support has an end, on the values of F past an end.
+CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."

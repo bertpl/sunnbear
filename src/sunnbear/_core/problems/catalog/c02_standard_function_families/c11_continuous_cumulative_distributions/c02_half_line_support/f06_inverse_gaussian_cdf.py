@@ -1,0 +1,159 @@
+"""This formula is the inverse Gaussian CDF minus its value at the root, ``F(y) - F(r)``, with mean 1."""
+
+import math
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    CDF_DIFFERENCE_NOTE,
+    CDF_PARAM_CONDITIONS,
+    CDF_SUPPORT_END_NOTE,
+    CDF_SUPPORT_END_PARAM_CONDITIONS,
+    DOMAIN_AWARE_NOTE,
+    DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
+    INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAMS,
+    domain_aware_position_and_offsets,
+    interval_around_root,
+    is_distribution_param_tuple_valid,
+)
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+)
+from sunnbear._core.utils.math_functions import (
+    inverse_gaussian_cdf,
+    inverse_gaussian_cdf_complement,
+    inverse_gaussian_cdf_difference,
+    inverse_gaussian_log_normalized_density,
+)
+
+from .helpers import HalfLineRecipeSpec, half_line_recipes
+
+
+class InverseGaussianCDF(Formula):
+    """`InverseGaussianCDF` is ``F(y) - F(r)``, with ``F`` the CDF of the inverse Gaussian distribution with mean 1.
+
+    ``F(y) = Phi(z1) + exp(2*lambda)*Phi(-z2)``, with ``Phi`` the standard normal CDF, ``z1 = sqrt(lambda/y)*(y - 1)``
+    and ``z2 = sqrt(lambda/y)*(y + 1)``; ``lambda_`` is the shape. Category 2.11's docstring describes the form and the
+    other parameters.
+    """
+
+    number = (2, 11, 2, 6)
+    name = "Inverse Gaussian CDF"
+    params = (
+        FormulaParam(
+            "lambda_",
+            latex_symbol=r"\lambda",
+            meaning=(
+                "The shape, with the mean at 1: a rise next to the support's end and a long tail for a small value, a "
+                "nearly normal rise around 1 for a large one."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (
+                r"\fn{F}(\x)",
+                r"\Phi\left(\sqrt{\frac{\param{lambda_}}{\x}} (\x - 1)\right) + e^{2 \param{lambda_}} "
+                r"\Phi\left(-\sqrt{\frac{\param{lambda_}}{\x}} (\x + 1)\right)",
+            ),
+            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        ),
+        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
+        interval=INTERVAL_AROUND_ROOT_LATEX,
+        summary=(
+            r"The inverse Gaussian CDF, a rise from 0 to 1 that is flat at the support's end, skewed with a long tail "
+            r"or nearly normal by its shape, shifted down by its value at the root."
+        ),
+        notes=(
+            r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the "
+            r"standard normal distribution. The 2nd term of $\fn{F}$ is computed with the Mills ratio "
+            r"$\Phi(-z) / \Phi'(z)$, so that $e^{2 \param{lambda_}}$ does not overflow.",
+            CDF_DIFFERENCE_NOTE,
+            DOMAIN_AWARE_NOTE,
+            DOMAIN_AWARE_OFFSET_NOTE,
+            CDF_SUPPORT_END_NOTE,
+        ),
+        param_conditions=(r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+
+        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        """
+        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < y < math.inf:
+            return inverse_gaussian_cdf_difference(y, u, r, lambda_)
+        elif y <= 0.0:
+            return -inverse_gaussian_cdf(r, lambda_)
+        else:
+            return inverse_gaussian_cdf_complement(r, lambda_)
+
+    def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*r, r + d2*r]``."""
+        return interval_around_root(r, d1, d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 4 recipes of the module `helpers`; the step recipe's large ``lambda_`` needs a fine ``r`` step."""
+        lambda_axis = ParamAxis("lambda_", -1.5, 2.0, 0.05, ParamNotation.POW10)
+        return half_line_recipes(
+            body=HalfLineRecipeSpec(
+                shape_axes=(ParamAxis("lambda_", -1.5, 1.0, 0.05, ParamNotation.POW10),),
+                log10_range_of_r=(-1.5, 0.6),
+                n_tuples=120,
+            ),
+            lower_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(-3.0, -0.2), n_tuples=100),
+            upper_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(0.1, 3.0), n_tuples=100),
+            step=HalfLineRecipeSpec(
+                shape_axes=(ParamAxis("lambda_", 2.0, 4.0, 0.05, ParamNotation.POW10),),
+                log10_range_of_r=(-0.15, 0.1),
+                n_tuples=180,
+                log10_step_of_r=0.005,
+            ),
+        )
+
+    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if not lambda_ > 0.0:
+            return False
+        else:
+            return is_distribution_param_tuple_valid(
+                self._compiled_formula(),
+                (lambda_, r, d1, d2),
+                interval=self.interval_bounds(lambda_, r, d1, d2),
+                log_density_at_root=inverse_gaussian_log_normalized_density(r, lambda_),
+                support=(0.0, math.inf),
+            )
+
+    test_cases = (
+        FormulaTestCase.value(params={"lambda_": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
+        # at lambda = 1/2, F(1) - F(1/2) = Phi(0) + e*Phi(-sqrt(2)) - Phi(-1/2) - e*Phi(-3/2), at c = -1: y = x - c
+        FormulaTestCase.value(
+            params={"lambda_": 0.5, "r": 0.5, "d1": 0.5, "d2": 2.0},
+            x=0.0,
+            c=-1.0,
+            expected=(
+                0.5 * math.erfc(0.0)
+                + 0.5 * math.e * math.erfc(1.0)
+                - 0.5 * math.erfc(0.5 * math.sqrt(0.5))
+                - 0.5 * math.e * math.erfc(1.5 * math.sqrt(0.5))
+            ),
+            rtol=1e-13,
+        ),
+        FormulaTestCase.invalid(params={"lambda_": 0.0, "r": 1.0, "d1": 0.5, "d2": 0.5}),  # lambda <= 0
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.0, "d1": 1.5, "d2": 0.5}),  # the lower bound below 0
+        # the density at the root below 2^-1000
+        FormulaTestCase.invalid(params={"lambda_": 1000.0, "r": 10.0, "d1": 0.1, "d2": 0.1}),
+        FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
+    )

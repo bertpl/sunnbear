@@ -1,7 +1,12 @@
-"""This module holds the log-density functions of the Weibull distribution.
+"""This module holds the functions of the Weibull distribution: its log-density, its CDF and the CDF's difference.
 
-The functions use ``p(y) = y^(k - 1)*exp(-y^k)`` for ``y > 0``, the density without its normalizing constant ``k``,
-with ``k`` the shape: next to the support's end 0, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``.
+The log-density functions use ``p(y) = y^(k - 1)*exp(-y^k)`` for ``y > 0``, the density without its normalizing constant
+``k``, with ``k`` the shape: next to the support's end 0, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``.
+`weibull_log_normalized_density` is the logarithm of the normalized density.
+
+The CDF is ``1 - exp(-y^k)``. The difference of 2 values of the CDF is ``exp(-r^k)*(1 - exp(-(y^k - r^k)))``, an exact
+identity in which no 2 nearly equal values are subtracted, with ``y^k - r^k`` written so that it keeps full precision
+next to ``y = r``.
 """
 
 import math
@@ -30,24 +35,16 @@ def weibull_log_density(y: float, k: float) -> float:
 
 @numba.njit
 def weibull_log_density_ratio(y: float, u: float, r: float, k: float) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+    """Return ``log p(y) - log p(r) = (k - 1)*log(y/r) - (y^k - r^k)``, with full precision next to ``u = y - r = 0``.
 
-    With ``v = log(y/r)``, the ratio is ``(k - 1)*v - r^k*expm1(k*v)``: the 2nd term is ``y^k - r^k``, written so that
-    it keeps full precision next to ``y = r``; where ``y^k`` exceeds ``2*r^k``, the 2 powers are subtracted, which loses
-    at most 1 bit.
-
-    Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity.
-    `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity. `u` is
+    ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    if k * math.log(y) > _LOG_LARGEST_FLOAT:
+    power_difference = _power_difference(y, u, r, k)
+    if power_difference == math.inf:
         return -math.inf
     else:
-        log_y_over_r = log_position_ratio(y, u, r)
-        if k * log_y_over_r <= _LOG_2:
-            power_difference = math.exp(k * math.log(r)) * math.expm1(k * log_y_over_r)
-        else:
-            power_difference = math.exp(k * math.log(y)) - math.exp(k * math.log(r))
-        return (k - 1.0) * log_y_over_r - power_difference
+        return (k - 1.0) * log_position_ratio(y, u, r) - power_difference
 
 
 @numba.njit
@@ -58,3 +55,62 @@ def weibull_log_density_derivative(y: float, k: float) -> float:
         return -math.inf
     else:
         return ((k - 1.0) - k * math.exp(k * log_y)) / y
+
+
+@numba.njit
+def weibull_log_normalized_density(y: float, k: float) -> float:
+    """Return the logarithm of the normalized density, ``log p(y) + log(k)``, for ``y > 0``."""
+    return weibull_log_density(y, k) + math.log(k)
+
+
+@numba.njit
+def weibull_cdf(y: float, k: float) -> float:
+    """Return the CDF ``1 - exp(-y^k)``, for ``y >= 0``, with full precision also where it is small."""
+    return -math.expm1(-_power(y, k))
+
+
+@numba.njit
+def weibull_cdf_complement(y: float, k: float) -> float:
+    """Return ``1 - F(y) = exp(-y^k)``, for ``y >= 0``."""
+    return math.exp(-_power(y, k))
+
+
+@numba.njit
+def weibull_cdf_difference(y: float, u: float, r: float, k: float) -> float:
+    """Return ``F(y) - F(r) = -exp(-r^k)*expm1(-(y^k - r^k))``, for ``y > 0``, with full precision next to ``u = 0``.
+
+    Both factors keep their relative precision: ``expm1`` next to the root, and ``exp(-r^k)`` in the upper tail, where
+    the CDF's complement is small.
+
+    Below the root, ``-expm1(-(y^k - r^k))`` is at most ``exp(r^k)``, so the caller keeps ``r^k`` below the logarithm of
+    the largest float. `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    """
+    return -math.exp(-_power(r, k)) * math.expm1(-_power_difference(y, u, r, k))
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+@numba.njit
+def _power(y: float, k: float) -> float:
+    """Return ``y^k`` for ``y >= 0``, or infinity where it overflows."""
+    if y == 0.0:
+        return 0.0
+    elif k * math.log(y) > _LOG_LARGEST_FLOAT:
+        return math.inf
+    else:
+        return math.exp(k * math.log(y))
+
+
+@numba.njit
+def _power_difference(y: float, u: float, r: float, k: float) -> float:
+    """Return ``y^k - r^k``, with full precision next to ``u = y - r = 0``, or infinity where ``y^k`` overflows.
+
+    With ``v = log(y/r)``, the difference is ``r^k*expm1(k*v)``; where ``y^k`` exceeds ``2*r^k``, the 2 powers are
+    subtracted, which loses at most 1 bit.
+    """
+    log_y_over_r = log_position_ratio(y, u, r)
+    if k * log_y_over_r <= _LOG_2:
+        return _power(r, k) * math.expm1(k * log_y_over_r)
+    else:
+        return _power(y, k) - _power(r, k)
