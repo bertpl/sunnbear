@@ -35,9 +35,6 @@ class VonMisesDensity(Formula):
 
     ``p`` takes its mode, 1, at 0. ``kappa`` is the concentration: a flat wave when small, a narrow bell around the
     mode when large. The category's docstring describes the form and the other parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `von_mises_log_density_ratio`.
     """
 
     number = (2, 10, 3, 2)

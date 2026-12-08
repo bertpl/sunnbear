@@ -1,13 +1,14 @@
 """This package holds the real functions that a formula may call besides those of `math`.
 
-They live in 3 subpackages and 1 module:
+They live in these subpackages and module:
 
-- `elementary`: elementary functions that `math` lacks;
+- `elementary_functions`: elementary functions that `math` lacks;
 - `special_functions`: Bessel functions and the regularized incomplete gamma and beta functions;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
 - `noise`: pseudo-random noise, a function of x alone.
 
-The package re-exports every public function of them, so that a formula imports from 1 place.
+The package re-exports every public function of the 3 subpackages and of `noise`, so that a formula imports from 1
+place.
 """
 
 from .distributions import (
@@ -97,9 +98,8 @@ from .distributions import (
     wrapped_cauchy_log_density,
     wrapped_cauchy_log_density_derivative,
     wrapped_cauchy_log_density_ratio,
-    wrapped_cauchy_reciprocal_density,
 )
-from .elementary import abs_value_difference, expm1_minus_argument, log1p_minus_argument, real_root, sign
+from .elementary_functions import abs_value_difference, expm1_minus_argument, log1p_minus_argument, real_root, sign
 from .noise import normal_noise, uniform_noise
 from .special_functions import (
     bessel_j0,
@@ -214,5 +214,4 @@ __all__ = [
     "wrapped_cauchy_log_density",
     "wrapped_cauchy_log_density_derivative",
     "wrapped_cauchy_log_density_ratio",
-    "wrapped_cauchy_reciprocal_density",
 ]

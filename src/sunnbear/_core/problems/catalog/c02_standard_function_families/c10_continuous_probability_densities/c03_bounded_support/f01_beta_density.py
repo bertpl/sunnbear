@@ -40,9 +40,6 @@ class BetaDensity(Formula):
     The support is ``[0, 1]``. ``alpha`` and ``beta`` set the behavior at the lower and the upper end: a pole where the
     parameter is below 1, a zero where it is above 1. The category's docstring describes the form and the other
     parameters.
-
-    With ``y``, ``1 - y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes
-    ``p(r)*expm1(D)``, with ``D = log p(y) - log p(r)`` from `beta_log_density_ratio`.
     """
 
     number = (2, 10, 3, 1)

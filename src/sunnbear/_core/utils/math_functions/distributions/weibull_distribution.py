@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the Weibull distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(k - 1)*exp(-y^k)`` for ``y > 0``, the density without its normalizing constant ``k``,
+The functions use ``p(y) = y^(k - 1)*exp(-y^k)`` for ``y > 0``, the density without its normalizing constant ``k``,
 with ``k`` the shape: next to the support's end 0, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``.
 """
 
@@ -36,7 +34,9 @@ def weibull_log_density_ratio(y: float, u: float, r: float, k: float) -> float:
 
     With ``v = log(y/r)``, the ratio is ``(k - 1)*v - r^k*expm1(k*v)``: the 2nd term is ``y^k - r^k``, written so that
     it keeps full precision next to ``y = r``; where ``y^k`` exceeds ``2*r^k``, the 2 powers are subtracted, which loses
-    at most 1 bit. Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity.
+    at most 1 bit.
+
+    Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity.
     `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
     if k * math.log(y) > _LOG_LARGEST_FLOAT:

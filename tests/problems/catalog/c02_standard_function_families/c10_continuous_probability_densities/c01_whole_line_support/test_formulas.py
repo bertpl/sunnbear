@@ -9,7 +9,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_DISTRIBUTIONS`.
+# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DENSITIES`.
 _DISTRIBUTIONS = {
     (2, 10, 1, 1): "normal",
     (2, 10, 1, 2): "students_t",
@@ -23,7 +23,7 @@ _DISTRIBUTIONS = {
 }
 
 
-def test_the_log_densities_name_every_formula_with_whole_line_support():
+def test_the_distributions_name_every_formula_with_whole_line_support():
     """`_DISTRIBUTIONS` names exactly the formulas of category 2.10.1."""
     # --- act --------------------------
     formula_numbers_in_category = {
@@ -79,6 +79,6 @@ def test_formula_agrees_with_mpmath(formula_number):
                     log_density_at_root = log_density(mpmath.mpf(r), *shape_values)
                     # The expected value is p(r)*expm1(log p(y) - log p(r)), so that 60 digits suffice where the level
                     # is close to 1.
-                    log_ratio = log_density(mpmath.mpf(x) - c, *shape_values) - log_density_at_root
-                    expected = float(mpmath.exp(log_density_at_root) * mpmath.expm1(log_ratio))
+                    log_density_ratio = log_density(mpmath.mpf(x) - c, *shape_values) - log_density_at_root
+                    expected = float(mpmath.exp(log_density_at_root) * mpmath.expm1(log_density_ratio))
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=1e-300), (candidate.id, x)

@@ -1,10 +1,10 @@
 """This module holds the log-density functions of the exponentially modified Gaussian (EMG) distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
+The functions use ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)``: the density of a standard normal variable
+plus an exponential one of rate ``lambda``, at ``mu = 0`` and ``sigma = 1``, without its factor ``lambda``; ``Phi`` and
+``phi`` are the CDF and the density of the standard normal distribution.
 
-The functions take ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)``: the density of a standard normal variable
-plus an exponential one of rate ``lambda``, at ``mu = 0`` and ``sigma = 1``, without its factor ``lambda``; ``Phi`` is
-the CDF of the standard normal distribution. The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of
+The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of
 a large argument times a tiny ``erfc``.
 """
 

@@ -38,7 +38,7 @@ SOFTWARE.
 
 - **Used in:** the package `src/sunnbear/_core/utils/math_functions/`, whose functions below are ported from this C++ code:
   - `special_functions/bessel.py`: the Bessel functions `bessel_j0`, `bessel_j1`, `bessel_y0` and `bessel_y1`;
-  - `elementary/elementary_functions.py`: `log1p_minus_argument`;
+  - `elementary_functions/elementary_functions.py`: `log1p_minus_argument`;
   - `special_functions/incomplete_gamma.py`, with the table of `special_functions/incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
   - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta` and `regularized_incomplete_beta_complement`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:

@@ -39,9 +39,6 @@ class LogitNormalDensity(Formula):
     ``p(y) = exp(-(logit(y) - mu)^2/(2*sigma^2))/(y*(1 - y))``: ``logit(y) = log(y/(1 - y))`` is normally distributed
     with mean ``mu`` and standard deviation ``sigma``. ``p`` is flat to all orders at both ends. The category's
     docstring describes the form and the other parameters.
-
-    With ``y``, ``1 - y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes
-    ``p(r)*expm1(D)``, with ``D = log p(y) - log p(r)`` from `logit_normal_log_density_ratio`.
     """
 
     number = (2, 10, 3, 3)

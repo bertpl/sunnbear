@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the Gumbel distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-y - e^-y)``, the density, which needs no normalizing constant. It falls doubly
+The functions use ``p(y) = exp(-y - e^-y)``, the density, which needs no normalizing constant. It falls doubly
 exponentially on the left and exponentially on the right of its mode at 0.
 """
 
@@ -11,7 +9,7 @@ import sys
 
 import numba
 
-from sunnbear._core.utils.math_functions.elementary import expm1_minus_argument
+from sunnbear._core.utils.math_functions.elementary_functions import expm1_minus_argument
 
 # Where ``-y`` exceeds this value, ``e^-y`` overflows.
 _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)

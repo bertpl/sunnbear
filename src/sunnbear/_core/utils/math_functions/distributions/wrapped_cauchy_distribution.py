@@ -3,9 +3,11 @@
 They are the log-density, its difference between 2 positions and its derivative, and the difference of the density
 itself between 2 positions.
 
-The functions take ``p(y) = 1/(sinh(gamma/2)^2 + sin(y/2)^2)``, the density without its normalizing constant, with its
+The functions use ``p(y) = 1/(sinh(gamma/2)^2 + sin(y/2)^2)``, the density without its normalizing constant, with its
 mode at 0. ``gamma`` is the scale of the Cauchy density that ``p`` wraps around the circle: a narrow peak when small, a
-flat wave when large. The identity ``sin(y/2)^2 - sin(r/2)^2 = sin(u/2)*sin(r + u/2)``, with ``u = y - r``, gives the
+flat wave when large.
+
+The identity ``sin(y/2)^2 - sin(r/2)^2 = sin(u/2)*sin(r + u/2)``, with ``u = y - r``, gives the
 ratio and the difference of 2 values of ``p`` with full precision next to ``u = 0``.
 """
 

@@ -40,9 +40,6 @@ class ChiSquaredDensity(Formula):
 
     ``nu`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(nu/2 - 1)``, a pole for
     ``nu < 2``. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `chi_squared_log_density_ratio`.
     """
 
     number = (2, 10, 2, 2)

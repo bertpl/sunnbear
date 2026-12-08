@@ -1,10 +1,10 @@
 """This module holds the log-density functions of the logit-normal distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-(logit(y) - mu)^2/(2*sigma^2))/(y*(1 - y))`` for ``0 < y < 1``, the density without
+The functions use ``p(y) = exp(-(logit(y) - mu)^2/(2*sigma^2))/(y*(1 - y))`` for ``0 < y < 1``, the density without
 its normalizing constant: ``logit(y) = log(y/(1 - y))`` is normally distributed with mean ``mu`` and standard deviation
-``sigma``. ``p`` is flat to all orders at both ends. Each function takes ``1 - y`` as an argument of its own, which the
+``sigma``. ``p`` is flat to all orders at both ends.
+
+Each function takes ``1 - y`` as an argument of its own, which the
 caller computes with full precision next to the upper end.
 """
 
@@ -36,6 +36,7 @@ def logit_normal_log_density_ratio(
     With ``v1 = log(y/r)``, ``v2 = log((1 - y)/(1 - r))`` and ``w = logit(r) - mu``, the ratio is
     ``-(v1 - v2)*(v1 - v2 + 2*w)/(2*sigma^2) - v1 - v2``: ``v1 - v2`` is ``logit(y) - logit(r)``, and the product is
     ``(logit(y) - mu)^2 - (logit(r) - mu)^2``, written so that it keeps full precision next to ``y = r``.
+
     `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller computes with full precision there.
     """
     v1 = log_position_ratio(y, u, r)

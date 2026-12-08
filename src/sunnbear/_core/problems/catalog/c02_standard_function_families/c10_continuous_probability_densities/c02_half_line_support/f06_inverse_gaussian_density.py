@@ -39,9 +39,6 @@ class InverseGaussianDensity(Formula):
     ``p`` is the inverse Gaussian density with mean 1, flat to all orders at the support's end. ``lambda_`` is the
     shape: a small value puts the mode next to the support's end, with a long tail; a large value gives a nearly normal
     bell around 1. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `inverse_gaussian_log_density_ratio`.
     """
 
     number = (2, 10, 2, 6)

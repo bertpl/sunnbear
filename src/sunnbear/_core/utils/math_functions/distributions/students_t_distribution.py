@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the Student's t distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``, the density without its normalizing constant, with ``nu``
+The functions use ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``, the density without its normalizing constant, with ``nu``
 the degrees of freedom: its tails fall as ``|y|^(-nu - 1)``.
 """
 

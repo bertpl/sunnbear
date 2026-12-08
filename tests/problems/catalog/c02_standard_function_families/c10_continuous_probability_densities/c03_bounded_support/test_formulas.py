@@ -9,7 +9,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DISTRIBUTIONS`, and to its
+# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DENSITIES`, and to its
 # support's upper end at its shape parameters, or None for a periodic density, which c only shifts.
 _DISTRIBUTIONS = {
     (2, 10, 3, 1): ("beta", lambda alpha, beta: 1.0),
@@ -33,7 +33,7 @@ def _position(x: float, c: float, r: float, upper_end: float | None):
         return e - (e - x) * (e - r) / (e - r - c)
 
 
-def test_the_densities_name_every_formula_with_bounded_support():
+def test_the_distributions_name_every_formula_with_bounded_support():
     """`_DISTRIBUTIONS` names exactly the formulas of category 2.10.3."""
     # --- act --------------------------
     formula_numbers_in_category = {

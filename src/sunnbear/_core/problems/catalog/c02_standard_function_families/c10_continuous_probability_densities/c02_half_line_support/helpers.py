@@ -1,4 +1,4 @@
-"""This module holds the recipes that the densities with half-line support share."""
+"""This module holds the shared recipes of the densities with half-line support."""
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 

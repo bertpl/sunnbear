@@ -1,9 +1,8 @@
 """This module holds the log-density functions of the skew normal distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-y^2/2)*Phi(alpha*y)``, the density without its normalizing constant
-``2/sqrt(2*pi)``, with ``Phi`` the CDF of the standard normal distribution and ``alpha`` the skewness: the normal
+The functions use ``p(y) = exp(-y^2/2)*Phi(alpha*y)``, the density without its normalizing constant
+``2/sqrt(2*pi)``, with ``Phi`` and ``phi`` the CDF and the density of the standard normal distribution, and
+``alpha`` the skewness: the normal
 density at 0, the half-normal density as it grows.
 """
 

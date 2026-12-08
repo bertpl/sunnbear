@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the inverse Gaussian distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(-3/2)*exp(-lambda*(y - 1)^2/(2*y))`` for ``y > 0``, the density with mean 1 without its
+The functions use ``p(y) = y^(-3/2)*exp(-lambda*(y - 1)^2/(2*y))`` for ``y > 0``, the density with mean 1 without its
 normalizing constant, flat to all orders at the support's end 0. ``lambda`` is the shape: a small value puts the mode
 next to the support's end, with a long tail; a large value gives a nearly normal bell around 1.
 """
@@ -24,7 +22,9 @@ def inverse_gaussian_log_density(y: float, lambda_: float) -> float:
 def inverse_gaussian_log_density_ratio(y: float, u: float, r: float, lambda_: float) -> float:
     """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
 
-    The ratio is ``-3/2*log(y/r) - lambda/2*u*(1 - 1/(r*y))``. Its 2nd term is ``-lambda/2`` times
+    The ratio is ``-3/2*log(y/r) - lambda/2*u*(1 - 1/(r*y))``.
+
+    Its 2nd term is ``-lambda/2`` times
     ``(y - 1)^2/y - (r - 1)^2/r``, written as a multiple of ``u``: next to ``y = r``, the 2 quotients are nearly equal,
     and subtracting them would cancel their leading digits. `u` is ``y - r``, which the caller computes with full
     precision there.

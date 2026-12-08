@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the log-logistic distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(beta - 1)/(1 + y^beta)^2`` for ``y > 0``, the density without its normalizing constant
+The functions use ``p(y) = y^(beta - 1)/(1 + y^beta)^2`` for ``y > 0``, the density without its normalizing constant
 ``beta``, with ``beta`` the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end 0, a pole for
 ``beta < 1``, and as ``y^(-beta - 1)`` in its tail. ``log(1 + y^beta)`` is softplus of ``beta*log(y)``.
 """
@@ -35,7 +33,8 @@ def log_logistic_log_density_ratio(y: float, u: float, r: float, beta: float) ->
         softplus_change = softplus_difference(beta * math.log(r), beta * log_y_over_r)
     else:
         # expm1(beta*log_y_over_r) in softplus_difference can overflow here; this far from the root, the plain
-        # subtraction loses at most about 8 bits within the recipes' ranges of beta and r
+        # subtraction loses at most about 8 bits within the ranges of beta and r in the log-logistic density formula's
+        # recipes
         softplus_change = softplus(beta * math.log(y)) - softplus(beta * math.log(r))
     return (beta - 1.0) * log_y_over_r - 2.0 * softplus_change
 

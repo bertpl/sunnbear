@@ -1,4 +1,4 @@
-"""This module holds the recipes that the densities with bounded support share.
+"""This module holds the shared recipes of the densities with bounded support.
 
 The category's docstring describes the interval of each kind of density.
 """

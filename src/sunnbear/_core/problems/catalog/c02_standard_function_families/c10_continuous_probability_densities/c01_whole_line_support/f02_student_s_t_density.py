@@ -31,9 +31,6 @@ class StudentsTDensity(Formula):
 
     ``nu`` is the degrees of freedom: the tails fall as ``|y|^(-nu - 1)``. The category's docstring describes the form
     and the other parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `students_t_log_density_ratio`.
     """
 
     number = (2, 10, 1, 2)

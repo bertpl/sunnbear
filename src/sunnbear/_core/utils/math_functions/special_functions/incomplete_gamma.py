@@ -43,7 +43,7 @@ import sys
 
 import numba
 
-from sunnbear._core.utils.math_functions.elementary import log1p_minus_argument
+from sunnbear._core.utils.math_functions.elementary_functions import log1p_minus_argument
 
 from .incomplete_gamma_asymptotic_coefficients import ASYMPTOTIC_SERIES_COEFFICIENTS
 

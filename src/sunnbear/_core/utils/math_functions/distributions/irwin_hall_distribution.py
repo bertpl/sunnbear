@@ -1,9 +1,11 @@
-"""This module holds the log-density functions of the Irwin-Hall distribution.
+"""This module holds the density and log-density functions of the Irwin-Hall distribution.
 
-They are the density and its difference between 2 positions, and the log-density, its difference between 2 positions
-and its derivative.
+They are:
 
-The functions take ``p = M_n``, the density of the sum of ``n`` independent random variables uniform on ``[0, 1]``,
+- the density and its difference between 2 positions;
+- the log-density, its difference between 2 positions and its derivative.
+
+The functions use ``p = M_n``, the density of the sum of ``n`` independent random variables uniform on ``[0, 1]``,
 on the support ``[0, n]``. ``M_n`` is a polynomial of degree ``n - 1`` between each 2 consecutive integers; those
 integers are its knots, where its ``(n - 1)``th derivative jumps.
 

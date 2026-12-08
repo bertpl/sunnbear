@@ -23,9 +23,6 @@ class LogisticDensity(Formula):
     """`LogisticDensity` is ``p(x - c) - p(r)``, with ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``.
 
     The category's docstring describes the form and its parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `logistic_log_density_ratio`.
     """
 
     number = (2, 10, 1, 4)

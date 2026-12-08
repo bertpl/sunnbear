@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the generalized normal distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-|y|^beta)``, the density without its normalizing constant, with ``beta`` the
+The functions use ``p(y) = exp(-|y|^beta)``, the density without its normalizing constant, with ``beta`` the
 exponent: a cusp below 1, the Laplace density at 1, the normal density at 2, and a flat top as it grows.
 """
 
@@ -11,7 +9,7 @@ import sys
 
 import numba
 
-from sunnbear._core.utils.math_functions.elementary import abs_value_difference, sign
+from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference, sign
 
 # Where ``beta*log|y|`` exceeds this value, ``|y|^beta`` overflows.
 _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)

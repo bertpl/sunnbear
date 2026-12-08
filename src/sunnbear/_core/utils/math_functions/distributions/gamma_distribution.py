@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the gamma distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(k - 1)*exp(-y)`` for ``y > 0``, the density without its normalizing constant
+The functions use ``p(y) = y^(k - 1)*exp(-y)`` for ``y > 0``, the density without its normalizing constant
 ``1/Gamma(k)``, with ``k`` the shape: next to the support's end 0, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``.
 """
 

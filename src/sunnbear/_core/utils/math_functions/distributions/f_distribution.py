@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the F distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(nu1/2 - 1)*(1 + nu1*y/nu2)^(-(nu1 + nu2)/2)`` for ``y > 0``, the density without its
+The functions use ``p(y) = y^(nu1/2 - 1)*(1 + nu1*y/nu2)^(-(nu1 + nu2)/2)`` for ``y > 0``, the density without its
 normalizing constant, with ``nu1`` and ``nu2`` the degrees of freedom of the numerator and the denominator: next to
 the support's end 0, ``p`` behaves as ``y^(nu1/2 - 1)``, a pole for ``nu1 < 2``, and its tail falls as
 ``y^(-nu2/2 - 1)``.

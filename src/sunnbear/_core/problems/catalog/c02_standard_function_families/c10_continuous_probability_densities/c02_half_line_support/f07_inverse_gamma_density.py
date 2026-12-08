@@ -38,9 +38,6 @@ class InverseGammaDensity(Formula):
 
     ``alpha`` is the shape: the tail falls as ``y^(-alpha - 1)``, and the mode lies at ``1/(alpha + 1)``. ``p`` is flat
     to all orders at the support's end. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `inverse_gamma_log_density_ratio`.
     """
 
     number = (2, 10, 2, 7)

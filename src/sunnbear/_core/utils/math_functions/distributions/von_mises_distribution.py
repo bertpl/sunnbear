@@ -3,9 +3,9 @@
 The distribution has the density ``exp(kappa*cos(x))/(2*pi*I_0(kappa))`` on ``[-pi, pi]``, with mean 0, a
 concentration ``kappa >= 0`` and ``I_0`` the modified Bessel function of order 0. Its CDF has no closed form.
 
-The log-density functions take ``p(y) = exp(kappa*(cos(y) - 1))``, the density scaled so that its mode at 0 is 1.
-``cos(y) - 1`` is written as ``-2*sin(y/2)^2``, and the difference of 2 values of ``cos`` as a product of sines, which
-keep full precision next to the mode and next to ``y = r``.
+The log-density functions use ``p(y) = exp(kappa*(cos(y) - 1))``, the density scaled so that its value at its mode 0
+is 1. ``cos(y) - 1`` is written as ``-2*sin(y/2)^2``, and the difference of 2 values of ``cos`` as a product of sines,
+which keep full precision next to the mode and next to ``y = r``.
 
 The functions compute it by Gauss-Legendre quadrature of the density, because every term of a quadrature is positive,
 so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision there,

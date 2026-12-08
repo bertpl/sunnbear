@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the log-normal distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-log(y)^2/(2*sigma^2))/y`` for ``y > 0``, the density without its normalizing
+The functions use ``p(y) = exp(-log(y)^2/(2*sigma^2))/y`` for ``y > 0``, the density without its normalizing
 constant, with ``sigma`` the standard deviation of ``log(y)``: the median lies at 1, and ``p`` is flat to all orders at
 the support's end 0.
 """

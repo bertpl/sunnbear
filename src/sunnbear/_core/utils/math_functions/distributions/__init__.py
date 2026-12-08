@@ -1,10 +1,13 @@
 """This package holds the functions of continuous probability distributions, 1 module per distribution.
 
 Each distribution's module holds its log-density, the difference of the log-density between 2 positions, as
-``<name>_log_density_ratio``, and the log-density's derivative, as ``<name>_log_density_derivative``. Unless its
-docstring says otherwise, a module takes the textbook density at scale 1 without its normalizing constant, as the
-formulas of the continuous probability densities do. A log-density ratio keeps full precision next to 2 equal
-positions: it takes ``u``, the difference of the 2 positions, which the caller computes with full precision.
+``<name>_log_density_ratio``, and the log-density's derivative, as ``<name>_log_density_derivative``.
+
+Unless its docstring says otherwise, a module uses the textbook density at scale 1 without its normalizing constant, as
+the formulas of the continuous probability densities do.
+
+A log-density ratio keeps full precision where its 2 positions are nearly equal: it takes ``u``, the difference of the
+2 positions, which the caller computes with full precision.
 
 Some modules hold more of their distribution, such as its CDF. `owens_t_function` holds Owen's T function, which gives
 the CDF of the skew normal distribution.
@@ -117,7 +120,6 @@ from .wrapped_cauchy_distribution import (
     wrapped_cauchy_log_density,
     wrapped_cauchy_log_density_derivative,
     wrapped_cauchy_log_density_ratio,
-    wrapped_cauchy_reciprocal_density,
 )
 
 __all__ = [
@@ -207,5 +209,4 @@ __all__ = [
     "wrapped_cauchy_log_density",
     "wrapped_cauchy_log_density_derivative",
     "wrapped_cauchy_log_density_ratio",
-    "wrapped_cauchy_reciprocal_density",
 ]

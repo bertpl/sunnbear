@@ -5,12 +5,15 @@ import struct
 import mpmath
 import pytest
 
+from sunnbear._core.utils import math_functions
 from sunnbear._core.utils.math_functions import (
     abs_value_difference,
     bessel_j0,
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    distributions,
+    elementary_functions,
     expm1_minus_argument,
     log1p_minus_argument,
     logistic,
@@ -27,6 +30,7 @@ from sunnbear._core.utils.math_functions import (
     sign,
     softplus,
     softplus_difference,
+    special_functions,
     uniform_noise,
 )
 
@@ -284,3 +288,15 @@ def test_noise_of_a_non_finite_x_is_nan(noise_function, x):
 def test_float_bits_are_the_ieee_754_bits(x):
     """`_float_bits` gives the IEEE 754 bits of x, for zeros, normal and subnormal values of either sign."""
     assert int(noise._float_bits(x)) == struct.unpack("<Q", struct.pack("<d", x))[0]
+
+
+def test_the_package_re_exports_every_function_of_its_subpackages():
+    """The package's `__all__` holds every name in the `__all__` of each of its 3 subpackages."""
+    # --- arrange ----------------------
+    subpackages = (elementary_functions, special_functions, distributions)
+
+    # --- act --------------------------
+    names_of_subpackages = {name for subpackage in subpackages for name in subpackage.__all__}
+
+    # --- assert -----------------------
+    assert names_of_subpackages <= set(math_functions.__all__)

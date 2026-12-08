@@ -1,13 +1,11 @@
 """This module holds the log-density functions of the Laplace distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = exp(-|y|)``, the density without its normalizing constant ``1/2``.
+The functions use ``p(y) = exp(-|y|)``, the density without its normalizing constant ``1/2``.
 """
 
 import numba
 
-from sunnbear._core.utils.math_functions.elementary import abs_value_difference, sign
+from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference, sign
 
 
 @numba.njit

@@ -41,9 +41,6 @@ class FDensity(Formula):
     ``nu1`` and ``nu2`` are the degrees of freedom of the numerator and the denominator: next to the support's end,
     ``p`` behaves as ``y^(nu1/2 - 1)``, a pole for ``nu1 < 2``, and its tail falls as ``y^(-nu2/2 - 1)``. The category's
     docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `f_distribution_log_density_ratio`.
     """
 
     number = (2, 10, 2, 5)

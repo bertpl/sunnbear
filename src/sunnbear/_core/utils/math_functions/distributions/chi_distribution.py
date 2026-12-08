@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the chi distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(k - 1)*exp(-y^2/2)`` for ``y > 0``, the density without its normalizing constant, with
+The functions use ``p(y) = y^(k - 1)*exp(-y^2/2)`` for ``y > 0``, the density without its normalizing constant, with
 ``k`` the degrees of freedom: next to the support's end 0, ``p`` behaves as ``y^(k - 1)``, and its tail is Gaussian.
 """
 

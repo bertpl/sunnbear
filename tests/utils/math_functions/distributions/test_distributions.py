@@ -71,7 +71,7 @@ def _positions(prefix, shape, r):
     return positions
 
 
-def _with_distance_to_upper_end(prefix, y):
+def _log_density_args(prefix, y):
     """Return the leading arguments of a log-density function at `y`: ``(y, 1 - y)`` on the unit interval, else
     ``(y,)``."""
     if _CASES[prefix][0] == "unit interval":
@@ -113,7 +113,7 @@ def test_log_density_agrees_with_mpmath(prefix, shape, r):
     for y in _positions(prefix, shape, r):
         with mpmath.workdps(60):
             expected = float(mpmath_log_density(mpmath.mpf(y), *shape))
-        value = log_density(*_with_distance_to_upper_end(prefix, y), *shape)
+        value = log_density(*_log_density_args(prefix, y), *shape)
         assert value == pytest.approx(expected, rel=1e-13, abs=1e-15), y
 
 
@@ -146,7 +146,7 @@ def test_log_density_derivative_agrees_with_mpmath(prefix, shape, r):
     for y in (positions[0], positions[3], positions[4]):
         with mpmath.workdps(60):
             expected = float(mpmath.diff(lambda t: mpmath_log_density(t, *shape), mpmath.mpf(y)))
-        value = log_density_derivative(*_with_distance_to_upper_end(prefix, y), *shape)
+        value = log_density_derivative(*_log_density_args(prefix, y), *shape)
         assert value == pytest.approx(expected, rel=1e-11, abs=1e-13), y
 
 

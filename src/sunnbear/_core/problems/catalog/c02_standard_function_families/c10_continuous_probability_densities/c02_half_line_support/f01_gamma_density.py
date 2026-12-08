@@ -39,9 +39,6 @@ class GammaDensity(Formula):
 
     ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
     docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `gamma_log_density_ratio`.
     """
 
     number = (2, 10, 2, 1)

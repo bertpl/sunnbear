@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the chi-squared distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(nu/2 - 1)*exp(-y/2)`` for ``y > 0``, the density without its normalizing constant, with
+The functions use ``p(y) = y^(nu/2 - 1)*exp(-y/2)`` for ``y > 0``, the density without its normalizing constant, with
 ``nu`` the degrees of freedom: next to the support's end 0, ``p`` behaves as ``y^(nu/2 - 1)``, a pole for ``nu < 2``.
 """
 

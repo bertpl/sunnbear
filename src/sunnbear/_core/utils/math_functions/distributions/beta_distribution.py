@@ -1,10 +1,10 @@
 """This module holds the log-density functions of the beta distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(alpha - 1)*(1 - y)^(beta - 1)`` for ``0 < y < 1``, the density without its normalizing
+The functions use ``p(y) = y^(alpha - 1)*(1 - y)^(beta - 1)`` for ``0 < y < 1``, the density without its normalizing
 constant ``1/B(alpha, beta)``. ``alpha`` and ``beta`` set the behavior at the lower and the upper end: a pole where the
-parameter is below 1, a zero where it is above 1. Each function takes ``1 - y`` as an argument of its own, which the
+parameter is below 1, a zero where it is above 1.
+
+Each function takes ``1 - y`` as an argument of its own, which the
 caller computes with full precision next to the upper end.
 """
 

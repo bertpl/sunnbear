@@ -23,9 +23,6 @@ class LaplaceDensity(Formula):
     """`LaplaceDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|)``, the Laplace density.
 
     The category's docstring describes the form and its parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `laplace_log_density_ratio`.
     """
 
     number = (2, 10, 1, 5)

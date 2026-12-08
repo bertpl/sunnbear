@@ -3,7 +3,7 @@
 They are the log-density, its difference between 2 positions and its derivative, and the difference of the density
 itself between 2 positions.
 
-The functions take ``p(y) = 1/(1 + y^2)``, the density without its normalizing constant ``1/pi``.
+The functions use ``p(y) = 1/(1 + y^2)``, the density without its normalizing constant ``1/pi``.
 """
 
 import math

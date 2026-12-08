@@ -1,6 +1,6 @@
 """This module holds the functions of the logistic distribution: its log-density, the logistic function and softplus.
 
-The log-density functions take ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the logistic density, which needs no
+The log-density functions use ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the logistic density, which needs no
 normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus,
 ``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of softplus.
 
@@ -12,11 +12,12 @@ import math
 
 import numba
 
-from sunnbear._core.utils.math_functions.elementary import abs_value_difference
+from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference
 
-# Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form in sinh, which keeps full
-# precision next to u = 0. Beyond it, toward the mode the 2 terms after the 1 are large and cancel, and away from it
-# sinh overflows; there the function uses the form in which delta enters exactly.
+# Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form
+# -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to u = 0. Beyond this
+# |delta|, toward the mode the 2 terms inside log1p are large and cancel, and away from the mode sinh overflows; there
+# the function uses the form in which delta enters exactly.
 _HIGHEST_ABS_DELTA_OF_SINH_FORM = 1.0
 
 

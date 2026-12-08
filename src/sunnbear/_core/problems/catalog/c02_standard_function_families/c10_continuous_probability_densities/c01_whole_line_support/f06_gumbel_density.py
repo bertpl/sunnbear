@@ -24,9 +24,6 @@ class GumbelDensity(Formula):
 
     The density falls doubly exponentially on the left and exponentially on the right of its mode at 0. The category's
     docstring describes the form and its parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `gumbel_log_density_ratio`.
     """
 
     number = (2, 10, 1, 6)

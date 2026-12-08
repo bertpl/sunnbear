@@ -42,9 +42,6 @@ class LogLogisticDensity(Formula):
 
     ``beta`` is the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
     as ``y^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `log_logistic_log_density_ratio`.
     """
 
     number = (2, 10, 2, 8)

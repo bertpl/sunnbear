@@ -39,9 +39,6 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     CDF of the standard normal distribution.
 
     The category's docstring describes the form and the other parameters.
-
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(r + u) - log p(r)`` from `exponentially_modified_gaussian_log_density_ratio`.
     """
 
     number = (2, 10, 1, 9)

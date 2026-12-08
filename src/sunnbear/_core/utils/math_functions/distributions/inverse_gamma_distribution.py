@@ -1,8 +1,6 @@
 """This module holds the log-density functions of the inverse gamma distribution.
 
-They are the log-density, its difference between 2 positions, and its derivative.
-
-The functions take ``p(y) = y^(-alpha - 1)*exp(-1/y)`` for ``y > 0``, the density without its normalizing constant
+The functions use ``p(y) = y^(-alpha - 1)*exp(-1/y)`` for ``y > 0``, the density without its normalizing constant
 ``1/Gamma(alpha)``, with ``alpha`` the shape: the tail falls as ``y^(-alpha - 1)``, and the mode lies at
 ``1/(alpha + 1)``. ``p`` is flat to all orders at the support's end 0.
 """

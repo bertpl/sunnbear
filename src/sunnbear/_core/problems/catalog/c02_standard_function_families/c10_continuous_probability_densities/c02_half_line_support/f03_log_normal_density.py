@@ -38,9 +38,6 @@ class LogNormalDensity(Formula):
 
     ``sigma`` is the standard deviation of ``log(y)``; the median lies at 1, and ``p`` is flat to all orders at the
     support's end. The category's docstring describes the form and the other parameters.
-
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = log p(y) - log p(r)`` from `log_normal_log_density_ratio`.
     """
 
     number = (2, 10, 2, 3)

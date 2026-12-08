@@ -1,4 +1,4 @@
-"""The log-densities of the distributions of `sunnbear._core.utils.math_functions.distributions`, in mpmath.
+"""This module holds the mpmath log-densities of the distributions in `math_functions.distributions`.
 
 `MPMATH_LOG_DENSITIES` maps the prefix of each distribution's functions, such as ``gamma`` of `gamma_log_density`, to
 its ``log p(y, *shape)``, in the same form as the distribution's module: at scale 1 and without the normalizing

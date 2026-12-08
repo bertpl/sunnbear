@@ -1,7 +1,8 @@
 """This module holds what the formulas of a distribution with 2 support ends share: their parameters and interval.
 
-The support runs from 0 to an upper end. The interval's bounds lie ``d1`` times ``r``, the root's distance to the
-lower end, below the root, and ``d2`` times ``upper_end - r``, its distance to the upper end, above it.
+The support runs from 0 to an upper end. The lower bound lies ``d1*r`` below the root, with ``r`` the root's distance to
+the lower end; the upper bound lies ``d2*(upper_end - r)`` above the root, with ``upper_end - r`` the root's distance to
+the upper end.
 """
 
 from sunnbear._core.problems.core import FormulaParam
