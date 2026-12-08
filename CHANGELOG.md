@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Test the special functions of the test problems against mpmath
+
 ### Deprecated
 
 ### Removed
