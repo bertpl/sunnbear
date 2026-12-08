@@ -186,9 +186,12 @@ def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_
     ],
 )
 def test_function_agrees_with_mpmath_on_both_sides_of_its_switch(function, mpmath_function, argument):
-    """`normal_mills_ratio`, `normal_log_cdf_plus_half_square` and `expm1_minus_argument` are within 1e-14 of mpmath's
-    value, relatively, on both sides of their switch of method: to the continued fraction at ``z = 4*sqrt(2)``, about
-    5.66, which `normal_log_cdf_plus_half_square` reaches at ``y = -z``, and from the Taylor series at ``|t| = 1``."""
+    """Each function is within 1e-14 of mpmath's value, relatively, on both sides of its switch of method:
+
+    - `normal_mills_ratio`: to the continued fraction at ``z = 4*sqrt(2)``, about 5.66;
+    - `normal_log_cdf_plus_half_square`: to the same continued fraction, which it reaches at ``y = -z``;
+    - `expm1_minus_argument`: from the Taylor series at ``|t| = 1``.
+    """
     # --- arrange ----------------------
     with mpmath.workdps(40):
         expected = float(mpmath_function(mpmath.mpf(argument)))

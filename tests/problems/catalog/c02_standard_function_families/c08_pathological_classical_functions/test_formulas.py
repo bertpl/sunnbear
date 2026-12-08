@@ -176,9 +176,10 @@ def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n
 def test_takagi_landsberg_function_agrees_with_mpmath(n, r, alpha):
     """`TakagiLandsbergFunction` agrees with its sum computed by mpmath, to within 1e-14.
 
-    In a base other than 2, the product ``r^k*u`` rounds, by up to about ``r^k*u`` times the float64 epsilon. At
-    ``alpha = 1``, the only ``alpha`` that the recipes use in such a base, the weight ``r^-k`` scales that error back
-    down to about ``u`` times the epsilon per term.
+    The formula sums ``r^(-alpha*k)*s(r^k*u)`` over ``k = 0 ... n-1``, with ``s`` the distance to the nearest integer
+    and ``u = x`` at ``c = 0``. In a base ``r`` other than 2, the product ``r^k*u`` rounds by up to about ``r^k*u``
+    times the float64 epsilon. At ``alpha = 1``, the only ``alpha`` that the recipes use in such a base, the weight
+    ``r^-k`` scales that error back down to about ``u`` times the epsilon per term, which keeps the sum within 1e-14.
     """
     # --- arrange ----------------------
     takagi_landsberg = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), alpha, 0.0))

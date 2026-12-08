@@ -145,7 +145,8 @@ def test_fourier_partial_sum_at_level_0_has_1_root():
 # ==================================================================================================
 #  Filter gains
 # ==================================================================================================
-# Each entry holds a formula's number and its gain in mpmath, a function of an mpmath ``u`` and the order ``n``.
+# Each entry holds a formula's number and its gain computed by mpmath, as a function of an `mpmath.mpf` value ``u``
+# and the order ``n``.
 MPMATH_GAINS = [
     pytest.param((2, 7, 6), lambda u, n: 1 / mpmath.sqrt(1 + u ** (2 * n)), id="butterworth_filter_gain"),
     pytest.param((2, 7, 7), lambda u, n: 1 / mpmath.sqrt(1 + mpmath.chebyt(n, u) ** 2), id="chebyshev_filter_gain"),
@@ -169,8 +170,8 @@ def test_filter_gain_agrees_with_mpmath(formula_number, mpmath_gain, n):
 
 @pytest.mark.parametrize("formula_number", [(2, 7, 6), (2, 7, 7)])
 def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formula_number):
-    """At the highest order among its candidates, the filter gain is exactly ``-d`` at the upper bound, where its
-    plain form would overflow."""
+    """At the highest order among its candidates, the filter gain is exactly ``-d`` at the upper bound, where
+    ``u^(2*n)`` or ``T_n(u)`` overflows in float64."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     candidate = max(formula.build_all_candidates(), key=lambda candidate: candidate.id.param_values[0])

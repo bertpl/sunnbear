@@ -29,35 +29,35 @@ from sunnbear._core.problems.core import FormulaRegistry
 # The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
 
-# mpmath sums a series until it reaches the requested relative precision, which it never does where a polynomial is
-# exactly 0, as ``U_2(1/2)`` is; with this many bits of `zeroprec`, mpmath returns 0 for a sum that cancels below
-# ``2^-ZERO_PRECISION_BITS``.
-ZERO_PRECISION_BITS = 1000
+# mpmath sums a series until the sum reaches the requested relative precision. Where a polynomial is exactly 0, as
+# ``U_2(1/2)`` is, the sum never reaches it. With `zeroprec` set to this many bits, mpmath returns 0 for a sum that
+# cancels below ``2^-ZEROPREC_BITS``.
+ZEROPREC_BITS = 1000
 
 
 def _chebyshev_first_kind(x: float, c: float, n: float) -> float:
     """Return mpmath's ``T_n(x) + c``."""
     with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.chebyt(int(n), mpmath.mpf(x), zeroprec=ZERO_PRECISION_BITS) + mpmath.mpf(c))
+        return float(mpmath.chebyt(int(n), mpmath.mpf(x), zeroprec=ZEROPREC_BITS) + mpmath.mpf(c))
 
 
 def _chebyshev_second_kind(x: float, c: float, n: float) -> float:
     """Return mpmath's ``U_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.chebyu(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZERO_PRECISION_BITS))
+        return float(mpmath.chebyu(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
 
 
 def _legendre(x: float, c: float, n: float) -> float:
     """Return mpmath's ``P_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.legendre(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZERO_PRECISION_BITS))
+        return float(mpmath.legendre(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
 
 
 def _jacobi(x: float, c: float, n: float, alpha: float, beta: float) -> float:
-    """Return mpmath's Jacobi polynomial at ``x - c/n^2``, divided by its value at 1, at the argument rounded to a
-    float as the formula rounds it."""
+    """Return mpmath's Jacobi polynomial, divided by its value at 1, at ``x - c/n^2`` rounded to a float as the formula
+    rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
-        value = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZERO_PRECISION_BITS)
+        value = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS)
         return float(value / mpmath.jacobi(int(n), alpha, beta, 1))
 
 
@@ -70,17 +70,17 @@ def _gegenbauer(x: float, c: float, n: float, alpha: float) -> float:
 
 
 def _hermite(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``H_n(x - c)``, divided by its norm ``sqrt(2^n * n! * sqrt(pi))``, at the argument rounded to a
-    float as the formula rounds it."""
+    """Return mpmath's ``H_n``, divided by its norm ``sqrt(2^n * n! * sqrt(pi))``, at ``x - c`` rounded to a float as
+    the formula rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
         norm = mpmath.sqrt(mpmath.mpf(2) ** int(n) * mpmath.factorial(int(n)) * mpmath.sqrt(mpmath.pi))
-        return float(mpmath.hermite(int(n), mpmath.mpf(x - c), zeroprec=ZERO_PRECISION_BITS) / norm)
+        return float(mpmath.hermite(int(n), mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS) / norm)
 
 
 def _laguerre(x: float, c: float, n: float) -> float:
     """Return mpmath's ``L_n(x - c)``, at the argument rounded to a float as the formula rounds it."""
     with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.laguerre(int(n), 0, mpmath.mpf(x - c), zeroprec=ZERO_PRECISION_BITS))
+        return float(mpmath.laguerre(int(n), 0, mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS))
 
 
 def _bernoulli(x: float, c: float, n: float, a: float, b: float) -> float:
