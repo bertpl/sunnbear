@@ -11,6 +11,14 @@ from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMA
 # _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_CDF_DIFFERENCES`.
 _DISTRIBUTIONS = {
     (2, 11, 1, 1): "normal",
+    (2, 11, 1, 2): "students_t",
+    (2, 11, 1, 3): "cauchy",
+    (2, 11, 1, 4): "logistic",
+    (2, 11, 1, 5): "laplace",
+    (2, 11, 1, 6): "gumbel",
+    (2, 11, 1, 7): "generalized_normal",
+    (2, 11, 1, 8): "skew_normal",
+    (2, 11, 1, 9): "exponentially_modified_gaussian",
 }
 
 

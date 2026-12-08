@@ -64,6 +64,7 @@ class WholeLineRecipeTupleCounts:
 def whole_line_recipes(
     *,
     shape_axes: tuple[ParamAxis, ...] = (),
+    shape_axes_next_to_origin: tuple[ParamAxis, ...] | None = None,
     tuple_counts_left: WholeLineRecipeTupleCounts,
     tuple_counts_right: WholeLineRecipeTupleCounts | None = None,
     highest_log10_r_of_tail_left: float = 1.5,
@@ -74,6 +75,10 @@ def whole_line_recipes(
 
     Args:
         shape_axes: The axes of the formula's shape parameters, which every recipe sweeps first.
+        shape_axes_next_to_origin: The axes of the shape parameters that the near-linear and body recipes sweep in place
+            of `shape_axes`, or None for `shape_axes`. A formula passes narrower axes where a shape parameter makes the
+            CDF exactly straight in float64 next to the origin, as a flat-topped density does: validation rejects
+            those test problems as straight.
         tuple_counts_left: The numbers of tuples of the recipes with the root left of the origin.
         tuple_counts_right: The numbers of tuples of the recipes with the root right of the origin, or None for a
             symmetric distribution, which takes the left side only.
@@ -84,6 +89,8 @@ def whole_line_recipes(
         origin_name: The name of the origin ``x = 0`` in the recipes' summaries: the default "the median" for a
             distribution whose median lies at 0, "the origin" otherwise.
     """
+    if shape_axes_next_to_origin is None:
+        shape_axes_next_to_origin = shape_axes
     shape_text = "".join(rf"$\param{{{axis.param_name}}}$, " for axis in shape_axes)
     params_text = rf"{shape_text}$\param{{r}}$, $\param{{d1}}$ and $\param{{d2}}$."
     sides = [("left", ParamNotation.NEG_POW10, "d1", "d2", "0", tuple_counts_left, highest_log10_r_of_tail_left)]
@@ -107,7 +114,7 @@ def whole_line_recipes(
         tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, highest_log10_r_of_tail, LOG10_STEP_OF_R, r_notation)
         recipes += [
             ParamSubsetGrid(
-                axes=(*shape_axes, near_linear_r_axis, *near_linear_distance_axes),
+                axes=(*shape_axes_next_to_origin, near_linear_r_axis, *near_linear_distance_axes),
                 n_tuples=tuple_counts.near_linear,
                 summary=(
                     rf"Near-linear: the root {side} of {origin_name} and close to it, $|\param{{r}}| < 10^{{-2}}$, on "
@@ -117,7 +124,7 @@ def whole_line_recipes(
                 ),
             ),
             ParamSubsetGrid(
-                axes=(*shape_axes, body_and_step_r_axis, *body_distance_axes),
+                axes=(*shape_axes_next_to_origin, body_and_step_r_axis, *body_distance_axes),
                 n_tuples=tuple_counts.body,
                 summary=(
                     rf"Body: the root {side} of {origin_name}, within 1 of it, on an interval up to about as wide as "

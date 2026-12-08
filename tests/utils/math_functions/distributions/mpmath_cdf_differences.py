@@ -25,8 +25,134 @@ def _gamma_cdf_difference(r, y, k):
         return mpmath.gammainc(k, r, mpmath.inf, regularized=True) - mpmath.gammainc(k, y, mpmath.inf, regularized=True)
 
 
+def _symmetric_cdf_difference(cdf, r, y):
+    """Return ``F(y) - F(r)`` of a distribution symmetric about 0, from its CDF ``cdf``.
+
+    The difference uses the tail on the side of ``r``: ``F`` where ``r < 0``, and ``1 - F(t) = F(-t)`` otherwise.
+    """
+    if r >= 0:
+        return cdf(-r) - cdf(-y)
+    else:
+        return cdf(y) - cdf(r)
+
+
+def _students_t_cdf_difference(r, y, nu):
+    """Return ``F(y) - F(r)`` of Student's t distribution with `nu` degrees of freedom."""
+
+    def cdf(t):
+        probability_beyond = mpmath.betainc(nu / 2, mpmath.mpf(1) / 2, 0, nu / (nu + t * t), regularized=True) / 2
+        if t <= 0:
+            return probability_beyond
+        else:
+            return 1 - probability_beyond
+
+    return _symmetric_cdf_difference(cdf, r, y)
+
+
+def _cauchy_cdf_difference(r, y):
+    """Return ``F(y) - F(r)`` of the standard Cauchy distribution."""
+    return _symmetric_cdf_difference(lambda t: mpmath.mpf(1) / 2 + mpmath.atan(t) / mpmath.pi, r, y)
+
+
+def _logistic_cdf_difference(r, y):
+    """Return ``F(y) - F(r)`` of the standard logistic distribution."""
+    return _symmetric_cdf_difference(lambda t: 1 / (1 + mpmath.exp(-t)), r, y)
+
+
+def _laplace_cdf_difference(r, y):
+    """Return ``F(y) - F(r)`` of the standard Laplace distribution."""
+
+    def cdf(t):
+        if t <= 0:
+            return mpmath.exp(t) / 2
+        else:
+            return 1 - mpmath.exp(-t) / 2
+
+    return _symmetric_cdf_difference(cdf, r, y)
+
+
+def _gumbel_cdf_difference(r, y):
+    """Return ``F(y) - F(r)`` of the standard Gumbel distribution, ``F(t) = exp(-e^-t)``."""
+    if mpmath.exp(-mpmath.exp(-r)) <= 0.5:
+        return mpmath.exp(-mpmath.exp(-y)) - mpmath.exp(-mpmath.exp(-r))
+    else:
+        return mpmath.expm1(-mpmath.exp(-y)) - mpmath.expm1(-mpmath.exp(-r))
+
+
+def _generalized_normal_cdf_difference(r, y, beta):
+    """Return ``F(y) - F(r)`` of the generalized normal distribution with exponent `beta`."""
+
+    def cdf(t):
+        probability_beyond = mpmath.gammainc(1 / beta, abs(t) ** beta, mpmath.inf, regularized=True) / 2
+        if t <= 0:
+            return probability_beyond
+        else:
+            return 1 - probability_beyond
+
+    return _symmetric_cdf_difference(cdf, r, y)
+
+
+def _skew_normal_cdf_difference(r, y, alpha):
+    """Return ``F(y) - F(r)`` of the skew normal distribution with skewness ``alpha >= 0``.
+
+    Right of 0, ``1 - F(t) = 1 - Phi(t) + 2*T(t, alpha)``, with Owen's T function ``T`` as its defining integral. Left
+    of 0, ``F(t)`` comes from the integral of positive terms that the docstring of `skew_normal_distribution` gives,
+    because ``Phi(t) - 2*T(t, alpha)`` cancels by up to several hundred digits there.
+    """
+    a = 1 + alpha * alpha
+
+    def cdf(t):
+        if t < 0:
+            z = mpmath.sqrt(a) * abs(t)
+            scale = alpha / mpmath.sqrt(a)
+
+            def integrand(s):
+                position = scale * (z + s)
+                return mpmath.exp(-z * s - s * s / 2) * mpmath.ncdf(-position) / mpmath.npdf(position)
+
+            breakpoints = [0] + [mpmath.mpf(j) / z for j in (1, 4, 16, 64)] + [mpmath.inf]
+            return mpmath.exp(-a * t * t / 2) / (mpmath.pi * mpmath.sqrt(a)) * mpmath.quad(integrand, breakpoints)
+        else:
+            return 1 - cdf_complement(t)
+
+    def cdf_complement(t):
+        if t < 0:
+            return 1 - cdf(t)
+        else:
+            owens_t = mpmath.quad(lambda x: mpmath.exp(-t * t * (1 + x * x) / 2) / (1 + x * x), [0, alpha])
+            return mpmath.ncdf(-t) + owens_t / mpmath.pi
+
+    # F(r) <= F(0) <= 1/2 for r < 0
+    if r < 0:
+        return cdf(y) - cdf(r)
+    else:
+        return cdf_complement(r) - cdf_complement(y)
+
+
+def _exponentially_modified_gaussian_cdf_difference(r, y, lambda_):
+    """Return ``F(y) - F(r)`` of the EMG distribution with rate `lambda_`, ``F(t) = Phi(t) - exp(lambda^2/2 -
+    lambda*t)*Phi(t - lambda)``; the 2 terms cancel by at most a few digits."""
+
+    def normal_cdf_minus_cdf(t):
+        return mpmath.exp(lambda_ * lambda_ / 2 - lambda_ * t) * mpmath.ncdf(t - lambda_)
+
+    cdf_r = mpmath.ncdf(r) - normal_cdf_minus_cdf(r)
+    if cdf_r <= 0.5:
+        return mpmath.ncdf(y) - normal_cdf_minus_cdf(y) - cdf_r
+    else:
+        return mpmath.ncdf(-r) + normal_cdf_minus_cdf(r) - mpmath.ncdf(-y) - normal_cdf_minus_cdf(y)
+
+
 # MPMATH_CDF_DIFFERENCES maps a distribution's prefix, as in its module's function names, to its CDF difference.
 MPMATH_CDF_DIFFERENCES = {
     "normal": _normal_cdf_difference,
+    "students_t": _students_t_cdf_difference,
+    "cauchy": _cauchy_cdf_difference,
+    "logistic": _logistic_cdf_difference,
+    "laplace": _laplace_cdf_difference,
+    "gumbel": _gumbel_cdf_difference,
+    "generalized_normal": _generalized_normal_cdf_difference,
+    "skew_normal": _skew_normal_cdf_difference,
+    "exponentially_modified_gaussian": _exponentially_modified_gaussian_cdf_difference,
     "gamma": _gamma_cdf_difference,
 }
