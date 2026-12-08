@@ -54,7 +54,7 @@ The generated files list the sources in time order: by year, then by id without 
 
 **Subcategory** gives the kind of source:
 
-- `1.1`: articles of solvers that sunnbear implements
+- `1.1`: articles of sunnbear's solvers
 - `1.2`: articles of other solvers
 - `1.3`: public benchmark suites
 - `1.4`: textbooks

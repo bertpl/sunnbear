@@ -22,7 +22,7 @@ from . import (
     c17_romadani_2025,
     c18_ellithy_2026,
     c19_kumar_srivastav_2026,
-    c20_li_zhou_lange_tian_2026,
+    c20_li_et_al_2026,
 )
 
 

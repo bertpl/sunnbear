@@ -177,9 +177,10 @@ def test_the_stage_stops_the_pipeline_below_2_suites_of_the_smallest_size():
 
 @pytest.mark.only_with_numba_jit
 def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candidates():
-    """Of 160 candidates, 40 of each tier, the stage selects `sb-64a` of the a-series, alias `sb-tiny`, and `sb-64b` of
-    the b-series, each with 16 of each tier, and drops the other 32 with the reason `not_in_any_suite`; each suite's
-    diversity score is that of its own 64 test problems."""
+    """Of 160 candidates, 40 of each tier, the stage selects `sb-64a` of the a-series, alias `sb-xsmall`, and `sb-64b`
+    of the b-series, and drops the other 32 with the reason `not_in_any_suite`.
+
+    Each suite holds 16 test problems of each tier, and its diversity score is that of its own 64 test problems."""
     # --- act --------------------------
     build_details = _select_suites(
         {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
@@ -190,7 +191,7 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     assert [
         (name, details.benchmark_suite.series_id, details.benchmark_suite.aliases)
         for name, details in all_selection_details.items()
-    ] == [("sb-64a", "sb-a", ("sb-tiny",)), ("sb-64b", "sb-b", ())]
+    ] == [("sb-64a", "sb-a", ("sb-xsmall",)), ("sb-64b", "sb-b", ())]
     assert len(build_details.difficulty_tiers()) == 160
     drops = [build_details.drop_of(problem_id) for problem_id in build_details.problem_ids]
     assert Counter(drop.reason for drop in drops if drop is not None) == {"not_in_any_suite": 32}
@@ -239,8 +240,8 @@ def test_each_series_nests_its_suites():
     # --- assert -----------------------
     all_selection_details = build_details.suite_selection_details()
     assert [(name, details.benchmark_suite.aliases) for name, details in all_selection_details.items()] == [
-        ("sb-128a", ("sb-xsmall",)),
-        ("sb-64a", ("sb-tiny",)),
+        ("sb-128a", ("sb-small",)),
+        ("sb-64a", ("sb-xsmall",)),
         ("sb-128b", ()),
         ("sb-64b", ()),
     ]

@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import ProblemId
 @pytest.mark.parametrize(
     "series, size, name_expected, aliases_expected",
     [
-        pytest.param(SB_A_SERIES, 1024, "sb-1024a", ("sb-large",), id="a_series"),
+        pytest.param(SB_A_SERIES, 1024, "sb-1024a", ("sb-xlarge", "sb-default"), id="a_series"),
         pytest.param(SB_B_SERIES, 64, "sb-64b", (), id="b_series"),
         pytest.param(PUB_SERIES, 512, "pub-512", (), id="pub_series"),
     ],

@@ -28,7 +28,7 @@ class BenchmarkSuiteSeries:
             suite's size.
         sizes: The size of each of the series' suites, each a power of 2.
         aliases_by_size: The aliases of each suite that has any, keyed by the suite's size, such as
-            ``{64: ("sb-tiny",)}``. The series keeps a read-only copy, so a series cannot change after its creation.
+            ``{64: ("sb-xsmall",)}``. The series keeps a read-only copy, so a series cannot change after its creation.
     """
 
     series_id: str

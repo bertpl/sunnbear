@@ -10,7 +10,7 @@ from pathlib import Path
 # SUBCATEGORY_DESCRIPTIONS describes each subcategory of category 1 of sunnbear's formula catalog; the
 # `subcategory` of each source is 1 of its keys.
 SUBCATEGORY_DESCRIPTIONS = {
-    "1.1": "articles of solvers that sunnbear implements",
+    "1.1": "articles of sunnbear's solvers",
     "1.2": "articles of other solvers",
     "1.3": "public benchmark suites",
     "1.4": "textbooks",
