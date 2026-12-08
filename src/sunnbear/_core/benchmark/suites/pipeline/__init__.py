@@ -32,6 +32,7 @@ from .core import (
 )
 from .diversity_features import (
     SNUFFLED_PROPERTIES,
+    SOLVERS_GPQ_LEVELS,
     CharacterizationSettings,
     DiversityFeatureFactory,
     FeatureBlock,

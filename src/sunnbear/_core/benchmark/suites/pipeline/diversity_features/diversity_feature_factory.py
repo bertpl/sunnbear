@@ -74,13 +74,22 @@ class DiversityFeatureFactory:
         return tuple(f"{FeatureBlock.SOLVERS}_geomean_{solver_id}" for solver_id in self.solver_ids)
 
     @property
+    def gpq_feature_names(self) -> tuple[str, ...]:
+        """Return the names of the gpq features, in the order of `SOLVERS_GPQ_LEVELS`.
+
+        A feature's name ends in 100 times its level, as ``solvers_gpq_10`` at the level 0.1.
+        """
+        return tuple(f"{FeatureBlock.SOLVERS}_gpq_{round(100 * level):02d}" for level in SOLVERS_GPQ_LEVELS)
+
+    @property
+    def snuffled_feature_names(self) -> tuple[str, ...]:
+        """Return the feature name of each property of `SNUFFLED_PROPERTIES`, in that order."""
+        return tuple(f"{FeatureBlock.SNUFFLED}_{prop.value}" for prop in SNUFFLED_PROPERTIES)
+
+    @property
     def feature_names(self) -> tuple[str, ...]:
         """Return the feature names, in the order of the features, each starting with its `FeatureBlock` value."""
-        return (
-            *self.geomean_feature_names,
-            *(f"{FeatureBlock.SOLVERS}_gpq_{round(100 * level):02d}" for level in SOLVERS_GPQ_LEVELS),
-            *(f"{FeatureBlock.SNUFFLED}_{prop.value}" for prop in SNUFFLED_PROPERTIES),
-        )
+        return (*self.geomean_feature_names, *self.gpq_feature_names, *self.snuffled_feature_names)
 
     # --------------------------------------------------------------------------
     #  Per candidate

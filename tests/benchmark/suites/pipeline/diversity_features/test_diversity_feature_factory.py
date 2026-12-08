@@ -88,6 +88,20 @@ def test_the_geomean_names_are_the_first_feature_names_in_the_order_of_the_confi
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
+def test_the_gpq_names_follow_the_geomean_names_in_the_order_of_the_levels():
+    """The names of the gpq features follow the geomean features, 1 per level of `SOLVERS_GPQ_LEVELS`, in its order."""
+    assert _FACTORY.gpq_feature_names == _FACTORY.feature_names[2:_N_SOLVERS_FEATURES]
+    assert len(_FACTORY.gpq_feature_names) == len(SOLVERS_GPQ_LEVELS)
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
+def test_the_snuffled_names_are_the_last_feature_names_in_the_order_of_the_properties():
+    """The names of the snuffled features are the last feature names, 1 per property of `SNUFFLED_PROPERTIES`."""
+    assert _FACTORY.snuffled_feature_names == _FACTORY.feature_names[_N_SOLVERS_FEATURES:]
+    assert len(_FACTORY.snuffled_feature_names) == len(SNUFFLED_PROPERTIES)
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
 def test_the_raw_features_are_geomeans_gpqs_over_all_solves_and_property_means():
     """The raw features are the geometric mean of each config's column, the gpq at each level over all solves
     together, and the mean of each property, all in natural units."""
