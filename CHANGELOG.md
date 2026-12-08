@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.34 (2026-12-08)
 
 ### Added
 
@@ -14,14 +14,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Compute the continuous probability densities from shared helpers, which the cumulative distributions of a later version reuse; GELU and the skew normal and EMG densities change slightly (by up to about 1e-11 relative), as the new implementation is more accurate
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.33 (2026-12-08)
 
