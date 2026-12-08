@@ -18,6 +18,7 @@ from sunnbear._core.utils.math_functions import (
     normal_cdf,
     normal_cdf_difference,
     normal_log_cdf,
+    normal_log_cdf_plus_half_square,
     normal_log_cdf_ratio,
     normal_mills_ratio,
     normal_noise,
@@ -175,15 +176,19 @@ def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_
             for z in [0.0, 0.2, 3.7, 5.7, 40.0, 800.0]
         ],
         *[
+            (normal_log_cdf_plus_half_square, lambda y: mpmath.log(mpmath.ncdf(y)) + y * y / 2, y)
+            for y in [0.0, -0.2, -3.7, -5.7, -40.0, -800.0]
+        ],
+        *[
             (expm1_minus_argument, lambda t: mpmath.expm1(t) - t, t)
             for t in [-30.0, -1.5, -1.0, -0.999, -1e-9, 0.0, 1e-12, 0.3, 0.999, 1.0, 2.5, 30.0]
         ],
     ],
 )
 def test_function_agrees_with_mpmath_on_both_sides_of_its_switch(function, mpmath_function, argument):
-    """`normal_mills_ratio` and `expm1_minus_argument` are within 1e-14 of mpmath's value, relatively, on both sides of
-    their switch of method: to the continued fraction at ``z = 4*sqrt(2)``, about 5.66, and from the Taylor series at
-    ``|t| = 1``."""
+    """`normal_mills_ratio`, `normal_log_cdf_plus_half_square` and `expm1_minus_argument` are within 1e-14 of mpmath's
+    value, relatively, on both sides of their switch of method: to the continued fraction at ``z = 4*sqrt(2)``, about
+    5.66, which `normal_log_cdf_plus_half_square` reaches at ``y = -z``, and from the Taylor series at ``|t| = 1``."""
     # --- arrange ----------------------
     with mpmath.workdps(40):
         expected = float(mpmath_function(mpmath.mpf(argument)))

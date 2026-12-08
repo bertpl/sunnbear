@@ -2,8 +2,9 @@
 
 - that every formula shifts x by ``c`` itself, bit for bit, which `follows_effect_of_c` cannot judge for the rough
   formulas;
-- the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath
-  or known values, their symmetries, and that f is exactly 0 on no band around their roots;
+- the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath,
+  their symmetries, the known values of `TakagiLandsbergFunction`, and that f is exactly 0 on no band around their
+  roots;
 - that `CantorFunction`, `MinkowskiQuestionMarkFunction` and `SalemSingularFunction` increase, their functional
   equations, symmetries and known values, their agreement with exact arithmetic, and how f avoids exact zeros next to
   the root; and that half the derivative of `SalemSingularFunction` with respect to ``q``, at ``q = 1/2``, is the
@@ -167,6 +168,33 @@ def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n
 #  Takagi-Landsberg function
 # ==================================================================================================
 # Several tests bind the formula at d = 0, a level that the formula's conditions leave out.
+
+
+@pytest.mark.parametrize(
+    "n, r, alpha", [(1, 2, 1.0), (41, 2, 0.5), (41, 2, 1.0), (41, 2, 2.0), (26, 3, 1.0), (13, 10, 1.0), (10, 20, 1.0)]
+)
+def test_takagi_landsberg_function_agrees_with_mpmath(n, r, alpha):
+    """`TakagiLandsbergFunction` agrees with its sum computed by mpmath, to within 1e-14.
+
+    In a base other than 2, the product ``r^k*u`` rounds, by up to about ``r^k*u`` times the float64 epsilon. At
+    ``alpha = 1``, the only ``alpha`` that the recipes use in such a base, the weight ``r^-k`` scales that error back
+    down to about ``u`` times the epsilon per term.
+    """
+    # --- arrange ----------------------
+    takagi_landsberg = FormulaRegistry.formula_from_number((2, 8, 3)).bind_xc_fun((float(n), float(r), alpha, 0.0))
+
+    # --- act / assert -----------------
+    with mpmath.workdps(MPMATH_DIGITS):
+        for x in (0.0, 0.01, 0.1, 0.123456789, 0.25, 1.0 / 3.0, 0.4, 0.5):
+            u = mpmath.mpf(x)
+            expected = float(
+                mpmath.fsum(
+                    mpmath.mpf(r) ** (-alpha * k) * abs(r**k * u - mpmath.floor(r**k * u + mpmath.mpf(0.5)))
+                    for k in range(n)
+                )
+            )
+            assert takagi_landsberg(x, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-14), x
+
 
 # Each entry holds an x-value and the value of the blancmange curve there.
 BLANCMANGE_VALUES = [
