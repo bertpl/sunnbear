@@ -10,13 +10,15 @@ distribution's own x-axis:
 - ``d1`` and ``d2`` are the distances from the root to the bounds, as category 2.10 defines them;
 - ``c`` applies as for the density, so the root lies at ``x = r + c``.
 
-A CDF increases from 0 to 1, so ``f`` has 1 root and no pole. A tuple is valid only when the density at the root, the
-CDF's slope there, is at least ``2^-1000``: next to the root, ``f`` is that slope times a small factor, so a subnormal
-slope would round ``f`` to 0 on both sides of the root.
+A CDF increases from 0 to 1, so ``f`` has 1 root and no pole.
+
+A tuple is valid only when the density at the root, the CDF's slope there, is at least ``2^-1000``: next to the root,
+``f`` is that slope times a small factor, so a subnormal slope would round ``f`` to 0 on both sides of the root.
 
 Next to the root, the 2 values of ``F`` nearly cancel. Most formulas compute ``f`` with their distribution's
 ``<name>_cdf_difference`` in `sunnbear._core.utils.math_functions.distributions`, which `make_cdf_difference` builds:
-next to the root, it integrates the density. A formula that computes ``f`` another way states how in its own docstring.
+next to the root, ``<name>_cdf_difference`` integrates the density. A formula that computes ``f`` another way states
+how in its own docstring.
 
 The formulas have no scale parameter, for the reason that category 2.10's docstring gives.
 """

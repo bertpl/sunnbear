@@ -1,8 +1,9 @@
 """This module holds each distribution's CDF difference ``F(y) - F(r)`` in mpmath, from the tail on the side of r.
 
-Each function takes ``(r, y, *shape)`` as mpmath numbers, in the form of the distribution's module: at scale 1. It
-subtracts 2 values of the tail on the side of ``r``, ``F`` where ``F(r) <= 1/2`` and ``1 - F`` otherwise, so that 60
-digits suffice also where ``F(r)`` is close to 1: 2 values of ``F`` close to 1 would cancel to 0 far in the upper tail.
+Each function takes ``(r, y, *shape)`` as mpmath numbers, in the form of the distribution's module in
+`sunnbear._core.utils.math_functions.distributions`: at scale 1. It subtracts 2 tail probabilities on the side of ``r``:
+of ``F`` where ``F(r) <= 1/2``, and of ``1 - F`` otherwise. The precision that the caller sets with `mpmath.workdps`
+then suffices also where ``F(r)`` is close to 1, where 2 values of ``F`` would cancel to 0 far in the upper tail.
 """
 
 import mpmath

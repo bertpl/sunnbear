@@ -61,6 +61,12 @@ def normal_density(y: float) -> float:
 
 
 @numba.njit
+def normal_log_normalized_density(y: float) -> float:
+    """Return ``log phi(y) = -y^2/2 - log(sqrt(2*pi))``, also where ``phi(y)`` itself underflows to 0."""
+    return -0.5 * y * y - _LOG_SQRT_2PI
+
+
+@numba.njit
 def normal_cdf(y: float) -> float:
     """Return the CDF of the standard normal distribution, ``Phi(y) = erfc(-y/sqrt(2))/2``."""
     return 0.5 * math.erfc(-y * _SQRT_HALF)

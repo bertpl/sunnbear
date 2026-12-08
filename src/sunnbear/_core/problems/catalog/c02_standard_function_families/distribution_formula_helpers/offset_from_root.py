@@ -1,4 +1,4 @@
-"""This module holds the signed offset of x from a density formula's root, ``x - c - r``, with full precision."""
+"""This module holds the signed offset of x from a density or CDF formula's root, ``x - c - r``, with full precision."""
 
 import numba
 

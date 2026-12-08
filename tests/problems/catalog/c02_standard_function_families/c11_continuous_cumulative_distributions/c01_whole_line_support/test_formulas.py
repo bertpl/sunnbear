@@ -1,5 +1,4 @@
-"""Every CDF formula with whole-line support keeps full precision next to its root ``x = r + c``, and agrees with
-mpmath."""
+"""Every CDF formula with whole-line support keeps full precision next to its root and agrees with mpmath."""
 
 import math
 
@@ -48,9 +47,7 @@ def test_formula_changes_sign_beside_its_root(formula_number, c):
 
 @pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 def test_formula_agrees_with_mpmath(formula_number):
-    """At the first, middle and last valid tuple of each recipe, the formula is within 1e-12 of mpmath's
-    ``F(x - c) - F(r)``, relatively, at x-values next to the root, at the origin where the interval holds it, and across
-    the interval."""
+    """At each recipe's first, middle and last valid tuple, the formula is within 1e-12 of mpmath, relatively."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     cdf_difference = MPMATH_CDF_DIFFERENCES[_DISTRIBUTIONS[formula_number]]

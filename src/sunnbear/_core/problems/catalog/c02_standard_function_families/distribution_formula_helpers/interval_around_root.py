@@ -1,4 +1,4 @@
-"""This module holds the interval of a density formula whose bounds are relative distances from its root."""
+"""This module holds the interval of a density or CDF formula whose bounds are relative distances from its root."""
 
 
 def interval_around_root(r: float, d1: float, d2: float) -> tuple[float, float]:

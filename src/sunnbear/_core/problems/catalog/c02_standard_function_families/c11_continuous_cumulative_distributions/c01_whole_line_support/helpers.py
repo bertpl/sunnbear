@@ -1,7 +1,7 @@
 """This module holds what the CDFs with whole-line support share: their recipes and a note.
 
 The recipes put the root on 1 side of the origin ``x = 0``, with the bounds ``d1`` and ``d2`` times ``|r|`` from the
-root, and come in 4 kinds per side, by the EDI that they aim at:
+root, and come in 4 kinds per side, by the empirical difficulty index (EDI) that they aim at:
 
 - **near-linear:** the root close to the origin, ``|r| < 10^-2``, on an interval about as wide as ``|r|``. Where the
   origin is the CDF's inflection, the CDF is nearly straight there, and the EDI is the lowest. The ``r`` axis starts at
@@ -24,14 +24,16 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, 
 
 # This is the presentation note of every symmetric distribution.
 SYMMETRIC_DISTRIBUTION_NOTE = (
-    "A symmetric distribution takes the root left of its median only: the right half gives the mirror images of the "
-    "same test problems."
+    "The recipes of a symmetric distribution put the root left of its median only: a root right of the median gives "
+    "the mirror images of the same test problems."
 )
 
 # These are the steps of the recipes' logarithmic axes. ``r`` steps finer than the distances, because 1 step of
 # `LOG10_STEP` of ``r`` in the body moves the test problems' diversity features by more than the distance between
-# neighboring test problems of the catalog; the near-linear recipe's ``r`` axis spans 5 decades, over which the EDI
-# changes slowly, and steps by `LOG10_STEP`.
+# neighboring test problems of the catalog.
+#
+# The near-linear recipe's ``r`` axis is the exception: it spans about 4 decades, over which the EDI changes slowly, so
+# it steps by `LOG10_STEP`.
 LOG10_STEP_OF_R = 0.02
 LOG10_STEP = 0.05
 
@@ -42,9 +44,9 @@ LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR = (-0.5, 0.5)
 LOG10_RANGE_OF_R_BODY_AND_STEP = (-2.0, 0.0)
 LOG10_RANGE_OF_DISTANCES_BODY = (-2.0, 0.0)
 LOG10_RANGE_OF_DISTANCES_STEP = (0.05, 6.0)
-LOWEST_LOG10_R_TAIL = 0.02
-LOG10_RANGE_AWAY_FROM_ORIGIN_TAIL = (-2.0, 2.0)
-LOG10_RANGE_TOWARD_ORIGIN_TAIL = (-2.0, 1.0)
+LOWEST_LOG10_R_OF_TAIL = 0.02
+LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL = (-2.0, 2.0)
+LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL = (-2.0, 1.0)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -72,8 +74,9 @@ def whole_line_recipes(
         shape_axes: The axes of the formula's shape parameters, which every recipe sweeps first.
         sizes_left: The numbers of tuples of the recipes with the root left of the origin.
         sizes_right: The same right of the origin, or None for a symmetric distribution, which takes the left side only.
-        highest_log10_r_of_tail_left: The exponent of the largest ``|r|`` of the tail recipe left of the origin, below
-            the default for a distribution whose density at the root falls below ``2^-1000`` before that.
+        highest_log10_r_of_tail_left: The exponent of the largest ``|r|`` of the tail recipe left of the origin. A
+            distribution whose density at the root falls below ``2^-1000`` at a smaller ``|r|`` than the default passes
+            a lower value.
         highest_log10_r_of_tail_right: The same right of the origin.
         origin_name: The name of the origin ``x = 0`` in the recipes' summaries: the default "the median" for a
             distribution whose median lies at 0, "the origin" otherwise.
@@ -87,27 +90,31 @@ def whole_line_recipes(
     body_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_BODY)
     step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP)
     recipes: list[ParamRecipe] = []
-    for side, r_notation, away_name, toward_name, tail_level, sizes, highest_log10_r_of_tail in sides:
+    for side, r_notation, away_name, toward_name, tail_cdf_value, sizes, highest_log10_r_of_tail in sides:
         tail_distance_axes = {
-            away_name: ParamAxis(away_name, *LOG10_RANGE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10),
-            toward_name: ParamAxis(toward_name, *LOG10_RANGE_TOWARD_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10),
+            away_name: ParamAxis(
+                away_name, *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10
+            ),
+            toward_name: ParamAxis(
+                toward_name, *LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10
+            ),
         }
-        r_axis_near_linear = ParamAxis("r", *LOG10_RANGE_OF_R_NEAR_LINEAR, LOG10_STEP, r_notation)
-        r_axis_body_and_step = ParamAxis("r", *LOG10_RANGE_OF_R_BODY_AND_STEP, LOG10_STEP_OF_R, r_notation)
-        r_axis_tail = ParamAxis("r", LOWEST_LOG10_R_TAIL, highest_log10_r_of_tail, LOG10_STEP_OF_R, r_notation)
+        near_linear_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_NEAR_LINEAR, LOG10_STEP, r_notation)
+        body_and_step_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_BODY_AND_STEP, LOG10_STEP_OF_R, r_notation)
+        tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, highest_log10_r_of_tail, LOG10_STEP_OF_R, r_notation)
         recipes += [
             ParamSubsetGrid(
-                axes=(*shape_axes, r_axis_near_linear, *near_linear_distance_axes),
+                axes=(*shape_axes, near_linear_r_axis, *near_linear_distance_axes),
                 n_tuples=sizes.near_linear,
                 summary=(
                     rf"Near-linear: the root {side} of {origin_name} and close to it, $|\param{{r}}| < 10^{{-2}}$, on "
                     rf"an interval about as wide as $|\param{{r}}|$; $|\param{{r}}|$ starts at $10^{{-6}}$, because "
-                    rf"closer to {origin_name} validation rejects most test problems, as straight or with a c-range "
+                    rf"closer to {origin_name}, validation rejects most test problems, as straight or with a c-range "
                     rf"too narrow: {params_text}"
                 ),
             ),
             ParamSubsetGrid(
-                axes=(*shape_axes, r_axis_body_and_step, *body_distance_axes),
+                axes=(*shape_axes, body_and_step_r_axis, *body_distance_axes),
                 n_tuples=sizes.body,
                 summary=(
                     rf"Body: the root {side} of {origin_name}, within 1 of it, on an interval up to about as wide as "
@@ -115,15 +122,15 @@ def whole_line_recipes(
                 ),
             ),
             ParamSubsetGrid(
-                axes=(*shape_axes, r_axis_tail, tail_distance_axes["d1"], tail_distance_axes["d2"]),
+                axes=(*shape_axes, tail_r_axis, tail_distance_axes["d1"], tail_distance_axes["d2"]),
                 n_tuples=sizes.tail,
                 summary=(
-                    rf"Tail: the root in the {side} tail, $|\param{{r}}| > 1$, where the CDF is close to {tail_level}, "
-                    rf"on an interval up to 100 times as wide as $|\param{{r}}|$: {params_text}"
+                    rf"Tail: the root in the {side} tail, $|\param{{r}}| > 1$, where the CDF is close to "
+                    rf"{tail_cdf_value}, on an interval up to 100 times as wide as $|\param{{r}}|$: {params_text}"
                 ),
             ),
             ParamSubsetGrid(
-                axes=(*shape_axes, r_axis_body_and_step, *step_distance_axes),
+                axes=(*shape_axes, body_and_step_r_axis, *step_distance_axes),
                 n_tuples=sizes.step,
                 summary=(
                     rf"Step: the root {side} of {origin_name}, within 1 of it, on an interval up to $10^{{6}}$ times "

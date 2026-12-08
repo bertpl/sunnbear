@@ -100,6 +100,7 @@ from .normal_distribution import (
     normal_log_density,
     normal_log_density_derivative,
     normal_log_density_ratio,
+    normal_log_normalized_density,
     normal_mills_ratio,
 )
 from .owens_t_function import owens_t
@@ -195,6 +196,7 @@ __all__ = [
     "normal_log_density",
     "normal_log_density_derivative",
     "normal_log_density_ratio",
+    "normal_log_normalized_density",
     "normal_mills_ratio",
     "owens_t",
     "skew_normal_log_density",

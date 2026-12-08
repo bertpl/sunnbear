@@ -13,13 +13,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
-from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_density
+from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeSizes, whole_line_recipes
-
-# This is the logarithm of the normal density's normalizing constant 1/sqrt(2*pi), which `normal_log_density`
-# leaves out.
-_LOG_NORMALIZING_CONSTANT = -0.5 * math.log(2.0 * math.pi)
 
 
 class NormalCDF(Formula):
@@ -44,8 +40,8 @@ class NormalCDF(Formula):
             CDF_DIFFERENCE_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
-            r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the density at the root falls "
-            r"below $2^{-1000}$.",
+            r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, the round exponent below $10^{1.58}$: from "
+            r"$|\param{r}| = 10^{1.58}$ on, the density at the root falls below $2^{-1000}$.",
         ),
         param_conditions=CDF_PARAM_CONDITIONS,
     )
@@ -61,11 +57,7 @@ class NormalCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes left of the median.
-
-        From ``r = -10^1.58`` on, the density at the root lies below ``2^-1000``; the tail recipe ends a few steps
-        earlier, at the rounder exponent 1.5.
-        """
+        """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
             sizes_left=WholeLineRecipeSizes(near_linear=150, body=150, tail=150, step=150),
             highest_log10_r_of_tail_left=1.5,
@@ -77,7 +69,7 @@ class NormalCDF(Formula):
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
-            log_density_at_root=normal_log_density(r) + _LOG_NORMALIZING_CONSTANT,
+            log_density_at_root=normal_log_normalized_density(r),
         )
 
     test_cases = (

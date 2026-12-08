@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaParam
 
-# These are the parameters of a density formula whose interval is `interval_around_root`; they follow its shape
+# These are the parameters of a density or CDF formula whose interval is `interval_around_root`; they follow its shape
 # parameters.
 ROOT_AND_DISTANCE_PARAMS = (
     FormulaParam(
@@ -38,8 +38,9 @@ DENSITY_PARAM_CONDITIONS = (
     r"level on the density's other flank",
 )
 
-# These are the conditions of `is_distribution_param_tuple_valid` for every CDF. A CDF increases, so f has no 2nd root;
-# the conditions name the density as the CDF's derivative, so that a CDF formula need not define it.
+# These are the conditions of `is_distribution_param_tuple_valid` for every CDF. A CDF increases, so f has no 2nd root.
+# The conditions write the density as F', the CDF's derivative, so that a CDF formula's presentation need not define a
+# density function p.
 CDF_PARAM_CONDITIONS = (
     _POSITIVE_DISTANCES_CONDITION,
     r"the density at the root, $\fn{F}'(\param{r})$, is at least $2^{-1000}$, so that $f$ stays nonzero on both "
@@ -101,6 +102,6 @@ SUPPORT_END_NOTE = (
 CDF_DIFFERENCE_NOTE = (
     r"Next to the root, $\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})$ is computed as the integral of the density "
     r"$\fn{F}'$ from $\param{r}$ to $\param{r} + \tmp{u}$, by Gauss-Legendre quadrature, so that it keeps full "
-    r"precision; further from the root, as the difference of the 2 values of the tail on the root's side: $\fn{F}$ "
-    r"where $\fn{F}(\param{r}) \le 1/2$, and $1 - \fn{F}$ otherwise."
+    r"precision; further from the root, as the difference of 2 tail probabilities on the root's side: of $\fn{F}$ "
+    r"where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
 )

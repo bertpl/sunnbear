@@ -1,3 +1,4 @@
+import functools
 import math
 
 import mpmath
@@ -101,11 +102,6 @@ def _make_beta_difference(alpha, beta):
     return lambda r, u: _beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
 
 
-def _make_mpmath_gamma_difference(k):
-    """Return ``(r, y) -> F(y) - F(r)`` of the gamma distribution of shape `k` in mpmath."""
-    return lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, k)
-
-
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
@@ -128,21 +124,21 @@ _CASES = {
     "normal, far tail": (_normal_difference, MPMATH_CDF_DIFFERENCES["normal"], [-30.0], (-math.inf, math.inf), 1e-12),
     "gamma, k = 2000": (
         _make_gamma_difference(2000.0),
-        _make_mpmath_gamma_difference(2000),
+        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=2000),
         [1950.0, 2000.5, 2080.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 2, far tail": (
         _make_gamma_difference(2.0),
-        _make_mpmath_gamma_difference(2),
+        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=2),
         [0.002, 40.0, 200.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 0.01, pole at 0": (
         _make_gamma_difference(0.01),
-        _make_mpmath_gamma_difference(mpmath.mpf(0.01)),
+        functools.partial(MPMATH_CDF_DIFFERENCES["gamma"], k=mpmath.mpf(0.01)),
         [1e-6, 1e-3, 0.1],
         (0.0, math.inf),
         1e-13,
