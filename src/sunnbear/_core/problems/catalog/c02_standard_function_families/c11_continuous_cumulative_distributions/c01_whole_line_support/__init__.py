@@ -1,8 +1,7 @@
 """This category holds the CDFs of the probability distributions whose support is the whole real line.
 
-Each formula's recipes come in the kinds that the docstring of the `helpers` module describes. The recipes of a
-symmetric distribution put the root left of its median only, because a root right of the median gives the mirror images
-of the same test problems.
+The docstring of the `helpers` module describes the kinds of each formula's recipes, and its
+`SYMMETRIC_DISTRIBUTION_NOTE` why a symmetric distribution's recipes put the root left of its median only.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

@@ -8,7 +8,7 @@ distribution's own x-axis:
 
 - ``r`` is the location of the root on that axis at ``c = 0``;
 - ``d1`` and ``d2`` are the distances from the root to the bounds, as category 2.10 defines them;
-- ``c`` applies as for the density, so the root lies at ``x = r + c``.
+- ``c`` acts on ``x`` as in the density's formula of category 2.10, so the root lies at ``x = r + c``.
 
 A CDF increases from 0 to 1, so ``f`` has 1 root and no pole.
 
@@ -20,7 +20,7 @@ Next to the root, the 2 values of ``F`` nearly cancel. Most formulas compute ``f
 next to the root, ``<name>_cdf_difference`` integrates the density. A formula that computes ``f`` another way states
 how in its own docstring.
 
-The formulas have no scale parameter, for the reason that category 2.10's docstring gives.
+Like the formulas of category 2.10, these formulas have no scale parameter; category 2.10's docstring gives the reason.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

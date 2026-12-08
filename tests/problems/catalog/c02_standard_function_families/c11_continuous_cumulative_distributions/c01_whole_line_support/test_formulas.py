@@ -30,8 +30,8 @@ def test_the_distributions_name_every_formula_with_whole_line_support():
 def test_formula_changes_sign_beside_its_root(formula_number, c):
     """Every candidate is nonzero, with opposite signs, 2 floats either side of the float nearest its root ``r + c``.
 
-    Subtracting the 2 values of the CDF would make the function exactly 0 on an interval of x around the root, as wide
-    as about the spacing of the floats near the CDF's value at the root divided by the density there.
+    Computing ``f`` as the plain float difference of the 2 CDF values would make it exactly 0 on an interval of x around
+    the root, about as wide as the spacing of the floats near the CDF's value at the root divided by the density there.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)

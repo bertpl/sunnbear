@@ -4,8 +4,8 @@ import math
 from collections.abc import Callable
 
 # A tuple's p(r) must be at least 2^-1000, a round value 22 binades above the smallest normal float64. p(r) is a density
-# formula's level, or a CDF formula's slope at the root; next to the root, f is p(r) times a small factor, so the bound
-# keeps f nonzero on both sides of the root.
+# formula's level, its unnormalized density at the root, or a CDF formula's slope at the root; next to the root, f is
+# p(r) times a small factor, so the bound keeps f nonzero on both sides of the root.
 LOWEST_LOG_DENSITY_AT_ROOT = -1000.0 * math.log(2.0)
 
 
@@ -29,9 +29,9 @@ def is_distribution_param_tuple_valid(
         compiled_formula: The formula's compiled ``f(x, c, *param_values)``.
         param_values: The tuple, which ends with ``r``, ``d1`` and ``d2``.
         interval: The tuple's interval ``(a, b)``.
-        log_density_at_root: ``log p(r)`` for the tuple: for a density formula, the log of its level; for a CDF
-            formula, the log of the normalized density, the CDF's slope at the root.
-        support: The density's support ``(lower end, upper end)``; a tuple whose interval reaches outside it is
+        log_density_at_root: ``log p(r)`` for the tuple: for a density formula, the log of its level, the unnormalized
+            density at the root; for a CDF formula, the log of the normalized density, the CDF's slope at the root.
+        support: The distribution's support ``(lower end, upper end)``; a tuple whose interval reaches outside it is
             invalid. The default is the whole line.
         has_pole_at_lower_end: Whether the density has a pole at the support's lower end, where no bound of a density
             formula may lie. A CDF formula passes False: its CDF is finite at a pole of the density.

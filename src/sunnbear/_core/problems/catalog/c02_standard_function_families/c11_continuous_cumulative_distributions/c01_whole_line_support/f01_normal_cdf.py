@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
 from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_normalized_density
 
-from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeSizes, whole_line_recipes
+from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
 
 
 class NormalCDF(Formula):
@@ -40,8 +40,8 @@ class NormalCDF(Formula):
             CDF_DIFFERENCE_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
-            r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, the round exponent below $10^{1.58}$: from "
-            r"$|\param{r}| = 10^{1.58}$ on, the density at the root falls below $2^{-1000}$.",
+            r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, because from $|\param{r}| = 10^{1.58}$ on, the "
+            r"density at the root falls below $2^{-1000}$.",
         ),
         param_conditions=CDF_PARAM_CONDITIONS,
     )
@@ -59,7 +59,7 @@ class NormalCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
-            sizes_left=WholeLineRecipeSizes(near_linear=150, body=150, tail=150, step=150),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150),
             highest_log10_r_of_tail_left=1.5,
         )
 

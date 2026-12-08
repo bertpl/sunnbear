@@ -1,8 +1,8 @@
 """This module holds the standard normal distribution's density and log-density, its CDF and the CDF's logarithm.
 
 The log-density functions use ``p(y) = exp(-y^2/2)``, the density without its normalizing constant ``1/sqrt(2*pi)``;
-`normal_density` is the normalized density. The CDF functions compute the CDF, its logarithm, and quantities derived
-from them, such as the Mills ratio and the difference of 2 CDF values.
+`normal_density` is the normalized density, and `normal_log_normalized_density` its logarithm. The CDF functions compute
+the CDF, its logarithm, and quantities derived from them, such as the Mills ratio and the difference of 2 CDF values.
 
 ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. Far in the left tail, ``Phi(y)``
 underflows long before its logarithm does, so the functions that return a logarithm compute ``Phi(y)`` as
