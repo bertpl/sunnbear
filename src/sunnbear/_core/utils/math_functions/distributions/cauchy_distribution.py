@@ -1,7 +1,4 @@
-"""This module holds the log-density functions of the Cauchy distribution.
-
-They are the log-density, its difference between 2 positions and its derivative, and the difference of the density
-itself between 2 positions.
+"""This module holds the log-density functions and the density difference of the Cauchy distribution.
 
 The functions use ``p(y) = 1/(1 + y^2)``, the density without its normalizing constant ``1/pi``.
 """

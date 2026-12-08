@@ -33,8 +33,8 @@ def log_logistic_log_density_ratio(y: float, u: float, r: float, beta: float) ->
         softplus_change = softplus_difference(beta * math.log(r), beta * log_y_over_r)
     else:
         # expm1(beta*log_y_over_r) in softplus_difference can overflow here; this far from the root, the plain
-        # subtraction loses at most about 8 bits within the ranges of beta and r in the log-logistic density formula's
-        # recipes
+        # subtraction loses at most about 8 bits within the ranges of beta and r that the log-logistic density formula
+        # generates
         softplus_change = softplus(beta * math.log(y)) - softplus(beta * math.log(r))
     return (beta - 1.0) * log_y_over_r - 2.0 * softplus_change
 

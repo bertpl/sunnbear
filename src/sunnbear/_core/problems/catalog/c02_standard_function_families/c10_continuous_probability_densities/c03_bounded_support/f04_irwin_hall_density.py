@@ -162,7 +162,8 @@ class IrwinHallDensity(Formula):
                 self._compiled_formula(),
                 (n, r, d1, d2),
                 interval=self.interval_bounds(n, r, d1, d2),
-                # M_n(r) underflows to 0 for a small r at a large n; its log is then -inf, below the level 2^-1000
+                # M_n(r) underflows to 0 for a small r at a large n; its log is then -inf, so the check that p(r) is
+                # at least 2^-1000 rejects the tuple
                 log_density_at_root=irwin_hall_log_density(r, int(n)),
                 support=(0.0, n),
             )

@@ -4,8 +4,8 @@ The log-density functions use ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the 
 normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus,
 ``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of softplus.
 
-Each function here is computed from ``exp`` of an argument of at most 0, so it does not overflow for any finite
-argument.
+Each function here except `softplus_difference` is computed from ``exp`` of an argument of at most 0, so it does not
+overflow for any finite argument; `softplus_difference` overflows where ``expm1(dy)`` does.
 """
 
 import math
@@ -16,8 +16,8 @@ from sunnbear._core.utils.math_functions.elementary_functions import abs_value_d
 
 # Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form
 # -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to u = 0. Beyond this
-# |delta|, toward the mode the 2 terms inside log1p are large and cancel, and away from the mode sinh overflows; there
-# the function uses the form in which delta enters exactly.
+# |delta|, the 2 terms inside log1p are large and cancel where delta < 0, with r + u closer to the mode than r, and
+# sinh overflows where delta > 0; there the function uses the form in which delta enters exactly.
 _HIGHEST_ABS_DELTA_OF_SINH_FORM = 1.0
 
 

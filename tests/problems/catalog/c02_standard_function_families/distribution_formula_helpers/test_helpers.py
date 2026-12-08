@@ -1,4 +1,4 @@
-"""The helpers that every density formula shares map x onto the density's own axis and compute the signed offset
+"""The shared helpers of the density formulas map x onto the density's own axis and compute the signed offset
 from the root and the difference of 2 densities with full precision, also at and past an end of the support."""
 
 import math

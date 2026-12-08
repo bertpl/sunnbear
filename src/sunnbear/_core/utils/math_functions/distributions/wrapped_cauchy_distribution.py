@@ -1,7 +1,4 @@
-"""This module holds the log-density functions of the wrapped Cauchy distribution.
-
-They are the log-density, its difference between 2 positions and its derivative, and the difference of the density
-itself between 2 positions.
+"""This module holds the log-density functions and the density difference of the wrapped Cauchy distribution.
 
 The functions use ``p(y) = 1/(sinh(gamma/2)^2 + sin(y/2)^2)``, the density without its normalizing constant, with its
 mode at 0. ``gamma`` is the scale of the Cauchy density that ``p`` wraps around the circle: a narrow peak when small, a

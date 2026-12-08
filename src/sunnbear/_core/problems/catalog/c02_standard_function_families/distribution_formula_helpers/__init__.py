@@ -1,4 +1,4 @@
-"""This package holds the shared code of the formulas of continuous probability distributions, whatever their support.
+"""This package holds the shared code of the formulas of continuous probability distributions.
 
 A formula of category 2.10, the continuous probability densities, is ``p(y) - p(r)`` on an interval around the root
 ``r``, with ``p`` a density and ``y`` the position of ``x`` on the density's own axis. Its parameters end with ``r``
@@ -8,7 +8,7 @@ The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
 - the offset of ``x`` from the root, and the map of ``x`` onto the density's axis that stretches ``x`` where a shift
-  would move a support end toward a bound;
+  would move a support end toward the nearer bound of the interval;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the checks of a parameter tuple;
 - the shared parameters and presentation texts.

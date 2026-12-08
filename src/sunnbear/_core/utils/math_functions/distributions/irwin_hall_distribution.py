@@ -1,17 +1,12 @@
 """This module holds the density and log-density functions of the Irwin-Hall distribution.
 
-They are:
-
-- the density and its difference between 2 positions;
-- the log-density, its difference between 2 positions and its derivative.
-
 The functions use ``p = M_n``, the density of the sum of ``n`` independent random variables uniform on ``[0, 1]``,
 on the support ``[0, n]``. ``M_n`` is a polynomial of degree ``n - 1`` between each 2 consecutive integers; those
 integers are its knots, where its ``(n - 1)``th derivative jumps.
 
 The textbook sum ``sum((-1)^k*C(n, k)*(y - k)^(n - 1))/(n - 1)!`` cancels badly as ``n`` grows, so the functions
 evaluate ``M_n`` by the B-spline recursion of `irwin_hall_density`, whose terms are all positive, and the difference
-of 2 values next to each other by the recursion of differences of `irwin_hall_density_difference`.
+of ``M_n`` between 2 nearby positions by the recursion of differences of `irwin_hall_density_difference`.
 """
 
 import math
@@ -31,8 +26,8 @@ def irwin_hall_density(y: float, n: int) -> float:
     for k in range(n + 1):
         if 0.0 <= y - k < 1.0:
             values[k] = 1.0
-    # values[k] holds M at y - k; each order m updates it in place, in increasing k, so that values[k + 1] still holds
-    # M_(m-1)
+    # values[k] holds M_m(y - k); each order m updates the array in place, in increasing k, so that values[k + 1] still
+    # holds M_(m-1)(y - k - 1) when values[k] is updated
     for m in range(2, n + 1):
         for k in range(n + 1):
             z = y - k

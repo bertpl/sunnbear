@@ -1,7 +1,10 @@
 """This package holds the functions of continuous probability distributions, 1 module per distribution.
 
-Each distribution's module holds its log-density, the difference of the log-density between 2 positions, as
-``<name>_log_density_ratio``, and the log-density's derivative, as ``<name>_log_density_derivative``.
+Each distribution's module holds:
+
+- its log-density, as ``<name>_log_density``;
+- the difference of the log-density between 2 positions, as ``<name>_log_density_ratio``;
+- the log-density's derivative, as ``<name>_log_density_derivative``.
 
 Unless its docstring says otherwise, a module uses the textbook density at scale 1 without its normalizing constant, as
 the formulas of the continuous probability densities do.

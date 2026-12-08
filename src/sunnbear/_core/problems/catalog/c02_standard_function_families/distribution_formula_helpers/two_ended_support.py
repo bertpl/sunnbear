@@ -8,7 +8,7 @@ the upper end.
 from sunnbear._core.problems.core import FormulaParam
 
 # These are the parameters of a formula with 2 support ends, whose interval is `interval_in_two_ended_support`; they
-# follow the distribution's shape parameters.
+# come after the distribution's shape parameters in the parameter tuple.
 ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
     FormulaParam(
         "r",
@@ -34,8 +34,8 @@ ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
 def interval_in_two_ended_support(r: float, d1: float, d2: float, upper_end: float) -> tuple[float, float]:
     """Return the interval ``[r - d1*r, r + d2*(upper_end - r)]``.
 
-    A distance of 1 puts the bound exactly on its end of the support: ``r - r`` is 0, and ``d2 = 1`` returns
-    `upper_end` itself, which ``r + (upper_end - r)`` would miss by a rounding.
+    A distance of 1 puts the bound exactly on its end of the support: ``d1 = 1`` gives ``r - r``, exactly 0, and
+    ``d2 = 1`` returns `upper_end` itself, which ``r + (upper_end - r)`` would miss by a rounding.
     """
     if d2 == 1.0:
         return (r - d1 * r, upper_end)

@@ -291,7 +291,7 @@ def test_float_bits_are_the_ieee_754_bits(x):
 
 
 def test_the_package_re_exports_every_function_of_its_subpackages():
-    """The package's `__all__` holds every name in the `__all__` of each of its 3 subpackages."""
+    """The package's `__all__` holds every name in the `__all__` of each of its subpackages."""
     # --- arrange ----------------------
     subpackages = (elementary_functions, special_functions, distributions)
 

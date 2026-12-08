@@ -22,5 +22,8 @@ def laplace_log_density_ratio(u: float, r: float) -> float:
 
 @numba.njit
 def laplace_log_density_derivative(y: float) -> float:
-    """Return the derivative of ``log p`` at `y`, ``-sign(y)``; at the cusp ``y = 0``, where it does not exist, 0."""
+    """Return the derivative of ``log p`` at `y`, ``-sign(y)``, or 0 at the cusp ``y = 0``.
+
+    The derivative does not exist at the cusp.
+    """
     return -sign(y)

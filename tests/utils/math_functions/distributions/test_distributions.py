@@ -9,32 +9,32 @@ from sunnbear._core.utils.math_functions import distributions
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
 # _CASES maps each distribution's prefix to how its functions take a position, to its shape tuples and to its roots r:
-# - "whole line": the support is the whole line or a circle, and the log-density ratio takes ``(u, r)``;
-# - "half-line": the support starts at 0, and the log-density ratio takes ``(y, u, r)``;
+# - "whole line or circle": the support is the whole line or a circle, and the log-density ratio takes ``(u, r)``;
+# - "starts at 0": the support is a half-line, or [0, n] for Irwin-Hall, and the log-density ratio takes ``(y, u, r)``;
 # - "unit interval": the support is [0, 1], and each function also takes ``1 - y`` after ``y``.
 # The 4th entry is the support's upper end at a shape tuple, or None for an unbounded or periodic support.
 _CASES = {
-    "normal": ("whole line", [()], [-1.5, 0.7], None),
-    "students_t": ("whole line", [(0.5,), (3.0,), (100.0,)], [-2.0, 0.8], None),
-    "cauchy": ("whole line", [()], [-2.0, 0.5], None),
-    "logistic": ("whole line", [()], [-3.0, 0.4], None),
-    "laplace": ("whole line", [()], [-2.0, 1.2], None),
-    "gumbel": ("whole line", [()], [-1.5, 2.0], None),
-    "generalized_normal": ("whole line", [(0.5,), (2.0,), (8.0,)], [-1.5, 0.6], None),
-    "skew_normal": ("whole line", [(0.0,), (4.0,), (-3.0,)], [-6.0, -1.0, 0.8], None),
-    "exponentially_modified_gaussian": ("whole line", [(0.5,), (5.0,)], [-6.0, 0.5, 4.0], None),
-    "von_mises": ("whole line", [(0.5,), (20.0,)], [0.3, 2.5], None),
-    "wrapped_cauchy": ("whole line", [(0.1,), (2.0,)], [0.3, 2.5], None),
-    "gamma": ("half-line", [(0.5,), (3.0,)], [0.3, 4.0], None),
-    "chi_squared": ("half-line", [(1.0,), (7.0,)], [0.5, 6.0], None),
-    "log_normal": ("half-line", [(0.3,), (2.0,)], [0.2, 3.0], None),
-    "weibull": ("half-line", [(0.6,), (3.0,)], [0.4, 1.5], None),
-    "f_distribution": ("half-line", [(1.0, 5.0), (10.0, 3.0)], [0.3, 2.5], None),
-    "inverse_gaussian": ("half-line", [(0.2,), (10.0,)], [0.3, 1.8], None),
-    "inverse_gamma": ("half-line", [(0.5,), (4.0,)], [0.1, 2.0], None),
-    "log_logistic": ("half-line", [(0.7,), (4.0,)], [0.3, 2.0], None),
-    "chi": ("half-line", [(1.0,), (5.0,)], [0.4, 2.5], None),
-    "irwin_hall": ("half-line", [(3,), (12,)], [0.7, 1.4, 2.6], lambda n: n),
+    "normal": ("whole line or circle", [()], [-1.5, 0.7], None),
+    "students_t": ("whole line or circle", [(0.5,), (3.0,), (100.0,)], [-2.0, 0.8], None),
+    "cauchy": ("whole line or circle", [()], [-2.0, 0.5], None),
+    "logistic": ("whole line or circle", [()], [-3.0, 0.4], None),
+    "laplace": ("whole line or circle", [()], [-2.0, 1.2], None),
+    "gumbel": ("whole line or circle", [()], [-1.5, 2.0], None),
+    "generalized_normal": ("whole line or circle", [(0.5,), (2.0,), (8.0,)], [-1.5, 0.6], None),
+    "skew_normal": ("whole line or circle", [(0.0,), (4.0,), (-3.0,)], [-6.0, -1.0, 0.8], None),
+    "exponentially_modified_gaussian": ("whole line or circle", [(0.5,), (5.0,)], [-6.0, 0.5, 4.0], None),
+    "von_mises": ("whole line or circle", [(0.5,), (20.0,)], [0.3, 2.5], None),
+    "wrapped_cauchy": ("whole line or circle", [(0.1,), (2.0,)], [0.3, 2.5], None),
+    "gamma": ("starts at 0", [(0.5,), (3.0,)], [0.3, 4.0], None),
+    "chi_squared": ("starts at 0", [(1.0,), (7.0,)], [0.5, 6.0], None),
+    "log_normal": ("starts at 0", [(0.3,), (2.0,)], [0.2, 3.0], None),
+    "weibull": ("starts at 0", [(0.6,), (3.0,)], [0.4, 1.5], None),
+    "f_distribution": ("starts at 0", [(1.0, 5.0), (10.0, 3.0)], [0.3, 2.5], None),
+    "inverse_gaussian": ("starts at 0", [(0.2,), (10.0,)], [0.3, 1.8], None),
+    "inverse_gamma": ("starts at 0", [(0.5,), (4.0,)], [0.1, 2.0], None),
+    "log_logistic": ("starts at 0", [(0.7,), (4.0,)], [0.3, 2.0], None),
+    "chi": ("starts at 0", [(1.0,), (5.0,)], [0.4, 2.5], None),
+    "irwin_hall": ("starts at 0", [(3,), (12,)], [0.7, 1.4, 2.6], lambda n: n),
     "beta": ("unit interval", [(0.5, 3.0), (4.0, 0.7)], [0.2, 0.75], lambda alpha, beta: 1.0),
     "logit_normal": ("unit interval", [(0.0, 0.5), (1.0, 2.0)], [0.2, 0.75], lambda mu, sigma: 1.0),
 }
@@ -57,16 +57,20 @@ def _distribution_cases():
 def _positions(prefix, shape, r):
     """Return the y-values of a case: ``r`` plus each of `_STEPS`, and on the whole line also 0 and ``-r``.
 
-    Each y lies within a factor 2 of ``r``, so ``u = y - r`` is exact, except 0 and ``-r``, whose ``u`` is exact too.
+    Each y other than 0 and ``-r`` lies within a factor 2 of ``r``, so ``u = y - r`` is exact; for 0 and ``-r``, ``u``
+    is ``-r`` and ``-2*r``, which are exact too.
     """
-    kind, _, _, upper_end_of = _CASES[prefix]
-    if kind == "whole line":
+    support_kind, _, _, upper_end_of = _CASES[prefix]
+    if support_kind == "whole line or circle":
         scale = abs(r)
     else:
-        upper_end = upper_end_of(*shape) if upper_end_of is not None else math.inf
+        if upper_end_of is not None:
+            upper_end = upper_end_of(*shape)
+        else:
+            upper_end = math.inf
         scale = min(r, upper_end - r)
     positions = [r + step * scale for step in _STEPS]
-    if kind == "whole line":
+    if support_kind == "whole line or circle":
         positions += [0.0, -r]
     return positions
 
@@ -82,11 +86,11 @@ def _log_density_args(prefix, y):
 
 def _log_density_ratio_args(prefix, y, r):
     """Return the arguments of the log-density ratio before the shape parameters, for its kind of support."""
-    kind = _CASES[prefix][0]
+    support_kind = _CASES[prefix][0]
     u = y - r
-    if kind == "whole line":
+    if support_kind == "whole line or circle":
         return (u, r)
-    elif kind == "half-line":
+    elif support_kind == "starts at 0":
         return (y, u, r)
     else:
         return (y, 1.0 - y, u, r)

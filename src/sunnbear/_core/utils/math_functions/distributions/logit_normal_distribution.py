@@ -37,7 +37,8 @@ def logit_normal_log_density_ratio(
     ``-(v1 - v2)*(v1 - v2 + 2*w)/(2*sigma^2) - v1 - v2``: ``v1 - v2`` is ``logit(y) - logit(r)``, and the product is
     ``(logit(y) - mu)^2 - (logit(r) - mu)^2``, written so that it keeps full precision next to ``y = r``.
 
-    `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller computes with full precision there.
+    `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller computes with full precision next to
+    ``y = r``.
     """
     v1 = log_position_ratio(y, u, r)
     v2 = log_position_ratio(distance_to_upper_end, -u, 1.0 - r)

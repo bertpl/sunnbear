@@ -7,9 +7,9 @@ The log-density functions use ``p(y) = exp(kappa*(cos(y) - 1))``, the density sc
 is 1. ``cos(y) - 1`` is written as ``-2*sin(y/2)^2``, and the difference of 2 values of ``cos`` as a product of sines,
 which keep full precision next to the mode and next to ``y = r``.
 
-The functions compute it by Gauss-Legendre quadrature of the density, because every term of a quadrature is positive,
-so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision there,
-because its terms cancel.
+The CDF functions compute the CDF by Gauss-Legendre quadrature of the density, because every term of a quadrature is
+positive, so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision
+there, because its terms cancel.
 
 The density is symmetric, so the lower half ``x <= 0`` gives both tails: the CDF at ``x > 0`` is 1 minus the CDF at
 ``-x``, and the complement at ``x`` is the CDF at ``-x``.

@@ -7,8 +7,7 @@ They live in these subpackages and module:
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
 - `noise`: pseudo-random noise, a function of x alone.
 
-The package re-exports every public function of the 3 subpackages and of `noise`, so that a formula imports from 1
-place.
+The package re-exports every public function of its subpackages and of `noise`, so that a formula imports from 1 place.
 """
 
 from .distributions import (
