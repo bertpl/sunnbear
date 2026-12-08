@@ -8,6 +8,7 @@ import pytest
 from sunnbear._core.utils import math_functions
 from sunnbear._core.utils.math_functions import (
     abs_value_difference,
+    bessel_i0_scaled,
     bessel_j0,
     bessel_j1,
     bessel_y0,
@@ -234,11 +235,31 @@ def test_log1p_minus_argument_agrees_with_mpmath(x):
     assert value == pytest.approx(expected, rel=1e-15, abs=0.0)
 
 
+# _SCALED_BESSEL_I0_X_VALUES reach both Chebyshev series, on either side of 8, from 0 up to arguments at which I0 itself
+# overflows, above about 714.
+_SCALED_BESSEL_I0_X_VALUES = [0.0, 1e-9, 1e-3, 0.5, 2.0, 7.99, 8.0, 8.01, 30.0, 700.0, 1e4, 1e8, 1e300]
+
+
+@pytest.mark.parametrize("x", _SCALED_BESSEL_I0_X_VALUES)
+def test_scaled_bessel_i0_agrees_with_mpmath(x):
+    """`bessel_i0_scaled` is within 1e-15 of mpmath's ``exp(-x)*I0(x)``, relatively, on both of its series."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath.besseli(0, x) * mpmath.exp(-x))
+
+    # --- act --------------------------
+    value = bessel_i0_scaled(x)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-15)
+
+
 @pytest.mark.parametrize("x", [-0.5, -7.0, -12.0])
 def test_bessel_functions_of_the_first_kind_have_their_parity(x):
-    """`bessel_j0` and `bessel_j1` accept a negative argument: J0 is even and J1 is odd."""
+    """`bessel_j0`, `bessel_j1` and `bessel_i0_scaled` accept a negative argument: J0 and I0 are even, J1 is odd."""
     assert bessel_j0(x) == bessel_j0(-x)
     assert bessel_j1(x) == -bessel_j1(-x)
+    assert bessel_i0_scaled(x) == bessel_i0_scaled(-x)
 
 
 @pytest.mark.parametrize("bessel_function", [bessel_y0, bessel_y1])

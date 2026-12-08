@@ -16,10 +16,10 @@ at 0 for a shape below 1.
 
 The quadrature is accurate where the exponent of its integrand changes little over the interval. The metric ``M``
 measures that change: it is the interval's length in the integration variable times the largest absolute derivative of
-the exponent at the interval's 2 ends. The CDF difference integrates where ``M`` is at most
-`_LARGEST_METRIC_OF_INTEGRAL`, which lies below the largest ``M`` at which the integral with `_N_NODES` nodes keeps full
-precision. Above `_LARGEST_METRIC_OF_INTEGRAL`, the tail difference loses at most about 1 bit to cancellation, plus the
-tail functions' own error.
+the exponent at the interval's 2 ends. ``M`` bounds that change only where the derivative's magnitude is monotone over
+the interval. The CDF difference integrates where ``M`` is at most `_LARGEST_METRIC_OF_INTEGRAL`, which lies below the
+largest ``M`` at which the integral with `_N_NODES` nodes keeps full precision. Above `_LARGEST_METRIC_OF_INTEGRAL`, the
+tail difference loses at most about 1 bit to cancellation, plus the tail functions' own error.
 """
 
 import math

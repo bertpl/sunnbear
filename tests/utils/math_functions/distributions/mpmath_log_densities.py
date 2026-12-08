@@ -71,4 +71,8 @@ MPMATH_LOG_NORMALIZING_CONSTANTS = {
     "inverse_gamma": lambda alpha: -mpmath.loggamma(alpha),
     "log_logistic": mpmath.log,
     "chi": lambda k: -(k / 2 - 1) * mpmath.log(2) - mpmath.loggamma(k / 2),
+    "beta": lambda alpha, beta: -mpmath.log(mpmath.beta(alpha, beta)),
+    "von_mises": lambda kappa: kappa - mpmath.log(2 * mpmath.pi * mpmath.besseli(0, kappa)),
+    "logit_normal": lambda mu, sigma: -mpmath.log(sigma * mpmath.sqrt(2 * mpmath.pi)),
+    "wrapped_cauchy": lambda gamma: mpmath.log(mpmath.sinh(gamma) / (4 * mpmath.pi)),
 }

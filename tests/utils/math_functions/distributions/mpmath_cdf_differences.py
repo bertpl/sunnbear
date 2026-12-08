@@ -3,11 +3,14 @@
 Each function takes ``(r, y, *shape)`` as mpmath numbers, with the distribution at scale 1, as in its module in
 `sunnbear._core.utils.math_functions.distributions`. It subtracts 2 tail probabilities on the side of ``r``:
 of ``F`` where ``F(r) <= 1/2``, and of ``1 - F`` otherwise. The precision that the caller sets with `mpmath.workdps`
-then suffices also where ``F(r)`` is close to 1: far in the upper tail, 2 values of ``F`` would cancel to 0.
+then suffices also where ``F(r)`` is close to 1: far in the upper tail, 2 values of ``F`` would cancel to 0. A
+distribution with a bounded support takes ``y`` also past an end of it, where ``F`` is 0 or 1.
 
 `MPMATH_CDFS_AND_COMPLEMENTS` holds, per distribution with half-line support, its CDF and the CDF's complement, from
 which `_make_cdf_difference_from_tails` builds the CDF difference; each takes ``(y, *shape)``.
 """
+
+import math
 
 import mpmath
 
@@ -208,6 +211,121 @@ def _make_cdf_difference_from_tails(prefix):
     return cdf_difference
 
 
+def _tail_difference(cdf, cdf_complement, r, y):
+    """Return ``F(y) - F(r)`` from the tail on the side of ``r``, given the CDF `cdf` and its `cdf_complement`."""
+    if cdf(r) <= 0.5:
+        return cdf(y) - cdf(r)
+    else:
+        return cdf_complement(r) - cdf_complement(y)
+
+
+def _beta_cdf_difference(r, y, alpha, beta):
+    """Return ``F(y) - F(r)`` of the beta distribution."""
+    return _tail_difference(
+        lambda t: mpmath.betainc(alpha, beta, 0, min(max(t, 0), 1), regularized=True),
+        lambda t: mpmath.betainc(beta, alpha, 0, min(max(1 - t, 0), 1), regularized=True),
+        r,
+        y,
+    )
+
+
+def mpmath_von_mises_cdf_at_or_below_mode(x, kappa):
+    """Return the von Mises CDF at ``-pi <= x <= 0`` in mpmath.
+
+    The CDF is the density at ``x`` times the integral of the density's ratio to that value. The integral runs over the
+    distance ``u`` below ``x``. It is split at a sequence of values of ``u``, each twice the one before, because the
+    ratio falls to 0 within a short distance at a large concentration.
+    """
+    kappa_mp, x_mp = mpmath.mpf(kappa), mpmath.mpf(x)
+    exponent_fall_rate = max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
+    distance_to_lower_end = mpmath.pi + x_mp
+    distances = [
+        mpmath.mpf(2.0**j / exponent_fall_rate)
+        for j in range(-2, 14)
+        if 2.0**j / exponent_fall_rate < float(distance_to_lower_end)
+    ]
+    ratio_integral = mpmath.quad(
+        lambda u: mpmath.exp(kappa_mp * (mpmath.cos(x_mp - u) - mpmath.cos(x_mp))),
+        [mpmath.mpf(0), *distances, distance_to_lower_end],
+        maxdegree=10,
+    )
+    ratio_to_mode_integral = 2 * mpmath.pi * mpmath.besseli(0, kappa_mp) * mpmath.exp(-kappa_mp)
+    return mpmath.exp(kappa_mp * (mpmath.cos(x_mp) - 1)) * ratio_integral / ratio_to_mode_integral
+
+
+def _von_mises_cdf(t, kappa):
+    """Return the von Mises CDF at ``t`` clipped to ``[-pi, pi]``, from `mpmath_von_mises_cdf_at_or_below_mode` and the
+    density's symmetry."""
+    t = min(max(t, -mpmath.pi), mpmath.pi)
+    if t <= 0:
+        return mpmath_von_mises_cdf_at_or_below_mode(t, kappa)
+    else:
+        return 1 - mpmath_von_mises_cdf_at_or_below_mode(-t, kappa)
+
+
+def _von_mises_cdf_difference(r, y, kappa):
+    """Return ``F(y) - F(r)`` of the von Mises distribution, with the CDF's complement from the symmetry
+    ``1 - F(t) = F(-t)``."""
+    return _tail_difference(lambda t: _von_mises_cdf(t, kappa), lambda t: _von_mises_cdf(-t, kappa), r, y)
+
+
+def _logit_normal_cdf_difference(r, y, mu, sigma):
+    """Return ``F(y) - F(r)`` of the logit-normal distribution, from the normal CDF of ``(logit(y) - mu)/sigma``."""
+
+    def z(t):
+        return (mpmath.log(t) - mpmath.log(1 - t) - mu) / sigma
+
+    def cdf(t):
+        if t <= 0:
+            return 0
+        elif t >= 1:
+            return 1
+        else:
+            return mpmath.ncdf(z(t))
+
+    def cdf_complement(t):
+        if t <= 0:
+            return 1
+        elif t >= 1:
+            return 0
+        else:
+            return mpmath.ncdf(-z(t))
+
+    return _tail_difference(cdf, cdf_complement, r, y)
+
+
+def _irwin_hall_cdf(t, n):
+    """Return the Irwin-Hall CDF at ``t`` by its textbook sum, whose terms reach about ``e^n`` and cancel, so the
+    caller's precision must cover the digits that the cancellation loses."""
+    t = min(max(t, 0), n)
+    return sum((-1) ** k * mpmath.binomial(n, k) * (t - k) ** n for k in range(int(mpmath.floor(t)) + 1)) / (
+        mpmath.factorial(n)
+    )
+
+
+def _irwin_hall_cdf_difference(r, y, n):
+    """Return ``F(y) - F(r)`` of the Irwin-Hall distribution, with the CDF's complement from the symmetry
+    ``1 - F(t) = F(n - t)``.
+
+    The function adds ``n/2`` digits to the caller's precision, because the cancellation of the textbook sum loses about
+    that many.
+    """
+    with mpmath.workdps(mpmath.mp.dps + n // 2):
+        return +_tail_difference(lambda t: _irwin_hall_cdf(t, n), lambda t: _irwin_hall_cdf(n - t, n), r, y)
+
+
+def _wrapped_cauchy_cdf(t, gamma):
+    """Return the wrapped Cauchy CDF at ``t`` clipped to ``[-pi, pi]``, from its closed form."""
+    t = min(max(t, -mpmath.pi), mpmath.pi)
+    return mpmath.mpf(1) / 2 + mpmath.atan(mpmath.tan(t / 2) / mpmath.tanh(gamma / 2)) / mpmath.pi
+
+
+def _wrapped_cauchy_cdf_difference(r, y, gamma):
+    """Return ``F(y) - F(r)`` of the wrapped Cauchy distribution, with the CDF's complement from the symmetry
+    ``1 - F(t) = F(-t)``."""
+    return _tail_difference(lambda t: _wrapped_cauchy_cdf(t, gamma), lambda t: _wrapped_cauchy_cdf(-t, gamma), r, y)
+
+
 # MPMATH_CDF_DIFFERENCES maps a distribution's prefix, as in its module's function names, to its CDF difference.
 MPMATH_CDF_DIFFERENCES = {
     "normal": _normal_cdf_difference,
@@ -220,4 +338,9 @@ MPMATH_CDF_DIFFERENCES = {
     "skew_normal": _skew_normal_cdf_difference,
     "exponentially_modified_gaussian": _exponentially_modified_gaussian_cdf_difference,
     **{prefix: _make_cdf_difference_from_tails(prefix) for prefix in MPMATH_CDFS_AND_COMPLEMENTS},
+    "beta": _beta_cdf_difference,
+    "von_mises": _von_mises_cdf_difference,
+    "logit_normal": _logit_normal_cdf_difference,
+    "irwin_hall": _irwin_hall_cdf_difference,
+    "wrapped_cauchy": _wrapped_cauchy_cdf_difference,
 }

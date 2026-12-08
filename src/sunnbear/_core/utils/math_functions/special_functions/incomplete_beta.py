@@ -1,7 +1,8 @@
-"""This module holds the regularized incomplete beta function ``I_x(a, b)`` and its complement ``1 - I_x(a, b)``.
+"""This module holds the regularized incomplete beta function ``I_x(a, b)``, its complement and the log of ``B(a, b)``.
 
 ``I_x(a, b)`` is the integral of ``t^(a-1)*(1-t)^(b-1)`` over ``t`` from 0 to ``x``, divided by the beta function
-``B(a, b)``. Both functions take ``a > 0``, ``b > 0`` and ``0 <= x <= 1``, and return NaN outside that domain.
+``B(a, b)``. ``I_x(a, b)`` and its complement take ``a > 0``, ``b > 0`` and ``0 <= x <= 1``, and return NaN outside
+that domain.
 
 The complement is the same function with ``a`` and ``b`` exchanged and ``x`` replaced by ``1 - x``:
 ``1 - I_x(a, b) = I_(1-x)(b, a)``.
@@ -17,9 +18,9 @@ The arguments select 1 of 3 methods:
 - elsewhere, for an ``x`` above the mean, ``1 - I_(1-x)(b, a)``, with ``I_(1-x)(b, a)`` from the power series or a
   continued fraction.
 
-The relative error of either function is about 2e-13 for ``a`` and ``b`` up to 150, also far in a tail. It grows with
-the arguments, because the functions then add logarithms of gamma values, whose rounding errors carry over to the
-value: about 2e-12 at an argument of 500, and about 1e-9 at 1e7. A value below the smallest float64 is 0, and a
+The relative error of ``I_x(a, b)`` or its complement is about 2e-13 for ``a`` and ``b`` up to 150, also far in a tail.
+It grows with the arguments, because the functions then add logarithms of gamma values, whose rounding errors carry over
+to the value: about 2e-12 at an argument of 500, and about 1e-9 at 1e7. A value below the smallest float64 is 0, and a
 subnormal ``a`` or ``b`` can give NaN.
 
 The docstrings below cite equations of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov).
@@ -58,7 +59,7 @@ _MAX_N_STEPS = 300
 _BIG = 4.503599627370496e15  # 2^52
 _BIGINV = 2.22044604925031308085e-16  # 2^-52
 
-# `_log_beta` uses the asymptotic expansion where the larger argument exceeds both this constant and this constant times
+# `log_beta` uses the asymptotic expansion where the larger argument exceeds both this constant and this constant times
 # the smaller argument.
 _LOG_BETA_ASYMPTOTIC_THRESHOLD = 1e6
 
@@ -83,6 +84,32 @@ def regularized_incomplete_beta_complement(a: float, b: float, x: float) -> floa
     subtracting ``I`` from 1, so that it keeps its relative precision.
     """
     return _regularized_incomplete_beta_given_x_and_xc(b, a, 1.0 - x, x)
+
+
+# ==================================================================================================
+#  Logarithm of the beta function
+# ==================================================================================================
+@numba.njit
+def log_beta(a: float, b: float) -> float:
+    """Return the logarithm of the beta function ``B(a, b)``, for ``a > 0`` and ``b > 0``."""
+    if a < b:
+        a, b = b, a
+    if a > _LOG_BETA_ASYMPTOTIC_THRESHOLD * b and a > _LOG_BETA_ASYMPTOTIC_THRESHOLD:
+        # lgamma(a + b) - lgamma(a) would cancel, so log B comes from its expansion in b/a and (1 - b)/a
+        t = b / a
+        u = (1.0 - b) / a
+        r = math.lgamma(b) - b * math.log(a)
+        r += t * (1.0 - b) / 2.0
+        r += t * u * (1.0 - 2.0 * b) / 12.0
+        r += -t * t * u * (1.0 - b) / 12.0
+        return r
+    elif a + b >= _MAXGAM or b < _FLOAT_MIN:
+        # a gamma value would overflow
+        y = math.lgamma(a + b)
+        y = math.lgamma(b) - y
+        return math.lgamma(a) + y
+    else:
+        return math.log(_beta(a, b))
 
 
 # ==================================================================================================
@@ -151,7 +178,7 @@ def _by_power_series(a: float, b: float, x: float) -> float:
         return (s * t) * x**a
     else:
         # x^a or B(a, b) would overflow or underflow, so the factors are combined through their logarithms
-        t = -_log_beta(a, b) + u + math.log(s)
+        t = -log_beta(a, b) + u + math.log(s)
         if t < _MINLOG:
             return 0.0
         else:
@@ -181,7 +208,7 @@ def _by_continued_fraction(a: float, b: float, x: float, xc: float) -> float:
         return t
     else:
         # a power or B(a, b) would overflow or underflow, so the factors are combined through their logarithms
-        y += t - _log_beta(a, b)
+        y += t - log_beta(a, b)
         y += math.log(w / a)
         if y < _MINLOG:
             return 0.0
@@ -294,26 +321,3 @@ def _beta(a: float, b: float) -> float:
         y = gamma_a * y
         y *= gamma_b
     return y
-
-
-@numba.njit
-def _log_beta(a: float, b: float) -> float:
-    """Return the logarithm of the beta function ``B(a, b)``, for ``a > 0`` and ``b > 0``."""
-    if a < b:
-        a, b = b, a
-    if a > _LOG_BETA_ASYMPTOTIC_THRESHOLD * b and a > _LOG_BETA_ASYMPTOTIC_THRESHOLD:
-        # lgamma(a + b) - lgamma(a) would cancel, so log B comes from its expansion in b/a and (1 - b)/a
-        t = b / a
-        u = (1.0 - b) / a
-        r = math.lgamma(b) - b * math.log(a)
-        r += t * (1.0 - b) / 2.0
-        r += t * u * (1.0 - 2.0 * b) / 12.0
-        r += -t * t * u * (1.0 - b) / 12.0
-        return r
-    elif a + b >= _MAXGAM or b < _FLOAT_MIN:
-        # a gamma value would overflow
-        y = math.lgamma(a + b)
-        y = math.lgamma(b) - y
-        return math.lgamma(a) + y
-    else:
-        return math.log(_beta(a, b))

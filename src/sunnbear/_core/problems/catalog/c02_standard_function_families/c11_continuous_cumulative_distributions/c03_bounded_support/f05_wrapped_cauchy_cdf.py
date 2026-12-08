@@ -1,0 +1,139 @@
+"""This formula is the wrapped Cauchy CDF minus its value at the root, ``F(x - c) - F(r)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    CDF_PARAM_CONDITIONS,
+    CDF_SUPPORT_END_NOTE,
+    CDF_SUPPORT_END_PARAM_CONDITIONS,
+    INTERVAL_AROUND_ROOT_LATEX,
+    OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAMS,
+    interval_around_root,
+    is_distribution_param_tuple_valid,
+    offset_from_root,
+)
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+)
+from sunnbear._core.utils.math_functions import wrapped_cauchy_cdf_difference, wrapped_cauchy_log_normalized_density
+
+from .helpers import CIRCLE_NOTE, circle_recipes
+
+
+class WrappedCauchyCDF(Formula):
+    """`WrappedCauchyCDF` is ``F(x - c) - F(r)``, with ``F`` the wrapped Cauchy CDF on ``[-pi, pi]``.
+
+    ``F(y) = 1/2 + atan(tan(y/2)/tanh(gamma/2))/pi``, with ``gamma`` the scale of the Cauchy distribution wrapped around
+    the circle. ``F`` is 0 below ``-pi`` and 1 above ``pi``. The category's docstring
+    describes the form and the other parameters.
+    """
+
+    number = (2, 11, 3, 5)
+    name = "Wrapped Cauchy CDF"
+    params = (
+        FormulaParam(
+            "gamma",
+            latex_symbol=r"\gamma",
+            meaning=r"The scale of the wrapped Cauchy distribution: a steep rise when small, a nearly uniform one when "
+            r"large.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (
+                r"\fn{F}(\x)",
+                r"\frac{1}{2} + \frac{1}{\pi} \arctan\left(\frac{\tan(\x / 2)}{\tanh(\param{gamma} / 2)}\right)",
+            ),
+            (r"\tmp{u}", r"\x - \c - \param{r}"),
+        ),
+        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
+        interval=INTERVAL_AROUND_ROOT_LATEX,
+        summary=(
+            r"The wrapped Cauchy CDF on $[-\pi, \pi]$, a rise around its median at 0 with heavy tails, shifted down "
+            r"by its value at the root, which lies left of the median."
+        ),
+        notes=(
+            r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, "
+            r"for $-\pi \le \x \le \pi$.",
+            r"The code computes the difference of the 2 values of $\arctan$ as 1 angle, from the identity "
+            r"$\arctan(A) - \arctan(B) = \operatorname{atan2}(A - B, 1 + A B)$, with both arguments multiplied by "
+            r"$\cos((\param{r} + \tmp{u}) / 2) \cos(\param{r} / 2)$; $A - B$ then becomes a multiple of "
+            r"$\sin(\tmp{u} / 2)$, so that $f$ keeps full precision next to the root.",
+            OFFSET_FROM_ROOT_NOTE,
+            CIRCLE_NOTE,
+            CDF_SUPPORT_END_NOTE,
+        ),
+        param_conditions=(r"$\param{gamma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``F(r + u) - F(r)`` with `wrapped_cauchy_cdf_difference`, ``u = x - c - r``."""
+        return wrapped_cauchy_cdf_difference(offset_from_root(x, c, r), r, gamma)
+
+    def interval_bounds(self, gamma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
+        return interval_around_root(r, d1, d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 4 recipes left of the median."""
+        return circle_recipes(
+            shape_axis=ParamAxis("gamma", -2.0, 0.0, 0.05, ParamNotation.POW10),
+            concentrated_shape_axis=ParamAxis("gamma", -5.0, -2.05, 0.05, ParamNotation.POW10),
+            n_tuples=150,
+        )
+
+    def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if not gamma > 0.0:
+            return False
+        else:
+            return is_distribution_param_tuple_valid(
+                self._compiled_formula(),
+                (gamma, r, d1, d2),
+                interval=self.interval_bounds(gamma, r, d1, d2),
+                log_density_at_root=wrapped_cauchy_log_normalized_density(r, gamma),
+                support=(-math.pi, math.pi),
+            )
+
+    # At gamma = 2*asinh(1), tanh(gamma/2) = 1/sqrt(2), so F(-pi/2) = 1/2 - atan(sqrt(2))/pi.
+    test_cases = (
+        FormulaTestCase.value(params={"gamma": 0.5, "r": -1.5, "d1": 0.5, "d2": 0.5}, x=-1.0, c=0.5, expected=0.0),
+        # F(0) - F(-pi/2) = atan(sqrt(2))/pi
+        FormulaTestCase.value(
+            params={"gamma": 2.0 * math.asinh(1.0), "r": -0.5 * math.pi, "d1": 0.5, "d2": 1.5},
+            x=0.0,
+            c=0.0,
+            expected=math.atan(math.sqrt(2.0)) / math.pi,
+            rtol=1e-14,
+        ),
+        # past the support's ends: -F(-pi/2) and 1 - F(-pi/2), with x - c = -4 and 4
+        FormulaTestCase.value(
+            params={"gamma": 2.0 * math.asinh(1.0), "r": -0.5 * math.pi, "d1": 0.5, "d2": 1.5},
+            x=-3.5,
+            c=0.5,
+            expected=math.atan(math.sqrt(2.0)) / math.pi - 0.5,
+            rtol=1e-14,
+        ),
+        FormulaTestCase.value(
+            params={"gamma": 2.0 * math.asinh(1.0), "r": -0.5 * math.pi, "d1": 0.5, "d2": 1.5},
+            x=4.0,
+            c=0.0,
+            expected=0.5 + math.atan(math.sqrt(2.0)) / math.pi,
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"gamma": 0.0, "r": -1.0, "d1": 0.5, "d2": 0.5}),
+        # the lower bound r - d1*|r| = -4, below -pi
+        FormulaTestCase.invalid(params={"gamma": 0.5, "r": -2.0, "d1": 1.0, "d2": 0.5}),
+        FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
+    )
