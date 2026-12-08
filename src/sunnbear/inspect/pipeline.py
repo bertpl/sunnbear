@@ -8,9 +8,9 @@
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate, and `FeatureBlockScales` holds the scale of each `FeatureBlock`, the part
   of a feature vector that comes from 1 source;
-- `DiversityFeatureFactory` computes the features and names them, `SOLVERS_GPQ_LEVELS` lists the levels of the gpq
-  features, and `SNUFFLED_PROPERTIES` lists the root and function properties of the snuffled package that the
-  features use;
+- `DiversityFeatureFactory` computes the features and names them;
+- `SOLVERS_GPQ_LEVELS` lists the quantile levels of the geometric pseudo-quantile (gpq) features;
+- `SNUFFLED_PROPERTIES` lists the root and function properties of the snuffled package that the features use;
 - each candidate's EDI puts it in a `DifficultyTier`; for each benchmark suite, suite selection records a
   `SuiteSelectionDetails`, which holds a `QuotaFulfillment` for each quota, a minimum and maximum count of selected
   candidates from 1 group.

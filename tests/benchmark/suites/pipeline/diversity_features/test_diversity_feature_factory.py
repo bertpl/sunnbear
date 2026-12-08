@@ -82,23 +82,22 @@ def test_the_names_hold_1_geomean_per_config_9_gpq_levels_and_1_name_per_propert
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
-def test_the_geomean_names_are_the_first_feature_names_in_the_order_of_the_configs():
-    """The names of the geomean features are the first feature names, 1 per config, in config order."""
-    assert _FACTORY.geomean_feature_names == _FACTORY.feature_names[:2]
+@pytest.mark.parametrize(
+    "names_property, start, stop, source",
+    [
+        ("geomean_feature_names", 0, 2, _SOLVER_IDS),
+        ("gpq_feature_names", 2, _N_SOLVERS_FEATURES, SOLVERS_GPQ_LEVELS),
+        ("snuffled_feature_names", _N_SOLVERS_FEATURES, None, SNUFFLED_PROPERTIES),
+    ],
+)
+def test_each_block_names_its_features_in_its_place_in_the_feature_names(names_property, start, stop, source):
+    """Each block's feature names are its slice of the feature names, 1 per config, gpq level or snuffled property."""
+    # --- act --------------------------
+    names = getattr(_FACTORY, names_property)
 
-
-@pytest.mark.usefixtures("patched_solver_ids")
-def test_the_gpq_names_follow_the_geomean_names_in_the_order_of_the_levels():
-    """The names of the gpq features follow the geomean features, 1 per level of `SOLVERS_GPQ_LEVELS`, in its order."""
-    assert _FACTORY.gpq_feature_names == _FACTORY.feature_names[2:_N_SOLVERS_FEATURES]
-    assert len(_FACTORY.gpq_feature_names) == len(SOLVERS_GPQ_LEVELS)
-
-
-@pytest.mark.usefixtures("patched_solver_ids")
-def test_the_snuffled_names_are_the_last_feature_names_in_the_order_of_the_properties():
-    """The names of the snuffled features are the last feature names, 1 per property of `SNUFFLED_PROPERTIES`."""
-    assert _FACTORY.snuffled_feature_names == _FACTORY.feature_names[_N_SOLVERS_FEATURES:]
-    assert len(_FACTORY.snuffled_feature_names) == len(SNUFFLED_PROPERTIES)
+    # --- assert -----------------------
+    assert names == _FACTORY.feature_names[start:stop]
+    assert len(names) == len(source)
 
 
 @pytest.mark.usefixtures("patched_solver_ids")

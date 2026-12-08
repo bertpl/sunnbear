@@ -75,10 +75,7 @@ class DiversityFeatureFactory:
 
     @property
     def gpq_feature_names(self) -> tuple[str, ...]:
-        """Return the names of the gpq features, in the order of `SOLVERS_GPQ_LEVELS`.
-
-        A feature's name ends in 100 times its level, as ``solvers_gpq_10`` at the level 0.1.
-        """
+        """Return the names of the gpq features, in the order of `SOLVERS_GPQ_LEVELS`."""
         return tuple(f"{FeatureBlock.SOLVERS}_gpq_{round(100 * level):02d}" for level in SOLVERS_GPQ_LEVELS)
 
     @property
