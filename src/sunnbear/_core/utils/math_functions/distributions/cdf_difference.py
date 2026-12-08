@@ -6,7 +6,7 @@ the difference in 1 of 2 ways:
 
 - **next to ``u = 0``,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))``
   over ``t`` from ``r`` to ``y = r + u``, by Gauss-Legendre quadrature: the integrand is evaluated at fixed positions
-  inside the interval, its nodes, and summed with fixed weights;
+  inside the interval, the quadrature's nodes, and summed with fixed weights;
 - **elsewhere,** as the difference of the 2 tail values on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and
   ``1 - F`` otherwise.
 
@@ -14,13 +14,12 @@ On a support with an end, the integral runs over the logarithm of the distance t
 variable, the integrand stays smooth also next to a pole of the density at that end, such as the gamma density's pole
 at 0 for a shape below 1.
 
-The quadrature is accurate where the exponent of its integrand changes little over the interval: where the metric ``M``,
-the length of the interval in the integration variable times the largest absolute derivative of the exponent at its 2
-ends, is at most `_LARGEST_METRIC_OF_INTEGRAL`.
-
-With `_N_NODES` nodes, the integral stays within about 6 eps up to ``M = 3``, so the threshold lies a factor 1.5 below
-that. Above the threshold, the tail difference loses at most about 1 bit to cancellation, plus the tail functions' own
-error.
+The quadrature is accurate where the exponent of its integrand changes little over the interval. The metric ``M``
+measures that change: it is the interval's length in the integration variable times the largest absolute derivative of
+the exponent at the interval's 2 ends. The CDF difference integrates where ``M`` is at most
+`_LARGEST_METRIC_OF_INTEGRAL`, which lies below the largest ``M`` at which the integral with `_N_NODES` nodes keeps full
+precision. Above `_LARGEST_METRIC_OF_INTEGRAL`, the tail difference loses at most about 1 bit to cancellation, plus the
+tail functions' own error.
 """
 
 import math
@@ -43,7 +42,7 @@ _LARGEST_METRIC_OF_INTEGRAL = 2.0
 #  SupportType
 # ==================================================================================================
 class SupportType(Enum):
-    """A `SupportType` names a distribution's support, which sets how its functions take a position.
+    """A `SupportType` names a distribution's support, which sets the arguments that its functions take for a position.
 
     A position function of the distribution, such as its density or its CDF, takes the position's arguments, then the
     distribution's parameters:
@@ -96,11 +95,12 @@ def make_cdf_difference(
     """Return the compiled CDF difference ``F(r + u) - F(r)`` of 1 distribution, as the module docstring describes.
 
     The returned function takes the arguments of `log_density_ratio`, then the distribution's parameters, as
-    `support_type` describes; ``u`` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    `support_type` describes; ``u`` is ``y - r``, which the caller computes with full precision next to ``y = r``. Each
+    function passed must be compiled with `numba.njit`, because the returned function calls it from compiled code.
 
     Args:
-        support_type: The distribution's support, which sets the arguments that the functions below and the returned
-            function take.
+        support_type: The distribution's support, which sets the arguments of the functions below and of the returned
+            function.
         log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``u = 0``; ``p`` may lack its
             normalizing constant.
         log_density_derivative: The derivative of ``log p`` at a position.
@@ -126,7 +126,7 @@ def make_cdf_difference(
 
 
 # ==================================================================================================
-#  The integral, for a caller of its own
+#  The integral on the whole line, also for direct callers
 # ==================================================================================================
 @numba.njit
 def is_density_ratio_integral_accurate(log_density_derivative: Callable, u: float, r: float, params: tuple) -> bool:
@@ -135,6 +135,7 @@ def is_density_ratio_integral_accurate(log_density_derivative: Callable, u: floa
     `is_density_ratio_integral_accurate` applies to a distribution on the whole line; `log_density_derivative` takes a
     position, then `params`.
     """
+    # s is the derivative of log p
     s_r = log_density_derivative(r, *params)
     s_y = log_density_derivative(r + u, *params)
     return abs(u) * max(abs(s_r), abs(s_y)) <= _LARGEST_METRIC_OF_INTEGRAL
@@ -145,8 +146,9 @@ def density_ratio_integral(log_density_ratio: Callable, u: float, r: float, para
     """Return the integral of ``exp(log p(r + t) - log p(r))`` over ``t`` from 0 to `u`, by Gauss-Legendre quadrature.
 
     `density_ratio_integral` applies to a distribution on the whole line; `log_density_ratio` takes ``(u, r)``, then
-    `params`. A caller that needs the CDF difference divided by the density at ``r``, which can underflow, calls
-    `density_ratio_integral` directly; the integral is accurate where `is_density_ratio_integral_accurate` holds.
+    `params`. A caller that needs the CDF difference divided by the density at ``r`` calls `density_ratio_integral`
+    directly, because that density can underflow to 0; the integral is accurate where
+    `is_density_ratio_integral_accurate` holds.
     """
     total = 0.0
     for i in range(_N_NODES):
@@ -168,7 +170,7 @@ def _make_cdf_difference_on_whole_line(
 ) -> Callable:
     """Return the compiled CDF difference ``(u, r, *params) -> F(r + u) - F(r)`` of a distribution on the whole line.
 
-    The integral runs over the plain variable.
+    The integral runs over the position itself, with no change of variable.
     """
 
     @numba.njit
@@ -190,11 +192,13 @@ def _make_cdf_difference_on_support_with_end(
     cdf_complement: Callable,
     call_position_function: Callable,
 ) -> Callable:
-    """Return the compiled CDF difference of a distribution whose support has an end, in the arguments of its type.
+    """Return the compiled CDF difference of a distribution whose support has an end.
 
-    The returned function takes the arguments that `support_type` lists. The integral runs over the logarithm of the
-    distance to the end nearer to ``r``: on the positive half-line its only end 0, on the unit interval the nearer of 0
-    and 1. ``yc`` and ``rc`` are the distances of ``y`` and ``r`` to the upper end 1, which only the unit interval has.
+    The returned function takes the arguments of `log_density_ratio`, as `support_type` lists them. The integral runs
+    over the logarithm of the distance to the end nearer to ``r``: on the positive half-line its only end 0, on the unit
+    interval the nearer of 0 and 1.
+
+    ``yc`` and ``rc`` are the distances of ``y`` and ``r`` to the upper end 1, which only the unit interval has.
     """
     has_upper_end = support_type is SupportType.UNIT_INTERVAL
 
@@ -215,14 +219,16 @@ def _make_cdf_difference_on_support_with_end(
     @numba.njit
     def cdf_difference_on_support_with_end(y: float, yc: float, u: float, r: float, params: tuple) -> float:
         rc = 1.0 - r
-        # v is log(d(y)/d(r)), with d the distance to the end nearer to r; the integral runs over w from 0 to v
+        # v is log(d(y)/d(r)), with d the distance to the end nearer to r; the integral runs over w = log(d(t)/d(r))
+        # from 0 to v
         if has_upper_end and rc < r:
             v = log_position_ratio(yc, -u, rc)
             signed_distance_r, signed_distance_y = -rc, -yc
         else:
             v = log_position_ratio(y, u, r)
             signed_distance_r, signed_distance_y = r, y
-        # the exponent of the integrand is log p + w, whose derivative with respect to w is signed_distance*s + 1
+        # the exponent of the integrand is log p + w, whose derivative with respect to w is signed_distance*s + 1,
+        # with s the derivative of log p
         s_w_r = signed_distance_r * call_position_function(log_density_derivative, r, rc, params) + 1.0
         s_w_y = signed_distance_y * call_position_function(log_density_derivative, y, yc, params) + 1.0
         if abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL:
@@ -258,7 +264,7 @@ def _density_ratio_integral_in_log_variable(
     """Return the integral of ``exp(log p(t) - log p(r))`` over ``t`` from ``r`` to ``y``, in the log variable.
 
     The variable is ``w = log(d(t)/d(r))``, with ``d`` the distance to the nearer end; `v` is ``w`` at ``y``.
-    `signed_distance_r` is ``d(r)`` at the lower end 0 and ``-d(r)`` at the upper end 1. Then
+    `signed_distance_r` is ``d(r)`` where the nearer end is 0, and ``-d(r)`` where it is 1. Then
     ``t - r = signed_distance_r*expm1(w)`` and ``dt = signed_distance_r*exp(w)*dw``, so the integrand is
     ``exp(log p(t) - log p(r) + w)``.
 
