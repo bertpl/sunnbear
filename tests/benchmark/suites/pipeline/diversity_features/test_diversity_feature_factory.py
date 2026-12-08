@@ -90,8 +90,9 @@ def test_the_names_hold_1_geomean_per_config_9_gpq_levels_and_1_name_per_propert
         ("snuffled_feature_names", _N_SOLVERS_FEATURES, None, SNUFFLED_PROPERTIES),
     ],
 )
-def test_each_block_names_its_features_in_its_place_in_the_feature_names(names_property, start, stop, source):
-    """Each block's feature names are its slice of the feature names, 1 per config, gpq level or snuffled property."""
+def test_each_names_property_returns_its_slice_of_the_feature_names(names_property, start, stop, source):
+    """The geomean, gpq and snuffled feature names are each a slice of the feature names, with 1 name per config, gpq
+    level or snuffled property."""
     # --- act --------------------------
     names = getattr(_FACTORY, names_property)
 
