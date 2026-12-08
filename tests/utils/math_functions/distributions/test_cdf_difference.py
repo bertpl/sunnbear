@@ -1,3 +1,4 @@
+import functools
 import math
 
 import mpmath
@@ -5,24 +6,24 @@ import numba
 import pytest
 
 from sunnbear._core.utils.math_functions import (
-    beta_log_density,
-    beta_log_density_derivative,
-    beta_log_density_ratio,
+    beta_cdf_difference,
     cauchy_cdf_difference,
     exponentially_modified_gaussian_cdf_difference,
     gamma_log_density_derivative,
     gamma_log_density_ratio,
     generalized_normal_cdf_difference,
     gumbel_cdf_difference,
+    irwin_hall_cdf_difference,
     laplace_cdf_difference,
     logistic_cdf_difference,
+    logit_normal_cdf_difference,
     normal_cdf_difference,
-    regularized_incomplete_beta,
-    regularized_incomplete_beta_complement,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
     skew_normal_cdf_difference,
     students_t_cdf_difference,
+    von_mises_cdf_difference,
+    wrapped_cauchy_cdf_difference,
 )
 from sunnbear._core.utils.math_functions.distributions.cdf_difference import SupportType, make_cdf_difference
 from sunnbear._core.utils.math_functions.special_functions.incomplete_gamma import _power_exp_over_gamma
@@ -30,7 +31,7 @@ from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMA
 
 
 # ==================================================================================================
-#  The gamma and beta distributions, built by make_cdf_difference for these tests
+#  The gamma distribution, built by make_cdf_difference for these tests
 # ==================================================================================================
 @numba.njit
 def _gamma_density(y, k):
@@ -54,25 +55,6 @@ def _gamma_cdf_complement(y, k):
     return regularized_incomplete_gamma_complement(k, y)
 
 
-@numba.njit
-def _beta_density(y, distance_to_upper_end, alpha, beta):
-    """Return the normalized beta density at ``y``."""
-    log_beta_function = math.lgamma(alpha) + math.lgamma(beta) - math.lgamma(alpha + beta)
-    return math.exp(beta_log_density(y, distance_to_upper_end, alpha, beta) - log_beta_function)
-
-
-@numba.njit
-def _beta_cdf(y, distance_to_upper_end, alpha, beta):
-    """Return the beta CDF at ``y``; `distance_to_upper_end`, which a unit interval passes, is unused."""
-    return regularized_incomplete_beta(alpha, beta, y)
-
-
-@numba.njit
-def _beta_cdf_complement(y, distance_to_upper_end, alpha, beta):
-    """Return ``1 - F(y)`` of the beta distribution; `distance_to_upper_end` is unused, as in `_beta_cdf`."""
-    return regularized_incomplete_beta_complement(alpha, beta, y)
-
-
 _gamma_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=gamma_log_density_ratio,
@@ -80,14 +62,6 @@ _gamma_cdf_difference = make_cdf_difference(
     density=_gamma_density,
     cdf=_gamma_cdf,
     cdf_complement=_gamma_cdf_complement,
-)
-_beta_cdf_difference = make_cdf_difference(
-    support_type=SupportType.UNIT_INTERVAL,
-    log_density_ratio=beta_log_density_ratio,
-    log_density_derivative=beta_log_density_derivative,
-    density=_beta_density,
-    cdf=_beta_cdf,
-    cdf_complement=_beta_cdf_complement,
 )
 
 
@@ -116,8 +90,28 @@ def _make_gamma_difference(k):
 
 
 def _make_beta_difference(alpha, beta):
-    """Return the beta CDF difference as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: _beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
+    """Return `beta_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
+    return lambda r, u: beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
+
+
+def _make_logit_normal_difference(mu, sigma):
+    """Return `logit_normal_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
+    return lambda r, u: logit_normal_cdf_difference(r + u, 1.0 - (r + u), u, r, mu, sigma)
+
+
+def _make_irwin_hall_difference(n):
+    """Return `irwin_hall_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
+    return lambda r, u: irwin_hall_cdf_difference(r + u, n - (r + u), u, r, n)
+
+
+def _make_von_mises_difference(kappa):
+    """Return `von_mises_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
+    return lambda r, u: von_mises_cdf_difference(u, r, kappa)
+
+
+def _make_wrapped_cauchy_difference(gamma):
+    """Return `wrapped_cauchy_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
+    return lambda r, u: wrapped_cauchy_cdf_difference(u, r, gamma)
 
 
 # ==================================================================================================
@@ -130,7 +124,9 @@ def _make_beta_difference(alpha, beta):
 # - the support's ends;
 # - the relative tolerance.
 # The cases reach the body of a peaked density, a far tail, and next to a pole at either end of a support. The
-# distributions of category 2.11.1 other than the normal one each reach both sides of 0 and a far tail.
+# distributions of category 2.11.1 other than the normal one each reach both sides of 0 and a far tail. The cases of
+# category 2.11.3 reach the ranges of their formulas' recipes; the von Mises cases reach the mode and +-pi/2, across
+# which the function splits its interval.
 _CASES = {
     "normal": (
         _normal_difference,
@@ -219,6 +215,78 @@ _CASES = {
         [0.8, 1.0 - 1e-2, 1.0 - 1e-5],
         (0.0, 1.0),
         1e-13,
+    ),
+    # log B(alpha, beta) comes from logarithms of gamma values of about 3000, whose rounding errors carry over
+    "beta, alpha = 300 and beta = 700, concentrated": (
+        _make_beta_difference(300.0, 700.0),
+        functools.partial(MPMATH_CDF_DIFFERENCES["beta"], alpha=300, beta=700),
+        [0.2, 0.3, 0.45],
+        (0.0, 1.0),
+        1e-11,
+    ),
+    "logit-normal, 1 bell": (
+        _make_logit_normal_difference(0.5, 0.5),
+        functools.partial(MPMATH_CDF_DIFFERENCES["logit_normal"], mu=mpmath.mpf(0.5), sigma=mpmath.mpf(0.5)),
+        [1e-3, 0.3, 0.9],
+        (0.0, 1.0),
+        1e-13,
+    ),
+    "logit-normal, 2 peaks and a far tail": (
+        _make_logit_normal_difference(-2.0, 4.0),
+        functools.partial(MPMATH_CDF_DIFFERENCES["logit_normal"], mu=-2, sigma=4),
+        [1e-12, 0.5, 1.0 - 1e-6],
+        (0.0, 1.0),
+        1e-13,
+    ),
+    "Irwin-Hall, n = 2": (
+        _make_irwin_hall_difference(2),
+        functools.partial(MPMATH_CDF_DIFFERENCES["irwin_hall"], n=2),
+        [0.3, 1.0, 1.6],
+        (0.0, 2.0),
+        1e-14,
+    ),
+    "Irwin-Hall, n = 32": (
+        _make_irwin_hall_difference(32),
+        functools.partial(MPMATH_CDF_DIFFERENCES["irwin_hall"], n=32),
+        [0.5, 3.0, 15.7, 29.0],
+        (0.0, 32.0),
+        1e-13,
+    ),
+    "Irwin-Hall, n = 200": (
+        _make_irwin_hall_difference(200),
+        functools.partial(MPMATH_CDF_DIFFERENCES["irwin_hall"], n=200),
+        [60.0, 95.5, 100.0],
+        (0.0, 200.0),
+        1e-12,
+    ),
+    "von Mises, kappa = 0.5": (
+        _make_von_mises_difference(0.5),
+        functools.partial(MPMATH_CDF_DIFFERENCES["von_mises"], kappa=mpmath.mpf(0.5)),
+        [-3.0, -1.0, -1e-3],
+        (-math.pi, math.pi),
+        1e-13,
+    ),
+    # in a tail, the rounding error of the density's exponent, about 100 here, carries over to the value
+    "von Mises, kappa = 300": (
+        _make_von_mises_difference(300.0),
+        functools.partial(MPMATH_CDF_DIFFERENCES["von_mises"], kappa=300),
+        [-1.2, -0.3, -0.05, -1e-5],
+        (-math.pi, math.pi),
+        1e-12,
+    ),
+    "wrapped Cauchy, gamma = 0.01": (
+        _make_wrapped_cauchy_difference(0.01),
+        functools.partial(MPMATH_CDF_DIFFERENCES["wrapped_cauchy"], gamma=mpmath.mpf(0.01)),
+        [-3.0, -0.5, -1e-4],
+        (-math.pi, math.pi),
+        1e-14,
+    ),
+    "wrapped Cauchy, gamma = 1": (
+        _make_wrapped_cauchy_difference(1.0),
+        functools.partial(MPMATH_CDF_DIFFERENCES["wrapped_cauchy"], gamma=1),
+        [-3.1, -1.0, -1e-6],
+        (-math.pi, math.pi),
+        1e-14,
     ),
 }
 

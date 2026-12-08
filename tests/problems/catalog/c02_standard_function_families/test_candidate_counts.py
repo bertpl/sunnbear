@@ -71,6 +71,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   part of its tuples.
 # - A formula of 2.11.2 has 4 subsets: body, lower tail, upper tail and step, in that order. They share no tuple. Each
 #   keeps only its valid tuples, with a density of at least 2^-1000 at the root.
+# - A formula of 2.11.3 with 2 support ends has 3 subsets, body, tail and step, and a formula on the circle 4,
+#   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
+#   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an
+#   interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -176,6 +180,11 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 11, 2, 7), 120 + 100 + 100 + 180, id="inverse_gamma_cdf"),
     pytest.param((2, 11, 2, 8), 120 + 100 + 100 + 180, id="log_logistic_cdf"),
     pytest.param((2, 11, 2, 9), 120 + 100 + 100 + 180, id="chi_cdf"),
+    pytest.param((2, 11, 3, 1), 150 + 142 + 146, id="beta_cdf"),
+    pytest.param((2, 11, 3, 2), 150 + 150 + 108 + 101, id="von_mises_cdf"),
+    pytest.param((2, 11, 3, 3), 150 + 123 + 108, id="logit_normal_cdf"),
+    pytest.param((2, 11, 3, 4), 123 + 150 + 108, id="irwin_hall_cdf"),
+    pytest.param((2, 11, 3, 5), 150 + 150 + 108 + 101, id="wrapped_cauchy_cdf"),
 ]
 
 

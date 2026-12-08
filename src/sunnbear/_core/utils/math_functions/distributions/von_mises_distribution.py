@@ -1,4 +1,4 @@
-"""This module holds the log-density functions, the CDF and the CDF's complement of the von Mises distribution.
+"""This module holds the log-density functions, the CDF and the CDF difference of the von Mises distribution.
 
 The distribution has the density ``exp(kappa*cos(x))/(2*pi*I_0(kappa))`` on ``[-pi, pi]``, with mean 0, a
 concentration ``kappa >= 0`` and ``I_0`` the modified Bessel function of order 0. Its CDF has no closed form.
@@ -7,6 +7,10 @@ The log-density functions use ``p(y) = exp(kappa*(cos(y) - 1))``, the density sc
 is 1. ``cos(y) - 1`` is written as ``-2*sin(y/2)^2``, and the difference of 2 values of ``cos`` as a product of sines,
 which keep full precision next to the mode and next to ``y = r``.
 
+The normalized density is ``p(y)`` divided by
+``2*pi*exp(-kappa)*I_0(kappa)``; the scaled Bessel function `bessel_i0_scaled`, ``exp(-kappa)*I_0(kappa)``, stays finite
+at any ``kappa``.
+
 The CDF functions compute the CDF by Gauss-Legendre quadrature of the density, because every term of a quadrature is
 positive, so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision
 there, because its terms cancel.
@@ -14,21 +18,19 @@ there, because its terms cancel.
 The density is symmetric, so the lower half ``x <= 0`` gives both tails: the CDF at ``x > 0`` is 1 minus the CDF at
 ``-x``, and the complement at ``x`` is the CDF at ``-x``.
 
-The same quadrature of ``exp(kappa*cos(x))`` over the whole lower half gives half of that function's integral, which is
-the CDF's normalizing constant, so the functions need no Bessel function.
-
 The relative error is a few times 1e-16 next to the mode. In a tail it is about 1e-16 times the density's exponent
 ``2*kappa*sin(x/2)^2``, because the rounding error of that exponent carries over to the value: about 7e-14 at an
 exponent of 600.
-
-A call computes 2 quadratures, of a few dozen panels at most. The 2nd one, the normalizing constant, depends on
-``kappa`` alone, and every call computes it anew.
 """
 
 import math
 
 import numba
 import numpy as np
+
+from sunnbear._core.utils.math_functions.special_functions import bessel_i0_scaled
+
+from .cdf_difference import SupportType, make_cdf_difference
 
 # The integration splits its range into intervals of equal width, called panels, and applies to each panel the
 # Gauss-Legendre quadrature on [-1, 1] with these nodes and weights.
@@ -40,6 +42,7 @@ _EXPONENT_CHANGE_PER_PANEL = 1.5
 _NEGLIGIBLE_DENSITY_RATIO = 1e-19
 # This is pi minus `math.pi`, the rounding error of pi in float64.
 _PI_ROUNDING_ERROR = 1.2246467991473532e-16
+_LOG_2PI = math.log(2.0 * math.pi)
 
 
 # ==================================================================================================
@@ -66,8 +69,23 @@ def von_mises_log_density_derivative(y: float, kappa: float) -> float:
     return -kappa * math.sin(y)
 
 
+@numba.njit
+def von_mises_log_normalized_density(y: float, kappa: float) -> float:
+    """Return the log of the normalized density, ``log p(y) - log(2*pi*exp(-kappa)*I_0(kappa))``, for ``|y| <= pi``.
+
+    It is finite also where the density itself underflows to 0.
+    """
+    return von_mises_log_density(y, kappa) - _LOG_2PI - math.log(bessel_i0_scaled(kappa))
+
+
+@numba.njit
+def von_mises_density(y: float, kappa: float) -> float:
+    """Return the normalized density at ``-pi <= y <= pi``."""
+    return math.exp(von_mises_log_normalized_density(y, kappa))
+
+
 # ==================================================================================================
-#  CDF and complement
+#  CDF, complement and difference
 # ==================================================================================================
 @numba.njit
 def von_mises_cdf(x: float, kappa: float) -> float:
@@ -75,9 +93,6 @@ def von_mises_cdf(x: float, kappa: float) -> float:
 
     The CDF is 0 for ``x`` at or below ``-pi`` and 1 at or above ``pi``: the function does not continue the
     distribution periodically. It returns NaN for a NaN ``x``, and for a ``kappa`` that is negative, infinite or NaN.
-
-    Each call integrates the density twice: below ``x``, and over the whole lower half for the normalizing constant.
-    A caller that evaluates many ``x`` at 1 ``kappa`` pays for the 2nd integral in every call.
     """
     if math.isnan(x) or not (0.0 <= kappa < math.inf):
         return math.nan
@@ -97,19 +112,67 @@ def von_mises_cdf_complement(x: float, kappa: float) -> float:
     return von_mises_cdf(-x, kappa)
 
 
+# `_cdf_difference_between_split_points(u, r, kappa)` returns ``F(r + u) - F(r)`` as the module `cdf_difference`
+# describes, but only where ``r`` and ``r + u`` lie on 1 stretch between the split points `_SPLIT_POINTS`.
+#
+# The metric ``M`` of the module `cdf_difference` bounds the change of the density's exponent only where the
+# derivative's magnitude is monotone over the interval.
+_cdf_difference_between_split_points = make_cdf_difference(
+    support_type=SupportType.WHOLE_LINE,
+    log_density_ratio=von_mises_log_density_ratio,
+    log_density_derivative=von_mises_log_density_derivative,
+    density=von_mises_density,
+    cdf=von_mises_cdf,
+    cdf_complement=von_mises_cdf_complement,
+)
+
+# The derivative of the log-density, ``-kappa*sin(y)``, has a monotone magnitude between each 2 neighbors of these
+# positions and the support's ends.
+_SPLIT_POINTS = (-0.5 * math.pi, 0.0, 0.5 * math.pi)
+
+
+@numba.njit
+def von_mises_cdf_difference(u: float, r: float, kappa: float) -> float:
+    """Return ``F(r + u) - F(r)`` for ``-pi < r < pi``, with full precision also next to ``u = 0``.
+
+    Past a support end, ``F`` is 0 or 1. Inside the support, the function splits the interval from ``r`` to ``r + u``
+    at each of `_SPLIT_POINTS` inside it, and adds the CDF differences over the pieces, which all have the sign of
+    ``u``.
+
+    Over each piece, the difference comes from the module `cdf_difference`. Next to the piece's start, that module
+    integrates the density, which repeats periodically past ``-pi`` and ``pi``; the function therefore treats a
+    ``r + u`` past an end of the support on its own.
+    """
+    y = r + u
+    if y <= -math.pi:
+        return -von_mises_cdf(r, kappa)
+    elif y >= math.pi:
+        return von_mises_cdf_complement(r, kappa)
+    else:
+        total = 0.0
+        start = r
+        for i in range(len(_SPLIT_POINTS)):
+            # the split points are visited from r toward y
+            split_point = _SPLIT_POINTS[i] if u > 0.0 else _SPLIT_POINTS[len(_SPLIT_POINTS) - 1 - i]
+            if min(start, y) < split_point < max(start, y):
+                total += _cdf_difference_between_split_points(split_point - start, start, kappa)
+                start = split_point
+        if start == r:
+            return _cdf_difference_between_split_points(u, r, kappa)
+        else:
+            return total + _cdf_difference_between_split_points(y - start, start, kappa)
+
+
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
 def _cdf_at_or_below_mode(x: float, kappa: float) -> float:
-    """Return the CDF at ``x <= 0``, from the density at ``x`` and 2 integrals of ratios of the density.
+    """Return the CDF at ``x <= 0``, from the density at ``x`` and an integral of ratios of the density.
 
     The integral of the density from ``-pi`` to ``x`` is the density at ``x`` times the integral of the density's ratio
-    to its value at ``x``; likewise, the integral over the whole lower half is the density at the mode times the
-    integral of the density's ratio to its value at the mode.
-
-    The CDF is the quotient of the 2, so the density enters only as the ratio of its value at ``x`` to its value at the
-    mode, ``exp(-2*kappa*sin(x/2)^2)``. That factor is tiny in a tail, so the function multiplies by it last.
+    to its value at ``x``. With ``p`` scaled to 1 at the mode, the CDF is that product divided by
+    ``2*pi*exp(-kappa)*I_0(kappa)``. ``p(x)`` is tiny in a tail, so the function multiplies by it last.
     """
     # x + math.pi is exact next to -pi, so that adding the rounding error of pi gives the distance to the support's end
     distance_to_lower_end = (x + math.pi) + _PI_ROUNDING_ERROR
@@ -119,8 +182,7 @@ def _cdf_at_or_below_mode(x: float, kappa: float) -> float:
         sin_half_x = math.sin(0.5 * x)
         density_ratio_to_mode = math.exp(-2.0 * kappa * sin_half_x * sin_half_x)
         ratio_integral_below_x = _density_ratio_integral(x, distance_to_lower_end, kappa)
-        ratio_integral_of_lower_half = _density_ratio_integral(0.0, math.pi, kappa)
-        return density_ratio_to_mode * (ratio_integral_below_x / (2.0 * ratio_integral_of_lower_half))
+        return density_ratio_to_mode * (ratio_integral_below_x / (2.0 * math.pi * bessel_i0_scaled(kappa)))
 
 
 @numba.njit

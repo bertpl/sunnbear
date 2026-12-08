@@ -206,9 +206,14 @@ def test_the_normalizing_constants_name_every_distribution_with_a_normalized_den
     assert set(MPMATH_LOG_NORMALIZING_CONSTANTS) == prefixes
 
 
-# _NORMALIZED_DENSITY_POSITIONS holds the y-values of the normalized densities' test per kind of support, out to where
-# the normalized density itself may underflow to 0.
-_NORMALIZED_DENSITY_POSITIONS = {"whole line or circle": [-40.0, -1.5, 0.0, 0.7], "starts at 0": [1e-3, 0.7, 3.0, 40.0]}
+# _NORMALIZED_DENSITY_POSITIONS holds the y-values of the normalized densities' test per kind of support of
+# `_CASES`, out to where the normalized density itself may underflow to 0; on the unit interval, next to both ends
+# and in the body.
+_NORMALIZED_DENSITY_POSITIONS = {
+    "whole line or circle": [-40.0, -1.5, 0.0, 0.7],
+    "starts at 0": [1e-3, 0.7, 3.0, 40.0],
+    "unit interval": [1e-6, 0.3, 0.7, 1.0 - 1e-6],
+}
 
 
 @pytest.mark.parametrize(
@@ -225,13 +230,14 @@ def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
     density itself may underflow to 0."""
     # --- arrange ----------------------
     log_normalized_density = getattr(distributions, f"{prefix}_log_normalized_density")
+    upper_end_args = (1.0 - y,) if _CASES[prefix][0] == "unit interval" else ()
     with mpmath.workdps(40):
         expected = float(
             MPMATH_LOG_DENSITIES[prefix](mpmath.mpf(y), *shape) + MPMATH_LOG_NORMALIZING_CONSTANTS[prefix](*shape)
         )
 
     # --- act --------------------------
-    value = log_normalized_density(y, *shape)
+    value = log_normalized_density(y, *upper_end_args, *shape)
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=1e-14)

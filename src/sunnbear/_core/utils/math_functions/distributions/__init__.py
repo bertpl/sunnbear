@@ -21,7 +21,16 @@ Some modules hold more of their distribution, such as its CDF. Three modules hol
   positions are nearly equal.
 """
 
-from .beta_distribution import beta_log_density, beta_log_density_derivative, beta_log_density_ratio
+from .beta_distribution import (
+    beta_cdf,
+    beta_cdf_complement,
+    beta_cdf_difference,
+    beta_density,
+    beta_log_density,
+    beta_log_density_derivative,
+    beta_log_density_ratio,
+    beta_log_normalized_density,
+)
 from .cauchy_distribution import (
     cauchy_cdf_difference,
     cauchy_density_difference,
@@ -115,6 +124,8 @@ from .inverse_gaussian_distribution import (
     inverse_gaussian_log_normalized_density,
 )
 from .irwin_hall_distribution import (
+    irwin_hall_cdf,
+    irwin_hall_cdf_difference,
     irwin_hall_density,
     irwin_hall_density_difference,
     irwin_hall_log_density,
@@ -156,9 +167,11 @@ from .logistic_distribution import (
     softplus_difference,
 )
 from .logit_normal_distribution import (
+    logit_normal_cdf_difference,
     logit_normal_log_density,
     logit_normal_log_density_derivative,
     logit_normal_log_density_ratio,
+    logit_normal_log_normalized_density,
 )
 from .normal_distribution import (
     normal_cdf,
@@ -199,9 +212,12 @@ from .students_t_distribution import (
 from .von_mises_distribution import (
     von_mises_cdf,
     von_mises_cdf_complement,
+    von_mises_cdf_difference,
+    von_mises_density,
     von_mises_log_density,
     von_mises_log_density_derivative,
     von_mises_log_density_ratio,
+    von_mises_log_normalized_density,
 )
 from .weibull_distribution import (
     weibull_cdf,
@@ -214,16 +230,24 @@ from .weibull_distribution import (
 )
 from .weighted_mills_ratio import weighted_mills_ratio
 from .wrapped_cauchy_distribution import (
+    wrapped_cauchy_cdf,
+    wrapped_cauchy_cdf_difference,
     wrapped_cauchy_density_difference,
     wrapped_cauchy_log_density,
     wrapped_cauchy_log_density_derivative,
     wrapped_cauchy_log_density_ratio,
+    wrapped_cauchy_log_normalized_density,
 )
 
 __all__ = [
+    "beta_cdf",
+    "beta_cdf_complement",
+    "beta_cdf_difference",
+    "beta_density",
     "beta_log_density",
     "beta_log_density_derivative",
     "beta_log_density_ratio",
+    "beta_log_normalized_density",
     "cauchy_cdf_difference",
     "cauchy_density_difference",
     "cauchy_log_density",
@@ -296,6 +320,8 @@ __all__ = [
     "inverse_gaussian_log_density_derivative",
     "inverse_gaussian_log_density_ratio",
     "inverse_gaussian_log_normalized_density",
+    "irwin_hall_cdf",
+    "irwin_hall_cdf_difference",
     "irwin_hall_density",
     "irwin_hall_density_difference",
     "irwin_hall_log_density",
@@ -325,9 +351,11 @@ __all__ = [
     "logistic_log_density",
     "logistic_log_density_derivative",
     "logistic_log_density_ratio",
+    "logit_normal_cdf_difference",
     "logit_normal_log_density",
     "logit_normal_log_density_derivative",
     "logit_normal_log_density_ratio",
+    "logit_normal_log_normalized_density",
     "normal_cdf",
     "normal_cdf_complement",
     "normal_cdf_difference",
@@ -362,9 +390,12 @@ __all__ = [
     "students_t_log_normalized_density",
     "von_mises_cdf",
     "von_mises_cdf_complement",
+    "von_mises_cdf_difference",
+    "von_mises_density",
     "von_mises_log_density",
     "von_mises_log_density_derivative",
     "von_mises_log_density_ratio",
+    "von_mises_log_normalized_density",
     "weibull_cdf",
     "weibull_cdf_complement",
     "weibull_cdf_difference",
@@ -373,8 +404,11 @@ __all__ = [
     "weibull_log_density_ratio",
     "weibull_log_normalized_density",
     "weighted_mills_ratio",
+    "wrapped_cauchy_cdf",
+    "wrapped_cauchy_cdf_difference",
     "wrapped_cauchy_density_difference",
     "wrapped_cauchy_log_density",
     "wrapped_cauchy_log_density_derivative",
     "wrapped_cauchy_log_density_ratio",
+    "wrapped_cauchy_log_normalized_density",
 ]
