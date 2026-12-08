@@ -4,8 +4,9 @@
   no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
 - the sign changes of `SawtoothWave` and `PulseWave`;
 - the sum of `SquareWaveFourierPartialSum`, and its 1 root at ``d = 0``;
-- the forms of `ButterworthFilterGain` and `ChebyshevFilterGain` beyond the cutoff, which never overflow;
-- the Bernstein form of `Smoothstep`.
+- `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
+  overflows;
+- the Bernstein form of `Smoothstep` against mpmath, and its symmetry.
 """
 
 import itertools
@@ -144,32 +145,33 @@ def test_fourier_partial_sum_at_level_0_has_1_root():
 # ==================================================================================================
 #  Filter gains
 # ==================================================================================================
-# Each entry holds a formula's number and its gain in the plain form, which overflows for a high order beyond 1.
-PLAIN_GAINS = [
-    pytest.param((2, 7, 6), lambda u, n: 1.0 / math.sqrt(1.0 + u ** (2 * n)), id="butterworth_filter_gain"),
-    pytest.param(
-        (2, 7, 7), lambda u, n: 1.0 / math.sqrt(1.0 + math.cosh(n * math.acosh(u)) ** 2), id="chebyshev_filter_gain"
-    ),
+# Each entry holds a formula's number and its gain computed by mpmath, as a function of an `mpmath.mpf` value ``u``
+# and the order ``n``.
+MPMATH_GAINS = [
+    pytest.param((2, 7, 6), lambda u, n: 1 / mpmath.sqrt(1 + u ** (2 * n)), id="butterworth_filter_gain"),
+    pytest.param((2, 7, 7), lambda u, n: 1 / mpmath.sqrt(1 + mpmath.chebyt(n, u) ** 2), id="chebyshev_filter_gain"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, plain_gain", PLAIN_GAINS)
+@pytest.mark.parametrize("formula_number, mpmath_gain", MPMATH_GAINS)
 @pytest.mark.parametrize("n", [1, 2, 5, 16, 64])
-def test_filter_gain_beyond_the_cutoff_agrees_with_its_plain_form(formula_number, plain_gain, n):
-    """Beyond the cutoff, at values of ``u`` where the plain form does not overflow, the filter gain at the level 0
-    agrees with the plain form to within a relative 1e-12."""
+def test_filter_gain_agrees_with_mpmath(formula_number, mpmath_gain, n):
+    """On both sides of the cutoff, the filter gain at the level 0 agrees with mpmath's gain to within a relative
+    1e-12."""
     # --- arrange ----------------------
     gain = FormulaRegistry.formula_from_number(formula_number).bind_xc_fun((float(n), 0.0))
 
     # --- act / assert -----------------
-    for u in (1.0 + 1e-9, 1.001, 1.1, 1.5, 2.0):
-        assert gain(u, 0.0) == pytest.approx(plain_gain(u, n), rel=1e-12, abs=0.0), u
+    for u in (0.0, 0.3, 0.9, 1.0 - 1e-9, 1.0, 1.0 + 1e-9, 1.001, 1.1, 1.5, 2.0):
+        with mpmath.workdps(MPMATH_DIGITS):
+            expected = float(mpmath_gain(mpmath.mpf(u), n))
+        assert gain(u, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), u
 
 
 @pytest.mark.parametrize("formula_number", [(2, 7, 6), (2, 7, 7)])
 def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formula_number):
-    """At the highest order among its candidates, the filter gain is exactly ``-d`` at the upper bound, where its
-    plain form would overflow."""
+    """At the highest order among its candidates, the filter gain is exactly ``-d`` at the upper bound, where
+    ``u^(2*n)`` or ``T_n(u)`` overflows in float64."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     candidate = max(formula.build_all_candidates(), key=lambda candidate: candidate.id.param_values[0])
@@ -184,26 +186,28 @@ def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formu
 # ==================================================================================================
 #  Smoothstep
 # ==================================================================================================
-# Each entry holds an order and the smoothstep of that order in its usual form.
-USUAL_SMOOTHSTEPS = [
-    pytest.param(0, lambda t: t, id="clamped_line"),
-    pytest.param(1, lambda t: 3 * t**2 - 2 * t**3, id="smoothstep"),
-    pytest.param(2, lambda t: 6 * t**5 - 15 * t**4 + 10 * t**3, id="smootherstep"),
-]
+def test_smoothstep_agrees_with_mpmath():
+    """At every order of the recipes, the Bernstein form of `Smoothstep` at the level 0 agrees with mpmath's
+    regularized incomplete beta function ``I_t(n + 1, n + 1)``, which equals the generalized smoothstep ``S_n(t)`` of
+    order ``n``, to within a relative 1e-10.
 
-
-@pytest.mark.parametrize("n, usual_smoothstep", USUAL_SMOOTHSTEPS)
-def test_smoothstep_agrees_with_its_usual_form(n, usual_smoothstep):
-    """The Bernstein form of `Smoothstep`, at the level 0, agrees with the usual form of each order in
-    `USUAL_SMOOTHSTEPS` to within a relative 1e-12."""
+    The tolerance covers the rounding of the binomial coefficients, which the formula computes from ``lgamma``, with a
+    margin for Linux, whose ``lgamma`` rounds differently than macOS's. A value of ``S_n`` that underflows in float64
+    is compared with an absolute tolerance of 1e-300.
+    """
     # --- arrange ----------------------
-    smoothstep_n = FormulaRegistry.formula_from_number((2, 7, 8)).bind_xc_fun((float(n), 4.0, 0.0))
+    formula = FormulaRegistry.formula_from_number((2, 7, 8))
+    orders = sorted({candidate.id.param_values[0] for candidate in formula.build_all_candidates()})
 
     # --- act / assert -----------------
-    for x in (1e-6 - 0.5, -0.4, -0.25, 0.0, 0.2, 0.499):
-        # At c = 0, the formula's argument t is x + 1/2.
-        t = x + 0.5
-        assert smoothstep_n(x, 0.0) == pytest.approx(usual_smoothstep(t), rel=1e-12, abs=0.0), x
+    for n in orders:
+        smoothstep_n = formula.bind_xc_fun((n, 4.0, 0.0))
+        for x in (1e-6 - 0.5, -0.4, -0.25, -0.05, 0.0, 0.2, 0.45, 0.499):
+            # At c = 0, the formula's argument t is the float x + 1/2.
+            t = x + 0.5
+            with mpmath.workdps(MPMATH_DIGITS):
+                expected = float(mpmath.betainc(n + 1, n + 1, 0, mpmath.mpf(t), regularized=True))
+            assert smoothstep_n(x, 0.0) == pytest.approx(expected, rel=1e-10, abs=1e-300), (n, x)
 
 
 @pytest.mark.parametrize("n", [1, 16, 1024])

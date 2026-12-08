@@ -1,5 +1,5 @@
-"""The named polynomial formulas (category 2.2) agree with a reference, and the interval of a polynomial of even
-degree leaves out exactly its lowest zero.
+"""The named polynomial formulas (category 2.2) agree with mpmath, and the interval of a polynomial of even degree
+leaves out exactly its lowest zero.
 """
 
 import itertools
@@ -8,6 +8,8 @@ import math
 import mpmath
 import numpy as np
 import pytest
+
+# mpmath gives no zeros of the orthogonal polynomials, so the tests of the intervals take them from scipy.
 from scipy import special
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c02_named_polynomials import (
@@ -24,47 +26,61 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c02_named_po
 )
 from sunnbear._core.problems.core import FormulaRegistry
 
-# The reference functions that use mpmath compute with this many decimal digits.
+# The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
+
+# mpmath sums a series until the sum reaches the requested relative precision. Where a polynomial is exactly 0, as
+# ``U_2(1/2)`` is, the sum never reaches that precision. With `zeroprec` set to this many bits, mpmath returns 0 for a
+# sum whose terms cancel to less than ``2^-ZEROPREC_BITS`` times their size.
+ZEROPREC_BITS = 1000
 
 
 def _chebyshev_first_kind(x: float, c: float, n: float) -> float:
-    """Return scipy's ``T_n(x) + c``."""
-    return special.eval_chebyt(int(n), x) + c
+    """Return mpmath's ``T_n(x) + c``."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        return float(mpmath.chebyt(int(n), mpmath.mpf(x), zeroprec=ZEROPREC_BITS) + mpmath.mpf(c))
 
 
 def _chebyshev_second_kind(x: float, c: float, n: float) -> float:
-    """Return scipy's ``U_n(x - c/n^2)``."""
-    return special.eval_chebyu(int(n), x - c / n**2)
+    """Return mpmath's ``U_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        return float(mpmath.chebyu(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
 
 
 def _legendre(x: float, c: float, n: float) -> float:
-    """Return scipy's ``P_n(x - c/n^2)``."""
-    return special.eval_legendre(int(n), x - c / n**2)
+    """Return mpmath's ``P_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        return float(mpmath.legendre(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
 
 
 def _jacobi(x: float, c: float, n: float, alpha: float, beta: float) -> float:
-    """Return scipy's Jacobi polynomial at ``x - c/n^2``, divided by its value at 1."""
-    return special.eval_jacobi(int(n), alpha, beta, x - c / n**2) / special.eval_jacobi(int(n), alpha, beta, 1.0)
+    """Return mpmath's Jacobi polynomial, divided by its value at 1, at ``x - c/n^2`` rounded to a float as the formula
+    rounds it."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        value_at_argument = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS)
+        return float(value_at_argument / mpmath.jacobi(int(n), alpha, beta, 1))
 
 
 def _gegenbauer(x: float, c: float, n: float, alpha: float) -> float:
-    """Return the divided Gegenbauer polynomial at ``x - c/n^2``, as scipy's divided Jacobi polynomial.
+    """Return the divided Gegenbauer polynomial at ``x - c/n^2``, as mpmath's divided Jacobi polynomial.
 
-    scipy's Gegenbauer polynomial is 0 everywhere at ``alpha = 0``, so it cannot be divided by its value at 1.
+    mpmath's Gegenbauer polynomial is 0 everywhere at ``alpha = 0``, so it cannot be divided by its value at 1.
     """
     return _jacobi(x, c, n, alpha - 0.5, alpha - 0.5)
 
 
 def _hermite(x: float, c: float, n: float) -> float:
-    """Return scipy's ``H_n(x - c)``, divided by its norm ``sqrt(2^n * n! * sqrt(pi))``."""
-    norm = math.sqrt(2.0**n * math.factorial(int(n)) * math.sqrt(math.pi))
-    return special.eval_hermite(int(n), x - c) / norm
+    """Return mpmath's ``H_n``, divided by its norm ``sqrt(2^n * n! * sqrt(pi))``, at ``x - c`` rounded to a float as
+    the formula rounds it."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        norm = mpmath.sqrt(mpmath.mpf(2) ** int(n) * mpmath.factorial(int(n)) * mpmath.sqrt(mpmath.pi))
+        return float(mpmath.hermite(int(n), mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS) / norm)
 
 
 def _laguerre(x: float, c: float, n: float) -> float:
-    """Return scipy's ``L_n(x - c)``."""
-    return special.eval_laguerre(int(n), x - c)
+    """Return mpmath's ``L_n(x - c)``, at the argument rounded to a float as the formula rounds it."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        return float(mpmath.laguerre(int(n), 0, mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS))
 
 
 def _bernoulli(x: float, c: float, n: float, a: float, b: float) -> float:
@@ -122,7 +138,7 @@ def _value_range_ratio(formula, n: int) -> float:
 
 # Each entry holds, for a named polynomial formula:
 # - its number;
-# - the function that gives the formula's value from scipy or mpmath;
+# - the function that gives the formula's value from mpmath;
 # - the function that gives the scale of a candidate's values near its zeros, from its parameters.
 #
 # `test_every_formula_agrees_with_its_reference` scales its absolute tolerance by that scale. For a formula that is a
@@ -142,8 +158,7 @@ NAMED_POLYNOMIAL_FORMULAS = [
 ]
 
 # `test_every_formula_agrees_with_its_reference` compares a formula with its reference at those of these degrees
-# that the formula sweeps. The odd degree 1001 is left out: next to the bound -1 of its interval, scipy's reference is
-# less accurate than the comparison's tolerance.
+# that the formula sweeps.
 COMPARED_DEGREES = (1.0, 2.0, 3.0, 8.0, 20.0, 21.0, 23.0, 31.0, 40.0, 45.0, 49.0, 51.0, 63.0, 129.0, 1000.0)
 
 # `test_the_lower_bound_of_an_even_degree_lies_between_the_2_lowest_zeros` checks the interval rule at these Jacobi
