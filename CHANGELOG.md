@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `DiversityFeatureFactory.gpq_feature_names` and `DiversityFeatureFactory.snuffled_feature_names`, and export `SOLVERS_GPQ_LEVELS` from `sunnbear.inspect.pipeline`
+
 ### Changed
 
 ### Deprecated

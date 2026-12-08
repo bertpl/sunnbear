@@ -82,9 +82,23 @@ def test_the_names_hold_1_geomean_per_config_9_gpq_levels_and_1_name_per_propert
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
-def test_the_geomean_names_are_the_first_feature_names_in_the_order_of_the_configs():
-    """The names of the geomean features are the first feature names, 1 per config, in config order."""
-    assert _FACTORY.geomean_feature_names == _FACTORY.feature_names[:2]
+@pytest.mark.parametrize(
+    "names_property, start, stop, source",
+    [
+        ("geomean_feature_names", 0, 2, _SOLVER_IDS),
+        ("gpq_feature_names", 2, _N_SOLVERS_FEATURES, SOLVERS_GPQ_LEVELS),
+        ("snuffled_feature_names", _N_SOLVERS_FEATURES, None, SNUFFLED_PROPERTIES),
+    ],
+)
+def test_each_names_property_returns_its_slice_of_the_feature_names(names_property, start, stop, source):
+    """The geomean, gpq and snuffled feature names are each a slice of the feature names, with 1 name per config, gpq
+    level or snuffled property."""
+    # --- act --------------------------
+    names = getattr(_FACTORY, names_property)
+
+    # --- assert -----------------------
+    assert names == _FACTORY.feature_names[start:stop]
+    assert len(names) == len(source)
 
 
 @pytest.mark.usefixtures("patched_solver_ids")

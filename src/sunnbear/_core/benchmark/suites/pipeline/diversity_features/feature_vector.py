@@ -11,6 +11,9 @@ from enum import StrEnum
 
 from snuffled import FunctionProperty, RootProperty
 
+# A level of `SOLVERS_GPQ_LEVELS` is the quantile level `q` that `gpq` receives, between 0 and 1;
+# `DiversityFeatureFactory.gpq_feature_names` names each level's feature by `round(100 * level)`, so the levels must
+# differ in their first 2 decimals.
 SOLVERS_GPQ_LEVELS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 # `SNUFFLED_PROPERTIES` lists snuffled's root and function properties in the order in which an analysis extracts
 # them: the root properties first, because the function properties reuse the samples of f that the root properties
