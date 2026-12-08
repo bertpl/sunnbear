@@ -178,8 +178,9 @@ def test_the_stage_stops_the_pipeline_below_2_suites_of_the_smallest_size():
 @pytest.mark.only_with_numba_jit
 def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candidates():
     """Of 160 candidates, 40 of each tier, the stage selects `sb-64a` of the a-series, alias `sb-xsmall`, and `sb-64b`
-    of the b-series, each with 16 of each tier, and drops the other 32 with the reason `not_in_any_suite`; each suite's
-    diversity score is that of its own 64 test problems."""
+    of the b-series, and drops the other 32 with the reason `not_in_any_suite`.
+
+    Each suite holds 16 test problems of each tier, and its diversity score is that of its own 64 test problems."""
     # --- act --------------------------
     build_details = _select_suites(
         {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)

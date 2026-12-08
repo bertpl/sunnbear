@@ -19,7 +19,7 @@ SB_A_SERIES = BenchmarkSuiteSeries(
     ),
     name_format="sb-{size}a",
     sizes=(1024, 512, 256, 128, 64),
-    # `sb-default` names the suite to run when in doubt.
+    # `sb-default` is an alias only: it names the suite to run when in doubt, and no code selects it by default.
     aliases_by_size={
         1024: ("sb-xlarge", "sb-default"),
         512: ("sb-large",),
