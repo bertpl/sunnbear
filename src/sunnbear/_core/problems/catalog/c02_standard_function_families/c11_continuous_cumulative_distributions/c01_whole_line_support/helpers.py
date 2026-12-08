@@ -4,13 +4,14 @@ The recipes put the root on 1 side of the origin ``x = 0``, with the bounds ``d1
 root, and come in 4 kinds per side, by the EDI that they aim at:
 
 - **near-linear:** the root close to the origin, ``|r| < 10^-2``, on an interval about as wide as ``|r|``. Where the
-  origin is the CDF's inflection, the CDF is nearly straight there, and the EDI is the lowest; validation rejects a
-  function that is straight in float64, which ends the ``r`` axis toward 0.
+  origin is the CDF's inflection, the CDF is nearly straight there, and the EDI is the lowest. The ``r`` axis starts at
+  ``|r| = 10^-6``: closer to 0, validation rejects the function as straight in float64, or its c-range as too
+  narrow.
 - **body:** the root within 1 of the origin, on an interval up to about as wide as ``|r|``.
 - **tail:** the root in a tail, ``|r| > 1``, where the CDF is close to 0 or 1, on intervals up to 100 times as wide as
   ``|r|``: ``f`` is flat on 1 side of the root and curved on the other.
-- **step:** the root within 1 of the origin, on an interval many times wider than ``|r|`` on both sides, over which the
-  CDF looks like a step: flat on both sides, with a rise much narrower than the interval. An interpolating solver lands
+- **step:** the root within 1 of the origin, on an interval up to ``10^6`` times wider than ``|r|`` on both sides, over
+  which the CDF looks like a step: flat on both sides, with a rise much narrower than the interval. An interpolating solver lands
   on a plateau, and gains about 1 step of bisection per evaluation until the interval shrinks to the rise, so the EDI
   grows with the logarithm of the ratio of the interval's width to the rise's width.
 
@@ -36,11 +37,11 @@ LOG10_STEP = 0.05
 
 # These are the ranges of the base-10 exponents of |r| and of the distances, per kind of recipe. The near-linear
 # recipe's |r| ends 1 step below the body's start, so that the 2 recipes, whose distance ranges overlap, share no tuple.
-LOG10_RANGE_OF_R_NEAR_LINEAR = (-7.0, -2.05)
+LOG10_RANGE_OF_R_NEAR_LINEAR = (-6.0, -2.05)
 LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR = (-0.5, 0.5)
 LOG10_RANGE_OF_R_BODY_AND_STEP = (-2.0, 0.0)
 LOG10_RANGE_OF_DISTANCES_BODY = (-2.0, 0.0)
-LOG10_RANGE_OF_DISTANCES_STEP = (0.05, 4.0)
+LOG10_RANGE_OF_DISTANCES_STEP = (0.05, 6.0)
 LOWEST_LOG10_R_TAIL = 0.02
 LOG10_RANGE_AWAY_FROM_ORIGIN_TAIL = (-2.0, 2.0)
 LOG10_RANGE_TOWARD_ORIGIN_TAIL = (-2.0, 1.0)
@@ -100,7 +101,9 @@ def whole_line_recipes(
                 n_tuples=sizes.near_linear,
                 summary=(
                     rf"Near-linear: the root {side} of {origin_name} and close to it, $|\param{{r}}| < 10^{{-2}}$, on "
-                    rf"an interval about as wide as $|\param{{r}}|$: {params_text}"
+                    rf"an interval about as wide as $|\param{{r}}|$; $|\param{{r}}|$ starts at $10^{{-6}}$, because "
+                    rf"closer to {origin_name} validation rejects most test problems, as straight or with a c-range too "
+                    rf"narrow: {params_text}"
                 ),
             ),
             ParamSubsetGrid(
@@ -123,8 +126,8 @@ def whole_line_recipes(
                 axes=(*shape_axes, r_axis_body_and_step, *step_distance_axes),
                 n_tuples=sizes.step,
                 summary=(
-                    rf"Step: the root {side} of {origin_name}, within 1 of it, on an interval many times wider than "
-                    rf"$|\param{{r}}|$ on both sides, over which the CDF looks like a step: {params_text}"
+                    rf"Step: the root {side} of {origin_name}, within 1 of it, on an interval up to $10^{{6}}$ times "
+                    rf"wider than $|\param{{r}}|$ on both sides, over which the CDF looks like a step: {params_text}"
                 ),
             ),
         ]
