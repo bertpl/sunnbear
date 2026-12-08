@@ -5,8 +5,8 @@ normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution
 ``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of the CDF and of softplus.
 
 Each function here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does not
-overflow for any finite argument. `logistic_cdf_difference` adds ``expm1`` of an argument of at most 1, and
-`softplus_difference` overflows where ``expm1(dy)`` does.
+overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of
+magnitude at most 1, and `softplus_difference` overflows where ``expm1(dy)`` does.
 """
 
 import math
@@ -15,9 +15,9 @@ import numba
 
 from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference
 
-# Up to this |u|, `logistic_cdf_difference` uses the product form, which keeps full precision next to u = 0; beyond it,
-# the 2 values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2
-# bits.
+# Up to this |u|, `logistic_cdf_difference` computes the difference as the product F(r)*F(-(r + u))*expm1(u), which
+# keeps full precision next to u = 0; beyond it, the 2 values of the CDF's tail on the side of r differ by at least a
+# factor 1.46, and their difference loses at most 2 bits.
 _HIGHEST_ABS_U_OF_PRODUCT_FORM = 1.0
 
 # Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form

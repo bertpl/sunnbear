@@ -9,8 +9,10 @@ The usual form, ``(lambda/2)*exp(...)*erfc(...)``, overflows: ``exp`` of
 a large argument times a tiny ``erfc``.
 
 The CDF is ``F(y) = Phi(y) - p(y)/lambda``, and ``p(y)/lambda = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` equals
-``phi(y)*M(lambda - y)``, with ``M`` the Mills ratio. Left of 0, ``F(y) = phi(y)*(M(-y) - M(lambda - y))``, whose 2
-Mills ratios nearly cancel where ``lambda`` is small against ``|y|``. There the difference is computed as an integral
+``phi(y)*M(lambda - y)``, with ``M`` the Mills ratio.
+
+Left of 0, ``F(y) = phi(y)*(M(-y) - M(lambda - y))``, whose 2 Mills ratios nearly cancel where ``lambda`` is small
+against ``|y|``. There the difference is computed as an integral
 of positive terms, which `weighted_mills_ratio` gives: ``M(a) - M(a + lambda)`` is the integral of
 ``exp(-a*s - s^2/2)*(1 - e^(-lambda*s))`` over ``s`` from 0 to infinity.
 """
@@ -33,9 +35,10 @@ from .normal_distribution import (
 from .weighted_mills_ratio import weighted_mills_ratio
 
 # Below this lambda, `exponentially_modified_gaussian_cdf` computes the CDF left of 0 as an integral. With a larger
-# lambda, the cancellation of the closed form costs at most about a factor 1 + |y|/lambda, and the Gauss-Laguerre
-# quadrature of the integral loses precision, where e^(-lambda*s) falls much faster than its weight.
-_HIGHEST_LAMBDA_OF_INTEGRAL = 1.0
+# lambda, the closed form loses at most about a factor 1 + |y|/lambda of relative precision to cancellation, and the
+# Gauss-Laguerre quadrature of the integral loses precision, because e^(-lambda*s) then falls much faster than the
+# quadrature's weight function e^(-w).
+_HIGHEST_LAMBDA_OF_INTEGRAL_FORM = 1.0
 
 # Below this w = y - lambda, `exponentially_modified_gaussian_log_density` leaves out the large terms of log p(y) that
 # cancel.
@@ -89,10 +92,10 @@ def exponentially_modified_gaussian_density(y: float, lambda_: float) -> float:
 def exponentially_modified_gaussian_cdf(y: float, lambda_: float) -> float:
     """Return the CDF ``F(y) = Phi(y) - p(y)/lambda``, with full precision also where it is small, far in the left tail.
 
-    Left of 0 with ``lambda`` below `_HIGHEST_LAMBDA_OF_INTEGRAL`, the CDF is ``phi(y)`` times the integral of the
+    Left of 0 with ``lambda`` below `_HIGHEST_LAMBDA_OF_INTEGRAL_FORM`, the CDF is ``phi(y)`` times the integral of the
     module docstring.
     """
-    if y < 0.0 and lambda_ < _HIGHEST_LAMBDA_OF_INTEGRAL:
+    if y < 0.0 and lambda_ < _HIGHEST_LAMBDA_OF_INTEGRAL_FORM:
         return normal_density(y) * weighted_mills_ratio(_exponential_cdf, -y, (lambda_,))
     else:
         return normal_cdf(y) - _normal_cdf_minus_cdf(y, lambda_)

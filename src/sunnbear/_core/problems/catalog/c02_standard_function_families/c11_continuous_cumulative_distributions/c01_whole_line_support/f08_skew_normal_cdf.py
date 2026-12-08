@@ -30,8 +30,8 @@ from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
 class SkewNormalCDF(Formula):
     """`SkewNormalCDF` is ``F(x - c) - F(r)``, with ``F(y) = Phi(y) - 2*T(y, alpha)`` the skew normal CDF.
 
-    ``Phi`` is the CDF of the standard normal distribution and ``T`` Owen's T function. ``alpha`` is the skewness: the
-    normal CDF at 0, the CDF of the half-normal distribution as it grows.
+    ``Phi`` is the CDF of the standard normal distribution and ``T`` Owen's T function. ``alpha`` is the skewness: ``F``
+    is the normal CDF at ``alpha = 0``, and approaches the CDF of the half-normal distribution as ``alpha`` grows.
 
     The category's docstring describes the form and the other parameters.
     """
@@ -87,7 +87,7 @@ class SkewNormalCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes on either side of the origin."""
+        """Return the 4 recipes on each side of the origin."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
             tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),

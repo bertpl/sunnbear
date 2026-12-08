@@ -40,11 +40,11 @@ def _students_t_cdf_difference(r, y, nu):
     """Return ``F(y) - F(r)`` of Student's t distribution with `nu` degrees of freedom."""
 
     def cdf(t):
-        probability_beyond = mpmath.betainc(nu / 2, mpmath.mpf(1) / 2, 0, nu / (nu + t * t), regularized=True) / 2
+        probability_beyond_abs_t = mpmath.betainc(nu / 2, mpmath.mpf(1) / 2, 0, nu / (nu + t * t), regularized=True) / 2
         if t <= 0:
-            return probability_beyond
+            return probability_beyond_abs_t
         else:
-            return 1 - probability_beyond
+            return 1 - probability_beyond_abs_t
 
     return _symmetric_cdf_difference(cdf, r, y)
 
@@ -83,11 +83,11 @@ def _generalized_normal_cdf_difference(r, y, beta):
     """Return ``F(y) - F(r)`` of the generalized normal distribution with exponent `beta`."""
 
     def cdf(t):
-        probability_beyond = mpmath.gammainc(1 / beta, abs(t) ** beta, mpmath.inf, regularized=True) / 2
+        probability_beyond_abs_t = mpmath.gammainc(1 / beta, abs(t) ** beta, mpmath.inf, regularized=True) / 2
         if t <= 0:
-            return probability_beyond
+            return probability_beyond_abs_t
         else:
-            return 1 - probability_beyond
+            return 1 - probability_beyond_abs_t
 
     return _symmetric_cdf_difference(cdf, r, y)
 

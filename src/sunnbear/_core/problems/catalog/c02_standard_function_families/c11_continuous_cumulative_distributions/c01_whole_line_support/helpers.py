@@ -78,7 +78,7 @@ def whole_line_recipes(
         shape_axes_next_to_origin: The axes of the shape parameters that the near-linear and body recipes sweep in place
             of `shape_axes`, or None for `shape_axes`. A formula passes narrower axes where a shape parameter makes the
             CDF exactly straight in float64 next to the origin, as a flat-topped density does: validation rejects
-            those test problems as straight.
+            the test problems on that straight stretch as straight.
         tuple_counts_left: The numbers of tuples of the recipes with the root left of the origin.
         tuple_counts_right: The numbers of tuples of the recipes with the root right of the origin, or None for a
             symmetric distribution, which takes the left side only.

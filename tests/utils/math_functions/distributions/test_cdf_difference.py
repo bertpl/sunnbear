@@ -95,22 +95,11 @@ _beta_cdf_difference = make_cdf_difference(
 # ==================================================================================================
 #  Each case's CDF difference and its value in mpmath
 # ==================================================================================================
-def _make_whole_line_difference(cdf_difference, *shape):
-    """Return a CDF difference ``(u, r, *shape)`` of a distribution on the whole line in the ``(r, u)`` argument order
-    of the cases."""
-    return lambda r, u: cdf_difference(u, r, *shape)
-
-
-def _make_mpmath_difference(prefix, *shape):
-    """Return the mpmath CDF difference of `prefix` at the shape tuple `shape`, as ``(r, y) -> F(y) - F(r)``."""
-    return lambda r, y: MPMATH_CDF_DIFFERENCES[prefix](r, y, *[mpmath.mpf(value) for value in shape])
-
-
 def _whole_line_case(prefix, cdf_difference, shape, roots, tolerance):
     """Return a case of a distribution on the whole line, in the form of `_CASES`."""
     return (
-        _make_whole_line_difference(cdf_difference, *shape),
-        _make_mpmath_difference(prefix, *shape),
+        lambda r, u: cdf_difference(u, r, *shape),
+        lambda r, y: MPMATH_CDF_DIFFERENCES[prefix](r, y, *[mpmath.mpf(value) for value in shape]),
         roots,
         (-math.inf, math.inf),
         tolerance,
@@ -177,7 +166,7 @@ _CASES = {
     "skew normal, alpha = 0.3": _whole_line_case("skew_normal", skew_normal_cdf_difference, (0.3,), [-6.0, 2.0], 1e-12),
     # a negative alpha mirrors the distribution: F(y, alpha) - F(r, alpha) = F(-r, -alpha) - F(-y, -alpha)
     "skew normal, alpha = -2": (
-        _make_whole_line_difference(skew_normal_cdf_difference, -2.0),
+        lambda r, u: skew_normal_cdf_difference(u, r, -2.0),
         lambda r, y: MPMATH_CDF_DIFFERENCES["skew_normal"](-y, -r, 2),
         [-1.0, 1.5],
         (-math.inf, math.inf),

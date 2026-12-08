@@ -46,8 +46,8 @@ def laplace_cdf_difference(u: float, r: float) -> float:
 
     The CDF is ``F(y) = e^y/2`` for ``y <= 0``, and ``1 - e^-y/2`` above. With ``y = r + u``:
 
-    - where ``r`` and ``y`` lie on the same side of 0, the difference is ``e^r*expm1(u)/2``, or ``-e^-r*expm1(-u)/2``
-      on the right;
+    - where ``r`` and ``y`` lie on the same side of 0, the difference is computed from ``expm1(u)``, which keeps full
+      precision next to ``u = 0``;
     - where they lie on opposite sides, it is the sum of 2 terms of the same sign, ``-(expm1(-y) + expm1(r))/2`` for
       ``r < 0 < y``, which do not cancel.
     """

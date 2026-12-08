@@ -66,22 +66,23 @@ class GeneralizedNormalCDF(Formula):
         interval=INTERVAL_AROUND_ROOT_LATEX,
         summary=(
             r"The generalized normal CDF, an S-shaped rise from 0 to 1 whose slope peaks in a cusp, a rounded top or a "
-            r"flat top by the exponent, shifted down by its value at the root."
+            r"flat top, depending on the exponent, shifted down by its value at the root."
         ),
         notes=(
             r"$\fn{F}$ is the CDF of the generalized normal distribution, whose density is proportional to "
             r"$e^{-|\x|^{\param{beta}}}$, and $P$ the regularized lower incomplete gamma function.",
             CDF_DIFFERENCE_NOTE,
-            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the integral runs over the "
-            r"logarithm of $|\x|$, so that the density's cusp at 0 never lies inside it; where they lie on either side "
-            r"of 0, the difference is the sum of the 2 parts on either side, which do not cancel.",
+            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the integral is taken in "
+            r"the variable $\ln(|\x|)$, so that the density's cusp at 0 never lies inside it; where they lie on either "
+            r"side of 0, the difference is the sum of the 2 parts on either side, which do not cancel.",
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DISTRIBUTION_NOTE,
             r"Named cases on the axis of $\param{beta}$: the Laplace CDF at $\param{beta} = 1$ and the normal CDF, at "
             r"scale $1 / \sqrt{2}$, at $\param{beta} = 2$; both also have their own formula.",
             r"$\param{beta}$ ends at $2^{2.5}$ in the near-linear and body recipes, and at $2^{8}$ in the others: from "
             r"$\param{beta} = 2^{3}$ on, the flat top of the density makes the CDF exactly straight in float64 next to "
-            r"the median, and validation rejects every near-linear test problem and most of the body's as straight.",
+            r"the median, and validation rejects as straight every near-linear test problem and most test problems of "
+            r"the body recipe.",
         ),
         param_conditions=(r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS),
     )
@@ -97,7 +98,10 @@ class GeneralizedNormalCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes left of the median; a presentation note gives why beta ends earlier next to it."""
+        """Return the 4 recipes left of the median.
+
+        A presentation note gives why the axis of beta ends lower in the near-linear and body recipes.
+        """
         return whole_line_recipes(
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
             shape_axes_next_to_origin=(ParamAxis("beta", -3.0, 2.5, 0.05, ParamNotation.POW2),),

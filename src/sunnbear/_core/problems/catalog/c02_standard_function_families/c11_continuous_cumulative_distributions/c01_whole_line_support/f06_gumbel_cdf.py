@@ -20,8 +20,7 @@ from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
 class GumbelCDF(Formula):
     """`GumbelCDF` is ``F(x - c) - F(r)``, with ``F(y) = exp(-e^-y)``, the standard Gumbel CDF.
 
-    The CDF approaches 0 doubly exponentially on the left and 1 exponentially on the right. The category's docstring
-    describes the form and its parameters.
+    The category's docstring describes the form and its parameters.
     """
 
     number = (2, 11, 1, 6)
@@ -64,7 +63,7 @@ class GumbelCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes on either side of the origin; a presentation note gives where the 2 tail recipes end."""
+        """Return the 4 recipes on each side of the origin; a presentation note gives where the 2 tail recipes end."""
         return whole_line_recipes(
             tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150),
             tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150),

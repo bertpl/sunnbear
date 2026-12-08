@@ -33,8 +33,8 @@ def test_whole_line_recipes_put_the_root_on_each_side_that_has_tuple_counts(tupl
 
 @pytest.mark.parametrize("shape_axes_next_to_origin", [None, _NARROWER_SHAPE_AXES])
 def test_whole_line_recipes_share_no_tuple(shape_axes_next_to_origin):
-    """No tuple appears in 2 recipes, also with a shape axis that every recipe sweeps, and with a narrower one next to
-    the origin."""
+    """No tuple appears in 2 recipes, also with a shape axis that every recipe sweeps, and with a narrower shape axis
+    for the near-linear and body recipes."""
     # --- act --------------------------
     recipes = whole_line_recipes(
         shape_axes=_SHAPE_AXES,

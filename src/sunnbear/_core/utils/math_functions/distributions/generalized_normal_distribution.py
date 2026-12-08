@@ -1,10 +1,17 @@
 """This module holds the log-density functions and the CDF difference of the generalized normal distribution.
 
 The log-density functions use ``p(y) = exp(-|y|^beta)``, the density without its normalizing constant
-``beta/(2*Gamma(1/beta))``, with ``beta`` the exponent: a cusp below 1, the Laplace density at 1, the normal density at
-2, and a flat top as it grows. `generalized_normal_log_normalized_density` is the logarithm of the normalized density.
+``beta/(2*Gamma(1/beta))``, with ``beta`` the exponent:
 
-The CDF difference works with the distribution of ``|Y|``, which lives on the positive half-line: its CDF is
+- a cusp below 1;
+- the Laplace density at 1;
+- the normal density at 2;
+- a flat top as it grows.
+
+`generalized_normal_log_normalized_density` is the logarithm of the normalized density.
+
+The CDF difference works with the distribution of ``|Y|``, with ``Y`` a generalized normal variable, whose support is
+the positive half-line: its CDF is
 ``G(t) = P(1/beta, t^beta)``, with ``P`` the regularized lower incomplete gamma function, and the CDF of ``Y`` is
 ``1/2 + sign(y)*G(|y|)/2``.
 """
@@ -30,8 +37,8 @@ _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)
 # differ enough to lose no precision, and never calls ``expm1`` with an exponent that could overflow.
 _HIGHEST_EXPONENT_OF_EXPM1_FORM = 1.0
 
-# Below this t^beta, P(1/beta, t^beta) equals its leading term t/Gamma(1 + 1/beta) to within a relative t^beta, below
-# float64's precision.
+# Below this t^beta, P(1/beta, t^beta) equals its leading term t/Gamma(1 + 1/beta) to within a relative error of about
+# t^beta, which lies below float64's precision.
 _HIGHEST_POWER_OF_LEADING_TERM = 2.0**-60
 
 
@@ -95,10 +102,12 @@ def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
     """Return ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``.
 
     With ``y = r + u`` on the same side of the mode 0 as ``r``, the difference is ``(G(|y|) - G(|r|))/2`` with the sign
-    of ``r``, which `_absolute_value_cdf_difference` gives, as the module `cdf_difference` describes. Its integral runs
-    over the logarithm of the distance to the mode, so the cusp of the density at the mode, for ``beta < 1``, never lies
-    inside it. Where the mode lies between ``r`` and ``y``, the difference is the sum of the 2 parts on either side of
-    the mode, ``(sign(y)*G(|y|) - sign(r)*G(|r|))/2``, whose 2 terms have the same sign.
+    of ``r``. `_absolute_value_cdf_difference` computes it as the module `cdf_difference` describes, with an integral in
+    the logarithm of the distance to the mode, so the cusp of the density at the mode, for ``beta < 1``, never lies
+    inside the integral.
+
+    Where the mode lies between ``r`` and ``y``, the difference is the sum of the 2 parts on either side of the mode,
+    ``(sign(y)*G(|y|) - sign(r)*G(|r|))/2``, whose 2 terms have the same sign.
     """
     y = r + u
     if r <= 0.0 <= y or y <= 0.0 <= r:
@@ -114,7 +123,7 @@ def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _absolute_value_log_density_ratio(t: float, u: float, r: float, beta: float) -> float:
-    """Return ``log p(t) - log p(r)`` for ``|Y|``, which takes the arguments of a ratio on the positive half-line."""
+    """Return ``log p(t) - log p(r)`` for ``|Y|``, in the argument order ``(t, u, r)`` of the positive half-line."""
     return generalized_normal_log_density_ratio(u, r, beta)
 
 
@@ -129,9 +138,9 @@ def _absolute_value_cdf(t: float, beta: float) -> float:
     """Return the CDF of ``|Y|``, ``G(t) = P(1/beta, t^beta)``, with full precision also where it is small.
 
     ``t^beta`` is ``-log p(t)``, which is infinite where the power overflows. Below ``t^beta =
-    _HIGHEST_POWER_OF_LEADING_TERM``, ``G(t)`` is ``t/Gamma(1 + 1/beta)``, the leading term of ``P``'s power series,
-    because ``t^beta`` underflows to 0, or to a subnormal number with few bits, long before ``t`` does for a large
-    ``beta``.
+    _HIGHEST_POWER_OF_LEADING_TERM``, the function returns the leading term of ``P``'s power series,
+    ``t/Gamma(1 + 1/beta)``, computed from ``t`` itself: for a large ``beta``, ``t^beta`` underflows to 0, or to a
+    subnormal number with few bits, long before ``t`` does.
     """
     power = -generalized_normal_log_density(t, beta)
     if power < _HIGHEST_POWER_OF_LEADING_TERM:

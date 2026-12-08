@@ -57,11 +57,11 @@ def students_t_density(y: float, nu: float) -> float:
 @numba.njit
 def students_t_cdf(y: float, nu: float) -> float:
     """Return the CDF ``F(y)``, with full precision also where it is small, far in the left tail."""
-    probability_beyond = _probability_beyond(y, nu)
+    probability_beyond_abs_y = _probability_beyond_abs_y(y, nu)
     if y <= 0.0:
-        return probability_beyond
+        return probability_beyond_abs_y
     else:
-        return 1.0 - probability_beyond
+        return 1.0 - probability_beyond_abs_y
 
 
 @numba.njit
@@ -76,32 +76,34 @@ def students_t_cdf_difference(u: float, r: float, nu: float) -> float:
 
     The module `cdf_difference` measures the derivative of ``log p`` at the 2 ends of the interval from ``r`` to
     ``r + u``, to decide whether its quadrature is accurate, which assumes that the derivative is largest in magnitude
-    at an end. The derivative of Student's t log-density peaks in magnitude at ``y = sqrt(nu)`` and ``-sqrt(nu)``,
-    so the function splits the interval at those of the 2 that lie inside it, and adds the CDF differences of the
-    pieces, which all have the sign of ``u``.
+    at an end.
+
+    The derivative of Student's t log-density peaks in magnitude at ``y = sqrt(nu)`` and ``-sqrt(nu)``, so the
+    function splits the interval at each of ``-sqrt(nu)`` and ``sqrt(nu)`` that lies inside it, and adds the CDF
+    differences of the pieces, which all have the sign of ``u``.
     """
-    peak = math.sqrt(nu)
+    derivative_peak = math.sqrt(nu)
     if u > 0.0:
-        peaks_in_order = (-peak, peak)
+        derivative_peaks_in_order = (-derivative_peak, derivative_peak)
     else:
-        peaks_in_order = (peak, -peak)
+        derivative_peaks_in_order = (derivative_peak, -derivative_peak)
     y = r + u
     start = r
     total = 0.0
-    for split in peaks_in_order:
+    for split in derivative_peaks_in_order:
         if min(start, y) < split < max(start, y):
-            total += _cdf_difference_with_derivative_largest_at_an_end(split - start, start, nu)
+            total += _cdf_difference_without_derivative_peak(split - start, start, nu)
             start = split
     # u - (start - r) keeps the precision of u where the interval holds no split
-    return total + _cdf_difference_with_derivative_largest_at_an_end(u - (start - r), start, nu)
+    return total + _cdf_difference_without_derivative_peak(u - (start - r), start, nu)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# `_cdf_difference_with_derivative_largest_at_an_end(u, r, nu)` returns ``F(r + u) - F(r)`` as the module
+# `_cdf_difference_without_derivative_peak(u, r, nu)` returns ``F(r + u) - F(r)`` as the module
 # `cdf_difference` describes, for an interval that holds neither ``-sqrt(nu)`` nor ``sqrt(nu)``.
-_cdf_difference_with_derivative_largest_at_an_end = make_cdf_difference(
+_cdf_difference_without_derivative_peak = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,
     log_density_ratio=students_t_log_density_ratio,
     log_density_derivative=students_t_log_density_derivative,
@@ -112,15 +114,15 @@ _cdf_difference_with_derivative_largest_at_an_end = make_cdf_difference(
 
 
 @numba.njit
-def _probability_beyond(y: float, nu: float) -> float:
+def _probability_beyond_abs_y(y: float, nu: float) -> float:
     """Return the probability beyond ``|y|`` on 1 side, ``I_z(nu/2, 1/2)/2`` with ``z = nu/(nu + y^2)``.
 
     Next to ``y = 0``, ``z`` is close to 1, and rounding ``z`` would lose the precision of ``1 - z``; where ``1 - z``
     lies below 1/2, the function computes ``1 - I_(1 - z)(1/2, nu/2)`` instead, from ``1 - z = y^2/(nu + y^2)`` itself.
     """
     y_squared = y * y
-    w = y_squared / (nu + y_squared)
-    if w < 0.5:
-        return 0.5 * regularized_incomplete_beta_complement(0.5, 0.5 * nu, w)
+    one_minus_z = y_squared / (nu + y_squared)
+    if one_minus_z < 0.5:
+        return 0.5 * regularized_incomplete_beta_complement(0.5, 0.5 * nu, one_minus_z)
     else:
         return 0.5 * regularized_incomplete_beta(0.5 * nu, 0.5, nu / (nu + y_squared))

@@ -73,8 +73,8 @@ class ExponentiallyModifiedGaussianCDF(Formula):
             r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is "
             r"computed from an integral of positive terms over the upper tail of the normal density.",
             OFFSET_FROM_ROOT_NOTE,
-            r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
-            r"$\tau = 1 / \param{lambda_}$.",
+            r"The formula uses the rate $\param{lambda_}$, as statistics references do; chromatography uses the time "
+            r"constant $\tau = 1 / \param{lambda_}$.",
             r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{lambda_}$.",
             r"The right tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still "
             r"rises with $|\param{r}|$.",
@@ -93,7 +93,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes on either side of the origin; a presentation note gives where the right tail ends."""
+        """Return the 4 recipes on each side of the origin; a presentation note gives where the right tail ends."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("lambda_", -2.0, 1.0, 0.02, ParamNotation.POW10),),
             tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),

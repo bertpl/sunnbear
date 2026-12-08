@@ -5,9 +5,8 @@ to infinity, which equals ``exp(z^2/2)`` times the integral of ``exp(-t^2/2)*g(t
 infinity. With ``g = 1`` it is the Mills ratio ``M(z) = (1 - Phi(z))/phi(z)``, with ``Phi`` and ``phi`` the CDF and the
 density of the standard normal distribution.
 
-A distribution whose CDF is such an integral with a positive weight computes the CDF with full precision where its
-closed form subtracts 2 nearly equal values: the skew normal and the exponentially modified Gaussian distributions do so
-in their tail that falls faster than the normal one.
+A CDF that is such an integral with a positive weight keeps full precision where its closed form subtracts 2 nearly
+equal values.
 
 `weighted_mills_ratio` integrates in 1 of 2 ways:
 
@@ -17,8 +16,8 @@ in their tail that falls faster than the normal one.
   `_LOWEST_Z_OF_LAGUERRE_QUADRATURE`, and from there by Gauss-Laguerre quadrature.
 
 As a function of ``w``, ``g(s)/(z + s)`` has a branch point at ``w = -z^2/2``. The Gauss-Laguerre quadrature keeps full
-precision where that point lies at least about 4 from ``w = 0``, and loses precision fast as it nears 0; hence its
-threshold of 3 on ``z``.
+precision where that point lies at least about 4 from ``w = 0``, and loses precision fast as it nears 0.
+`_LOWEST_Z_OF_LAGUERRE_QUADRATURE` is the lowest ``z`` that keeps the branch point that far from ``w = 0``.
 """
 
 import math
@@ -51,7 +50,8 @@ def weighted_mills_ratio(weight: Callable, z: float, params: tuple) -> float:
         for i in range(_N_LEGENDRE_NODES):
             s = half_width * (1.0 + _LEGENDRE_NODES[i])
             total += _LEGENDRE_WEIGHTS[i] * math.exp(-s * (z + 0.5 * s)) * weight(s, *params)
-        # beyond s_end, exp(-z*s - s^2/2) is exp(-s_end*(z + z_end)/2) times the same factor at z_end and s - s_end
+        # beyond s_end, exp(-z*s - s^2/2) is exp(-s_end*(z + z_end)/2) times the same factor at z_end and s - s_end,
+        # with z_end = z + s_end = _LOWEST_Z_OF_LAGUERRE_QUADRATURE
         factor_at_s_end = math.exp(-half_width * (z + _LOWEST_Z_OF_LAGUERRE_QUADRATURE))
         rest = _laguerre_quadrature(weight, _LOWEST_Z_OF_LAGUERRE_QUADRATURE, s_end, params)
         return half_width * total + factor_at_s_end * rest

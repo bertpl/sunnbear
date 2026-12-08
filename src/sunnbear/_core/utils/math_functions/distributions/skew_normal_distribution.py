@@ -6,9 +6,10 @@ the skewness: the normal density at 0, the half-normal density as it grows. `ske
 density, and `skew_normal_log_normalized_density` its logarithm.
 
 The CDF is ``F(y) = Phi(y) - 2*T(y, alpha)``, with ``T`` Owen's T function. For ``alpha > 0``, the left tail falls
-faster than the normal one, and there the 2 terms of that form nearly cancel: at ``y = -5`` and ``alpha = 1``, ``F(y)``
-is ``Phi(-5)^2``, 7 orders of magnitude below either term. Left of 0, the CDF therefore comes from an integral of
-positive terms, which `weighted_mills_ratio` computes: with ``A = 1 + alpha^2``,
+faster than the normal one, and there the 2 terms of that form nearly cancel.
+
+Left of 0, the CDF therefore comes from an integral of positive terms, which `weighted_mills_ratio` computes: with
+``A = 1 + alpha^2``,
 
     F(y) = 1/(pi*sqrt(A)) * integral of exp(-t^2/2)*M(alpha*t/sqrt(A)) over t from sqrt(A)*|y| to infinity,
 
