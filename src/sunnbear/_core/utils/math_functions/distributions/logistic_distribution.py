@@ -2,10 +2,11 @@
 
 The log-density functions use ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the logistic density, which needs no
 normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus,
-``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of softplus.
+``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of the CDF and of softplus.
 
-Each function here except `softplus_difference` is computed from ``exp`` of an argument of at most 0, so it does not
-overflow for any finite argument; `softplus_difference` overflows where ``expm1(dy)`` does.
+Each function here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does not
+overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of
+magnitude at most 1, and `softplus_difference` overflows where ``expm1(dy)`` does.
 """
 
 import math
@@ -13,6 +14,10 @@ import math
 import numba
 
 from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference
+
+# Up to this |u|, `logistic_cdf_difference` computes the difference as the product of its docstring; beyond it, the 2
+# values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2 bits.
+_HIGHEST_ABS_U_OF_PRODUCT_FORM = 1.0
 
 # Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form
 # -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to u = 0. Beyond this
@@ -58,6 +63,22 @@ def logistic(y: float) -> float:
     else:
         exp_y = math.exp(y)
         return exp_y / (1.0 + exp_y)
+
+
+@numba.njit
+def logistic_cdf_difference(u: float, r: float) -> float:
+    """Return ``F(r + u) - F(r)``, with ``F`` the logistic function, with full precision also next to ``u = 0``.
+
+    Up to ``|u| = _HIGHEST_ABS_U_OF_PRODUCT_FORM`` the difference is the product ``F(r)*F(-(r + u))*expm1(u)``, whose 3
+    factors each keep full precision. Further out, it is the difference of the 2 values of the CDF's tail on the side
+    of ``r``: of ``F`` where ``r <= 0``, and of ``1 - F(y) = F(-y)`` otherwise.
+    """
+    if abs(u) <= _HIGHEST_ABS_U_OF_PRODUCT_FORM:
+        return logistic(r) * logistic(-(r + u)) * math.expm1(u)
+    elif r <= 0.0:
+        return logistic(r + u) - logistic(r)
+    else:
+        return logistic(-r) - logistic(-(r + u))
 
 
 @numba.njit

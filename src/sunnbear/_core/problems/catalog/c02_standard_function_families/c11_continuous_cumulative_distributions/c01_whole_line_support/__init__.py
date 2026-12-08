@@ -6,7 +6,17 @@ The docstring of the `helpers` module describes the kinds of each formula's reci
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_normal_cdf
+from . import (
+    f01_normal_cdf,
+    f02_student_s_t_cdf,
+    f03_cauchy_cdf,
+    f04_logistic_cdf,
+    f05_laplace_cdf,
+    f06_gumbel_cdf,
+    f07_generalized_normal_cdf,
+    f08_skew_normal_cdf,
+    f09_exponentially_modified_gaussian_cdf,
+)
 
 
 class WholeLineSupportCDFs(FormulaCategory):

@@ -1,0 +1,129 @@
+"""This formula is the skew normal CDF minus its value at the root, ``F(x - c) - F(r)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    CDF_DIFFERENCE_NOTE,
+    CDF_PARAM_CONDITIONS,
+    INTERVAL_AROUND_ROOT_LATEX,
+    OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAMS,
+    interval_around_root,
+    is_distribution_param_tuple_valid,
+    offset_from_root,
+)
+from sunnbear._core.problems.core import (
+    EffectOfC,
+    Formula,
+    FormulaParam,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+)
+from sunnbear._core.utils.math_functions import skew_normal_cdf_difference, skew_normal_log_normalized_density
+
+from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
+
+
+class SkewNormalCDF(Formula):
+    """`SkewNormalCDF` is ``F(x - c) - F(r)``, with ``F(y) = Phi(y) - 2*T(y, alpha)`` the skew normal CDF.
+
+    ``Phi`` is the CDF of the standard normal distribution and ``T`` Owen's T function. ``alpha`` is the skewness: ``F``
+    is the normal CDF at ``alpha = 0``, and approaches the CDF of the half-normal distribution as ``alpha`` grows.
+
+    The category's docstring describes the form and the other parameters.
+    """
+
+    number = (2, 11, 1, 8)
+    name = "Skew normal CDF"
+    params = (
+        FormulaParam(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning="The skewness: the normal distribution at 0, the half-normal distribution as it grows.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    presentation = FormulaPresentation(
+        definitions=(
+            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+            (
+                r"\fn{T}(\x)",
+                r"\frac{1}{2 \pi} \int_0^{\param{alpha}} \frac{e^{-\x^2 (1 + t^2) / 2}}{1 + t^2} \, dt",
+            ),
+            (r"\fn{F}(\x)", r"\fn{\Phi}(\x) - 2 \fn{T}(\x)"),
+            (r"\tmp{u}", r"\x - \c - \param{r}"),
+        ),
+        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
+        interval=INTERVAL_AROUND_ROOT_LATEX,
+        summary=(
+            r"The skew normal CDF, an S-shaped rise from 0 to 1 that leaves 0 faster than the normal CDF, shifted down "
+            r"by its value at the root."
+        ),
+        notes=(
+            r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, $\fn{T}$ "
+            r"Owen's T function at $\param{alpha}$, and $\fn{F}$ the CDF of the skew normal distribution.",
+            CDF_DIFFERENCE_NOTE,
+            r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel, $\fn{F}$ is computed from an integral of "
+            r"positive terms over the upper tail of the normal density.",
+            OFFSET_FROM_ROOT_NOTE,
+            r"The normal CDF, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has a "
+            r"formula of its own.",
+            r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{alpha}$.",
+        ),
+        param_conditions=CDF_PARAM_CONDITIONS,
+    )
+    effect_of_c = EffectOfC.SHIFTS_X
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``F(r + u) - F(r)`` with `skew_normal_cdf_difference`, ``u`` the offset of ``x`` from the root."""
+        return skew_normal_cdf_difference(offset_from_root(x, c, r), r, alpha)
+
+    def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
+        return interval_around_root(r, d1, d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the 4 recipes on each side of the origin."""
+        return whole_line_recipes(
+            shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),
+            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),
+            origin_name="the origin",
+        )
+
+    def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return is_distribution_param_tuple_valid(
+            self._compiled_formula(),
+            (alpha, r, d1, d2),
+            interval=self.interval_bounds(alpha, r, d1, d2),
+            log_density_at_root=skew_normal_log_normalized_density(r, alpha),
+        )
+
+    test_cases = (
+        FormulaTestCase.value(params={"alpha": 2.0, "r": -1.5, "d1": 1.0, "d2": 0.5}, x=-1.0, c=0.5, expected=0.0),
+        # F(0) - F(-1) at alpha = 0, the normal CDF: erf(1/sqrt(2))/2
+        FormulaTestCase.value(
+            params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5},
+            x=0.0,
+            c=0.0,
+            expected=0.5 * math.erf(math.sqrt(0.5)),
+            rtol=1e-14,
+        ),
+        # F(-4) - F(-5) at alpha = 1, where F = Phi^2, in the left tail, with x - c = -4
+        FormulaTestCase.value(
+            params={"alpha": 1.0, "r": -5.0, "d1": 0.5, "d2": 0.5},
+            x=-3.5,
+            c=0.5,
+            expected=0.25 * (math.erfc(4.0 * math.sqrt(0.5)) ** 2 - math.erfc(5.0 * math.sqrt(0.5)) ** 2),
+            rtol=1e-13,
+        ),
+        FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
+        # the density at the root, about e^-800*Phi(-40), below 2^-1000
+        FormulaTestCase.invalid(params={"alpha": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
+        FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
+    )

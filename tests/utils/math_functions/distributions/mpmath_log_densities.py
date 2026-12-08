@@ -4,6 +4,9 @@
 its ``log p(y, *shape)``, in the same form as the distribution's module: at scale 1 and without the normalizing
 constant that the module leaves out. The tests of the distributions and of the density formulas take it as their
 reference.
+
+`MPMATH_LOG_NORMALIZING_CONSTANTS` maps the prefix of each distribution whose module has a
+``<prefix>_log_normalized_density`` to the logarithm of the constant that turns ``p`` into the normalized density.
 """
 
 import mpmath
@@ -49,4 +52,14 @@ MPMATH_LOG_DENSITIES = {
     ),
     "irwin_hall": _irwin_hall_log_density,
     "wrapped_cauchy": lambda y, gamma: -mpmath.log(mpmath.sinh(gamma / 2) ** 2 + mpmath.sin(y / 2) ** 2),
+}
+
+MPMATH_LOG_NORMALIZING_CONSTANTS = {
+    "normal": lambda: -mpmath.log(2 * mpmath.pi) / 2,
+    "students_t": lambda nu: mpmath.loggamma((nu + 1) / 2) - mpmath.loggamma(nu / 2) - mpmath.log(nu * mpmath.pi) / 2,
+    "cauchy": lambda: -mpmath.log(mpmath.pi),
+    "laplace": lambda: -mpmath.log(2),
+    "generalized_normal": lambda beta: mpmath.log(beta / 2) - mpmath.loggamma(1 / beta),
+    "skew_normal": lambda alpha: mpmath.log(2 / mpmath.sqrt(2 * mpmath.pi)),
+    "exponentially_modified_gaussian": mpmath.log,
 }

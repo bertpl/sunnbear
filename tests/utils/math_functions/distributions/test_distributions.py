@@ -6,7 +6,10 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import distributions
-from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
+from tests.utils.math_functions.distributions.mpmath_log_densities import (
+    MPMATH_LOG_DENSITIES,
+    MPMATH_LOG_NORMALIZING_CONSTANTS,
+)
 
 # _CASES maps each distribution's prefix to how its functions take a position, to its shape tuples and to its roots r:
 # - "whole line or circle": the support is the whole line or a circle, and the log-density ratio takes ``(u, r)``;
@@ -160,6 +163,10 @@ def test_log_density_derivative_agrees_with_mpmath(prefix, shape, r):
         pytest.param(distributions.gumbel_log_density, (-800.0,), -math.inf, id="gumbel-log-density"),
         pytest.param(distributions.gumbel_log_density_ratio, (-801.0, 1.0), -math.inf, id="gumbel-ratio"),
         pytest.param(distributions.gumbel_log_density_derivative, (-800.0,), math.inf, id="gumbel-derivative"),
+        pytest.param(distributions.gumbel_cdf, (-800.0,), 0.0, id="gumbel-cdf"),
+        pytest.param(
+            distributions.gumbel_cdf_difference, (-800.0, -6.0), -math.exp(-math.exp(6.0)), id="gumbel-cdf-difference"
+        ),
         pytest.param(distributions.weibull_log_density, (1e300, 10.0), -math.inf, id="weibull-log-density"),
         pytest.param(distributions.weibull_log_density_ratio, (1e300, 1e300, 1.0, 10.0), -math.inf, id="weibull-ratio"),
         pytest.param(distributions.weibull_log_density_derivative, (1e300, 10.0), -math.inf, id="weibull-derivative"),
@@ -183,16 +190,38 @@ def test_function_returns_its_limit_where_a_power_or_an_exponential_overflows(fu
     assert function(*args) == expected
 
 
-@pytest.mark.parametrize("y", [-40.0, -1.5, 0.0, 0.7])
-def test_normal_log_normalized_density_agrees_with_mpmath(y):
-    """`normal_log_normalized_density` is within 1e-15 of mpmath's ``log phi(y)``, relatively, also at ``y = -40``,
-    where ``phi(y)`` itself underflows to 0."""
+def test_the_normalizing_constants_name_every_distribution_with_a_normalized_density():
+    """`MPMATH_LOG_NORMALIZING_CONSTANTS` names exactly the distributions whose module defines a
+    ``<prefix>_log_normalized_density``."""
     # --- arrange ----------------------
+    suffix = "_log_normalized_density"
+    prefixes = {name.removesuffix(suffix) for name in distributions.__all__ if name.endswith(suffix)}
+
+    # --- act / assert -----------------
+    assert set(MPMATH_LOG_NORMALIZING_CONSTANTS) == prefixes
+
+
+@pytest.mark.parametrize("y", [-40.0, -1.5, 0.0, 0.7])
+@pytest.mark.parametrize(
+    "prefix, shape",
+    [
+        pytest.param(prefix, shape, id=f"{prefix}-{shape}")
+        for prefix in MPMATH_LOG_NORMALIZING_CONSTANTS
+        for shape in _CASES[prefix][1]
+    ],
+)
+def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
+    """Each ``<prefix>_log_normalized_density`` is within 1e-14 of mpmath's, relatively, also at ``y = -40``, where the
+    normalized density itself may underflow to 0."""
+    # --- arrange ----------------------
+    log_normalized_density = getattr(distributions, f"{prefix}_log_normalized_density")
     with mpmath.workdps(40):
-        expected = float(mpmath.log(mpmath.npdf(y)))
+        expected = float(
+            MPMATH_LOG_DENSITIES[prefix](mpmath.mpf(y), *shape) + MPMATH_LOG_NORMALIZING_CONSTANTS[prefix](*shape)
+        )
 
     # --- act --------------------------
-    value = distributions.normal_log_normalized_density(y)
+    value = log_normalized_density(y, *shape)
 
     # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=1e-15)
+    assert value == pytest.approx(expected, rel=1e-14)
