@@ -1,4 +1,4 @@
-"""This module holds the functions of the standard normal distribution: its density, the CDF and its logarithm.
+"""This module holds the standard normal distribution's density and log-density, its CDF and the CDF's logarithm.
 
 The log-density functions use ``p(y) = exp(-y^2/2)``, the density without its normalizing constant ``1/sqrt(2*pi)``;
 `normal_density` is the normalized density. The CDF functions compute the CDF, its logarithm, and quantities derived
@@ -74,7 +74,7 @@ def normal_cdf_complement(y: float) -> float:
 
 # `normal_cdf_difference(u, r)` returns ``Phi(r + u) - Phi(r)`` with full precision, also next to ``u = 0``, as the
 # module `cdf_difference` describes. For ``|r|`` above about 38, ``phi(r)`` underflows to 0, and so does the difference
-# next to the root.
+# next to ``u = 0``.
 normal_cdf_difference = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,
     log_density_ratio=normal_log_density_ratio,
@@ -153,9 +153,9 @@ def normal_log_cdf_ratio(u: float, r: float) -> float:
 
     - from ``r = _LOWEST_Y_OF_PLAIN_CDF`` on, as ``log1p`` of `normal_cdf_difference` over ``Phi(r)``, unless that
       argument lies below -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted;
-    - below `_LOWEST_Y_OF_PLAIN_CDF`, with ``Phi(r) = phi(r)*M(-r)``, where the integral of `normal_cdf_difference` is
-      accurate: the ratio minus 1 is that integral of ``phi(r + t)/phi(r)`` over ``t`` from 0 to ``u``, divided by
-      ``M(-r)``;
+    - below `_LOWEST_Y_OF_PLAIN_CDF`, with ``Phi(r) = phi(r)*M(-r)``, where `is_density_ratio_integral_accurate` holds:
+      the ratio minus 1 is `density_ratio_integral`, the integral of ``phi(r + t)/phi(r)`` over ``t`` from 0 to ``u``,
+      divided by ``M(-r)``;
     - elsewhere below `_LOWEST_Y_OF_PLAIN_CDF`, as the difference of the 2 logarithms; those differ by about 1 or more.
       Where both arguments lie below `_LOWEST_Y_OF_PLAIN_CDF`, the difference of the logarithms of the 2 values of
       ``phi`` is written exactly, as ``-u*(2*r + u)/2``.

@@ -96,16 +96,6 @@ _DIFFERENCE_ARGUMENTS = [
 ]
 
 
-def _normal_cdf_difference_of_step(y, dy):
-    """Return `normal_cdf_difference` from ``y`` by a step ``dy``, in the argument order of the other differences."""
-    return normal_cdf_difference(dy, y)
-
-
-def _normal_log_cdf_ratio_of_step(y, dy):
-    """Return `normal_log_cdf_ratio` from ``y`` by a step ``dy``, in the argument order of the other differences."""
-    return normal_log_cdf_ratio(dy, y)
-
-
 def _mpmath_normal_cdf_difference(y, dy):
     """Return ``Phi(y + dy) - Phi(y)`` in mpmath from the tail on the side of ``y``, so that it keeps its digits."""
     if y >= 0:
@@ -159,8 +149,8 @@ def test_function_of_y_agrees_with_mpmath(function, mpmath_function, y):
         (softplus_difference, lambda y, dy: mpmath.log(1 + mpmath.exp(y + dy)) - mpmath.log(1 + mpmath.exp(y))),
         # mpmath takes the difference from the tail on the side of y, so that a difference of 2 values close to 1 keeps
         # its digits in mpmath too
-        (_normal_cdf_difference_of_step, _mpmath_normal_cdf_difference),
-        (_normal_log_cdf_ratio_of_step, _mpmath_normal_log_cdf_ratio),
+        (lambda y, dy: normal_cdf_difference(dy, y), _mpmath_normal_cdf_difference),
+        (lambda y, dy: normal_log_cdf_ratio(dy, y), _mpmath_normal_log_cdf_ratio),
         (abs_value_difference, lambda y, dy: abs(y + dy) - abs(y)),
     ],
 )
@@ -180,7 +170,12 @@ def test_difference_agrees_with_mpmath(difference_function, mpmath_difference, y
 
 
 @pytest.mark.parametrize(
-    "difference_function", [softplus_difference, _normal_cdf_difference_of_step, _normal_log_cdf_ratio_of_step]
+    "difference_function",
+    [
+        softplus_difference,
+        lambda y, dy: normal_cdf_difference(dy, y),
+        lambda y, dy: normal_log_cdf_ratio(dy, y),
+    ],
 )
 @pytest.mark.parametrize("y", [-3.7, -0.2, 0.0, 0.2, 3.7])
 def test_difference_is_0_at_a_step_of_0_and_has_the_sign_of_the_step(difference_function, y):

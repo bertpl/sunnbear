@@ -4,21 +4,23 @@ Next to ``u = 0``, the 2 values of the CDF ``F`` are nearly equal, and subtracti
 `make_cdf_difference` takes a distribution's functions once, at import, and returns a compiled function that computes
 the difference in 1 of 2 ways:
 
-- **next to the root,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))``
+- **next to ``u = 0``,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))``
   over ``t`` from ``r`` to ``y = r + u``, by Gauss-Legendre quadrature: the integrand is evaluated at fixed positions
   inside the interval, its nodes, and summed with fixed weights;
 - **elsewhere,** as the difference of the 2 tail values on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and
   ``1 - F`` otherwise.
 
-On a support with an end, the integral runs over the logarithm of the distance to that end. Next to a pole of the
-density at the end, such as the gamma density's at 0 for a shape below 1, the integrand is smooth again in that
-variable.
+On a support with an end, the integral runs over the logarithm of the distance to the end nearer to ``r``. In that
+variable, the integrand stays smooth also next to a pole of the density at that end, such as the gamma density's pole
+at 0 for a shape below 1.
 
 The quadrature is accurate where the exponent of its integrand changes little over the interval: where the metric ``M``,
 the length of the interval in the integration variable times the largest absolute derivative of the exponent at its 2
-ends, is at most `_LARGEST_METRIC_OF_INTEGRAL`. With `_N_NODES` nodes, the integral stays within about 6 eps up to
-``M = 3``, so the threshold keeps a margin of 1.5. Above it, the tail difference loses about ``log2(1/M)`` bits to
-cancellation, at most 1, plus the tail functions' own error.
+ends, is at most `_LARGEST_METRIC_OF_INTEGRAL`.
+
+With `_N_NODES` nodes, the integral stays within about 6 eps up to ``M = 3``, so the threshold lies a factor 1.5 below
+that. Above the threshold, the tail difference loses at most about 1 bit to cancellation, plus the tail functions' own
+error.
 """
 
 import math
@@ -30,7 +32,6 @@ import numpy as np
 
 from .helpers import log_position_ratio
 
-# These are the nodes and weights of the 16-point Gauss-Legendre quadrature on [-1, 1].
 _N_NODES = 16
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(_N_NODES)
 
@@ -44,19 +45,40 @@ _LARGEST_METRIC_OF_INTEGRAL = 2.0
 class SupportType(Enum):
     """A `SupportType` names a distribution's support, which sets how its functions take a position.
 
-    A position function takes the position's arguments, then the distribution's parameters:
+    A position function of the distribution, such as its density or its CDF, takes the position's arguments, then the
+    distribution's parameters:
 
     - `WHOLE_LINE`: ``y``; the log-density ratio takes ``(u, r)``;
-    - `HALF_LINE`, the positive half-line: ``y``; the log-density ratio takes ``(y, u, r)``;
+    - `POSITIVE_HALF_LINE`: ``y``; the log-density ratio takes ``(y, u, r)``;
     - `UNIT_INTERVAL`: ``(y, distance_to_upper_end)``; the log-density ratio takes
       ``(y, distance_to_upper_end, u, r)``.
 
-    The CDF difference that `make_cdf_difference` returns takes the arguments of the log-density ratio.
+    A CDF difference from `make_cdf_difference` takes the arguments of the log-density ratio.
     """
 
     WHOLE_LINE = "whole_line"
-    HALF_LINE = "half_line"
+    POSITIVE_HALF_LINE = "positive_half_line"
     UNIT_INTERVAL = "unit_interval"
+
+    def make_position_function_caller(self) -> Callable:
+        """Return a compiled function that calls a position function with the arguments that this support lists.
+
+        The returned function takes the position function, ``y``, ``yc`` and the parameters as a tuple; ``yc`` is the
+        distance to the upper end, which only `UNIT_INTERVAL` passes on.
+        """
+        if self is SupportType.UNIT_INTERVAL:
+
+            @numba.njit
+            def call_position_function(function: Callable, y: float, yc: float, params: tuple) -> float:
+                return function(y, yc, *params)
+
+        else:
+
+            @numba.njit
+            def call_position_function(function: Callable, y: float, yc: float, params: tuple) -> float:
+                return function(y, *params)
+
+        return call_position_function
 
 
 # ==================================================================================================
@@ -77,7 +99,8 @@ def make_cdf_difference(
     `support_type` describes; ``u`` is ``y - r``, which the caller computes with full precision next to ``y = r``.
 
     Args:
-        support_type: The distribution's support.
+        support_type: The distribution's support, which sets the arguments that the functions below and the returned
+            function take.
         log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``u = 0``; ``p`` may lack its
             normalizing constant.
         log_density_derivative: The derivative of ``log p`` at a position.
@@ -85,10 +108,10 @@ def make_cdf_difference(
         cdf: The CDF ``F`` at a position.
         cdf_complement: ``1 - F`` at a position, with full precision where it is small.
     """
-    adapted_position_function = _adapt_position_function(support_type)
+    call_position_function = support_type.make_position_function_caller()
     if support_type is SupportType.WHOLE_LINE:
-        return _make_whole_line_cdf_difference(
-            log_density_ratio, log_density_derivative, density, cdf, cdf_complement, adapted_position_function
+        return _make_cdf_difference_on_whole_line(
+            log_density_ratio, log_density_derivative, density, cdf, cdf_complement, call_position_function
         )
     else:
         return _make_cdf_difference_on_support_with_end(
@@ -98,7 +121,7 @@ def make_cdf_difference(
             density,
             cdf,
             cdf_complement,
-            adapted_position_function,
+            call_position_function,
         )
 
 
@@ -109,7 +132,8 @@ def make_cdf_difference(
 def is_density_ratio_integral_accurate(log_density_derivative: Callable, u: float, r: float, params: tuple) -> bool:
     """Return whether `density_ratio_integral` is accurate from `r` to ``r + u``, by the rule of the module docstring.
 
-    It applies to a distribution on the whole line; `log_density_derivative` takes a position, then `params`.
+    `is_density_ratio_integral_accurate` applies to a distribution on the whole line; `log_density_derivative` takes a
+    position, then `params`.
     """
     s_r = log_density_derivative(r, *params)
     s_y = log_density_derivative(r + u, *params)
@@ -120,9 +144,9 @@ def is_density_ratio_integral_accurate(log_density_derivative: Callable, u: floa
 def density_ratio_integral(log_density_ratio: Callable, u: float, r: float, params: tuple) -> float:
     """Return the integral of ``exp(log p(r + t) - log p(r))`` over ``t`` from 0 to `u`, by Gauss-Legendre quadrature.
 
-    It applies to a distribution on the whole line; `log_density_ratio` takes ``(u, r)``, then `params`. A caller that
-    divides the CDF difference by the density at ``r`` itself, where that density underflows, uses it directly; it is
-    accurate where `is_density_ratio_integral_accurate` holds.
+    `density_ratio_integral` applies to a distribution on the whole line; `log_density_ratio` takes ``(u, r)``, then
+    `params`. A caller that needs the CDF difference divided by the density at ``r``, which can underflow, calls
+    `density_ratio_integral` directly; the integral is accurate where `is_density_ratio_integral_accurate` holds.
     """
     total = 0.0
     for i in range(_N_NODES):
@@ -134,33 +158,13 @@ def density_ratio_integral(log_density_ratio: Callable, u: float, r: float, para
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-def _adapt_position_function(support_type: SupportType) -> Callable:
-    """Return a compiled function that calls a position function with ``(y, yc)``, as `support_type` takes them.
-
-    ``yc`` is the distance to the upper end, which only `SupportType.UNIT_INTERVAL` passes on.
-    """
-    if support_type is SupportType.UNIT_INTERVAL:
-
-        @numba.njit
-        def adapted_position_function(function: Callable, y: float, yc: float, params: tuple) -> float:
-            return function(y, yc, *params)
-
-    else:
-
-        @numba.njit
-        def adapted_position_function(function: Callable, y: float, yc: float, params: tuple) -> float:
-            return function(y, *params)
-
-    return adapted_position_function
-
-
-def _make_whole_line_cdf_difference(
+def _make_cdf_difference_on_whole_line(
     log_density_ratio: Callable,
     log_density_derivative: Callable,
     density: Callable,
     cdf: Callable,
     cdf_complement: Callable,
-    adapted_position_function: Callable,
+    call_position_function: Callable,
 ) -> Callable:
     """Return the compiled CDF difference ``(u, r, *params) -> F(r + u) - F(r)`` of a distribution on the whole line.
 
@@ -172,7 +176,7 @@ def _make_whole_line_cdf_difference(
         if is_density_ratio_integral_accurate(log_density_derivative, u, r, params):
             return density(r, *params) * density_ratio_integral(log_density_ratio, u, r, params)
         else:
-            return _tail_difference(adapted_position_function, cdf, cdf_complement, r + u, 0.0, r, 0.0, params)
+            return _tail_difference(call_position_function, cdf, cdf_complement, r + u, 0.0, r, 0.0, params)
 
     return whole_line_cdf_difference
 
@@ -184,16 +188,18 @@ def _make_cdf_difference_on_support_with_end(
     density: Callable,
     cdf: Callable,
     cdf_complement: Callable,
-    adapted_position_function: Callable,
+    call_position_function: Callable,
 ) -> Callable:
-    """Return the compiled CDF difference of a distribution whose support has an end, as `support_type` takes it.
+    """Return the compiled CDF difference of a distribution whose support has an end, in the arguments of its type.
 
-    The integral runs over the logarithm of the distance to the end nearer to the root: on the half-line its only end 0,
-    on the unit interval the nearer of 0 and 1.
+    The returned function takes the arguments that `support_type` lists. The integral runs over the logarithm of the
+    distance to the end nearer to ``r``: on the positive half-line its only end 0, on the unit interval the nearer of 0
+    and 1. ``yc`` and ``rc`` are the distances of ``y`` and ``r`` to the upper end 1, which only the unit interval has.
     """
     has_upper_end = support_type is SupportType.UNIT_INTERVAL
 
-    # The adapted log-density ratio takes ``(y, yc, u, r)`` on both supports.
+    # Both supports' log-density ratios are adapted to ``(y, yc, u, r)``, so that
+    # `_density_ratio_integral_in_log_variable` calls either one the same way.
     if has_upper_end:
 
         @numba.njit
@@ -209,7 +215,7 @@ def _make_cdf_difference_on_support_with_end(
     @numba.njit
     def cdf_difference_on_support_with_end(y: float, yc: float, u: float, r: float, params: tuple) -> float:
         rc = 1.0 - r
-        # w is the logarithm of the distance to the nearer end, divided by the root's
+        # v is log(d(y)/d(r)), with d the distance to the end nearer to r; the integral runs over w from 0 to v
         if has_upper_end and rc < r:
             v = log_position_ratio(yc, -u, rc)
             signed_distance_r, signed_distance_y = -rc, -yc
@@ -217,15 +223,15 @@ def _make_cdf_difference_on_support_with_end(
             v = log_position_ratio(y, u, r)
             signed_distance_r, signed_distance_y = r, y
         # the exponent of the integrand is log p + w, whose derivative with respect to w is signed_distance*s + 1
-        s_w_r = signed_distance_r * adapted_position_function(log_density_derivative, r, rc, params) + 1.0
-        s_w_y = signed_distance_y * adapted_position_function(log_density_derivative, y, yc, params) + 1.0
+        s_w_r = signed_distance_r * call_position_function(log_density_derivative, r, rc, params) + 1.0
+        s_w_y = signed_distance_y * call_position_function(log_density_derivative, y, yc, params) + 1.0
         if abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL:
             integral = _density_ratio_integral_in_log_variable(
                 adapted_log_density_ratio, v, r, rc, signed_distance_r, params
             )
-            return adapted_position_function(density, r, rc, params) * integral
+            return call_position_function(density, r, rc, params) * integral
         else:
-            return _tail_difference(adapted_position_function, cdf, cdf_complement, y, yc, r, rc, params)
+            return _tail_difference(call_position_function, cdf, cdf_complement, y, yc, r, rc, params)
 
     # The returned function takes the arguments of `log_density_ratio`, as `SupportType` lists them.
     if has_upper_end:
@@ -239,10 +245,10 @@ def _make_cdf_difference_on_support_with_end(
     else:
 
         @numba.njit
-        def half_line_cdf_difference(y: float, u: float, r: float, *params: float) -> float:
+        def positive_half_line_cdf_difference(y: float, u: float, r: float, *params: float) -> float:
             return cdf_difference_on_support_with_end(y, 0.0, u, r, params)
 
-        return half_line_cdf_difference
+        return positive_half_line_cdf_difference
 
 
 @numba.njit
@@ -254,8 +260,9 @@ def _density_ratio_integral_in_log_variable(
     The variable is ``w = log(d(t)/d(r))``, with ``d`` the distance to the nearer end; `v` is ``w`` at ``y``.
     `signed_distance_r` is ``d(r)`` at the lower end 0 and ``-d(r)`` at the upper end 1. Then
     ``t - r = signed_distance_r*expm1(w)`` and ``dt = signed_distance_r*exp(w)*dw``, so the integrand is
-    ``exp(log p(t) - log p(r) + w)``. `adapted_log_density_ratio` takes ``(y, yc, u, r)``, then `params`, with ``yc``
-    the distance to the upper end 1.
+    ``exp(log p(t) - log p(r) + w)``.
+
+    `adapted_log_density_ratio` takes ``(y, yc, u, r)``, then `params`, with ``yc`` the distance to the upper end 1.
     """
     total = 0.0
     for i in range(_N_NODES):
@@ -267,7 +274,7 @@ def _density_ratio_integral_in_log_variable(
 
 @numba.njit
 def _tail_difference(
-    adapted_position_function: Callable,
+    call_position_function: Callable,
     cdf: Callable,
     cdf_complement: Callable,
     y: float,
@@ -279,12 +286,12 @@ def _tail_difference(
     """Return ``F(y) - F(r)`` as the difference of the 2 tail values on the side of `r`.
 
     The tail is ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise; ``yc`` and ``rc`` are the distances to the upper
-    end, which `adapted_position_function` passes on only on a unit interval.
+    end, which `call_position_function` passes on only on a unit interval.
     """
-    cdf_r = adapted_position_function(cdf, r, rc, params)
+    cdf_r = call_position_function(cdf, r, rc, params)
     if cdf_r <= 0.5:
-        return adapted_position_function(cdf, y, yc, params) - cdf_r
+        return call_position_function(cdf, y, yc, params) - cdf_r
     else:
-        return adapted_position_function(cdf_complement, r, rc, params) - adapted_position_function(
+        return call_position_function(cdf_complement, r, rc, params) - call_position_function(
             cdf_complement, y, yc, params
         )

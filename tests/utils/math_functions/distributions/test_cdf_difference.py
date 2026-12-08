@@ -21,43 +21,51 @@ from sunnbear._core.utils.math_functions.special_functions.incomplete_gamma impo
 
 
 # ==================================================================================================
-#  The gamma and beta distributions, built by the factory for these tests
+#  The gamma and beta distributions, built by make_cdf_difference for these tests
 # ==================================================================================================
 @numba.njit
 def _gamma_density(y, k):
-    # y^(k - 1)*exp(-y)/Gamma(k) from the incomplete gamma's factor, which keeps full precision for a large shape, where
-    # the logarithms of the 3 factors are large while that of their product is not
+    """Return the gamma density ``y^(k - 1)*exp(-y)/Gamma(k)``, with full precision also for a large shape ``k``.
+
+    It divides `_power_exp_over_gamma`, ``y^k*exp(-y)/Gamma(k)``, by ``y``: for a large shape, the logarithms of the 3
+    factors are large while that of their product is not.
+    """
     return _power_exp_over_gamma(k, y) / y
 
 
 @numba.njit
 def _gamma_cdf(y, k):
+    """Return the gamma CDF at ``y``."""
     return regularized_incomplete_gamma(k, y)
 
 
 @numba.njit
 def _gamma_cdf_complement(y, k):
+    """Return ``1 - F(y)`` of the gamma distribution."""
     return regularized_incomplete_gamma_complement(k, y)
 
 
 @numba.njit
 def _beta_density(y, distance_to_upper_end, alpha, beta):
+    """Return the normalized beta density at ``y``."""
     log_beta_function = math.lgamma(alpha) + math.lgamma(beta) - math.lgamma(alpha + beta)
     return math.exp(beta_log_density(y, distance_to_upper_end, alpha, beta) - log_beta_function)
 
 
 @numba.njit
 def _beta_cdf(y, distance_to_upper_end, alpha, beta):
+    """Return the beta CDF at ``y``; `distance_to_upper_end`, which a unit interval passes, is unused."""
     return regularized_incomplete_beta(alpha, beta, y)
 
 
 @numba.njit
 def _beta_cdf_complement(y, distance_to_upper_end, alpha, beta):
+    """Return ``1 - F(y)`` of the beta distribution; `distance_to_upper_end` is unused, as in `_beta_cdf`."""
     return regularized_incomplete_beta_complement(alpha, beta, y)
 
 
 _gamma_cdf_difference = make_cdf_difference(
-    support_type=SupportType.HALF_LINE,
+    support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=gamma_log_density_ratio,
     log_density_derivative=gamma_log_density_derivative,
     density=_gamma_density,
@@ -74,15 +82,21 @@ _beta_cdf_difference = make_cdf_difference(
 )
 
 
-def _normal_case(r, u):
+# ==================================================================================================
+#  Each case's CDF difference and its value in mpmath
+# ==================================================================================================
+def _normal_difference(r, u):
+    """Return `normal_cdf_difference` in the ``(r, u)`` argument order of the cases."""
     return normal_cdf_difference(u, r)
 
 
-def _gamma_case(k):
+def _gamma_difference(k):
+    """Return the gamma CDF difference of shape `k` as ``(r, u) -> F(r + u) - F(r)``."""
     return lambda r, u: _gamma_cdf_difference(r + u, u, r, k)
 
 
-def _beta_case(alpha, beta):
+def _beta_difference(alpha, beta):
+    """Return the beta CDF difference as ``(r, u) -> F(r + u) - F(r)``."""
     return lambda r, u: _beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
 
 
@@ -114,43 +128,53 @@ def _mpmath_gamma_difference(k):
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
-# Each case: a CDF difference ``(r, u) -> F(r + u) - F(r)``, its value in mpmath ``(r, y) -> F(y) - F(r)``, the roots,
-# the support's ends, and the relative tolerance. The cases reach the body of a peaked density, a far tail, and next to
-# a pole at either end of a support.
+# Each case is a tuple of:
+# - a CDF difference ``(r, u) -> F(r + u) - F(r)``;
+# - its value in mpmath ``(r, y) -> F(y) - F(r)``;
+# - the roots;
+# - the support's ends;
+# - the relative tolerance.
+# The cases reach the body of a peaked density, a far tail, and next to a pole at either end of a support.
 _CASES = {
-    "normal": (_normal_case, _mpmath_normal_difference, [-8.0, -2.0, 0.0, 0.3, 4.0], (-math.inf, math.inf), 1e-13),
+    "normal": (
+        _normal_difference,
+        _mpmath_normal_difference,
+        [-8.0, -2.0, 0.0, 0.3, 4.0],
+        (-math.inf, math.inf),
+        1e-13,
+    ),
     # in the normal's far tail, rounding the argument of erfc costs about r^2 eps in the tail difference
-    "normal, far tail": (_normal_case, _mpmath_normal_difference, [-30.0], (-math.inf, math.inf), 1e-12),
+    "normal, far tail": (_normal_difference, _mpmath_normal_difference, [-30.0], (-math.inf, math.inf), 1e-12),
     "gamma, k = 2000": (
-        _gamma_case(2000.0),
+        _gamma_difference(2000.0),
         _mpmath_gamma_difference(2000),
         [1950.0, 2000.5, 2080.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 2, far tail": (
-        _gamma_case(2.0),
+        _gamma_difference(2.0),
         _mpmath_gamma_difference(2),
         [0.002, 40.0, 200.0],
         (0.0, math.inf),
         1e-13,
     ),
     "gamma, k = 0.01, pole at 0": (
-        _gamma_case(0.01),
+        _gamma_difference(0.01),
         _mpmath_gamma_difference(mpmath.mpf(0.01)),
         [1e-6, 1e-3, 0.1],
         (0.0, math.inf),
         1e-13,
     ),
     "beta, alpha = 0.05, pole at 0": (
-        _beta_case(0.05, 3.0),
+        _beta_difference(0.05, 3.0),
         lambda r, y: mpmath.betainc(mpmath.mpf(0.05), 3, r, y, regularized=True),
         [1e-5, 1e-2, 0.2],
         (0.0, 1.0),
         1e-13,
     ),
     "beta, beta = 0.05, pole at 1": (
-        _beta_case(3.0, 0.05),
+        _beta_difference(3.0, 0.05),
         lambda r, y: mpmath.betainc(3, mpmath.mpf(0.05), r, y, regularized=True),
         [0.8, 1.0 - 1e-2, 1.0 - 1e-5],
         (0.0, 1.0),
