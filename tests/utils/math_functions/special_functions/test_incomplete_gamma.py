@@ -4,10 +4,10 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import (
-    incomplete_gamma,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
 )
+from sunnbear._core.utils.math_functions.special_functions import incomplete_gamma
 
 # _A_VALUES run from far below 1 to far above the 2 bounds of the asymptotic series, 20 and 200, with values next to
 # each bound.

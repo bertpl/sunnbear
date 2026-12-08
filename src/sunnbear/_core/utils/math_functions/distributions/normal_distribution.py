@@ -1,4 +1,8 @@
-"""This module holds the normal CDF, its logarithm, the Mills ratio, and the difference and log-ratio of 2 CDF values.
+"""This module holds the functions of the standard normal distribution: its log-density, the CDF and its logarithm.
+
+The log-density functions take ``p(y) = exp(-y^2/2)``, the density without its normalizing constant ``1/sqrt(2*pi)``.
+The CDF functions are the CDF itself, its logarithm and that logarithm's derivative, the Mills ratio, and the difference
+and log-ratio of 2 CDF values.
 
 ``Phi`` is the CDF and ``phi`` the density of the standard normal distribution. Far in the left tail, ``Phi(y)``
 underflows long before its logarithm does, so the functions that return a logarithm compute ``Phi(y)`` as
@@ -29,6 +33,24 @@ _LOWEST_Y_OF_PLAIN_CDF = -5.0
 # would underflow in erfc first; the fraction's `_N_CONTINUED_FRACTION_TERMS` terms give full precision from there.
 _LOWEST_W_OF_CONTINUED_FRACTION = 4.0
 _N_CONTINUED_FRACTION_TERMS = 80
+
+
+@numba.njit
+def normal_log_density(y: float) -> float:
+    """Return ``log p(y) = -y^2/2``."""
+    return -0.5 * y * y
+
+
+@numba.njit
+def normal_log_density_ratio(u: float, r: float) -> float:
+    """Return ``log p(r + u) - log p(r) = -u*(2*r + u)/2``, with full precision next to ``u = 0``."""
+    return -0.5 * u * (2.0 * r + u)
+
+
+@numba.njit
+def normal_log_density_derivative(y: float) -> float:
+    """Return the derivative of ``log p`` at `y`, ``-y``."""
+    return -y
 
 
 @numba.njit
@@ -105,6 +127,18 @@ def normal_log_cdf_plus_half_square(y: float) -> float:
     are both large.
     """
     return math.log(normal_mills_ratio(-y)) - _LOG_SQRT_2PI
+
+
+@numba.njit
+def normal_log_cdf_derivative(y: float) -> float:
+    """Return the derivative of ``log Phi`` at `y`, ``phi(y)/Phi(y)``, also where ``Phi(y)`` underflows.
+
+    For a negative ``y`` the quotient is ``1/M(-y)``, which keeps full precision far in the left tail.
+    """
+    if y < 0.0:
+        return 1.0 / normal_mills_ratio(-y)
+    else:
+        return _INV_SQRT_2PI * math.exp(-0.5 * y * y) / normal_cdf(y)
 
 
 @numba.njit

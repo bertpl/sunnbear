@@ -7,29 +7,16 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-
-def _irwin_hall_density(y, n):
-    """Return the Irwin-Hall density ``M_n(y)`` in mpmath, from its sum of powers."""
-    n = int(n)
-    if y <= 0 or y >= n:
-        return mpmath.mpf(0)
-    else:
-        total = sum((-1) ** k * mpmath.binomial(n, k) * (y - k) ** (n - 1) for k in range(int(mpmath.floor(y)) + 1))
-        return total / mpmath.factorial(n - 1)
-
-
-# _DENSITIES maps each formula number to its density p in mpmath, at its shape parameters, and to its support's upper
-# end at those parameters, or None for a periodic density, which c only shifts.
-_DENSITIES = {
-    (2, 10, 3, 1): (lambda y, alpha, beta: y ** (alpha - 1) * (1 - y) ** (beta - 1), lambda alpha, beta: 1.0),
-    (2, 10, 3, 2): (lambda y, kappa: mpmath.exp(kappa * (mpmath.cos(y) - 1)), None),
-    (2, 10, 3, 3): (
-        lambda y, mu, sigma: mpmath.exp(-((mpmath.log(y / (1 - y)) - mu) ** 2) / (2 * sigma**2)) / (y * (1 - y)),
-        lambda mu, sigma: 1.0,
-    ),
-    (2, 10, 3, 4): (_irwin_hall_density, lambda n: n),
-    (2, 10, 3, 5): (lambda y, gamma: 1 / (mpmath.sinh(gamma / 2) ** 2 + mpmath.sin(y / 2) ** 2), None),
+# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DISTRIBUTIONS`, and to its
+# support's upper end at its shape parameters, or None for a periodic density, which c only shifts.
+_DISTRIBUTIONS = {
+    (2, 10, 3, 1): ("beta", lambda alpha, beta: 1.0),
+    (2, 10, 3, 2): ("von_mises", None),
+    (2, 10, 3, 3): ("logit_normal", lambda mu, sigma: 1.0),
+    (2, 10, 3, 4): ("irwin_hall", lambda n: n),
+    (2, 10, 3, 5): ("wrapped_cauchy", None),
 }
 
 
@@ -47,17 +34,17 @@ def _position(x: float, c: float, r: float, upper_end: float | None):
 
 
 def test_the_densities_name_every_formula_with_bounded_support():
-    """`_DENSITIES` names exactly the formulas of category 2.10.3."""
+    """`_DISTRIBUTIONS` names exactly the formulas of category 2.10.3."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 10, 3)
     }
 
     # --- assert -----------------------
-    assert set(_DENSITIES) == formula_numbers_in_category
+    assert set(_DISTRIBUTIONS) == formula_numbers_in_category
 
 
-@pytest.mark.parametrize("formula_number", _DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 @pytest.mark.parametrize("c", [0.05, -0.07])
 def test_formula_changes_sign_beside_its_root(formula_number, c):
     """Every candidate's function is nonzero and has opposite signs 2 floats below and 2 floats above the float nearest
@@ -74,7 +61,7 @@ def test_formula_changes_sign_beside_its_root(formula_number, c):
         assert below < 0.0 < above or above < 0.0 < below, candidate.id
 
 
-@pytest.mark.parametrize("formula_number", _DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 @pytest.mark.parametrize("c_fraction", [0.0, 0.3, -0.3])
 def test_formula_agrees_with_mpmath(formula_number, c_fraction):
     """At the first, middle and last valid tuple of each recipe, the formula is within 1e-12 of mpmath's
@@ -82,7 +69,8 @@ def test_formula_agrees_with_mpmath(formula_number, c_fraction):
     stretches."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    density, upper_end_of = _DENSITIES[formula_number]
+    distribution, upper_end_of = _DISTRIBUTIONS[formula_number]
+    log_density = MPMATH_LOG_DENSITIES[distribution]
 
     # --- act / assert -----------------
     for recipe in formula.recipes():
@@ -100,11 +88,14 @@ def test_formula_agrees_with_mpmath(formula_number, c_fraction):
                     y = _position(x, c, r, upper_end)
                     if upper_end is not None and not 0 < y < upper_end:
                         continue
-                    expected = float(density(y, *shape_values) - density(mpmath.mpf(r), *shape_values))
+                    expected = float(
+                        mpmath.exp(log_density(y, *shape_values))
+                        - mpmath.exp(log_density(mpmath.mpf(r), *shape_values))
+                    )
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=1e-300), (candidate.id, x, c)
 
 
-@pytest.mark.parametrize("formula_number", _DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 def test_formula_is_finite_everywhere_around_its_interval(formula_number):
     """At the first, middle and last candidate, ``f`` is finite and does not raise at the support's ends, past them
     and far from the interval, for ``c`` that shifts and that stretches."""

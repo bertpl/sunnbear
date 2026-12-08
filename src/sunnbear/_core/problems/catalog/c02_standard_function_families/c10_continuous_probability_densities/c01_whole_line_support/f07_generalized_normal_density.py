@@ -1,14 +1,11 @@
 """This formula is the generalized normal density minus its value at the root, ``p(x - c) - p(r)``."""
 
 import math
-import sys
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -26,17 +23,12 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import abs_value_difference
+from sunnbear._core.utils.math_functions import (
+    generalized_normal_log_density,
+    generalized_normal_log_density_ratio,
+)
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
-
-# Where ``beta*log|y|`` exceeds this value, ``|y|^beta`` overflows.
-_LOG_LARGEST_FLOAT = math.log(sys.float_info.max)
-
-# Where the exponent ``beta*log1p(delta/|r|)`` reaches this value, with ``delta = |r + u| - |r|`` and
-# ``u = x - c - r``, ``|r + u|^beta`` is more than e times ``|r|^beta``: the formula then subtracts the 2 log-densities,
-# which differ enough to lose no precision, and never calls ``expm1`` with an exponent that could overflow.
-_HIGHEST_EXPONENT_OF_EXPM1_FORM = 1.0
 
 
 class GeneralizedNormalDensity(Formula):
@@ -49,12 +41,10 @@ class GeneralizedNormalDensity(Formula):
     - the normal density at 2;
     - a flat top as it grows.
 
-    The category's docstring describes the form and the other parameters. With ``u = x - c - r`` from
-    `offset_from_root` and ``delta = |r + u| - |r|`` from `abs_value_difference`, the formula computes
-    ``p(r)*expm1(D)``, with ``D = -|r|^beta*expm1(beta*log1p(delta/|r|))``; at the mode, where ``delta/|r| = -1``,
-    ``D = |r|^beta``.
+    The category's docstring describes the form and the other parameters.
 
-    Where ``|r + u|^beta`` exceeds ``e*|r|^beta``, ``D`` is the difference of the 2 log-densities.
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = log p(r + u) - log p(r)`` from `generalized_normal_log_density_ratio`.
     """
 
     number = (2, 10, 1, 7)
@@ -86,7 +76,7 @@ class GeneralizedNormalDensity(Formula):
         ),
         notes=(
             r"$\fn{p}$ is the density of the generalized normal distribution without its normalizing constant.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             r"Where $(1 + \tmp{\delta} / |\param{r}|)^{\param{beta}} > e$, away from the root, $\tmp{D}$ is the "
             r"difference of the 2 logarithms.",
@@ -103,16 +93,11 @@ class GeneralizedNormalDensity(Formula):
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        log_density_at_root = _log_density(r, beta)
-        log_density_at_y = _log_density(r + u, beta)
-        relative_change = abs_value_difference(r, u) / abs(r)
-        if relative_change <= -1.0:
-            log_ratio = -log_density_at_root  # r + u = 0, the mode
-        elif beta * math.log1p(relative_change) < _HIGHEST_EXPONENT_OF_EXPM1_FORM:
-            log_ratio = log_density_at_root * math.expm1(beta * math.log1p(relative_change))
-        else:
-            log_ratio = log_density_at_y - log_density_at_root
-        return density_difference(log_density_at_root, log_density_at_y, log_ratio)
+        return density_difference(
+            generalized_normal_log_density(r, beta),
+            generalized_normal_log_density(r + u, beta),
+            generalized_normal_log_density_ratio(u, r, beta),
+        )
 
     def interval_bounds(self, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -129,7 +114,7 @@ class GeneralizedNormalDensity(Formula):
         if not beta > 0.0:
             return False
         else:
-            log_density_at_root = _log_density(r, beta)
+            log_density_at_root = generalized_normal_log_density(r, beta)
             return is_density_param_tuple_valid(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
@@ -156,20 +141,3 @@ class GeneralizedNormalDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, beta: float) -> float:
-    """Return ``log p(y) = -|y|^beta``, or minus infinity where the power overflows.
-
-    The function checks for the overflow itself, because without numba's compilation, Python's power raises there.
-    """
-    t = abs(y)
-    if t > 0.0 and beta * math.log(t) > _LOG_LARGEST_FLOAT:
-        return -math.inf
-    else:
-        return -(t**beta)

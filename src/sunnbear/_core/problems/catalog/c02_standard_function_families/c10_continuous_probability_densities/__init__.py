@@ -24,8 +24,9 @@ A tuple is also valid only when its level ``p(r)`` is at least ``2^-1000``. Next
 a small factor, so a subnormal level would round ``f`` to 0 on both sides of the root.
 
 Most formulas compute ``f`` as ``p(r)*expm1(D)``, with ``D = log p(y) - log p(r)`` written in a form that keeps full
-precision next to the root, so ``f`` is not 0 on several consecutive floats around the root. A formula that computes
-``f`` another way states how in its own docstring.
+precision next to the root, so ``f`` is not 0 on several consecutive floats around the root. Each distribution's
+module of `sunnbear._core.utils.math_functions.distributions` computes its ``D``, and a formula that computes ``f``
+another way states how in its own docstring.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling the density along x by a factor ``s``, and its root ``r`` with it, gives the same test problem at the same

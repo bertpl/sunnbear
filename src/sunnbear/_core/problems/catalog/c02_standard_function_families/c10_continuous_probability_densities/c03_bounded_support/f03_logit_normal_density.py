@@ -2,20 +2,21 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
     domain_aware_position_and_offsets,
+    interval_in_two_ended_support,
+    interval_in_two_ended_support_latex,
     is_density_param_tuple_valid,
-    log_position_ratio,
+    position_in_two_ended_support_latex,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -27,14 +28,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import logit_normal_log_density, logit_normal_log_density_ratio
 
-from .helpers import (
-    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    interval_in_two_ended_support,
-    interval_in_two_ended_support_latex,
-    position_in_two_ended_support_latex,
-    two_ended_recipe,
-)
+from .helpers import two_ended_recipe
 
 
 class LogitNormalDensity(Formula):
@@ -44,10 +40,8 @@ class LogitNormalDensity(Formula):
     with mean ``mu`` and standard deviation ``sigma``. ``p`` is flat to all orders at both ends. The category's
     docstring describes the form and the other parameters.
 
-    With ``y``, ``1 - y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, ``v1 = log(y/r)``,
-    ``v2 = log((1 - y)/(1 - r))`` and ``w = logit(r) - mu``, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -(v1 - v2)*(v1 - v2 + 2*w)/(2*sigma^2) - v1 - v2``: ``v1 - v2`` is ``logit(y) - logit(r)``, and the product
-    is ``(logit(y) - mu)^2 - (logit(r) - mu)^2``, written so that it keeps full precision next to the root.
+    With ``y``, ``1 - y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes
+    ``p(r)*expm1(D)``, with ``D = log p(y) - log p(r)`` from `logit_normal_log_density_ratio`.
     """
 
     number = (2, 10, 3, 3)
@@ -94,7 +88,7 @@ class LogitNormalDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the logit-normal distribution without its normalizing constant "
             r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -114,14 +108,13 @@ class LogitNormalDensity(Formula):
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past an end of the support from ``p = 0``."""
         y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, 1.0)
-        log_density_at_root = _log_density(r, 1.0 - r, mu, sigma)
+        log_density_at_root = logit_normal_log_density(r, 1.0 - r, mu, sigma)
         if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
-            v1 = log_position_ratio(y, u, r)
-            v2 = log_position_ratio(distance_to_upper_end, -u, 1.0 - r)
-            w = math.log(r) - math.log1p(-r) - mu
-            log_ratio = -(v1 - v2) * (v1 - v2 + 2.0 * w) / (2.0 * sigma * sigma) - v1 - v2
-            log_density = _log_density(y, distance_to_upper_end, mu, sigma)
-            return density_difference(log_density_at_root, log_density, log_ratio)
+            return density_difference(
+                log_density_at_root,
+                logit_normal_log_density(y, distance_to_upper_end, mu, sigma),
+                logit_normal_log_density_ratio(y, distance_to_upper_end, u, r, mu, sigma),
+            )
         else:
             # p is flat to all orders at both ends, so its limit there is 0; past an end, p is 0 too. y is inf where
             # x - c, or the lower end's position on the x-axis, overflows; y then lies past or at the upper end
@@ -162,7 +155,7 @@ class LogitNormalDensity(Formula):
                 self._compiled_formula(),
                 (mu, sigma, r, d1, d2),
                 interval=self.interval_bounds(mu, sigma, r, d1, d2),
-                log_density_at_root=_log_density(r, 1.0 - r, mu, sigma),
+                log_density_at_root=logit_normal_log_density(r, 1.0 - r, mu, sigma),
                 support=(0.0, 1.0),
             )
 
@@ -200,19 +193,3 @@ class LogitNormalDensity(Formula):
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, distance_to_upper_end: float, mu: float, sigma: float) -> float:
-    """Return ``log p(y) = -(logit(y) - mu)^2/(2*sigma^2) - log(y) - log(1 - y)``, for ``0 < y < 1``.
-
-    `distance_to_upper_end` is ``1 - y``, which the caller computes with full precision next to the upper end.
-    """
-    log_y = math.log(y)
-    log_distance_to_upper_end = math.log(distance_to_upper_end)
-    w = log_y - log_distance_to_upper_end - mu
-    return -w * w / (2.0 * sigma * sigma) - log_y - log_distance_to_upper_end

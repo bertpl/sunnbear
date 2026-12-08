@@ -7,33 +7,34 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# _LOG_DENSITIES maps each formula number to the logarithm of its density in mpmath, at its shape parameters.
-_LOG_DENSITIES = {
-    (2, 10, 2, 1): lambda y, k: (k - 1) * mpmath.log(y) - y,
-    (2, 10, 2, 2): lambda y, nu: (nu / 2 - 1) * mpmath.log(y) - y / 2,
-    (2, 10, 2, 3): lambda y, sigma: -(mpmath.log(y) ** 2) / (2 * sigma**2) - mpmath.log(y),
-    (2, 10, 2, 4): lambda y, k: (k - 1) * mpmath.log(y) - y**k,
-    (2, 10, 2, 5): lambda y, nu1, nu2: (nu1 / 2 - 1) * mpmath.log(y) - (nu1 + nu2) / 2 * mpmath.log(1 + nu1 * y / nu2),
-    (2, 10, 2, 6): lambda y, lambda_: -1.5 * mpmath.log(y) - lambda_ * (y - 1) ** 2 / (2 * y),
-    (2, 10, 2, 7): lambda y, alpha: -(alpha + 1) * mpmath.log(y) - 1 / y,
-    (2, 10, 2, 8): lambda y, beta: (beta - 1) * mpmath.log(y) - 2 * mpmath.log(1 + y**beta),
-    (2, 10, 2, 9): lambda y, k: (k - 1) * mpmath.log(y) - y * y / 2,
+# _DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_DISTRIBUTIONS`.
+_DISTRIBUTIONS = {
+    (2, 10, 2, 1): "gamma",
+    (2, 10, 2, 2): "chi_squared",
+    (2, 10, 2, 3): "log_normal",
+    (2, 10, 2, 4): "weibull",
+    (2, 10, 2, 5): "f_distribution",
+    (2, 10, 2, 6): "inverse_gaussian",
+    (2, 10, 2, 7): "inverse_gamma",
+    (2, 10, 2, 8): "log_logistic",
+    (2, 10, 2, 9): "chi",
 }
 
 
 def test_the_log_densities_name_every_formula_with_half_line_support():
-    """`_LOG_DENSITIES` names exactly the formulas of category 2.10.2."""
+    """`_DISTRIBUTIONS` names exactly the formulas of category 2.10.2."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 10, 2)
     }
 
     # --- assert -----------------------
-    assert set(_LOG_DENSITIES) == formula_numbers_in_category
+    assert set(_DISTRIBUTIONS) == formula_numbers_in_category
 
 
-@pytest.mark.parametrize("formula_number", _LOG_DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 @pytest.mark.parametrize("c", [0.05, -0.07])
 def test_formula_changes_sign_beside_its_root(formula_number, c):
     """Every candidate is nonzero, with opposite signs, 2 floats either side of the float nearest its root ``r + c``,
@@ -50,7 +51,7 @@ def test_formula_changes_sign_beside_its_root(formula_number, c):
         assert below < 0.0 < above or above < 0.0 < below, candidate.id
 
 
-@pytest.mark.parametrize("formula_number", _LOG_DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 @pytest.mark.parametrize("c", [0.0, 0.5, -0.5])
 def test_formula_agrees_with_mpmath(formula_number, c):
     """At the first, middle and last valid tuple of each recipe, the formula is within 1e-12 of mpmath's
@@ -58,7 +59,7 @@ def test_formula_agrees_with_mpmath(formula_number, c):
     density's axis: ``x*r/(r + c)`` for ``c > 0``, ``x - c`` otherwise."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    log_density = _LOG_DENSITIES[formula_number]
+    log_density = MPMATH_LOG_DENSITIES[_DISTRIBUTIONS[formula_number]]
 
     # --- act / assert -----------------
     for recipe in formula.recipes():
@@ -85,7 +86,7 @@ def test_formula_agrees_with_mpmath(formula_number, c):
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=1e-300), (candidate.id, x)
 
 
-@pytest.mark.parametrize("formula_number", _LOG_DENSITIES)
+@pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 def test_formula_is_finite_at_and_past_the_support_end(formula_number):
     """At the first, middle and last candidate, ``f`` is finite and does not raise at the support's end, left of it,
     and far right of the interval, for ``c`` that shifts x and for ``c`` that stretches it."""

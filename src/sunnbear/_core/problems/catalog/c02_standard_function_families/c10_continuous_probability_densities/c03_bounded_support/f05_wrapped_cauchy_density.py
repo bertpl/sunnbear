@@ -2,15 +2,15 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_density_param_tuple_valid,
+    is_periodic_root_and_interval_valid,
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
@@ -23,8 +23,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import wrapped_cauchy_density_difference, wrapped_cauchy_log_density
 
-from .helpers import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid, periodic_recipes
+from .helpers import periodic_recipes
 
 
 class WrappedCauchyDensity(Formula):
@@ -34,10 +35,8 @@ class WrappedCauchyDensity(Formula):
     wraps around the circle: a narrow peak when small, a flat wave when large. The category's docstring describes the
     form and the other parameters.
 
-    With ``u = x - c - r`` from `offset_from_root` and ``y = r + u``, the identity
-    ``sin(r/2)^2 - sin(y/2)^2 = -sin(u/2)*sin(r + u/2)`` turns the difference of the 2 values of ``p`` into the product
-    ``-sin(u/2)*sin(r + u/2)*p(y)*p(r)``. The formula computes that product, which keeps full precision next to the
-    root, where ``u`` is small.
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
+    ``p`` as 1 product, by `wrapped_cauchy_density_difference`.
     """
 
     number = (2, 10, 3, 5)
@@ -84,9 +83,7 @@ class WrappedCauchyDensity(Formula):
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as 1 product."""
         u = offset_from_root(x, c, r)
-        reciprocal_density_at_root = _reciprocal_density(r, gamma)
-        reciprocal_density = _reciprocal_density(r + u, gamma)
-        return -math.sin(0.5 * u) * math.sin(r + 0.5 * u) / (reciprocal_density * reciprocal_density_at_root)
+        return wrapped_cauchy_density_difference(u, r, gamma)
 
     def interval_bounds(self, gamma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -109,7 +106,7 @@ class WrappedCauchyDensity(Formula):
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
-                log_density_at_root=-math.log(_reciprocal_density(r, gamma)),
+                log_density_at_root=wrapped_cauchy_log_density(r, gamma),
             )
 
     # At gamma = 2*asinh(1), sinh(gamma/2)^2 = 1, so p(0) = 1, p(pi/2) = 2/3 and p(pi) = 1/2.
@@ -138,13 +135,3 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 0.5, "d2": 7.0}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _reciprocal_density(y: float, gamma: float) -> float:
-    """Return ``1/p(y) = sinh(gamma/2)^2 + sin(y/2)^2``."""
-    return math.sinh(0.5 * gamma) ** 2 + math.sin(0.5 * y) ** 2

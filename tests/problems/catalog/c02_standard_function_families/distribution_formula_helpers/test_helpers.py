@@ -1,18 +1,16 @@
 """The helpers that every density formula shares map x onto the density's own axis and compute the signed offset
-from the root, log(y/r) and the difference of 2 densities with full precision, also at and past an end of the
-support."""
+from the root and the difference of 2 densities with full precision, also at and past an end of the support."""
 
 import math
 
 import mpmath
 import pytest
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_DENSITY_VALUE,
     density_difference,
     density_difference_off_support,
     domain_aware_position_and_offsets,
-    log_position_ratio,
     offset_from_root,
     power_limit_at_end,
 )
@@ -42,8 +40,8 @@ def test_offset_from_root_is_the_exact_offset_rounded_once(r, c, n_floats_from_r
     "log_density_at_root, log_density", [(-2.0, -2.0 + 1e-12), (-2.0, -2.5), (-700.0, -0.5), (-1.0, -3.0)]
 )
 def test_density_difference_agrees_with_the_exact_difference(log_density_at_root, log_density):
-    """`density_difference` is within 1e-14 of ``p(y) - p(r)``, relatively, for a log-ratio next to 0, below log(2),
-    and above it, where it subtracts the 2 values."""
+    """`density_difference` is within 1e-14 of ``p(y) - p(r)``, relatively, for a log-density ratio next to 0, below
+    log(2), and above it, where it subtracts the 2 values."""
     # --- arrange ----------------------
     with mpmath.workdps(40):
         expected = float(mpmath.exp(mpmath.mpf(log_density)) - mpmath.exp(mpmath.mpf(log_density_at_root)))
@@ -115,19 +113,6 @@ def test_domain_aware_position_and_offsets_keeps_full_precision_next_to_each_end
     # --- assert -----------------------
     value = y if end == "lower" else distance_to_upper_end
     assert value == pytest.approx(expected, rel=1e-14)
-
-
-@pytest.mark.parametrize("u", [1e-12, -0.1, 0.4, 2.0, -0.9])
-def test_log_position_ratio_agrees_with_the_exact_logarithm(u):
-    """`log_position_ratio` is within 1e-14 of ``log(y/r)``, relatively, next to the root and far from it."""
-    # --- arrange ----------------------
-    r = 1.0
-    y = r + u
-    with mpmath.workdps(40):
-        expected = float(mpmath.log(mpmath.mpf(y) / r))
-
-    # --- act / assert -----------------
-    assert log_position_ratio(y, u, r) == pytest.approx(expected, rel=1e-14)
 
 
 def test_density_difference_caps_a_pole():

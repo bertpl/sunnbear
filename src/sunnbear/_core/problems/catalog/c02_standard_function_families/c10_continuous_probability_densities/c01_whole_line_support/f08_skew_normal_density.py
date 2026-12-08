@@ -2,12 +2,10 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -25,7 +23,10 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
-from sunnbear._core.utils.math_functions import normal_log_cdf, normal_log_cdf_ratio
+from sunnbear._core.utils.math_functions import (
+    skew_normal_log_density,
+    skew_normal_log_density_ratio,
+)
 
 from .helpers import whole_line_recipes
 
@@ -36,10 +37,10 @@ class SkewNormalDensity(Formula):
     ``Phi`` is the CDF of the standard normal distribution. ``alpha`` is the skewness: the normal density at 0, the
     half-normal density as it grows.
 
-    The category's docstring describes the form and the other parameters. With
-    ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `normal_log_cdf_ratio` gives with
-    full precision.
+    The category's docstring describes the form and the other parameters.
+
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = log p(r + u) - log p(r)`` from `skew_normal_log_density_ratio`.
     """
 
     number = (2, 10, 1, 8)
@@ -74,7 +75,7 @@ class SkewNormalDensity(Formula):
             r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
             r"$\fn{p}$ the density of the skew normal distribution without its normalizing constant 2 / "
             r"$\sqrt{2 \pi}$.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
             r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
@@ -93,8 +94,11 @@ class SkewNormalDensity(Formula):
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        log_ratio = -0.5 * u * (2.0 * r + u) + normal_log_cdf_ratio(alpha * r, alpha * u)
-        return density_difference(_log_density(r, alpha), _log_density(r + u, alpha), log_ratio)
+        return density_difference(
+            skew_normal_log_density(r, alpha),
+            skew_normal_log_density(r + u, alpha),
+            skew_normal_log_density_ratio(u, r, alpha),
+        )
 
     def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -111,7 +115,7 @@ class SkewNormalDensity(Formula):
 
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        log_density_at_root = _log_density(r, alpha)
+        log_density_at_root = skew_normal_log_density(r, alpha)
         return is_density_param_tuple_valid(
             self._compiled_formula(),
             (alpha, r, d1, d2),
@@ -141,13 +145,3 @@ class SkewNormalDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, alpha: float) -> float:
-    """Return ``log p(y) = -y^2/2 + log Phi(alpha*y)``, also where ``Phi(alpha*y)`` underflows."""
-    return -0.5 * y * y + normal_log_cdf(alpha * y)

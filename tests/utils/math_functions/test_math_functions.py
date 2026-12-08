@@ -18,6 +18,7 @@ from sunnbear._core.utils.math_functions import (
     normal_cdf,
     normal_cdf_difference,
     normal_log_cdf,
+    normal_log_cdf_derivative,
     normal_log_cdf_plus_half_square,
     normal_log_cdf_ratio,
     normal_mills_ratio,
@@ -114,6 +115,7 @@ def _mpmath_normal_log_cdf_ratio(y, dy):
         (softplus, lambda y: mpmath.log(1 + mpmath.exp(y))),
         (normal_cdf, mpmath.ncdf),
         (normal_log_cdf, lambda y: mpmath.log(mpmath.ncdf(y))),
+        (normal_log_cdf_derivative, lambda y: mpmath.npdf(y) / mpmath.ncdf(y)),
     ],
 )
 @pytest.mark.parametrize("y", _Y_VALUES)

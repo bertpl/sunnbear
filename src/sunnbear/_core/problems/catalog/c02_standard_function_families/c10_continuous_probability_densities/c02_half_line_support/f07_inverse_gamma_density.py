@@ -2,13 +2,12 @@
 
 import math
 
-import numba
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_RATIO_NOTE,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
     DOMAIN_AWARE_NOTE,
     DOMAIN_AWARE_OFFSET_NOTE,
+    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
     SUPPORT_END_NOTE,
@@ -18,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     domain_aware_position_and_offsets,
     interval_around_root,
     is_density_param_tuple_valid,
-    log_position_ratio,
 )
 from sunnbear._core.problems.core import (
     EffectOfC,
@@ -30,8 +28,9 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
 )
+from sunnbear._core.utils.math_functions import inverse_gamma_log_density, inverse_gamma_log_density_ratio
 
-from .helpers import HALF_LINE_POSITION_LATEX, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class InverseGammaDensity(Formula):
@@ -41,7 +40,7 @@ class InverseGammaDensity(Formula):
     to all orders at the support's end. The category's docstring describes the form and the other parameters.
 
     With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes ``p(r)*expm1(D)``, with
-    ``D = -(alpha + 1)*log(y/r) + u/(r*y)``, whose 2nd term is ``1/r - 1/y``.
+    ``D = log p(y) - log p(r)`` from `inverse_gamma_log_density_ratio`.
     """
 
     number = (2, 10, 2, 7)
@@ -76,7 +75,7 @@ class InverseGammaDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the inverse gamma distribution without its normalizing constant "
             r"$1 / \Gamma(\param{alpha})$.",
-            DOMAIN_AWARE_LOG_RATIO_NOTE,
+            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
             DOMAIN_AWARE_NOTE,
             DOMAIN_AWARE_OFFSET_NOTE,
             SUPPORT_END_NOTE,
@@ -92,11 +91,13 @@ class InverseGammaDensity(Formula):
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
         y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
-        log_density_at_root = _log_density(r, alpha)
+        log_density_at_root = inverse_gamma_log_density(r, alpha)
         if 0.0 < y < math.inf:
-            # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
-            log_ratio = -(alpha + 1.0) * log_position_ratio(y, u, r) + u / r / y
-            return density_difference(log_density_at_root, _log_density(y, alpha), log_ratio)
+            return density_difference(
+                log_density_at_root,
+                inverse_gamma_log_density(y, alpha),
+                inverse_gamma_log_density_ratio(y, u, r, alpha),
+            )
         else:
             # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, which y
             # reaches when x - c overflows
@@ -122,7 +123,7 @@ class InverseGammaDensity(Formula):
                 self._compiled_formula(),
                 (alpha, r, d1, d2),
                 interval=self.interval_bounds(alpha, r, d1, d2),
-                log_density_at_root=_log_density(r, alpha),
+                log_density_at_root=inverse_gamma_log_density(r, alpha),
                 support=(0.0, math.inf),
             )
 
@@ -152,13 +153,3 @@ class InverseGammaDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": 0.001, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function is module-level, because numba cannot compile methods.
-@numba.njit
-def _log_density(y: float, alpha: float) -> float:
-    """Return ``log p(y) = -(alpha + 1)*log(y) - 1/y``, for ``y > 0``."""
-    return -(alpha + 1.0) * math.log(y) - 1.0 / y

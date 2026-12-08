@@ -1,7 +1,11 @@
-"""This module holds the CDF of the von Mises distribution and its complement.
+"""This module holds the log-density functions, the CDF and the CDF's complement of the von Mises distribution.
 
 The distribution has the density ``exp(kappa*cos(x))/(2*pi*I_0(kappa))`` on ``[-pi, pi]``, with mean 0, a
 concentration ``kappa >= 0`` and ``I_0`` the modified Bessel function of order 0. Its CDF has no closed form.
+
+The log-density functions take ``p(y) = exp(kappa*(cos(y) - 1))``, the density scaled so that its mode at 0 is 1.
+``cos(y) - 1`` is written as ``-2*sin(y/2)^2``, and the difference of 2 values of ``cos`` as a product of sines, which
+keep full precision next to the mode and next to ``y = r``.
 
 The functions compute it by Gauss-Legendre quadrature of the density, because every term of a quadrature is positive,
 so the result keeps its relative precision far in a tail; the usual series for this CDF loses that precision there,
@@ -36,6 +40,30 @@ _EXPONENT_CHANGE_PER_PANEL = 1.5
 _NEGLIGIBLE_DENSITY_RATIO = 1e-19
 # This is pi minus `math.pi`, the rounding error of pi in float64.
 _PI_ROUNDING_ERROR = 1.2246467991473532e-16
+
+
+# ==================================================================================================
+#  Log-density
+# ==================================================================================================
+@numba.njit
+def von_mises_log_density(y: float, kappa: float) -> float:
+    """Return ``log p(y) = kappa*(cos(y) - 1)``, computed as ``-2*kappa*sin(y/2)^2``."""
+    return -2.0 * kappa * math.sin(0.5 * y) ** 2
+
+
+@numba.njit
+def von_mises_log_density_ratio(u: float, r: float, kappa: float) -> float:
+    """Return ``log p(r + u) - log p(r) = -2*kappa*sin(u/2)*sin(r + u/2)``, with full precision next to ``u = 0``.
+
+    The product comes from ``cos(r + u) - cos(r) = -2*sin(u/2)*sin(r + u/2)``.
+    """
+    return -2.0 * kappa * math.sin(0.5 * u) * math.sin(r + 0.5 * u)
+
+
+@numba.njit
+def von_mises_log_density_derivative(y: float, kappa: float) -> float:
+    """Return the derivative of ``log p`` at `y`, ``-kappa*sin(y)``."""
+    return -kappa * math.sin(y)
 
 
 # ==================================================================================================

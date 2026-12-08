@@ -2,10 +2,10 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -14,6 +14,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+from sunnbear._core.utils.math_functions import normal_log_density, normal_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
@@ -21,8 +22,10 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 class NormalDensity(Formula):
     """`NormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)``, the normal density.
 
-    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `offset_from_root`,
-    the formula computes ``p(r)*expm1(D)``, with ``D = -u*(2*r + u)/2``.
+    The category's docstring describes the form and its parameters.
+
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = log p(r + u) - log p(r)`` from `normal_log_density_ratio`.
     """
 
     number = (2, 10, 1, 1)
@@ -40,7 +43,7 @@ class NormalDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
             r"$1 / \sqrt{2 \pi}$.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DENSITY_NOTE,
             r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
@@ -54,7 +57,7 @@ class NormalDensity(Formula):
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        return density_difference(-0.5 * r * r, -0.5 * (r + u) ** 2, -0.5 * u * (2.0 * r + u))
+        return density_difference(normal_log_density(r), normal_log_density(r + u), normal_log_density_ratio(u, r))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -74,7 +77,7 @@ class NormalDensity(Formula):
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
-            log_density_at_root=-0.5 * r * r,
+            log_density_at_root=normal_log_density(r),
         )
 
     test_cases = (

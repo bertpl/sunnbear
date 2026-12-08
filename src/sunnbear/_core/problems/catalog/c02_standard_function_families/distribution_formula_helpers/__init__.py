@@ -1,0 +1,73 @@
+"""This package holds the code that the formulas of continuous probability distributions share, whatever their support.
+
+A formula of category 2.10 is ``p(y) - p(r)`` on an interval around the root ``r``, with ``p`` a density and ``y``
+the position of ``x`` on the density's own axis, and its parameters end with ``r`` and the 2 distances ``d1`` and
+``d2`` from the root to the bounds, in that order. The package holds:
+
+- the interval around the root, and the interval in a support with 2 ends;
+- the offset of ``x`` from the root, and the domain-aware map of ``x`` onto the density's axis;
+- the difference of 2 values of a density from their logarithms, also at and past a support end;
+- the checks of a parameter tuple;
+- the shared parameters and presentation texts.
+
+The mathematics of each distribution lives in `sunnbear._core.utils.math_functions.distributions`.
+"""
+
+from .density_difference import (
+    HIGHEST_DENSITY_VALUE,
+    density_difference,
+    density_difference_off_support,
+    power_limit_at_end,
+)
+from .domain_aware_position_and_offsets import domain_aware_position_and_offsets
+from .half_line_support import HALF_LINE_POSITION_LATEX
+from .interval_around_root import interval_around_root
+from .offset_from_root import offset_from_root
+from .param_tuple_validity import is_density_param_tuple_valid
+from .params_and_texts import (
+    DENSITY_PARAM_CONDITIONS,
+    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
+    DOMAIN_AWARE_NOTE,
+    DOMAIN_AWARE_OFFSET_NOTE,
+    INTERVAL_AROUND_ROOT_LATEX,
+    LOG_DENSITY_RATIO_NOTE,
+    OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAMS,
+    SUPPORT_END_NOTE,
+    SUPPORT_END_PARAM_CONDITIONS,
+)
+from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
+from .two_ended_support import (
+    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    interval_in_two_ended_support,
+    interval_in_two_ended_support_latex,
+    position_in_two_ended_support_latex,
+)
+
+__all__ = [
+    "DENSITY_PARAM_CONDITIONS",
+    "DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE",
+    "DOMAIN_AWARE_NOTE",
+    "DOMAIN_AWARE_OFFSET_NOTE",
+    "HALF_LINE_POSITION_LATEX",
+    "HIGHEST_DENSITY_VALUE",
+    "INTERVAL_AROUND_ROOT_LATEX",
+    "LOG_DENSITY_RATIO_NOTE",
+    "OFFSET_FROM_ROOT_NOTE",
+    "PERIODIC_PARAM_CONDITIONS",
+    "ROOT_AND_DISTANCE_PARAMS",
+    "ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT",
+    "SUPPORT_END_NOTE",
+    "SUPPORT_END_PARAM_CONDITIONS",
+    "density_difference",
+    "density_difference_off_support",
+    "domain_aware_position_and_offsets",
+    "interval_around_root",
+    "interval_in_two_ended_support",
+    "interval_in_two_ended_support_latex",
+    "is_density_param_tuple_valid",
+    "is_periodic_root_and_interval_valid",
+    "offset_from_root",
+    "position_in_two_ended_support_latex",
+    "power_limit_at_end",
+]

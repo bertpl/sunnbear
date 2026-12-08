@@ -1,0 +1,61 @@
+"""This module holds what the formulas of a distribution with 2 support ends share: their parameters and interval.
+
+The support runs from 0 to an upper end. The interval's bounds lie ``d1`` times ``r``, the root's distance to the
+lower end, below the root, and ``d2`` times ``upper_end - r``, its distance to the upper end, above it.
+"""
+
+from sunnbear._core.problems.core import FormulaParam
+
+# These are the parameters of a formula with 2 support ends, whose interval is `interval_in_two_ended_support`; they
+# follow the distribution's shape parameters.
+ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
+    FormulaParam(
+        "r",
+        latex_symbol="r",
+        meaning=r"The location of the root on the density's own x-axis, at $\c = 0$, inside the "
+        r"support.",
+    ),
+    FormulaParam(
+        "d1",
+        latex_symbol="d_1",
+        meaning=r"The distance from the root to the lower bound, as a multiple of $\param{r}$, the root's distance to "
+        r"the support's lower end.",
+    ),
+    FormulaParam(
+        "d2",
+        latex_symbol="d_2",
+        meaning=r"The distance from the root to the upper bound, as a multiple of the root's distance to the support's "
+        r"upper end.",
+    ),
+)
+
+
+def interval_in_two_ended_support(r: float, d1: float, d2: float, upper_end: float) -> tuple[float, float]:
+    """Return the interval ``[r - d1*r, r + d2*(upper_end - r)]``.
+
+    A distance of 1 puts the bound exactly on its end of the support: ``r - r`` is 0, and ``d2 = 1`` returns
+    `upper_end` itself, which ``r + (upper_end - r)`` would miss by a rounding.
+    """
+    if d2 == 1.0:
+        return (r - d1 * r, upper_end)
+    else:
+        return (r - d1 * r, r + d2 * (upper_end - r))
+
+
+def interval_in_two_ended_support_latex(upper_end_latex: str) -> str:
+    """Return the LaTeX of the interval of `interval_in_two_ended_support`, for the upper end in `upper_end_latex`."""
+    return rf"[\param{{r}} - \param{{d1}} \param{{r}}, \param{{r}} + \param{{d2}} ({upper_end_latex} - \param{{r}})]"
+
+
+def position_in_two_ended_support_latex(upper_end_latex: str) -> str:
+    """Return the LaTeX of ``y``, the position of ``x`` on the density's own axis, for a support from 0 to an end.
+
+    `upper_end_latex` is the upper end's LaTeX. ``x`` is stretched about 0 for ``c > 0`` and about the upper end for
+    ``c <= 0``, as `domain_aware_position_and_offsets` computes it.
+    """
+    e = upper_end_latex
+    return (
+        r"\begin{cases} \frac{\param{r}}{\param{r} + \c} \x & \text{for}\: \c > 0 \\ "
+        rf"{e} - \frac{{{e} - \param{{r}}}}{{{e} - \param{{r}} - \c}} ({e} - \x) & \text{{for}}\: \c \le 0 "
+        r"\end{cases}"
+    )

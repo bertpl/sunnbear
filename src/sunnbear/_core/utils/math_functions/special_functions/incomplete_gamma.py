@@ -43,7 +43,8 @@ import sys
 
 import numba
 
-from .elementary import log1p_minus_argument
+from sunnbear._core.utils.math_functions.elementary import log1p_minus_argument
+
 from .incomplete_gamma_asymptotic_coefficients import ASYMPTOTIC_SERIES_COEFFICIENTS
 
 _MACHEP = 1.1102230246251565404236316680908203125e-16  # 2^-53

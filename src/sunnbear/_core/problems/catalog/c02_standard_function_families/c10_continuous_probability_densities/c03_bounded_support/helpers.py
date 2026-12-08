@@ -1,41 +1,9 @@
-"""This module holds what the densities with bounded support share: their interval, parameters, texts and recipes.
+"""This module holds the recipes that the densities with bounded support share.
 
 The category's docstring describes the interval of each kind of density.
 """
 
-import math
-
-from sunnbear._core.problems.core import FormulaParam, ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
-
-# These are the parameters of a density with 2 support ends, whose interval is `interval_in_two_ended_support`; they
-# follow the density's shape parameters.
-ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
-    FormulaParam(
-        "r",
-        latex_symbol="r",
-        meaning=r"The location of the root on the density's own x-axis, at $\c = 0$, inside the "
-        r"support.",
-    ),
-    FormulaParam(
-        "d1",
-        latex_symbol="d_1",
-        meaning=r"The distance from the root to the lower bound, as a multiple of $\param{r}$, the root's distance to "
-        r"the support's lower end.",
-    ),
-    FormulaParam(
-        "d2",
-        latex_symbol="d_2",
-        meaning=r"The distance from the root to the upper bound, as a multiple of the root's distance to the support's "
-        r"upper end.",
-    ),
-)
-
-# Every periodic density adds these parameter conditions, which `is_periodic_root_and_interval_valid` checks, to
-# those in `DENSITY_PARAM_CONDITIONS`.
-PERIODIC_PARAM_CONDITIONS = (
-    r"$0 < \param{r} < \pi$, the root on the falling flank",
-    r"the interval spans less than 1 period, $(\param{d1} + \param{d2}) \param{r} < 2 \pi$",
-)
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
 # This is the step of the recipes' logarithmic axes.
 LOG10_STEP = 0.05
@@ -62,37 +30,6 @@ LOG10_RANGE_OF_R_PERIODIC = (-2.0, 0.45)
 LOG10_RANGE_OF_D2_PERIODIC = (-3.0, 2.0)
 LOG10_RANGE_OF_D1_BEFORE_MODE = (-3.0, 0.0)
 LOG10_RANGE_OF_D1_PAST_MODE = (0.05, 0.3)
-
-
-def interval_in_two_ended_support(r: float, d1: float, d2: float, upper_end: float) -> tuple[float, float]:
-    """Return the interval ``[r - d1*r, r + d2*(upper_end - r)]``.
-
-    A distance of 1 puts the bound exactly on its end of the support: ``r - r`` is 0, and ``d2 = 1`` returns
-    `upper_end` itself, which ``r + (upper_end - r)`` would miss by a rounding.
-    """
-    if d2 == 1.0:
-        return (r - d1 * r, upper_end)
-    else:
-        return (r - d1 * r, r + d2 * (upper_end - r))
-
-
-def interval_in_two_ended_support_latex(upper_end_latex: str) -> str:
-    """Return the LaTeX of the interval of `interval_in_two_ended_support`, for the upper end in `upper_end_latex`."""
-    return rf"[\param{{r}} - \param{{d1}} \param{{r}}, \param{{r}} + \param{{d2}} ({upper_end_latex} - \param{{r}})]"
-
-
-def position_in_two_ended_support_latex(upper_end_latex: str) -> str:
-    """Return the LaTeX of ``y``, the position of ``x`` on the density's own axis, for a support from 0 to an end.
-
-    `upper_end_latex` is the upper end's LaTeX. ``x`` is stretched about 0 for ``c > 0`` and about the upper end for
-    ``c <= 0``, as `domain_aware_position_and_offsets` computes it.
-    """
-    e = upper_end_latex
-    return (
-        r"\begin{cases} \frac{\param{r}}{\param{r} + \c} \x & \text{for}\: \c > 0 \\ "
-        rf"{e} - \frac{{{e} - \param{{r}}}}{{{e} - \param{{r}} - \c}} ({e} - \x) & \text{{for}}\: \c \le 0 "
-        r"\end{cases}"
-    )
 
 
 def two_ended_recipe(
@@ -162,8 +99,3 @@ def periodic_recipes(
             )
         )
     return tuple(recipes)
-
-
-def is_periodic_root_and_interval_valid(r: float, d1: float, d2: float) -> bool:
-    """Return whether the root lies on the falling flank, ``0 < r < pi``, and the interval spans less than 1 period."""
-    return 0.0 < r < math.pi and (d1 + d2) * r < math.tau

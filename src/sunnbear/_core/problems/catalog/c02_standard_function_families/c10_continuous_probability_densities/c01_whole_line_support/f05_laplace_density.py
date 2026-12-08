@@ -2,10 +2,10 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuous_probability_densities.helpers import (  # noqa: E501
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_RATIO_NOTE,
+    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
@@ -14,7 +14,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c10_continuo
     offset_from_root,
 )
 from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
-from sunnbear._core.utils.math_functions import abs_value_difference
+from sunnbear._core.utils.math_functions import laplace_log_density, laplace_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
@@ -22,8 +22,10 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 class LaplaceDensity(Formula):
     """`LaplaceDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|)``, the Laplace density.
 
-    The category's docstring describes the form and its parameters. With ``u = x - c - r`` from `offset_from_root`,
-    the formula computes ``p(r)*expm1(D)``, with ``D = -(|r + u| - |r|)`` from `abs_value_difference`.
+    The category's docstring describes the form and its parameters.
+
+    With ``u = x - c - r`` from `offset_from_root`, the formula computes ``p(r)*expm1(D)``, with
+    ``D = log p(r + u) - log p(r)`` from `laplace_log_density_ratio`.
     """
 
     number = (2, 10, 1, 5)
@@ -43,7 +45,7 @@ class LaplaceDensity(Formula):
         ),
         notes=(
             r"$\fn{p}$ is the density of the standard Laplace distribution without its normalizing constant $1/2$.",
-            LOG_RATIO_NOTE,
+            LOG_DENSITY_RATIO_NOTE,
             OFFSET_FROM_ROOT_NOTE,
             SYMMETRIC_DENSITY_NOTE,
             r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to "
@@ -58,7 +60,7 @@ class LaplaceDensity(Formula):
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
         u = offset_from_root(x, c, r)
-        return density_difference(-abs(r), -abs(r + u), -abs_value_difference(r, u))
+        return density_difference(laplace_log_density(r), laplace_log_density(r + u), laplace_log_density_ratio(u, r))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -71,7 +73,10 @@ class LaplaceDensity(Formula):
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         return is_density_param_tuple_valid(
-            self._compiled_formula(), (r, d1, d2), interval=self.interval_bounds(r, d1, d2), log_density_at_root=-abs(r)
+            self._compiled_formula(),
+            (r, d1, d2),
+            interval=self.interval_bounds(r, d1, d2),
+            log_density_at_root=laplace_log_density(r),
         )
 
     test_cases = (
