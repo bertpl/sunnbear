@@ -1,4 +1,4 @@
-"""This module holds, for each distribution, its CDF difference ``F(y) - F(r)`` in mpmath, from the tail on the side of r.
+"""This module holds each distribution's CDF difference ``F(y) - F(r)`` in mpmath, from the tail on the side of r.
 
 Each function takes ``(r, y, *shape)`` as mpmath numbers, in the form of the distribution's module: at scale 1. It
 subtracts 2 values of the tail on the side of ``r``, ``F`` where ``F(r) <= 1/2`` and ``1 - F`` otherwise, so that 60

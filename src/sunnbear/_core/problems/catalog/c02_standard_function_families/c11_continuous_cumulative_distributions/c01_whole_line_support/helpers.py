@@ -11,9 +11,9 @@ root, and come in 4 kinds per side, by the EDI that they aim at:
 - **tail:** the root in a tail, ``|r| > 1``, where the CDF is close to 0 or 1, on intervals up to 100 times as wide as
   ``|r|``: ``f`` is flat on 1 side of the root and curved on the other.
 - **step:** the root within 1 of the origin, on an interval up to ``10^6`` times wider than ``|r|`` on both sides, over
-  which the CDF looks like a step: flat on both sides, with a rise much narrower than the interval. An interpolating solver lands
-  on a plateau, and gains about 1 step of bisection per evaluation until the interval shrinks to the rise, so the EDI
-  grows with the logarithm of the ratio of the interval's width to the rise's width.
+  which the CDF looks like a step: flat on both sides, with a rise much narrower than the interval. An interpolating
+  solver lands on a plateau, and gains about 1 step of bisection per evaluation until the interval shrinks to the rise,
+  so the EDI grows with the logarithm of the ratio of the interval's width to the rise's width.
 
 The ``r`` axes of the 4 kinds share no value where their distance axes overlap, so the recipes share no tuple.
 """
@@ -102,8 +102,8 @@ def whole_line_recipes(
                 summary=(
                     rf"Near-linear: the root {side} of {origin_name} and close to it, $|\param{{r}}| < 10^{{-2}}$, on "
                     rf"an interval about as wide as $|\param{{r}}|$; $|\param{{r}}|$ starts at $10^{{-6}}$, because "
-                    rf"closer to {origin_name} validation rejects most test problems, as straight or with a c-range too "
-                    rf"narrow: {params_text}"
+                    rf"closer to {origin_name} validation rejects most test problems, as straight or with a c-range "
+                    rf"too narrow: {params_text}"
                 ),
             ),
             ParamSubsetGrid(

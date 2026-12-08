@@ -1,4 +1,4 @@
-"""This formula is the normal CDF minus its value at the root, ``F(x - c) - F(r)``, with ``F`` the standard normal CDF."""
+"""This formula is the normal CDF minus its value at the root, ``F(x - c) - F(r)``, with ``F`` the standard one."""
 
 import math
 
@@ -17,7 +17,8 @@ from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_lo
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeSizes, whole_line_recipes
 
-# This is the logarithm of the normal density's normalizing constant 1/sqrt(2*pi), which `normal_log_density` leaves out.
+# This is the logarithm of the normal density's normalizing constant 1/sqrt(2*pi), which `normal_log_density`
+# leaves out.
 _LOG_NORMALIZING_CONSTANT = -0.5 * math.log(2.0 * math.pi)
 
 

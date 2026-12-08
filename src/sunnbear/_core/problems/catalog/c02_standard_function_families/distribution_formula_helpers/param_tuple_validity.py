@@ -3,9 +3,9 @@
 import math
 from collections.abc import Callable
 
-# A tuple's p(r), a density formula's level or a CDF formula's slope at the root, must be at least 2^-1000: a round value
-# 22 binades above the smallest normal float64, so that f, p(r) times a small factor next to the root, stays nonzero on
-# both sides of the root.
+# A tuple's p(r), a density formula's level or a CDF formula's slope at the root, must be at least 2^-1000: a round
+# value 22 binades above the smallest normal float64, so that f, p(r) times a small factor next to the root, stays
+# nonzero on both sides of the root.
 LOWEST_LOG_DENSITY_AT_ROOT = -1000.0 * math.log(2.0)
 
 

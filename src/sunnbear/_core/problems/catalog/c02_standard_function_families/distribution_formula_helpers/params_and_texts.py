@@ -5,7 +5,9 @@ from sunnbear._core.problems.core import FormulaParam
 # These are the parameters of a density formula whose interval is `interval_around_root`; they follow its shape
 # parameters.
 ROOT_AND_DISTANCE_PARAMS = (
-    FormulaParam("r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."),
+    FormulaParam(
+        "r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."
+    ),
     FormulaParam(
         "d1",
         latex_symbol="d_1",
