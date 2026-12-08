@@ -1,23 +1,23 @@
 {
-  "build_date": "2026-12-05",
+  "build_date": "2026-12-08",
   "built_with": {
     "max-div": "0.22.0",
-    "sunnbear": "0.4.27"
+    "sunnbear": "0.4.31+dev"
   },
-  "content_hash": "a8dbaf0c60a03190428063e0ebf584297bb5fe3e533891794da06beb12dfde05",
+  "content_hash": "5c726726a6b3764eca19b3bbf1b56e9b082eadff52c9dc7ba0ae215686f59558",
   "files": [
     {
       "path": "mc_tuples.csv",
-      "sha256": "a34ea0b29d350adb6b5d3748719000afaf5474c3b5ffc1e4492c7dab50b10cfa",
-      "size_bytes": 39648
+      "sha256": "071eeb41d30243aed8bf2b4a01c4dd1202dad5230ff1d71da84d39b48a18ac7e",
+      "size_bytes": 39660
     }
   ],
   "generated_by": {
     "arguments": {
-      "iteration_budget_factor": 24.0,
+      "iteration_budget_factor": 6.0,
       "max_size": 1024,
-      "n_population": 262144,
-      "n_refinement_random_candidates_per_cell": 256,
+      "n_cell_selection_candidates_per_free_cell": null,
+      "n_refinement_candidates_per_base_tuple": 256,
       "n_workers": 32,
       "seed": 42
     },
