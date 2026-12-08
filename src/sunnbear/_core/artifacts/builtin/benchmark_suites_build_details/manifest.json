@@ -1,36 +1,36 @@
 {
   "archive": {
-    "sha256": "326b7a2ad354d42803a8601319f9a60ad8be53ce5030ed24d4ae806252c34ae8",
-    "size_bytes": 4992174,
-    "url": "https://github.com/bertpl/sunnbear/releases/download/data-benchmark_suites_build_details-bedd226e/benchmark_suites_build_details.tar.zst"
+    "sha256": "b24852ff2a2530a5088b78978c9a0a6d9b74621b96f3fe10455f109578b9595e",
+    "size_bytes": 4730155,
+    "url": "https://github.com/bertpl/sunnbear/releases/download/data-benchmark_suites_build_details-7ca7b679/benchmark_suites_build_details.tar.zst"
   },
-  "build_date": "2026-12-07",
+  "build_date": "2026-12-08",
   "built_with": {
     "max-div": "0.22.0",
     "snuffled": "0.1.12",
-    "sunnbear": "0.4.30"
+    "sunnbear": "0.4.31+dev"
   },
-  "content_hash": "bedd226ec2cd37f178ccf9efdce9588d3485f4afb0d22fae7ccb471f1dae82b1",
+  "content_hash": "7ca7b6793763725d00a7123c8284761fb060bd86c040c56bcdfc98dbb18ed789",
   "files": [
     {
       "path": "c_ranges.parquet",
-      "sha256": "e24b26c5a0a4a5a01820697e010f3e99f4adb632a8afe476f82255e976ff3e8c",
-      "size_bytes": 256827
+      "sha256": "9c449253768dab1c5bb26b987d6162e40c650a68f971157ed43c98a9185661fd",
+      "size_bytes": 256932
     },
     {
       "path": "candidate_registry.parquet",
-      "sha256": "ff292cb1dbb7f828d4d5ee9a33f3ca087722006dced1ba9aaef6d60df19602ec",
-      "size_bytes": 176003
+      "sha256": "096fdcee763d579fb47b645800d80190834216f30d9eeda7652649a8069e3f9c",
+      "size_bytes": 175817
     },
     {
       "path": "characterization_results.parquet",
-      "sha256": "15da73c687286c36d008adc07b555c4682b86335c65894bdff8476f2d87e08d9",
-      "size_bytes": 4694310
+      "sha256": "385b24e87f728fc7921fd4be0d5f066ed5fb8718e979c8104de1a6baac434993",
+      "size_bytes": 4588075
     },
     {
       "path": "difficulty_tiers.parquet",
-      "sha256": "20269becf304c8f54ed5773423bb3eaf2ff097fb071e14941d177b15bd880b4e",
-      "size_bytes": 170409
+      "sha256": "4b25507b1eba415b6d38c8359770551deeafa5677d6a6b8de5e6df914264fd5b",
+      "size_bytes": 170538
     },
     {
       "path": "interval_bounds.parquet",
@@ -44,19 +44,19 @@
     },
     {
       "path": "storage.json",
-      "sha256": "26d7bce32d0ce793388980b566764e19bdfad938d42f13638d09f651294efa88",
-      "size_bytes": 224149
+      "sha256": "da6c6eab7c593c80cac75c243da44f595f9d7e8b211f76928a7e90599b9dd9e8",
+      "size_bytes": 223783
     }
   ],
   "generated_by": {
     "arguments": {
-      "fidelity": "HIGH",
+      "fidelity": "LOW",
       "n_workers": null
     },
     "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline"
   },
   "input_artifact_hashes": {
-    "mc_tuples": "a8dbaf0c60a03190428063e0ebf584297bb5fe3e533891794da06beb12dfde05"
+    "mc_tuples": "5c726726a6b3764eca19b3bbf1b56e9b082eadff52c9dc7ba0ae215686f59558"
   },
   "name": "benchmark_suites_build_details"
 }
