@@ -13,7 +13,7 @@
 - each series' smaller suites lie inside its larger ones, and every suite holds a quarter of its test problems per
   tier when the candidates allow;
 - every suite carries the id of its series, and the name and aliases that its series gives it;
-- every suite's diversity score is the score of its own test problems;
+- every suite's diversity score is the score of its own test problems, by the objective of its series;
 - the stage records max-div's iterations per candidate and seed in its parameters;
 - the stage reports its progress in candidate iterations, whose total its last search completes.
 """
@@ -29,25 +29,25 @@ from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES, PUB_SERIES, SB_A_SERIES, SB_B_SERIES
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId, PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.selection import (
-    CandidatePool,
     DifficultyTier,
     EdiBinMapping,
-    SunnbearASuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
 from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import CANDIDATE_ITERATIONS_UNIT
 from sunnbear._core.benchmark.suites.pipeline.state import BenchmarkSuitesBuildDetails
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.utils.worker_pool import WorkerPool
-from tests.benchmark.suites.pipeline.example_states import build_state_before, example_problem_ids
+from tests.benchmark.suites.pipeline.example_states import (
+    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    build_state_before,
+    example_problem_ids,
+)
 
 A, B, C, D = DifficultyTier
 
 # The stage runs no tasks in the pool, so the pool's processes never start; max-div starts its own workers.
 _TWO_WORKER_POOL = WorkerPool(n_workers=2)
-# Each max-div worker runs this many iterations per candidate of the selection's `CandidatePool`; with the pools of
-# these tests, this many iterations are enough to meet every constraint.
-_ITERATIONS_PER_CANDIDATE = 20
+_ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
 # These are the ranges of each tier's EDIs, relative to `DEFAULT_N_BISECTION_FEVALS`; the EDIs differ within a tier,
 # so that the distance between 2 EDIs of 1 tier is not 0.
 _EDI_RATIO_RANGE_BY_TIER = {A: (0.1, 0.2), B: (0.3, 0.45), C: (0.6, 0.9), D: (1.2, 3.5)}
@@ -171,7 +171,8 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     """Of 160 candidates, 40 of each tier, the stage selects `sb-64a` of the a-series, alias `sb-xsmall`, and `sb-64b`
     of the b-series, and drops the other 32 with the reason `not_in_any_suite`.
 
-    Each suite holds 16 test problems of each tier, and its diversity score is that of its own 64 test problems. The
+    Each suite holds 16 test problems of each tier. The score of `sb-64a` is its formula-scaled L1 diversity, and the
+    score of `sb-64b` is the geometric mean of its formula-scaled L1 diversity and its distance to `sb-64a`. The
     build details hold the run's EDI bin mapping, whose ends are the smallest and the largest EDI of the 160
     candidates."""
     # --- act --------------------------
@@ -193,14 +194,15 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     drops = [build_details.drop_of(problem_id) for problem_id in build_details.problem_ids]
     assert Counter(drop.reason for drop in drops if drop is not None) == {"not_in_any_suite": 32}
     assert build_details.suite_tier_counts().select("n_candidates_a", "n_candidates_d").rows() == [(16, 16), (16, 16)]
-    results = build_details.characterization_results()
-    for selection_details in all_selection_details.values():
-        suite_pool = CandidatePool.from_feature_matrix(
-            results.build_scaled_feature_matrix(selection_details.benchmark_suite.problem_ids),
-            edis=results.edis,
-            n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
-        )
-        assert selection_details.diversity == SunnbearASuiteSelector.compute_diversity_score(suite_pool) > 0.0
+    a_details, b_details = all_selection_details.values()
+    a_separation_info, b_separation_info = a_details.separation_info, b_details.separation_info
+    assert a_details.distance_to_a_series_suite is None
+    assert a_details.diversity > 0.0
+    assert a_details.diversity == pytest.approx(a_separation_info.formula_scaled_l1_diversity, rel=1e-5)
+    assert b_details.diversity == pytest.approx(
+        np.sqrt(b_separation_info.formula_scaled_l1_diversity * b_details.distance_to_a_series_suite), rel=1e-12
+    )
+    assert b_details.distance_to_a_series_suite > 0.0
     _check_series_and_bins(build_details)
 
 
@@ -281,7 +283,7 @@ def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done(
 
     Of 160 candidates, 140 of category 1, the stage runs 4 searches:
 
-    - `sb-64a` and `sb-64b` among all 160 candidates;
+    - `sb-64a` among all 160 candidates, and `sb-64b` among the 96 outside `sb-64a`;
     - `pub-128` among the 140 of category 1;
     - `pub-64` among the 128 of `pub-128`.
     """
@@ -298,6 +300,6 @@ def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done(
 
     # --- assert -----------------------
     [stage_progress] = progress_tracker.progress().stages
-    expected_total = sum(_ITERATIONS_PER_CANDIDATE * n**2 for n in (160, 160, 140, 128))
+    expected_total = sum(_ITERATIONS_PER_CANDIDATE * n**2 for n in (160, 96, 140, 128))
     assert stage_progress.unit == CANDIDATE_ITERATIONS_UNIT
     assert (stage_progress.n_units_done, stage_progress.n_units_total) == (expected_total, expected_total)

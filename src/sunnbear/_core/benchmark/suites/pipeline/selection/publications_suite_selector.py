@@ -65,9 +65,8 @@ class PublicationsSuiteSelector(SuiteSelector):
         )
         return self._build_suite_selection_details(suite_test_problems)
 
-    @staticmethod
     def _build_max_div_problem(
-        candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
+        self, candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 

@@ -345,6 +345,8 @@ class BenchmarkSuitesBuildDetails:
 
         - ``suite_name`` and ``series_id``;
         - ``l1_diversity`` and ``formula_scaled_l1_diversity``, the 2 diversities of the suite's `SuiteSeparationInfo`;
+        - ``distance_to_a_series_suite``, the suite's distance to the a-series suite of the same size, which is null for
+          a suite outside the b-series;
         - ``n_formulas``, the number of formulas among the suite's test problems;
         - ``max_n_test_problems_per_formula``, the largest number of the suite's test problems that share 1 formula.
 
@@ -366,6 +368,7 @@ class BenchmarkSuitesBuildDetails:
                             "series_id": suite.series_id,
                             "l1_diversity": separation_info.l1_diversity,
                             "formula_scaled_l1_diversity": separation_info.formula_scaled_l1_diversity,
+                            "distance_to_a_series_suite": selection_details.distance_to_a_series_suite,
                             "n_formulas": len(formula_counts),
                             "max_n_test_problems_per_formula": max(formula_counts.values()),
                         }
@@ -377,6 +380,7 @@ class BenchmarkSuitesBuildDetails:
                     "series_id": pl.String(),
                     "l1_diversity": pl.Float64(),
                     "formula_scaled_l1_diversity": pl.Float64(),
+                    "distance_to_a_series_suite": pl.Float64(),
                     "n_formulas": pl.Int64(),
                     "max_n_test_problems_per_formula": pl.Int64(),
                 },

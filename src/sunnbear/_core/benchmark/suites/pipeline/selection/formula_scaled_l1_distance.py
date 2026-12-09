@@ -64,18 +64,28 @@ class FormulaScaledL1Distance:
         float32, which holds every element and length of a formula number exactly, so the metric compares them exactly.
         """
         formula_numbers = [problem_id.formula_number for problem_id in candidate_pool.feature_matrix.problem_ids]
-        max_formula_number_length = max(len(formula_number) for formula_number in formula_numbers)
+        _, max_formula_number_length, _ = metric_params = cls.build_max_div_metric_params(candidate_pool)
         formula_number_columns = np.zeros((len(formula_numbers), max_formula_number_length + 1))
         for row, formula_number in enumerate(formula_numbers):
             formula_number_columns[row, : len(formula_number)] = formula_number
             formula_number_columns[row, max_formula_number_length] = len(formula_number)
-        n_features = candidate_pool.feature_matrix.values.shape[1]
         distance_metric = DistanceMetric.custom(
-            formula_scaled_l1_distance,
-            label="formula_scaled_l1",
-            params=(n_features, max_formula_number_length, FORMULA_SIMILARITY_WEIGHT),
+            formula_scaled_l1_distance, label="formula_scaled_l1", params=metric_params
         )
         return np.hstack([candidate_pool.feature_matrix.values, formula_number_columns]), distance_metric
+
+    @staticmethod
+    def build_max_div_metric_params(candidate_pool: CandidatePool) -> tuple[int, int, float]:
+        """Return the arguments of `formula_scaled_l1_distance` after its 2 vectors, for `candidate_pool`.
+
+        They are the number of features, the length of the pool's longest formula number, and
+        `FORMULA_SIMILARITY_WEIGHT`. A distance that calls `formula_scaled_l1_distance` on the vectors of
+        `build_max_div_inputs` passes these 3 arguments on to it.
+        """
+        max_formula_number_length = max(
+            len(problem_id.formula_number) for problem_id in candidate_pool.feature_matrix.problem_ids
+        )
+        return candidate_pool.feature_matrix.values.shape[1], max_formula_number_length, FORMULA_SIMILARITY_WEIGHT
 
     # --------------------------------------------------------------------------
     #  Outside max-div
@@ -92,6 +102,15 @@ class FormulaScaledL1Distance:
         return cls.compute_l1_distances(candidate_pool, other_candidate_pool) * cls.compute_formula_scale_factors(
             candidate_pool, other_candidate_pool
         )
+
+    @staticmethod
+    def compute_distance_upper_bound(candidate_pool: CandidatePool) -> float:
+        """Return an upper bound on the formula-scaled L1 distance between any 2 candidates of `candidate_pool`.
+
+        The bound is the sum of the ranges of the candidates' features, because a formula scale factor is at most 1.
+        """
+        features = candidate_pool.feature_matrix.values
+        return float((features.max(axis=0) - features.min(axis=0)).sum())
 
     @staticmethod
     def compute_l1_distances(candidate_pool: CandidatePool, other_candidate_pool: CandidatePool) -> np.ndarray:
@@ -153,7 +172,8 @@ def formula_scaled_l1_distance(
     The function cannot call the taxonomy, so it computes the formula similarity of
     `FormulaTaxonomyNode.compute_formula_similarity` from the formula number columns of the 2 vectors: the number of
     leading elements that both vectors share, up to the first padding 0, divided by the length of the longer formula
-    number, which each vector holds in its last column.
+    number, which each vector holds right after its formula number's elements, at index
+    `n_features + max_formula_number_length`.
     """
     l1_distance = 0.0
     for idx in range(n_features):

@@ -15,10 +15,10 @@ Suite selection selects every benchmark suite of the pipeline with the parts bel
 - `SuiteSelector`, the base class of the selectors, which each select the suites of 1 series by max-div, in
   `suite_selector`, with its subclasses:
   - `SunnbearSuiteSelector`, the base class of the selectors of the a-series and the b-series, with 1 test problem
-    per EDI bin, in `sunnbear_suite_selector`;
-  - `SunnbearASuiteSelector`, for the a-series, in `sunnbear_a_suite_selector`;
-  - `SunnbearBSuiteSelector`, for the b-series, which shares no test problem with the a-series, in
-    `sunnbear_b_suite_selector`;
+    per EDI bin, in `sunnbear_suite_selector`, with its subclasses:
+    - `SunnbearASuiteSelector`, for the a-series, in `sunnbear_a_suite_selector`;
+    - `SunnbearBSuiteSelector`, for the b-series, which shares no test problem with the a-series, in
+      `sunnbear_b_suite_selector`;
   - `PublicationsSuiteSelector`, for the pub-series, which holds only published test problems, in
     `publications_suite_selector`.
 

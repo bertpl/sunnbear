@@ -12,7 +12,6 @@ import itertools
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     FormulaScaledL1Distance,
@@ -23,18 +22,14 @@ from sunnbear._core.benchmark.suites.pipeline.selection.formula_scaled_l1_distan
 )
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
-from tests.benchmark.suites.pipeline.example_states import example_problem_ids_of_formulas
+from tests.benchmark.suites.pipeline.example_states import example_candidate_pool, example_problem_ids_of_formulas
 
 
 def _example_pool(formula_ids: list[str], *, seed: int = 2, n_features: int = 3) -> CandidatePool:
     """Return a pool of 1 candidate per formula id of `formula_ids`, such as ``f1.2.3``, with random features."""
     rng = np.random.default_rng(seed=seed)
     problem_ids = example_problem_ids_of_formulas(formula_ids)
-    return CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=rng.random((len(formula_ids), n_features))),
-        edis=np.full(len(formula_ids), 5.0),
-        n_bisection_fevals=40,
-    )
+    return example_candidate_pool(problem_ids, rng.random((len(formula_ids), n_features)))
 
 
 def test_the_max_div_vectors_hold_the_features_the_padded_formula_number_and_its_length():

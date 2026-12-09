@@ -19,7 +19,12 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     FeatureMatrix,
 )
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import (
+    CandidatePool,
+    DifficultyTier,
+    EdiBinMapping,
+    SuiteSelectionDetails,
+)
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
     IntervalBounds,
@@ -200,3 +205,21 @@ def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int
     `suite_size`, under `EXAMPLE_EDI_BIN_MAPPING`."""
     edges = EXAMPLE_EDI_BIN_MAPPING.compute_bin_edges(suite_size)
     return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin)
+
+
+# Each max-div worker runs this many iterations per candidate in the tests of suite selection; with their small pools,
+# this many iterations are enough to meet every constraint that can be met.
+EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE = 20
+
+
+def example_candidate_pool(
+    problem_ids: Sequence[ProblemId], features: np.ndarray, edis: Sequence[float] | None = None
+) -> CandidatePool:
+    """Return a pool of the candidates `problem_ids` with the feature rows `features`, and `edis` or EDIs of 5."""
+    if edis is None:
+        edis = [5.0] * len(problem_ids)
+    return CandidatePool(
+        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=features),
+        edis=np.array(edis),
+        n_bisection_fevals=40,
+    )
