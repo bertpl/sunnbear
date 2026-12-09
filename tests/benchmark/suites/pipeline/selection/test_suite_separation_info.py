@@ -12,14 +12,12 @@ import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool, SuiteSeparationInfo
-from sunnbear._core.problems.core import ProblemId
+from tests.benchmark.suites.pipeline.example_states import example_problem_ids_of_formulas
 
 
 def _example_pool(formula_ids: list[str], features: list[float]) -> CandidatePool:
     """Return a pool of 1 candidate per formula id of `formula_ids`, each with 1 feature of `features`."""
-    problem_ids = tuple(
-        ProblemId.from_string(f"{formula_id}[p={idx + 1}]") for idx, formula_id in enumerate(formula_ids)
-    )
+    problem_ids = example_problem_ids_of_formulas(formula_ids)
     return CandidatePool(
         feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=np.array(features)[:, np.newaxis]),
         edis=np.full(len(formula_ids), 5.0),
@@ -31,8 +29,8 @@ def test_the_separations_follow_both_distances_and_the_diversities_are_their_geo
     """The 4 test problems lie at 0, 1, 3 and 7 on 1 feature; the first 2 share a formula, and the others are of 2 other
     categories.
 
-    Their L1 separations are 1, 1, 2 and 4. Under the formula-scaled L1 distance, the first 2 lie at 0.5 from each
-    other, so the separations are 0.5, 0.5, 2 and 4."""
+    Their L1 separations are 1, 1, 2 and 4. Under the formula-scaled L1 distance, the first 2 lie at 1/e from each
+    other, so the separations are 1/e, 1/e, 2 and 4."""
     # --- arrange ----------------------
     pool = _example_pool(["f1.2.3", "f1.2.3", "f2.1.1", "f99.1"], [0.0, 1.0, 3.0, 7.0])
 
@@ -41,9 +39,9 @@ def test_the_separations_follow_both_distances_and_the_diversities_are_their_geo
 
     # --- assert -----------------------
     assert separation_info.l1_separations == (1.0, 1.0, 2.0, 4.0)
-    assert separation_info.formula_scaled_l1_separations == (0.5, 0.5, 2.0, 4.0)
+    assert separation_info.formula_scaled_l1_separations == pytest.approx((np.exp(-1), np.exp(-1), 2.0, 4.0), rel=1e-12)
     assert separation_info.l1_diversity == pytest.approx(8 ** (1 / 4), rel=1e-12)
-    assert separation_info.formula_scaled_l1_diversity == pytest.approx(2 ** (1 / 4), rel=1e-12)
+    assert separation_info.formula_scaled_l1_diversity == pytest.approx((8 * np.exp(-2)) ** (1 / 4), rel=1e-12)
 
 
 def test_2_test_problems_at_distance_0_give_a_diversity_of_0():

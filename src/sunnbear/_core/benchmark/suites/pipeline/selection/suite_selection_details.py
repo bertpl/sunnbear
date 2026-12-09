@@ -25,9 +25,8 @@ class SuiteSelectionDetails:
             of 2 series do not compare.
         edi_bin_info: The suite's EDI bins, with its test problems per bin; ``None`` for a suite that was selected
             without bins.
-        separation_info: The suite's separations, each test problem's distance to the nearest other one, under the L1
-            distance and under the formula-scaled L1 distance, with the suite's diversity under each; ``None`` for a
-            suite whose details were written without them.
+        separation_info: The suite's separations and diversities; ``None`` for a suite whose details were written
+            without them.
     """
 
     benchmark_suite: BenchmarkSuite

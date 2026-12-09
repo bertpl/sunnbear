@@ -36,11 +36,11 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
 from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selector import (
     l1_distance_over_leading_columns,
 )
-from sunnbear._core.problems.core import ProblemId
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
     example_edis_per_bin,
     example_problem_ids,
+    example_problem_ids_of_formulas,
 )
 
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
@@ -271,8 +271,8 @@ def test_2_selections_with_the_same_arguments_are_the_same():
         # not enter the score.
         pytest.param(SunnbearASuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_a"),
         pytest.param(SunnbearBSuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_b"),
-        # The 3 candidates share 1 formula, so every distance, and the score, is half as large as under the L1 distance.
-        pytest.param(SunnbearASuiteSelector, ["f99.1"] * 3, [1.0, 4.0, 4.0], 2 ** (1 / 3) / 2, id="sb_a_1_formula"),
+        # The 3 candidates share 1 formula, so every distance, and the score, is 1/e times that under the L1 distance.
+        pytest.param(SunnbearASuiteSelector, ["f99.1"] * 3, [1.0, 4.0, 4.0], 2 ** (1 / 3) / np.e, id="sb_a_1_formula"),
         # The separations are 1, 1 and 2 under both distances, so each geometric mean, and the score, is 2^(1/3); the
         # shared formula does not enter the score.
         pytest.param(PublicationsSuiteSelector, ["f99.1"] * 3, [1.0, 2.0, 8.0], 2 ** (1 / 3), id="pub"),
@@ -285,9 +285,7 @@ def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, f
     other candidate: under the formula-scaled L1 distance for the a-series and the b-series, and for the pub-series
     the geometric mean of that score under the L1 distance and under the distance between the log2 of the EDIs."""
     # --- arrange ----------------------
-    problem_ids = tuple(
-        ProblemId.from_string(f"{formula_id}[p={idx + 1}]") for idx, formula_id in enumerate(formula_ids)
-    )
+    problem_ids = example_problem_ids_of_formulas(formula_ids)
     pool = CandidatePool(
         feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=np.array([[0.0], [1.0], [3.0]])),
         edis=np.array(edis),

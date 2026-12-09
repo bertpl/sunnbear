@@ -28,7 +28,6 @@ from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
-from .suite_separation_info import SuiteSeparationInfo
 
 
 # ==================================================================================================
@@ -94,13 +93,11 @@ class SunnbearSuiteSelector(SuiteSelector):
         suite_test_problems = candidate_pool.subset(
             [problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set]
         )
-        return SuiteSelectionDetails(
-            benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
-            diversity=self.compute_diversity_score(suite_test_problems),
+        return self._build_suite_selection_details(
+            suite_test_problems,
             edi_bin_info=edi_bin_info.with_n_test_problems_per_bin(
                 self.edi_bin_mapping.compute_bin_indices(suite_test_problems.edis, suite_size=size)
             ),
-            separation_info=SuiteSeparationInfo.from_candidate_pool(suite_test_problems),
         )
 
     @staticmethod
@@ -152,15 +149,15 @@ class SunnbearSuiteSelector(SuiteSelector):
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 
-        The problem holds the objective of this module, and max-div receives the vectors of
-        `FormulaScaledL1Distance.build_max_div_vectors`.
+        The problem holds the objective of this module.
         """
+        vectors, distance_metric = FormulaScaledL1Distance.build_max_div_inputs(candidate_pool)
         return MaxDivProblem.new(
             # max-div takes float32 vectors; the lost precision does not affect the output, which holds the selected
             # candidates, not their vectors.
-            FormulaScaledL1Distance.build_max_div_vectors(candidate_pool),
+            vectors,
             k=k,
-            distance_metric=FormulaScaledL1Distance.build_max_div_metric(candidate_pool),
+            distance_metric=distance_metric,
             diversity_metric=DiversityMetric.geomean_separation(),
             constraints=list(constraints),
         )

@@ -18,8 +18,8 @@
   per bin, and its merged bins: groups of neighboring bins that share 1 quota where the suite's candidates are too few
   to give each bin its own test problem;
 - each suite's `SuiteSeparationInfo` holds the suite's diversities under the L1 distance and the formula-scaled L1
-  distance, and the distance of each of its test problems to the nearest other one, which shows where the suite is
-  crowded.
+  distance, and the distance of each of its test problems to the nearest other one, which shows which of its
+  test problems lie close to another one.
 
 How the pipeline builds the benchmark suites is described in the docstring of the implementation package,
 `sunnbear._core.benchmark.suites.pipeline`.

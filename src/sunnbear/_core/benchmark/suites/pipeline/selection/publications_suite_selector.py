@@ -25,7 +25,6 @@ from sunnbear._core.problems.catalog.c01_published_test_problems import Publishe
 from .candidate_pool import CandidatePool
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
-from .suite_separation_info import SuiteSeparationInfo
 
 
 # ==================================================================================================
@@ -64,11 +63,7 @@ class PublicationsSuiteSelector(SuiteSelector):
         suite_test_problems = candidate_pool.subset(
             self.select_diverse_problem_ids(candidate_pool, selection_size=size)
         )
-        return SuiteSelectionDetails(
-            benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
-            diversity=self.compute_diversity_score(suite_test_problems),
-            separation_info=SuiteSeparationInfo.from_candidate_pool(suite_test_problems),
-        )
+        return self._build_suite_selection_details(suite_test_problems)
 
     @staticmethod
     def _build_max_div_problem(

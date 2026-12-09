@@ -11,9 +11,13 @@ Each consumer builds what it needs from the read methods, which return:
 
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
-- tables that count the drops and the incorrect solves, list the rejections per formula, count each suite's test
-  problems per difficulty tier and its EDI bins without a candidate and without a test problem, and give each suite's
-  diversities and how its test problems spread over formulas and families.
+- tables that:
+
+  - count the drops and the incorrect solves;
+  - list the rejections per formula;
+  - count each suite's test problems per difficulty tier and its EDI bins without a candidate and without a test
+    problem;
+  - give each suite's diversities and how its test problems spread over formulas and families.
 
 The build details convert themselves to files and back, and say whether they still fit the installed sunnbear's test
 problems.
@@ -334,7 +338,7 @@ class BenchmarkSuitesBuildDetails:
                 },
             )
 
-    def suite_diversity_table(self) -> pl.DataFrame | None:
+    def suite_diversities_and_formula_counts(self) -> pl.DataFrame | None:
         """Return 1 row per suite, with its diversities and how its test problems spread over formulas and families.
 
         The rows follow the order of `suite_selection_details`; a suite without separations has no row. The columns

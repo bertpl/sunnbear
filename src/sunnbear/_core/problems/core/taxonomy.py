@@ -62,8 +62,8 @@ class FormulaTaxonomyNode:
 
         It is symmetric, 1 only for 2 equal numbers, and 0 for formulas of different top-level categories.
 
-        Dividing by the longer length makes 2 formulas with equal numbers equally similar at every depth of the
-        taxonomy, where a count of shared elements would grow with the depth.
+        Dividing by the longer length gives 2 equal formula numbers a similarity of 1 at every depth of the taxonomy,
+        whereas a plain count of shared elements would grow with the depth.
         """
         n_shared_elements = 0
         for element, other_element in zip(formula_number, other_formula_number, strict=False):

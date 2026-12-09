@@ -272,7 +272,7 @@ def test_the_build_details_give_each_suites_diversities_and_formula_counts(build
     distance, its numbers of formulas and families, and the largest number of its test problems per formula and per
     family; a suite without separations gives no row, and without a finished suite selection there is no table."""
     # --- act --------------------------
-    table = build_state().create_build_details().suite_diversity_table()
+    table = build_state().create_build_details().suite_diversities_and_formula_counts()
 
     # --- assert -----------------------
     if rows_expected is None:

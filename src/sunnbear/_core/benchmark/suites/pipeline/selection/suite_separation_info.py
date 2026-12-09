@@ -16,8 +16,9 @@ from .formula_scaled_l1_distance import FormulaScaledL1Distance
 class SuiteSeparationInfo:
     """A `SuiteSeparationInfo` holds the separation of each test problem of a suite, and the suite's diversities.
 
-    A test problem's separation is its distance to the nearest other test problem of the suite. A small separation
-    shows where the suite is crowded, so where a different candidate would raise the suite's diversity the most.
+    A test problem's separation is its distance to the nearest other test problem of the suite. The smallest
+    separations mark the test problems that lie closest to another one, where replacing a test problem with a
+    different candidate raises the suite's diversity the most.
 
     The 2 distances are the L1 distance between the scaled feature vectors, and the formula-scaled L1 distance of
     `FormulaScaledL1Distance`. The info needs no selection: `from_candidate_pool` computes it for any set of test

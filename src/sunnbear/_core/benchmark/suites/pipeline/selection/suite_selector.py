@@ -41,7 +41,9 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.problems.core import ProblemId
 
 from .candidate_pool import CandidatePool
+from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
+from .suite_separation_info import SuiteSeparationInfo
 
 # max-div's search runs this many workers, whatever the machine, so that the selection does not depend on the number of
 # CPUs. More workers than cores run more iterations per second in total on the largest searches, although each worker
@@ -268,6 +270,20 @@ class SuiteSelector(ABC):
 
         The suite's diversity score is the score of its own test problems.
         """
+
+    def _build_suite_selection_details(
+        self, suite_test_problems: CandidatePool, *, edi_bin_info: SuiteEdiBinInfo | None = None
+    ) -> SuiteSelectionDetails:
+        """Return the selection details of the suite that holds the candidates of `suite_test_problems`.
+
+        The suite's diversity score and separations are computed from its own test problems.
+        """
+        return SuiteSelectionDetails(
+            benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
+            diversity=self.compute_diversity_score(suite_test_problems),
+            edi_bin_info=edi_bin_info,
+            separation_info=SuiteSeparationInfo.from_candidate_pool(suite_test_problems),
+        )
 
     @classmethod
     def _list_smaller_suite_sizes(cls, *, largest_suite_size: int) -> list[int]:
