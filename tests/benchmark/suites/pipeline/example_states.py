@@ -183,3 +183,12 @@ def _write_example_stage_information(
                 ]
             )
     state.finish_stage(stage_id)
+
+
+EXAMPLE_EDI_BIN_MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_fevals=40)
+
+
+def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int) -> np.ndarray:
+    """Return EDIs that put `n_candidates_per_bin` candidates at the center of each bin of a suite of `suite_size`."""
+    edges = EXAMPLE_EDI_BIN_MAPPING.bin_edges(suite_size)
+    return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin)

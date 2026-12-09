@@ -43,7 +43,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     The a-series and the b-series share no test problem, and the pub-series may share test problems with both.
 
     The stage stores each candidate's difficulty tier, which `CandidatePool.difficulty_tiers` derives from the EDI that
-    characterization stored, and the run's `EdiBinMapping`, whose ends are the smallest and the largest EDI of all
+    characterization stored, and the run's `EdiBinMapping`, which `EdiBinMapping.from_edis` builds from the EDIs of all
     candidates. It then runs in 3 steps:
 
     - **the sizes of the largest suites:**
@@ -60,6 +60,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
     The suites of a run ship only when every series' largest suite has the largest size that its series declares, and
     no suite leaves an EDI bin without a test problem; the suites of any other run are interim.
+
+    A suite leaves an EDI bin without a test problem only when its pool holds no candidate there, so for a suite that
+    is selected from all candidates, the number of such bins measures how far the catalog is from filling every bin of
+    the suite.
     """
 
     stage_id = PipelineStageId.SUITE_SELECTION
@@ -84,7 +88,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         worker_pool: WorkerPool,
         progress_tracker: PipelineProgressTracker,
     ) -> None:
-        """Store the tiers and the bin mapping, select the suites, drop the other candidates, and store the details.
+        """Store the tiers and the EDI bin mapping, select the suites, drop the other candidates, and store the details.
 
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle. The stage reports its progress to `progress_tracker` in candidate iterations, after each

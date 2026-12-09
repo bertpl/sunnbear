@@ -14,8 +14,9 @@
 - each candidate's EDI puts it in a `DifficultyTier`; for each benchmark suite, suite selection records a
   `SuiteSelectionDetails`;
 - a benchmark suite of the a-series or the b-series holds 1 test problem per EDI bin: the build's `EdiBinMapping` gives
-  the bins' bounds for every suite size, and each suite's `SuiteEdiBinInfo` holds its merged bins and the candidates
-  and test problems per bin.
+  the bins' bounds for every suite size, and each suite's `SuiteEdiBinInfo` holds its merged bins, groups of
+  neighboring bins that share 1 quota where the pool holds too few candidates, and the candidates and test problems
+  per bin.
 
 How the pipeline builds the benchmark suites is described in the docstring of the implementation package,
 `sunnbear._core.benchmark.suites.pipeline`.

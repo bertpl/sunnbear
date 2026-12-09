@@ -285,8 +285,8 @@ class BenchmarkSuitesBuildDetails:
                 )
             return pl.DataFrame(rows)
 
-    def suite_edi_bin_counts(self) -> pl.DataFrame | None:
-        """Return 1 row per suite and difficulty tier, with how many of the tier's EDI bins the suite leaves unfilled.
+    def suite_edi_bin_counts_per_tier(self) -> pl.DataFrame | None:
+        """Return 1 row per suite and tier, with the tier's EDI bins without a candidate and without a test problem.
 
         The rows follow the order of `suite_selection_details`, and within a suite the order of `DifficultyTier`; a
         suite that was selected without bins has no row. The columns are:
@@ -314,7 +314,7 @@ class BenchmarkSuitesBuildDetails:
                             "suite_name": selection_details.benchmark_suite.name,
                             "series_id": selection_details.benchmark_suite.series_id,
                             "difficulty_tier": tier.value,
-                            "n_bins": edi_bin_info.suite_size // len(DifficultyTier),
+                            "n_bins": EdiBinMapping.n_bins_per_tier(edi_bin_info.suite_size),
                             "n_bins_without_candidate": n_bins_without_candidate[tier],
                             "n_bins_without_test_problem": n_bins_without_test_problem[tier],
                         }

@@ -3,10 +3,10 @@
 - `select_diverse_problem_ids` stops the pipeline when the selection misses a required candidate, refuses a pool too
   small for the selection, and reports each finished search;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
-  constraints: 1 per quota, and 1 more per bin that holds candidates inside a merged bin;
+  constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
 - the suite of the b-series lies outside the a-series suite, and its bins count only its own candidates;
-- 2 selections with the same arguments select the same suite;
+- a selection repeated with the same arguments selects the same suite;
 - the score of the a-series and the b-series is the geometric mean separation under the L1 distance, and the score of
   the pub-series also holds the separations of the EDIs;
 - the pub-series' distance over the feature columns is the L1 distance that leaves the EDI column out;
@@ -26,7 +26,6 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
-    EdiBinMapping,
     PublicationsSuiteSelector,
     SuiteEdiBinInfo,
     SunnbearASuiteSelector,
@@ -35,12 +34,16 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
 from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selector import (
     l1_distance_over_leading_columns,
 )
-from tests.benchmark.suites.pipeline.example_states import example_problem_ids
+from tests.benchmark.suites.pipeline.example_states import (
+    EXAMPLE_EDI_BIN_MAPPING,
+    example_edis_per_bin,
+    example_problem_ids,
+)
 
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
 # are enough to meet every constraint that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
-_MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_fevals=40)
+_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 _STAND_IN_SOLVER_BUILDER_PATH = (
     "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder"
 )
@@ -92,12 +95,6 @@ def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
     )
 
 
-def _example_edis(n_candidates_per_bin: list[int]) -> list[float]:
-    """Return EDIs that put `n_candidates_per_bin` candidates in each of the 64 bins of a suite of 64, bin by bin."""
-    edges = _MAPPING.bin_edges(64)
-    return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin).tolist()
-
-
 def _example_pool_with_published_candidates(n_other_candidates: int, n_published_candidates: int) -> CandidatePool:
     """Return a pool of `n_other_candidates` candidates of formula 99.1, then `n_published_candidates` of category 1.
 
@@ -141,12 +138,12 @@ def test_a_pool_too_small_for_the_selection_is_refused():
 
 
 def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(monkeypatch):
-    """A stand-in for max-div's solver selects the first 64 of 96 candidates, 3 per bin of the first 32 bins. The
+    """Of 96 candidates, 3 in each of the first 32 bins, a stand-in for max-div's solver selects the first 64. The
     selection details record the pool's candidates per bin, the merged bins of tiers C and D, which hold no candidate,
     and the 3 test problems of each of the first 21 bins and the 1 of the 22nd."""
     # --- arrange ----------------------
     monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
-    pool = _example_pool(_example_edis([3] * 32 + [0] * 32), seed=5)
+    pool = _example_pool(example_edis_per_bin([3] * 32 + [0] * 32, suite_size=64).tolist(), seed=5)
 
     # --- act --------------------------
     [selection_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
@@ -161,23 +158,25 @@ def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(mon
     )
 
 
-def test_the_bin_constraints_hold_1_per_quota_and_1_per_filled_bin_of_a_merged_bin():
+def test_the_bin_constraints_hold_1_per_quota_and_1_per_bin_with_candidates_of_a_merged_bin():
     """In a suite of 64, the pool holds 1 candidate per bin, except in the first 4 bins, which hold 0, 0, 1 and 5, and
     in tier D, which holds 2 candidates in its first bin only.
 
     The constraints are, in the order of the bins:
 
-    - the merged bin of the first 4 bins: exactly 4 of its 6 candidates, and at least 1 of each of its 2 filled bins;
+    - the merged bin of the first 4 bins: exactly 4 of its 6 candidates, and at least 1 of each of its 2 bins that hold
+      candidates;
     - each of the 44 single bins of tiers A, B and C: exactly its 1 candidate;
-    - the merged bin of tier D, with a quota of 16: both its candidates, and at least 1 of its 1 filled bin.
+    - the merged bin of tier D, with a quota of 16: both its candidates, and at least 1 of the 1 bin that holds
+      them.
     """
     # --- arrange ----------------------
-    pool = _example_pool(_example_edis([0, 0, 1, 5] + [1] * 44 + [2] + [0] * 15), seed=5)
+    pool = _example_pool(example_edis_per_bin([0, 0, 1, 5] + [1] * 44 + [2] + [0] * 15, suite_size=64).tolist(), seed=5)
     selector = _a_series_selector(seed=1)
     edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_MAPPING, suite_size=64, pool_edis=pool.edis)
 
     # --- act --------------------------
-    constraints = selector._build_bin_constraints(edi_bin_info, candidate_pool=pool, selectable_pool=pool)
+    constraints = selector._build_bin_constraints(edi_bin_info, candidate_pool=pool, non_required_pool=pool)
 
     # --- assert -----------------------
     assert [(sorted(c.int_set), c.min_count, c.max_count) for c in constraints] == [
@@ -191,17 +190,14 @@ def test_the_bin_constraints_hold_1_per_quota_and_1_per_filled_bin_of_a_merged_b
 
 
 @pytest.mark.only_with_numba_jit
-def test_a_suite_holds_1_test_problem_per_filled_bin_and_each_merged_bin_holds_its_quota():
-    """The pool holds 3 candidates in each of the 64 bins, except in 2 bins of tier A and 1 of tier D, which hold
-    none, and their pair neighbors, which hold 6.
-
-    max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin without
-    candidates, so every merged bin holds its quota of 2."""
+def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bin_holds_its_quota():
+    """max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin
+    without candidates, so every merged bin holds its quota of 2."""
     # --- arrange ----------------------
     n_candidates_per_bin = [3] * 64
     for empty_bin, pair_neighbor in ((0, 1), (7, 6), (63, 62)):
         n_candidates_per_bin[empty_bin], n_candidates_per_bin[pair_neighbor] = 0, 6
-    pool = _example_pool(_example_edis(n_candidates_per_bin), seed=8)
+    pool = _example_pool(example_edis_per_bin(n_candidates_per_bin, suite_size=64).tolist(), seed=8)
 
     # --- act --------------------------
     [selection_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
@@ -221,7 +217,7 @@ def test_the_b_series_suite_lies_outside_the_a_series_suite_and_counts_its_own_c
     """The pool holds 3 candidates per bin of a suite of 64. The a-series suite takes 1 per bin, so the bins of the
     b-series suite count the other 2 candidates per bin, and the b-series suite holds 1 of them per bin."""
     # --- arrange ----------------------
-    pool = _example_pool(_example_edis([3] * 64), seed=11)
+    pool = _example_pool(example_edis_per_bin([3] * 64, suite_size=64).tolist(), seed=11)
     [a_series_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
     b_series_selector = SunnbearBSuiteSelector(
         a_series_suites=[a_series_details.benchmark_suite],
@@ -247,7 +243,7 @@ def test_2_selections_with_the_same_arguments_are_the_same():
     """Repeating a selection with the same seed selects the same suite, because max-div's workers search on a budget
     of iterations, so they exchange their best selections at the same iteration counts in both selections."""
     # --- arrange ----------------------
-    pool = _example_pool(_example_edis([3] * 64), seed=10)
+    pool = _example_pool(example_edis_per_bin([3] * 64, suite_size=64).tolist(), seed=10)
 
     # --- act --------------------------
     all_selection_details = [

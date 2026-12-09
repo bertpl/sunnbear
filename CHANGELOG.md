@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Remove `QuotaFulfillment` from `sunnbear.inspect.pipeline`, and `BenchmarkSuitesBuildDetails.suite_quota_counts`
+- Remove `QuotaFulfillment`, `SuiteSelectionDetails.quota_fulfillments` and `BenchmarkSuitesBuildDetails.suite_quota_counts` from `sunnbear.inspect.pipeline`
 
 ### Fixed
 

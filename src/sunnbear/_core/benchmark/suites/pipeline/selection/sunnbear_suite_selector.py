@@ -64,7 +64,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         diversity score is the score of its own test problems.
         """
         required_problem_id_set = set(required_problem_ids)
-        selectable_pool = candidate_pool.subset(
+        non_required_pool = candidate_pool.subset(
             [
                 problem_id
                 for problem_id in candidate_pool.feature_matrix.problem_ids
@@ -72,45 +72,47 @@ class SunnbearSuiteSelector(SuiteSelector):
             ]
         )
         edi_bin_info = SuiteEdiBinInfo.from_pool_edis(
-            self.edi_bin_mapping, suite_size=size, pool_edis=selectable_pool.edis
+            self.edi_bin_mapping, suite_size=size, pool_edis=non_required_pool.edis
         )
         selected_problem_ids = self.select_diverse_problem_ids(
             candidate_pool,
             selection_size=size,
             constraints=self._build_bin_constraints(
-                edi_bin_info, candidate_pool=candidate_pool, selectable_pool=selectable_pool
+                edi_bin_info, candidate_pool=candidate_pool, non_required_pool=non_required_pool
             ),
             required_problem_ids=required_problem_id_set,
         )
-        suite_pool = candidate_pool.subset(
+        suite_test_problems = candidate_pool.subset(
             [problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set]
         )
         return SuiteSelectionDetails(
-            benchmark_suite=self.series.create_suite(suite_pool.feature_matrix.problem_ids),
-            diversity=self.compute_diversity_score(suite_pool),
-            edi_bin_info=edi_bin_info.with_test_problem_edis(self.edi_bin_mapping, suite_pool.edis),
+            benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
+            diversity=self.compute_diversity_score(suite_test_problems),
+            edi_bin_info=edi_bin_info.with_test_problem_edis(self.edi_bin_mapping, suite_test_problems.edis),
         )
 
     def _build_bin_constraints(
-        self, edi_bin_info: SuiteEdiBinInfo, *, candidate_pool: CandidatePool, selectable_pool: CandidatePool
+        self, edi_bin_info: SuiteEdiBinInfo, *, candidate_pool: CandidatePool, non_required_pool: CandidatePool
     ) -> list[Constraint]:
         """Return the max-div constraints of the bins `edi_bin_info`, on the rows of `candidate_pool`.
 
-        Only the candidates of `selectable_pool`, which are those of `candidate_pool` that count toward the bins, get
+        Only the candidates of `non_required_pool`, which are those of `candidate_pool` that count toward the bins, get
         constraints:
 
         - **1 per quota:** a single bin holds exactly 1 selected candidate, and a merged bin exactly its quota; a
-          merged bin with fewer candidates than its quota, which is then a whole difficulty tier, holds all of them;
-        - **1 more per bin that holds candidates inside a merged bin:** the bin holds at least 1 selected candidate,
-          so that a merged bin cannot take its whole quota from 1 of its bins and skip another that holds candidates.
+          merged bin with fewer candidates than its quota, which is then a whole difficulty tier, holds all of them,
+          and since the constraints then cannot all be met, max-div fills the rest of the suite with candidates of
+          other bins, beyond those bins' quotas;
+        - **1 more per bin of a merged bin that holds candidates:** the bin holds at least 1 selected candidate, so
+          that a merged bin cannot take its whole quota from 1 of its bins and skip another that holds candidates.
 
         The constraints of a merged bin and of its bins overlap, which max-div accepts. A bin without candidates gets
         no constraint, because max-div refuses a constraint on no candidates.
         """
         row_index_by_problem_id = candidate_pool.feature_matrix.row_index_by_problem_id
-        bin_indices = self.edi_bin_mapping.bin_indices(selectable_pool.edis, suite_size=edi_bin_info.suite_size)
+        bin_indices = self.edi_bin_mapping.bin_indices(non_required_pool.edis, suite_size=edi_bin_info.suite_size)
         rows_per_bin: list[list[int]] = [[] for _ in range(edi_bin_info.suite_size)]
-        for problem_id, bin_index in zip(selectable_pool.feature_matrix.problem_ids, bin_indices, strict=True):
+        for problem_id, bin_index in zip(non_required_pool.feature_matrix.problem_ids, bin_indices, strict=True):
             rows_per_bin[bin_index].append(row_index_by_problem_id[problem_id])
         constraints = []
         for start, stop in edi_bin_info.list_quota_bin_ranges():

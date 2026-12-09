@@ -32,10 +32,14 @@ class SuiteSelectionDetails:
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the details as JSON values, 1 key per attribute."""
+        if self.edi_bin_info is not None:
+            edi_bin_info = self.edi_bin_info.to_json_values()
+        else:
+            edi_bin_info = None
         return {
             "benchmark_suite": self.benchmark_suite.to_json_values(),
             "diversity": self.diversity,
-            "edi_bin_info": self.edi_bin_info.to_json_values() if self.edi_bin_info is not None else None,
+            "edi_bin_info": edi_bin_info,
         }
 
     # --------------------------------------------------------------------------

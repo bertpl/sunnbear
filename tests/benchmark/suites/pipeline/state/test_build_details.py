@@ -238,11 +238,11 @@ def test_the_build_details_give_no_n_fevals_table_before_characterization_finish
     ],
 )
 def test_the_build_details_count_each_suites_unfilled_edi_bins(build_state, rows_expected):
-    """Each difficulty tier of a suite with bins gives 1 row, with the tier's number of bins, and how many of them hold
-    no candidate and no test problem; a suite without bins gives no row, and without a finished suite selection there
-    is no table."""
+    """Each difficulty tier of a suite with bins gives 1 row, with the tier's number of bins, how many of them hold no
+    candidate, and how many hold no test problem; a suite without bins gives no row, and without a finished suite
+    selection there is no table."""
     # --- act --------------------------
-    table = build_state().create_build_details().suite_edi_bin_counts()
+    table = build_state().create_build_details().suite_edi_bin_counts_per_tier()
 
     # --- assert -----------------------
     if rows_expected is None:

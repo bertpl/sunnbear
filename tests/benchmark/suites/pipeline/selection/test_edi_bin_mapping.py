@@ -5,7 +5,7 @@
 - each EDI falls in the bin whose edges enclose it, and each candidate's bin lies in its difficulty tier;
 - a mapping built from EDIs ends at their extremes, unless an extreme lies beyond the limit that keeps the mapping
   increasing;
-- a suite size that gives the tiers no equal number of bins is refused;
+- a suite size that does not split into equal numbers of bins per tier is refused;
 - a mapping read back from its JSON values equals the original.
 """
 
@@ -15,7 +15,8 @@ import pytest
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping
 
 _N_BISECTION_FEVALS = 40
-# These ends lie beyond the line of tiers B and C, which reaches EDIs of 5 and 80 at its 2 ends.
+# The mapping's ends, 4.3 and 83.0, lie beyond the EDIs of 5 and 80 that the line of tiers B and C reaches at x = 0
+# and x = 1.
 _MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_fevals=_N_BISECTION_FEVALS)
 
 
@@ -91,7 +92,7 @@ def test_a_mapping_from_edis_ends_at_their_extremes_within_the_limits(edis, ends
 
 
 def test_a_suite_size_that_splits_unevenly_over_the_tiers_is_refused():
-    """A suite of 30 test problems gives the 4 tiers no equal number of bins."""
+    """A suite of 30 test problems does not split into equal numbers of bins over the 4 tiers."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"^A suite of 30 test problems cannot give each of the 4 difficulty tiers"):
         _MAPPING.bin_edges(30)

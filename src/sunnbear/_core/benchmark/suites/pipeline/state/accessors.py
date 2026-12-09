@@ -177,7 +177,10 @@ class CharacterizationStateAccessor(PipelineStateAccessor):
 #  SuiteSelectionStateAccessor
 # ==================================================================================================
 class SuiteSelectionStateAccessor(PipelineStateAccessor):
-    """`SuiteSelectionStateAccessor` gives the candidate pool, and takes the tiers, the bins and the suites' details."""
+    """`SuiteSelectionStateAccessor` gives the candidate pool, and takes suite selection's information.
+
+    That information is the difficulty tiers, the EDI bin mapping and the suites' selection details.
+    """
 
     stage_id = PipelineStageId.SUITE_SELECTION
 

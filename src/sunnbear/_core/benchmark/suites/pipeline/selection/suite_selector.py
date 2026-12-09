@@ -281,5 +281,6 @@ class SuiteSelector(ABC):
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 
-        The problem holds the objective of the series' searches, and max-div's vector of each candidate.
+        The problem holds the objective of the series' searches, and the vector that max-div receives for each
+        candidate.
         """

@@ -1,7 +1,7 @@
 """These tests check `SuiteEdiBinInfo`, which holds the EDI bins of 1 suite:
 
 - only the bins that cannot fill their quota merge, in pairs fixed by position, tier by tier;
-- the ranges with 1 quota hold every bin once, merged or single;
+- the ranges that share a quota hold every bin once, merged or single;
 - the bins count, per difficulty tier, the bins without a candidate and those without a test problem;
 - bins without a selection refuse to count the bins without a test problem;
 - a suite size that gives a tier a number of bins that is no power of 2 is refused;
@@ -11,17 +11,11 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteEdiBinInfo
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteEdiBinInfo
+from tests.benchmark.suites.pipeline.example_states import EXAMPLE_EDI_BIN_MAPPING, example_edis_per_bin
 
-_MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_fevals=40)
+_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 A, B, C, D = DifficultyTier
-
-
-def _edis_with_counts_per_bin(n_candidates_per_bin: list[int], *, suite_size: int) -> np.ndarray:
-    """Return EDIs that put `n_candidates_per_bin` candidates in each bin of a suite of `suite_size`."""
-    edges = _MAPPING.bin_edges(suite_size)
-    bin_centers = np.sqrt(edges[:-1] * edges[1:])
-    return np.repeat(bin_centers, n_candidates_per_bin)
 
 
 @pytest.mark.parametrize(
@@ -40,7 +34,7 @@ def test_only_the_bins_that_cannot_fill_their_quota_merge(tier_a_counts, tier_a_
     bin merges again while it holds fewer candidates than its quota; the other tiers, with 1 candidate per bin, merge
     nothing."""
     # --- arrange ----------------------
-    pool_edis = _edis_with_counts_per_bin(tier_a_counts + [1] * 24, suite_size=32)
+    pool_edis = example_edis_per_bin(tier_a_counts + [1] * 24, suite_size=32)
 
     # --- act --------------------------
     info = SuiteEdiBinInfo.from_pool_edis(_MAPPING, suite_size=32, pool_edis=pool_edis)
@@ -55,7 +49,7 @@ def test_no_merged_bin_crosses_into_another_tier():
     """In a suite of 16, tier A has no candidate and tier B has 3 per bin: all 4 bins of A form 1 merged bin, and no
     bin of B joins it."""
     # --- arrange ----------------------
-    pool_edis = _edis_with_counts_per_bin([0] * 4 + [3] * 4 + [1] * 8, suite_size=16)
+    pool_edis = example_edis_per_bin([0] * 4 + [3] * 4 + [1] * 8, suite_size=16)
 
     # --- act --------------------------
     info = SuiteEdiBinInfo.from_pool_edis(_MAPPING, suite_size=16, pool_edis=pool_edis)
@@ -72,11 +66,11 @@ def test_the_bins_count_the_bins_without_a_candidate_and_without_a_test_problem_
     pool_counts = [0, 0, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 0]
     suite_counts = [0, 0, 2, 2, 1, 1, 1, 1, 2, 1, 1, 0, 1, 1, 2, 0]
     info = SuiteEdiBinInfo.from_pool_edis(
-        _MAPPING, suite_size=16, pool_edis=_edis_with_counts_per_bin(pool_counts, suite_size=16)
+        _MAPPING, suite_size=16, pool_edis=example_edis_per_bin(pool_counts, suite_size=16)
     )
 
     # --- act --------------------------
-    info_with_suite = info.with_test_problem_edis(_MAPPING, _edis_with_counts_per_bin(suite_counts, suite_size=16))
+    info_with_suite = info.with_test_problem_edis(_MAPPING, example_edis_per_bin(suite_counts, suite_size=16))
 
     # --- assert -----------------------
     assert info_with_suite.n_test_problems_per_bin == tuple(suite_counts)
