@@ -11,8 +11,9 @@ the same size. Its objective is the geometric mean, with equal weights, of 2 ter
 The a-series suite is fixed when the b-series suite is selected, so each candidate's distance to it is computed before
 the search.
 
-max-div's objectives read distances between selected items only, so 2 stand-in items represent the a-series suite in
-the search, which must select both beside the suite's candidates. The 2 terms use these distances, where
+max-div's objectives read distances between selected items only, and the a-series suite is not among the selected
+items, so 2 stand-in items represent the a-series suite in the search, which must select both beside the suite's
+candidates. The 2 terms use these distances, where
 `never_nearest_distance` and `stand_in_pair_distance` are 2 constants that are defined below the table:
 
 | Pair of items | 1st term | 2nd term |
@@ -49,6 +50,7 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance, formula_scaled_l1_distance
+from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_separation_info import SuiteSeparationInfo
 from .sunnbear_suite_selector import SunnbearSuiteSelector
@@ -122,10 +124,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             KeyError: If the a-series has no suite of that size.
         """
         separation_info = SuiteSeparationInfo.from_candidate_pool(candidate_pool)
-        return float(
-            np.sqrt(
-                separation_info.formula_scaled_l1_diversity * self.compute_distance_to_a_series_suite(candidate_pool)
-            )
+        return compute_geometric_mean(
+            [separation_info.formula_scaled_l1_diversity, self.compute_distance_to_a_series_suite(candidate_pool)]
         )
 
     def compute_distance_to_a_series_suite(self, candidate_pool: CandidatePool) -> float:
@@ -177,12 +177,15 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             size=size,
         )
 
-    def _select_suite_details(self, candidate_pool: CandidatePool, *, size: int) -> SuiteSelectionDetails:
-        """Return the selection details of the b-series' suite of `size`, with its distance to the a-series suite."""
-        selection_details = super()._select_suite_details(candidate_pool, size=size)
-        suite_test_problems = candidate_pool.subset(selection_details.benchmark_suite.problem_ids)
+    def _build_suite_selection_details(
+        self, suite_test_problems: CandidatePool, *, edi_bin_info: SuiteEdiBinInfo | None = None
+    ) -> SuiteSelectionDetails:
+        """Return the selection details of the b-series' suite of `suite_test_problems`.
+
+        The details also hold the suite's distance to the a-series suite of the same size.
+        """
         return replace(
-            selection_details,
+            super()._build_suite_selection_details(suite_test_problems, edi_bin_info=edi_bin_info),
             distance_to_a_series_suite=self.compute_distance_to_a_series_suite(suite_test_problems),
         )
 
@@ -226,7 +229,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         vectors[n_candidates:, n_candidate_columns + 1] = 1.0
 
         # --- constants --------------------------
-        # 10 times an upper bound on the distance between 2 candidates is larger than any such distance.
+        # Any distance between 2 candidates lies below 10 times an upper bound on such distances.
         never_nearest_distance = 10.0 * FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool)
         # A candidate at distance 0 from the a-series suite has a separation of 0 in the 2nd term whatever
         # `stand_in_pair_distance` is, so only the positive distances set `stand_in_pair_distance`.
@@ -292,7 +295,9 @@ def contrastive_own_diversity_distance(
     """Return the distance of the 1st term of the b-series' objective between 2 vectors of its max-div problem.
 
     The distance is `never_nearest_distance` when `a` or `b` is a stand-in, and the formula-scaled L1 distance of 2
-    candidates otherwise. A vector's stand-in flag sits in `stand_in_flag_column`.
+    candidates otherwise. A vector's stand-in flag sits in `stand_in_flag_column`. `n_features`,
+    `max_formula_number_length` and `formula_similarity_weight` are the arguments of `formula_scaled_l1_distance` that
+    `FormulaScaledL1Distance.build_max_div_metric_params` returns for the candidates.
     """
     if a[stand_in_flag_column] != 0.0 or b[stand_in_flag_column] != 0.0:
         return never_nearest_distance
@@ -304,7 +309,7 @@ def contrastive_own_diversity_distance(
 def contrastive_a_series_suite_distance(
     a: np.ndarray,
     b: np.ndarray,
-    distance_column: int,
+    distance_to_a_series_suite_column: int,
     never_nearest_distance: float,
     stand_in_pair_distance: float,
 ) -> float:
@@ -314,16 +319,16 @@ def contrastive_a_series_suite_distance(
 
     - `stand_in_pair_distance` for the 2 stand-ins;
     - the candidate's distance to the a-series suite for 1 candidate and 1 stand-in: the sum of the 2 vectors' values
-      in `distance_column`, where a stand-in holds 0;
+      in `distance_to_a_series_suite_column`, where a stand-in holds 0;
     - `never_nearest_distance` for 2 candidates.
 
-    A vector's stand-in flag sits in the column after `distance_column`.
+    A vector's stand-in flag sits in the column after `distance_to_a_series_suite_column`.
     """
-    is_a_stand_in = a[distance_column + 1] != 0.0
-    is_b_stand_in = b[distance_column + 1] != 0.0
+    is_a_stand_in = a[distance_to_a_series_suite_column + 1] != 0.0
+    is_b_stand_in = b[distance_to_a_series_suite_column + 1] != 0.0
     if is_a_stand_in and is_b_stand_in:
         return stand_in_pair_distance
     elif is_a_stand_in or is_b_stand_in:
-        return a[distance_column] + b[distance_column]
+        return a[distance_to_a_series_suite_column] + b[distance_to_a_series_suite_column]
     else:
         return never_nearest_distance

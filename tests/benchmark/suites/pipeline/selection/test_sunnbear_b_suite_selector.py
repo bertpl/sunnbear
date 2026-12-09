@@ -67,7 +67,8 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
 
     The 1st and the 2nd distance are:
 
-    - 3/e and the constant 50, for 2 candidates of formula 99.1 at 0 and 3;
+    - 3/e and the constant 50, for 2 candidates of formula 99.1 at 0 and 3: their L1 distance of 3 times the formula
+      scale factor exp(-1) of 2 equal formulas;
     - 50 and the candidate's distance to the a-series suite, for a candidate and a stand-in;
     - 50 and the constant 0.125, for the 2 stand-ins."""
     # --- arrange ----------------------
@@ -75,15 +76,15 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
     other_candidate = np.array([3.0, 99.0, 1.0, 2.0, 0.25, 0.0])
     stand_in = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
     own_diversity_params = (1, 2, 1.0, 5, 50.0)
-    distance_to_a_series_params = (4, 50.0, 0.125)
+    a_series_suite_params = (4, 50.0, 0.125)
 
     # --- act --------------------------
     own_diversity_distances = [
         contrastive_own_diversity_distance(a, b, *own_diversity_params)
         for a, b in ((candidate, other_candidate), (candidate, stand_in), (stand_in, candidate), (stand_in, stand_in))
     ]
-    distances_to_a_series_suite = [
-        contrastive_a_series_suite_distance(a, b, *distance_to_a_series_params)
+    a_series_suite_distances = [
+        contrastive_a_series_suite_distance(a, b, *a_series_suite_params)
         for a, b in (
             (candidate, other_candidate),
             (candidate, stand_in),
@@ -94,7 +95,7 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
 
     # --- assert -----------------------
     assert own_diversity_distances == pytest.approx([3 / np.e, 50.0, 50.0, 50.0], rel=1e-12)
-    assert distances_to_a_series_suite == [50.0, 0.75, 0.25, 0.125]
+    assert a_series_suite_distances == [50.0, 0.75, 0.25, 0.125]
 
 
 def test_the_diversity_score_is_the_geomean_of_the_own_diversity_and_the_distance_to_the_a_series_suite():
@@ -124,13 +125,14 @@ def test_the_diversity_score_is_the_geomean_of_the_own_diversity_and_the_distanc
 
 @pytest.mark.only_with_numba_jit
 def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict():
-    """Of 40 candidates with random features, of 3 formulas, max-div scores the selection of the first 8 and the 2
-    stand-ins, for an a-series suite of 8 other test problems.
+    """The pool holds 40 candidates of 3 formulas with random features, and the a-series suite holds 8 other test
+    problems. max-div scores the selection of the first 8 candidates and the 2 stand-ins.
 
     Each term of the score is a geometric mean over the 10 selected items: the 8 separations of the candidates, and
-    the stand-ins' constant twice. The candidates' separations give the suite's own diversity and its distance to the
-    a-series suite, which the selector computes outside max-div. The 2 constants are 10 times the sum of the features'
-    ranges, and half the smallest distance of a candidate to the a-series suite."""
+    the stand-ins' constant twice.
+
+    The candidates' separations give the suite's own diversity and its distance to the a-series suite, which the
+    selector computes outside max-div."""
     # --- arrange ----------------------
     rng = np.random.default_rng(seed=12)
     formula_ids = [("f99.1", "f99.2", "f1.2.3")[idx % 3] for idx in range(48)]

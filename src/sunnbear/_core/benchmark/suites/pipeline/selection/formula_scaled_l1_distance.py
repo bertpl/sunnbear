@@ -80,7 +80,7 @@ class FormulaScaledL1Distance:
 
         They are the number of features, the length of the pool's longest formula number, and
         `FORMULA_SIMILARITY_WEIGHT`. A distance that calls `formula_scaled_l1_distance` on the vectors of
-        `build_max_div_inputs` passes them on.
+        `build_max_div_inputs` passes these 3 arguments on to it.
         """
         max_formula_number_length = max(
             len(problem_id.formula_number) for problem_id in candidate_pool.feature_matrix.problem_ids

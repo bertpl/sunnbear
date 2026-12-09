@@ -142,8 +142,8 @@ class SuiteSelector(ABC):
 
         Raises:
             ValueError: If `candidate_pool` holds fewer than `selection_size` candidates.
-            PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search with
-                items beyond the candidates leaves 1 of those items out.
+            PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search
+                with items beyond the candidates leaves 1 of those items out and selects a candidate in its place.
         """
         problem_ids = candidate_pool.feature_matrix.problem_ids
         if len(problem_ids) < selection_size:
@@ -188,8 +188,8 @@ class SuiteSelector(ABC):
         max-div scores the selection that holds all candidates without searching, so the score equals the score that
         the search of `select_diverse_problem_ids` assigns to a selection of exactly these candidates.
 
-        A selector whose max-div problem holds items beyond the candidates must override this method, because this
-        selection leaves those items out.
+        A selector whose max-div problem holds items beyond the candidates must override this method, because the
+        selection of all candidates leaves those items out.
         """
         n_candidates = len(candidate_pool.feature_matrix.problem_ids)
         max_div_problem = self._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
