@@ -18,14 +18,13 @@ from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, QuotaFulfillment
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, QuotaFulfillment, SuiteSelectionDetails
 from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
     CharacterizationResults,
     IntervalBounds,
     PipelineState,
     PipelineStateStorage,
-    SuiteSelectionDetails,
 )
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls

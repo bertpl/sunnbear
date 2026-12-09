@@ -19,12 +19,11 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     FeatureMatrix,
 )
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
     IntervalBounds,
     PipelineState,
-    SuiteSelectionDetails,
 )
 from sunnbear._core.problems.core import CRange, ProblemId
 

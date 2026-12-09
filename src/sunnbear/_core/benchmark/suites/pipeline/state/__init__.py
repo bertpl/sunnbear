@@ -25,5 +25,5 @@ from .accessors import (
 from .build_details import BenchmarkSuitesBuildDetails
 from .candidate_registry import CandidateDrop, CandidateRegistry
 from .pipeline_state import PipelineState
-from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails
+from .stage_information import CharacterizationResults, IntervalBounds
 from .storage import PipelineStateStorage

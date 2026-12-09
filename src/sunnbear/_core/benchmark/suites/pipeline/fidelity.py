@@ -29,11 +29,11 @@ class PipelineFidelity(Enum):
     whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the same name.
 
     A setting belongs to the fidelity only when it sets how much work a stage does. The selection rules, such as the
-    objective of `select_diverse_problem_ids`, are the same at every fidelity.
+    objective of each `SuiteSelector`, are the same at every fidelity.
 
     Attributes:
         characterization_settings: The `CharacterizationSettings` of `CharacterizationStage`.
-        selection_iterations_per_candidate: The `iterations_per_candidate` of `select_diverse_problem_ids`.
+        selection_iterations_per_candidate: The `iterations_per_candidate` of each `SuiteSelector`.
     """
 
     HIGH = (

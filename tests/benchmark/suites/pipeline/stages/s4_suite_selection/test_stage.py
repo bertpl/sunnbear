@@ -13,8 +13,7 @@
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems;
 - the stage records max-div's iterations per candidate and seed in its parameters;
-- the stage reports its progress in candidate iterations, whose total its last search completes;
-- the stage declares 1 selection spec per built-in series, in the order of the series.
+- the stage reports its progress in candidate iterations, whose total its last search completes.
 """
 
 from collections import Counter
@@ -31,13 +30,10 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     DifficultyTier,
     QuotaFulfillment,
-    compute_diversity_score,
+    SunnbearASuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
-from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import (
-    _SERIES_SELECTION_SPECS,
-    CANDIDATE_ITERATIONS_UNIT,
-)
+from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import CANDIDATE_ITERATIONS_UNIT
 from sunnbear._core.benchmark.suites.pipeline.state import BenchmarkSuitesBuildDetails
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -197,13 +193,14 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     assert Counter(drop.reason for drop in drops if drop is not None) == {"not_in_any_suite": 32}
     assert build_details.suite_tier_counts().select("n_candidates_a", "n_candidates_d").rows() == [(16, 16), (16, 16)]
     results = build_details.characterization_results()
+    selector = SunnbearASuiteSelector(seed=0, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
     for selection_details in all_selection_details.values():
         suite_pool = CandidatePool.from_feature_matrix(
             results.build_scaled_feature_matrix(selection_details.benchmark_suite.problem_ids),
             edis=results.edis,
             n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
         )
-        assert selection_details.diversity == compute_diversity_score(suite_pool) > 0.0
+        assert selection_details.diversity == selector.compute_diversity_score(suite_pool) > 0.0
     _check_series_and_quotas(build_details)
 
 
@@ -300,9 +297,3 @@ def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done(
     expected_total = sum(_ITERATIONS_PER_CANDIDATE * n**2 for n in (160, 160, 140, 128))
     assert stage_progress.unit == CANDIDATE_ITERATIONS_UNIT
     assert (stage_progress.n_units_done, stage_progress.n_units_total) == (expected_total, expected_total)
-
-
-def test_the_stage_declares_a_selection_spec_per_built_in_series():
-    """`_SERIES_SELECTION_SPECS` holds 1 spec per built-in series, in the order of `BUILT_IN_SERIES`."""
-    # --- act / assert -----------------
-    assert tuple(spec.series for spec in _SERIES_SELECTION_SPECS) == BUILT_IN_SERIES

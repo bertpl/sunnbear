@@ -1,38 +1,38 @@
-"""These tests check the diverse selection of `CandidatePool` candidates by max-div:
+"""These tests check `SuiteSelector` and its subclasses, which select the suites of a series by max-div:
 
 - `select_diverse_problem_ids` records a quota that max-div's selection misses, and stops the pipeline when the
   selection misses a required candidate;
 - with required candidates, its selection holds all of them, and the others meet the quotas;
 - when a group holds fewer candidates than its quota, max-div returns a full selection that comes closest to the quotas;
 - 2 calls of `select_diverse_problem_ids` with the same arguments select the same candidates;
-- `select_diverse_problem_ids` refuses a pool too small for the selection;
+- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
 - `compute_diversity_score` gives the geometric mean of the candidates' separations under both distances;
-- the distance over the feature columns is the L1 distance that leaves the EDI column out.
+- the distance over the feature columns is the L1 distance that leaves the EDI column out;
+- a selector searches its largest suite among the series' candidates, and each smaller suite among the members of the
+  next larger one;
+- the pub-series' selector keeps only the candidates of category 1;
+- each built-in series has 1 selector class.
 """
 
-from fractions import Fraction
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     DifficultyTier,
-    DifficultyTierCandidateGroup,
+    PublicationsSuiteSelector,
     QuotaFulfillment,
-    ShareQuota,
-    compute_diversity_score,
-    select_diverse_problem_ids,
+    SunnbearASuiteSelector,
+    SunnbearBSuiteSelector,
 )
-from sunnbear._core.benchmark.suites.pipeline.selection.diverse_selection import l1_distance_over_leading_columns
+from sunnbear._core.benchmark.suites.pipeline.selection.suite_selector import l1_distance_over_leading_columns
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 
-_DIFFICULTY_TIER_QUOTAS = tuple(
-    ShareQuota.exactly(DifficultyTierCandidateGroup(tiers=(tier,)), Fraction(1, 4)) for tier in DifficultyTier
-)
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
 # are enough to meet every quota that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
@@ -62,6 +62,13 @@ class _FirstCandidatesSolverBuilder:
         return SimpleNamespace(i_selected=list(range(self.max_div_problem.k)))
 
 
+def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSelector:
+    """Return a selector of the a-series, whose quotas give each difficulty tier a quarter of a selection."""
+    return SunnbearASuiteSelector(
+        seed=seed, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE, on_search_finish=on_search_finish
+    )
+
+
 def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
     """Return a pool of 1 example candidate per EDI of `edis`, with random features in 4 columns."""
     rng = np.random.default_rng(seed=seed)
@@ -82,18 +89,15 @@ def test_a_selection_that_misses_a_quota_records_the_miss(monkeypatch):
     """
     # --- arrange ----------------------
     monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.diverse_selection.ParallelMaxDivSolverBuilder",
+        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
         _FirstCandidatesSolverBuilder,
     )
     pool = _example_pool([5.0] * 16 + [15.0] * 6 + [30.0] * 6, seed=5)
 
     # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = select_diverse_problem_ids(
+    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
         pool,
         selection_size=16,
-        quotas=_DIFFICULTY_TIER_QUOTAS,
-        seed=1,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -109,7 +113,7 @@ def test_a_selection_that_misses_a_required_candidate_stops_the_pipeline(monkeyp
     after the selection stops the pipeline, and the message counts the missed candidates."""
     # --- arrange ----------------------
     monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.diverse_selection.ParallelMaxDivSolverBuilder",
+        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
         _FirstCandidatesSolverBuilder,
     )
     pool = _example_pool([5.0] * 6 + [15.0] * 6 + [30.0] * 6 + [60.0] * 6 + [5.0] * 8, seed=5)
@@ -117,13 +121,10 @@ def test_a_selection_that_misses_a_required_candidate_stops_the_pipeline(monkeyp
 
     # --- act / assert -----------------
     with pytest.raises(PipelineStopError, match=r"^The selection misses 8 of the 8 required candidates\.$"):
-        select_diverse_problem_ids(
+        _a_series_selector(seed=1).select_diverse_problem_ids(
             pool,
             selection_size=16,
-            quotas=_DIFFICULTY_TIER_QUOTAS,
             required_problem_ids=required_problem_ids,
-            seed=1,
-            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         )
 
 
@@ -138,13 +139,10 @@ def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_ov
     required_problem_ids = pool.feature_matrix.problem_ids[:16]
 
     # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = select_diverse_problem_ids(
+    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
         pool,
         selection_size=16,
-        quotas=_DIFFICULTY_TIER_QUOTAS,
         required_problem_ids=required_problem_ids,
-        seed=1,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -165,12 +163,9 @@ def test_2_selections_with_the_same_arguments_are_the_same():
 
     # --- act --------------------------
     selections = [
-        select_diverse_problem_ids(
+        _a_series_selector(seed=3).select_diverse_problem_ids(
             pool,
             selection_size=16,
-            quotas=_DIFFICULTY_TIER_QUOTAS,
-            seed=3,
-            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         )
         for _ in range(2)
     ]
@@ -187,12 +182,9 @@ def test_a_group_with_too_few_candidates_misses_its_quota_and_the_selection_stay
     pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 3, seed=9)
 
     # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = select_diverse_problem_ids(
+    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
         pool,
         selection_size=16,
-        quotas=_DIFFICULTY_TIER_QUOTAS,
-        seed=1,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )
 
     # --- assert -----------------------
@@ -211,13 +203,8 @@ def test_a_pool_too_small_for_the_selection_is_refused():
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"^A pool of 12 candidates that are not required cannot fill a selection"):
-        select_diverse_problem_ids(
-            pool,
-            selection_size=16,
-            quotas=(),
-            required_problem_ids=pool.feature_matrix.problem_ids[:8],
-            seed=1,
-            iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
+        _a_series_selector(seed=1).select_diverse_problem_ids(
+            pool, selection_size=16, required_problem_ids=pool.feature_matrix.problem_ids[:8]
         )
 
 
@@ -242,7 +229,7 @@ def test_the_diversity_score_is_the_geomean_of_the_separations_under_both_distan
     )
 
     # --- act / assert -----------------
-    assert compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
+    assert _a_series_selector(seed=1).compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
 
 
 def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
@@ -257,3 +244,67 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
 
     # --- assert -----------------------
     assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)
+
+
+def test_a_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
+    """A selector calls `on_search_finish` once per search, with the number of candidates of the search's pool."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(
+        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
+        _FirstCandidatesSolverBuilder,
+    )
+    pool = _example_pool([5.0] * 28, seed=5)
+    finished_search_candidate_counts = []
+
+    # --- act --------------------------
+    _a_series_selector(seed=1, on_search_finish=finished_search_candidate_counts.append).select_diverse_problem_ids(
+        pool, selection_size=16
+    )
+
+    # --- assert -----------------------
+    assert finished_search_candidate_counts == [28]
+
+
+@pytest.mark.parametrize(
+    "selector_cls, n_series_candidates, largest_suite_size, candidate_counts_expected",
+    [
+        pytest.param(SunnbearASuiteSelector, 300, 64, [300], id="smallest_size_only"),
+        pytest.param(SunnbearBSuiteSelector, 9999, 256, [9999, 256, 128], id="3_sizes"),
+        pytest.param(PublicationsSuiteSelector, 140, 128, [140, 128], id="pub_series"),
+    ],
+)
+def test_a_selector_searches_each_smaller_suite_among_the_members_of_the_next_larger_one(
+    selector_cls, n_series_candidates, largest_suite_size, candidate_counts_expected
+):
+    """The largest suite is searched among the series' candidates, and the suite of each smaller size that the series
+    declares among as many candidates as the next larger suite holds."""
+    # --- act / assert -----------------
+    assert (
+        selector_cls.list_search_candidate_counts(
+            n_series_candidates=n_series_candidates, largest_suite_size=largest_suite_size
+        )
+        == candidate_counts_expected
+    )
+
+
+def test_the_pub_series_selector_keeps_only_the_candidates_of_category_1():
+    """Of 5 candidates of formula 99.1 and 3 of category 1, the pool of the pub-series holds the 3, in their order,
+    and the pool of the a-series holds all 8."""
+    # --- arrange ----------------------
+    problem_ids = example_problem_ids(5) + example_problem_ids(3, category_number=1, formula_index=900)
+    pool = CandidatePool(
+        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=np.zeros((8, 2))),
+        edis=np.full(8, 5.0),
+        n_bisection_fevals=40,
+    )
+
+    # --- act / assert -----------------
+    assert PublicationsSuiteSelector.build_series_pool(pool).feature_matrix.problem_ids == tuple(problem_ids[5:])
+    assert SunnbearASuiteSelector.build_series_pool(pool) is pool
+
+
+def test_each_built_in_series_has_1_selector_class():
+    """The 3 selector classes select the suites of the 3 built-in series, 1 class per series."""
+    # --- act / assert -----------------
+    selector_classes = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
+    assert tuple(selector_cls.series for selector_cls in selector_classes) == BUILT_IN_SERIES

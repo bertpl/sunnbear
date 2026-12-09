@@ -1,7 +1,6 @@
 """This package selects the pipeline's suites: the most diverse candidates under quotas on groups of candidates.
 
-Suite selection selects every benchmark suite of the pipeline with the parts below, so that every suite is selected by
-the same objective in the same feature space:
+Suite selection selects every benchmark suite of the pipeline with the parts below:
 
 - `DifficultyTier`, which buckets a candidate by its empirical difficulty index (EDI), in `difficulty_tier`;
 - `CandidatePool`, the input candidates of a selection, in `candidate_pool`;
@@ -13,12 +12,16 @@ the same objective in the same feature space:
 - `CountQuota`, a `ShareQuota` turned into the smallest and the largest count of 1 selection, in `count_quota`;
 - `QuotaFulfillment`, which records a quota's smallest and largest count and the number of selected candidates that
   count toward it, in `quota_fulfillment`;
-- `select_diverse_problem_ids`, which selects the most diverse candidates of a `CandidatePool` by max-div under
-  `ShareQuota`s, in `diverse_selection`;
-- `compute_diversity_score`, which scores a set of candidates by the objective of `select_diverse_problem_ids`, in
-  `diverse_selection`;
-- `compute_search_iterations_per_worker`, which returns the budget of iterations of each max-div worker in 1 search
-  of `select_diverse_problem_ids`, in `diverse_selection`.
+- `SuiteSelectionDetails`, which records how 1 suite was selected, in `suite_selection_details`;
+- `SuiteSelector`, the base class of the selectors, which each select the suites of 1 series by max-div, in
+  `suite_selector`, with its subclasses:
+  - `SunnbearSuiteSelector`, the base class of the selectors of the a-series and the b-series, with a quota per
+    difficulty tier, in `sunnbear_suite_selector`;
+  - `SunnbearASuiteSelector`, for the a-series, in `sunnbear_a_suite_selector`;
+  - `SunnbearBSuiteSelector`, for the b-series, which shares no test problem with the a-series, in
+    `sunnbear_b_suite_selector`;
+  - `PublicationsSuiteSelector`, for the pub-series, which holds only published test problems, in
+    `publications_suite_selector`.
 
 This package imports nothing from the packages `state` and `stages` beside it, which import from this package.
 """
@@ -27,6 +30,11 @@ from .candidate_group import CandidateGroup, DifficultyTierCandidateGroup, Formu
 from .candidate_pool import CandidatePool
 from .count_quota import CountQuota
 from .difficulty_tier import DifficultyTier
-from .diverse_selection import compute_diversity_score, compute_search_iterations_per_worker, select_diverse_problem_ids
+from .publications_suite_selector import PublicationsSuiteSelector
 from .quota_fulfillment import QuotaFulfillment
 from .share_quota import ShareQuota
+from .suite_selection_details import SuiteSelectionDetails
+from .suite_selector import SuiteSelector
+from .sunnbear_a_suite_selector import SunnbearASuiteSelector
+from .sunnbear_b_suite_selector import SunnbearBSuiteSelector
+from .sunnbear_suite_selector import SunnbearSuiteSelector

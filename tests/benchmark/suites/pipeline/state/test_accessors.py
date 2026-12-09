@@ -10,12 +10,11 @@ import pytest
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
 from sunnbear._core.benchmark.suites.pipeline.state import (
     IntervalBounds,
     PipelineState,
     PipelineStateAccessor,
-    SuiteSelectionDetails,
 )
 from sunnbear._core.problems.core import CRange
 from tests.benchmark.suites.pipeline.example_states import (

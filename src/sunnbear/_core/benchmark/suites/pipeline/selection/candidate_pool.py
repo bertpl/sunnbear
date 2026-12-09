@@ -1,4 +1,4 @@
-"""`CandidatePool` holds the input candidates of `select_diverse_problem_ids`."""
+"""`CandidatePool` holds the input candidates of a `SuiteSelector`."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
