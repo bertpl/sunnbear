@@ -4,9 +4,11 @@ Both series spread each suite over the range of difficulties with the suite's ED
 describes: a suite of size N holds 1 test problem in each of its N bins, where its pool allows.
 
 Their objective is the geometric mean separation under the formula-scaled L1 distance of `FormulaScaledL1Distance`:
-the L1 distance between the scaled feature vectors, in which every feature block has a mean pairwise L1 distance of 1,
-made smaller for 2 test problems of related formulas. A selected candidate's separation is its distance to the
-nearest other selected candidate. The candidates' EDIs enter a selection only through the bins.
+the L1 distance between the scaled feature vectors, made smaller for 2 test problems of related formulas. In the
+scaled feature vectors, every feature block has a mean pairwise L1 distance of 1.
+
+A selected candidate's separation is its distance to the nearest other selected candidate. The candidates' EDIs enter
+a selection only through the bins.
 
 The geometric mean weighs every selected candidate's separation equally. A statistic that weighs the smallest
 separations more would let the bins whose candidates lie closest together decide the selection.

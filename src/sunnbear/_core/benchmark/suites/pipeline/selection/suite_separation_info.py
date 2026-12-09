@@ -17,7 +17,7 @@ class SuiteSeparationInfo:
     """A `SuiteSeparationInfo` holds the separation of each test problem of a suite, and the suite's diversities.
 
     A test problem's separation is its distance to the nearest other test problem of the suite. A small separation
-    shows where the suite is crowded, so where other candidates would add the most.
+    shows where the suite is crowded, so where a different candidate would raise the suite's diversity the most.
 
     The 2 distances are the L1 distance between the scaled feature vectors, and the formula-scaled L1 distance of
     `FormulaScaledL1Distance`. The info needs no selection: `from_candidate_pool` computes it for any set of test
@@ -34,15 +34,12 @@ class SuiteSeparationInfo:
 
     @property
     def l1_diversity(self) -> float:
-        """The geometric mean of `l1_separations`."""
+        """Return the geometric mean of `l1_separations`."""
         return self._compute_geometric_mean(self.l1_separations)
 
     @property
     def formula_scaled_l1_diversity(self) -> float:
-        """The geometric mean of `formula_scaled_l1_separations`.
-
-        The searches of the a-series and the b-series maximize this value over the selected candidates.
-        """
+        """Return the geometric mean of `formula_scaled_l1_separations`."""
         return self._compute_geometric_mean(self.formula_scaled_l1_separations)
 
     def to_json_values(self) -> dict[str, Any]:
@@ -75,7 +72,7 @@ class SuiteSeparationInfo:
             raise ValueError(f"Separations need 2 or more test problems; the pool holds {n_candidates}.")
         else:
             l1_distances = FormulaScaledL1Distance.compute_l1_distances(candidate_pool, candidate_pool)
-            formula_scaled_l1_distances = l1_distances * FormulaScaledL1Distance.compute_formula_scale_factors(
+            formula_scaled_l1_distances = FormulaScaledL1Distance.compute_formula_scaled_l1_distances(
                 candidate_pool, candidate_pool
             )
             # A test problem's distance to itself is 0, and must not count as its separation.

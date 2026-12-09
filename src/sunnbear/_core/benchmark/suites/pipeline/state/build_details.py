@@ -11,8 +11,9 @@ Each consumer builds what it needs from the read methods, which return:
 
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
-- tables that count the drops and the incorrect solves, list the rejections per formula, and count each suite's test
-  problems per difficulty tier, its EDI bins without a candidate and without a test problem, and its diversities.
+- tables that count the drops and the incorrect solves, list the rejections per formula, count each suite's test
+  problems per difficulty tier and its EDI bins without a candidate and without a test problem, and give each suite's
+  diversities and how its test problems spread over formulas and families.
 
 The build details convert themselves to files and back, and say whether they still fit the installed sunnbear's test
 problems.
@@ -342,7 +343,7 @@ class BenchmarkSuitesBuildDetails:
         - ``suite_name`` and ``series_id``;
         - ``l1_diversity`` and ``formula_scaled_l1_diversity``, the 2 diversities of the suite's `SuiteSeparationInfo`;
         - ``n_formulas`` and ``n_families``, the numbers of formulas and of families among the suite's test problems,
-          where `FormulaTaxonomyNode.family_number_of` gives a formula's family;
+          where `FormulaTaxonomyNode.compute_family_number` gives a formula's family;
         - ``max_n_test_problems_per_formula`` and ``max_n_test_problems_per_family``, the largest number of the suite's
           test problems that share 1 formula, and that share 1 family.
 
@@ -359,7 +360,7 @@ class BenchmarkSuitesBuildDetails:
                     suite = selection_details.benchmark_suite
                     formula_counts = Counter(problem_id.formula_number for problem_id in suite.problem_ids)
                     family_counts = Counter(
-                        FormulaTaxonomyNode.family_number_of(problem_id.formula_number)
+                        FormulaTaxonomyNode.compute_family_number(problem_id.formula_number)
                         for problem_id in suite.problem_ids
                     )
                     rows.append(

@@ -28,7 +28,7 @@ def _example_pool(formula_ids: list[str], features: list[float]) -> CandidatePoo
 
 
 def test_the_separations_follow_both_distances_and_the_diversities_are_their_geometric_means():
-    """4 test problems lie at 0, 1, 3 and 7 on 1 feature; the first 2 share a formula, and the others are of 2 other
+    """The 4 test problems lie at 0, 1, 3 and 7 on 1 feature; the first 2 share a formula, and the others are of 2 other
     categories.
 
     Their L1 separations are 1, 1, 2 and 4. Under the formula-scaled L1 distance, the first 2 lie at 0.5 from each
@@ -47,7 +47,7 @@ def test_the_separations_follow_both_distances_and_the_diversities_are_their_geo
 
 
 def test_2_test_problems_at_distance_0_give_a_diversity_of_0():
-    """2 of 3 test problems share their feature value, so their separations are 0, and so are both diversities."""
+    """Of 3 test problems, 2 share their feature value, so their separations are 0, and so are both diversities."""
     # --- act --------------------------
     separation_info = SuiteSeparationInfo.from_candidate_pool(_example_pool(["f99.1"] * 3, [0.0, 0.0, 2.0]))
 

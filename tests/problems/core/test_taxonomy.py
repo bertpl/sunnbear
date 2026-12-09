@@ -24,7 +24,7 @@ def test_parse_number_rejects_invalid(text):
 
 
 # ==================================================================================================
-#  FormulaTaxonomyNode.compute_formula_similarity / family_number_of
+#  FormulaTaxonomyNode.compute_formula_similarity / compute_family_number
 # ==================================================================================================
 @pytest.mark.parametrize(
     "formula_number, other_formula_number, similarity_expected",
@@ -54,7 +54,7 @@ def test_the_formula_similarity_is_the_shared_leading_elements_over_the_longer_l
 def test_the_family_of_a_formula_is_the_first_2_elements_of_its_number(formula_number, family_number):
     """A formula's family number holds the first 2 elements of the formula's number."""
     # --- act / assert -----------------
-    assert FormulaTaxonomyNode.family_number_of(formula_number) == family_number
+    assert FormulaTaxonomyNode.compute_family_number(formula_number) == family_number
 
 
 # ==================================================================================================
