@@ -4,7 +4,8 @@
 - the build details give only the information of the finished stages;
 - they count the drops and the incorrect solves, and give each config's geometric mean of function evaluations per
   candidate;
-- they list the rejections per formula, and give each suite's number of test problems and quota per difficulty tier;
+- they list the rejections per formula, and give, per difficulty tier, each suite's number of test problems and of EDI
+  bins without a candidate or without a test problem;
 - the build details that are read back from their own files equal the ones that wrote them;
 - they report the candidates that differ from those of the registered formulas.
 """
@@ -18,7 +19,12 @@ from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import DiversityFeatureFactory
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, QuotaFulfillment, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import (
+    DifficultyTier,
+    EdiBinMapping,
+    SuiteEdiBinInfo,
+    SuiteSelectionDetails,
+)
 from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
     CharacterizationResults,
@@ -72,6 +78,7 @@ def _finished_state() -> PipelineState:
     accessor.set_difficulty_tiers(
         {_PROBLEM_IDS[1]: DifficultyTier.A, _PROBLEM_IDS[2]: DifficultyTier.A, _PROBLEM_IDS[4]: DifficultyTier.B}
     )
+    accessor.set_edi_bin_mapping(EdiBinMapping(edi_lower_end=4.0, edi_upper_end=90.0, n_bisection_fevals=40))
     accessor.drop(_PROBLEM_IDS[2], "not_in_any_suite")
     accessor.set_suite_selection_details(
         [
@@ -79,18 +86,17 @@ def _finished_state() -> PipelineState:
                 benchmark_suite=BenchmarkSuite(
                     series_id="sb-a", name="sb-1a", aliases=("sb-single",), problem_ids=(_PROBLEM_IDS[1],)
                 ),
-                quota_fulfillments=(
-                    QuotaFulfillment(group_label="A", min_count=1, max_count=1, n_selected_in_group=1),
-                    QuotaFulfillment(group_label="B", min_count=0, max_count=0, n_selected_in_group=0),
-                ),
                 diversity=0.5,
+                edi_bin_info=SuiteEdiBinInfo(
+                    suite_size=8,
+                    merged_bin_ranges=((2, 4),),
+                    n_candidates_per_bin=(2, 1, 0, 3, 1, 1, 0, 0),
+                    n_test_problems_per_bin=(1, 0, 0, 2, 1, 1, 0, 0),
+                ),
             ),
             SuiteSelectionDetails(
                 benchmark_suite=BenchmarkSuite(
                     series_id="sb-b", name="sb-1b", aliases=(), problem_ids=(_PROBLEM_IDS[4],)
-                ),
-                quota_fulfillments=(
-                    QuotaFulfillment(group_label="A", min_count=1, max_count=1, n_selected_in_group=0),
                 ),
                 diversity=0.75,
             ),
@@ -216,13 +222,14 @@ def test_the_build_details_give_no_n_fevals_table_before_characterization_finish
         pytest.param(
             _finished_state,
             [
-                ("sb-1a", "sb-a", "A", 1, 1, 1),
-                ("sb-1a", "sb-a", "B", 0, 0, 0),
-                ("sb-1b", "sb-b", "A", 1, 1, 0),
+                ("sb-1a", "sb-a", "A", 2, 0, 1),
+                ("sb-1a", "sb-a", "B", 2, 1, 1),
+                ("sb-1a", "sb-a", "C", 2, 0, 0),
+                ("sb-1a", "sb-a", "D", 2, 2, 2),
             ],
-            id="suites_with_quotas",
+            id="1_suite_with_bins",
         ),
-        pytest.param(lambda: build_finished_state(example_problem_ids(8)), [], id="suites_without_quotas"),
+        pytest.param(lambda: build_finished_state(example_problem_ids(8)), [], id="suites_without_bins"),
         pytest.param(
             lambda: build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(8)),
             None,
@@ -230,11 +237,12 @@ def test_the_build_details_give_no_n_fevals_table_before_characterization_finish
         ),
     ],
 )
-def test_the_build_details_count_each_suites_quotas(build_state, rows_expected):
-    """Each quota of each suite gives 1 row, with the quota's counts and the suite's number of test problems that count
-    toward it; a suite without quotas gives no row, and without a finished suite selection there is no table."""
+def test_the_build_details_count_each_suites_edi_bins_per_tier(build_state, rows_expected):
+    """Each difficulty tier of a suite with bins gives 1 row, with the tier's number of bins, how many of them hold no
+    candidate, and how many hold no test problem; a suite without bins gives no row, and without a finished suite
+    selection there is no table."""
     # --- act --------------------------
-    table = build_state().create_build_details().suite_quota_counts()
+    table = build_state().create_build_details().suite_edi_bin_counts_per_tier()
 
     # --- assert -----------------------
     if rows_expected is None:

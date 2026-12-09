@@ -12,7 +12,7 @@ Each consumer builds what it needs from the read methods, which return:
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
 - tables that count the drops and the incorrect solves, list the rejections per formula, and count each suite's test
-  problems per difficulty tier and per quota.
+  problems per difficulty tier and its EDI bins without a candidate and without a test problem.
 
 The build details convert themselves to files and back, and say whether they still fit the installed sunnbear's test
 problems.
@@ -28,7 +28,7 @@ from typing import Self
 import polars as pl
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
 
 from .candidate_registry import CandidateDrop
@@ -127,6 +127,13 @@ class BenchmarkSuitesBuildDetails:
         Return ``None`` when suite selection did not finish.
         """
         return self._copy_if_finished(PipelineStageId.SUITE_SELECTION, self._storage.difficulty_tiers)
+
+    def edi_bin_mapping(self) -> EdiBinMapping | None:
+        """Return suite selection's `EdiBinMapping`, which gives the EDI bins of the suites, for every suite size.
+
+        Return ``None`` when suite selection did not finish, or when the build details hold no mapping.
+        """
+        return self._copy_if_finished(PipelineStageId.SUITE_SELECTION, self._storage.edi_bin_mapping)
 
     def suite_selection_details(self) -> dict[str, SuiteSelectionDetails] | None:
         """Return suite selection's `SuiteSelectionDetails` of each suite, keyed by the suite's name.
@@ -278,17 +285,17 @@ class BenchmarkSuitesBuildDetails:
                 )
             return pl.DataFrame(rows)
 
-    def suite_quota_counts(self) -> pl.DataFrame | None:
-        """Return 1 row per suite and quota, with how many of the suite's test problems count toward the quota.
+    def suite_edi_bin_counts_per_tier(self) -> pl.DataFrame | None:
+        """Return 1 row per suite and tier, counting its bins without a candidate and those without a test problem.
 
-        The rows follow the order of `suite_selection_details`, and within a suite the order of its quotas; a suite
-        selected without quotas has no row. The columns are:
+        The rows follow the order of `suite_selection_details`, and within a suite the order of `DifficultyTier`; a
+        suite that was selected without bins has no row. The columns are:
 
         - ``suite_name`` and ``series_id``;
-        - ``group_label``, the label of the quota's group of candidates;
-        - ``min_count`` and ``max_count``, the smallest number of the suite's test problems that must count toward the
-          quota, and the largest number that may;
-        - ``n_selected_in_group``, the number of the suite's test problems that count toward the quota.
+        - ``difficulty_tier``, the tier's value;
+        - ``n_bins``, the tier's number of bins in the suite;
+        - ``n_bins_without_candidate``, the number of those bins in which the suite's pool held no candidate;
+        - ``n_bins_without_test_problem``, the number of those bins in which the suite holds no test problem.
 
         Return ``None`` when suite selection did not finish.
         """
@@ -296,23 +303,32 @@ class BenchmarkSuitesBuildDetails:
         if suite_selection_details is None:
             return None
         else:
+            rows = []
+            for selection_details in suite_selection_details.values():
+                edi_bin_info = selection_details.edi_bin_info
+                if edi_bin_info is not None:
+                    n_bins_without_candidate_per_tier = edi_bin_info.count_bins_without_candidate_per_tier()
+                    n_bins_without_test_problem_per_tier = edi_bin_info.count_bins_without_test_problem_per_tier()
+                    rows += [
+                        {
+                            "suite_name": selection_details.benchmark_suite.name,
+                            "series_id": selection_details.benchmark_suite.series_id,
+                            "difficulty_tier": tier.value,
+                            "n_bins": edi_bin_info.n_bins_per_tier,
+                            "n_bins_without_candidate": n_bins_without_candidate_per_tier[tier],
+                            "n_bins_without_test_problem": n_bins_without_test_problem_per_tier[tier],
+                        }
+                        for tier in DifficultyTier
+                    ]
             return pl.DataFrame(
-                [
-                    {
-                        "suite_name": selection_details.benchmark_suite.name,
-                        "series_id": selection_details.benchmark_suite.series_id,
-                        **dataclasses.asdict(fulfillment),
-                    }
-                    for selection_details in suite_selection_details.values()
-                    for fulfillment in selection_details.quota_fulfillments
-                ],
+                rows,
                 schema={
                     "suite_name": pl.String(),
                     "series_id": pl.String(),
-                    "group_label": pl.String(),
-                    "min_count": pl.Int64(),
-                    "max_count": pl.Int64(),
-                    "n_selected_in_group": pl.Int64(),
+                    "difficulty_tier": pl.String(),
+                    "n_bins": pl.Int64(),
+                    "n_bins_without_candidate": pl.Int64(),
+                    "n_bins_without_test_problem": pl.Int64(),
                 },
             )
 
@@ -327,7 +343,7 @@ class BenchmarkSuitesBuildDetails:
         - ``run.json`` holds the ids of the finished stages, and the stage that stopped the run and why, or ``null``
           when no stage stopped it;
         - ``storage.json`` holds the information that is not per candidate: characterization's settings and solver ids,
-          and the `SuiteSelectionDetails` of each suite;
+          suite selection's `EdiBinMapping`, and the `SuiteSelectionDetails` of each suite;
         - each structure of `PipelineStateStorage` that holds information per candidate is 1 Parquet table, named after
           the structure, with 1 row per candidate that the structure covers and the candidate's id in the column
           ``problem_id``. The table ``candidate_registry`` holds every candidate, with the stage and reason of its drop

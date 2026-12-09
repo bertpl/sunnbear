@@ -3,13 +3,15 @@
 - the size of the largest suites of disjoint series is the largest size that each series declares and that,
   multiplied by the number of series, is at most the number of candidates, and the stage stops the pipeline when the
   candidates are too few for 2 suites of the smallest size of the a-series and the b-series;
-- it stores each candidate's tier, selects 2 disjoint largest suites of the a-series and the b-series, and drops the
-  other candidates;
+- it stores each candidate's tier and the run's EDI bin mapping, selects 2 disjoint largest suites of the a-series and
+  the b-series, and drops the other candidates;
 - the pub-series selects its suites from the candidates of category 1 alone, and the stage does not drop the
   candidates of the pub-series' largest suite;
 - where a tier has too few candidates for the largest suites of both the a-series and the b-series, the largest suite
-  of the b-series misses that tier's quota, and its selection details record that the suite misses the quota;
-- each series' smaller suites lie inside its larger ones, and every suite meets its quotas when the candidates allow;
+  of the b-series gets the candidates of that tier that the a-series leaves, and the bins of that suite count those
+  candidates;
+- each series' smaller suites lie inside its larger ones, and every suite holds a quarter of its test problems per
+  tier when the candidates allow;
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems;
 - the stage records max-div's iterations per candidate and seed in its parameters;
@@ -29,7 +31,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracke
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     DifficultyTier,
-    QuotaFulfillment,
+    EdiBinMapping,
     SunnbearASuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
@@ -85,14 +87,15 @@ def _select_suites(
     return state.create_build_details()
 
 
-def _check_series_and_quotas(build_details: BenchmarkSuitesBuildDetails, *, is_every_quota_met: bool = True) -> None:
+def _check_series_and_bins(build_details: BenchmarkSuitesBuildDetails, *, has_a_quarter_per_tier: bool = True) -> None:
     """Check the suites of every series, and that each suite holds the next smaller one of its series:
 
-    - the a-series and the b-series share no test problem, and each of their suites records a quota of a quarter per
-      tier, which counts the suite's test problems of that tier;
-    - each suite of the pub-series holds only candidates of category 1, and records no quota.
+    - the a-series and the b-series share no test problem, and the bins of each of their suites count the suite's
+      test problems;
+    - each suite of the pub-series holds only candidates of category 1, and has no bins.
 
-    With `is_every_quota_met`, also check that every suite meets every quota.
+    With `has_a_quarter_per_tier`, also check that every suite of the a-series and the b-series holds a quarter of its
+    test problems in each difficulty tier.
     """
     difficulty_tiers = build_details.difficulty_tiers()
     all_selection_details = list(build_details.suite_selection_details().values())
@@ -101,24 +104,16 @@ def _check_series_and_quotas(build_details: BenchmarkSuitesBuildDetails, *, is_e
         suite = selection_details.benchmark_suite
         problem_ids_by_series_id[suite.series_id] |= set(suite.problem_ids)
         if suite.series_id == PUB_SERIES.series_id:
-            assert selection_details.quota_fulfillments == ()
+            assert selection_details.edi_bin_info is None
             assert all(
                 PublishedTestProblems.is_ancestor_of(problem_id.formula_number) for problem_id in suite.problem_ids
             )
         else:
-            tier_counts = Counter(difficulty_tiers[problem_id] for problem_id in suite.problem_ids)
-            quota_count = len(suite.problem_ids) // 4
-            assert selection_details.quota_fulfillments == tuple(
-                QuotaFulfillment(
-                    group_label=tier.value,
-                    min_count=quota_count,
-                    max_count=quota_count,
-                    n_selected_in_group=tier_counts[tier],
-                )
-                for tier in DifficultyTier
-            )
-            if is_every_quota_met:
-                assert all(tier_counts[tier] == quota_count for tier in DifficultyTier)
+            edi_bin_info = selection_details.edi_bin_info
+            assert edi_bin_info.suite_size == len(suite.problem_ids) == sum(edi_bin_info.n_test_problems_per_bin)
+            if has_a_quarter_per_tier:
+                tier_counts = Counter(difficulty_tiers[problem_id] for problem_id in suite.problem_ids)
+                assert all(tier_counts[tier] == len(suite.problem_ids) // 4 for tier in DifficultyTier)
     assert not problem_ids_by_series_id[SB_A_SERIES.series_id] & problem_ids_by_series_id[SB_B_SERIES.series_id]
     for selection_details, next_selection_details in pairwise(all_selection_details):
         suite, next_suite = selection_details.benchmark_suite, next_selection_details.benchmark_suite
@@ -176,7 +171,9 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     """Of 160 candidates, 40 of each tier, the stage selects `sb-64a` of the a-series, alias `sb-xsmall`, and `sb-64b`
     of the b-series, and drops the other 32 with the reason `not_in_any_suite`.
 
-    Each suite holds 16 test problems of each tier, and its diversity score is that of its own 64 test problems."""
+    Each suite holds 16 test problems of each tier, and its diversity score is that of its own 64 test problems. The
+    build details hold the run's EDI bin mapping, whose ends are the smallest and the largest EDI of the 160
+    candidates."""
     # --- act --------------------------
     build_details = _select_suites(
         {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
@@ -189,6 +186,10 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
         for name, details in all_selection_details.items()
     ] == [("sb-64a", "sb-a", ("sb-xsmall",)), ("sb-64b", "sb-b", ())]
     assert len(build_details.difficulty_tiers()) == 160
+    edis = np.array(list(build_details.edis().values()))
+    assert build_details.edi_bin_mapping() == EdiBinMapping(
+        edi_lower_end=edis.min(), edi_upper_end=edis.max(), n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS
+    )
     drops = [build_details.drop_of(problem_id) for problem_id in build_details.problem_ids]
     assert Counter(drop.reason for drop in drops if drop is not None) == {"not_in_any_suite": 32}
     assert build_details.suite_tier_counts().select("n_candidates_a", "n_candidates_d").rows() == [(16, 16), (16, 16)]
@@ -200,14 +201,14 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
             n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
         )
         assert selection_details.diversity == SunnbearASuiteSelector.compute_diversity_score(suite_pool) > 0.0
-    _check_series_and_quotas(build_details)
+    _check_series_and_bins(build_details)
 
 
 @pytest.mark.only_with_numba_jit
 def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
-    """Only 24 candidates are of tier D: `sb-64a` takes 16 of them and meets its quotas, so `sb-64b` holds the other 8
-    and misses its quota of D, which its selection details record; the stage's parameters record max-div's iterations
-    per candidate and seed."""
+    """Only 24 candidates are of tier D: `sb-64a` takes 16 of them, so `sb-64b` holds the other 8, and its 16 bins of D
+    form 1 merged bin that counts those 8 candidates; the stage's parameters record max-div's iterations per
+    candidate and seed."""
     # --- arrange ----------------------
     stage = SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
 
@@ -215,19 +216,23 @@ def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     build_details = _select_suites({A: 40, B: 40, C: 56, D: 24}, stage)
 
     # --- assert -----------------------
-    all_selection_details = build_details.suite_selection_details()
-    assert all(f.n_selected_in_group == f.min_count for f in all_selection_details["sb-64a"].quota_fulfillments)
-    b_suite_tier_counts = build_details.suite_tier_counts().filter(pl.col("suite_name") == "sb-64b")
+    suite_tier_counts = build_details.suite_tier_counts()
+    a_suite_tier_counts = suite_tier_counts.filter(pl.col("suite_name") == "sb-64a")
+    b_suite_tier_counts = suite_tier_counts.filter(pl.col("suite_name") == "sb-64b")
+    assert all(a_suite_tier_counts.select(f"n_candidates_{tier.lower()}").item() == 16 for tier in "ABCD")
     assert b_suite_tier_counts.select("n_candidates_d").item() == 8
     assert all(b_suite_tier_counts.select(f"n_candidates_{tier.lower()}").item() >= 16 for tier in "ABC")
-    _check_series_and_quotas(build_details, is_every_quota_met=False)
+    b_suite_edi_bin_info = build_details.suite_selection_details()["sb-64b"].edi_bin_info
+    assert (48, 64) in b_suite_edi_bin_info.merged_bin_ranges
+    assert sum(b_suite_edi_bin_info.n_candidates_per_bin[48:]) == 8
+    _check_series_and_bins(build_details, has_a_quarter_per_tier=False)
     assert stage.parameters == {"iterations_per_candidate": _ITERATIONS_PER_CANDIDATE, "seed": stage.seed}
 
 
 @pytest.mark.only_with_numba_jit
 def test_each_series_nests_its_suites():
     """256 candidates fill 2 series of a suite of 128 and a suite of 64, each smaller suite inside the larger one of
-    its series, and each suite meets its own quotas."""
+    its series, and each suite holds a quarter of its test problems per tier."""
     # --- act --------------------------
     build_details = _select_suites(
         {A: 64, B: 64, C: 64, D: 64}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
@@ -241,7 +246,7 @@ def test_each_series_nests_its_suites():
         ("sb-128b", ()),
         ("sb-64b", ()),
     ]
-    _check_series_and_quotas(build_details)
+    _check_series_and_bins(build_details)
 
 
 @pytest.mark.only_with_numba_jit
@@ -267,7 +272,7 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
     assert Counter(drop.reason for drop in drops if drop is not None) == {
         "not_in_any_suite": 160 - len(kept_problem_id_set)
     }
-    _check_series_and_quotas(build_details)
+    _check_series_and_bins(build_details)
 
 
 def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done():

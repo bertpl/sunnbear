@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add each benchmark suite's EDI bins, with its number of bins without a test problem, to the build details
+
 ### Changed
+
+- Spread the test problems of each benchmark suite of the a-series and the b-series over EDI bins, 1 per bin, in the suite selection of the internal benchmark suite pipeline
 
 ### Deprecated
 
 ### Removed
+
+- Remove `QuotaFulfillment`, `SuiteSelectionDetails.quota_fulfillments` and `BenchmarkSuitesBuildDetails.suite_quota_counts` from `sunnbear.inspect.pipeline`
 
 ### Fixed
 

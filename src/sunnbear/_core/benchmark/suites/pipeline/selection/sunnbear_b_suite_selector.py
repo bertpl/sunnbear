@@ -5,6 +5,7 @@ from collections.abc import Callable, Sequence
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_B_SERIES, BenchmarkSuite
 
 from .candidate_pool import CandidatePool
+from .edi_bin_mapping import EdiBinMapping
 from .suite_selection_details import SuiteSelectionDetails
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
@@ -23,11 +24,12 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     - each smaller suite lies inside the next larger suite of the b-series, so the 2 series share no test problem at
       any size.
 
-    Where a tier has too few candidates for the largest suites of both series, the a-series' suite, which is selected
-    first, meets that tier's quota, and the b-series' suite misses it.
+    A suite of the b-series has the bins of the a-series suite of the same size, because both selectors read the same
+    `EdiBinMapping`. Its merged bins are its own: they follow from the candidates that the a-series' suite leaves.
 
-    max-div then fills the b-series' suite with candidates of other tiers, and the suite's selection details record
-    that it misses the quota.
+    Where a difficulty tier has too few candidates for the largest suites of both series, the a-series' suite, which
+    is selected first, takes a quarter of its test problems from that tier, and the b-series' suite gets the tier's
+    other candidates. max-div then fills the b-series' suite with candidates of other tiers.
     """
 
     series = SB_B_SERIES
@@ -36,6 +38,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         self,
         *,
         a_series_suites: Sequence[BenchmarkSuite],
+        edi_bin_mapping: EdiBinMapping,
         seed: int,
         iterations_per_candidate: int,
         on_search_finish: Callable[[int], None] | None = None,
@@ -43,10 +46,13 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         """Create the selector for a pipeline run whose a-series suites are `a_series_suites`.
 
         `a_series_suites` must hold the a-series suite of each `largest_suite_size` passed to `select_suite_details`,
-        which raises `KeyError` otherwise. `SuiteSelector.__init__` describes the other arguments.
+        which raises `KeyError` otherwise. `SunnbearSuiteSelector.__init__` describes the other arguments.
         """
         super().__init__(
-            seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
+            edi_bin_mapping=edi_bin_mapping,
+            seed=seed,
+            iterations_per_candidate=iterations_per_candidate,
+            on_search_finish=on_search_finish,
         )
         self.a_series_suite_by_size = {len(suite.problem_ids): suite for suite in a_series_suites}
 
