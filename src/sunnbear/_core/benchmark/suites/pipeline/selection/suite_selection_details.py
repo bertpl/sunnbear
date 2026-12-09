@@ -1,11 +1,11 @@
 """`SuiteSelectionDetails` records how suite selection selected 1 benchmark suite."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any, Self
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 
-from .quota_fulfillment import QuotaFulfillment
+from .suite_edi_bin_info import SuiteEdiBinInfo
 
 
 # ==================================================================================================
@@ -19,22 +19,23 @@ class SuiteSelectionDetails:
 
     Attributes:
         benchmark_suite: The selected suite.
-        quota_fulfillments: The `QuotaFulfillment` of each of the suite's quotas; empty for a suite selected without
-            quotas.
-        diversity: The diversity score of the suite's own test problems, which `SuiteSelector.compute_diversity_score`
-            gives.
+        diversity: The diversity score of the suite's own test problems, by the objective of its series, which the
+            `compute_diversity_score` of the series' `SuiteSelector` gives. The series have different objectives, so
+            the scores of 2 series do not compare.
+        edi_bin_info: The suite's EDI bins, with its test problems per bin; ``None`` for a suite that was selected
+            without bins.
     """
 
     benchmark_suite: BenchmarkSuite
-    quota_fulfillments: tuple[QuotaFulfillment, ...]
     diversity: float
+    edi_bin_info: SuiteEdiBinInfo | None = None
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the details as JSON values, 1 key per attribute."""
         return {
             "benchmark_suite": self.benchmark_suite.to_json_values(),
-            "quota_fulfillments": [asdict(fulfillment) for fulfillment in self.quota_fulfillments],
             "diversity": self.diversity,
+            "edi_bin_info": self.edi_bin_info.to_json_values() if self.edi_bin_info is not None else None,
         }
 
     # --------------------------------------------------------------------------
@@ -42,11 +43,17 @@ class SuiteSelectionDetails:
     # --------------------------------------------------------------------------
     @classmethod
     def from_json_values(cls, json_values: dict[str, Any]) -> Self:
-        """Return the details that the output of `to_json_values` holds."""
+        """Return the details that the output of `to_json_values` holds.
+
+        JSON values without the key ``edi_bin_info`` give details without bins.
+        """
+        edi_bin_info_values = json_values.get("edi_bin_info")
+        if edi_bin_info_values is not None:
+            edi_bin_info = SuiteEdiBinInfo.from_json_values(edi_bin_info_values)
+        else:
+            edi_bin_info = None
         return cls(
             benchmark_suite=BenchmarkSuite.from_json_values(json_values["benchmark_suite"]),
-            quota_fulfillments=tuple(
-                QuotaFulfillment(**fulfillment_values) for fulfillment_values in json_values["quota_fulfillments"]
-            ),
             diversity=json_values["diversity"],
+            edi_bin_info=edi_bin_info,
         )

@@ -10,7 +10,7 @@ import pytest
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.benchmark.suites.pipeline.state import (
     IntervalBounds,
     PipelineState,
@@ -34,10 +34,9 @@ def _accessor(stage_id: PipelineStageId) -> PipelineStateAccessor:
 
 
 def _selection_details(series_id: str, name: str, problem_ids: list) -> SuiteSelectionDetails:
-    """Return the selection details of a suite of `problem_ids` that no max-div run selected, with no quotas."""
+    """Return the selection details of a suite of `problem_ids` that no max-div run selected, without bins."""
     return SuiteSelectionDetails(
         benchmark_suite=BenchmarkSuite(series_id=series_id, name=name, aliases=(), problem_ids=tuple(problem_ids)),
-        quota_fulfillments=(),
         diversity=1.0,
     )
 
@@ -73,6 +72,12 @@ _WRITES_OF_EACH_CANDIDATE: dict[str, tuple[PipelineStageId, Callable[[PipelineSt
 # Each entry is an accessor method that registers the candidates or stores information that is not kept per
 # candidate, with the stage whose accessor has the method.
 _OTHER_WRITES: dict[str, tuple[PipelineStageId, Callable[[PipelineStateAccessor, list], None]]] = {
+    "edi_bin_mapping": (
+        PipelineStageId.SUITE_SELECTION,
+        lambda accessor, problem_ids: accessor.set_edi_bin_mapping(
+            EdiBinMapping(edi_lower_end=4.0, edi_upper_end=90.0, n_bisection_fevals=40)
+        ),
+    ),
     "candidates": (
         PipelineStageId.CANDIDATE_GENERATION,
         lambda accessor, problem_ids: accessor.add_candidates(

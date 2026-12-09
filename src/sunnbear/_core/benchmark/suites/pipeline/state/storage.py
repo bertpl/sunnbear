@@ -11,7 +11,7 @@ from typing import Any, Self
 import polars as pl
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, ProblemId
 from sunnbear._core.utils.parquet import parquet_file_content
 
@@ -39,6 +39,7 @@ class PipelineStateStorage:
         c_ranges: Validation's c-range of each valid candidate.
         characterization_results: Characterization's results on the candidates that it keeps.
         difficulty_tiers: Suite selection's difficulty tier of each candidate that it receives.
+        edi_bin_mapping: Suite selection's `EdiBinMapping`, which gives the EDI bins of the run's suites.
         suite_selection_details: Suite selection's `SuiteSelectionDetails` of each suite that it selects, keyed by the
             suite's name, in the order that `SuiteSelectionStateAccessor.set_suite_selection_details` states.
     """
@@ -48,6 +49,7 @@ class PipelineStateStorage:
     c_ranges: dict[ProblemId, CRange] | None = None
     characterization_results: CharacterizationResults | None = None
     difficulty_tiers: dict[ProblemId, DifficultyTier] | None = None
+    edi_bin_mapping: EdiBinMapping | None = None
     suite_selection_details: dict[str, SuiteSelectionDetails] | None = None
 
     def unwritten_structure_names(self, stage_id: PipelineStageId) -> list[str]:
@@ -58,6 +60,7 @@ class PipelineStateStorage:
             PipelineStageId.CHARACTERIZATION: {"characterization_results": self.characterization_results is not None},
             PipelineStageId.SUITE_SELECTION: {
                 "difficulty_tiers": self.difficulty_tiers is not None,
+                "edi_bin_mapping": self.edi_bin_mapping is not None,
                 "suite_selection_details": self.suite_selection_details is not None,
             },
         }
@@ -108,12 +111,17 @@ class PipelineStateStorage:
             characterization_results = self.characterization_results.to_json_values()
         else:
             characterization_results = None
+        if self.edi_bin_mapping is not None:
+            edi_bin_mapping = self.edi_bin_mapping.to_json_values()
+        else:
+            edi_bin_mapping = None
         if self.suite_selection_details is not None:
             suite_selection_details = [details.to_json_values() for details in self.suite_selection_details.values()]
         else:
             suite_selection_details = None
         return {
             "characterization_results": characterization_results,
+            "edi_bin_mapping": edi_bin_mapping,
             "suite_selection_details": suite_selection_details,
         }
 
@@ -135,7 +143,10 @@ class PipelineStateStorage:
     # --------------------------------------------------------------------------
     @classmethod
     def from_files(cls, files: Mapping[str, bytes]) -> Self:
-        """Rebuild the storage from the output of `to_files`."""
+        """Rebuild the storage from the output of `to_files`.
+
+        Files without an EDI bin mapping give a storage without one.
+        """
         json_contents = json.loads(files[_JSON_FILE_NAME])
         storage = cls(
             candidate_registry=CandidateRegistry.from_table(
@@ -156,6 +167,8 @@ class PipelineStateStorage:
                 setattr(
                     storage, name, dict(zip(problem_ids, map(build_value, table.iter_rows(named=True)), strict=True))
                 )
+        if json_contents.get("edi_bin_mapping") is not None:
+            storage.edi_bin_mapping = EdiBinMapping.from_json_values(json_contents["edi_bin_mapping"])
         if json_contents["suite_selection_details"] is not None:
             suite_selection_details = map(
                 SuiteSelectionDetails.from_json_values, json_contents["suite_selection_details"]

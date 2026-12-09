@@ -12,6 +12,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineStopError,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection import (
+    EdiBinMapping,
     PublicationsSuiteSelector,
     SuiteSelector,
     SunnbearASuiteSelector,
@@ -42,7 +43,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     The a-series and the b-series share no test problem, and the pub-series may share test problems with both.
 
     The stage stores each candidate's difficulty tier, which `CandidatePool.difficulty_tiers` derives from the EDI that
-    characterization stored, then runs in 3 steps:
+    characterization stored, and the run's `EdiBinMapping`, whose ends are the smallest and the largest EDI of all
+    candidates. It then runs in 3 steps:
 
     - **the sizes of the largest suites:**
 
@@ -52,12 +54,12 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         number of candidates that `PublicationsSuiteSelector.count_series_candidates` gives; with fewer such
         candidates than the pub-series' smallest size, the pub-series has no suite;
 
-    - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`, and the suite selector of the b-series
-      receives the suites of the a-series;
+    - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`; the suite selectors of the a-series
+      and the b-series receive the run's `EdiBinMapping`, and that of the b-series also the suites of the a-series;
     - **the drops:** the stage drops each candidate that no suite holds; such a candidate is valid, but not kept.
 
     The suites of a run ship only when every series' largest suite has the largest size that its series declares, and
-    every suite meets every quota; the suites of any other run are interim.
+    no suite leaves an EDI bin without a test problem; the suites of any other run are interim.
     """
 
     stage_id = PipelineStageId.SUITE_SELECTION
@@ -82,7 +84,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         worker_pool: WorkerPool,
         progress_tracker: PipelineProgressTracker,
     ) -> None:
-        """Store each candidate's tier, select the suites, drop the other candidates, and store each suite's details.
+        """Store the tiers and the bin mapping, select the suites, drop the other candidates, and store the details.
 
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle. The stage reports its progress to `progress_tracker` in candidate iterations, after each
@@ -106,6 +108,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             )
         candidate_pool = state_accessor.candidate_pool()
         state_accessor.set_difficulty_tiers(candidate_pool.difficulty_tiers)
+        edi_bin_mapping = EdiBinMapping.from_edis(
+            candidate_pool.edis, n_bisection_fevals=candidate_pool.n_bisection_fevals
+        )
+        state_accessor.set_edi_bin_mapping(edi_bin_mapping)
         n_pub_candidates = PublicationsSuiteSelector.count_series_candidates(candidate_pool)
         largest_pub_suite_size = self._choose_largest_suite_size(n_pub_candidates, disjoint_series=(PUB_SERIES,))
         search_candidate_counts = [
@@ -130,13 +136,17 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         seed, iterations_per_candidate = self.seed, self.iterations_per_candidate
         on_search_finish = selection_progress_reporter.record_search_finish
         a_series_selector = SunnbearASuiteSelector(
-            seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
+            edi_bin_mapping=edi_bin_mapping,
+            seed=seed,
+            iterations_per_candidate=iterations_per_candidate,
+            on_search_finish=on_search_finish,
         )
         all_selection_details = a_series_selector.select_suite_details(
             candidate_pool, largest_suite_size=largest_sb_suite_size
         )
         b_series_selector = SunnbearBSuiteSelector(
             a_series_suites=[details.benchmark_suite for details in all_selection_details],
+            edi_bin_mapping=edi_bin_mapping,
             seed=seed,
             iterations_per_candidate=iterations_per_candidate,
             on_search_finish=on_search_finish,

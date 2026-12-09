@@ -19,7 +19,7 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     FeatureMatrix,
 )
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
     IntervalBounds,
@@ -86,7 +86,7 @@ def build_state_before(
     - generation and validation: the interval ``[-1, 1]`` and the c-range `c_range` of each candidate;
     - characterization: the raw features `raw_feature_matrix` (by default those of `example_raw_feature_matrix`) with
       their block scales, the EDIs `edis` (by default 10 for each candidate), and no incorrect solve;
-    - suite selection: each candidate's tier from its EDI, and 2 suites that no max-div run selected, with no quotas
+    - suite selection: each candidate's tier from its EDI, and 2 suites that no max-div run selected, without bins
       and a diversity score of 1: `sb-<size>a` holds the first half of the candidates, rounded down, and
       `sb-<size>b` the others.
     """
@@ -159,10 +159,13 @@ def _write_example_stage_information(
                     for problem_id, edi in edis.items()
                 }
             )
+            accessor.set_edi_bin_mapping(
+                EdiBinMapping.from_edis(np.array(list(edis.values())), n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
+            )
             a_suite_size = len(problem_ids) // 2
             accessor.set_suite_selection_details(
                 [
-                    SuiteSelectionDetails(benchmark_suite=suite, quota_fulfillments=(), diversity=1.0)
+                    SuiteSelectionDetails(benchmark_suite=suite, diversity=1.0)
                     for suite in (
                         BenchmarkSuite(
                             series_id="sb-a",

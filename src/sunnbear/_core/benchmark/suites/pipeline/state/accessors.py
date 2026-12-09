@@ -16,7 +16,12 @@ from typing import ClassVar
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool, DifficultyTier, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import (
+    CandidatePool,
+    DifficultyTier,
+    EdiBinMapping,
+    SuiteSelectionDetails,
+)
 from sunnbear._core.problems.core import CRange, ProblemId
 
 from .candidate_registry import CandidateDrop
@@ -172,7 +177,7 @@ class CharacterizationStateAccessor(PipelineStateAccessor):
 #  SuiteSelectionStateAccessor
 # ==================================================================================================
 class SuiteSelectionStateAccessor(PipelineStateAccessor):
-    """`SuiteSelectionStateAccessor` gives the candidate pool, and takes the tiers and the suites' selection details."""
+    """`SuiteSelectionStateAccessor` gives the candidate pool, and takes the tiers, the bins and the suites' details."""
 
     stage_id = PipelineStageId.SUITE_SELECTION
 
@@ -211,6 +216,15 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
         self._check_not_written(is_written=self._storage.difficulty_tiers is not None)
         self._check_covers(difficulty_tiers.keys(), self.remaining_problem_ids)
         self._storage.difficulty_tiers = self._restrict_to_remaining(difficulty_tiers)
+
+    def set_edi_bin_mapping(self, edi_bin_mapping: EdiBinMapping) -> None:
+        """Store the mapping that gives the EDI bins of the run's suites.
+
+        Raises:
+            ValueError: If the mapping was stored before.
+        """
+        self._check_not_written(is_written=self._storage.edi_bin_mapping is not None)
+        self._storage.edi_bin_mapping = edi_bin_mapping
 
     def set_suite_selection_details(self, suite_selection_details: Sequence[SuiteSelectionDetails]) -> None:
         """Store the selection details of each suite, keyed by the suite's name.

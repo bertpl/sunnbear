@@ -1,10 +1,27 @@
-"""`SunnbearSuiteSelector` is the base class of the selectors of the a-series and the b-series."""
+"""`SunnbearSuiteSelector` is the base class of the selectors of the a-series and the b-series.
 
-from fractions import Fraction
+Both series spread each suite over the range of difficulties with the suite's EDI bins, which `SuiteEdiBinInfo`
+describes: a suite of size N holds 1 test problem in each of its N bins, where its pool allows.
 
-from .candidate_group import DifficultyTierCandidateGroup
-from .difficulty_tier import DifficultyTier
-from .share_quota import ShareQuota
+Their objective is the geometric mean separation under the L1 distance between the scaled feature vectors, in which
+every feature block has a mean pairwise L1 distance of 1. A selected candidate's separation is its distance to the
+nearest other selected candidate. The candidates' EDIs enter a selection only through the bins.
+
+The geometric mean weighs every selected candidate's separation equally. A statistic that weighs the smallest
+separations more would let the bins whose candidates lie closest together decide the selection.
+"""
+
+from collections.abc import Callable, Collection, Sequence
+
+from max_div import Constraint, MaxDivProblem
+from max_div.metrics import DistanceMetric, DiversityMetric
+
+from sunnbear._core.problems.core import ProblemId
+
+from .candidate_pool import CandidatePool
+from .edi_bin_mapping import EdiBinMapping
+from .suite_edi_bin_info import SuiteEdiBinInfo
+from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
 
 
@@ -12,12 +29,119 @@ from .suite_selector import SuiteSelector
 #  SunnbearSuiteSelector
 # ==================================================================================================
 class SunnbearSuiteSelector(SuiteSelector):
-    """A `SunnbearSuiteSelector` selects the suites of the a-series or the b-series, under a quota per difficulty tier.
+    """A `SunnbearSuiteSelector` selects the suites of the a-series or the b-series, 1 test problem per EDI bin.
 
-    Each difficulty tier holds exactly a quarter of every suite, so that each suite spreads its test problems evenly
-    over the range of difficulties.
+    Each suite is selected under the constraints of its `SuiteEdiBinInfo`, which `_build_bin_constraints` lists.
     """
 
-    quotas = tuple(
-        ShareQuota.exactly(DifficultyTierCandidateGroup(tiers=(tier,)), Fraction(1, 4)) for tier in DifficultyTier
-    )
+    def __init__(
+        self,
+        *,
+        edi_bin_mapping: EdiBinMapping,
+        seed: int,
+        iterations_per_candidate: int,
+        on_search_finish: Callable[[int], None] | None = None,
+    ) -> None:
+        """Create the selector for a pipeline run whose EDI bins `edi_bin_mapping` gives.
+
+        `SuiteSelector.__init__` describes the other arguments.
+        """
+        super().__init__(
+            seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
+        )
+        self.edi_bin_mapping = edi_bin_mapping
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    def _select_suite_details(
+        self, candidate_pool: CandidatePool, *, size: int, required_problem_ids: Collection[ProblemId] = ()
+    ) -> SuiteSelectionDetails:
+        """Return the selection details of the series' suite of `size`, selected from `candidate_pool`.
+
+        The selection also holds every candidate of `required_problem_ids`. The suite holds only the selected
+        candidates that are not required, and its bins and their constraints count only those candidates. The suite's
+        diversity score is the score of its own test problems.
+        """
+        required_problem_id_set = set(required_problem_ids)
+        selectable_pool = candidate_pool.subset(
+            [
+                problem_id
+                for problem_id in candidate_pool.feature_matrix.problem_ids
+                if problem_id not in required_problem_id_set
+            ]
+        )
+        edi_bin_info = SuiteEdiBinInfo.from_pool_edis(
+            self.edi_bin_mapping, suite_size=size, pool_edis=selectable_pool.edis
+        )
+        selected_problem_ids = self.select_diverse_problem_ids(
+            candidate_pool,
+            selection_size=size,
+            constraints=self._build_bin_constraints(
+                edi_bin_info, candidate_pool=candidate_pool, selectable_pool=selectable_pool
+            ),
+            required_problem_ids=required_problem_id_set,
+        )
+        suite_pool = candidate_pool.subset(
+            [problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set]
+        )
+        return SuiteSelectionDetails(
+            benchmark_suite=self.series.create_suite(suite_pool.feature_matrix.problem_ids),
+            diversity=self.compute_diversity_score(suite_pool),
+            edi_bin_info=edi_bin_info.with_test_problem_edis(self.edi_bin_mapping, suite_pool.edis),
+        )
+
+    def _build_bin_constraints(
+        self, edi_bin_info: SuiteEdiBinInfo, *, candidate_pool: CandidatePool, selectable_pool: CandidatePool
+    ) -> list[Constraint]:
+        """Return the max-div constraints of the bins `edi_bin_info`, on the rows of `candidate_pool`.
+
+        Only the candidates of `selectable_pool`, which are those of `candidate_pool` that count toward the bins, get
+        constraints:
+
+        - **1 per quota:** a single bin holds exactly 1 selected candidate, and a merged bin exactly its quota; a
+          merged bin with fewer candidates than its quota, which is then a whole difficulty tier, holds all of them;
+        - **1 more per bin that holds candidates inside a merged bin:** the bin holds at least 1 selected candidate,
+          so that a merged bin cannot take its whole quota from 1 of its bins and skip another that holds candidates.
+
+        The constraints of a merged bin and of its bins overlap, which max-div accepts. A bin without candidates gets
+        no constraint, because max-div refuses a constraint on no candidates.
+        """
+        row_index_by_problem_id = candidate_pool.feature_matrix.row_index_by_problem_id
+        bin_indices = self.edi_bin_mapping.bin_indices(selectable_pool.edis, suite_size=edi_bin_info.suite_size)
+        rows_per_bin: list[list[int]] = [[] for _ in range(edi_bin_info.suite_size)]
+        for problem_id, bin_index in zip(selectable_pool.feature_matrix.problem_ids, bin_indices, strict=True):
+            rows_per_bin[bin_index].append(row_index_by_problem_id[problem_id])
+        constraints = []
+        for start, stop in edi_bin_info.list_quota_bin_ranges():
+            quota = stop - start
+            quota_rows = [row for bin_rows in rows_per_bin[start:stop] for row in bin_rows]
+            if quota_rows:
+                constraints.append(
+                    Constraint(int_set=set(quota_rows), min_count=min(quota, len(quota_rows)), max_count=quota)
+                )
+            if quota > 1:
+                constraints += [
+                    Constraint(int_set=set(bin_rows), min_count=1, max_count=len(bin_rows))
+                    for bin_rows in rows_per_bin[start:stop]
+                    if bin_rows
+                ]
+        return constraints
+
+    @staticmethod
+    def _build_max_div_problem(
+        candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
+    ) -> MaxDivProblem:
+        """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
+
+        The problem holds the objective of this module, and max-div receives each candidate's scaled feature vector.
+        """
+        return MaxDivProblem.new(
+            # max-div takes float32 vectors; the lost precision does not affect the output, which holds the selected
+            # candidates, not their vectors.
+            candidate_pool.feature_matrix.values,
+            k=k,
+            distance_metric=DistanceMetric.l1_manhattan(),
+            diversity_metric=DiversityMetric.geomean_separation(),
+            constraints=list(constraints),
+        )

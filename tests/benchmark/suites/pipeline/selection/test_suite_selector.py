@@ -1,16 +1,18 @@
 """These tests check `SuiteSelector` and its subclasses, which select the suites of a series by max-div:
 
-- `select_diverse_problem_ids` records a quota that max-div's selection misses, and stops the pipeline when the
-  selection misses a required candidate;
-- with required candidates, its selection holds all of them, and the others meet the quotas;
-- when a group holds fewer candidates than its quota, max-div returns a full selection that comes closest to the quotas;
-- 2 calls of `select_diverse_problem_ids` with the same arguments select the same candidates;
-- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
-- `compute_diversity_score` gives the geometric mean of the candidates' separations under both distances;
-- the distance over the feature columns is the L1 distance that leaves the EDI column out;
+- `select_diverse_problem_ids` stops the pipeline when the selection misses a required candidate, refuses a pool too
+  small for the selection, and reports each finished search;
+- a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
+  constraints: 1 per quota, and 1 more per bin that holds candidates inside a merged bin;
+- its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
+- the suite of the b-series lies outside the a-series suite, and its bins count only its own candidates;
+- 2 selections with the same arguments select the same suite;
+- the score of the a-series and the b-series is the geometric mean separation under the L1 distance, and the score of
+  the pub-series also holds the separations of the EDIs;
+- the pub-series' distance over the feature columns is the L1 distance that leaves the EDI column out;
 - `list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite, and
   the size of the next larger suite for the search of each smaller suite;
-- the pub-series' selector keeps only the candidates of category 1;
+- the pub-series' selector keeps only the candidates of category 1, and selects without bins;
 - each built-in series has 1 selector class.
 """
 
@@ -24,18 +26,24 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
-    DifficultyTier,
+    EdiBinMapping,
     PublicationsSuiteSelector,
-    QuotaFulfillment,
+    SuiteEdiBinInfo,
     SunnbearASuiteSelector,
     SunnbearBSuiteSelector,
 )
-from sunnbear._core.benchmark.suites.pipeline.selection.suite_selector import l1_distance_over_leading_columns
+from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selector import (
+    l1_distance_over_leading_columns,
+)
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids
 
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
-# are enough to meet every quota that can be met.
+# are enough to meet every constraint that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
+_MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_fevals=40)
+_STAND_IN_SOLVER_BUILDER_PATH = (
+    "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder"
+)
 
 
 class _FirstCandidatesSolverBuilder:
@@ -63,9 +71,12 @@ class _FirstCandidatesSolverBuilder:
 
 
 def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSelector:
-    """Return a selector of the a-series, whose quotas give each difficulty tier a quarter of a selection."""
+    """Return a selector of the a-series, whose suites take their EDI bins from `_MAPPING`."""
     return SunnbearASuiteSelector(
-        seed=seed, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE, on_search_finish=on_search_finish
+        edi_bin_mapping=_MAPPING,
+        seed=seed,
+        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
+        on_search_finish=on_search_finish,
     )
 
 
@@ -79,6 +90,12 @@ def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
         edis=np.array(edis),
         n_bisection_fevals=40,
     )
+
+
+def _example_edis(n_candidates_per_bin: list[int]) -> list[float]:
+    """Return EDIs that put `n_candidates_per_bin` candidates in each of the 64 bins of a suite of 64, bin by bin."""
+    edges = _MAPPING.bin_edges(64)
+    return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin).tolist()
 
 
 def _example_pool_with_published_candidates(n_other_candidates: int, n_published_candidates: int) -> CandidatePool:
@@ -96,118 +113,18 @@ def _example_pool_with_published_candidates(n_other_candidates: int, n_published
     )
 
 
-def test_a_selection_that_misses_a_quota_records_the_miss(monkeypatch):
-    """A stand-in for max-div's solver selects the first 16 of 28 candidates, all of tier A, so the fulfillments record
-    16 candidates of A and none of the other tiers; no candidate is of tier D, so its quota has no constraint.
-
-    max-div itself returns a selection that meets every quota that can be met, so only a stand-in returns this one.
-    """
-    # --- arrange ----------------------
-    monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
-        _FirstCandidatesSolverBuilder,
-    )
-    pool = _example_pool([5.0] * 16 + [15.0] * 6 + [30.0] * 6, seed=5)
-
-    # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
-        pool,
-        selection_size=16,
-    )
-
-    # --- assert -----------------------
-    assert selected_problem_ids == pool.feature_matrix.problem_ids[:16]
-    assert quota_fulfillments == tuple(
-        QuotaFulfillment(group_label=label, min_count=4, max_count=4, n_selected_in_group=n_selected_in_group)
-        for label, n_selected_in_group in (("A", 16), ("B", 0), ("C", 0), ("D", 0))
-    )
-
-
 def test_a_selection_that_misses_a_required_candidate_stops_the_pipeline(monkeypatch):
     """The last 8 of 32 candidates are required, and a stand-in for max-div's solver selects the first 24, so the check
     after the selection stops the pipeline, and the message counts the missed candidates."""
     # --- arrange ----------------------
-    monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
-        _FirstCandidatesSolverBuilder,
-    )
-    pool = _example_pool([5.0] * 6 + [15.0] * 6 + [30.0] * 6 + [60.0] * 6 + [5.0] * 8, seed=5)
-    required_problem_ids = pool.feature_matrix.problem_ids[24:]
+    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    pool = _example_pool([5.0] * 32, seed=5)
 
     # --- act / assert -----------------
     with pytest.raises(PipelineStopError, match=r"^The selection misses 8 of the 8 required candidates\.$"):
         _a_series_selector(seed=1).select_diverse_problem_ids(
-            pool,
-            selection_size=16,
-            required_problem_ids=required_problem_ids,
+            pool, selection_size=16, required_problem_ids=pool.feature_matrix.problem_ids[24:]
         )
-
-
-@pytest.mark.only_with_numba_jit
-def test_a_selection_with_required_candidates_holds_them_and_meets_the_quotas_over_the_others():
-    """Of 64 candidates, 16 are required and the other 48 hold 12 of each tier; max-div's selection holds the 16
-    required candidates and 4 of each tier of the others, so every quota is met."""
-    # --- arrange ----------------------
-    rng = np.random.default_rng(seed=7)
-    edis = [*rng.uniform(4.0, 80.0, size=16), *(edi for edi in (5.0, 15.0, 30.0, 60.0) for _ in range(12))]
-    pool = _example_pool(edis, seed=8)
-    required_problem_ids = pool.feature_matrix.problem_ids[:16]
-
-    # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
-        pool,
-        selection_size=16,
-        required_problem_ids=required_problem_ids,
-    )
-
-    # --- assert -----------------------
-    assert len(selected_problem_ids) == 32
-    assert set(required_problem_ids) <= set(selected_problem_ids)
-    assert quota_fulfillments == tuple(
-        QuotaFulfillment(group_label=tier.value, min_count=4, max_count=4, n_selected_in_group=4)
-        for tier in DifficultyTier
-    )
-
-
-@pytest.mark.only_with_numba_jit
-def test_2_selections_with_the_same_arguments_are_the_same():
-    """Repeating a call with the same seed selects the same candidates, because max-div's workers search on a budget of
-    iterations, so they exchange their best selections at the same iteration counts in both calls."""
-    # --- arrange ----------------------
-    pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 12, seed=10)
-
-    # --- act --------------------------
-    selections = [
-        _a_series_selector(seed=3).select_diverse_problem_ids(
-            pool,
-            selection_size=16,
-        )
-        for _ in range(2)
-    ]
-
-    # --- assert -----------------------
-    assert selections[0] == selections[1]
-
-
-@pytest.mark.only_with_numba_jit
-def test_a_group_with_too_few_candidates_misses_its_quota_and_the_selection_stays_full():
-    """Only 3 of 39 candidates are of tier D, under a quota of 4 in a selection of 16; max-div selects all 3 of them,
-    and fills the other 13 places from the other tiers, each with at least its quota of 4."""
-    # --- arrange ----------------------
-    pool = _example_pool([5.0] * 12 + [15.0] * 12 + [30.0] * 12 + [60.0] * 3, seed=9)
-
-    # --- act --------------------------
-    selected_problem_ids, quota_fulfillments = _a_series_selector(seed=1).select_diverse_problem_ids(
-        pool,
-        selection_size=16,
-    )
-
-    # --- assert -----------------------
-    n_selected_by_label = {f.group_label: f.n_selected_in_group for f in quota_fulfillments}
-    assert len(selected_problem_ids) == 16
-    assert n_selected_by_label["D"] == 3
-    assert all(n_selected_by_label[label] >= 4 for label in "ABC")
-    assert sum(n_selected_by_label.values()) == 16
 
 
 def test_a_pool_too_small_for_the_selection_is_refused():
@@ -223,19 +140,141 @@ def test_a_pool_too_small_for_the_selection_is_refused():
         )
 
 
+def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(monkeypatch):
+    """A stand-in for max-div's solver selects the first 64 of 96 candidates, 3 per bin of the first 32 bins. The
+    selection details record the pool's candidates per bin, the merged bins of tiers C and D, which hold no candidate,
+    and the 3 test problems of each of the first 21 bins and the 1 of the 22nd."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    pool = _example_pool(_example_edis([3] * 32 + [0] * 32), seed=5)
+
+    # --- act --------------------------
+    [selection_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
+
+    # --- assert -----------------------
+    assert selection_details.benchmark_suite.problem_ids == pool.feature_matrix.problem_ids[:64]
+    assert selection_details.edi_bin_info == SuiteEdiBinInfo(
+        suite_size=64,
+        merged_bin_ranges=((32, 48), (48, 64)),
+        n_candidates_per_bin=(3,) * 32 + (0,) * 32,
+        n_test_problems_per_bin=(3,) * 21 + (1,) + (0,) * 42,
+    )
+
+
+def test_the_bin_constraints_hold_1_per_quota_and_1_per_filled_bin_of_a_merged_bin():
+    """In a suite of 64, the pool holds 1 candidate per bin, except in the first 4 bins, which hold 0, 0, 1 and 5, and
+    in tier D, which holds 2 candidates in its first bin only.
+
+    The constraints are, in the order of the bins:
+
+    - the merged bin of the first 4 bins: exactly 4 of its 6 candidates, and at least 1 of each of its 2 filled bins;
+    - each of the 44 single bins of tiers A, B and C: exactly its 1 candidate;
+    - the merged bin of tier D, with a quota of 16: both its candidates, and at least 1 of its 1 filled bin.
+    """
+    # --- arrange ----------------------
+    pool = _example_pool(_example_edis([0, 0, 1, 5] + [1] * 44 + [2] + [0] * 15), seed=5)
+    selector = _a_series_selector(seed=1)
+    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_MAPPING, suite_size=64, pool_edis=pool.edis)
+
+    # --- act --------------------------
+    constraints = selector._build_bin_constraints(edi_bin_info, candidate_pool=pool, selectable_pool=pool)
+
+    # --- assert -----------------------
+    assert [(sorted(c.int_set), c.min_count, c.max_count) for c in constraints] == [
+        ([0, 1, 2, 3, 4, 5], 4, 4),
+        ([0], 1, 1),
+        ([1, 2, 3, 4, 5], 1, 5),
+        *(([row], 1, 1) for row in range(6, 50)),
+        ([50, 51], 2, 16),
+        ([50, 51], 1, 2),
+    ]
+
+
+@pytest.mark.only_with_numba_jit
+def test_a_suite_holds_1_test_problem_per_filled_bin_and_each_merged_bin_holds_its_quota():
+    """The pool holds 3 candidates in each of the 64 bins, except in 2 bins of tier A and 1 of tier D, which hold
+    none, and their pair neighbors, which hold 6.
+
+    max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin without
+    candidates, so every merged bin holds its quota of 2."""
+    # --- arrange ----------------------
+    n_candidates_per_bin = [3] * 64
+    for empty_bin, pair_neighbor in ((0, 1), (7, 6), (63, 62)):
+        n_candidates_per_bin[empty_bin], n_candidates_per_bin[pair_neighbor] = 0, 6
+    pool = _example_pool(_example_edis(n_candidates_per_bin), seed=8)
+
+    # --- act --------------------------
+    [selection_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
+
+    # --- assert -----------------------
+    n_test_problems_expected = [1] * 64
+    for empty_bin, pair_neighbor in ((0, 1), (7, 6), (63, 62)):
+        n_test_problems_expected[empty_bin], n_test_problems_expected[pair_neighbor] = 0, 2
+    edi_bin_info = selection_details.edi_bin_info
+    assert edi_bin_info.merged_bin_ranges == ((0, 2), (6, 8), (62, 64))
+    assert edi_bin_info.n_test_problems_per_bin == tuple(n_test_problems_expected)
+    assert sum(edi_bin_info.count_bins_without_test_problem().values()) == 3
+
+
+@pytest.mark.only_with_numba_jit
+def test_the_b_series_suite_lies_outside_the_a_series_suite_and_counts_its_own_candidates():
+    """The pool holds 3 candidates per bin of a suite of 64. The a-series suite takes 1 per bin, so the bins of the
+    b-series suite count the other 2 candidates per bin, and the b-series suite holds 1 of them per bin."""
+    # --- arrange ----------------------
+    pool = _example_pool(_example_edis([3] * 64), seed=11)
+    [a_series_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
+    b_series_selector = SunnbearBSuiteSelector(
+        a_series_suites=[a_series_details.benchmark_suite],
+        edi_bin_mapping=_MAPPING,
+        seed=1,
+        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
+    )
+
+    # --- act --------------------------
+    [b_series_details] = b_series_selector.select_suite_details(pool, largest_suite_size=64)
+
+    # --- assert -----------------------
+    a_series_problem_id_set = set(a_series_details.benchmark_suite.problem_ids)
+    assert len(b_series_details.benchmark_suite.problem_ids) == 64
+    assert not a_series_problem_id_set & set(b_series_details.benchmark_suite.problem_ids)
+    assert b_series_details.edi_bin_info == SuiteEdiBinInfo(
+        suite_size=64, merged_bin_ranges=(), n_candidates_per_bin=(2,) * 64, n_test_problems_per_bin=(1,) * 64
+    )
+
+
+@pytest.mark.only_with_numba_jit
+def test_2_selections_with_the_same_arguments_are_the_same():
+    """Repeating a selection with the same seed selects the same suite, because max-div's workers search on a budget
+    of iterations, so they exchange their best selections at the same iteration counts in both selections."""
+    # --- arrange ----------------------
+    pool = _example_pool(_example_edis([3] * 64), seed=10)
+
+    # --- act --------------------------
+    all_selection_details = [
+        _a_series_selector(seed=3).select_suite_details(pool, largest_suite_size=64) for _ in range(2)
+    ]
+
+    # --- assert -----------------------
+    assert all_selection_details[0] == all_selection_details[1]
+
+
 @pytest.mark.only_with_numba_jit
 @pytest.mark.parametrize(
-    "features, edis, diversity_expected",
+    "selector_cls, features, edis, diversity_expected",
     [
+        # The L1 separations are 1, 1 and 2, so their geometric mean is 2^(1/3); the EDIs do not enter the score.
+        pytest.param(SunnbearASuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_a"),
+        pytest.param(SunnbearBSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_b"),
         # The separations are 1, 1 and 2 under both distances, so each geometric mean, and the score, is 2^(1/3).
-        pytest.param([[0.0], [1.0], [3.0]], [1.0, 2.0, 8.0], 2 ** (1 / 3), id="separate"),
+        pytest.param(PublicationsSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 2.0, 8.0], 2 ** (1 / 3), id="pub"),
         # The last 2 candidates share their EDI, so their separation along the EDIs is 0, and so is the score.
-        pytest.param([[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 0.0, id="equal_edis"),
+        pytest.param(PublicationsSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 0.0, id="pub_equal_edis"),
     ],
 )
-def test_the_diversity_score_is_the_geomean_of_the_separations_under_both_distances(features, edis, diversity_expected):
-    """The score of 3 candidates is the geometric mean, over the feature distance and the distance between the log2 of
-    the EDIs, of the geometric mean of the candidates' distances to their nearest other candidate."""
+def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, features, edis, diversity_expected):
+    """The score of 3 candidates is the geometric mean of their distances to their nearest other candidate: under the
+    L1 distance between the features for the a-series and the b-series, and for the pub-series the geometric mean of
+    that score and the same score under the distance between the log2 of the EDIs."""
     # --- arrange ----------------------
     pool = CandidatePool(
         feature_matrix=FeatureMatrix(problem_ids=tuple(example_problem_ids(3)), values=np.array(features)),
@@ -244,7 +283,7 @@ def test_the_diversity_score_is_the_geomean_of_the_separations_under_both_distan
     )
 
     # --- act / assert -----------------
-    assert SunnbearASuiteSelector.compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
+    assert selector_cls.compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
 
 
 def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
@@ -264,10 +303,7 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
 def test_the_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
     """A selector calls `on_search_finish` once per search, with the number of candidates of the search's pool."""
     # --- arrange ----------------------
-    monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
-        _FirstCandidatesSolverBuilder,
-    )
+    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
     pool = _example_pool([5.0] * 28, seed=5)
     finished_search_candidate_counts = []
 
@@ -321,3 +357,20 @@ def test_each_built_in_series_has_1_selector_class():
     # --- act / assert -----------------
     selector_classes = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
     assert tuple(selector_cls.series for selector_cls in selector_classes) == BUILT_IN_SERIES
+
+
+def test_the_pub_series_selector_selects_without_bins(monkeypatch):
+    """A stand-in for max-div's solver selects the first 64 of the 70 candidates of category 1, and the selection
+    details of `pub-64` hold no bins."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    pool = _example_pool_with_published_candidates(10, 70)
+    selector = PublicationsSuiteSelector(seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+
+    # --- act --------------------------
+    [selection_details] = selector.select_suite_details(pool, largest_suite_size=64)
+
+    # --- assert -----------------------
+    assert selection_details.benchmark_suite.name == "pub-64"
+    assert selection_details.benchmark_suite.problem_ids == pool.feature_matrix.problem_ids[10:74]
+    assert selection_details.edi_bin_info is None
