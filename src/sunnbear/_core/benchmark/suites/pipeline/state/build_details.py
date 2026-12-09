@@ -12,7 +12,7 @@ Each consumer builds what it needs from the read methods, which return:
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
 - tables that count the drops and the incorrect solves, list the rejections per formula, and count each suite's test
-  problems per difficulty tier and its EDI bins without a candidate and without a test problem.
+  problems per difficulty tier, its EDI bins without a candidate and without a test problem, and its diversities.
 
 The build details convert themselves to files and back, and say whether they still fit the installed sunnbear's test
 problems.
@@ -30,6 +30,7 @@ import polars as pl
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
+from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
 
 from .candidate_registry import CandidateDrop
 from .stage_information import CharacterizationResults, IntervalBounds
@@ -329,6 +330,61 @@ class BenchmarkSuitesBuildDetails:
                     "n_bins": pl.Int64(),
                     "n_bins_without_candidate": pl.Int64(),
                     "n_bins_without_test_problem": pl.Int64(),
+                },
+            )
+
+    def suite_diversity_table(self) -> pl.DataFrame | None:
+        """Return 1 row per suite, with its diversities and how its test problems spread over formulas and families.
+
+        The rows follow the order of `suite_selection_details`; a suite without separations has no row. The columns
+        are:
+
+        - ``suite_name`` and ``series_id``;
+        - ``l1_diversity`` and ``formula_scaled_l1_diversity``, the 2 diversities of the suite's `SuiteSeparationInfo`;
+        - ``n_formulas`` and ``n_families``, the numbers of formulas and of families among the suite's test problems,
+          where `FormulaTaxonomyNode.family_number_of` gives a formula's family;
+        - ``max_n_test_problems_per_formula`` and ``max_n_test_problems_per_family``, the largest number of the suite's
+          test problems that share 1 formula, and that share 1 family.
+
+        Return ``None`` when suite selection did not finish.
+        """
+        suite_selection_details = self.suite_selection_details()
+        if suite_selection_details is None:
+            return None
+        else:
+            rows = []
+            for selection_details in suite_selection_details.values():
+                separation_info = selection_details.separation_info
+                if separation_info is not None:
+                    suite = selection_details.benchmark_suite
+                    formula_counts = Counter(problem_id.formula_number for problem_id in suite.problem_ids)
+                    family_counts = Counter(
+                        FormulaTaxonomyNode.family_number_of(problem_id.formula_number)
+                        for problem_id in suite.problem_ids
+                    )
+                    rows.append(
+                        {
+                            "suite_name": suite.name,
+                            "series_id": suite.series_id,
+                            "l1_diversity": separation_info.l1_diversity,
+                            "formula_scaled_l1_diversity": separation_info.formula_scaled_l1_diversity,
+                            "n_formulas": len(formula_counts),
+                            "n_families": len(family_counts),
+                            "max_n_test_problems_per_formula": max(formula_counts.values()),
+                            "max_n_test_problems_per_family": max(family_counts.values()),
+                        }
+                    )
+            return pl.DataFrame(
+                rows,
+                schema={
+                    "suite_name": pl.String(),
+                    "series_id": pl.String(),
+                    "l1_diversity": pl.Float64(),
+                    "formula_scaled_l1_diversity": pl.Float64(),
+                    "n_formulas": pl.Int64(),
+                    "n_families": pl.Int64(),
+                    "max_n_test_problems_per_formula": pl.Int64(),
+                    "max_n_test_problems_per_family": pl.Int64(),
                 },
             )
 

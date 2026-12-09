@@ -52,6 +52,29 @@ class FormulaTaxonomyNode:
             raise ValueError(f"Invalid taxonomy number: {text!r}")
         return tuple(int(part) for part in text.split("."))
 
+    @staticmethod
+    def compute_formula_similarity(formula_number: tuple[int, ...], other_formula_number: tuple[int, ...]) -> float:
+        """Return how closely 2 formulas are related in the taxonomy, from 0 to 1.
+
+        The similarity is the number of leading elements that the 2 numbers share, divided by the length of the longer
+        number: ``(1, 2, 3)`` and ``(1, 2, 4, 5)`` share 2 elements, and the longer number has 4, so their similarity
+        is 0.5. It is symmetric, 1 only for 2 equal numbers, and 0 for formulas of different top-level categories.
+
+        Dividing by the longer length makes 2 formulas with equal numbers equally similar at every depth of the
+        taxonomy, where a count of shared elements would grow with the depth.
+        """
+        n_shared_elements = 0
+        for element, other_element in zip(formula_number, other_formula_number, strict=False):
+            if element != other_element:
+                break
+            n_shared_elements += 1
+        return n_shared_elements / max(len(formula_number), len(other_formula_number))
+
+    @staticmethod
+    def family_number_of(formula_number: tuple[int, ...]) -> tuple[int, ...]:
+        """Return the number of a formula's family: the first 2 elements of its number, e.g. ``(2, 11)``."""
+        return formula_number[:2]
+
     # --------------------------------------------------------------------------
     #  Node properties and validation
     # --------------------------------------------------------------------------

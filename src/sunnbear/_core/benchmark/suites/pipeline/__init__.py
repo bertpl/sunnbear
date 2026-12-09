@@ -41,7 +41,13 @@ from .diversity_features import (
 )
 from .fidelity import PipelineFidelity
 from .runner import PipelineRunResult, run_pipeline, run_stages
-from .selection import DifficultyTier, EdiBinMapping, SuiteEdiBinInfo, SuiteSelectionDetails
+from .selection import (
+    DifficultyTier,
+    EdiBinMapping,
+    SuiteEdiBinInfo,
+    SuiteSelectionDetails,
+    SuiteSeparationInfo,
+)
 from .stages import (
     MAX_BOUND_TO_WIDTH_RATIO,
     CandidateGenerationStage,

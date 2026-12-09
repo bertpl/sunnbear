@@ -16,7 +16,9 @@
 - a benchmark suite of the a-series or the b-series holds 1 test problem per EDI bin: the build's `EdiBinMapping` gives
   the bins' bounds for every suite size, and each suite's `SuiteEdiBinInfo` holds the candidates and test problems
   per bin, and its merged bins: groups of neighboring bins that share 1 quota where the suite's candidates are too few
-  to give each bin its own test problem.
+  to give each bin its own test problem;
+- each suite's `SuiteSeparationInfo` holds the distance of each of its test problems to the nearest other one, which
+  shows where the suite is crowded, and the suite's diversity.
 
 How the pipeline builds the benchmark suites is described in the docstring of the implementation package,
 `sunnbear._core.benchmark.suites.pipeline`.
@@ -39,6 +41,7 @@ from sunnbear._core.benchmark.suites.pipeline import (
     PipelineStageId,
     SuiteEdiBinInfo,
     SuiteSelectionDetails,
+    SuiteSeparationInfo,
     load_benchmark_suites_build_details,
 )
 
@@ -59,5 +62,6 @@ __all__ = [
     "PipelineStageId",
     "SuiteEdiBinInfo",
     "SuiteSelectionDetails",
+    "SuiteSeparationInfo",
     "load_benchmark_suites_build_details",
 ]

@@ -5,7 +5,7 @@
 - they count the drops and the incorrect solves, and give each config's geometric mean of function evaluations per
   candidate;
 - they list the rejections per formula, and give, per difficulty tier, each suite's number of test problems and of EDI
-  bins without a candidate or without a test problem;
+  bins without a candidate or without a test problem, and each suite's diversities and formula counts;
 - the build details that are read back from their own files equal the ones that wrote them;
 - they report the candidates that differ from those of the registered formulas.
 """
@@ -24,6 +24,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     EdiBinMapping,
     SuiteEdiBinInfo,
     SuiteSelectionDetails,
+    SuiteSeparationInfo,
 )
 from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
@@ -92,6 +93,9 @@ def _finished_state() -> PipelineState:
                     merged_bin_ranges=((2, 4),),
                     n_candidates_per_bin=(2, 1, 0, 3, 1, 1, 0, 0),
                     n_test_problems_per_bin=(1, 0, 0, 2, 1, 1, 0, 0),
+                ),
+                separation_info=SuiteSeparationInfo(
+                    l1_separations=(1.0, 4.0), formula_scaled_l1_separations=(0.5, 2.0)
                 ),
             ),
             SuiteSelectionDetails(
@@ -243,6 +247,32 @@ def test_the_build_details_count_each_suites_edi_bins_per_tier(build_state, rows
     selection there is no table."""
     # --- act --------------------------
     table = build_state().create_build_details().suite_edi_bin_counts_per_tier()
+
+    # --- assert -----------------------
+    if rows_expected is None:
+        assert table is None
+    else:
+        assert table.rows() == rows_expected
+
+
+@pytest.mark.parametrize(
+    "build_state, rows_expected",
+    [
+        pytest.param(_finished_state, [("sb-1a", "sb-a", 2.0, 1.0, 1, 1, 1, 1)], id="1_suite_with_separations"),
+        pytest.param(lambda: build_finished_state(example_problem_ids(8)), [], id="suites_without_separations"),
+        pytest.param(
+            lambda: build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(8)),
+            None,
+            id="suite_selection_not_finished",
+        ),
+    ],
+)
+def test_the_build_details_give_each_suites_diversities_and_formula_counts(build_state, rows_expected):
+    """A suite with separations gives 1 row, with its diversity under the L1 distance and the formula-scaled L1
+    distance, its numbers of formulas and families, and the largest number of its test problems per formula and per
+    family; a suite without separations gives no row, and without a finished suite selection there is no table."""
+    # --- act --------------------------
+    table = build_state().create_build_details().suite_diversity_table()
 
     # --- assert -----------------------
     if rows_expected is None:

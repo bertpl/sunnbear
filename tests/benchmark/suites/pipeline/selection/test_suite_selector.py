@@ -7,8 +7,9 @@
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
 - the suite of the b-series lies outside the a-series suite, and its bins count only its own candidates;
 - a selection repeated with the same arguments selects the same suite;
-- the score of the a-series and the b-series is the geometric mean separation under the L1 distance, and the score of
-  the pub-series also holds the separations of the EDIs;
+- the score of the a-series and the b-series is the geometric mean separation under the formula-scaled L1 distance,
+  and the score of the pub-series holds the separations under the L1 distance and those of the EDIs;
+- the selection details hold the separations of the suite's test problems;
 - the pub-series' distance over the feature columns is the L1 distance that leaves the EDI column out;
 - `list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite, and
   the size of the next larger suite for the search of each smaller suite;
@@ -28,12 +29,14 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     PublicationsSuiteSelector,
     SuiteEdiBinInfo,
+    SuiteSeparationInfo,
     SunnbearASuiteSelector,
     SunnbearBSuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selector import (
     l1_distance_over_leading_columns,
 )
+from sunnbear._core.problems.core import ProblemId
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
     example_edis_per_bin,
@@ -150,6 +153,9 @@ def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(mon
 
     # --- assert -----------------------
     assert selection_details.benchmark_suite.problem_ids == pool.feature_matrix.problem_ids[:64]
+    assert selection_details.separation_info == SuiteSeparationInfo.from_candidate_pool(
+        pool.subset(pool.feature_matrix.problem_ids[:64])
+    )
     assert selection_details.edi_bin_info == SuiteEdiBinInfo(
         suite_size=64,
         merged_bin_ranges=((32, 48), (48, 64)),
@@ -259,24 +265,31 @@ def test_2_selections_with_the_same_arguments_are_the_same():
 
 @pytest.mark.only_with_numba_jit
 @pytest.mark.parametrize(
-    "selector_cls, features, edis, diversity_expected",
+    "selector_cls, formula_ids, edis, diversity_expected",
     [
-        # The L1 separations are 1, 1 and 2, so their geometric mean is 2^(1/3); the EDIs do not enter the score.
-        pytest.param(SunnbearASuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_a"),
-        pytest.param(SunnbearBSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_b"),
-        # The separations are 1, 1 and 2 under both distances, so each geometric mean, and the score, is 2^(1/3).
-        pytest.param(PublicationsSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 2.0, 8.0], 2 ** (1 / 3), id="pub"),
+        # The L1 separations are 1, 1 and 2, and the 3 formulas are unrelated, so the score is 2^(1/3); the EDIs do
+        # not enter the score.
+        pytest.param(SunnbearASuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_a"),
+        pytest.param(SunnbearBSuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_b"),
+        # The 3 candidates share 1 formula, so every distance, and the score, is half as large.
+        pytest.param(SunnbearASuiteSelector, ["f99.1"] * 3, [1.0, 4.0, 4.0], 2 ** (1 / 3) / 2, id="sb_a_1_formula"),
+        # The separations are 1, 1 and 2 under both distances, so each geometric mean, and the score, is 2^(1/3); the
+        # shared formula does not enter the score.
+        pytest.param(PublicationsSuiteSelector, ["f99.1"] * 3, [1.0, 2.0, 8.0], 2 ** (1 / 3), id="pub"),
         # The last 2 candidates share their EDI, so their separation along the EDIs is 0, and so is the score.
-        pytest.param(PublicationsSuiteSelector, [[0.0], [1.0], [3.0]], [1.0, 4.0, 4.0], 0.0, id="pub_equal_edis"),
+        pytest.param(PublicationsSuiteSelector, ["f99.1"] * 3, [1.0, 4.0, 4.0], 0.0, id="pub_equal_edis"),
     ],
 )
-def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, features, edis, diversity_expected):
-    """The score of 3 candidates is the geometric mean of their distances to their nearest other candidate: under the
-    L1 distance between the features for the a-series and the b-series, and for the pub-series the geometric mean of
-    that score and the same score under the distance between the log2 of the EDIs."""
+def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, formula_ids, edis, diversity_expected):
+    """The score of 3 candidates, at 0, 1 and 3 on 1 feature, is the geometric mean of their distances to their nearest
+    other candidate: under the formula-scaled L1 distance for the a-series and the b-series, and for the pub-series
+    the geometric mean of that score under the L1 distance and under the distance between the log2 of the EDIs."""
     # --- arrange ----------------------
+    problem_ids = tuple(
+        ProblemId.from_string(f"{formula_id}[p={idx + 1}]") for idx, formula_id in enumerate(formula_ids)
+    )
     pool = CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=tuple(example_problem_ids(3)), values=np.array(features)),
+        feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=np.array([[0.0], [1.0], [3.0]])),
         edis=np.array(edis),
         n_bisection_fevals=40,
     )
@@ -370,6 +383,8 @@ def test_the_pub_series_selector_selects_without_bins(monkeypatch):
     [selection_details] = selector.select_suite_details(pool, largest_suite_size=64)
 
     # --- assert -----------------------
+    suite_test_problems = pool.subset(selection_details.benchmark_suite.problem_ids)
+    assert selection_details.separation_info == SuiteSeparationInfo.from_candidate_pool(suite_test_problems)
     assert selection_details.benchmark_suite.name == "pub-64"
     assert selection_details.benchmark_suite.problem_ids == pool.feature_matrix.problem_ids[10:74]
     assert selection_details.edi_bin_info is None

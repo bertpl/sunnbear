@@ -3,8 +3,9 @@
 Both series spread each suite over the range of difficulties with the suite's EDI bins, which `SuiteEdiBinInfo`
 describes: a suite of size N holds 1 test problem in each of its N bins, where its pool allows.
 
-Their objective is the geometric mean separation under the L1 distance between the scaled feature vectors, in which
-every feature block has a mean pairwise L1 distance of 1. A selected candidate's separation is its distance to the
+Their objective is the geometric mean separation under the formula-scaled L1 distance of `FormulaScaledL1Distance`:
+the L1 distance between the scaled feature vectors, in which every feature block has a mean pairwise L1 distance of 1,
+made smaller for 2 test problems of related formulas. A selected candidate's separation is its distance to the
 nearest other selected candidate. The candidates' EDIs enter a selection only through the bins.
 
 The geometric mean weighs every selected candidate's separation equally. A statistic that weighs the smallest
@@ -15,15 +16,17 @@ from collections.abc import Callable, Collection, Sequence
 
 import numpy as np
 from max_div import Constraint, MaxDivProblem
-from max_div.metrics import DistanceMetric, DiversityMetric
+from max_div.metrics import DiversityMetric
 
 from sunnbear._core.problems.core import ProblemId
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
+from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
+from .suite_separation_info import SuiteSeparationInfo
 
 
 # ==================================================================================================
@@ -95,6 +98,7 @@ class SunnbearSuiteSelector(SuiteSelector):
             edi_bin_info=edi_bin_info.with_n_test_problems_per_bin(
                 self.edi_bin_mapping.compute_bin_indices(suite_test_problems.edis, suite_size=size)
             ),
+            separation_info=SuiteSeparationInfo.from_candidate_pool(suite_test_problems),
         )
 
     @staticmethod
@@ -146,14 +150,15 @@ class SunnbearSuiteSelector(SuiteSelector):
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 
-        The problem holds the objective of this module, and max-div receives each candidate's scaled feature vector.
+        The problem holds the objective of this module, and max-div receives the vectors of
+        `FormulaScaledL1Distance.build_max_div_vectors`.
         """
         return MaxDivProblem.new(
             # max-div takes float32 vectors; the lost precision does not affect the output, which holds the selected
             # candidates, not their vectors.
-            candidate_pool.feature_matrix.values,
+            FormulaScaledL1Distance.build_max_div_vectors(candidate_pool),
             k=k,
-            distance_metric=DistanceMetric.l1_manhattan(),
+            distance_metric=FormulaScaledL1Distance.build_max_div_metric(candidate_pool),
             diversity_metric=DiversityMetric.geomean_separation(),
             constraints=list(constraints),
         )

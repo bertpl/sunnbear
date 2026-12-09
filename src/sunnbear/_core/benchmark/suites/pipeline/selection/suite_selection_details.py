@@ -6,6 +6,7 @@ from typing import Any, Self
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
 
 from .suite_edi_bin_info import SuiteEdiBinInfo
+from .suite_separation_info import SuiteSeparationInfo
 
 
 # ==================================================================================================
@@ -24,11 +25,15 @@ class SuiteSelectionDetails:
             of 2 series do not compare.
         edi_bin_info: The suite's EDI bins, with its test problems per bin; ``None`` for a suite that was selected
             without bins.
+        separation_info: Each of the suite's test problems' distance to the nearest other one, under the L1 distance
+            and the formula-scaled L1 distance, which give the suite's diversity under each; ``None`` for a suite
+            whose details were written without them.
     """
 
     benchmark_suite: BenchmarkSuite
     diversity: float
     edi_bin_info: SuiteEdiBinInfo | None = None
+    separation_info: SuiteSeparationInfo | None = None
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the details as JSON values, 1 key per attribute."""
@@ -36,10 +41,15 @@ class SuiteSelectionDetails:
             edi_bin_info = self.edi_bin_info.to_json_values()
         else:
             edi_bin_info = None
+        if self.separation_info is not None:
+            separation_info = self.separation_info.to_json_values()
+        else:
+            separation_info = None
         return {
             "benchmark_suite": self.benchmark_suite.to_json_values(),
             "diversity": self.diversity,
             "edi_bin_info": edi_bin_info,
+            "separation_info": separation_info,
         }
 
     # --------------------------------------------------------------------------
@@ -49,8 +59,14 @@ class SuiteSelectionDetails:
     def from_json_values(cls, json_values: dict[str, Any]) -> Self:
         """Return the details that the output of `to_json_values` holds.
 
-        JSON values without the key ``edi_bin_info`` give details without bins.
+        JSON values without the key ``edi_bin_info`` give details without bins, and JSON values without the key
+        ``separation_info`` give details without separations.
         """
+        separation_info_values = json_values.get("separation_info")
+        if separation_info_values is not None:
+            separation_info = SuiteSeparationInfo.from_json_values(separation_info_values)
+        else:
+            separation_info = None
         edi_bin_info_values = json_values.get("edi_bin_info")
         if edi_bin_info_values is not None:
             edi_bin_info = SuiteEdiBinInfo.from_json_values(edi_bin_info_values)
@@ -60,4 +76,5 @@ class SuiteSelectionDetails:
             benchmark_suite=BenchmarkSuite.from_json_values(json_values["benchmark_suite"]),
             diversity=json_values["diversity"],
             edi_bin_info=edi_bin_info,
+            separation_info=separation_info,
         )

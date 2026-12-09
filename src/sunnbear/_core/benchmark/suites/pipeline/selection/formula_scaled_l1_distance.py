@@ -1,0 +1,163 @@
+"""`FormulaScaledL1Distance` is the distance between 2 test problems in the objective of the a-series and the b-series.
+
+The distance is the L1 distance between the 2 scaled feature vectors, times a formula scale factor that is smaller
+the more closely the formulas of the 2 test problems are related:
+
+- **the formula similarity** of 2 formulas, from 0 to 1, is what `FormulaTaxonomyNode.compute_formula_similarity`
+  returns: the leading elements that their numbers share, over the length of the longer number;
+- **the formula scale factor** is `1 / (1 + FORMULA_SIMILARITY_WEIGHT * formula_similarity)`.
+
+So 2 test problems of related formulas count as closer together than their features say, and a selection that
+maximizes its separations under this distance prefers test problems of unrelated formulas where their features lie
+close together. The factor only shifts a preference: it caps nothing, and it changes nothing where the candidates
+hold no other formulas.
+
+The distance need not obey the triangle inequality, which max-div does not require of a custom distance.
+"""
+
+import numba
+import numpy as np
+from max_div.metrics import DistanceMetric
+
+from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
+
+from .candidate_pool import CandidatePool
+
+# With this weight, 2 test problems of the same formula have a formula scale factor of 0.5, so they must lie twice as
+# far apart in their features to count as much as 2 test problems of unrelated formulas. A weight of 1 gives up about
+# 8 % of a suite's plain L1 diversity; a larger weight costs more and barely lowers the share of test problems whose
+# nearest neighbor has the same formula.
+FORMULA_SIMILARITY_WEIGHT = 1.0
+
+# The cross distances are computed for this many rows at a time, to bound the memory of the intermediate array.
+_N_ROWS_PER_CHUNK = 256
+
+
+# ==================================================================================================
+#  FormulaScaledL1Distance
+# ==================================================================================================
+class FormulaScaledL1Distance:
+    """`FormulaScaledL1Distance` computes the formula-scaled L1 distance, inside max-div and outside it.
+
+    Inside max-div, a distance reads only the 2 vectors of its test problems. `build_max_div_vectors` therefore
+    appends each test problem's formula number to its feature vector, and `build_max_div_metric` gives the distance
+    that reads those columns. `compute_distances` and `compute_l1_distances` give the same distances outside max-div,
+    for any 2 sets of test problems.
+    """
+
+    # --------------------------------------------------------------------------
+    #  Inside max-div
+    # --------------------------------------------------------------------------
+    @classmethod
+    def build_max_div_vectors(cls, candidate_pool: CandidatePool) -> np.ndarray:
+        """Return max-div's vector of each candidate of `candidate_pool`, as `build_max_div_metric` reads them.
+
+        Each vector holds the candidate's scaled features, then the elements of its formula number, padded with 0 to
+        the length of the pool's longest formula number, then the length of its formula number. Every element of a
+        formula number is 1 or more, so a 0 marks the padding.
+        """
+        formula_numbers = [problem_id.formula_number for problem_id in candidate_pool.feature_matrix.problem_ids]
+        max_number_length = cls._compute_max_number_length(candidate_pool)
+        number_columns = np.zeros((len(formula_numbers), max_number_length + 1))
+        for row, formula_number in enumerate(formula_numbers):
+            number_columns[row, : len(formula_number)] = formula_number
+            number_columns[row, max_number_length] = len(formula_number)
+        return np.hstack([candidate_pool.feature_matrix.values, number_columns])
+
+    @classmethod
+    def build_max_div_metric(cls, candidate_pool: CandidatePool) -> DistanceMetric:
+        """Return the distance as a max-div metric over the vectors of `build_max_div_vectors` for `candidate_pool`."""
+        n_features = candidate_pool.feature_matrix.values.shape[1]
+        return DistanceMetric.custom(
+            formula_scaled_l1_distance,
+            label="formula_scaled_l1",
+            params=(n_features, cls._compute_max_number_length(candidate_pool), FORMULA_SIMILARITY_WEIGHT),
+        )
+
+    # --------------------------------------------------------------------------
+    #  Outside max-div
+    # --------------------------------------------------------------------------
+    @classmethod
+    def compute_distances(cls, candidate_pool: CandidatePool, other_pool: CandidatePool) -> np.ndarray:
+        """Return the formula-scaled L1 distance from each candidate of `candidate_pool` to each of `other_pool`.
+
+        Row `i` and column `j` hold the distance between candidate `i` of `candidate_pool` and candidate `j` of
+        `other_pool`.
+        """
+        return cls.compute_l1_distances(candidate_pool, other_pool) * cls.compute_formula_scale_factors(
+            candidate_pool, other_pool
+        )
+
+    @staticmethod
+    def compute_l1_distances(candidate_pool: CandidatePool, other_pool: CandidatePool) -> np.ndarray:
+        """Return the L1 distance between the scaled features of each candidate of `candidate_pool` and of `other_pool`.
+
+        Row `i` and column `j` hold the distance between candidate `i` of `candidate_pool` and candidate `j` of
+        `other_pool`.
+        """
+        features, other_features = candidate_pool.feature_matrix.values, other_pool.feature_matrix.values
+        distances = np.empty((len(features), len(other_features)))
+        for chunk_start in range(0, len(features), _N_ROWS_PER_CHUNK):
+            chunk = features[chunk_start : chunk_start + _N_ROWS_PER_CHUNK]
+            distances[chunk_start : chunk_start + _N_ROWS_PER_CHUNK] = np.abs(
+                chunk[:, np.newaxis, :] - other_features[np.newaxis, :, :]
+            ).sum(axis=2)
+        return distances
+
+    @staticmethod
+    def compute_formula_scale_factors(candidate_pool: CandidatePool, other_pool: CandidatePool) -> np.ndarray:
+        """Return the formula scale factor of each candidate of `candidate_pool` with each candidate of `other_pool`.
+
+        Row `i` and column `j` hold the factor of candidate `i` of `candidate_pool` and candidate `j` of `other_pool`.
+        The formula similarity of each 2 formulas comes from `FormulaTaxonomyNode.compute_formula_similarity`.
+        """
+        formula_numbers = [problem_id.formula_number for problem_id in candidate_pool.feature_matrix.problem_ids]
+        other_formula_numbers = [problem_id.formula_number for problem_id in other_pool.feature_matrix.problem_ids]
+        unique_numbers, unique_other_numbers = sorted(set(formula_numbers)), sorted(set(other_formula_numbers))
+        similarities = np.array(
+            [
+                [
+                    FormulaTaxonomyNode.compute_formula_similarity(formula_number, other_formula_number)
+                    for other_formula_number in unique_other_numbers
+                ]
+                for formula_number in unique_numbers
+            ]
+        )
+        rows = [unique_numbers.index(formula_number) for formula_number in formula_numbers]
+        columns = [unique_other_numbers.index(formula_number) for formula_number in other_formula_numbers]
+        return 1.0 / (1.0 + FORMULA_SIMILARITY_WEIGHT * similarities[np.ix_(rows, columns)])
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _compute_max_number_length(candidate_pool: CandidatePool) -> int:
+        """Return the length of the longest formula number among the candidates of `candidate_pool`."""
+        return max(len(problem_id.formula_number) for problem_id in candidate_pool.feature_matrix.problem_ids)
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# This function is module-level, because max-div's custom distance takes a `numba.njit` function and numba compiles
+# no method.
+@numba.njit(fastmath={"reassoc", "contract"})
+def formula_scaled_l1_distance(
+    a: np.ndarray, b: np.ndarray, n_features: int, max_number_length: int, formula_similarity_weight: float
+) -> float:
+    """Return the formula-scaled L1 distance between 2 vectors of `FormulaScaledL1Distance.build_max_div_vectors`.
+
+    The function cannot call the taxonomy, so it computes the formula similarity of
+    `FormulaTaxonomyNode.compute_formula_similarity` from the formula number columns of the 2 vectors: the leading
+    elements that both vectors share, up to the first padding 0, over the larger of the 2 lengths.
+    """
+    l1_distance = 0.0
+    for idx in range(n_features):
+        l1_distance += abs(a[idx] - b[idx])
+    n_shared_elements = 0
+    for idx in range(n_features, n_features + max_number_length):
+        if a[idx] != b[idx] or a[idx] == 0.0:
+            break
+        n_shared_elements += 1
+    longer_number_length = max(a[n_features + max_number_length], b[n_features + max_number_length])
+    return l1_distance / (1.0 + formula_similarity_weight * n_shared_elements / longer_number_length)
