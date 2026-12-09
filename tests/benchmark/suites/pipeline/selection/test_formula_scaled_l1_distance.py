@@ -14,11 +14,13 @@ import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
-    FORMULA_SIMILARITY_WEIGHT,
     CandidatePool,
     FormulaScaledL1Distance,
 )
-from sunnbear._core.benchmark.suites.pipeline.selection.formula_scaled_l1_distance import formula_scaled_l1_distance
+from sunnbear._core.benchmark.suites.pipeline.selection.formula_scaled_l1_distance import (
+    FORMULA_SIMILARITY_WEIGHT,
+    formula_scaled_l1_distance,
+)
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids_of_formulas

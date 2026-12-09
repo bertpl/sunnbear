@@ -73,7 +73,8 @@ class SuiteSeparationInfo:
             raise ValueError(f"Separations need 2 or more test problems; the pool holds {n_candidates}.")
         else:
             l1_distances = FormulaScaledL1Distance.compute_l1_distances(candidate_pool, candidate_pool)
-            formula_scaled_l1_distances = FormulaScaledL1Distance.compute_formula_scaled_l1_distances(
+            # The L1 distances are computed once, for both separations.
+            formula_scaled_l1_distances = l1_distances * FormulaScaledL1Distance.compute_formula_scale_factors(
                 candidate_pool, candidate_pool
             )
             # A test problem's distance to itself is 0, and must not count as its separation.

@@ -28,7 +28,7 @@ This package imports nothing from the packages `state` and `stages` beside it, w
 from .candidate_pool import CandidatePool
 from .difficulty_tier import DifficultyTier
 from .edi_bin_mapping import EdiBinMapping
-from .formula_scaled_l1_distance import FORMULA_SIMILARITY_WEIGHT, FormulaScaledL1Distance
+from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .publications_suite_selector import PublicationsSuiteSelector
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
