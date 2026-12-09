@@ -55,8 +55,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         candidates than the pub-series' smallest size, the pub-series has no suite;
 
     - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`; the suite selectors of the a-series
-      and the b-series receive the run's `EdiBinMapping`, so that 2 suites of the same size have the same bins, and
-      that of the b-series also the test problems of each suite of the a-series;
+      and the b-series receive the run's `EdiBinMapping`, so that 2 suites of the same size have the same bins;
+      the suite selector of the b-series also receives the test problems of each suite of the a-series;
     - **the drops:** the stage drops each candidate that no suite holds; such a candidate is valid, but not kept.
 
     The suites of a run ship only when every series' largest suite has the largest size that its series declares, and
@@ -150,7 +150,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             candidate_pool, largest_suite_size=largest_sb_suite_size
         )
         b_series_selector = SunnbearBSuiteSelector(
-            a_series_suite_test_problems=[
+            a_series_test_problems_per_suite=[
                 candidate_pool.subset(details.benchmark_suite.problem_ids) for details in all_selection_details
             ],
             edi_bin_mapping=edi_bin_mapping,

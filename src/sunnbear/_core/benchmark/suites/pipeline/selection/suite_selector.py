@@ -123,8 +123,9 @@ class SuiteSelector(ABC):
     ) -> tuple[ProblemId, ...]:
         """Return the most diverse selection of `selection_size` candidates of `candidate_pool`.
 
-        max-div searches by the objective of `_build_max_div_problem`, under `constraints`. It meets every constraint
-        that can be met; when the constraints cannot all be met, it returns the selection that comes closest to them.
+        max-div searches by the objective of `_build_max_div_problem`, under `constraints`. max-div meets every
+        constraint that can be met; when the constraints cannot all be met, it returns the selection that comes closest
+        to them.
 
         The problem of `_build_max_div_problem` may hold items beyond the candidates, in rows after theirs; the
         returned selection leaves those items out.
@@ -186,6 +187,9 @@ class SuiteSelector(ABC):
 
         max-div scores the selection that holds all candidates without searching, so the score equals the score that
         the search of `select_diverse_problem_ids` assigns to a selection of exactly these candidates.
+
+        A selector whose max-div problem holds items beyond the candidates must override this method, because this
+        selection leaves those items out.
         """
         n_candidates = len(candidate_pool.feature_matrix.problem_ids)
         max_div_problem = self._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
@@ -271,6 +275,7 @@ class SuiteSelector(ABC):
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 
         The problem holds the objective of the series' searches, and the vector that max-div receives for each
-        candidate. It may hold items beyond the candidates, in rows after theirs, and then selects them beside the `k`
-        candidates.
+        candidate. It may hold items beyond the candidates, in rows after theirs; a constraint must then make every
+        selection hold all of them, because `select_diverse_problem_ids` stops the pipeline when a selection does not
+        hold exactly `k` candidates.
         """

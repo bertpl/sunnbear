@@ -15,8 +15,6 @@
 - each built-in series has 1 selector class.
 """
 
-from types import SimpleNamespace
-
 import numpy as np
 import pytest
 
@@ -39,38 +37,15 @@ from tests.benchmark.suites.pipeline.example_states import (
     example_problem_ids,
     example_problem_ids_of_formulas,
 )
+from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import (
+    PARALLEL_SOLVER_BUILDER_PATH,
+    FirstItemsSolverBuilder,
+)
 
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
 # are enough to meet every constraint that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
 _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
-_STAND_IN_SOLVER_BUILDER_PATH = (
-    "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder"
-)
-
-
-class _FirstCandidatesSolverBuilder:
-    """`_FirstCandidatesSolverBuilder` stands in for max-div's solver builder, and selects the first k candidates."""
-
-    def __init__(self, max_div_problem: object) -> None:
-        """Keep the problem, whose `k` sets the number of candidates to select."""
-        self.max_div_problem = max_div_problem
-
-    def with_seed(self, seed: int) -> "_FirstCandidatesSolverBuilder":
-        """Return the builder, which ignores the seed."""
-        return self
-
-    def with_workers(self, target_duration: object, n_workers: int) -> "_FirstCandidatesSolverBuilder":
-        """Return the builder, which ignores the iterations and the workers."""
-        return self
-
-    def build(self) -> "_FirstCandidatesSolverBuilder":
-        """Return the builder, which also acts as its solver."""
-        return self
-
-    def solve(self, verbosity: object) -> SimpleNamespace:
-        """Return a solution that selects the first k candidates."""
-        return SimpleNamespace(i_selected=list(range(self.max_div_problem.k)))
 
 
 def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSelector:
@@ -134,7 +109,7 @@ def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(mon
     selection details record the pool's candidates per bin, the merged bins of tiers C and D, which hold no candidate,
     and the 3 test problems of each of the first 21 bins and the 1 of the 22nd."""
     # --- arrange ----------------------
-    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool(example_edis_per_bin([3] * 32 + [0] * 32, suite_size=64).tolist(), seed=5)
 
     # --- act --------------------------
@@ -274,7 +249,7 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
 def test_the_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
     """A selector calls `on_search_finish` once per search, with the number of candidates of the search's pool."""
     # --- arrange ----------------------
-    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool([5.0] * 28, seed=5)
     finished_search_candidate_counts = []
 
@@ -336,7 +311,7 @@ def test_the_pub_series_selector_selects_without_bins(monkeypatch):
     """A stand-in for max-div's solver selects the first 64 of the 70 candidates of category 1, and the selection
     details of `pub-64` hold no bins."""
     # --- arrange ----------------------
-    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
+    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool_with_published_candidates(10, 70)
     selector = PublicationsSuiteSelector(seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
 

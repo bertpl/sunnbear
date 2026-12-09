@@ -76,7 +76,7 @@ class FormulaScaledL1Distance:
 
     @staticmethod
     def build_max_div_metric_params(candidate_pool: CandidatePool) -> tuple[int, int, float]:
-        """Return the arguments that `formula_scaled_l1_distance` takes after its 2 vectors, for `candidate_pool`.
+        """Return the arguments of `formula_scaled_l1_distance` after its 2 vectors, for `candidate_pool`.
 
         They are the number of features, the length of the pool's longest formula number, and
         `FORMULA_SIMILARITY_WEIGHT`. A distance that calls `formula_scaled_l1_distance` on the vectors of
@@ -102,6 +102,15 @@ class FormulaScaledL1Distance:
         return cls.compute_l1_distances(candidate_pool, other_candidate_pool) * cls.compute_formula_scale_factors(
             candidate_pool, other_candidate_pool
         )
+
+    @staticmethod
+    def compute_distance_upper_bound(candidate_pool: CandidatePool) -> float:
+        """Return an upper bound on the formula-scaled L1 distance between any 2 candidates of `candidate_pool`.
+
+        The bound is the sum of the ranges of the candidates' features, because a formula scale factor is at most 1.
+        """
+        features = candidate_pool.feature_matrix.values
+        return float((features.max(axis=0) - features.min(axis=0)).sum())
 
     @staticmethod
     def compute_l1_distances(candidate_pool: CandidatePool, other_candidate_pool: CandidatePool) -> np.ndarray:

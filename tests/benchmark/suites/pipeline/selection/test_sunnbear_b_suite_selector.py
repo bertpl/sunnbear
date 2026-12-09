@@ -1,13 +1,12 @@
 """These tests check `SunnbearBSuiteSelector`, which selects the suites of the b-series by a contrastive objective:
 
-- the 2 distances of the objective give the values of the module's table for candidates and stand-ins;
+- the 2 distances of the objective give the values of the table in the module docstring of `sunnbear_b_suite_selector`
+  for candidates and stand-ins;
 - the diversity score is the geometric mean of the suite's own diversity and its distance to the a-series suite;
 - max-div scores a selection with the 2 stand-ins as the 2 terms predict, with the stand-ins' 2 constants;
 - the suite lies outside the a-series suite, holds 1 test problem per bin, and records its distance to that suite;
 - a selection that leaves a stand-in out stops the pipeline.
 """
-
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -24,7 +23,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     SunnbearBSuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.selection.sunnbear_b_suite_selector import (
-    contrastive_distance_to_a_series_suite,
+    contrastive_a_series_suite_distance,
     contrastive_own_diversity_distance,
 )
 from tests.benchmark.suites.pipeline.example_states import (
@@ -33,16 +32,20 @@ from tests.benchmark.suites.pipeline.example_states import (
     example_problem_ids,
     example_problem_ids_of_formulas,
 )
+from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import (
+    PARALLEL_SOLVER_BUILDER_PATH,
+    FirstItemsSolverBuilder,
+)
 
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
 # are enough to meet every constraint that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
 
 
-def _b_series_selector(a_series_suite_test_problems: list[CandidatePool]) -> SunnbearBSuiteSelector:
+def _b_series_selector(a_series_test_problems_per_suite: list[CandidatePool]) -> SunnbearBSuiteSelector:
     """Return a selector of the b-series for the given a-series suites, with the example EDI bin mapping."""
     return SunnbearBSuiteSelector(
-        a_series_suite_test_problems=a_series_suite_test_problems,
+        a_series_test_problems_per_suite=a_series_test_problems_per_suite,
         edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING,
         seed=1,
         iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
@@ -62,14 +65,16 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
     """With 1 feature, a formula number of 2 elements and a weight of 1, a vector holds 6 columns: the feature, the 2
     elements, the number's length, the distance to the a-series suite and the stand-in flag.
 
-    For 2 candidates of formula 99.1 at 0 and 3, the 1st distance is 3/e and the 2nd is the constant 50. For a
-    candidate and a stand-in, the 1st is 50 and the 2nd is the candidate's distance to the a-series suite. For the 2
-    stand-ins, the 1st is 50 and the 2nd is the constant 0.125."""
+    The 1st and the 2nd distance are:
+
+    - 3/e and the constant 50, for 2 candidates of formula 99.1 at 0 and 3;
+    - 50 and the candidate's distance to the a-series suite, for a candidate and a stand-in;
+    - 50 and the constant 0.125, for the 2 stand-ins."""
     # --- arrange ----------------------
     candidate = np.array([0.0, 99.0, 1.0, 2.0, 0.75, 0.0])
     other_candidate = np.array([3.0, 99.0, 1.0, 2.0, 0.25, 0.0])
     stand_in = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
-    own_diversity_params = (1, 2, 1.0, 50.0)
+    own_diversity_params = (1, 2, 1.0, 5, 50.0)
     distance_to_a_series_params = (4, 50.0, 0.125)
 
     # --- act --------------------------
@@ -78,7 +83,7 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
         for a, b in ((candidate, other_candidate), (candidate, stand_in), (stand_in, candidate), (stand_in, stand_in))
     ]
     distances_to_a_series_suite = [
-        contrastive_distance_to_a_series_suite(a, b, *distance_to_a_series_params)
+        contrastive_a_series_suite_distance(a, b, *distance_to_a_series_params)
         for a, b in (
             (candidate, other_candidate),
             (candidate, stand_in),
@@ -193,37 +198,10 @@ def test_the_b_series_suite_lies_outside_the_a_series_suite_and_records_its_dist
 
 
 def test_a_selection_that_leaves_a_stand_in_out_stops_the_pipeline(monkeypatch):
-    """A stand-in for max-div's solver selects the first 66 items of a search for a suite of 64, which are all
-    candidates, so the selection holds no stand-in, and the check after the search stops the pipeline."""
-
+    """A fake max-div solver selects the first 66 items of a search for a suite of 64, which are all candidates, so the
+    selection holds no stand-in, and the check after the search stops the pipeline."""
     # --- arrange ----------------------
-    class _FirstItemsSolverBuilder:
-        """`_FirstItemsSolverBuilder` stands in for max-div's solver builder, and selects the first k items."""
-
-        def __init__(self, max_div_problem: object) -> None:
-            """Keep the problem, whose `k` sets the number of items to select."""
-            self.max_div_problem = max_div_problem
-
-        def with_seed(self, seed: int) -> "_FirstItemsSolverBuilder":
-            """Return the builder, which ignores the seed."""
-            return self
-
-        def with_workers(self, target_duration: object, n_workers: int) -> "_FirstItemsSolverBuilder":
-            """Return the builder, which ignores the iterations and the workers."""
-            return self
-
-        def build(self) -> "_FirstItemsSolverBuilder":
-            """Return the builder, which also acts as its solver."""
-            return self
-
-        def solve(self, verbosity: object) -> SimpleNamespace:
-            """Return a solution that selects the first k items."""
-            return SimpleNamespace(i_selected=list(range(self.max_div_problem.k)))
-
-    monkeypatch.setattr(
-        "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder",
-        _FirstItemsSolverBuilder,
-    )
+    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     rng = np.random.default_rng(seed=13)
     pool = _example_pool(
         example_problem_ids(192), rng.random((192, 4)), example_edis_per_bin([3] * 64, suite_size=64).tolist()

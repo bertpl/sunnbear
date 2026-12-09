@@ -9,8 +9,11 @@ the same size. Its objective is the geometric mean, with equal weights, of 2 ter
    distance to the nearest test problem of the a-series suite of the same size.
 
 The a-series suite is fixed when the b-series suite is selected, so each candidate's distance to it is computed before
-the search. max-div's objectives read distances between selected items only, so 2 stand-in items represent the
-a-series suite in the search, which must select both beside the suite's candidates. The 2 terms use these distances:
+the search.
+
+max-div's objectives read distances between selected items only, so 2 stand-in items represent the a-series suite in
+the search, which must select both beside the suite's candidates. The 2 terms use these distances, where
+`never_nearest_distance` and `stand_in_pair_distance` are 2 constants that are defined below the table:
 
 | Pair of items | 1st term | 2nd term |
 |---|---|---|
@@ -27,8 +30,9 @@ suite. So:
 - **a stand-in's separation** is `never_nearest_distance` in the 1st term and `stand_in_pair_distance` in the 2nd, so
   the stand-ins add the same 2 constants to every selection, and change no comparison between 2 selections.
 
-A single stand-in would get the smallest distance of a selected candidate as its separation in the 2nd term, which
-changes with the selection; the 2nd stand-in prevents that.
+A single stand-in would get, as its separation in the 2nd term, the smallest distance to the a-series suite among the
+selected candidates, which changes with the selection; with 2 stand-ins, each stand-in's separation in the 2nd term is
+`stand_in_pair_distance`.
 """
 
 from collections.abc import Callable, Sequence
@@ -40,6 +44,7 @@ from max_div import Constraint, MaxDivProblem
 from max_div.metrics import DistanceMetric, DiversityMetric, HybridDiversityMetric
 
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_B_SERIES
+from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
@@ -80,7 +85,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     def __init__(
         self,
         *,
-        a_series_suite_test_problems: Sequence[CandidatePool],
+        a_series_test_problems_per_suite: Sequence[CandidatePool],
         edi_bin_mapping: EdiBinMapping,
         seed: int,
         iterations_per_candidate: int,
@@ -88,14 +93,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     ) -> None:
         """Create the selector for a pipeline run with the given suites of the a-series.
 
-        Args:
-            a_series_suite_test_problems: The test problems of each a-series suite, 1 pool per suite, with their
-                features. They must hold the a-series suite of each size that the selector selects or scores; a size
-                without one raises `KeyError`.
-            edi_bin_mapping: As for `SunnbearSuiteSelector`.
-            seed: As for `SuiteSelector`.
-            iterations_per_candidate: As for `SuiteSelector`.
-            on_search_finish: As for `SuiteSelector`.
+        `a_series_test_problems_per_suite` holds the test problems of each a-series suite, 1 pool per suite, with their
+        features. It must hold the a-series suite of each size that the selector selects or scores; for a size without
+        one, the selector raises `KeyError`. `SunnbearSuiteSelector.__init__` describes the other arguments.
         """
         super().__init__(
             edi_bin_mapping=edi_bin_mapping,
@@ -103,9 +103,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             iterations_per_candidate=iterations_per_candidate,
             on_search_finish=on_search_finish,
         )
-        self.a_series_suite_test_problems_by_size = {
+        self.a_series_test_problems_by_suite_size = {
             len(suite_test_problems.feature_matrix.problem_ids): suite_test_problems
-            for suite_test_problems in a_series_suite_test_problems
+            for suite_test_problems in a_series_test_problems_per_suite
         }
 
     # --------------------------------------------------------------------------
@@ -138,7 +138,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             KeyError: If the a-series has no suite of that size.
         """
         suite_size = len(candidate_pool.feature_matrix.problem_ids)
-        return SuiteSeparationInfo.compute_geometric_mean(
+        return compute_geometric_mean(
             self._compute_distances_to_a_series_suite(candidate_pool, suite_size=suite_size).tolist()
         )
 
@@ -165,7 +165,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         Raises:
             KeyError: If the a-series has no suite of `size`.
         """
-        a_series_problem_id_set = set(self.a_series_suite_test_problems_by_size[size].feature_matrix.problem_ids)
+        a_series_problem_id_set = set(self.a_series_test_problems_by_suite_size[size].feature_matrix.problem_ids)
         return self._select_suite_details(
             series_candidate_pool.subset(
                 [
@@ -195,7 +195,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             KeyError: If the a-series has no suite of `suite_size`.
         """
         return FormulaScaledL1Distance.compute_formula_scaled_l1_distances(
-            candidate_pool, self.a_series_suite_test_problems_by_size[suite_size]
+            candidate_pool, self.a_series_test_problems_by_suite_size[suite_size]
         ).min(axis=1)
 
     def _build_max_div_problem(
@@ -226,12 +226,10 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         vectors[n_candidates:, n_candidate_columns + 1] = 1.0
 
         # --- constants --------------------------
-        # The L1 distance between 2 candidates is at most the sum of the ranges of their features, and a formula scale
-        # factor is at most 1, so 10 times that sum is larger than any distance between 2 candidates.
-        features = candidate_pool.feature_matrix.values
-        never_nearest_distance = float(10.0 * (features.max(axis=0) - features.min(axis=0)).sum())
-        # A candidate at distance 0 from the a-series suite has a separation of 0 in the 2nd term whatever this
-        # constant is, so only the positive distances set it.
+        # 10 times an upper bound on the distance between 2 candidates is larger than any such distance.
+        never_nearest_distance = 10.0 * FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool)
+        # A candidate at distance 0 from the a-series suite has a separation of 0 in the 2nd term whatever
+        # `stand_in_pair_distance` is, so only the positive distances set `stand_in_pair_distance`.
         stand_in_pair_distance = 0.5 * float(
             np.min(
                 distances_to_a_series_suite,
@@ -244,11 +242,15 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         own_diversity_metric = DistanceMetric.custom(
             contrastive_own_diversity_distance,
             label="contrastive_own_diversity",
-            params=(*FormulaScaledL1Distance.build_max_div_metric_params(candidate_pool), never_nearest_distance),
+            params=(
+                *FormulaScaledL1Distance.build_max_div_metric_params(candidate_pool),
+                n_candidate_columns + 1,
+                never_nearest_distance,
+            ),
         )
-        distance_to_a_series_metric = DistanceMetric.custom(
-            contrastive_distance_to_a_series_suite,
-            label="contrastive_distance_to_a_series_suite",
+        a_series_suite_metric = DistanceMetric.custom(
+            contrastive_a_series_suite_distance,
+            label="contrastive_a_series_suite",
             params=(n_candidate_columns, never_nearest_distance, stand_in_pair_distance),
         )
         return MaxDivProblem.new(
@@ -259,7 +261,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             distance_metric=own_diversity_metric,
             diversity_metric=HybridDiversityMetric.geomean_of(
                 DiversityMetric.geomean_separation().over(own_diversity_metric),
-                DiversityMetric.geomean_separation().over(distance_to_a_series_metric),
+                DiversityMetric.geomean_separation().over(a_series_suite_metric),
             ),
             constraints=[
                 *constraints,
@@ -284,15 +286,14 @@ def contrastive_own_diversity_distance(
     n_features: int,
     max_formula_number_length: int,
     formula_similarity_weight: float,
+    stand_in_flag_column: int,
     never_nearest_distance: float,
 ) -> float:
     """Return the distance of the 1st term of the b-series' objective between 2 vectors of its max-div problem.
 
     The distance is `never_nearest_distance` when `a` or `b` is a stand-in, and the formula-scaled L1 distance of 2
-    candidates otherwise. A vector's stand-in flag sits 2 columns after the columns that `formula_scaled_l1_distance`
-    reads.
+    candidates otherwise. A vector's stand-in flag sits in `stand_in_flag_column`.
     """
-    stand_in_flag_column = n_features + max_formula_number_length + 2
     if a[stand_in_flag_column] != 0.0 or b[stand_in_flag_column] != 0.0:
         return never_nearest_distance
     else:
@@ -300,7 +301,7 @@ def contrastive_own_diversity_distance(
 
 
 @numba.njit
-def contrastive_distance_to_a_series_suite(
+def contrastive_a_series_suite_distance(
     a: np.ndarray,
     b: np.ndarray,
     distance_column: int,
