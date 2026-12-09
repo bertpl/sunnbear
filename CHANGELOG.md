@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the continuous cumulative distributions to category 2, with 9 distributions of whole-line support, 9 of half-line support and 5 of bounded support
+
 ### Changed
 
 - Rename the aliases of the a-series' benchmark suites to `sb-xlarge` (`sb-1024a`) through `sb-xsmall` (`sb-64a`), and give `sb-1024a` the alias `sb-default`
