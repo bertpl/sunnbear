@@ -13,7 +13,6 @@ import pytest
 from max_div import MaxDivSolverBuilder, Verbosity
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     FormulaScaledL1Distance,
@@ -28,6 +27,8 @@ from sunnbear._core.benchmark.suites.pipeline.selection.sunnbear_b_suite_selecto
 )
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
+    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    example_candidate_pool,
     example_edis_per_bin,
     example_problem_ids,
     example_problem_ids_of_formulas,
@@ -37,10 +38,6 @@ from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import
     FirstItemsSolverBuilder,
 )
 
-# Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
-# are enough to meet every constraint that can be met.
-_ITERATIONS_PER_CANDIDATE = 20
-
 
 def _b_series_selector(a_series_test_problems_per_suite: list[CandidatePool]) -> SunnbearBSuiteSelector:
     """Return a selector of the b-series for the given a-series suites, with the example EDI bin mapping."""
@@ -48,16 +45,7 @@ def _b_series_selector(a_series_test_problems_per_suite: list[CandidatePool]) ->
         a_series_test_problems_per_suite=a_series_test_problems_per_suite,
         edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING,
         seed=1,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
-    )
-
-
-def _example_pool(problem_ids: list, features: np.ndarray, edis: list[float] | None = None) -> CandidatePool:
-    """Return a pool of the candidates `problem_ids` with `features`, and `edis` or an EDI of 5 each."""
-    return CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=features),
-        edis=np.array(edis) if edis is not None else np.full(len(problem_ids), 5.0),
-        n_bisection_fevals=40,
+        iterations_per_candidate=EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
     )
 
 
@@ -106,10 +94,10 @@ def test_the_diversity_score_is_the_geomean_of_the_own_diversity_and_the_distanc
     the nearest test problem of the a-series suite, so its distance to that suite is 630^(1/3). The score is the
     geometric mean of the 2."""
     # --- arrange ----------------------
-    suite_test_problems = _example_pool(
+    suite_test_problems = example_candidate_pool(
         example_problem_ids_of_formulas(["f1.1.1", "f2.1.1", "f3.1.1"]), np.array([[0.0], [1.0], [3.0]])
     )
-    a_series_suite_test_problems = _example_pool(
+    a_series_suite_test_problems = example_candidate_pool(
         example_problem_ids_of_formulas(["f4.1.1", "f5.1.1", "f6.1.1"]), np.array([[10.0], [11.0], [13.0]])
     )
     selector = _b_series_selector([a_series_suite_test_problems])
@@ -124,7 +112,10 @@ def test_the_diversity_score_is_the_geomean_of_the_own_diversity_and_the_distanc
 
 
 @pytest.mark.only_with_numba_jit
-def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict():
+@pytest.mark.parametrize(
+    "a_series_feature_shift", [0.0, 100.0], ids=["a_series_suite_nearby", "a_series_suite_far_away"]
+)
+def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict(a_series_feature_shift: float):
     """The pool holds 40 candidates of 3 formulas with random features, and the a-series suite holds 8 other test
     problems. max-div scores the selection of the first 8 candidates and the 2 stand-ins.
 
@@ -132,12 +123,15 @@ def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict():
     the stand-ins' constant twice.
 
     The candidates' separations give the suite's own diversity and its distance to the a-series suite, which the
-    selector computes outside max-div."""
+    selector computes outside max-div. The prediction also holds for an a-series suite that lies farther from the
+    candidates than the candidates' features range."""
     # --- arrange ----------------------
     rng = np.random.default_rng(seed=12)
     formula_ids = [("f99.1", "f99.2", "f1.2.3")[idx % 3] for idx in range(48)]
     problem_ids = example_problem_ids_of_formulas(formula_ids)
-    pool = _example_pool(problem_ids, rng.random((48, 4)))
+    features = rng.random((48, 4))
+    features[40:] += a_series_feature_shift
+    pool = example_candidate_pool(problem_ids, features)
     a_series_suite_test_problems = pool.subset(problem_ids[40:])
     candidate_pool = pool.subset(problem_ids[:40])
     selector = _b_series_selector([a_series_suite_test_problems])
@@ -153,11 +147,13 @@ def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict():
     )
 
     # --- assert -----------------------
-    features = candidate_pool.feature_matrix.values
-    never_nearest_distance = 10.0 * (features.max(axis=0) - features.min(axis=0)).sum()
-    stand_in_pair_distance = 0.5 * (
-        FormulaScaledL1Distance.compute_formula_scaled_l1_distances(candidate_pool, a_series_suite_test_problems).min()
+    distances_to_a_series_suite = FormulaScaledL1Distance.compute_formula_scaled_l1_distances(
+        candidate_pool, a_series_suite_test_problems
+    ).min(axis=1)
+    never_nearest_distance = 10.0 * max(
+        FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool), distances_to_a_series_suite.max()
     )
+    stand_in_pair_distance = 0.5 * distances_to_a_series_suite.min()
     own_diversity = SuiteSeparationInfo.from_candidate_pool(suite_test_problems).formula_scaled_l1_diversity
     distance_to_a_series_suite = selector.compute_distance_to_a_series_suite(suite_test_problems)
     term_1 = (own_diversity**8 * never_nearest_distance**2) ** (1 / 10)
@@ -175,11 +171,13 @@ def test_the_b_series_suite_lies_outside_the_a_series_suite_and_records_its_dist
     distance and its own formula-scaled L1 diversity."""
     # --- arrange ----------------------
     rng = np.random.default_rng(seed=11)
-    pool = _example_pool(
+    pool = example_candidate_pool(
         example_problem_ids(192), rng.random((192, 4)), example_edis_per_bin([3] * 64, suite_size=64).tolist()
     )
     a_series_selector = SunnbearASuiteSelector(
-        edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING, seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE
+        edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING,
+        seed=1,
+        iterations_per_candidate=EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
     )
     [a_series_details] = a_series_selector.select_suite_details(pool, largest_suite_size=64)
     selector = _b_series_selector([pool.subset(a_series_details.benchmark_suite.problem_ids)])
@@ -205,7 +203,7 @@ def test_a_selection_that_leaves_a_stand_in_out_stops_the_pipeline(monkeypatch):
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     rng = np.random.default_rng(seed=13)
-    pool = _example_pool(
+    pool = example_candidate_pool(
         example_problem_ids(192), rng.random((192, 4)), example_edis_per_bin([3] * 64, suite_size=64).tolist()
     )
     selector = _b_series_selector([pool.subset(pool.feature_matrix.problem_ids[:64])])

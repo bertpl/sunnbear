@@ -65,6 +65,8 @@ class SuiteSelector(ABC):
     A subclass may also override:
 
     - `build_series_candidate_pool`, to narrow the series' candidates;
+    - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
+      candidates, or its suites record more than the base details;
     - `_select_largest_suite_details`, to change how its largest suite is selected; a search among other candidates
       than those that `build_series_candidate_pool` keeps also needs an override of `list_search_candidate_counts`.
 

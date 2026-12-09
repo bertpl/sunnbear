@@ -19,7 +19,6 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     PublicationsSuiteSelector,
@@ -33,6 +32,8 @@ from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selec
 )
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
+    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    example_candidate_pool,
     example_edis_per_bin,
     example_problem_ids,
     example_problem_ids_of_formulas,
@@ -42,9 +43,7 @@ from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import
     FirstItemsSolverBuilder,
 )
 
-# Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
-# are enough to meet every constraint that can be met.
-_ITERATIONS_PER_CANDIDATE = 20
+_ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
 _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 
 
@@ -70,13 +69,7 @@ _SELECTOR_BUILDERS = {
 def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
     """Return a pool of 1 example candidate per EDI of `edis`, with random features in 4 columns."""
     rng = np.random.default_rng(seed=seed)
-    return CandidatePool(
-        feature_matrix=FeatureMatrix(
-            problem_ids=tuple(example_problem_ids(len(edis))), values=rng.random((len(edis), 4))
-        ),
-        edis=np.array(edis),
-        n_bisection_fevals=40,
-    )
+    return example_candidate_pool(example_problem_ids(len(edis)), rng.random((len(edis), 4)), edis)
 
 
 def _example_pool_with_published_candidates(n_other_candidates: int, n_published_candidates: int) -> CandidatePool:
@@ -87,11 +80,7 @@ def _example_pool_with_published_candidates(n_other_candidates: int, n_published
     problem_ids = example_problem_ids(n_other_candidates) + example_problem_ids(
         n_published_candidates, category_number=1, formula_index=900
     )
-    return CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=np.zeros((len(problem_ids), 2))),
-        edis=np.full(len(problem_ids), 5.0),
-        n_bisection_fevals=40,
-    )
+    return example_candidate_pool(problem_ids, np.zeros((len(problem_ids), 2)))
 
 
 def test_a_pool_too_small_for_the_selection_is_refused():
@@ -221,11 +210,7 @@ def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, f
     of that score under the L1 distance and under the distance between the log2 of the EDIs."""
     # --- arrange ----------------------
     problem_ids = example_problem_ids_of_formulas(formula_ids)
-    pool = CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=np.array([[0.0], [1.0], [3.0]])),
-        edis=np.array(edis),
-        n_bisection_fevals=40,
-    )
+    pool = example_candidate_pool(problem_ids, np.array([[0.0], [1.0], [3.0]]), edis)
 
     # --- act / assert -----------------
     selector = _SELECTOR_BUILDERS[selector_cls]()

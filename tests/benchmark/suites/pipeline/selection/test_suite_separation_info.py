@@ -10,19 +10,14 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool, SuiteSeparationInfo
-from tests.benchmark.suites.pipeline.example_states import example_problem_ids_of_formulas
+from tests.benchmark.suites.pipeline.example_states import example_candidate_pool, example_problem_ids_of_formulas
 
 
 def _example_pool(formula_ids: list[str], features: list[float]) -> CandidatePool:
     """Return a pool of 1 candidate per formula id of `formula_ids`, each with 1 feature of `features`."""
     problem_ids = example_problem_ids_of_formulas(formula_ids)
-    return CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=problem_ids, values=np.array(features)[:, np.newaxis]),
-        edis=np.full(len(formula_ids), 5.0),
-        n_bisection_fevals=40,
-    )
+    return example_candidate_pool(problem_ids, np.array(features)[:, np.newaxis])
 
 
 def test_the_separations_follow_both_distances_and_the_diversities_are_their_geometric_means():

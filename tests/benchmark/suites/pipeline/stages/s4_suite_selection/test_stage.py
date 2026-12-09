@@ -37,15 +37,17 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage im
 from sunnbear._core.benchmark.suites.pipeline.state import BenchmarkSuitesBuildDetails
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.utils.worker_pool import WorkerPool
-from tests.benchmark.suites.pipeline.example_states import build_state_before, example_problem_ids
+from tests.benchmark.suites.pipeline.example_states import (
+    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    build_state_before,
+    example_problem_ids,
+)
 
 A, B, C, D = DifficultyTier
 
 # The stage runs no tasks in the pool, so the pool's processes never start; max-div starts its own workers.
 _TWO_WORKER_POOL = WorkerPool(n_workers=2)
-# Each max-div worker runs this many iterations per candidate of the selection's `CandidatePool`; with the pools of
-# these tests, this many iterations are enough to meet every constraint.
-_ITERATIONS_PER_CANDIDATE = 20
+_ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
 # These are the ranges of each tier's EDIs, relative to `DEFAULT_N_BISECTION_FEVALS`; the EDIs differ within a tier,
 # so that the distance between 2 EDIs of 1 tier is not 0.
 _EDI_RATIO_RANGE_BY_TIER = {A: (0.1, 0.2), B: (0.3, 0.45), C: (0.6, 0.9), D: (1.2, 3.5)}

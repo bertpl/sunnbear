@@ -172,7 +172,8 @@ def formula_scaled_l1_distance(
     The function cannot call the taxonomy, so it computes the formula similarity of
     `FormulaTaxonomyNode.compute_formula_similarity` from the formula number columns of the 2 vectors: the number of
     leading elements that both vectors share, up to the first padding 0, divided by the length of the longer formula
-    number, which each vector holds in its last column.
+    number, which each vector holds right after its formula number's elements, at index
+    `n_features + max_formula_number_length`.
     """
     l1_distance = 0.0
     for idx in range(n_features):

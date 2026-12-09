@@ -22,9 +22,9 @@ candidates. The 2 terms use these distances, where
 | 1 candidate and 1 stand-in | `never_nearest_distance` | the candidate's distance to the a-series suite |
 | the 2 stand-ins | `never_nearest_distance` | `stand_in_pair_distance` |
 
-`never_nearest_distance` is larger than any distance between 2 candidates, so an item at that distance is never
-another item's nearest. `stand_in_pair_distance` lies below every positive distance from a candidate to the a-series
-suite. So:
+`never_nearest_distance` is larger than any distance between 2 candidates and than any candidate's distance to the
+a-series suite, so an item at that distance is never another item's nearest. `stand_in_pair_distance` lies below
+every positive distance from a candidate to the a-series suite. So:
 
 - **a candidate's separation** is its distance to the nearest other selected candidate in the 1st term, and its
   distance to the a-series suite in the 2nd, both exact;
@@ -37,7 +37,6 @@ selected candidates, which changes with the selection; with 2 stand-ins, each st
 """
 
 from collections.abc import Callable, Sequence
-from dataclasses import replace
 
 import numba
 import numpy as np
@@ -182,11 +181,17 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     ) -> SuiteSelectionDetails:
         """Return the selection details of the b-series' suite of `suite_test_problems`.
 
-        The details also hold the suite's distance to the a-series suite of the same size.
+        The details also hold the suite's distance to the a-series suite of the same size. The suite's separations and
+        that distance are computed once, and give its diversity score as `compute_diversity_score` defines it.
         """
-        return replace(
-            super()._build_suite_selection_details(suite_test_problems, edi_bin_info=edi_bin_info),
-            distance_to_a_series_suite=self.compute_distance_to_a_series_suite(suite_test_problems),
+        separation_info = SuiteSeparationInfo.from_candidate_pool(suite_test_problems)
+        distance_to_a_series_suite = self.compute_distance_to_a_series_suite(suite_test_problems)
+        return SuiteSelectionDetails(
+            benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
+            diversity=compute_geometric_mean([separation_info.formula_scaled_l1_diversity, distance_to_a_series_suite]),
+            edi_bin_info=edi_bin_info,
+            separation_info=separation_info,
+            distance_to_a_series_suite=distance_to_a_series_suite,
         )
 
     def _compute_distances_to_a_series_suite(self, candidate_pool: CandidatePool, *, suite_size: int) -> np.ndarray:
@@ -229,8 +234,12 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         vectors[n_candidates:, n_candidate_columns + 1] = 1.0
 
         # --- constants --------------------------
-        # Any distance between 2 candidates lies below 10 times an upper bound on such distances.
-        never_nearest_distance = 10.0 * FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool)
+        # 10 times the largest of these 2 values lies above every distance between 2 candidates and above every
+        # candidate's distance to the a-series suite, whose test problems are not among the candidates.
+        never_nearest_distance = 10.0 * max(
+            FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool),
+            float(distances_to_a_series_suite.max()),
+        )
         # A candidate at distance 0 from the a-series suite has a separation of 0 in the 2nd term whatever
         # `stand_in_pair_distance` is, so only the positive distances set `stand_in_pair_distance`.
         stand_in_pair_distance = 0.5 * float(
