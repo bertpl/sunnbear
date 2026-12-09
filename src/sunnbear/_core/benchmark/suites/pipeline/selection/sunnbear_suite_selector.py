@@ -14,13 +14,11 @@ The geometric mean weighs every selected candidate's separation equally. A stati
 separations more would let the bins whose candidates lie closest together decide the selection.
 """
 
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 from max_div import Constraint, MaxDivProblem
 from max_div.metrics import DiversityMetric
-
-from sunnbear._core.problems.core import ProblemId
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
@@ -59,39 +57,20 @@ class SunnbearSuiteSelector(SuiteSelector):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _select_suite_details(
-        self, candidate_pool: CandidatePool, *, size: int, required_problem_ids: Collection[ProblemId] = ()
-    ) -> SuiteSelectionDetails:
+    def _select_suite_details(self, candidate_pool: CandidatePool, *, size: int) -> SuiteSelectionDetails:
         """Return the selection details of the series' suite of `size`, selected from `candidate_pool`.
 
-        The selection also holds every candidate of `required_problem_ids`. The suite holds only the selected
-        candidates that are not required, and its bins and their constraints count only those candidates. The suite's
-        diversity score is the score of its own test problems.
+        The suite is selected under the constraints of its EDI bins, and its diversity score is the score of its own
+        test problems.
         """
-        required_problem_id_set = set(required_problem_ids)
-        non_required_pool = candidate_pool.subset(
-            [
-                problem_id
-                for problem_id in candidate_pool.feature_matrix.problem_ids
-                if problem_id not in required_problem_id_set
-            ]
-        )
-        row_index_by_problem_id = candidate_pool.feature_matrix.row_index_by_problem_id
-        non_required_rows = [
-            row_index_by_problem_id[problem_id] for problem_id in non_required_pool.feature_matrix.problem_ids
-        ]
-        non_required_bin_indices = self.edi_bin_mapping.compute_bin_indices(non_required_pool.edis, suite_size=size)
-        edi_bin_info = SuiteEdiBinInfo.from_pool_bin_indices(suite_size=size, pool_bin_indices=non_required_bin_indices)
-        selected_problem_ids = self.select_diverse_problem_ids(
-            candidate_pool,
-            selection_size=size,
-            constraints=self._build_bin_constraints(
-                edi_bin_info, pool_bin_indices=non_required_bin_indices, pool_rows=non_required_rows
-            ),
-            required_problem_ids=required_problem_id_set,
-        )
+        pool_bin_indices = self.edi_bin_mapping.compute_bin_indices(candidate_pool.edis, suite_size=size)
+        edi_bin_info = SuiteEdiBinInfo.from_pool_bin_indices(suite_size=size, pool_bin_indices=pool_bin_indices)
         suite_test_problems = candidate_pool.subset(
-            [problem_id for problem_id in selected_problem_ids if problem_id not in required_problem_id_set]
+            self.select_diverse_problem_ids(
+                candidate_pool,
+                selection_size=size,
+                constraints=self._build_bin_constraints(edi_bin_info, pool_bin_indices),
+            )
         )
         return self._build_suite_selection_details(
             suite_test_problems,
@@ -101,13 +80,11 @@ class SunnbearSuiteSelector(SuiteSelector):
         )
 
     @staticmethod
-    def _build_bin_constraints(
-        edi_bin_info: SuiteEdiBinInfo, *, pool_bin_indices: np.ndarray, pool_rows: Sequence[int]
-    ) -> list[Constraint]:
+    def _build_bin_constraints(edi_bin_info: SuiteEdiBinInfo, pool_bin_indices: np.ndarray) -> list[Constraint]:
         """Return the max-div constraints of the bins `edi_bin_info`, on the rows of the search's candidates.
 
-        `pool_bin_indices` and `pool_rows` hold, for each candidate of the bins' pool, its bin index and its row among
-        the search's candidates. The constraints are:
+        `pool_bin_indices` holds the bin index of each candidate of the search, in the order of its rows, as the bins
+        were built from them. The constraints are:
 
         - **1 per quota:**
 
@@ -125,7 +102,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         no constraint, because max-div refuses a constraint on no candidates.
         """
         rows_per_bin: list[list[int]] = [[] for _ in range(edi_bin_info.suite_size)]
-        for row, bin_index in zip(pool_rows, pool_bin_indices, strict=True):
+        for row, bin_index in enumerate(pool_bin_indices):
             rows_per_bin[bin_index].append(row)
         constraints = []
         for start, stop in edi_bin_info.list_bin_ranges_per_quota():
@@ -143,9 +120,8 @@ class SunnbearSuiteSelector(SuiteSelector):
                 ]
         return constraints
 
-    @staticmethod
     def _build_max_div_problem(
-        candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
+        self, candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 

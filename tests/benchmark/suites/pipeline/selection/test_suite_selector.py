@@ -1,14 +1,12 @@
 """These tests check `SuiteSelector` and its subclasses, which select the suites of a series by max-div:
 
-- `select_diverse_problem_ids` stops the pipeline when the selection misses a required candidate, refuses a pool too
-  small for the selection, and reports each finished search;
+- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
-- the suite of the b-series lies outside the a-series suite, and its bins count only its own candidates;
 - a selection repeated with the same arguments selects the same suite;
-- the score of the a-series and the b-series is the geometric mean separation under the formula-scaled L1 distance,
-  and the score of the pub-series holds the separations under the L1 distance and those of the EDIs;
+- the score of the a-series is the geometric mean separation under the formula-scaled L1 distance, and the score of
+  the pub-series holds the separations under the L1 distance and those of the EDIs;
 - the selection details hold the separations of the suite's test problems;
 - the pub-series' distance over the feature columns is the L1 distance that leaves the EDI column out;
 - `list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite, and
@@ -23,7 +21,6 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import FeatureMatrix
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
@@ -86,6 +83,15 @@ def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSel
     )
 
 
+# Each entry builds a selector of 1 class with the settings of these tests.
+_SELECTOR_BUILDERS = {
+    SunnbearASuiteSelector: lambda: _a_series_selector(seed=1),
+    PublicationsSuiteSelector: lambda: PublicationsSuiteSelector(
+        seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE
+    ),
+}
+
+
 def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
     """Return a pool of 1 example candidate per EDI of `edis`, with random features in 4 columns."""
     rng = np.random.default_rng(seed=seed)
@@ -113,31 +119,14 @@ def _example_pool_with_published_candidates(n_other_candidates: int, n_published
     )
 
 
-def test_a_selection_that_misses_a_required_candidate_stops_the_pipeline(monkeypatch):
-    """The last 8 of 32 candidates are required, and a stand-in for max-div's solver selects the first 24, so the check
-    after the selection stops the pipeline, and the message counts the missed candidates."""
-    # --- arrange ----------------------
-    monkeypatch.setattr(_STAND_IN_SOLVER_BUILDER_PATH, _FirstCandidatesSolverBuilder)
-    pool = _example_pool([5.0] * 32, seed=5)
-
-    # --- act / assert -----------------
-    with pytest.raises(PipelineStopError, match=r"^The selection misses 8 of the 8 required candidates\.$"):
-        _a_series_selector(seed=1).select_diverse_problem_ids(
-            pool, selection_size=16, required_problem_ids=pool.feature_matrix.problem_ids[24:]
-        )
-
-
 def test_a_pool_too_small_for_the_selection_is_refused():
-    """A pool of 20 candidates, 8 of them required, leaves 12 for a selection of 16, and `select_diverse_problem_ids`
-    refuses it."""
+    """A pool of 12 candidates cannot fill a selection of 16, and `select_diverse_problem_ids` refuses it."""
     # --- arrange ----------------------
-    pool = _example_pool([5.0] * 20, seed=5)
+    pool = _example_pool([5.0] * 12, seed=5)
 
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match=r"^A pool of 12 candidates that are not required cannot fill a selection"):
-        _a_series_selector(seed=1).select_diverse_problem_ids(
-            pool, selection_size=16, required_problem_ids=pool.feature_matrix.problem_ids[:8]
-        )
+    with pytest.raises(ValueError, match=r"^A pool of 12 candidates cannot fill a selection of 16\.$"):
+        _a_series_selector(seed=1).select_diverse_problem_ids(pool, selection_size=16)
 
 
 def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(monkeypatch):
@@ -183,9 +172,7 @@ def test_the_bin_constraints_hold_1_per_quota_and_1_per_bin_with_candidates_of_a
     edi_bin_info = SuiteEdiBinInfo.from_pool_bin_indices(suite_size=64, pool_bin_indices=pool_bin_indices)
 
     # --- act --------------------------
-    constraints = selector._build_bin_constraints(
-        edi_bin_info, pool_bin_indices=pool_bin_indices, pool_rows=range(len(pool_bin_indices))
-    )
+    constraints = selector._build_bin_constraints(edi_bin_info, pool_bin_indices)
 
     # --- assert -----------------------
     assert [(sorted(c.int_set), c.min_count, c.max_count) for c in constraints] == [
@@ -222,32 +209,6 @@ def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bi
 
 
 @pytest.mark.only_with_numba_jit
-def test_the_b_series_suite_lies_outside_the_a_series_suite_and_counts_its_own_candidates():
-    """The pool holds 3 candidates per bin of a suite of 64. The a-series suite takes 1 per bin, so the bins of the
-    b-series suite count the other 2 candidates per bin, and the b-series suite holds 1 of them per bin."""
-    # --- arrange ----------------------
-    pool = _example_pool(example_edis_per_bin([3] * 64, suite_size=64).tolist(), seed=11)
-    [a_series_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
-    b_series_selector = SunnbearBSuiteSelector(
-        a_series_suites=[a_series_details.benchmark_suite],
-        edi_bin_mapping=_EDI_BIN_MAPPING,
-        seed=1,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
-    )
-
-    # --- act --------------------------
-    [b_series_details] = b_series_selector.select_suite_details(pool, largest_suite_size=64)
-
-    # --- assert -----------------------
-    a_series_problem_id_set = set(a_series_details.benchmark_suite.problem_ids)
-    assert len(b_series_details.benchmark_suite.problem_ids) == 64
-    assert not a_series_problem_id_set & set(b_series_details.benchmark_suite.problem_ids)
-    assert b_series_details.edi_bin_info == SuiteEdiBinInfo(
-        suite_size=64, merged_bin_ranges=(), n_candidates_per_bin=(2,) * 64, n_test_problems_per_bin=(1,) * 64
-    )
-
-
-@pytest.mark.only_with_numba_jit
 def test_2_selections_with_the_same_arguments_are_the_same():
     """Repeating a selection with the same seed selects the same suite, because max-div's workers search on a budget
     of iterations, so they exchange their best selections at the same iteration counts in both selections."""
@@ -270,7 +231,6 @@ def test_2_selections_with_the_same_arguments_are_the_same():
         # The L1 separations are 1, 1 and 2, and the 3 formulas are unrelated, so the score is 2^(1/3); the EDIs do
         # not enter the score.
         pytest.param(SunnbearASuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_a"),
-        pytest.param(SunnbearBSuiteSelector, ["f1.1.1", "f2.1.1", "f99.1"], [1.0, 4.0, 4.0], 2 ** (1 / 3), id="sb_b"),
         # The 3 candidates share 1 formula, so every distance, and the score, is 1/e times that under the L1 distance.
         pytest.param(SunnbearASuiteSelector, ["f99.1"] * 3, [1.0, 4.0, 4.0], 2 ** (1 / 3) / np.e, id="sb_a_1_formula"),
         # The separations are 1, 1 and 2 under both distances, so each geometric mean, and the score, is 2^(1/3); the
@@ -282,8 +242,8 @@ def test_2_selections_with_the_same_arguments_are_the_same():
 )
 def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, formula_ids, edis, diversity_expected):
     """The score of 3 candidates, at 0, 1 and 3 on 1 feature, is the geometric mean of their distances to their nearest
-    other candidate: under the formula-scaled L1 distance for the a-series and the b-series, and for the pub-series
-    the geometric mean of that score under the L1 distance and under the distance between the log2 of the EDIs."""
+    other candidate: under the formula-scaled L1 distance for the a-series, and for the pub-series the geometric mean
+    of that score under the L1 distance and under the distance between the log2 of the EDIs."""
     # --- arrange ----------------------
     problem_ids = example_problem_ids_of_formulas(formula_ids)
     pool = CandidatePool(
@@ -293,7 +253,8 @@ def test_the_diversity_score_follows_the_objective_of_the_series(selector_cls, f
     )
 
     # --- act / assert -----------------
-    assert selector_cls.compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
+    selector = _SELECTOR_BUILDERS[selector_cls]()
+    assert selector.compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
 
 
 def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
@@ -330,7 +291,8 @@ def test_the_selector_reports_each_finished_search_with_its_number_of_candidates
     "selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected",
     [
         pytest.param(SunnbearASuiteSelector, 300, 0, 64, [300], id="smallest_size_only"),
-        pytest.param(SunnbearBSuiteSelector, 900, 100, 256, [1000, 256, 128], id="3_sizes"),
+        pytest.param(SunnbearBSuiteSelector, 900, 100, 256, [744, 256, 128], id="b_series_outside_the_a_series_suite"),
+        pytest.param(SunnbearASuiteSelector, 900, 100, 256, [1000, 256, 128], id="3_sizes"),
         pytest.param(PublicationsSuiteSelector, 20, 140, 128, [140, 128], id="pub_series"),
     ],
 )
@@ -338,7 +300,8 @@ def test_the_search_candidate_counts_follow_the_series_candidates_and_the_suite_
     selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected
 ):
     """`list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite,
-    and the size of the next larger suite for the search of each smaller suite that the series declares."""
+    and the size of the next larger suite for the search of each smaller suite that the series declares; the largest
+    suite of the b-series is searched among the candidates outside the a-series suite of the same size."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(n_other_candidates, n_published_candidates)
 

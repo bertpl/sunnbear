@@ -1,5 +1,6 @@
 """`SuiteSeparationInfo` holds how far each test problem of a set lies from the nearest other one, under 2 distances."""
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Self
 
@@ -36,27 +37,24 @@ class SuiteSeparationInfo:
     @property
     def l1_diversity(self) -> float:
         """Return the geometric mean of `l1_separations`."""
-        return self._compute_geometric_mean(self.l1_separations)
+        return self.compute_geometric_mean(self.l1_separations)
 
     @property
     def formula_scaled_l1_diversity(self) -> float:
         """Return the geometric mean of `formula_scaled_l1_separations`."""
-        return self._compute_geometric_mean(self.formula_scaled_l1_separations)
+        return self.compute_geometric_mean(self.formula_scaled_l1_separations)
 
-    def to_json_values(self) -> dict[str, Any]:
-        """Return the info as JSON values, 1 key per attribute."""
-        return asdict(self)
-
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
     @staticmethod
-    def _compute_geometric_mean(separations: tuple[float, ...]) -> float:
+    def compute_geometric_mean(separations: Sequence[float]) -> float:
         """Return the geometric mean of `separations`, which is 0 when any of them is 0."""
         if min(separations) <= 0.0:
             return 0.0
         else:
             return float(np.exp(np.mean(np.log(separations))))
+
+    def to_json_values(self) -> dict[str, Any]:
+        """Return the info as JSON values, 1 key per attribute."""
+        return asdict(self)
 
     # --------------------------------------------------------------------------
     #  Factory methods

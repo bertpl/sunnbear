@@ -22,7 +22,7 @@ number of rows grows only with the logarithm of the search's duration.
 
 import warnings
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Sequence
 from typing import ClassVar
 
 import numpy as np
@@ -105,7 +105,8 @@ class SuiteSelector(ABC):
 
         Raises:
             ValueError: If `build_series_candidate_pool` keeps fewer candidates than the largest suite needs.
-            PipelineStopError: If a selection misses a required candidate, as `select_diverse_problem_ids` describes.
+            PipelineStopError: If a selection does not hold as many candidates as its suite needs, as
+                `select_diverse_problem_ids` describes.
         """
         series_candidate_pool = self.build_series_candidate_pool(candidate_pool)
         selection_details = self._select_largest_suite_details(series_candidate_pool, size=largest_suite_size)
@@ -118,62 +119,37 @@ class SuiteSelector(ABC):
         return all_selection_details
 
     def select_diverse_problem_ids(
-        self,
-        candidate_pool: CandidatePool,
-        *,
-        selection_size: int,
-        constraints: Sequence[Constraint] = (),
-        required_problem_ids: Collection[ProblemId] = (),
+        self, candidate_pool: CandidatePool, *, selection_size: int, constraints: Sequence[Constraint] = ()
     ) -> tuple[ProblemId, ...]:
-        """Return the most diverse selection of `candidate_pool` that holds `required_problem_ids`.
+        """Return the most diverse selection of `selection_size` candidates of `candidate_pool`.
 
-        max-div searches, by the objective of `_build_max_div_problem`, for a selection of the required candidates plus
-        `selection_size` other candidates, under `constraints` and, when there are required candidates, 1 more
-        constraint: the selection holds all of them.
+        max-div searches by the objective of `_build_max_div_problem`, under `constraints`. It meets every constraint
+        that can be met; when the constraints cannot all be met, it returns the selection that comes closest to them.
 
-        max-div meets every constraint that can be met. When the constraints cannot all be met, max-div returns the
-        selection that comes closest to them.
+        The problem of `_build_max_div_problem` may hold items beyond the candidates, in rows after theirs; the
+        returned selection leaves those items out.
 
         The search prints max-div's tabular progress rows to stdout, and `on_search_finish` is called once it ends.
 
         Args:
             candidate_pool: The candidates to select from.
-            selection_size: The number of selected candidates beyond the required ones.
+            selection_size: The number of candidates to select.
             constraints: max-div constraints on the rows of `candidate_pool`'s feature matrix.
-            required_problem_ids: The candidates of `candidate_pool` that must be in the selection.
 
         Returns:
-            The ids of the selected candidates, the required ones included, in the order of `candidate_pool`.
+            The ids of the selected candidates, in the order of `candidate_pool`.
 
         Raises:
-            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates that are not required.
-            PipelineStopError: If the selection misses a required candidate.
+            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates.
+            PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search with
+                items beyond the candidates leaves 1 of those items out.
         """
         problem_ids = candidate_pool.feature_matrix.problem_ids
-        required_problem_id_set = set(required_problem_ids)
-        n_non_required_candidates = len(set(problem_ids) - required_problem_id_set)
-        if n_non_required_candidates < selection_size:
-            raise ValueError(
-                f"A pool of {n_non_required_candidates} candidates that are not required cannot fill a selection of "
-                f"{selection_size}."
-            )
+        if len(problem_ids) < selection_size:
+            raise ValueError(f"A pool of {len(problem_ids)} candidates cannot fill a selection of {selection_size}.")
         else:
-            # --- constraints --------------------
-            all_constraints = list(constraints)
-            if required_problem_id_set:
-                row_index_by_problem_id = candidate_pool.feature_matrix.row_index_by_problem_id
-                all_constraints.append(
-                    Constraint(
-                        int_set={row_index_by_problem_id[problem_id] for problem_id in required_problem_id_set},
-                        min_count=len(required_problem_id_set),
-                        max_count=len(required_problem_id_set),
-                    )
-                )
-
             # --- search -------------------------
-            max_div_problem = self._build_max_div_problem(
-                candidate_pool, k=len(required_problem_id_set) + selection_size, constraints=all_constraints
-            )
+            max_div_problem = self._build_max_div_problem(candidate_pool, k=selection_size, constraints=constraints)
             with warnings.catch_warnings():
                 # max-div warns when the workers outnumber the cores, and `SELECTION_N_WORKERS` sets more workers than
                 # most machines have cores, on purpose.
@@ -196,25 +172,23 @@ class SuiteSelector(ABC):
                 self.on_search_finish(len(problem_ids))
 
             # --- check --------------------------
-            selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected))
-            n_missing_required_candidates = len(required_problem_id_set - set(selected_problem_ids))
-            if n_missing_required_candidates:
+            selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected) if idx < len(problem_ids))
+            if len(selected_problem_ids) != selection_size:
                 raise PipelineStopError(
-                    f"The selection misses {n_missing_required_candidates} of the {len(required_problem_id_set)} "
-                    "required candidates."
+                    f"The selection holds {len(selected_problem_ids)} candidates, where the search asked for "
+                    f"{selection_size}."
                 )
             else:
                 return selected_problem_ids
 
-    @classmethod
-    def compute_diversity_score(cls, candidate_pool: CandidatePool) -> float:
+    def compute_diversity_score(self, candidate_pool: CandidatePool) -> float:
         """Return the diversity score of all candidates of `candidate_pool`, by the objective of the series.
 
         max-div scores the selection that holds all candidates without searching, so the score equals the score that
         the search of `select_diverse_problem_ids` assigns to a selection of exactly these candidates.
         """
         n_candidates = len(candidate_pool.feature_matrix.problem_ids)
-        max_div_problem = cls._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
+        max_div_problem = self._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
         solution = (
             MaxDivSolverBuilder(max_div_problem)
             .with_initial_selection(np.arange(n_candidates))
@@ -290,13 +264,13 @@ class SuiteSelector(ABC):
         """Return the sizes of the series below `largest_suite_size`, from the largest down."""
         return sorted((size for size in cls.series.sizes if size < largest_suite_size), reverse=True)
 
-    @staticmethod
     @abstractmethod
     def _build_max_div_problem(
-        candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
+        self, candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
     ) -> MaxDivProblem:
         """Return the max-div problem of selecting `k` candidates of `candidate_pool` under `constraints`.
 
         The problem holds the objective of the series' searches, and the vector that max-div receives for each
-        candidate.
+        candidate. It may hold items beyond the candidates, in rows after theirs, and then selects them beside the `k`
+        candidates.
         """

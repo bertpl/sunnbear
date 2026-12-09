@@ -258,7 +258,7 @@ def test_the_build_details_count_each_suites_edi_bins_per_tier(build_state, rows
 @pytest.mark.parametrize(
     "build_state, rows_expected",
     [
-        pytest.param(_finished_state, [("sb-1a", "sb-a", 2.0, 1.0, 1, 1)], id="1_suite_with_separations"),
+        pytest.param(_finished_state, [("sb-1a", "sb-a", 2.0, 1.0, None, 1, 1)], id="1_suite_with_separations"),
         pytest.param(lambda: build_finished_state(example_problem_ids(8)), [], id="suites_without_separations"),
         pytest.param(
             lambda: build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(8)),
@@ -269,8 +269,9 @@ def test_the_build_details_count_each_suites_edi_bins_per_tier(build_state, rows
 )
 def test_the_build_details_give_each_suites_diversities_and_formula_counts(build_state, rows_expected):
     """A suite with separations gives 1 row, with its diversity under the L1 distance and the formula-scaled L1
-    distance, its number of formulas, and the largest number of its test problems per formula; a suite without
-    separations gives no row, and without a finished suite selection there is no table."""
+    distance, its distance to the a-series suite if it has one, its number of formulas, and the largest number of its
+    test problems per formula; a suite without separations gives no row, and without a finished suite selection there
+    is no table."""
     # --- act --------------------------
     table = build_state().create_build_details().suite_diversities_and_formula_counts()
 

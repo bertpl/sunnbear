@@ -27,12 +27,16 @@ class SuiteSelectionDetails:
             without bins.
         separation_info: The suite's separations and diversities; ``None`` for a suite whose details were written
             without them.
+        distance_to_a_series_suite: For a suite of the b-series, the geometric mean, over its test problems, of each
+            one's formula-scaled L1 distance to the nearest test problem of the a-series suite of the same size;
+            ``None`` for any other suite.
     """
 
     benchmark_suite: BenchmarkSuite
     diversity: float
     edi_bin_info: SuiteEdiBinInfo | None = None
     separation_info: SuiteSeparationInfo | None = None
+    distance_to_a_series_suite: float | None = None
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the details as JSON values, 1 key per attribute."""
@@ -49,6 +53,7 @@ class SuiteSelectionDetails:
             "diversity": self.diversity,
             "edi_bin_info": edi_bin_info,
             "separation_info": separation_info,
+            "distance_to_a_series_suite": self.distance_to_a_series_suite,
         }
 
     # --------------------------------------------------------------------------
@@ -58,8 +63,8 @@ class SuiteSelectionDetails:
     def from_json_values(cls, json_values: dict[str, Any]) -> Self:
         """Return the details that the output of `to_json_values` holds.
 
-        JSON values without the key ``edi_bin_info`` give details without bins, and JSON values without the key
-        ``separation_info`` give details without separations.
+        JSON values without the key ``edi_bin_info``, ``separation_info`` or ``distance_to_a_series_suite`` give
+        details without the bins, the separations or that distance.
         """
         separation_info_values = json_values.get("separation_info")
         if separation_info_values is not None:
@@ -76,4 +81,5 @@ class SuiteSelectionDetails:
             diversity=json_values["diversity"],
             edi_bin_info=edi_bin_info,
             separation_info=separation_info,
+            distance_to_a_series_suite=json_values.get("distance_to_a_series_suite"),
         )

@@ -1,6 +1,7 @@
 """These tests check `SuiteSelectionDetails`, which records how 1 suite was selected:
 
-- details read back from their JSON values equal the original, with and without EDI bins and separations;
+- details read back from their JSON values equal the original, with and without EDI bins, separations and a distance
+  to the a-series suite;
 - JSON values without the keys for the bins and the separations give details without them.
 """
 
@@ -27,12 +28,21 @@ _SEPARATION_INFO = SuiteSeparationInfo(
 )
 
 
-@pytest.mark.parametrize("edi_bin_info, separation_info", [(None, None), (_EDI_BIN_INFO, _SEPARATION_INFO)])
-def test_details_read_back_from_their_json_values_equal_the_original(edi_bin_info, separation_info):
+@pytest.mark.parametrize(
+    "edi_bin_info, separation_info, distance_to_a_series_suite",
+    [(None, None, None), (_EDI_BIN_INFO, _SEPARATION_INFO, None), (_EDI_BIN_INFO, _SEPARATION_INFO, 0.125)],
+)
+def test_details_read_back_from_their_json_values_equal_the_original(
+    edi_bin_info, separation_info, distance_to_a_series_suite
+):
     """`from_json_values` rebuilds the details from the output of `to_json_values`."""
     # --- arrange ----------------------
     selection_details = SuiteSelectionDetails(
-        benchmark_suite=_SUITE, diversity=0.25, edi_bin_info=edi_bin_info, separation_info=separation_info
+        benchmark_suite=_SUITE,
+        diversity=0.25,
+        edi_bin_info=edi_bin_info,
+        separation_info=separation_info,
+        distance_to_a_series_suite=distance_to_a_series_suite,
     )
 
     # --- act / assert -----------------
