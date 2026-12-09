@@ -7,6 +7,10 @@ Suite selection selects every benchmark suite of the pipeline with the parts bel
 - `EdiBinMapping`, which gives the EDI bins of a pipeline run's suites, for every suite size, in `edi_bin_mapping`;
 - `SuiteEdiBinInfo`, the EDI bins of 1 suite, with its merged bins and the candidates and test problems per bin, in
   `suite_edi_bin_info`;
+- `FormulaScaledL1Distance`, the L1 distance between 2 test problems' features, made smaller for related formulas, in
+  `formula_scaled_l1_distance`;
+- `SuiteSeparationInfo`, each test problem's distance to the nearest other one of a suite, and the suite's diversities,
+  in `suite_separation_info`;
 - `SuiteSelectionDetails`, which records how 1 suite was selected, in `suite_selection_details`;
 - `SuiteSelector`, the base class of the selectors, which each select the suites of 1 series by max-div, in
   `suite_selector`, with its subclasses:
@@ -24,10 +28,12 @@ This package imports nothing from the packages `state` and `stages` beside it, w
 from .candidate_pool import CandidatePool
 from .difficulty_tier import DifficultyTier
 from .edi_bin_mapping import EdiBinMapping
+from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .publications_suite_selector import PublicationsSuiteSelector
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
+from .suite_separation_info import SuiteSeparationInfo
 from .sunnbear_a_suite_selector import SunnbearASuiteSelector
 from .sunnbear_b_suite_selector import SunnbearBSuiteSelector
 from .sunnbear_suite_selector import SunnbearSuiteSelector

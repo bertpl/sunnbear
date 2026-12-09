@@ -39,6 +39,11 @@ def example_problem_ids(n_candidates: int, *, category_number: int = 99, formula
     return [ProblemId.from_string(f"f{category_number}.{formula_index}[p={idx + 1}]") for idx in range(n_candidates)]
 
 
+def example_problem_ids_of_formulas(formula_ids: Sequence[str]) -> tuple[ProblemId, ...]:
+    """Return 1 problem id per formula id of `formula_ids`, such as ``f1.2.3``, numbered from ``p=1``."""
+    return tuple(ProblemId.from_string(f"{formula_id}[p={idx + 1}]") for idx, formula_id in enumerate(formula_ids))
+
+
 def example_raw_feature_matrix(problem_ids: Sequence[ProblemId], *, seed: int = 3) -> FeatureMatrix:
     """Return random raw features of `problem_ids`, with evaluation counts in [2, max_fevals] in the solvers block."""
     rng = np.random.default_rng(seed=seed)

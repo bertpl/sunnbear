@@ -60,11 +60,10 @@ class PublicationsSuiteSelector(SuiteSelector):
     # --------------------------------------------------------------------------
     def _select_suite_details(self, candidate_pool: CandidatePool, *, size: int) -> SuiteSelectionDetails:
         """Return the selection details of the pub-series' suite of `size`, selected without constraints."""
-        suite_problem_ids = self.select_diverse_problem_ids(candidate_pool, selection_size=size)
-        return SuiteSelectionDetails(
-            benchmark_suite=self.series.create_suite(suite_problem_ids),
-            diversity=self.compute_diversity_score(candidate_pool.subset(suite_problem_ids)),
+        suite_test_problems = candidate_pool.subset(
+            self.select_diverse_problem_ids(candidate_pool, selection_size=size)
         )
+        return self._build_suite_selection_details(suite_test_problems)
 
     @staticmethod
     def _build_max_div_problem(

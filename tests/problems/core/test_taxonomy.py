@@ -24,6 +24,31 @@ def test_parse_number_rejects_invalid(text):
 
 
 # ==================================================================================================
+#  FormulaTaxonomyNode.compute_formula_similarity
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "formula_number, other_formula_number, similarity_expected",
+    [
+        pytest.param((1, 2, 3), (1, 2, 3), 1.0, id="same_formula"),
+        pytest.param((1, 2, 3, 4, 5), (1, 2, 3, 4, 5), 1.0, id="same_formula_at_depth_5"),
+        pytest.param((1, 2, 3), (1, 2, 4), 2 / 3, id="same_family"),
+        pytest.param((1, 2, 3), (1, 2, 4, 5), 0.5, id="lengths_differ"),
+        pytest.param((1, 2, 3), (1, 2, 3, 1), 0.75, id="1_number_starts_with_the_other"),
+        pytest.param((1, 2, 3), (1, 4, 3), 1 / 3, id="only_leading_elements_count"),
+        pytest.param((1, 2, 3), (2, 2, 3), 0.0, id="other_category"),
+    ],
+)
+def test_the_formula_similarity_is_the_shared_leading_elements_over_the_longer_length(
+    formula_number, other_formula_number, similarity_expected
+):
+    """The similarity counts the leading elements that 2 formula numbers share, divides by the length of the longer
+    number, and is the same in both directions."""
+    # --- act / assert -----------------
+    assert FormulaTaxonomyNode.compute_formula_similarity(formula_number, other_formula_number) == similarity_expected
+    assert FormulaTaxonomyNode.compute_formula_similarity(other_formula_number, formula_number) == similarity_expected
+
+
+# ==================================================================================================
 #  number validation
 # ==================================================================================================
 @pytest.mark.usefixtures("isolated_formula_registry")
