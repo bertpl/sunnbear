@@ -25,7 +25,7 @@ def test_the_bin_edges_increase_between_the_ends_and_hold_the_tier_bounds(suite_
     """A suite has 1 more edge than bins; the edges increase from the lower end to the upper end, and hold the bounds
     10, 20 and 40 between the tiers at the quarters of the bins."""
     # --- act --------------------------
-    edges = _MAPPING.bin_edges(suite_size)
+    edges = _MAPPING.compute_bin_edges(suite_size)
 
     # --- assert -----------------------
     quarter = suite_size // 4
@@ -40,7 +40,7 @@ def test_the_bins_of_b_and_c_span_equal_ratios_and_those_of_a_and_d_change_gradu
     end, which lies below the line of B and C, and the bins of D widen toward the upper end, which lies above that
     line; the bins next to B and C span nearly the ratio of those tiers."""
     # --- act --------------------------
-    ratios = np.diff(np.log(_MAPPING.bin_edges(64)))
+    ratios = np.diff(np.log(_MAPPING.compute_bin_edges(64)))
 
     # --- assert -----------------------
     ratio_b_c = np.log(2) / 16
@@ -56,13 +56,15 @@ def test_each_edi_falls_in_the_bin_whose_edges_enclose_it_and_in_the_bin_of_its_
     and the bin of each of 1000 random EDIs lies in the quarter of the bins that belongs to
     the EDI's difficulty tier."""
     # --- arrange ----------------------
-    edges = _MAPPING.bin_edges(64)
+    edges = _MAPPING.compute_bin_edges(64)
     rng = np.random.default_rng(seed=1)
     edis = np.exp(rng.uniform(np.log(4.3), np.log(83.0), size=1000))
 
     # --- act --------------------------
-    edge_bin_indices = _MAPPING.bin_indices(np.array([1.0, edges[3], 10.0, 20.0, 40.0, 83.0, 200.0]), suite_size=64)
-    bin_indices = _MAPPING.bin_indices(edis, suite_size=64)
+    edge_bin_indices = _MAPPING.compute_bin_indices(
+        np.array([1.0, edges[3], 10.0, 20.0, 40.0, 83.0, 200.0]), suite_size=64
+    )
+    bin_indices = _MAPPING.compute_bin_indices(edis, suite_size=64)
 
     # --- assert -----------------------
     assert edge_bin_indices.tolist() == [0, 3, 16, 32, 48, 63, 63]
@@ -89,14 +91,14 @@ def test_a_mapping_from_edis_ends_at_their_extremes_within_the_limits(edis, ends
 
     # --- assert -----------------------
     assert (mapping.edi_lower_end, mapping.edi_upper_end) == pytest.approx(ends_expected, rel=1e-12)
-    assert np.all(np.diff(mapping.bin_edges(1024)) > 0)
+    assert np.all(np.diff(mapping.compute_bin_edges(1024)) > 0)
 
 
 def test_a_suite_size_that_splits_unevenly_over_the_tiers_is_refused():
     """A suite of 30 test problems, which does not split into equal numbers of bins over the 4 tiers, is refused."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"^A suite of 30 test problems cannot give each of the 4 difficulty tiers"):
-        _MAPPING.bin_edges(30)
+        _MAPPING.compute_bin_edges(30)
 
 
 def test_a_mapping_read_back_from_its_json_values_equals_the_original():

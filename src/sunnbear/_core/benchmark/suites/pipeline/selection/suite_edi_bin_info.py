@@ -1,7 +1,7 @@
 """`SuiteEdiBinInfo` holds the EDI bins of 1 benchmark suite: which bins share a quota, and how full each bin is.
 
-A suite of size N has N bins, and `EdiBinMapping.bin_edges` gives their EDI bounds. The suite holds 1 test problem per
-bin where its pool allows. The pool is the set of candidates for the suite's selection.
+A suite of size N has N bins, and `EdiBinMapping.compute_bin_edges` gives their EDI bounds. The suite holds 1 test
+problem per bin where its pool allows. The pool is the set of candidates for the suite's selection.
 
 A bin has a quota of 1 test problem, and the pool may hold no candidate for it. Such a bin merges with neighboring
 bins into a merged bin, which has the sum of their quotas:
@@ -42,7 +42,7 @@ class SuiteEdiBinInfo:
             in increasing order. A bin outside every range keeps its own quota of 1.
         n_candidates_per_bin: The number of candidates of the suite's pool in each bin.
         n_test_problems_per_bin: The number of the suite's test problems in each bin; ``None`` when no suite was
-            selected with these bins, as for the output of `from_pool_edis`.
+            selected with these bins, as for the output of `from_pool_bin_indices`.
     """
 
     suite_size: int
@@ -83,14 +83,15 @@ class SuiteEdiBinInfo:
         else:
             return self._count_bins_without_items_per_tier(self.n_test_problems_per_bin)
 
-    def with_n_test_problems_per_bin(self, edi_bin_mapping: EdiBinMapping, test_problem_edis: np.ndarray) -> Self:
-        """Return these bins with the number of test problems per bin of a suite whose EDIs are `test_problem_edis`.
+    def with_n_test_problems_per_bin(self, test_problem_bin_indices: np.ndarray) -> Self:
+        """Return these bins with the number of test problems per bin of a suite.
 
-        The bins must have been derived from `edi_bin_mapping`.
+        `test_problem_bin_indices` holds the bin index of each of the suite's test problems, among the bins of a suite
+        of `suite_size`, as `EdiBinMapping.compute_bin_indices` gives them.
         """
-        bin_indices = edi_bin_mapping.bin_indices(test_problem_edis, suite_size=self.suite_size)
         return replace(
-            self, n_test_problems_per_bin=tuple(np.bincount(bin_indices, minlength=self.suite_size).tolist())
+            self,
+            n_test_problems_per_bin=tuple(np.bincount(test_problem_bin_indices, minlength=self.suite_size).tolist()),
         )
 
     def to_json_values(self) -> dict[str, Any]:
@@ -135,23 +136,24 @@ class SuiteEdiBinInfo:
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def from_pool_edis(cls, edi_bin_mapping: EdiBinMapping, *, suite_size: int, pool_edis: np.ndarray) -> Self:
-        """Return the bins of a suite of `suite_size` that is selected among candidates with the EDIs `pool_edis`.
+    def from_pool_bin_indices(cls, *, suite_size: int, pool_bin_indices: np.ndarray) -> Self:
+        """Return the bins of a suite of `suite_size` that is selected among the candidates of a pool.
 
-        The bins hold no test problem counts; `with_n_test_problems_per_bin` adds those of a selected suite.
+        `pool_bin_indices` holds the bin index of each candidate of the pool, among the bins of a suite of `suite_size`,
+        as `EdiBinMapping.compute_bin_indices` gives them. The bins hold no test problem counts;
+        `with_n_test_problems_per_bin` adds those of a selected suite.
 
         Raises:
             ValueError: If `suite_size` does not split into equal numbers of bins per difficulty tier, or gives each
                 tier a number of bins that is not a power of 2.
         """
-        n_tier_bins = edi_bin_mapping.n_bins_per_tier(suite_size)
+        n_tier_bins = EdiBinMapping.n_bins_per_tier(suite_size)
         if n_tier_bins & (n_tier_bins - 1):
             raise ValueError(
                 f"Each difficulty tier needs a power of 2 of bins; a suite of {suite_size} gives it {n_tier_bins}."
             )
         else:
-            bin_indices = edi_bin_mapping.bin_indices(pool_edis, suite_size=suite_size)
-            n_candidates_per_bin = np.bincount(bin_indices, minlength=suite_size)
+            n_candidates_per_bin = np.bincount(pool_bin_indices, minlength=suite_size)
             merged_bin_ranges = [
                 (tier_start + start, tier_start + stop)
                 for tier_start in range(0, suite_size, n_tier_bins)

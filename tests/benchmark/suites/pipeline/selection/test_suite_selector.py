@@ -173,10 +173,13 @@ def test_the_bin_constraints_hold_1_per_quota_and_1_per_bin_with_candidates_of_a
     # --- arrange ----------------------
     pool = _example_pool(example_edis_per_bin([0, 0, 1, 5] + [1] * 44 + [2] + [0] * 15, suite_size=64).tolist(), seed=5)
     selector = _a_series_selector(seed=1)
-    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_EDI_BIN_MAPPING, suite_size=64, pool_edis=pool.edis)
+    pool_bin_indices = _EDI_BIN_MAPPING.compute_bin_indices(pool.edis, suite_size=64)
+    edi_bin_info = SuiteEdiBinInfo.from_pool_bin_indices(suite_size=64, pool_bin_indices=pool_bin_indices)
 
     # --- act --------------------------
-    constraints = selector._build_bin_constraints(edi_bin_info, candidate_pool=pool, non_required_pool=pool)
+    constraints = selector._build_bin_constraints(
+        edi_bin_info, pool_bin_indices=pool_bin_indices, pool_rows=range(len(pool_bin_indices))
+    )
 
     # --- assert -----------------------
     assert [(sorted(c.int_set), c.min_count, c.max_count) for c in constraints] == [

@@ -59,7 +59,7 @@ class EdiBinMapping:
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def bin_edges(self, suite_size: int) -> np.ndarray:
+    def compute_bin_edges(self, suite_size: int) -> np.ndarray:
         """Return the `suite_size + 1` EDI bounds of the bins of a suite of `suite_size`, in increasing order.
 
         Bin `i` spans the EDIs from edge `i`, included, to edge `i + 1`, excluded. The edges between 2 tiers are the
@@ -75,7 +75,7 @@ class EdiBinMapping:
             edges[(tier_index + 1) * n_tier_bins] = tier.edi_range(self.n_bisection_fevals)[1]
         return edges
 
-    def bin_indices(self, edis: np.ndarray, *, suite_size: int) -> np.ndarray:
+    def compute_bin_indices(self, edis: np.ndarray, *, suite_size: int) -> np.ndarray:
         """Return the index of the bin of each EDI of `edis`, among the bins of a suite of `suite_size`.
 
         An EDI below the mapping's lower end falls in the first bin, and one at or above its upper end in the last.
@@ -83,7 +83,7 @@ class EdiBinMapping:
         Raises:
             ValueError: If `suite_size` is not a multiple of the number of difficulty tiers.
         """
-        edges = self.bin_edges(suite_size)
+        edges = self.compute_bin_edges(suite_size)
         return np.clip(np.searchsorted(edges, edis, side="right") - 1, 0, suite_size - 1)
 
     @staticmethod

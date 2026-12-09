@@ -18,6 +18,14 @@ _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 A, B, C, D = DifficultyTier
 
 
+def _bins_of_pool(pool_edis: np.ndarray, *, suite_size: int) -> SuiteEdiBinInfo:
+    """Return the bins of a suite of `suite_size` for a pool with the EDIs `pool_edis`, under the example mapping."""
+    return SuiteEdiBinInfo.from_pool_bin_indices(
+        suite_size=suite_size,
+        pool_bin_indices=_EDI_BIN_MAPPING.compute_bin_indices(pool_edis, suite_size=suite_size),
+    )
+
+
 @pytest.mark.parametrize(
     "tier_a_counts, tier_a_merged_bin_ranges_expected",
     [
@@ -37,7 +45,7 @@ def test_only_the_bins_that_cannot_fill_their_quota_merge(tier_a_counts, tier_a_
     pool_edis = example_edis_per_bin(tier_a_counts + [1] * 24, suite_size=32)
 
     # --- act --------------------------
-    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_EDI_BIN_MAPPING, suite_size=32, pool_edis=pool_edis)
+    edi_bin_info = _bins_of_pool(pool_edis, suite_size=32)
 
     # --- assert -----------------------
     assert edi_bin_info.n_candidates_per_bin == tuple(tier_a_counts + [1] * 24)
@@ -52,7 +60,7 @@ def test_no_merged_bin_crosses_into_another_tier():
     pool_edis = example_edis_per_bin([0] * 4 + [3] * 4 + [1] * 8, suite_size=16)
 
     # --- act --------------------------
-    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_EDI_BIN_MAPPING, suite_size=16, pool_edis=pool_edis)
+    edi_bin_info = _bins_of_pool(pool_edis, suite_size=16)
 
     # --- assert -----------------------
     assert edi_bin_info.merged_bin_ranges == ((0, 4),)
@@ -66,13 +74,11 @@ def test_the_bins_count_the_bins_without_a_candidate_and_without_a_test_problem_
     # --- arrange ----------------------
     pool_counts = [0, 0, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 0]
     suite_counts = [0, 0, 2, 2, 1, 1, 1, 1, 2, 1, 1, 0, 1, 1, 2, 0]
-    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(
-        _EDI_BIN_MAPPING, suite_size=16, pool_edis=example_edis_per_bin(pool_counts, suite_size=16)
-    )
+    edi_bin_info = _bins_of_pool(example_edis_per_bin(pool_counts, suite_size=16), suite_size=16)
 
     # --- act --------------------------
     edi_bin_info_with_suite = edi_bin_info.with_n_test_problems_per_bin(
-        _EDI_BIN_MAPPING, example_edis_per_bin(suite_counts, suite_size=16)
+        _EDI_BIN_MAPPING.compute_bin_indices(example_edis_per_bin(suite_counts, suite_size=16), suite_size=16)
     )
 
     # --- assert -----------------------
@@ -87,7 +93,7 @@ def test_a_suite_size_whose_tiers_hold_no_power_of_2_of_bins_is_refused():
     """A suite of 24, which gives each tier 6 bins that do not halve down to single bins, is refused."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"^Each difficulty tier needs a power of 2 of bins; a suite of 24 gives"):
-        SuiteEdiBinInfo.from_pool_edis(_EDI_BIN_MAPPING, suite_size=24, pool_edis=np.array([5.0, 50.0]))
+        _bins_of_pool(np.array([5.0, 50.0]), suite_size=24)
 
 
 @pytest.mark.parametrize("n_test_problems_per_bin", [None, (1, 1, 1, 1, 0, 2, 1, 1)])
