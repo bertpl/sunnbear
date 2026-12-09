@@ -56,7 +56,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     def _select_largest_suite_details(
         self, series_candidate_pool: CandidatePool, *, size: int
     ) -> SuiteSelectionDetails:
-        """Return the selection details of the largest suite of the b-series, as the class describes its selection.
+        """Return the selection details of the largest suite of the b-series, selected as the class docstring describes.
 
         Raises:
             KeyError: If the a-series has no suite of `size`.

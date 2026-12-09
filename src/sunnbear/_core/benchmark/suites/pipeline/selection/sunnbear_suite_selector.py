@@ -15,7 +15,7 @@ class SunnbearSuiteSelector(SuiteSelector):
     """A `SunnbearSuiteSelector` selects the suites of the a-series or the b-series, under a quota per difficulty tier.
 
     Each difficulty tier holds exactly a quarter of every suite, so that each suite spreads its test problems evenly
-    over the range of difficulties; a candidate counts toward the quota of its own difficulty tier.
+    over the range of difficulties.
     """
 
     quotas = tuple(

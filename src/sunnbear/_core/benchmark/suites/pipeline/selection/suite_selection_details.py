@@ -21,8 +21,8 @@ class SuiteSelectionDetails:
         benchmark_suite: The selected suite.
         quota_fulfillments: The `QuotaFulfillment` of each of the suite's quotas; empty for a suite selected without
             quotas.
-        diversity: The diversity score of the suite's own test problems, by the objective of the `SuiteSelector` of the
-            suite's series.
+        diversity: The diversity score of the suite's own test problems, which `SuiteSelector.compute_diversity_score`
+            gives.
     """
 
     benchmark_suite: BenchmarkSuite

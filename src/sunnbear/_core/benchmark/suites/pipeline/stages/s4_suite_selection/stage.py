@@ -49,12 +49,11 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
       - the largest suites of the a-series and the b-series have the largest size that both series declare and that is
         at most half the number of candidates;
       - the largest suite of the pub-series has the largest size that the pub-series declares and that is at most the
-        number of candidates that `PublicationsSuiteSelector.build_series_candidate_pool` keeps; with fewer such
+        number of candidates that `PublicationsSuiteSelector.count_series_candidates` gives; with fewer such
         candidates than the pub-series' smallest size, the pub-series has no suite;
 
     - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`, and the suite selector of the b-series
-      receives
-      the suites of the a-series;
+      receives the suites of the a-series;
     - **the drops:** the stage drops each candidate that no suite holds; such a candidate is valid, but not kept.
 
     The suites of a run ship only when every series' largest suite has the largest size that its series declares, and
@@ -107,9 +106,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             )
         candidate_pool = state_accessor.candidate_pool()
         state_accessor.set_difficulty_tiers(candidate_pool.difficulty_tiers)
-        n_pub_candidates = len(
-            PublicationsSuiteSelector.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids
-        )
+        n_pub_candidates = PublicationsSuiteSelector.count_series_candidates(candidate_pool)
         largest_pub_suite_size = self._choose_largest_suite_size(n_pub_candidates, disjoint_series=(PUB_SERIES,))
         search_candidate_counts = [
             *SunnbearASuiteSelector.list_search_candidate_counts(

@@ -1,7 +1,7 @@
 """`SuiteSelector` is the base class of the selectors, which each select the benchmark suites of 1 series by max-div.
 
-A selector selects the largest suite of its series among the series' candidates, and each smaller suite among the
-members of the next larger one. `SuiteSelector.select_diverse_problem_ids` runs each of these searches, and
+A selector selects the largest suite of its series among the candidates that `build_series_candidate_pool` keeps for
+the series, and each smaller suite among the members of the next larger one. `SuiteSelector.select_diverse_problem_ids` runs each of these searches, and
 `SuiteSelector.compute_diversity_score` scores a given set of candidates by the same objective.
 
 The objective, which `SuiteSelector._build_max_div_problem` defines, is the geometric mean, with equal weights, of the
@@ -74,9 +74,12 @@ class SuiteSelector(ABC):
 
     - override `build_series_candidate_pool`, to narrow the series' candidates;
     - set `quotas`;
-    - override `_select_largest_suite_details`, to change how its largest suite is selected.
+    - override `_select_largest_suite_details`, to change how its largest suite is selected; a search among other
+      candidates than those that `build_series_candidate_pool` keeps also needs an override of
+      `list_search_candidate_counts`.
 
-    Every series is selected by the same objective in the same feature space, which `_build_max_div_problem` defines.
+    The suites of every series are selected by the same objective, which `_build_max_div_problem` defines, in the same
+    feature space.
     A selector only selects: its `BenchmarkSuiteSeries` creates each suite from the selected candidates.
 
     Attributes:
@@ -115,7 +118,8 @@ class SuiteSelector(ABC):
         suite.
 
         Raises:
-            ValueError: If `build_series_candidate_pool` keeps fewer candidates than the largest suite needs.
+            ValueError: If `build_series_candidate_pool` keeps fewer candidates than the largest suite needs, or a
+                share of a quota is not a whole number of candidates, as `select_diverse_problem_ids` describes.
             PipelineStopError: If a selection misses a required candidate, as `select_diverse_problem_ids` describes.
         """
         series_candidate_pool = self.build_series_candidate_pool(candidate_pool)
@@ -182,7 +186,7 @@ class SuiteSelector(ABC):
                 quota.to_count_quota(non_required_pool, selection_size=selection_size) for quota in self.quotas
             ]
 
-            # --- constraints ------------------------
+            # --- constraints --------------------
             row_index_by_problem_id = candidate_pool.feature_matrix.row_index_by_problem_id
             constraints = [
                 constraint
@@ -198,7 +202,7 @@ class SuiteSelector(ABC):
                     )
                 )
 
-            # --- search -----------------------------
+            # --- search -------------------------
             max_div_problem = self._build_max_div_problem(
                 candidate_pool, k=len(required_problem_id_set) + selection_size, constraints=constraints
             )
@@ -223,7 +227,7 @@ class SuiteSelector(ABC):
             if self.on_search_finish is not None:
                 self.on_search_finish(len(problem_ids))
 
-            # --- check and fulfillments -------------
+            # --- check and fulfillments ---------
             selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected))
             n_missing_required_candidates = len(required_problem_id_set - set(selected_problem_ids))
             if n_missing_required_candidates:
@@ -259,15 +263,21 @@ class SuiteSelector(ABC):
         return candidate_pool
 
     @classmethod
+    def count_series_candidates(cls, candidate_pool: CandidatePool) -> int:
+        """Return the number of candidates of `candidate_pool` that `build_series_candidate_pool` keeps."""
+        return len(cls.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids)
+
+    @classmethod
     def list_search_candidate_counts(cls, candidate_pool: CandidatePool, *, largest_suite_size: int) -> list[int]:
         """Return the number of candidates of each search of `select_suite_details`, in the order of the searches.
 
         The largest suite, of `largest_suite_size`, is searched among the candidates of `candidate_pool` that
-        `build_series_candidate_pool` keeps, and each smaller suite among the members of the next larger suite. A
-        subclass that overrides `_select_largest_suite_details` with a search among other candidates overrides this
+        `build_series_candidate_pool` keeps, and each smaller suite among the members of the next larger suite.
+
+        A subclass that overrides `_select_largest_suite_details` with a search among other candidates overrides this
         method too, so that the list still matches the searches of `select_suite_details`.
         """
-        n_series_candidates = len(cls.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids)
+        n_series_candidates = cls.count_series_candidates(candidate_pool)
         suite_sizes = [largest_suite_size, *cls._list_smaller_suite_sizes(largest_suite_size=largest_suite_size)]
         return [n_series_candidates, *suite_sizes[:-1]]
 

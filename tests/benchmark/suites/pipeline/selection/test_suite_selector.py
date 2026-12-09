@@ -8,8 +8,8 @@
 - `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
 - `compute_diversity_score` gives the geometric mean of the candidates' separations under both distances;
 - the distance over the feature columns is the L1 distance that leaves the EDI column out;
-- `list_search_candidate_counts` gives the series' candidates for the largest suite, and the size of the next larger
-  suite for each smaller suite;
+- `list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite, and
+  the size of the next larger suite for the search of each smaller suite;
 - the pub-series' selector keeps only the candidates of category 1;
 - each built-in series has 1 selector class.
 """
@@ -291,8 +291,8 @@ def test_the_selector_reports_each_finished_search_with_its_number_of_candidates
 def test_the_search_candidate_counts_follow_the_series_candidates_and_the_suite_sizes(
     selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected
 ):
-    """`list_search_candidate_counts` gives the series' candidates for the largest suite, and the size of the next
-    larger suite for each smaller suite that the series declares."""
+    """`list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite,
+    and the size of the next larger suite for the search of each smaller suite that the series declares."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(n_other_candidates, n_published_candidates)
 
