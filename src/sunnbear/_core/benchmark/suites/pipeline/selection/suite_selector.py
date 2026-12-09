@@ -1,8 +1,9 @@
 """`SuiteSelector` is the base class of the selectors, which each select the benchmark suites of 1 series by max-div.
 
 A selector selects the largest suite of its series among the candidates that `build_series_candidate_pool` keeps for
-the series, and each smaller suite among the members of the next larger one. `SuiteSelector.select_diverse_problem_ids` runs each of these searches, and
-`SuiteSelector.compute_diversity_score` scores a given set of candidates by the same objective.
+the series, and each smaller suite among the members of the next larger one.
+`SuiteSelector.select_diverse_problem_ids` runs each of these searches, and `SuiteSelector.compute_diversity_score`
+scores a given set of candidates by the same objective.
 
 The objective, which `SuiteSelector._build_max_div_problem` defines, is the geometric mean, with equal weights, of the
 geometric mean separation under each of 2 distances, where a selected candidate's separation is its distance to the
