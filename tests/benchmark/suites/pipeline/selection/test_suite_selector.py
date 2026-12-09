@@ -43,7 +43,7 @@ from tests.benchmark.suites.pipeline.example_states import (
 # Each max-div worker runs this many iterations per candidate of the small pools of these tests; this many iterations
 # are enough to meet every constraint that can be met.
 _ITERATIONS_PER_CANDIDATE = 20
-_MAPPING = EXAMPLE_EDI_BIN_MAPPING
+_EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 _STAND_IN_SOLVER_BUILDER_PATH = (
     "sunnbear._core.benchmark.suites.pipeline.selection.suite_selector.ParallelMaxDivSolverBuilder"
 )
@@ -74,9 +74,9 @@ class _FirstCandidatesSolverBuilder:
 
 
 def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSelector:
-    """Return a selector of the a-series, whose suites take their EDI bins from `_MAPPING`."""
+    """Return a selector of the a-series, whose suites take their EDI bins from `_EDI_BIN_MAPPING`."""
     return SunnbearASuiteSelector(
-        edi_bin_mapping=_MAPPING,
+        edi_bin_mapping=_EDI_BIN_MAPPING,
         seed=seed,
         iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
         on_search_finish=on_search_finish,
@@ -167,13 +167,13 @@ def test_the_bin_constraints_hold_1_per_quota_and_1_per_bin_with_candidates_of_a
     - the merged bin of the first 4 bins: exactly 4 of its 6 candidates, and at least 1 of each of its 2 bins that hold
       candidates;
     - each of the 44 single bins of tiers A, B and C: exactly its 1 candidate;
-    - the merged bin of tier D, with a quota of 16: both its candidates, and at least 1 of the 1 bin that holds
-      them.
+    - the merged bin of tier D, with a quota of 16: both its candidates, and at least 1 candidate of its first
+      bin, the only one that holds candidates.
     """
     # --- arrange ----------------------
     pool = _example_pool(example_edis_per_bin([0, 0, 1, 5] + [1] * 44 + [2] + [0] * 15, suite_size=64).tolist(), seed=5)
     selector = _a_series_selector(seed=1)
-    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_MAPPING, suite_size=64, pool_edis=pool.edis)
+    edi_bin_info = SuiteEdiBinInfo.from_pool_edis(_EDI_BIN_MAPPING, suite_size=64, pool_edis=pool.edis)
 
     # --- act --------------------------
     constraints = selector._build_bin_constraints(edi_bin_info, candidate_pool=pool, non_required_pool=pool)
@@ -209,7 +209,7 @@ def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bi
     edi_bin_info = selection_details.edi_bin_info
     assert edi_bin_info.merged_bin_ranges == ((0, 2), (6, 8), (62, 64))
     assert edi_bin_info.n_test_problems_per_bin == tuple(n_test_problems_expected)
-    assert sum(edi_bin_info.count_bins_without_test_problem().values()) == 3
+    assert sum(edi_bin_info.count_bins_without_test_problem_per_tier().values()) == 3
 
 
 @pytest.mark.only_with_numba_jit
@@ -221,7 +221,7 @@ def test_the_b_series_suite_lies_outside_the_a_series_suite_and_counts_its_own_c
     [a_series_details] = _a_series_selector(seed=1).select_suite_details(pool, largest_suite_size=64)
     b_series_selector = SunnbearBSuiteSelector(
         a_series_suites=[a_series_details.benchmark_suite],
-        edi_bin_mapping=_MAPPING,
+        edi_bin_mapping=_EDI_BIN_MAPPING,
         seed=1,
         iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
     )

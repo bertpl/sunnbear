@@ -19,9 +19,9 @@ class SuiteSelectionDetails:
 
     Attributes:
         benchmark_suite: The selected suite.
-        diversity: The diversity score of the suite's own test problems, by the objective of its series, which the
-            `compute_diversity_score` of the series' `SuiteSelector` gives. The series have different objectives, so
-            the scores of 2 series do not compare.
+        diversity: The diversity score of the suite's own test problems by the objective of its series, as the series'
+            `SuiteSelector.compute_diversity_score` computes it. The series have different objectives, so the scores
+            of 2 series do not compare.
         edi_bin_info: The suite's EDI bins, with its test problems per bin; ``None`` for a suite that was selected
             without bins.
     """

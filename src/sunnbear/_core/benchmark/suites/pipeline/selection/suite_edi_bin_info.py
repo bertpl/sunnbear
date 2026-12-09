@@ -1,12 +1,12 @@
 """`SuiteEdiBinInfo` holds the EDI bins of 1 benchmark suite: which bins share a quota, and how full each bin is.
 
-A suite of size N has N bins, whose EDI bounds `EdiBinMapping.bin_edges` gives, and holds 1 test problem per bin where
-its pool allows. The pool is the set of candidates for the suite's selection.
+A suite of size N has N bins, and `EdiBinMapping.bin_edges` gives their EDI bounds. The suite holds 1 test problem per
+bin where its pool allows. The pool is the set of candidates for the suite's selection.
 
 A bin has a quota of 1 test problem, and the pool may hold no candidate for it. Such a bin merges with neighboring
 bins into a merged bin, which has the sum of their quotas:
 
-- **groups are fixed by position:** counted from the first bin of its difficulty tier, bins 1 and 2 form a pair,
+- **groups are fixed by position:** counted from the first bin of each difficulty tier, bins 1 and 2 form a pair,
   bins 3 and 4 the next, and so on; 2 neighboring pairs form a group of 4 bins, and so on, up to the whole tier;
 - **a group splits only when both halves can fill their quotas:** starting from the whole tier, a group of 2, 4, 8,
   ... bins splits into its 2 halves when each half holds at least as many candidates as its quota; a group that does
@@ -41,8 +41,8 @@ class SuiteEdiBinInfo:
         merged_bin_ranges: Each merged bin, as the range `(start, stop)` of the indices of its bins, `stop` excluded,
             in increasing order. A bin outside every range keeps its own quota of 1.
         n_candidates_per_bin: The number of candidates of the suite's pool in each bin.
-        n_test_problems_per_bin: The number of the suite's test problems in each bin; ``None`` for bins that were
-            derived from a pool without a selection.
+        n_test_problems_per_bin: The number of the suite's test problems in each bin; ``None`` when no suite was
+            selected with these bins, as for the output of `from_pool_edis`.
     """
 
     suite_size: int
@@ -53,7 +53,12 @@ class SuiteEdiBinInfo:
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def list_quota_bin_ranges(self) -> list[tuple[int, int]]:
+    @property
+    def n_bins_per_tier(self) -> int:
+        """The number of bins of each difficulty tier: a quarter of the suite's bins."""
+        return EdiBinMapping.n_bins_per_tier(self.suite_size)
+
+    def list_bin_ranges_per_quota(self) -> list[tuple[int, int]]:
         """Return the ranges of bins that share a quota, in increasing order: merged bins and single bins.
 
         Each range `(start, stop)`, `stop` excluded, has a quota of `stop - start` test problems. Together the ranges
@@ -63,22 +68,22 @@ class SuiteEdiBinInfo:
         single_bin_ranges = [(idx, idx + 1) for idx in range(self.suite_size) if idx not in merged_bin_indices]
         return sorted([*self.merged_bin_ranges, *single_bin_ranges])
 
-    def count_bins_without_candidate(self) -> dict[DifficultyTier, int]:
+    def count_bins_without_candidate_per_tier(self) -> dict[DifficultyTier, int]:
         """Return, per difficulty tier, the number of bins in which the suite's pool holds no candidate."""
         return self._count_bins_without_items_per_tier(self.n_candidates_per_bin)
 
-    def count_bins_without_test_problem(self) -> dict[DifficultyTier, int]:
+    def count_bins_without_test_problem_per_tier(self) -> dict[DifficultyTier, int]:
         """Return, per difficulty tier, the number of bins in which the suite holds no test problem.
 
         Raises:
-            ValueError: If the bins were derived from a pool without a selection.
+            ValueError: If no suite was selected with these bins, so they hold no test problem counts.
         """
         if self.n_test_problems_per_bin is None:
             raise ValueError("These bins hold no test problem counts, because no suite was selected with them.")
         else:
             return self._count_bins_without_items_per_tier(self.n_test_problems_per_bin)
 
-    def with_test_problem_edis(self, edi_bin_mapping: EdiBinMapping, test_problem_edis: np.ndarray) -> Self:
+    def with_n_test_problems_per_bin(self, edi_bin_mapping: EdiBinMapping, test_problem_edis: np.ndarray) -> Self:
         """Return these bins with the number of test problems per bin of a suite whose EDIs are `test_problem_edis`.
 
         The bins must have been derived from `edi_bin_mapping`.
@@ -97,7 +102,7 @@ class SuiteEdiBinInfo:
     # --------------------------------------------------------------------------
     def _count_bins_without_items_per_tier(self, n_items_per_bin: tuple[int, ...]) -> dict[DifficultyTier, int]:
         """Return, per difficulty tier, the number of the tier's bins whose count in `n_items_per_bin` is 0."""
-        n_tier_bins = EdiBinMapping.n_bins_per_tier(self.suite_size)
+        n_tier_bins = self.n_bins_per_tier
         return {
             tier: sum(
                 1 for count in n_items_per_bin[tier_index * n_tier_bins : (tier_index + 1) * n_tier_bins] if not count
@@ -133,7 +138,7 @@ class SuiteEdiBinInfo:
     def from_pool_edis(cls, edi_bin_mapping: EdiBinMapping, *, suite_size: int, pool_edis: np.ndarray) -> Self:
         """Return the bins of a suite of `suite_size` that is selected among candidates with the EDIs `pool_edis`.
 
-        The bins hold no test problem counts; `with_test_problem_edis` adds those of a selected suite.
+        The bins hold no test problem counts; `with_n_test_problems_per_bin` adds those of a selected suite.
 
         Raises:
             ValueError: If `suite_size` does not split into equal numbers of bins per difficulty tier, or gives each

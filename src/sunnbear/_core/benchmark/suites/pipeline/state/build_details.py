@@ -12,7 +12,7 @@ Each consumer builds what it needs from the read methods, which return:
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
 - tables that count the drops and the incorrect solves, list the rejections per formula, and count each suite's test
-  problems per difficulty tier and its EDI bins without a test problem.
+  problems per difficulty tier and its EDI bins without a candidate and without a test problem.
 
 The build details convert themselves to files and back, and say whether they still fit the installed sunnbear's test
 problems.
@@ -286,7 +286,7 @@ class BenchmarkSuitesBuildDetails:
             return pl.DataFrame(rows)
 
     def suite_edi_bin_counts_per_tier(self) -> pl.DataFrame | None:
-        """Return 1 row per suite and tier, with the tier's EDI bins without a candidate and without a test problem.
+        """Return 1 row per suite and tier, counting its bins without a candidate and those without a test problem.
 
         The rows follow the order of `suite_selection_details`, and within a suite the order of `DifficultyTier`; a
         suite that was selected without bins has no row. The columns are:
@@ -307,16 +307,16 @@ class BenchmarkSuitesBuildDetails:
             for selection_details in suite_selection_details.values():
                 edi_bin_info = selection_details.edi_bin_info
                 if edi_bin_info is not None:
-                    n_bins_without_candidate = edi_bin_info.count_bins_without_candidate()
-                    n_bins_without_test_problem = edi_bin_info.count_bins_without_test_problem()
+                    n_bins_without_candidate_per_tier = edi_bin_info.count_bins_without_candidate_per_tier()
+                    n_bins_without_test_problem_per_tier = edi_bin_info.count_bins_without_test_problem_per_tier()
                     rows += [
                         {
                             "suite_name": selection_details.benchmark_suite.name,
                             "series_id": selection_details.benchmark_suite.series_id,
                             "difficulty_tier": tier.value,
-                            "n_bins": EdiBinMapping.n_bins_per_tier(edi_bin_info.suite_size),
-                            "n_bins_without_candidate": n_bins_without_candidate[tier],
-                            "n_bins_without_test_problem": n_bins_without_test_problem[tier],
+                            "n_bins": edi_bin_info.n_bins_per_tier,
+                            "n_bins_without_candidate": n_bins_without_candidate_per_tier[tier],
+                            "n_bins_without_test_problem": n_bins_without_test_problem_per_tier[tier],
                         }
                         for tier in DifficultyTier
                     ]

@@ -22,7 +22,7 @@ _MAPPING = EdiBinMapping(edi_lower_end=4.3, edi_upper_end=83.0, n_bisection_feva
 
 @pytest.mark.parametrize("suite_size", [64, 1024])
 def test_the_bin_edges_increase_between_the_ends_and_hold_the_tier_bounds(suite_size: int):
-    """A suite's edges number 1 more than its bins, increase from the lower end to the upper end, and hold the bounds
+    """A suite has 1 more edge than bins; the edges increase from the lower end to the upper end, and hold the bounds
     10, 20 and 40 between the tiers at the quarters of the bins."""
     # --- act --------------------------
     edges = _MAPPING.bin_edges(suite_size)
@@ -37,8 +37,8 @@ def test_the_bin_edges_increase_between_the_ends_and_hold_the_tier_bounds(suite_
 
 def test_the_bins_of_b_and_c_span_equal_ratios_and_those_of_a_and_d_change_gradually():
     """In a suite of 64, the 32 bins of B and C each span a ratio of 2^(1/16). The bins of A widen toward the lower
-    end, which lies below the line of B and C, and the bins of D widen toward the upper end, which lies above it; the
-    bins next to B and C span nearly the ratio of those tiers."""
+    end, which lies below the line of B and C, and the bins of D widen toward the upper end, which lies above that
+    line; the bins next to B and C span nearly the ratio of those tiers."""
     # --- act --------------------------
     ratios = np.diff(np.log(_MAPPING.bin_edges(64)))
 
@@ -53,7 +53,8 @@ def test_the_bins_of_b_and_c_span_equal_ratios_and_those_of_a_and_d_change_gradu
 
 def test_each_edi_falls_in_the_bin_whose_edges_enclose_it_and_in_the_bin_of_its_tier():
     """An EDI at an edge falls in the bin that starts there, EDIs beyond the ends fall in the first and the last bin,
-    and the bin of each of 1000 random EDIs lies in the quarter of the EDI's difficulty tier."""
+    and the bin of each of 1000 random EDIs lies in the quarter of the bins that belongs to
+    the EDI's difficulty tier."""
     # --- arrange ----------------------
     edges = _MAPPING.bin_edges(64)
     rng = np.random.default_rng(seed=1)
@@ -92,7 +93,7 @@ def test_a_mapping_from_edis_ends_at_their_extremes_within_the_limits(edis, ends
 
 
 def test_a_suite_size_that_splits_unevenly_over_the_tiers_is_refused():
-    """A suite of 30 test problems does not split into equal numbers of bins over the 4 tiers."""
+    """A suite of 30 test problems, which does not split into equal numbers of bins over the 4 tiers, is refused."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"^A suite of 30 test problems cannot give each of the 4 difficulty tiers"):
         _MAPPING.bin_edges(30)

@@ -43,8 +43,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     The a-series and the b-series share no test problem, and the pub-series may share test problems with both.
 
     The stage stores each candidate's difficulty tier, which `CandidatePool.difficulty_tiers` derives from the EDI that
-    characterization stored, and the run's `EdiBinMapping`, which `EdiBinMapping.from_edis` builds from the EDIs of all
-    candidates. It then runs in 3 steps:
+    characterization stored. It also stores the run's `EdiBinMapping`, which `EdiBinMapping.from_edis` builds from the
+    EDIs of all candidates. It then runs in 3 steps:
 
     - **the sizes of the largest suites:**
 
@@ -55,7 +55,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         candidates than the pub-series' smallest size, the pub-series has no suite;
 
     - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`; the suite selectors of the a-series
-      and the b-series receive the run's `EdiBinMapping`, and that of the b-series also the suites of the a-series;
+      and the b-series receive the run's `EdiBinMapping`, so that 2 suites of the same size have the same bins, and
+      that of the b-series also the suites of the a-series;
     - **the drops:** the stage drops each candidate that no suite holds; such a candidate is valid, but not kept.
 
     The suites of a run ship only when every series' largest suite has the largest size that its series declares, and

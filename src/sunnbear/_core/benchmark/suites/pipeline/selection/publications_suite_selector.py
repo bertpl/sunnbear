@@ -44,7 +44,7 @@ class PublicationsSuiteSelector(SuiteSelector):
     def build_series_candidate_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:
         """Return the pool of the candidates whose formulas belong to category 1, the published test problems.
 
-        A formula belongs to category 1 when it lies at any depth below it, as `FormulaCategory.is_ancestor_of`
+        A formula belongs to category 1 when it lies at any depth below category 1, as `FormulaCategory.is_ancestor_of`
         decides, so the pool also holds the candidates of its subcategories.
         """
         return candidate_pool.subset(

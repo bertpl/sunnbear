@@ -28,8 +28,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     `EdiBinMapping`. Its merged bins are its own: they follow from the candidates that the a-series' suite leaves.
 
     Where a difficulty tier has too few candidates for the largest suites of both series, the a-series' suite, which
-    is selected first, takes a quarter of its test problems from that tier, and the b-series' suite gets the rest of
-    the tier. max-div then fills the b-series' suite with candidates of other tiers.
+    is selected first, takes a quarter of its test problems from that tier, and the b-series' suite gets the tier's
+    other candidates. max-div then fills the b-series' suite with candidates of other tiers.
     """
 
     series = SB_B_SERIES

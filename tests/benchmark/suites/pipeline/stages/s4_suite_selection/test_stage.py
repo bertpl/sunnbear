@@ -8,7 +8,8 @@
 - the pub-series selects its suites from the candidates of category 1 alone, and the stage does not drop the
   candidates of the pub-series' largest suite;
 - where a tier has too few candidates for the largest suites of both the a-series and the b-series, the largest suite
-  of the b-series gets what the a-series leaves of that tier, and its bins record it;
+  of the b-series gets the candidates of that tier that the a-series leaves, and the bins of that suite count those
+  candidates;
 - each series' smaller suites lie inside its larger ones, and every suite holds a quarter of its test problems per
   tier when the candidates allow;
 - every suite carries the id of its series, and the name and aliases that its series gives it;
@@ -86,14 +87,14 @@ def _select_suites(
     return state.create_build_details()
 
 
-def _check_series_and_bins(build_details: BenchmarkSuitesBuildDetails, *, is_every_tier_filled: bool = True) -> None:
+def _check_series_and_bins(build_details: BenchmarkSuitesBuildDetails, *, has_a_quarter_per_tier: bool = True) -> None:
     """Check the suites of every series, and that each suite holds the next smaller one of its series:
 
     - the a-series and the b-series share no test problem, and the bins of each of their suites count the suite's
       test problems;
     - each suite of the pub-series holds only candidates of category 1, and has no bins.
 
-    With `is_every_tier_filled`, also check that every suite of the a-series and the b-series holds a quarter of its
+    With `has_a_quarter_per_tier`, also check that every suite of the a-series and the b-series holds a quarter of its
     test problems in each difficulty tier.
     """
     difficulty_tiers = build_details.difficulty_tiers()
@@ -110,7 +111,7 @@ def _check_series_and_bins(build_details: BenchmarkSuitesBuildDetails, *, is_eve
         else:
             edi_bin_info = selection_details.edi_bin_info
             assert edi_bin_info.suite_size == len(suite.problem_ids) == sum(edi_bin_info.n_test_problems_per_bin)
-            if is_every_tier_filled:
+            if has_a_quarter_per_tier:
                 tier_counts = Counter(difficulty_tiers[problem_id] for problem_id in suite.problem_ids)
                 assert all(tier_counts[tier] == len(suite.problem_ids) // 4 for tier in DifficultyTier)
     assert not problem_ids_by_series_id[SB_A_SERIES.series_id] & problem_ids_by_series_id[SB_B_SERIES.series_id]
@@ -224,7 +225,7 @@ def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     b_suite_edi_bin_info = build_details.suite_selection_details()["sb-64b"].edi_bin_info
     assert (48, 64) in b_suite_edi_bin_info.merged_bin_ranges
     assert sum(b_suite_edi_bin_info.n_candidates_per_bin[48:]) == 8
-    _check_series_and_bins(build_details, is_every_tier_filled=False)
+    _check_series_and_bins(build_details, has_a_quarter_per_tier=False)
     assert stage.parameters == {"iterations_per_candidate": _ITERATIONS_PER_CANDIDATE, "seed": stage.seed}
 
 

@@ -4,8 +4,8 @@
 - the build details give only the information of the finished stages;
 - they count the drops and the incorrect solves, and give each config's geometric mean of function evaluations per
   candidate;
-- they list the rejections per formula, and give each suite's number of test problems and of unfilled EDI bins per
-  difficulty tier;
+- they list the rejections per formula, and give, per difficulty tier, each suite's number of test problems and of EDI
+  bins without a candidate or without a test problem;
 - the build details that are read back from their own files equal the ones that wrote them;
 - they report the candidates that differ from those of the registered formulas.
 """
@@ -237,7 +237,7 @@ def test_the_build_details_give_no_n_fevals_table_before_characterization_finish
         ),
     ],
 )
-def test_the_build_details_count_each_suites_unfilled_edi_bins(build_state, rows_expected):
+def test_the_build_details_count_each_suites_edi_bins_per_tier(build_state, rows_expected):
     """Each difficulty tier of a suite with bins gives 1 row, with the tier's number of bins, how many of them hold no
     candidate, and how many hold no test problem; a suite without bins gives no row, and without a finished suite
     selection there is no table."""

@@ -42,7 +42,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         iterations_per_candidate: int,
         on_search_finish: Callable[[int], None] | None = None,
     ) -> None:
-        """Create the selector for a pipeline run whose EDI bins `edi_bin_mapping` gives.
+        """Create the selector; `edi_bin_mapping` gives the EDI bins of the pipeline run.
 
         `SuiteSelector.__init__` describes the other arguments.
         """
@@ -88,7 +88,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         return SuiteSelectionDetails(
             benchmark_suite=self.series.create_suite(suite_test_problems.feature_matrix.problem_ids),
             diversity=self.compute_diversity_score(suite_test_problems),
-            edi_bin_info=edi_bin_info.with_test_problem_edis(self.edi_bin_mapping, suite_test_problems.edis),
+            edi_bin_info=edi_bin_info.with_n_test_problems_per_bin(self.edi_bin_mapping, suite_test_problems.edis),
         )
 
     def _build_bin_constraints(
@@ -99,10 +99,15 @@ class SunnbearSuiteSelector(SuiteSelector):
         Only the candidates of `non_required_pool`, which are those of `candidate_pool` that count toward the bins, get
         constraints:
 
-        - **1 per quota:** a single bin holds exactly 1 selected candidate, and a merged bin exactly its quota; a
-          merged bin with fewer candidates than its quota, which is then a whole difficulty tier, holds all of them,
-          and since the constraints then cannot all be met, max-div fills the rest of the suite with candidates of
-          other bins, beyond those bins' quotas;
+        - **1 per quota:**
+
+          - a single bin holds exactly 1 selected candidate;
+          - a merged bin holds exactly its quota;
+          - a merged bin with fewer candidates than its quota, which is then a whole difficulty tier, holds all of
+            them; the constraints then cannot all be met, so max-div fills the rest of the suite with candidates of
+            other bins, beyond those bins' quotas;
+
+
         - **1 more per bin of a merged bin that holds candidates:** the bin holds at least 1 selected candidate, so
           that a merged bin cannot take its whole quota from 1 of its bins and skip another that holds candidates.
 
@@ -115,7 +120,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         for problem_id, bin_index in zip(non_required_pool.feature_matrix.problem_ids, bin_indices, strict=True):
             rows_per_bin[bin_index].append(row_index_by_problem_id[problem_id])
         constraints = []
-        for start, stop in edi_bin_info.list_quota_bin_ranges():
+        for start, stop in edi_bin_info.list_bin_ranges_per_quota():
             quota = stop - start
             quota_rows = [row for bin_rows in rows_per_bin[start:stop] for row in bin_rows]
             if quota_rows:

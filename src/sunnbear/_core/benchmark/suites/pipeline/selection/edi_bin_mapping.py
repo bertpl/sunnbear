@@ -4,13 +4,12 @@ The mapping takes a coordinate x from 0 to 1 to an empirical difficulty index (E
 range of x into N equal bins, and the mapping turns each bin's bounds in x into bounds of the EDI.
 
 Each difficulty tier takes a quarter of the range of x, in the order of `DifficultyTier`, so each tier holds a quarter
-of a suite's bins. The mapping's lower and upper ends are its EDIs at x = 0 and x = 1; `EdiBinMapping.from_edis` sets
-them from the run's candidates.
+of a suite's bins. The mapping's lower and upper ends are its EDIs at x = 0 and x = 1.
 
 With y = ln(EDI), the mapping is:
 
-- **in tiers B and C** (x from 0.25 to 0.75): the line through the tiers' EDI bounds, so every bin of B and C spans
-  the same ratio of EDIs;
+- **in tiers B and C** (x from 0.25 to 0.75): the line through the EDI bound of A with B and that of C with D, so
+  every bin of B and C spans the same ratio of EDIs;
 - **in tier A** (x below 0.25): that line plus `k_a*(x - 0.25)^2`, with `k_a` set so that x = 0 gives the mapping's
   lower end;
 - **in tier D** (x above 0.75): that line plus `k_d*(x - 0.75)^2`, with `k_d` set so that x = 1 gives the mapping's
@@ -19,8 +18,8 @@ With y = ln(EDI), the mapping is:
 The quadratic terms and their slopes are 0 at x = 0.25 and x = 0.75, so there the EDI and the slope of y equal those of
 the line, and the width of the bins changes gradually from tier to tier.
 
-The mapping's 2 ends are the smallest and the largest EDI of all candidates of the run, so that the bins of A and D
-cover every candidate and nothing beyond them.
+`EdiBinMapping.from_edis` sets the mapping's 2 ends to the smallest and the largest EDI of all candidates of the run,
+so that the bins of A and D cover every candidate and nothing beyond them.
 
 y only increases with x while the lower end stays below a limit and the upper end stays above another limit;
 `EdiBinMapping.from_edis` describes how it keeps both ends within their limits.
@@ -42,10 +41,9 @@ _TIER_SHARE = 1 / len(DifficultyTier)
 # ==================================================================================================
 @dataclass(frozen=True)
 class EdiBinMapping:
-    """An `EdiBinMapping` maps x in [0, 1] to the EDI, and gives the bin edges of a suite of any size.
+    """An `EdiBinMapping` maps x in [0, 1] to the EDI, and gives the bin edges of a suite of a given size.
 
-    A pipeline run has 1 mapping, which the suites of every size and of both the a-series and the b-series read, so
-    that 2 suites of the same size have the same bins.
+    The suite's size must split evenly over the difficulty tiers.
 
     Attributes:
         edi_lower_end: The EDI at x = 0, the lower bound of tier A's first bin.
@@ -115,8 +113,8 @@ class EdiBinMapping:
         """Return ln(EDI) at each value of `x`, by the mapping that the module describes."""
         ln_edi_at_a_b_bound, slope = self._compute_b_c_line(self.n_bisection_fevals)
         ln_edi_on_line = ln_edi_at_a_b_bound + slope * (x - _TIER_SHARE)
-        # Each quadratic coefficient sets the EDI at its tier's outer end, which lies `_TIER_SHARE` in x from the tier's
-        # bound with B or C, to the mapping's end.
+        # Each quadratic coefficient makes the EDI at its tier's outer end equal to the mapping's end; that outer end
+        # lies `_TIER_SHARE` in x from the tier's bound with B or C.
         k_a = (np.log(self.edi_lower_end) - (ln_edi_at_a_b_bound - slope * _TIER_SHARE)) / _TIER_SHARE**2
         k_d = (np.log(self.edi_upper_end) - (ln_edi_at_a_b_bound + slope * 3 * _TIER_SHARE)) / _TIER_SHARE**2
         ln_edi_in_a = ln_edi_on_line + k_a * (x - _TIER_SHARE) ** 2
@@ -141,9 +139,9 @@ class EdiBinMapping:
     def from_edis(cls, edis: np.ndarray, *, n_bisection_fevals: int) -> Self:
         """Return the mapping whose ends are the smallest and the largest EDI of `edis`, each within its limit.
 
-        ln(EDI) only increases with x while the slope of the mapping stays positive at both ends. This holds while the
-        2 conditions below hold, with `slope` the slope in ln(EDI) of the line of tiers B and C, and that line extended
-        to x = 0 and x = 1:
+        ln(EDI) only increases with x while the slope of the mapping stays positive at both ends. The slope stays
+        positive at both ends while the 2 conditions below hold, where `slope` is the slope in ln(EDI) of the line of
+        tiers B and C, and the line's EDIs at x = 0 and x = 1 are those of that line extended beyond B and C:
 
         - the lower end lies below the line's EDI at x = 0 times `exp(slope/8)`;
         - the upper end lies above the line's EDI at x = 1 divided by `exp(slope/8)`.

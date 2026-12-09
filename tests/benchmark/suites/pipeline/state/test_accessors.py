@@ -2,6 +2,7 @@
 information once and only when it covers exactly the remaining candidates, and give the candidate pool only once the
 pool can be built."""
 
+import dataclasses
 from collections.abc import Callable
 
 import numpy as np
@@ -15,6 +16,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     IntervalBounds,
     PipelineState,
     PipelineStateAccessor,
+    PipelineStateStorage,
 )
 from sunnbear._core.problems.core import CRange
 from tests.benchmark.suites.pipeline.example_states import (
@@ -111,6 +113,15 @@ def test_each_piece_of_information_is_written_once(write_name: str):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="writes each piece of its stage's information once"):
         write(accessor, _PROBLEM_IDS)
+
+
+def test_the_writes_cover_every_structure_of_the_storage():
+    """The 2 tables of writes name every structure of `PipelineStateStorage`; `candidates` writes the registry and
+    the interval bounds."""
+    # --- act / assert -----------------
+    assert {*_WRITES_OF_EACH_CANDIDATE, *_OTHER_WRITES} - {"candidates"} == {
+        field.name for field in dataclasses.fields(PipelineStateStorage)
+    } - {"candidate_registry", "interval_bounds"}
 
 
 def test_an_accessor_gives_and_takes_only_the_remaining_candidates():
