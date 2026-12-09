@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.35 (2026-12-09)
 
 ### Added
 
@@ -15,14 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rename the aliases of the a-series' benchmark suites to `sb-xlarge` (`sb-1024a`) through `sb-xsmall` (`sb-64a`), and give `sb-1024a` the alias `sb-default`
 - Shorten the names of the Chebyshev polynomials, of the categories "Articles of solvers that sunnbear implements" and of the sources with 4 or more authors
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.34 (2026-12-08)
 
