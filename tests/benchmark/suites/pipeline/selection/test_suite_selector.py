@@ -8,8 +8,8 @@
 - `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
 - `compute_diversity_score` gives the geometric mean of the candidates' separations under both distances;
 - the distance over the feature columns is the L1 distance that leaves the EDI column out;
-- a selector searches its largest suite among the series' candidates, and each smaller suite among the members of the
-  next larger one;
+- `list_search_candidate_counts` gives the series' candidates for the largest suite, and the size of the next larger
+  suite for each smaller suite;
 - the pub-series' selector keeps only the candidates of category 1;
 - each built-in series has 1 selector class.
 """
@@ -77,6 +77,21 @@ def _example_pool(edis: list[float], *, seed: int) -> CandidatePool:
             problem_ids=tuple(example_problem_ids(len(edis))), values=rng.random((len(edis), 4))
         ),
         edis=np.array(edis),
+        n_bisection_fevals=40,
+    )
+
+
+def _example_pool_with_published_candidates(n_other_candidates: int, n_published_candidates: int) -> CandidatePool:
+    """Return a pool of `n_other_candidates` candidates of formula 99.1, then `n_published_candidates` of category 1.
+
+    The candidates of category 1 are of formula 1.900, which no catalog holds.
+    """
+    problem_ids = example_problem_ids(n_other_candidates) + example_problem_ids(
+        n_published_candidates, category_number=1, formula_index=900
+    )
+    return CandidatePool(
+        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=np.zeros((len(problem_ids), 2))),
+        edis=np.full(len(problem_ids), 5.0),
         n_bisection_fevals=40,
     )
 
@@ -229,7 +244,7 @@ def test_the_diversity_score_is_the_geomean_of_the_separations_under_both_distan
     )
 
     # --- act / assert -----------------
-    assert _a_series_selector(seed=1).compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
+    assert SunnbearASuiteSelector.compute_diversity_score(pool) == pytest.approx(diversity_expected, rel=1e-6)
 
 
 def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
@@ -246,7 +261,7 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
     assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)
 
 
-def test_a_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
+def test_the_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
     """A selector calls `on_search_finish` once per search, with the number of candidates of the search's pool."""
     # --- arrange ----------------------
     monkeypatch.setattr(
@@ -266,23 +281,24 @@ def test_a_selector_reports_each_finished_search_with_its_number_of_candidates(m
 
 
 @pytest.mark.parametrize(
-    "selector_cls, n_series_candidates, largest_suite_size, candidate_counts_expected",
+    "selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected",
     [
-        pytest.param(SunnbearASuiteSelector, 300, 64, [300], id="smallest_size_only"),
-        pytest.param(SunnbearBSuiteSelector, 9999, 256, [9999, 256, 128], id="3_sizes"),
-        pytest.param(PublicationsSuiteSelector, 140, 128, [140, 128], id="pub_series"),
+        pytest.param(SunnbearASuiteSelector, 300, 0, 64, [300], id="smallest_size_only"),
+        pytest.param(SunnbearBSuiteSelector, 900, 100, 256, [1000, 256, 128], id="3_sizes"),
+        pytest.param(PublicationsSuiteSelector, 20, 140, 128, [140, 128], id="pub_series"),
     ],
 )
-def test_a_selector_searches_each_smaller_suite_among_the_members_of_the_next_larger_one(
-    selector_cls, n_series_candidates, largest_suite_size, candidate_counts_expected
+def test_the_search_candidate_counts_follow_the_series_candidates_and_the_suite_sizes(
+    selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected
 ):
-    """The largest suite is searched among the series' candidates, and the suite of each smaller size that the series
-    declares among as many candidates as the next larger suite holds."""
+    """`list_search_candidate_counts` gives the series' candidates for the largest suite, and the size of the next
+    larger suite for each smaller suite that the series declares."""
+    # --- arrange ----------------------
+    pool = _example_pool_with_published_candidates(n_other_candidates, n_published_candidates)
+
     # --- act / assert -----------------
     assert (
-        selector_cls.list_search_candidate_counts(
-            n_series_candidates=n_series_candidates, largest_suite_size=largest_suite_size
-        )
+        selector_cls.list_search_candidate_counts(pool, largest_suite_size=largest_suite_size)
         == candidate_counts_expected
     )
 
@@ -291,20 +307,17 @@ def test_the_pub_series_selector_keeps_only_the_candidates_of_category_1():
     """Of 5 candidates of formula 99.1 and 3 of category 1, the pool of the pub-series holds the 3, in their order,
     and the pool of the a-series holds all 8."""
     # --- arrange ----------------------
-    problem_ids = example_problem_ids(5) + example_problem_ids(3, category_number=1, formula_index=900)
-    pool = CandidatePool(
-        feature_matrix=FeatureMatrix(problem_ids=tuple(problem_ids), values=np.zeros((8, 2))),
-        edis=np.full(8, 5.0),
-        n_bisection_fevals=40,
-    )
+    pool = _example_pool_with_published_candidates(5, 3)
 
     # --- act / assert -----------------
-    assert PublicationsSuiteSelector.build_series_pool(pool).feature_matrix.problem_ids == tuple(problem_ids[5:])
-    assert SunnbearASuiteSelector.build_series_pool(pool) is pool
+    pub_series_pool = PublicationsSuiteSelector.build_series_candidate_pool(pool)
+    assert pub_series_pool.feature_matrix.problem_ids == pool.feature_matrix.problem_ids[5:]
+    assert SunnbearASuiteSelector.build_series_candidate_pool(pool) is pool
 
 
 def test_each_built_in_series_has_1_selector_class():
-    """The 3 selector classes select the suites of the 3 built-in series, 1 class per series."""
+    """The selector classes of the a-series, the b-series and the pub-series name the built-in series, in the order of
+    `BUILT_IN_SERIES`."""
     # --- act / assert -----------------
     selector_classes = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
     assert tuple(selector_cls.series for selector_cls in selector_classes) == BUILT_IN_SERIES

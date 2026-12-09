@@ -49,10 +49,11 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
       - the largest suites of the a-series and the b-series have the largest size that both series declare and that is
         at most half the number of candidates;
       - the largest suite of the pub-series has the largest size that the pub-series declares and that is at most the
-        number of candidates that `PublicationsSuiteSelector.build_series_pool` keeps; with fewer such candidates than
-        the pub-series' smallest size, the pub-series has no suite;
+        number of candidates that `PublicationsSuiteSelector.build_series_candidate_pool` keeps; with fewer such
+        candidates than the pub-series' smallest size, the pub-series has no suite;
 
-    - **the suites:** the selectors run in the order of `BUILT_IN_SERIES`, and the selector of the b-series receives
+    - **the suites:** the suite selectors run in the order of `BUILT_IN_SERIES`, and the suite selector of the b-series
+      receives
       the suites of the a-series;
     - **the drops:** the stage drops each candidate that no suite holds; such a candidate is valid, but not kept.
 
@@ -106,19 +107,21 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             )
         candidate_pool = state_accessor.candidate_pool()
         state_accessor.set_difficulty_tiers(candidate_pool.difficulty_tiers)
-        n_pub_candidates = len(PublicationsSuiteSelector.build_series_pool(candidate_pool).feature_matrix.problem_ids)
+        n_pub_candidates = len(
+            PublicationsSuiteSelector.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids
+        )
         largest_pub_suite_size = self._choose_largest_suite_size(n_pub_candidates, disjoint_series=(PUB_SERIES,))
         search_candidate_counts = [
             *SunnbearASuiteSelector.list_search_candidate_counts(
-                n_series_candidates=n_candidates, largest_suite_size=largest_sb_suite_size
+                candidate_pool, largest_suite_size=largest_sb_suite_size
             ),
             *SunnbearBSuiteSelector.list_search_candidate_counts(
-                n_series_candidates=n_candidates, largest_suite_size=largest_sb_suite_size
+                candidate_pool, largest_suite_size=largest_sb_suite_size
             ),
         ]
         if largest_pub_suite_size is not None:
             search_candidate_counts += PublicationsSuiteSelector.list_search_candidate_counts(
-                n_series_candidates=n_pub_candidates, largest_suite_size=largest_pub_suite_size
+                candidate_pool, largest_suite_size=largest_pub_suite_size
             )
         selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
@@ -132,7 +135,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         a_series_selector = SunnbearASuiteSelector(
             seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
         )
-        all_selection_details = a_series_selector.select_suites(
+        all_selection_details = a_series_selector.select_suite_details(
             candidate_pool, largest_suite_size=largest_sb_suite_size
         )
         b_series_selector = SunnbearBSuiteSelector(
@@ -141,14 +144,14 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             iterations_per_candidate=iterations_per_candidate,
             on_search_finish=on_search_finish,
         )
-        all_selection_details += b_series_selector.select_suites(
+        all_selection_details += b_series_selector.select_suite_details(
             candidate_pool, largest_suite_size=largest_sb_suite_size
         )
         if largest_pub_suite_size is not None:
             pub_series_selector = PublicationsSuiteSelector(
                 seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
             )
-            all_selection_details += pub_series_selector.select_suites(
+            all_selection_details += pub_series_selector.select_suite_details(
                 candidate_pool, largest_suite_size=largest_pub_suite_size
             )
 

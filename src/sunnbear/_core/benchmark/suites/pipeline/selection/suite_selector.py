@@ -70,8 +70,14 @@ SELECTION_N_WORKERS = 32
 class SuiteSelector(ABC):
     """A `SuiteSelector` selects the benchmark suites of 1 series, each smaller suite inside the next larger one.
 
-    A subclass names its series, and may narrow the series' candidates, set quotas, and change how its largest suite
-    is selected. A selector only selects: its `BenchmarkSuiteSeries` creates each suite from the selected candidates.
+    A subclass sets `series`, and may:
+
+    - override `build_series_candidate_pool`, to narrow the series' candidates;
+    - set `quotas`;
+    - override `_select_largest_suite_details`, to change how its largest suite is selected.
+
+    Every series is selected by the same objective in the same feature space, which `_build_max_div_problem` defines.
+    A selector only selects: its `BenchmarkSuiteSeries` creates each suite from the selected candidates.
 
     Attributes:
         series: The series whose suites the selector selects.
@@ -99,22 +105,25 @@ class SuiteSelector(ABC):
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    def select_suites(self, candidate_pool: CandidatePool, *, largest_suite_size: int) -> list[SuiteSelectionDetails]:
+    def select_suite_details(
+        self, candidate_pool: CandidatePool, *, largest_suite_size: int
+    ) -> list[SuiteSelectionDetails]:
         """Return the selection details of the series' suites up to `largest_suite_size`, from the largest down.
 
-        The largest suite is selected among the candidates of `candidate_pool` that `build_series_pool` keeps, and the
-        suite of each smaller size that the series declares among the members of the next larger suite.
+        The largest suite is selected among the candidates of `candidate_pool` that `build_series_candidate_pool`
+        keeps. The suite of each smaller size that the series declares is selected among the members of the next larger
+        suite.
 
         Raises:
-            ValueError: If `build_series_pool` keeps fewer candidates than the largest suite needs.
+            ValueError: If `build_series_candidate_pool` keeps fewer candidates than the largest suite needs.
             PipelineStopError: If a selection misses a required candidate, as `select_diverse_problem_ids` describes.
         """
-        series_pool = self.build_series_pool(candidate_pool)
-        selection_details = self._select_largest_suite(series_pool, size=largest_suite_size)
+        series_candidate_pool = self.build_series_candidate_pool(candidate_pool)
+        selection_details = self._select_largest_suite_details(series_candidate_pool, size=largest_suite_size)
         all_selection_details = [selection_details]
         for size in self._list_smaller_suite_sizes(largest_suite_size=largest_suite_size):
-            selection_details = self._select_suite(
-                series_pool.subset(selection_details.benchmark_suite.problem_ids), size=size
+            selection_details = self._select_suite_details(
+                series_candidate_pool.subset(selection_details.benchmark_suite.problem_ids), size=size
             )
             all_selection_details.append(selection_details)
         return all_selection_details
@@ -150,7 +159,7 @@ class SuiteSelector(ABC):
 
         Returns:
             The ids of the selected candidates, the required ones included, in the order of `candidate_pool`, and the
-            `QuotaFulfillment` of each quota, in the order of `quotas`.
+            `QuotaFulfillment` of each quota, in the order of the class attribute `quotas`.
 
         Raises:
             ValueError: If `candidate_pool` holds fewer than `selection_size` candidates that are not required, or a
@@ -227,14 +236,15 @@ class SuiteSelector(ABC):
                     count_quota.fulfillment(selected_problem_ids) for count_quota in count_quotas
                 )
 
-    def compute_diversity_score(self, candidate_pool: CandidatePool) -> float:
+    @classmethod
+    def compute_diversity_score(cls, candidate_pool: CandidatePool) -> float:
         """Return the diversity score of all candidates of `candidate_pool`, by the objective of this module.
 
         max-div scores the selection that holds all candidates without searching, so the score equals the score that
         the search of `select_diverse_problem_ids` assigns to a selection of exactly these candidates.
         """
         n_candidates = len(candidate_pool.feature_matrix.problem_ids)
-        max_div_problem = self._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
+        max_div_problem = cls._build_max_div_problem(candidate_pool, k=n_candidates, constraints=())
         solution = (
             MaxDivSolverBuilder(max_div_problem)
             .with_initial_selection(np.arange(n_candidates))
@@ -244,17 +254,20 @@ class SuiteSelector(ABC):
         return float(solution.score.diversity)
 
     @classmethod
-    def build_series_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:
+    def build_series_candidate_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:
         """Return the pool of the candidates of `candidate_pool` that a suite of the series may hold: all of them."""
         return candidate_pool
 
     @classmethod
-    def list_search_candidate_counts(cls, *, n_series_candidates: int, largest_suite_size: int) -> list[int]:
-        """Return the number of candidates of each search of `select_suites`, in the order of the searches.
+    def list_search_candidate_counts(cls, candidate_pool: CandidatePool, *, largest_suite_size: int) -> list[int]:
+        """Return the number of candidates of each search of `select_suite_details`, in the order of the searches.
 
-        The largest suite, of `largest_suite_size`, is searched among the `n_series_candidates` candidates that
-        `build_series_pool` keeps, and each smaller suite among the members of the next larger suite.
+        The largest suite, of `largest_suite_size`, is searched among the candidates of `candidate_pool` that
+        `build_series_candidate_pool` keeps, and each smaller suite among the members of the next larger suite. A
+        subclass that overrides `_select_largest_suite_details` with a search among other candidates overrides this
+        method too, so that the list still matches the searches of `select_suite_details`.
         """
+        n_series_candidates = len(cls.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids)
         suite_sizes = [largest_suite_size, *cls._list_smaller_suite_sizes(largest_suite_size=largest_suite_size)]
         return [n_series_candidates, *suite_sizes[:-1]]
 
@@ -269,11 +282,13 @@ class SuiteSelector(ABC):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _select_largest_suite(self, series_pool: CandidatePool, *, size: int) -> SuiteSelectionDetails:
-        """Return the selection details of the series' largest suite, of `size`, selected from `series_pool`."""
-        return self._select_suite(series_pool, size=size)
+    def _select_largest_suite_details(
+        self, series_candidate_pool: CandidatePool, *, size: int
+    ) -> SuiteSelectionDetails:
+        """Return the selection details of the series' largest suite, of `size`, from `series_candidate_pool`."""
+        return self._select_suite_details(series_candidate_pool, size=size)
 
-    def _select_suite(
+    def _select_suite_details(
         self, candidate_pool: CandidatePool, *, size: int, required_problem_ids: Collection[ProblemId] = ()
     ) -> SuiteSelectionDetails:
         """Return the selection details of the series' suite of `size`, selected from `candidate_pool`.
@@ -296,7 +311,7 @@ class SuiteSelector(ABC):
 
     @classmethod
     def _list_smaller_suite_sizes(cls, *, largest_suite_size: int) -> list[int]:
-        """Return the sizes of the series below `largest_suite_size`, largest first, as `select_suites` selects them."""
+        """Return the sizes of the series below `largest_suite_size`, from the largest down."""
         return sorted((size for size in cls.series.sizes if size < largest_suite_size), reverse=True)
 
     @staticmethod

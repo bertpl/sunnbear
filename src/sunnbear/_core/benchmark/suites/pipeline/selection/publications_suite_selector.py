@@ -25,6 +25,6 @@ class PublicationsSuiteSelector(SuiteSelector):
     series = PUB_SERIES
 
     @classmethod
-    def build_series_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:
-        """Return the pool of the candidates of `candidate_pool` whose formulas lie below category 1."""
+    def build_series_candidate_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:
+        """Return the pool of the candidates whose formulas belong to category 1, the published test problems."""
         return candidate_pool.subset(_PUBLISHED_CANDIDATE_GROUP.member_ids(candidate_pool))

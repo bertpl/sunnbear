@@ -193,14 +193,13 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     assert Counter(drop.reason for drop in drops if drop is not None) == {"not_in_any_suite": 32}
     assert build_details.suite_tier_counts().select("n_candidates_a", "n_candidates_d").rows() == [(16, 16), (16, 16)]
     results = build_details.characterization_results()
-    selector = SunnbearASuiteSelector(seed=0, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
     for selection_details in all_selection_details.values():
         suite_pool = CandidatePool.from_feature_matrix(
             results.build_scaled_feature_matrix(selection_details.benchmark_suite.problem_ids),
             edis=results.edis,
             n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS,
         )
-        assert selection_details.diversity == selector.compute_diversity_score(suite_pool) > 0.0
+        assert selection_details.diversity == SunnbearASuiteSelector.compute_diversity_score(suite_pool) > 0.0
     _check_series_and_quotas(build_details)
 
 
