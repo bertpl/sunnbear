@@ -11,12 +11,12 @@ from typing import Any, Self
 import polars as pl
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, ProblemId
 from sunnbear._core.utils.parquet import parquet_file_content
 
 from .candidate_registry import CandidateRegistry
-from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails
+from .stage_information import CharacterizationResults, IntervalBounds
 
 _TABLE_FILE_SUFFIX = ".parquet"
 # This file holds the parts of the storage that are not tables, as `_json_contents` returns them.

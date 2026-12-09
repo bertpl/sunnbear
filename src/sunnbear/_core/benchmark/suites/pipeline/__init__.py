@@ -41,7 +41,7 @@ from .diversity_features import (
 )
 from .fidelity import PipelineFidelity
 from .runner import PipelineRunResult, run_pipeline, run_stages
-from .selection import DifficultyTier, QuotaFulfillment
+from .selection import DifficultyTier, QuotaFulfillment, SuiteSelectionDetails
 from .stages import (
     MAX_BOUND_TO_WIDTH_RATIO,
     CandidateGenerationStage,
@@ -55,5 +55,4 @@ from .state import (
     CharacterizationResults,
     IntervalBounds,
     PipelineState,
-    SuiteSelectionDetails,
 )

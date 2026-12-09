@@ -28,11 +28,11 @@ from typing import Self
 import polars as pl
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier
+from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
 
 from .candidate_registry import CandidateDrop
-from .stage_information import CharacterizationResults, IntervalBounds, SuiteSelectionDetails
+from .stage_information import CharacterizationResults, IntervalBounds
 from .storage import PipelineStateStorage
 
 _RUN_FILE_NAME = "run.json"
