@@ -34,7 +34,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         edi_bin_mapping: EdiBinMapping,
         seed: int,
         iterations_per_candidate: int,
-        on_search_finish: Callable[[int], None] | None = None,
+        on_search_finish: Callable[[type[SuiteSelector], int], None] | None = None,
     ) -> None:
         """Create the selector; `edi_bin_mapping` gives the EDI bins of the pipeline run.
 

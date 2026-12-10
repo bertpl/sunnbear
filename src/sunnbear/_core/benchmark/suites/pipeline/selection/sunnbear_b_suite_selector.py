@@ -51,6 +51,7 @@ from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance, formula_scaled_l1_distance
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
+from .suite_selector import SuiteSelector
 from .suite_separation_info import SuiteSeparationInfo
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
@@ -82,6 +83,17 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
+    # An iteration of the b-series' objective, which has 2 terms, costs several times an iteration of the a-series'
+    # objective, and more so under many workers, which compete for the memory bandwidth of the 2 terms' full distance
+    # matrices.
+    #
+    # The searches run about as many iterations per second in total with 16 workers as with 32. Each worker runs a
+    # fixed budget of iterations, so a search with 16 workers runs half the iterations in total and ends about twice as
+    # soon.
+    #
+    # With half the budget as well, the largest search takes about as long as the a-series' search of the same size.
+    n_search_workers = 16
+    search_budget_factor = 0.5
 
     def __init__(
         self,
@@ -90,7 +102,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         edi_bin_mapping: EdiBinMapping,
         seed: int,
         iterations_per_candidate: int,
-        on_search_finish: Callable[[int], None] | None = None,
+        on_search_finish: Callable[[type[SuiteSelector], int], None] | None = None,
     ) -> None:
         """Create the selector for a pipeline run with the given suites of the a-series.
 

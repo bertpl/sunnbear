@@ -1,6 +1,9 @@
 """These tests check `SuiteSelector` and its subclasses, which select the suites of a series by max-div:
 
-- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search;
+- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with the
+  selector's class;
+- each worker of a search runs its series' `search_budget_factor` times the iterations per candidate, for each
+  candidate of the search;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
@@ -231,20 +234,40 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
     assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)
 
 
-def test_the_selector_reports_each_finished_search_with_its_number_of_candidates(monkeypatch):
-    """A selector calls `on_search_finish` once per search, with the number of candidates of the search's pool."""
+def test_the_selector_reports_each_finished_search_with_its_class_and_number_of_candidates(monkeypatch):
+    """A selector calls `on_search_finish` once per search, with its own class and the number of candidates of the
+    search's pool."""
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool([5.0] * 28, seed=5)
-    finished_search_candidate_counts = []
+    finished_searches = []
 
     # --- act --------------------------
-    _a_series_selector(seed=1, on_search_finish=finished_search_candidate_counts.append).select_diverse_problem_ids(
-        pool, selection_size=16
-    )
+    _a_series_selector(
+        seed=1,
+        on_search_finish=lambda selector_cls, n_candidates: finished_searches.append((selector_cls, n_candidates)),
+    ).select_diverse_problem_ids(pool, selection_size=16)
 
     # --- assert -----------------------
-    assert finished_search_candidate_counts == [28]
+    assert finished_searches == [(SunnbearASuiteSelector, 28)]
+
+
+@pytest.mark.parametrize(
+    "selector_cls, iterations_per_worker_expected",
+    [
+        pytest.param(SunnbearASuiteSelector, 300, id="a_series_full_budget"),
+        pytest.param(SunnbearBSuiteSelector, 150, id="b_series_half_budget"),
+        pytest.param(PublicationsSuiteSelector, 300, id="pub_series_full_budget"),
+    ],
+)
+def test_each_worker_of_a_search_runs_its_series_budget(selector_cls, iterations_per_worker_expected):
+    """A worker of a search among 100 candidates, at 3 iterations per candidate, runs 300 iterations times its
+    series' `search_budget_factor`."""
+    # --- act --------------------------
+    iterations_per_worker = selector_cls.compute_search_iterations_per_worker(100, iterations_per_candidate=3)
+
+    # --- assert -----------------------
+    assert iterations_per_worker == iterations_per_worker_expected
 
 
 @pytest.mark.parametrize(

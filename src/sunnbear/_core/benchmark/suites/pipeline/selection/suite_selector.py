@@ -5,13 +5,13 @@ the series, and each smaller suite among the members of the next larger one.
 `SuiteSelector.select_diverse_problem_ids` runs each of these searches, and `SuiteSelector.compute_diversity_score`
 scores a given set of candidates by the objective of the selector's series.
 
-A search runs `SELECTION_N_WORKERS` max-div workers in max-div's dynamic groups: the workers of a group share their
-best selection at fixed iteration counts, and the groups merge as the search goes on, until 1 group holds every
-worker.
+A search runs the selector's `n_search_workers` max-div workers in max-div's dynamic groups: the workers of a group
+share their best selection at fixed iteration counts, and the groups merge as the search goes on, until 1 group holds
+every worker.
 
 A search is reproducible, because:
 
-- it runs `SELECTION_N_WORKERS` workers, whatever the machine;
+- it runs the selector's `n_search_workers` workers, whatever the machine;
 - each worker has a budget of iterations, not of time, so the workers share their best selections at the same
   iteration counts in every run;
 - the workers' seeds derive from the selector's seed.
@@ -45,11 +45,6 @@ from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_separation_info import SuiteSeparationInfo
 
-# max-div's search runs this many workers, whatever the machine, so that the selection does not depend on the number of
-# CPUs. More workers than cores run more iterations per second in total on the largest searches, although each worker
-# runs slower.
-SELECTION_N_WORKERS = 32
-
 
 # ==================================================================================================
 #  SuiteSelector
@@ -64,6 +59,8 @@ class SuiteSelector(ABC):
 
     A subclass may also override:
 
+    - `n_search_workers` and `search_budget_factor`, the number of max-div workers of each search and the multiplier of
+      each worker's iteration budget;
     - `build_series_candidate_pool`, to narrow the series' candidates;
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;
@@ -74,20 +71,32 @@ class SuiteSelector(ABC):
 
     Attributes:
         series: The series whose suites the selector selects.
+        n_search_workers: The number of max-div workers of each search, whatever the machine, so that the selection
+            does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
+            the a-series' largest searches, although each worker runs slower.
+        search_budget_factor: The multiplier of `iterations_per_candidate` in the budget of each worker of a search.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
+    n_search_workers: ClassVar[int] = 32
+    search_budget_factor: ClassVar[float] = 1.0
 
     def __init__(
-        self, *, seed: int, iterations_per_candidate: int, on_search_finish: Callable[[int], None] | None = None
+        self,
+        *,
+        seed: int,
+        iterations_per_candidate: int,
+        on_search_finish: Callable[[type["SuiteSelector"], int], None] | None = None,
     ) -> None:
         """Create the selector, whose max-div searches all use `seed`.
 
         Args:
             seed: The seed of each max-div search; 2 selectors with the same arguments select the same suites.
-            iterations_per_candidate: The iterations of each max-div worker per candidate of a search. Each search
-                starts `SELECTION_N_WORKERS` worker processes, whatever the machine.
-            on_search_finish: Called after each search with the search's number of candidates; ``None`` for no call.
+            iterations_per_candidate: The iterations of each max-div worker per candidate of a search, before
+                `search_budget_factor` applies. Each search starts `n_search_workers` worker processes, whatever the
+                machine.
+            on_search_finish: Called after each search with the selector's class and the search's number of
+                candidates; ``None`` for no call.
         """
         self.seed = seed
         self.iterations_per_candidate = iterations_per_candidate
@@ -154,7 +163,7 @@ class SuiteSelector(ABC):
             # --- search -------------------------
             max_div_problem = self._build_max_div_problem(candidate_pool, k=selection_size, constraints=constraints)
             with warnings.catch_warnings():
-                # max-div warns when the workers outnumber the cores, and `SELECTION_N_WORKERS` sets more workers than
+                # max-div warns when the workers outnumber the cores, and `n_search_workers` may set more workers than
                 # most machines have cores, on purpose.
                 warnings.simplefilter("ignore", ParallelSolvingWarning)
                 solver = (
@@ -166,13 +175,13 @@ class SuiteSelector(ABC):
                                 len(problem_ids), iterations_per_candidate=self.iterations_per_candidate
                             )
                         ),
-                        n_workers=SELECTION_N_WORKERS,
+                        n_workers=self.n_search_workers,
                     )
                     .build()
                 )
                 i_selected = solver.solve(verbosity=Verbosity.TABULAR).i_selected
             if self.on_search_finish is not None:
-                self.on_search_finish(len(problem_ids))
+                self.on_search_finish(type(self), len(problem_ids))
 
             # --- check --------------------------
             selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected) if idx < len(problem_ids))
@@ -227,13 +236,14 @@ class SuiteSelector(ABC):
         suite_sizes = [largest_suite_size, *cls._list_smaller_suite_sizes(largest_suite_size=largest_suite_size)]
         return [n_series_candidates, *suite_sizes[:-1]]
 
-    @staticmethod
-    def compute_search_iterations_per_worker(n_candidates: int, *, iterations_per_candidate: int) -> int:
+    @classmethod
+    def compute_search_iterations_per_worker(cls, n_candidates: int, *, iterations_per_candidate: int) -> int:
         """Return the number of iterations per max-div worker of a search among `n_candidates` candidates.
 
-        The budget is `iterations_per_candidate` per candidate, and at least 1 iteration.
+        The budget is `search_budget_factor` times `iterations_per_candidate` per candidate, rounded down, and at least
+        1 iteration.
         """
-        return max(1, iterations_per_candidate * n_candidates)
+        return max(1, int(cls.search_budget_factor * iterations_per_candidate * n_candidates))
 
     # --------------------------------------------------------------------------
     #  Helpers
