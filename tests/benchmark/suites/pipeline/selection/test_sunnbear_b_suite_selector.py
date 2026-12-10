@@ -27,7 +27,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection.sunnbear_b_suite_selecto
 )
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
-    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
     example_candidate_pool,
     example_edis_per_bin,
     example_problem_ids,
@@ -45,7 +45,7 @@ def _b_series_selector(a_series_test_problems_per_suite: list[CandidatePool]) ->
         a_series_test_problems_per_suite=a_series_test_problems_per_suite,
         edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING,
         seed=1,
-        iterations_per_candidate=EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+        iterations_per_worker_by_suite_size=EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
     )
 
 
@@ -177,7 +177,7 @@ def test_the_b_series_suite_lies_outside_the_a_series_suite_and_records_its_dist
     a_series_selector = SunnbearASuiteSelector(
         edi_bin_mapping=EXAMPLE_EDI_BIN_MAPPING,
         seed=1,
-        iterations_per_candidate=EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+        iterations_per_worker_by_suite_size=EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
     )
     [a_series_details] = a_series_selector.select_suite_details(pool, largest_suite_size=64)
     selector = _b_series_selector([pool.subset(a_series_details.benchmark_suite.problem_ids)])

@@ -45,7 +45,7 @@ class PublicationsSuiteSelector(SuiteSelector):
     # candidates is most of it.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        sec_per_iteration_at_zero_candidates=5e-4, sec_per_iteration_per_pool_candidate=3e-7
+        sec_per_iteration_at_zero_candidates=5.2e-4, sec_per_iteration_per_pool_candidate=1.6e-7
     )
 
     @classmethod

@@ -16,9 +16,11 @@ A search is reproducible, because:
   iteration counts in every run;
 - the workers' seeds derive from the selector's seed.
 
-A series' budget is a number of hours. `SuiteSelector.compute_iterations_per_candidate` turns it into iterations per
-candidate with the class's `SearchTimeEstimator`, whose constants are fixed in the code, so the iteration counts depend
-only on the hours and on the number of candidates of each search, never on the machine.
+A series' budget is a number of hours. `SuiteSelector.compute_iterations_per_worker_by_suite_size` turns it into the
+iterations per worker of each search, with the selector class's `SearchTimeEstimator`.
+
+The estimator's constants are fixed in the code, so the iterations per worker depend only on the hours and on the
+number of candidates of each search, never on the machine.
 
 Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
 number of rows grows only with the logarithm of the search's duration.
@@ -27,7 +29,7 @@ number of rows grows only with the logarithm of the search's duration.
 import time
 import warnings
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import ClassVar
 
 import numpy as np
@@ -70,7 +72,8 @@ class SuiteSelector(ABC):
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;
     - `_select_largest_suite_details`, to change how its largest suite is selected; a search among other candidates
-      than those that `build_series_candidate_pool` keeps also needs an override of `list_search_candidate_counts`.
+      than those that `build_series_candidate_pool` keeps also needs an override of
+      `count_search_candidates_by_suite_size`.
 
     A selector only selects: its `BenchmarkSuiteSeries` creates each suite from the selected candidates.
 
@@ -81,30 +84,35 @@ class SuiteSelector(ABC):
             the a-series' largest searches, although each worker runs slower.
         search_time_estimator: The estimator of the time of the series' searches, whose constants hold only for
             `n_search_workers`.
+        min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
+            the smaller suites do not get only a few seconds.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
     n_search_workers: ClassVar[int]
     search_time_estimator: ClassVar[SearchTimeEstimator]
+    min_search_share_of_series_hours: ClassVar[float] = 0.01
 
     def __init__(
         self,
         *,
         seed: int,
-        iterations_per_candidate: float,
+        iterations_per_worker_by_suite_size: Mapping[int, int],
         on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector, whose max-div searches all use `seed`.
 
         Args:
             seed: The seed of each max-div search; 2 selectors with the same arguments select the same suites.
-            iterations_per_candidate: The iterations of each max-div worker per candidate of a search;
-                `compute_iterations_per_candidate` gives the value that makes the searches take a budget in hours.
-                Each search starts `n_search_workers` worker processes, whatever the machine.
+            iterations_per_worker_by_suite_size: The iterations of each max-div worker in the search of each suite
+                size; `compute_iterations_per_worker_by_suite_size` gives the counts that make the searches take a
+                budget in hours. Each search starts `n_search_workers` worker processes, whatever the machine. The
+                mapping holds a count for every suite size that `select_suite_details` searches; the search of a
+                missing size raises `KeyError`.
             on_search_finish: Called after each search with its `SearchTiming`; ``None`` for no call.
         """
         self.seed = seed
-        self.iterations_per_candidate = iterations_per_candidate
+        self.iterations_per_worker_by_suite_size = iterations_per_worker_by_suite_size
         self.on_search_finish = on_search_finish
 
     # --------------------------------------------------------------------------
@@ -159,6 +167,7 @@ class SuiteSelector(ABC):
 
         Raises:
             ValueError: If `candidate_pool` holds fewer than `selection_size` candidates.
+            KeyError: If `iterations_per_worker_by_suite_size` holds no count for `selection_size`.
             PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search
                 with items beyond the candidates leaves 1 of those items out and selects a candidate in its place.
         """
@@ -168,9 +177,7 @@ class SuiteSelector(ABC):
         else:
             # --- search -------------------------
             t_start = time.perf_counter()
-            iterations_per_worker = self.compute_search_iterations_per_worker(
-                len(problem_ids), iterations_per_candidate=self.iterations_per_candidate
-            )
+            iterations_per_worker = self.iterations_per_worker_by_suite_size[selection_size]
             max_div_problem = self._build_max_div_problem(candidate_pool, k=selection_size, constraints=constraints)
             with warnings.catch_warnings():
                 # max-div warns when the workers outnumber the cores, and `n_search_workers` may set more workers than
@@ -191,8 +198,8 @@ class SuiteSelector(ABC):
                         n_workers=self.n_search_workers,
                         iterations_per_worker=iterations_per_worker,
                         measured_sec=time.perf_counter() - t_start,
-                        modeled_sec=self.estimate_search_sec(
-                            len(problem_ids), iterations_per_candidate=self.iterations_per_candidate
+                        modeled_sec=self.search_time_estimator.estimate_search_sec(
+                            len(problem_ids), iterations_per_worker=iterations_per_worker
                         ),
                     )
                 )
@@ -237,63 +244,106 @@ class SuiteSelector(ABC):
         return len(cls.build_series_candidate_pool(candidate_pool).feature_matrix.problem_ids)
 
     @classmethod
-    def list_search_candidate_counts(cls, candidate_pool: CandidatePool, *, largest_suite_size: int) -> list[int]:
-        """Return the number of candidates of each search of `select_suite_details`, in the order of the searches.
+    def count_search_candidates_by_suite_size(
+        cls, candidate_pool: CandidatePool, *, largest_suite_size: int
+    ) -> dict[int, int]:
+        """Return the number of candidates of each search of `select_suite_details`, by suite size.
 
         The largest suite, of `largest_suite_size`, is searched among the candidates of `candidate_pool` that
-        `build_series_candidate_pool` keeps, and each smaller suite among the members of the next larger suite.
+        `build_series_candidate_pool` keeps, and each smaller suite among the members of the next larger suite. The
+        sizes come in the order of the searches, from the largest down.
 
         A subclass that overrides `_select_largest_suite_details` with a search among other candidates overrides this
-        method too, so that the list still matches the searches of `select_suite_details`.
+        method too, so that the counts still match the searches of `select_suite_details`.
         """
-        n_series_candidates = cls.count_series_candidates(candidate_pool)
         suite_sizes = [largest_suite_size, *cls._list_smaller_suite_sizes(largest_suite_size=largest_suite_size)]
-        return [n_series_candidates, *suite_sizes[:-1]]
+        n_series_candidates = cls.count_series_candidates(candidate_pool)
+        return dict(zip(suite_sizes, [n_series_candidates, *suite_sizes[:-1]], strict=True))
 
     @classmethod
-    def compute_iterations_per_candidate(
+    def compute_iterations_per_worker_by_suite_size(
         cls, candidate_pool: CandidatePool, *, largest_suite_size: int, selection_hours: float
-    ) -> float:
-        """Return the iterations per candidate that make the series' searches take `selection_hours` in all.
+    ) -> dict[int, int]:
+        """Return the iterations per worker of the search of each suite size, for `selection_hours` in all.
 
-        The searches are those of `list_search_candidate_counts`. A search among `n` candidates runs `r*n` iterations
-        per worker, where `r` is the returned value, and each iteration takes the seconds that `search_time_estimator`
-        gives for `n` candidates. The rounding of `compute_search_iterations_per_worker` makes the searches take
-        slightly less.
+        The searches are those of `count_search_candidates_by_suite_size`. Each search gets a target time, which the
+        class's `search_time_estimator` turns into iterations per worker with its `compute_iterations_per_worker`:
+
+        - the searches share the hours so that each search's iterations per worker are proportional to its number of
+          candidates;
+        - a search whose share would fall below its minimum search time, `min_search_share_of_series_hours` times the
+          hours, gets that minimum instead, and the other searches share the rest of the hours, so the searches still
+          take `selection_hours` in all.
+
+        Only the hours, the candidate counts and the class's constants decide the iterations per worker, so a rerun
+        selects the same suites.
         """
-        series_sec_at_1_iteration_per_candidate = sum(
-            n_candidates * cls.search_time_estimator.estimate_iteration_sec(n_candidates)
-            for n_candidates in cls.list_search_candidate_counts(candidate_pool, largest_suite_size=largest_suite_size)
+        # --- search times -----------------------
+        search_time_estimator = cls.search_time_estimator
+        n_candidates_by_suite_size = cls.count_search_candidates_by_suite_size(
+            candidate_pool, largest_suite_size=largest_suite_size
         )
-        return 3600 * selection_hours / series_sec_at_1_iteration_per_candidate
+        search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size = {
+            size: search_time_estimator.estimate_search_sec(n_candidates, iterations_per_worker=n_candidates)
+            for size, n_candidates in n_candidates_by_suite_size.items()
+        }
 
-    @classmethod
-    def compute_search_iterations_per_worker(cls, n_candidates: int, *, iterations_per_candidate: float) -> int:
-        """Return the number of iterations per max-div worker of a search among `n_candidates` candidates.
+        # --- target times -----------------------
+        series_sec = 3600 * selection_hours
+        min_search_sec = cls.min_search_share_of_series_hours * series_sec
+        target_sec_by_suite_size: dict[int, float] = {}
+        # A search whose share falls below the minimum search time gets that minimum, and the other searches share what
+        # remains. This repeats until no remaining search falls below the minimum search time.
+        while len(target_sec_by_suite_size) < len(n_candidates_by_suite_size):
+            sharing_suite_sizes = [size for size in n_candidates_by_suite_size if size not in target_sec_by_suite_size]
+            iterations_per_worker_per_candidate = (series_sec - min_search_sec * len(target_sec_by_suite_size)) / sum(
+                search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size] for size in sharing_suite_sizes
+            )
+            suite_sizes_below_min = [
+                size
+                for size in sharing_suite_sizes
+                if iterations_per_worker_per_candidate
+                * search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size]
+                < min_search_sec
+            ]
+            if suite_sizes_below_min:
+                target_sec_by_suite_size.update(dict.fromkeys(suite_sizes_below_min, min_search_sec))
+            else:
+                target_sec_by_suite_size.update(
+                    {
+                        size: iterations_per_worker_per_candidate
+                        * search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size]
+                        for size in sharing_suite_sizes
+                    }
+                )
 
-        The budget is `iterations_per_candidate` per candidate, rounded down, and at least 1 iteration.
-        """
-        return max(1, int(iterations_per_candidate * n_candidates))
-
-    @classmethod
-    def estimate_search_sec(cls, n_candidates: int, *, iterations_per_candidate: float) -> float:
-        """Return the seconds of a search among `n_candidates` candidates, as estimated by `search_time_estimator`.
-
-        The search runs the iterations per worker of `compute_search_iterations_per_worker`, rounded down.
-        """
-        iterations_per_worker = cls.compute_search_iterations_per_worker(
-            n_candidates, iterations_per_candidate=iterations_per_candidate
-        )
-        return iterations_per_worker * cls.search_time_estimator.estimate_iteration_sec(n_candidates)
+        # --- iterations per worker --------------
+        return {
+            size: search_time_estimator.compute_iterations_per_worker(
+                n_candidates, target_sec=target_sec_by_suite_size[size]
+            )
+            for size, n_candidates in n_candidates_by_suite_size.items()
+        }
 
     @classmethod
     def estimate_series_sec(
-        cls, candidate_pool: CandidatePool, *, largest_suite_size: int, iterations_per_candidate: float
+        cls,
+        candidate_pool: CandidatePool,
+        *,
+        largest_suite_size: int,
+        iterations_per_worker_by_suite_size: Mapping[int, int],
     ) -> float:
-        """Return the seconds of all searches of `list_search_candidate_counts`, as `estimate_search_sec` gives them."""
+        """Return the estimated seconds of all searches of the series, at `iterations_per_worker_by_suite_size`.
+
+        The searches are those of `count_search_candidates_by_suite_size`.
+        """
         return sum(
-            cls.estimate_search_sec(n_candidates, iterations_per_candidate=iterations_per_candidate)
-            for n_candidates in cls.list_search_candidate_counts(candidate_pool, largest_suite_size=largest_suite_size)
+            cls.search_time_estimator.estimate_search_sec(
+                n_candidates, iterations_per_worker=iterations_per_worker_by_suite_size[size]
+            )
+            for size, n_candidates in cls.count_search_candidates_by_suite_size(
+                candidate_pool, largest_suite_size=largest_suite_size
+            ).items()
         )
 
     # --------------------------------------------------------------------------

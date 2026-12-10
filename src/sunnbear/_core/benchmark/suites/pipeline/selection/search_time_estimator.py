@@ -1,4 +1,4 @@
-"""`SearchTimeEstimator` estimates the wall-clock time of 1 iteration of a max-div search of suite selection."""
+"""`SearchTimeEstimator` models the wall-clock time of the max-div searches of suite selection."""
 
 from dataclasses import dataclass
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 @dataclass(frozen=True)
 class SearchTimeEstimator:
-    """A `SearchTimeEstimator` estimates the time of 1 iteration of the searches of 1 selector class.
+    """A `SearchTimeEstimator` converts between the iterations per worker and the time of a selector class's searches.
 
     The time of 1 iteration of 1 worker, in a search among N candidates, is modeled as::
 
@@ -31,3 +31,15 @@ class SearchTimeEstimator:
     def estimate_iteration_sec(self, n_candidates: int) -> float:
         """Return the estimated seconds of 1 iteration of 1 worker, in a search among `n_candidates` candidates."""
         return self.sec_per_iteration_at_zero_candidates + self.sec_per_iteration_per_pool_candidate * n_candidates
+
+    def estimate_search_sec(self, n_candidates: int, *, iterations_per_worker: int) -> float:
+        """Return the estimated seconds of a search among `n_candidates` candidates, at `iterations_per_worker`."""
+        return iterations_per_worker * self.estimate_iteration_sec(n_candidates)
+
+    def compute_iterations_per_worker(self, n_candidates: int, *, target_sec: float) -> int:
+        """Return the iterations per worker that make a search among `n_candidates` candidates take `target_sec`.
+
+        The count is rounded to the nearest whole number, and is at least 1, so the search's estimated time differs
+        from `target_sec` by at most the time of half an iteration, unless `target_sec` is shorter than that.
+        """
+        return max(1, round(target_sec / self.estimate_iteration_sec(n_candidates)))

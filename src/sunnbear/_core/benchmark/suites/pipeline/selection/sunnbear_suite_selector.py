@@ -7,7 +7,7 @@ Each of the 2 selectors defines the objective of its own series; the candidates'
 the bins.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 import numpy as np
 from max_div import Constraint
@@ -34,7 +34,7 @@ class SunnbearSuiteSelector(SuiteSelector):
         *,
         edi_bin_mapping: EdiBinMapping,
         seed: int,
-        iterations_per_candidate: float,
+        iterations_per_worker_by_suite_size: Mapping[int, int],
         on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector; `edi_bin_mapping` gives the EDI bins of the pipeline run.
@@ -42,7 +42,9 @@ class SunnbearSuiteSelector(SuiteSelector):
         `SuiteSelector.__init__` describes the other arguments.
         """
         super().__init__(
-            seed=seed, iterations_per_candidate=iterations_per_candidate, on_search_finish=on_search_finish
+            seed=seed,
+            iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size,
+            on_search_finish=on_search_finish,
         )
         self.edi_bin_mapping = edi_bin_mapping
 

@@ -207,16 +207,17 @@ def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int
     return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin)
 
 
-# Each max-div worker runs this many iterations per candidate in the tests of suite selection; with their small pools,
-# this many iterations are enough to meet every constraint that can be met.
-EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE = 20
+# Each max-div worker runs this many iterations in the search of each suite size in the tests of suite selection: at
+# least 20 iterations per candidate on the tests' pools of up to 3 times the suite size, which is enough to meet every
+# constraint that can be met.
+EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for size in (16, 32, 64, 128, 256)}
 
 # The hours of each series, keyed by its `series_id`, in the tests of the suite selection stage. With the constants of
-# each selector class's `SearchTimeEstimator`, they give each series about `EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE`
-# iterations per candidate, or more, on the stage tests' pools of up to 256 candidates.
+# each selector class's `SearchTimeEstimator`, these hours give each series about 20 iterations per worker per
+# candidate, or more, on the stage tests' pools of up to 256 candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
-    SB_A_SERIES.series_id: 5e-5,
-    SB_B_SERIES.series_id: 5e-5,
+    SB_A_SERIES.series_id: 1.5e-3,
+    SB_B_SERIES.series_id: 1.5e-3,
     PUB_SERIES.series_id: 1e-3,
 }
 

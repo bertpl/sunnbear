@@ -31,10 +31,9 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
 
     series = SB_A_SERIES
     # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
-    # At the a-series' pool sizes, the time of an iteration is about proportional to the number of candidates.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        sec_per_iteration_at_zero_candidates=0.0, sec_per_iteration_per_pool_candidate=1.3e-7
+        sec_per_iteration_at_zero_candidates=6.6e-4, sec_per_iteration_per_pool_candidate=1.1e-7
     )
 
     # --------------------------------------------------------------------------
