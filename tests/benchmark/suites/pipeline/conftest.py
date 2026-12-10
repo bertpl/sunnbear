@@ -7,10 +7,11 @@ from sunnbear._core.benchmark.suites.pipeline.selection import SuiteSelector
 
 
 @pytest.fixture(autouse=True)
-def two_selection_workers(monkeypatch: pytest.MonkeyPatch) -> None:
+def two_search_workers(monkeypatch: pytest.MonkeyPatch) -> None:
     """Run max-div's searches with 2 workers; with 1 worker max-div warns that it gains nothing over a single solve.
 
-    The fixture sets `n_search_workers` on every selector class that sets its own, so that no subclass keeps more.
+    The fixture sets `n_search_workers` on every selector class that sets its own, so that no subclass
+    keeps more than 2 workers.
     """
     unvisited_selector_classes = [SuiteSelector]
     while unvisited_selector_classes:

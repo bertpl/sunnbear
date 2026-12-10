@@ -59,7 +59,8 @@ class SuiteSelector(ABC):
 
     A subclass may also override:
 
-    - `n_search_workers` and `search_budget_factor`, the workers and the budget of its searches;
+    - `n_search_workers` and `search_budget_factor`, the number of max-div workers of its searches and the factor on
+      their iteration budget;
     - `build_series_candidate_pool`, to narrow the series' candidates;
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;
@@ -71,9 +72,9 @@ class SuiteSelector(ABC):
     Attributes:
         series: The series whose suites the selector selects.
         n_search_workers: The number of max-div workers of each search, whatever the machine, so that the selection
-            does not depend on the number of CPUs. On the a-series' largest searches, 32 workers on a machine of 16
-            cores run more iterations per second in total than 16 workers, although each worker runs slower.
-        search_budget_factor: The factor by which each worker of a search multiplies `iterations_per_candidate`.
+            does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
+            the a-series' largest searches, although each worker runs slower.
+        search_budget_factor: The multiplier of `iterations_per_candidate` in the budget of each worker of a search.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
@@ -81,7 +82,11 @@ class SuiteSelector(ABC):
     search_budget_factor: ClassVar[float] = 1.0
 
     def __init__(
-        self, *, seed: int, iterations_per_candidate: int, on_search_finish: Callable[[int], None] | None = None
+        self,
+        *,
+        seed: int,
+        iterations_per_candidate: int,
+        on_search_finish: Callable[[type["SuiteSelector"], int], None] | None = None,
     ) -> None:
         """Create the selector, whose max-div searches all use `seed`.
 
@@ -90,7 +95,8 @@ class SuiteSelector(ABC):
             iterations_per_candidate: The iterations of each max-div worker per candidate of a search, before
                 `search_budget_factor` applies. Each search starts `n_search_workers` worker processes, whatever the
                 machine.
-            on_search_finish: Called after each search with the search's number of candidates; ``None`` for no call.
+            on_search_finish: Called after each search with the selector's class and the search's number of
+                candidates; ``None`` for no call.
         """
         self.seed = seed
         self.iterations_per_candidate = iterations_per_candidate
@@ -175,7 +181,7 @@ class SuiteSelector(ABC):
                 )
                 i_selected = solver.solve(verbosity=Verbosity.TABULAR).i_selected
             if self.on_search_finish is not None:
-                self.on_search_finish(len(problem_ids))
+                self.on_search_finish(type(self), len(problem_ids))
 
             # --- check --------------------------
             selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected) if idx < len(problem_ids))

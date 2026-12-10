@@ -1,7 +1,6 @@
 """`SuiteSelectionStage` selects the suites of every built-in series of benchmark suites."""
 
 from collections.abc import Sequence
-from functools import partial
 
 from sunnbear._core.benchmark.protocol import SeedPurpose, derive_seed
 from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES, BenchmarkSuiteSeries
@@ -27,9 +26,10 @@ from sunnbear._core.utils.worker_pool import WorkerPool
 #
 # The time per iteration grows about linearly with the number of candidates, so a search's candidate iterations are
 # about proportional to its duration. A search for a smaller suite runs among the members of the next larger suite, so
-# it has fewer candidates and adds little to the stage's total. The unit does not weigh a series' cost per iteration, so
-# a search of the b-series, whose iterations cost several times those of the a-series, takes longer than its candidate
-# iterations say.
+# it has fewer candidates and adds little to the stage's total.
+#
+# The unit does not weigh a series' cost per iteration, so a search of a series whose iterations cost more, such as the
+# b-series, takes a larger share of the stage's time than of its candidate iterations.
 CANDIDATE_ITERATIONS_UNIT = "candidate iterations"
 
 
@@ -142,12 +142,12 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
         # --- suites -----------------------------
         seed, iterations_per_candidate = self.seed, self.iterations_per_candidate
-        record_search_finish = selection_progress_reporter.record_search_finish
+        on_search_finish = selection_progress_reporter.record_search_finish
         a_series_selector = SunnbearASuiteSelector(
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
             iterations_per_candidate=iterations_per_candidate,
-            on_search_finish=partial(record_search_finish, SunnbearASuiteSelector),
+            on_search_finish=on_search_finish,
         )
         all_selection_details = a_series_selector.select_suite_details(
             candidate_pool, largest_suite_size=largest_sb_suite_size
@@ -159,7 +159,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
             iterations_per_candidate=iterations_per_candidate,
-            on_search_finish=partial(record_search_finish, SunnbearBSuiteSelector),
+            on_search_finish=on_search_finish,
         )
         all_selection_details += b_series_selector.select_suite_details(
             candidate_pool, largest_suite_size=largest_sb_suite_size
@@ -168,7 +168,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             pub_series_selector = PublicationsSuiteSelector(
                 seed=seed,
                 iterations_per_candidate=iterations_per_candidate,
-                on_search_finish=partial(record_search_finish, PublicationsSuiteSelector),
+                on_search_finish=on_search_finish,
             )
             all_selection_details += pub_series_selector.select_suite_details(
                 candidate_pool, largest_suite_size=largest_pub_suite_size
@@ -224,8 +224,8 @@ class _SuiteSelectionProgressReporter:
     ) -> None:
         """Start at 0 candidate iterations done, and report the total to `progress_tracker`.
 
-        The total is the sum of the candidate iterations of the searches; `searches` holds each search's selector class,
-        which sets the search's budget, and its number of candidates.
+        The total is the sum of the candidate iterations of the searches; `searches` holds 1 pair per search: the
+        selector class, which sets the search's budget, and the search's number of candidates.
         """
         self.progress_tracker = progress_tracker
         self.iterations_per_candidate = iterations_per_candidate

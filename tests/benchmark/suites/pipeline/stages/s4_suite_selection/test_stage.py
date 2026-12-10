@@ -15,8 +15,8 @@
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems, by the objective of its series;
 - the stage records max-div's iterations per candidate and seed in its parameters;
-- the stage reports its progress in candidate iterations, counted for each search by its series' budget, whose total
-  its last search completes.
+- the stage reports its progress in candidate iterations, counted for each search by its series' budget, and its last
+  search completes the total.
 """
 
 from collections import Counter
