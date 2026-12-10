@@ -73,8 +73,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     def __init__(self, *, selection_hours_per_series_id: Mapping[str, float]) -> None:
         """Create the stage, which gives each series the hours of `selection_hours_per_series_id`, keyed by `series_id`.
 
-        Each series' `SuiteSelector` turns its hours into the iterations per candidate of its searches, with
-        `SuiteSelector.compute_iterations_per_candidate`.
+        Each series' `SuiteSelector` turns its hours into the iterations per worker of its searches, with
+        `SuiteSelector.compute_iterations_per_worker_by_suite_size`.
         """
         self.selection_hours_per_series_id = selection_hours_per_series_id
         self.seed = derive_seed(root_seed=PIPELINE_ROOT_SEED, purpose=SeedPurpose.SUITE_SELECTION)
@@ -135,8 +135,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         }
         if largest_pub_suite_size is not None:
             largest_suite_size_per_selector_cls[PublicationsSuiteSelector] = largest_pub_suite_size
-        iterations_per_candidate_per_selector_cls = {
-            selector_cls: selector_cls.compute_iterations_per_candidate(
+        iterations_per_worker_by_suite_size_per_selector_cls = {
+            selector_cls: selector_cls.compute_iterations_per_worker_by_suite_size(
                 candidate_pool,
                 largest_suite_size=largest_suite_size,
                 selection_hours=self.selection_hours_per_series_id[selector_cls.series.series_id],
@@ -149,7 +149,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 selector_cls.estimate_series_sec(
                     candidate_pool,
                     largest_suite_size=largest_suite_size,
-                    iterations_per_candidate=iterations_per_candidate_per_selector_cls[selector_cls],
+                    iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
+                        selector_cls
+                    ],
                 )
                 for selector_cls, largest_suite_size in largest_suite_size_per_selector_cls.items()
             ),
@@ -160,7 +162,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         a_series_selector = SunnbearASuiteSelector(
             edi_bin_mapping=edi_bin_mapping,
             seed=self.seed,
-            iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearASuiteSelector],
+            iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
+                SunnbearASuiteSelector
+            ],
             on_search_finish=on_search_finish,
         )
         all_selection_details = a_series_selector.select_suite_details(
@@ -172,7 +176,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             ],
             edi_bin_mapping=edi_bin_mapping,
             seed=self.seed,
-            iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearBSuiteSelector],
+            iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
+                SunnbearBSuiteSelector
+            ],
             on_search_finish=on_search_finish,
         )
         all_selection_details += b_series_selector.select_suite_details(
@@ -181,7 +187,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         if largest_pub_suite_size is not None:
             pub_series_selector = PublicationsSuiteSelector(
                 seed=self.seed,
-                iterations_per_candidate=iterations_per_candidate_per_selector_cls[PublicationsSuiteSelector],
+                iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
+                    PublicationsSuiteSelector
+                ],
                 on_search_finish=on_search_finish,
             )
             all_selection_details += pub_series_selector.select_suite_details(

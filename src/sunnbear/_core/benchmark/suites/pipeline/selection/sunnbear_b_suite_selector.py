@@ -36,7 +36,7 @@ selected candidates, which changes with the selection; with 2 stand-ins, each st
 `stand_in_pair_distance`.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import numba
 import numpy as np
@@ -92,10 +92,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # search runs about as many iterations in total in the same hours.
     #
     # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
-    # At the b-series' pool sizes, the time of an iteration is about proportional to the number of candidates.
     n_search_workers = 16
     search_time_estimator = SearchTimeEstimator(
-        sec_per_iteration_at_zero_candidates=0.0, sec_per_iteration_per_pool_candidate=2.7e-7
+        sec_per_iteration_at_zero_candidates=4.9e-4, sec_per_iteration_per_pool_candidate=3.7e-7
     )
 
     def __init__(
@@ -104,7 +103,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         a_series_test_problems_per_suite: Sequence[CandidatePool],
         edi_bin_mapping: EdiBinMapping,
         seed: int,
-        iterations_per_candidate: float,
+        iterations_per_worker_by_suite_size: Mapping[int, int],
         on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector for a pipeline run with the given suites of the a-series.
@@ -116,7 +115,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         super().__init__(
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
-            iterations_per_candidate=iterations_per_candidate,
+            iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size,
             on_search_finish=on_search_finish,
         )
         self.a_series_test_problems_by_suite_size = {
@@ -157,14 +156,19 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         )
 
     @classmethod
-    def list_search_candidate_counts(cls, candidate_pool: CandidatePool, *, largest_suite_size: int) -> list[int]:
-        """Return the number of candidates of each search of `select_suite_details`, in the order of the searches.
+    def count_search_candidates_by_suite_size(
+        cls, candidate_pool: CandidatePool, *, largest_suite_size: int
+    ) -> dict[int, int]:
+        """Return the number of candidates of the search of each suite of `select_suite_details`, by suite size.
 
         The largest suite, of `largest_suite_size`, is searched among the candidates of `candidate_pool` outside the
         a-series suite of that size, and each smaller suite among the members of the next larger suite.
         """
-        candidate_counts = super().list_search_candidate_counts(candidate_pool, largest_suite_size=largest_suite_size)
-        return [candidate_counts[0] - largest_suite_size, *candidate_counts[1:]]
+        n_candidates_by_suite_size = super().count_search_candidates_by_suite_size(
+            candidate_pool, largest_suite_size=largest_suite_size
+        )
+        n_candidates_by_suite_size[largest_suite_size] -= largest_suite_size
+        return n_candidates_by_suite_size
 
     # --------------------------------------------------------------------------
     #  Helpers

@@ -2,8 +2,9 @@
 
 - `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with its
   `SearchTiming`;
-- the iterations per candidate that `compute_iterations_per_candidate` gives for a number of hours make the series'
-  searches take those hours, by the class's `SearchTimeEstimator`;
+- the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for a number of hours make the
+  series' searches take those hours, by the class's `SearchTimeEstimator`, and give each search at least its minimum
+  search time;
 - each selector class of a series sets its number of workers and its `SearchTimeEstimator` together;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
@@ -13,8 +14,8 @@
   the pub-series holds the separations under the L1 distance and those of the EDIs;
 - the selection details hold the separations of the suite's test problems;
 - the pub-series' distance over the feature columns is the L1 distance that leaves the EDI column out;
-- `list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite, and
-  the size of the next larger suite for the search of each smaller suite;
+- `count_search_candidates_by_suite_size` gives the number of the series' candidates for the search of the largest
+  suite, and the size of the next larger suite for the search of each smaller suite;
 - the pub-series' selector keeps only the candidates of category 1, and selects without bins;
 - each built-in series has 1 selector class.
 """
@@ -36,7 +37,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection.publications_suite_selec
 )
 from tests.benchmark.suites.pipeline.example_states import (
     EXAMPLE_EDI_BIN_MAPPING,
-    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
     example_candidate_pool,
     example_edis_per_bin,
     example_problem_ids,
@@ -47,7 +48,7 @@ from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import
     FirstItemsSolverBuilder,
 )
 
-_ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
+_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE
 _SELECTOR_CLASSES = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
 _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 
@@ -57,7 +58,7 @@ def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSel
     return SunnbearASuiteSelector(
         edi_bin_mapping=_EDI_BIN_MAPPING,
         seed=seed,
-        iterations_per_candidate=_ITERATIONS_PER_CANDIDATE,
+        iterations_per_worker_by_suite_size=_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
         on_search_finish=on_search_finish,
     )
 
@@ -66,7 +67,7 @@ def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSel
 _SELECTOR_BUILDERS = {
     SunnbearASuiteSelector: lambda: _a_series_selector(seed=1),
     PublicationsSuiteSelector: lambda: PublicationsSuiteSelector(
-        seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE
+        seed=1, iterations_per_worker_by_suite_size=_ITERATIONS_PER_WORKER_BY_SUITE_SIZE
     ),
 }
 
@@ -252,7 +253,7 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
 
     # --- assert -----------------------
     [search_timing] = finished_search_timings
-    iterations_per_worker = _ITERATIONS_PER_CANDIDATE * 28
+    iterations_per_worker = _ITERATIONS_PER_WORKER_BY_SUITE_SIZE[16]
     assert (
         search_timing.suite_name,
         search_timing.n_candidates,
@@ -266,31 +267,64 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "selector_cls, largest_suite_size",
+    "selector_cls, n_other_candidates, largest_suite_size",
     [
-        pytest.param(SunnbearASuiteSelector, 256, id="a_series"),
-        pytest.param(SunnbearBSuiteSelector, 256, id="b_series"),
-        pytest.param(PublicationsSuiteSelector, 64, id="pub_series"),
+        pytest.param(SunnbearASuiteSelector, 900, 256, id="a_series"),
+        pytest.param(SunnbearBSuiteSelector, 900, 256, id="b_series"),
+        pytest.param(PublicationsSuiteSelector, 900, 64, id="pub_series"),
+        pytest.param(SunnbearASuiteSelector, 20_000, 256, id="a_series_with_minimum_search_times"),
     ],
 )
-def test_the_iterations_per_candidate_make_the_series_searches_take_its_hours(selector_cls, largest_suite_size):
-    """At the iterations per candidate that `compute_iterations_per_candidate` gives for half an hour, the class's
-    `SearchTimeEstimator`'s estimates of the series' searches add up to half an hour."""
+def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(
+    selector_cls, n_other_candidates, largest_suite_size
+):
+    """At the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for half an hour, the
+    class's `SearchTimeEstimator`'s estimates of the series' searches add up to half an hour."""
     # --- arrange ----------------------
-    pool = _example_pool_with_published_candidates(900, 100)
+    pool = _example_pool_with_published_candidates(n_other_candidates, 100)
     selection_hours = 0.5
 
     # --- act --------------------------
-    iterations_per_candidate = selector_cls.compute_iterations_per_candidate(
+    iterations_per_worker_by_suite_size = selector_cls.compute_iterations_per_worker_by_suite_size(
         pool, largest_suite_size=largest_suite_size, selection_hours=selection_hours
     )
 
     # --- assert -----------------------
-    modeled_sec = sum(
-        selector_cls.estimate_search_sec(n_candidates, iterations_per_candidate=iterations_per_candidate)
-        for n_candidates in selector_cls.list_search_candidate_counts(pool, largest_suite_size=largest_suite_size)
+    modeled_sec = selector_cls.estimate_series_sec(
+        pool,
+        largest_suite_size=largest_suite_size,
+        iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size,
     )
     assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
+
+
+def test_each_search_targets_at_least_its_minimum_search_time():
+    """Among 20,100 candidates, the searches of the a-series' suites of 128 and 64 would get less than 1 % of the
+    series' hours at 1 common number of iterations per worker per candidate, so each gets 1 % of them, its minimum
+    search time, and the search of the largest suite gets the rest."""
+    # --- arrange ----------------------
+    pool = _example_pool_with_published_candidates(20_000, 100)
+    selection_hours = 0.5
+    min_search_sec = SunnbearASuiteSelector.min_search_share_of_series_hours * 3600 * selection_hours
+
+    # --- act --------------------------
+    iterations_per_worker_by_suite_size = SunnbearASuiteSelector.compute_iterations_per_worker_by_suite_size(
+        pool, largest_suite_size=256, selection_hours=selection_hours
+    )
+
+    # --- assert -----------------------
+    n_candidates_by_suite_size = SunnbearASuiteSelector.count_search_candidates_by_suite_size(
+        pool, largest_suite_size=256
+    )
+    modeled_sec_by_suite_size = {
+        size: SunnbearASuiteSelector.search_time_estimator.estimate_search_sec(
+            n_candidates, iterations_per_worker=iterations_per_worker_by_suite_size[size]
+        )
+        for size, n_candidates in n_candidates_by_suite_size.items()
+    }
+    assert modeled_sec_by_suite_size[128] == pytest.approx(min_search_sec, rel=1e-3)
+    assert modeled_sec_by_suite_size[64] == pytest.approx(min_search_sec, rel=1e-3)
+    assert modeled_sec_by_suite_size[256] == pytest.approx(3600 * selection_hours - 2 * min_search_sec, rel=1e-3)
 
 
 def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
@@ -304,26 +338,32 @@ def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
 @pytest.mark.parametrize(
     "selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected",
     [
-        pytest.param(SunnbearASuiteSelector, 300, 0, 64, [300], id="smallest_size_only"),
-        pytest.param(SunnbearBSuiteSelector, 900, 100, 256, [744, 256, 128], id="b_series_outside_the_a_series_suite"),
-        pytest.param(SunnbearASuiteSelector, 900, 100, 256, [1000, 256, 128], id="3_sizes"),
-        pytest.param(PublicationsSuiteSelector, 20, 140, 128, [140, 128], id="pub_series"),
+        pytest.param(SunnbearASuiteSelector, 300, 0, 64, {64: 300}, id="smallest_size_only"),
+        pytest.param(
+            SunnbearBSuiteSelector,
+            900,
+            100,
+            256,
+            {256: 744, 128: 256, 64: 128},
+            id="b_series_outside_the_a_series_suite",
+        ),
+        pytest.param(SunnbearASuiteSelector, 900, 100, 256, {256: 1000, 128: 256, 64: 128}, id="3_sizes"),
+        pytest.param(PublicationsSuiteSelector, 20, 140, 128, {128: 140, 64: 128}, id="pub_series"),
     ],
 )
 def test_the_search_candidate_counts_follow_the_series_candidates_and_the_suite_sizes(
     selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected
 ):
-    """`list_search_candidate_counts` gives the number of the series' candidates for the search of the largest suite,
-    and the size of the next larger suite for the search of each smaller suite that the series declares; the largest
-    suite of the b-series is searched among the candidates outside the a-series suite of the same size."""
+    """`count_search_candidates_by_suite_size` gives the number of the series' candidates for the search of the
+    largest suite, and the size of the next larger suite for the search of each smaller suite that the series
+    declares, from the largest suite size down; the largest suite of the b-series is searched among the candidates
+    outside the a-series suite of the same size."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(n_other_candidates, n_published_candidates)
 
     # --- act / assert -----------------
-    assert (
-        selector_cls.list_search_candidate_counts(pool, largest_suite_size=largest_suite_size)
-        == candidate_counts_expected
-    )
+    candidate_counts = selector_cls.count_search_candidates_by_suite_size(pool, largest_suite_size=largest_suite_size)
+    assert list(candidate_counts.items()) == list(candidate_counts_expected.items())
 
 
 def test_the_pub_series_selector_keeps_only_the_candidates_of_category_1():
@@ -351,7 +391,9 @@ def test_the_pub_series_selector_selects_without_bins(monkeypatch):
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool_with_published_candidates(10, 70)
-    selector = PublicationsSuiteSelector(seed=1, iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+    selector = PublicationsSuiteSelector(
+        seed=1, iterations_per_worker_by_suite_size=_ITERATIONS_PER_WORKER_BY_SUITE_SIZE
+    )
 
     # --- act --------------------------
     [selection_details] = selector.select_suite_details(pool, largest_suite_size=64)
