@@ -213,8 +213,8 @@ def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int
 EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for size in (16, 32, 64, 128, 256)}
 
 # The hours of each series, keyed by its `series_id`, in the tests of the suite selection stage. With the constants of
-# each selector class's `SearchTimeEstimator`, they give each series about 20 iterations per worker per candidate, or
-# more, on the stage tests' pools of up to 256 candidates.
+# each selector class's `SearchTimeEstimator`, these hours give each series about 20 iterations per worker per
+# candidate, or more, on the stage tests' pools of up to 256 candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
     SB_A_SERIES.series_id: 1.5e-3,
     SB_B_SERIES.series_id: 1.5e-3,

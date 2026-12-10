@@ -3,8 +3,8 @@
 - `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with its
   `SearchTiming`;
 - the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for a number of hours make the
-  series' searches take those hours, by the class's `SearchTimeEstimator`, and give each search at least its minimum
-  search time;
+  series' searches take those hours, as estimated by the class's `SearchTimeEstimator`, and give each search at least
+  its minimum search time;
 - each selector class of a series sets its number of workers and its `SearchTimeEstimator` together;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
@@ -267,21 +267,18 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "selector_cls, n_other_candidates, largest_suite_size",
+    "selector_cls, largest_suite_size",
     [
-        pytest.param(SunnbearASuiteSelector, 900, 256, id="a_series"),
-        pytest.param(SunnbearBSuiteSelector, 900, 256, id="b_series"),
-        pytest.param(PublicationsSuiteSelector, 900, 64, id="pub_series"),
-        pytest.param(SunnbearASuiteSelector, 20_000, 256, id="a_series_with_minimum_search_times"),
+        pytest.param(SunnbearASuiteSelector, 256, id="a_series"),
+        pytest.param(SunnbearBSuiteSelector, 256, id="b_series"),
+        pytest.param(PublicationsSuiteSelector, 64, id="pub_series"),
     ],
 )
-def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(
-    selector_cls, n_other_candidates, largest_suite_size
-):
+def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selector_cls, largest_suite_size):
     """At the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for half an hour, the
-    class's `SearchTimeEstimator`'s estimates of the series' searches add up to half an hour."""
+    estimates of the class's `SearchTimeEstimator` for the series' searches add up to half an hour."""
     # --- arrange ----------------------
-    pool = _example_pool_with_published_candidates(n_other_candidates, 100)
+    pool = _example_pool_with_published_candidates(900, 100)
     selection_hours = 0.5
 
     # --- act --------------------------
@@ -299,9 +296,10 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(
 
 
 def test_each_search_targets_at_least_its_minimum_search_time():
-    """Among 20,100 candidates, the searches of the a-series' suites of 128 and 64 would get less than 1 % of the
-    series' hours at 1 common number of iterations per worker per candidate, so each gets 1 % of them, its minimum
-    search time, and the search of the largest suite gets the rest."""
+    """Among 20,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
+    their minimum search time, and the search of the largest suite gets the rest.
+
+    At 1 common number of iterations per worker per candidate, those 2 searches would get less than 1 % each."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(20_000, 100)
     selection_hours = 0.5
@@ -336,7 +334,7 @@ def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
 
 
 @pytest.mark.parametrize(
-    "selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected",
+    "selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, n_candidates_by_suite_size_expected",
     [
         pytest.param(SunnbearASuiteSelector, 300, 0, 64, {64: 300}, id="smallest_size_only"),
         pytest.param(
@@ -351,19 +349,22 @@ def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
         pytest.param(PublicationsSuiteSelector, 20, 140, 128, {128: 140, 64: 128}, id="pub_series"),
     ],
 )
-def test_the_search_candidate_counts_follow_the_series_candidates_and_the_suite_sizes(
-    selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, candidate_counts_expected
+def test_the_search_candidates_by_suite_size_follow_the_series_candidates_and_the_suite_sizes(
+    selector_cls, n_other_candidates, n_published_candidates, largest_suite_size, n_candidates_by_suite_size_expected
 ):
     """`count_search_candidates_by_suite_size` gives the number of the series' candidates for the search of the
     largest suite, and the size of the next larger suite for the search of each smaller suite that the series
-    declares, from the largest suite size down; the largest suite of the b-series is searched among the candidates
-    outside the a-series suite of the same size."""
+    declares, from the largest suite size down.
+
+    The largest suite of the b-series is searched among the candidates outside the a-series suite of the same size."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(n_other_candidates, n_published_candidates)
 
     # --- act / assert -----------------
-    candidate_counts = selector_cls.count_search_candidates_by_suite_size(pool, largest_suite_size=largest_suite_size)
-    assert list(candidate_counts.items()) == list(candidate_counts_expected.items())
+    n_candidates_by_suite_size = selector_cls.count_search_candidates_by_suite_size(
+        pool, largest_suite_size=largest_suite_size
+    )
+    assert list(n_candidates_by_suite_size.items()) == list(n_candidates_by_suite_size_expected.items())
 
 
 def test_the_pub_series_selector_keeps_only_the_candidates_of_category_1():

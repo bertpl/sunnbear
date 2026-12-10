@@ -46,8 +46,8 @@ def test_a_search_s_estimated_time_is_its_iterations_per_worker_times_an_iterati
 def test_the_iterations_per_worker_of_a_target_time_are_rounded_to_the_nearest_and_at_least_1(
     target_sec, iterations_per_worker_expected
 ):
-    """At 0.2 ms per iteration among 1,000 candidates, a target of 0.1 s gives 500 iterations per worker, targets of
-    500.45 and 500.55 iterations give 500 and 501, and a target of 0 gives 1."""
+    """At 0.2 ms per iteration among 1,000 candidates, the iterations per worker of a target time are rounded to the
+    nearest whole number, and are at least 1."""
     # --- arrange ----------------------
     estimator = SearchTimeEstimator(
         sec_per_iteration_at_zero_candidates=1e-4, sec_per_iteration_per_pool_candidate=1e-7

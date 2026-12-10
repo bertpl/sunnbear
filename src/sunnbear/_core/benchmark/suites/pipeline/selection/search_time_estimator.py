@@ -8,7 +8,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 @dataclass(frozen=True)
 class SearchTimeEstimator:
-    """A `SearchTimeEstimator` models the time of the searches of 1 selector class, in both directions.
+    """A `SearchTimeEstimator` converts between the iterations per worker and the time of a selector class's searches.
 
     It estimates a search's seconds from its iterations per worker, and gives the iterations per worker of a target
     time.
@@ -42,7 +42,7 @@ class SearchTimeEstimator:
     def compute_iterations_per_worker(self, n_candidates: int, *, target_sec: float) -> int:
         """Return the iterations per worker that make a search among `n_candidates` candidates take `target_sec`.
 
-        The count is rounded to the nearest whole number, so the search's estimated time lies within half an iteration
-        of `target_sec`, and is at least 1.
+        The count is at least 1 and otherwise rounded to the nearest whole number, so the search's estimated time lies
+        within half an iteration of `target_sec` whenever that target is at least half an iteration.
         """
         return max(1, round(target_sec / self.estimate_iteration_sec(n_candidates)))
