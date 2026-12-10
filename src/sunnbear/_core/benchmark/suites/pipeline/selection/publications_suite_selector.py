@@ -40,7 +40,7 @@ class PublicationsSuiteSelector(SuiteSelector):
     """
 
     series = PUB_SERIES
-    # The estimator's constants were measured with these workers, so a change to `n_search_workers` needs new constants.
+    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
     # The pub-series' pools are small, so the part of an iteration's time that does not grow with the number of
     # candidates is most of it.
     n_search_workers = 32

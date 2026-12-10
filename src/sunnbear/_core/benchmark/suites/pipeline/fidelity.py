@@ -25,9 +25,9 @@ class PipelineFidelity(Enum):
       and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
-    Characterization's settings are calibrated for the time that a run over a catalog of about 100k valid test
-    problems takes. Suite selection takes each member's hours per series, whatever the catalog's size:
-    each `SuiteSelector` turns its series' hours into iteration counts.
+    Characterization's settings are calibrated for the time of a run over a catalog of about 100k valid test problems.
+    Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
+    `SuiteSelector` turns its series' hours into iteration counts.
 
     No setting of a member is lower than the same setting of the next lower fidelity. Each member sets the work of a
     whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the same name.
@@ -37,8 +37,11 @@ class PipelineFidelity(Enum):
 
     Attributes:
         characterization_settings: The `CharacterizationSettings` of `CharacterizationStage`.
-        selection_hours_per_series_id: The hours of suite selection of each series, keyed by its `series_id`. The
-            pub-series gets a tenth of the other series' hours, because its searches add little to a run's time.
+        selection_hours_per_series_id: The hours of suite selection of each series, keyed by its `series_id`, as its
+            selector class's `SearchTimeEstimator` models them on the maintainer's machine; on another machine, a run
+            takes as many iterations and a different time. The pub-series gets a tenth of the other series' hours,
+            because its pools are small, so a tenth of the hours still gives its searches many iterations per
+            candidate.
     """
 
     HIGH = (

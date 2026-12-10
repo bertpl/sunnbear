@@ -8,15 +8,15 @@ from dataclasses import dataclass
 # ==================================================================================================
 @dataclass(frozen=True)
 class SearchTimeEstimator:
-    """A `SearchTimeEstimator` estimates how long the searches of 1 selector class take, with its number of workers.
+    """A `SearchTimeEstimator` estimates the time of 1 iteration of the searches of 1 selector class.
 
     The time of 1 iteration of 1 worker, in a search among N candidates, is modeled as::
 
         sec_per_iteration_at_zero_candidates + sec_per_iteration_per_pool_candidate * N
 
-    A search's time is its iterations per worker times that, because its workers run in parallel. The 2 constants are
-    measured on the maintainer's machine, at the selector class's `n_search_workers`, and hold only for that worker
-    count.
+    A search's time is its iterations per worker times the time of 1 iteration, because its workers run in parallel.
+    Its constants are measured on the maintainer's machine, at the selector class's `n_search_workers`, and hold only
+    for that worker count.
 
     Attributes:
         sec_per_iteration_at_zero_candidates: The part of an iteration's time that does not grow with the number of

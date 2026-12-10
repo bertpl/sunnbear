@@ -24,9 +24,10 @@ from sunnbear._core.benchmark.suites.pipeline.state import SuiteSelectionStateAc
 from sunnbear._core.utils.worker_pool import WorkerPool
 
 # `MODELED_SECONDS_UNIT` is the unit in which the stage reports its progress: each search's seconds as estimated by its
-# `SearchTimeEstimator`, rounded to whole seconds. A search's share of the reported progress is its share of the
-# modeled time, also for a series whose iterations take longer, so the estimate of the stage's end is off only as much
-# as the estimators are.
+# `SearchTimeEstimator`, rounded to whole seconds.
+#
+# A search's share of the reported progress is its share of the modeled time, so the estimate of the stage's end is
+# off only as much as the estimators are.
 MODELED_SECONDS_UNIT = "modeled seconds"
 
 
@@ -155,11 +156,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         )
 
         # --- suites -----------------------------
-        seed = self.seed
         on_search_finish = selection_progress_reporter.record_search_finish
         a_series_selector = SunnbearASuiteSelector(
             edi_bin_mapping=edi_bin_mapping,
-            seed=seed,
+            seed=self.seed,
             iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearASuiteSelector],
             on_search_finish=on_search_finish,
         )
@@ -171,7 +171,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 candidate_pool.subset(details.benchmark_suite.problem_ids) for details in all_selection_details
             ],
             edi_bin_mapping=edi_bin_mapping,
-            seed=seed,
+            seed=self.seed,
             iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearBSuiteSelector],
             on_search_finish=on_search_finish,
         )
@@ -180,7 +180,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         )
         if largest_pub_suite_size is not None:
             pub_series_selector = PublicationsSuiteSelector(
-                seed=seed,
+                seed=self.seed,
                 iterations_per_candidate=iterations_per_candidate_per_selector_cls[PublicationsSuiteSelector],
                 on_search_finish=on_search_finish,
             )
@@ -226,10 +226,14 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 class _SuiteSelectionProgressReporter:
     """`_SuiteSelectionProgressReporter` reports the progress of `SuiteSelectionStage` and logs its searches' timing.
 
-    The reporter reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known
-    before the first search. It logs each search's `SearchTiming` in the progress file and prints it to stdout, and at
-    the end the stage's totals of measured and modeled seconds, with their `measured_to_modeled_time_ratio`: a ratio far
-    from 1 shows that the constants of the `SearchTimeEstimator`s no longer fit.
+    The reporter:
+
+    - reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known before
+      the first search;
+    - logs each search's `SearchTiming` in the progress file and prints it to stdout;
+    - at the end, logs and prints the stage's totals of measured and modeled seconds, with their
+      `measured_to_modeled_time_ratio`: a ratio far from 1 shows that the constants of the `SearchTimeEstimator`s no
+      longer fit.
     """
 
     def __init__(self, *, progress_tracker: PipelineProgressTracker, modeled_sec_total: float) -> None:
@@ -253,8 +257,8 @@ class _SuiteSelectionProgressReporter:
         measured_to_modeled_time_ratio = self.measured_sec_done / self.modeled_sec_done
         self.progress_tracker.record_log_entry(
             {
-                "measured_sec": self.measured_sec_done,
-                "modeled_sec": self.modeled_sec_done,
+                "measured_sec_total": self.measured_sec_done,
+                "modeled_sec_total": self.modeled_sec_done,
                 "measured_to_modeled_time_ratio": measured_to_modeled_time_ratio,
             }
         )

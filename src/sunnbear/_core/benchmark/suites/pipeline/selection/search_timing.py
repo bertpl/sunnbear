@@ -10,9 +10,6 @@ from dataclasses import dataclass
 class SearchTiming:
     """A `SearchTiming` records 1 search of suite selection: its size, its budget, and its measured and modeled time.
 
-    It describes how a run went, not what it selected, so it never enters the build details, which stay the same for
-    every run of 1 commit.
-
     Attributes:
         suite_name: The name of the suite that the search selected, such as ``sb-1024a``.
         n_candidates: The number of candidates of the search.

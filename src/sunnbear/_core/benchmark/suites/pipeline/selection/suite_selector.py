@@ -59,8 +59,7 @@ from .suite_separation_info import SuiteSeparationInfo
 class SuiteSelector(ABC):
     """A `SuiteSelector` selects the benchmark suites of 1 series, each smaller suite inside the next larger one.
 
-    A subclass sets `series`, `n_search_workers` and `search_time_estimator`, whose constants hold only for that
-    `n_search_workers`, and implements:
+    A subclass sets `series`, `n_search_workers` and `search_time_estimator`, and implements:
 
     - `_build_max_div_problem`, which holds the objective of the series' searches;
     - `_select_suite_details`, which selects 1 suite under the constraints of the series.
@@ -257,12 +256,10 @@ class SuiteSelector(ABC):
     ) -> float:
         """Return the iterations per candidate that make the series' searches take `selection_hours` in all.
 
-        The searches are those of `list_search_candidate_counts`. With `r` the iterations per candidate, a search among
-        `n` candidates runs `r*n` iterations per worker, and `search_time_estimator` gives `t(n)` seconds per iteration.
-
-        The searches then take `r * sum(n * t(n))` seconds in all, and this method solves
-        `3600*selection_hours = r * sum(n * t(n))` for `r`. The rounding of `compute_search_iterations_per_worker` makes
-        the searches take slightly less.
+        The searches are those of `list_search_candidate_counts`. A search among `n` candidates runs `r*n` iterations
+        per worker, where `r` is the returned value, and each iteration takes the seconds that `search_time_estimator`
+        gives for `n` candidates. The rounding of `compute_search_iterations_per_worker` makes the searches take
+        slightly less.
         """
         series_sec_at_1_iteration_per_candidate = sum(
             n_candidates * cls.search_time_estimator.estimate_iteration_sec(n_candidates)
@@ -282,8 +279,7 @@ class SuiteSelector(ABC):
     def estimate_search_sec(cls, n_candidates: int, *, iterations_per_candidate: float) -> float:
         """Return the seconds of a search among `n_candidates` candidates, as estimated by `search_time_estimator`.
 
-        The search runs the iterations per worker that `compute_search_iterations_per_worker` gives for
-        `iterations_per_candidate`, each of the time that `search_time_estimator` gives for `n_candidates` candidates.
+        The search runs the iterations per worker of `compute_search_iterations_per_worker`, rounded down.
         """
         iterations_per_worker = cls.compute_search_iterations_per_worker(
             n_candidates, iterations_per_candidate=iterations_per_candidate

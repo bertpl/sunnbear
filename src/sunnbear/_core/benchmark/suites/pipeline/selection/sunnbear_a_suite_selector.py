@@ -30,7 +30,7 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
-    # The estimator's constants were measured with these workers, so a change to `n_search_workers` needs new constants.
+    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
     # At the a-series' pool sizes, the time of an iteration is about proportional to the number of candidates.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(

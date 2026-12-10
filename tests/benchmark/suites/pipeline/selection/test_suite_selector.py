@@ -274,8 +274,8 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
     ],
 )
 def test_the_iterations_per_candidate_make_the_series_searches_take_its_hours(selector_cls, largest_suite_size):
-    """At the iterations per candidate that `compute_iterations_per_candidate` gives for half an hour, the seconds
-    that the class's `SearchTimeEstimator` gives for the series' searches add up to half an hour."""
+    """At the iterations per candidate that `compute_iterations_per_candidate` gives for half an hour, the class's
+    `SearchTimeEstimator`'s estimates of the series' searches add up to half an hour."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(900, 100)
     selection_hours = 0.5

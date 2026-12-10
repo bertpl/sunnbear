@@ -91,7 +91,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # The searches run about as many iterations per second in total with 16 workers as with 32, so with 16 workers a
     # search runs about as many iterations in total in the same hours.
     #
-    # The estimator's constants were measured with these workers, so a change to `n_search_workers` needs new constants.
+    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
     # At the b-series' pool sizes, the time of an iteration is about proportional to the number of candidates.
     n_search_workers = 16
     search_time_estimator = SearchTimeEstimator(

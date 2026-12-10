@@ -311,7 +311,9 @@ def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
     assert [timing.n_candidates for timing in search_timings] == [160, 96, 140, 128]
     modeled_sec = sum(timing.modeled_sec for timing in search_timings)
     assert modeled_sec == pytest.approx(3600 * sum(_SELECTION_HOURS_PER_SERIES_ID.values()), rel=0.01)
-    assert totals_entry["modeled_sec"] == pytest.approx(modeled_sec)
-    assert totals_entry["measured_to_modeled_time_ratio"] == pytest.approx(totals_entry["measured_sec"] / modeled_sec)
+    assert totals_entry["modeled_sec_total"] == pytest.approx(modeled_sec)
+    assert totals_entry["measured_to_modeled_time_ratio"] == pytest.approx(
+        totals_entry["measured_sec_total"] / modeled_sec
+    )
     assert stage_progress.unit == MODELED_SECONDS_UNIT
     assert stage_progress.n_units_done == stage_progress.n_units_total == round(modeled_sec)

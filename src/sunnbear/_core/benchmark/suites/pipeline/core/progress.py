@@ -55,9 +55,9 @@ class PipelineStageProgress(BaseModel):
             stage has ended.
         expected_end: The estimated time at which the running stage ends, in UTC: the time at which the progress was
             recorded, plus `remaining_sec`; ``None`` whenever `remaining_sec` is.
-        log_entries: The stage's records of its work, in the order logged, such as the timing of each
-            of its searches. They describe how the run went, so they belong in the progress file and never in the
-            build details.
+        log_entries: The stage's records of its work, in the order logged, such as the timing of each of its searches.
+            The log entries describe how the run went, so they belong in the progress file and never in the build
+            details, which stay the same for every run of 1 commit.
     """
 
     model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
