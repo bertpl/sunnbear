@@ -19,6 +19,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import SB_A_SERIES
 
 from .candidate_pool import CandidatePool
 from .formula_scaled_l1_distance import FormulaScaledL1Distance
+from .search_time_estimator import SearchTimeEstimator
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
 
@@ -29,6 +30,12 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
+    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
+    # At the a-series' pool sizes, the time of an iteration is about proportional to the number of candidates.
+    n_search_workers = 32
+    search_time_estimator = SearchTimeEstimator(
+        sec_per_iteration_at_zero_candidates=0.0, sec_per_iteration_per_pool_candidate=1.3e-7
+    )
 
     # --------------------------------------------------------------------------
     #  Helpers

@@ -23,6 +23,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 
 from .candidate_pool import CandidatePool
+from .search_time_estimator import SearchTimeEstimator
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
 
@@ -39,6 +40,13 @@ class PublicationsSuiteSelector(SuiteSelector):
     """
 
     series = PUB_SERIES
+    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
+    # The pub-series' pools are small, so the part of an iteration's time that does not grow with the number of
+    # candidates is most of it.
+    n_search_workers = 32
+    search_time_estimator = SearchTimeEstimator(
+        sec_per_iteration_at_zero_candidates=5e-4, sec_per_iteration_per_pool_candidate=3e-7
+    )
 
     @classmethod
     def build_series_candidate_pool(cls, candidate_pool: CandidatePool) -> CandidatePool:

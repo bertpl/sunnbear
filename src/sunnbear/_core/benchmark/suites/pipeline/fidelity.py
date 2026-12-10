@@ -1,9 +1,12 @@
 """`PipelineFidelity` sets how much work the stages of the benchmark suite pipeline do."""
 
 import argparse
+from collections.abc import Mapping
 from enum import Enum
+from types import MappingProxyType
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
+from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES
 
 from .diversity_features import CharacterizationSettings
 from .snuffled_analysis import SnuffledAnalysisBudget
@@ -22,8 +25,9 @@ class PipelineFidelity(Enum):
       and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
-    Each member's settings are calibrated for the time that a run over a catalog of about 100k valid test problems
-    takes, with characterization and suite selection taking about equal shares.
+    Characterization's settings are calibrated for the time of a run over a catalog of about 100k valid test problems.
+    Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
+    `SuiteSelector` turns its series' hours into iteration counts.
 
     No setting of a member is lower than the same setting of the next lower fidelity. Each member sets the work of a
     whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the same name.
@@ -33,7 +37,11 @@ class PipelineFidelity(Enum):
 
     Attributes:
         characterization_settings: The `CharacterizationSettings` of `CharacterizationStage`.
-        selection_iterations_per_candidate: The `iterations_per_candidate` of each `SuiteSelector`.
+        selection_hours_per_series_id: The hours of suite selection of each series, keyed by its `series_id`, as its
+            selector class's `SearchTimeEstimator` models them on the maintainer's machine; on another machine, a run
+            takes as many iterations and a different time. The pub-series gets a tenth of the other series' hours,
+            because its pools are small, so a tenth of the hours still gives its searches many iterations per
+            candidate.
     """
 
     HIGH = (
@@ -42,7 +50,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_64,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        75,
+        MappingProxyType({SB_A_SERIES.series_id: 6.0, SB_B_SERIES.series_id: 6.0, PUB_SERIES.series_id: 0.6}),
     )
     MEDIUM = (
         CharacterizationSettings(
@@ -50,7 +58,7 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.HIGH,
         ),
-        25,
+        MappingProxyType({SB_A_SERIES.series_id: 2.0, SB_B_SERIES.series_id: 2.0, PUB_SERIES.series_id: 0.2}),
     )
     LOW = (
         CharacterizationSettings(
@@ -58,15 +66,15 @@ class PipelineFidelity(Enum):
             snuffled_mc_size=MCTuplesSize.SIZE_16,
             snuffled_budget=SnuffledAnalysisBudget.LOW,
         ),
-        3,
+        MappingProxyType({SB_A_SERIES.series_id: 0.25, SB_B_SERIES.series_id: 0.25, PUB_SERIES.series_id: 0.025}),
     )
 
     def __init__(
-        self, characterization_settings: CharacterizationSettings, selection_iterations_per_candidate: int
+        self, characterization_settings: CharacterizationSettings, selection_hours_per_series_id: Mapping[str, float]
     ) -> None:
         """Store the parts of the member's value as the fidelity's attributes."""
         self.characterization_settings = characterization_settings
-        self.selection_iterations_per_candidate = selection_iterations_per_candidate
+        self.selection_hours_per_series_id = selection_hours_per_series_id
 
     @property
     def cli_name(self) -> str:

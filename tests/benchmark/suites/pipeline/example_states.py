@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_fevals_for
-from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
+from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES, BenchmarkSuite
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
@@ -210,6 +210,15 @@ def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int
 # Each max-div worker runs this many iterations per candidate in the tests of suite selection; with their small pools,
 # this many iterations are enough to meet every constraint that can be met.
 EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE = 20
+
+# The hours of each series, keyed by its `series_id`, in the tests of the suite selection stage. With the constants of
+# each selector class's `SearchTimeEstimator`, they give each series about `EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE`
+# iterations per candidate, or more, on the stage tests' pools of up to 256 candidates.
+EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
+    SB_A_SERIES.series_id: 5e-5,
+    SB_B_SERIES.series_id: 5e-5,
+    PUB_SERIES.series_id: 1e-3,
+}
 
 
 def example_candidate_pool(

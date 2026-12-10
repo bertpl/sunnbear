@@ -14,6 +14,7 @@ from max_div import Constraint
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
+from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
@@ -33,8 +34,8 @@ class SunnbearSuiteSelector(SuiteSelector):
         *,
         edi_bin_mapping: EdiBinMapping,
         seed: int,
-        iterations_per_candidate: int,
-        on_search_finish: Callable[[type[SuiteSelector], int], None] | None = None,
+        iterations_per_candidate: float,
+        on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector; `edi_bin_mapping` gives the EDI bins of the pipeline run.
 
