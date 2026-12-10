@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.36 (2026-12-10)
 
 ### Added
 
@@ -18,15 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make the suite selection of the internal benchmark suite pipeline favor test problems of different formulas and categories in the a-series and the b-series
 - Select each benchmark suite of the b-series for its own diversity and for its distance to the a-series' benchmark suite of the same size
 
-### Deprecated
-
 ### Removed
 
 - Remove `QuotaFulfillment`, `SuiteSelectionDetails.quota_fulfillments` and `BenchmarkSuitesBuildDetails.suite_quota_counts` from `sunnbear.inspect.pipeline`
-
-### Fixed
-
-### Security
 
 ## 0.4.35 (2026-12-09)
 
