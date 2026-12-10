@@ -29,7 +29,7 @@ from sunnbear._core.utils.worker_pool import WorkerPool
 # it has fewer candidates and adds little to the stage's total.
 #
 # The unit does not weigh a series' cost per iteration, so a search of a series whose iterations cost more, such as the
-# b-series, takes a larger share of the stage's time than of its candidate iterations.
+# b-series, takes a larger share of the stage's time than of the stage's candidate iterations.
 CANDIDATE_ITERATIONS_UNIT = "candidate iterations"
 
 

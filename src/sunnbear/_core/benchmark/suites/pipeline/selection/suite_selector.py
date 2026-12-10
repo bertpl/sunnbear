@@ -59,8 +59,8 @@ class SuiteSelector(ABC):
 
     A subclass may also override:
 
-    - `n_search_workers` and `search_budget_factor`, the number of max-div workers of its searches and the factor on
-      their iteration budget;
+    - `n_search_workers` and `search_budget_factor`, the number of max-div workers of each search and the multiplier of
+      each worker's iteration budget;
     - `build_series_candidate_pool`, to narrow the series' candidates;
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;

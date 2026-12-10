@@ -83,12 +83,15 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # An iteration of this module's objective of 2 terms costs several times an iteration of the a-series' objective,
-    # and more so under many workers, which compete for the memory bandwidth of the 2 terms' full distance matrices.
+    # An iteration of the b-series' objective, which has 2 terms, costs several times an iteration of the a-series'
+    # objective, and more so under many workers, which compete for the memory bandwidth of the 2 terms' full distance
+    # matrices.
     #
-    # The searches run about as many iterations per second in total with 16 workers as with 32, so a search with 16
-    # workers ends about twice as soon as with 32; with half the budget as well, the largest search takes about as long
-    # as the a-series' search of the same size.
+    # The searches run about as many iterations per second in total with 16 workers as with 32. Each worker runs a
+    # fixed budget of iterations, so a search with 16 workers runs half the iterations in total and ends about twice as
+    # soon.
+    #
+    # With half the budget as well, the largest search takes about as long as the a-series' search of the same size.
     n_search_workers = 16
     search_budget_factor = 0.5
 
