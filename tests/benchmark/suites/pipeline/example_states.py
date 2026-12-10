@@ -207,8 +207,8 @@ def example_edis_per_bin(n_candidates_per_bin: Sequence[int], *, suite_size: int
     return np.repeat(np.sqrt(edges[:-1] * edges[1:]), n_candidates_per_bin)
 
 
-# Each max-div worker runs this many iterations in the search of each suite size in the tests of suite selection: about
-# 20 iterations per candidate on the tests' pools of up to 3 times the suite size, which is enough to meet every
+# Each max-div worker runs this many iterations in the search of each suite size in the tests of suite selection: at
+# least 20 iterations per candidate on the tests' pools of up to 3 times the suite size, which is enough to meet every
 # constraint that can be met.
 EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for size in (16, 32, 64, 128, 256)}
 

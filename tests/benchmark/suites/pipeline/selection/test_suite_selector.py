@@ -4,7 +4,7 @@
   `SearchTiming`;
 - the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for a number of hours make the
   series' searches take those hours, as estimated by the class's `SearchTimeEstimator`, and give each search at least
-  its minimum search time;
+  `min_search_share_of_series_hours` of those hours;
 - each selector class of a series sets its number of workers and its `SearchTimeEstimator` together;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
@@ -299,7 +299,8 @@ def test_each_search_targets_at_least_its_minimum_search_time():
     """Among 20,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
     their minimum search time, and the search of the largest suite gets the rest.
 
-    At 1 common number of iterations per worker per candidate, those 2 searches would get less than 1 % each."""
+    If each search's iterations per worker were proportional to its number of candidates, those 2 searches would get
+    less than 1 % each."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(20_000, 100)
     selection_hours = 0.5

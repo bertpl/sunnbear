@@ -159,7 +159,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     def count_search_candidates_by_suite_size(
         cls, candidate_pool: CandidatePool, *, largest_suite_size: int
     ) -> dict[int, int]:
-        """Return the number of candidates of each search that `select_suite_details` runs, by suite size.
+        """Return the number of candidates of each search of `select_suite_details`, by suite size.
 
         The largest suite, of `largest_suite_size`, is searched among the candidates of `candidate_pool` outside the
         a-series suite of that size, and each smaller suite among the members of the next larger suite.
