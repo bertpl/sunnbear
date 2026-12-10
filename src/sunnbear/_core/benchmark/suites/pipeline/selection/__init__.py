@@ -12,6 +12,8 @@ Suite selection selects every benchmark suite of the pipeline with the parts bel
 - `SuiteSeparationInfo`, each test problem's distance to the nearest other one of a suite, and the suite's diversities,
   in `suite_separation_info`;
 - `SuiteSelectionDetails`, which records how 1 suite was selected, in `suite_selection_details`;
+- `SearchTimeEstimator`, which estimates how long a search of 1 selector class takes, in `search_time_estimator`;
+- `SearchTiming`, the measured and modeled time of 1 search, in `search_timing`;
 - `SuiteSelector`, the base class of the selectors, which each select the suites of 1 series by max-div, in
   `suite_selector`, with its subclasses:
   - `SunnbearSuiteSelector`, the base class of the selectors of the a-series and the b-series, with 1 test problem
@@ -30,6 +32,8 @@ from .difficulty_tier import DifficultyTier
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .publications_suite_selector import PublicationsSuiteSelector
+from .search_time_estimator import SearchTimeEstimator
+from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector

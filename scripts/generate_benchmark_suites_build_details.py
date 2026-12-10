@@ -11,7 +11,7 @@ then commits the artifact's manifest. The script:
   of suite selection's max-div searches;
 - prints the same lines as `__main__` of the pipeline package: 1 line per stage as the stage finishes and, after the
   run, the rejections per formula; while the run goes on, the workspace's ``progress.json`` holds the running stage's
-  estimated remaining time;
+  estimated remaining time and, for suite selection, the timing of each finished search;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and

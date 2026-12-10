@@ -14,9 +14,9 @@
   tier when the candidates allow;
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems, by the objective of its series;
-- the stage records max-div's iterations per candidate and seed in its parameters;
-- the stage reports its progress in candidate iterations, counted for each search by its series' budget, and the stage's
-  last search completes the total.
+- the stage records each series' hours and max-div's seed in its parameters;
+- the stage reports its progress in modeled seconds, whose total is about the sum of the series' hours, and logs the
+  timing of each search and the stage's totals in the progress file.
 """
 
 from collections import Counter
@@ -32,17 +32,14 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracke
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     DifficultyTier,
     EdiBinMapping,
-    PublicationsSuiteSelector,
-    SunnbearASuiteSelector,
-    SunnbearBSuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
-from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import CANDIDATE_ITERATIONS_UNIT
+from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import MODELED_SECONDS_UNIT
 from sunnbear._core.benchmark.suites.pipeline.state import BenchmarkSuitesBuildDetails
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.utils.worker_pool import WorkerPool
 from tests.benchmark.suites.pipeline.example_states import (
-    EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE,
+    EXAMPLE_SELECTION_HOURS_PER_SERIES_ID,
     build_state_before,
     example_problem_ids,
 )
@@ -51,7 +48,7 @@ A, B, C, D = DifficultyTier
 
 # The stage runs no tasks in the pool, so the pool's processes never start; max-div starts its own workers.
 _TWO_WORKER_POOL = WorkerPool(n_workers=2)
-_ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
+_SELECTION_HOURS_PER_SERIES_ID = EXAMPLE_SELECTION_HOURS_PER_SERIES_ID
 # These are the ranges of each tier's EDIs, relative to `DEFAULT_N_BISECTION_FEVALS`; the EDIs differ within a tier,
 # so that the distance between 2 EDIs of 1 tier is not 0.
 _EDI_RATIO_RANGE_BY_TIER = {A: (0.1, 0.2), B: (0.3, 0.45), C: (0.6, 0.9), D: (1.2, 3.5)}
@@ -164,7 +161,7 @@ def test_the_stage_stops_the_pipeline_below_2_suites_of_the_smallest_size():
         match=r"^There are 127 candidates, fewer than the 128 that 2 benchmark suites of 64 test problems need\.$",
     ):
         state.run_stage(
-            SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
+            SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID),
             worker_pool=_TWO_WORKER_POOL,
             progress_tracker=PipelineProgressTracker(),
         )
@@ -181,7 +178,7 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
     candidates."""
     # --- act --------------------------
     build_details = _select_suites(
-        {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+        {A: 40, B: 40, C: 40, D: 40}, SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID)
     )
 
     # --- assert -----------------------
@@ -213,10 +210,10 @@ def test_the_stage_selects_2_disjoint_largest_suites_and_drops_the_other_candida
 @pytest.mark.only_with_numba_jit
 def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     """Only 24 candidates are of tier D: `sb-64a` takes 16 of them, so `sb-64b` holds the other 8, and its 16 bins of D
-    form 1 merged bin that counts those 8 candidates; the stage's parameters record max-div's iterations per
-    candidate and seed."""
+    form 1 merged bin that counts those 8 candidates; the stage's parameters record each series' hours and max-div's
+    seed."""
     # --- arrange ----------------------
-    stage = SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+    stage = SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID)
 
     # --- act --------------------------
     build_details = _select_suites({A: 40, B: 40, C: 56, D: 24}, stage)
@@ -232,7 +229,10 @@ def test_the_b_series_carries_a_shortage_and_the_stage_records_its_parameters():
     assert (48, 64) in b_suite_edi_bin_info.merged_bin_ranges
     assert sum(b_suite_edi_bin_info.n_candidates_per_bin[48:]) == 8
     _check_series_and_bins(build_details, has_a_quarter_per_tier=False)
-    assert stage.parameters == {"iterations_per_candidate": _ITERATIONS_PER_CANDIDATE, "seed": stage.seed}
+    assert stage.parameters == {
+        **{f"selection_hours_{series_id}": hours for series_id, hours in _SELECTION_HOURS_PER_SERIES_ID.items()},
+        "seed": stage.seed,
+    }
 
 
 @pytest.mark.only_with_numba_jit
@@ -241,7 +241,7 @@ def test_each_series_nests_its_suites():
     its series, and each suite holds a quarter of its test problems per tier."""
     # --- act --------------------------
     build_details = _select_suites(
-        {A: 64, B: 64, C: 64, D: 64}, SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE)
+        {A: 64, B: 64, C: 64, D: 64}, SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID)
     )
 
     # --- assert -----------------------
@@ -262,7 +262,7 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
     # --- act --------------------------
     build_details = _select_suites(
         {A: 5, B: 5, C: 5, D: 5},
-        SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
+        SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID),
         published_tier_counts={A: 35, B: 35, C: 35, D: 35},
     )
 
@@ -281,10 +281,9 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
     _check_series_and_bins(build_details)
 
 
-def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done():
-    """The stage's total of candidate iterations is the sum, over its searches, of each search's iterations per worker
-    times its number of candidates, and the searches done reach that total; each series' `search_budget_factor` scales
-    the iterations per worker of its searches.
+def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
+    """The stage's progress counts modeled seconds up to its total, which is about the sum of the series' hours; the
+    stage logs 1 `SearchTiming` per search, in the order of the searches, and then its totals with their ratio.
 
     Of 160 candidates, 140 of category 1, the stage runs 4 searches:
 
@@ -298,21 +297,19 @@ def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done(
     # --- act --------------------------
     _select_suites(
         {A: 5, B: 5, C: 5, D: 5},
-        SuiteSelectionStage(iterations_per_candidate=_ITERATIONS_PER_CANDIDATE),
+        SuiteSelectionStage(selection_hours_per_series_id=_SELECTION_HOURS_PER_SERIES_ID),
         published_tier_counts={A: 35, B: 35, C: 35, D: 35},
         progress_tracker=progress_tracker,
     )
 
     # --- assert -----------------------
     [stage_progress] = progress_tracker.progress().stages
-    expected_total = sum(
-        int(selector_cls.search_budget_factor * _ITERATIONS_PER_CANDIDATE * n) * n
-        for selector_cls, n in (
-            (SunnbearASuiteSelector, 160),
-            (SunnbearBSuiteSelector, 96),
-            (PublicationsSuiteSelector, 140),
-            (PublicationsSuiteSelector, 128),
-        )
-    )
-    assert stage_progress.unit == CANDIDATE_ITERATIONS_UNIT
-    assert (stage_progress.n_units_done, stage_progress.n_units_total) == (expected_total, expected_total)
+    *search_entries, totals_entry = stage_progress.log_entries
+    assert [entry["suite_name"] for entry in search_entries] == ["sb-64a", "sb-64b", "pub-128", "pub-64"]
+    assert [entry["n_candidates"] for entry in search_entries] == [160, 96, 140, 128]
+    modeled_sec = sum(entry["modeled_sec"] for entry in search_entries)
+    assert modeled_sec == pytest.approx(3600 * sum(_SELECTION_HOURS_PER_SERIES_ID.values()), rel=0.01)
+    assert totals_entry["modeled_sec"] == pytest.approx(modeled_sec)
+    assert totals_entry["measured_to_modeled_time_ratio"] == pytest.approx(totals_entry["measured_sec"] / modeled_sec)
+    assert stage_progress.unit == MODELED_SECONDS_UNIT
+    assert stage_progress.n_units_done == stage_progress.n_units_total == round(modeled_sec)

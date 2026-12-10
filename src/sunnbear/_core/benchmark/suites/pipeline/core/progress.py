@@ -55,6 +55,9 @@ class PipelineStageProgress(BaseModel):
             stage has ended.
         expected_end: The estimated time at which the running stage ends, in UTC: the time at which the progress was
             recorded, plus `remaining_sec`; ``None`` whenever `remaining_sec` is.
+        log_entries: The records that the stage logged about its work, in the order logged, such as the timing of each
+            of its searches. They describe how the run went, so they belong in the progress file and never in the
+            build details.
     """
 
     model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
@@ -71,6 +74,7 @@ class PipelineStageProgress(BaseModel):
     elapsed_sec: float | None = None
     remaining_sec: float | None = None
     expected_end: datetime.datetime | None = None
+    log_entries: tuple[dict[str, str | int | float], ...] = ()
 
 
 # ==================================================================================================

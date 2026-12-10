@@ -49,9 +49,10 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance, formula_scaled_l1_distance
+from .search_time_estimator import SearchTimeEstimator
+from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
-from .suite_selector import SuiteSelector
 from .suite_separation_info import SuiteSeparationInfo
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
@@ -87,13 +88,14 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # objective, and more so under many workers, which compete for the memory bandwidth of the 2 terms' full distance
     # matrices.
     #
-    # The searches run about as many iterations per second in total with 16 workers as with 32. Each worker runs a
-    # fixed budget of iterations, so a search with 16 workers runs half the iterations in total and ends about twice as
-    # soon.
+    # The searches run about as many iterations per second in total with 16 workers as with 32, so with 16 workers the
+    # same hours buy about as many iterations in total.
     #
-    # With half the budget as well, the largest search takes about as long as the a-series' search of the same size.
+    # The estimator's constants were measured with these workers, so a change to `n_search_workers` needs new constants.
     n_search_workers = 16
-    search_budget_factor = 0.5
+    search_time_estimator = SearchTimeEstimator(
+        sec_per_iteration_at_zero_candidates=0.0, sec_per_iteration_per_pool_candidate=2.7e-7
+    )
 
     def __init__(
         self,
@@ -101,8 +103,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         a_series_test_problems_per_suite: Sequence[CandidatePool],
         edi_bin_mapping: EdiBinMapping,
         seed: int,
-        iterations_per_candidate: int,
-        on_search_finish: Callable[[type[SuiteSelector], int], None] | None = None,
+        iterations_per_candidate: float,
+        on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector for a pipeline run with the given suites of the a-series.
 

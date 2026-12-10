@@ -1,9 +1,10 @@
 """These tests check `SuiteSelector` and its subclasses, which select the suites of a series by max-div:
 
-- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with the
-  selector's class;
-- each worker of a search runs its series' `search_budget_factor` times the iterations per candidate, for each
-  candidate of the search;
+- `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with its
+  `SearchTiming`;
+- the iterations per candidate that `compute_iterations_per_candidate` gives for a number of hours make the series'
+  searches take those hours, by the class's `SearchTimeEstimator`;
+- each selector class of a series sets its number of workers and its `SearchTimeEstimator` together;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
@@ -234,40 +235,69 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
     assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)
 
 
-def test_the_selector_reports_each_finished_search_with_its_class_and_number_of_candidates(monkeypatch):
-    """A selector calls `on_search_finish` once per search, with its own class and the number of candidates of the
-    search's pool."""
+def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
+    """A selector calls `on_search_finish` once per search, with a `SearchTiming` that holds the search's suite,
+    candidates, workers and iterations per worker, its measured seconds, and the seconds that its class's
+    `SearchTimeEstimator` gives."""
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     pool = _example_pool([5.0] * 28, seed=5)
-    finished_searches = []
+    finished_search_timings = []
 
     # --- act --------------------------
-    _a_series_selector(
-        seed=1,
-        on_search_finish=lambda selector_cls, n_candidates: finished_searches.append((selector_cls, n_candidates)),
-    ).select_diverse_problem_ids(pool, selection_size=16)
+    _a_series_selector(seed=1, on_search_finish=finished_search_timings.append).select_diverse_problem_ids(
+        pool, selection_size=16
+    )
 
     # --- assert -----------------------
-    assert finished_searches == [(SunnbearASuiteSelector, 28)]
+    [search_timing] = finished_search_timings
+    iterations_per_worker = _ITERATIONS_PER_CANDIDATE * 28
+    assert (
+        search_timing.suite_name,
+        search_timing.n_candidates,
+        search_timing.n_workers,
+        search_timing.iterations_per_worker,
+    ) == ("sb-16a", 28, SunnbearASuiteSelector.n_search_workers, iterations_per_worker)
+    assert search_timing.measured_sec > 0
+    assert search_timing.modeled_sec == SunnbearASuiteSelector.search_time_estimator.estimate_search_sec(
+        28, iterations_per_worker=iterations_per_worker
+    )
 
 
 @pytest.mark.parametrize(
-    "selector_cls, iterations_per_worker_expected",
+    "selector_cls, largest_suite_size",
     [
-        pytest.param(SunnbearASuiteSelector, 300, id="a_series_full_budget"),
-        pytest.param(SunnbearBSuiteSelector, 150, id="b_series_half_budget"),
-        pytest.param(PublicationsSuiteSelector, 300, id="pub_series_full_budget"),
+        pytest.param(SunnbearASuiteSelector, 256, id="a_series"),
+        pytest.param(SunnbearBSuiteSelector, 256, id="b_series"),
+        pytest.param(PublicationsSuiteSelector, 64, id="pub_series"),
     ],
 )
-def test_each_worker_of_a_search_runs_its_series_budget(selector_cls, iterations_per_worker_expected):
-    """A worker of a search among 100 candidates, at 3 iterations per candidate, runs 300 iterations times its
-    series' `search_budget_factor`."""
+def test_the_iterations_per_candidate_make_the_series_searches_take_its_hours(selector_cls, largest_suite_size):
+    """At the iterations per candidate that `compute_iterations_per_candidate` gives for half an hour, the seconds
+    that the class's `SearchTimeEstimator` gives for the series' searches add up to half an hour."""
+    # --- arrange ----------------------
+    pool = _example_pool_with_published_candidates(900, 100)
+    selection_hours = 0.5
+
     # --- act --------------------------
-    iterations_per_worker = selector_cls.compute_search_iterations_per_worker(100, iterations_per_candidate=3)
+    iterations_per_candidate = selector_cls.compute_iterations_per_candidate(
+        pool, largest_suite_size=largest_suite_size, selection_hours=selection_hours
+    )
 
     # --- assert -----------------------
-    assert iterations_per_worker == iterations_per_worker_expected
+    modeled_sec = sum(
+        selector_cls.estimate_search_sec(n_candidates, iterations_per_candidate=iterations_per_candidate)
+        for n_candidates in selector_cls.list_search_candidate_counts(pool, largest_suite_size=largest_suite_size)
+    )
+    assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
+
+
+def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
+    """Each selector class of a series sets `n_search_workers` and `search_time_estimator` itself, because the
+    estimator's constants hold only for the class's number of workers."""
+    # --- act / assert -----------------
+    for selector_cls in (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector):
+        assert {"n_search_workers", "search_time_estimator"} <= vars(selector_cls).keys()
 
 
 @pytest.mark.parametrize(

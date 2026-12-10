@@ -1,6 +1,7 @@
 """`SuiteSelectionStage` selects the suites of every built-in series of benchmark suites."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 
 from sunnbear._core.benchmark.protocol import SeedPurpose, derive_seed
 from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES, BenchmarkSuiteSeries
@@ -14,6 +15,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import (
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     EdiBinMapping,
     PublicationsSuiteSelector,
+    SearchTiming,
     SuiteSelector,
     SunnbearASuiteSelector,
     SunnbearBSuiteSelector,
@@ -21,16 +23,10 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
 from sunnbear._core.benchmark.suites.pipeline.state import SuiteSelectionStateAccessor
 from sunnbear._core.utils.worker_pool import WorkerPool
 
-# `CANDIDATE_ITERATIONS_UNIT` is the unit in which the stage reports its progress: a search's iterations per worker
-# times its number of candidates.
-#
-# The time per iteration grows about linearly with the number of candidates, so a search's candidate iterations are
-# about proportional to its duration. A search for a smaller suite runs among the members of the next larger suite, so
-# it has fewer candidates and adds little to the stage's total.
-#
-# The unit does not weigh a series' cost per iteration, so a search of a series whose iterations cost more, such as the
-# b-series, takes a larger share of the stage's time than of the stage's candidate iterations.
-CANDIDATE_ITERATIONS_UNIT = "candidate iterations"
+# `MODELED_SECONDS_UNIT` is the unit in which the stage reports its progress: the seconds that each search's
+# `SearchTimeEstimator` gives for it, rounded to whole seconds. A series whose iterations cost more weighs more, so the
+# estimate of the stage's end is off only as much as the estimators are.
+MODELED_SECONDS_UNIT = "modeled seconds"
 
 
 # ==================================================================================================
@@ -72,18 +68,24 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 
     stage_id = PipelineStageId.SUITE_SELECTION
 
-    def __init__(self, *, iterations_per_candidate: int) -> None:
-        """Create the stage, whose max-div workers each run `iterations_per_candidate` iterations per candidate.
+    def __init__(self, *, selection_hours_per_series_id: Mapping[str, float]) -> None:
+        """Create the stage, which gives each series the hours of `selection_hours_per_series_id`, keyed by `series_id`.
 
-        The candidates of each max-div search are those of its `CandidatePool`.
+        Each series' `SuiteSelector` turns its hours into the iterations per candidate of its searches, with
+        `SuiteSelector.compute_iterations_per_candidate`.
         """
-        self.iterations_per_candidate = iterations_per_candidate
+        self.selection_hours_per_series_id = selection_hours_per_series_id
         self.seed = derive_seed(root_seed=PIPELINE_ROOT_SEED, purpose=SeedPurpose.SUITE_SELECTION)
 
     @property
     def parameters(self) -> dict[str, float | int]:
-        """Return the iterations per candidate and the seed of max-div's searches."""
-        return {"iterations_per_candidate": self.iterations_per_candidate, "seed": self.seed}
+        """Return the hours of each series, as ``selection_hours_<series_id>``, and the seed of max-div's searches."""
+        return {
+            **{
+                f"selection_hours_{series_id}": hours for series_id, hours in self.selection_hours_per_series_id.items()
+            },
+            "seed": self.seed,
+        }
 
     def run(
         self,
@@ -95,8 +97,9 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         """Store the tiers and the EDI bin mapping, select the suites, drop the other candidates, and store the details.
 
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
-        workers stay idle. The stage reports its progress to `progress_tracker` in candidate iterations, after each
-        search.
+        workers stay idle. After each search, the stage reports its progress to `progress_tracker` in modeled seconds,
+        and logs the search's `SearchTiming` in the progress file and to stdout; after the last search, it logs the
+        totals of measured and modeled seconds and their ratio.
 
         Raises:
             PipelineStopError: If there are fewer candidates than twice the smallest size that both the a-series and
@@ -128,25 +131,34 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         }
         if largest_pub_suite_size is not None:
             largest_suite_size_per_selector_cls[PublicationsSuiteSelector] = largest_pub_suite_size
+        iterations_per_candidate_per_selector_cls = {
+            selector_cls: selector_cls.compute_iterations_per_candidate(
+                candidate_pool,
+                largest_suite_size=largest_suite_size,
+                selection_hours=self.selection_hours_per_series_id[selector_cls.series.series_id],
+            )
+            for selector_cls, largest_suite_size in largest_suite_size_per_selector_cls.items()
+        }
         selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
-            iterations_per_candidate=self.iterations_per_candidate,
-            searches=[
-                (selector_cls, n_candidates)
+            total_modeled_sec=sum(
+                selector_cls.estimate_search_sec(
+                    n_candidates, iterations_per_candidate=iterations_per_candidate_per_selector_cls[selector_cls]
+                )
                 for selector_cls, largest_suite_size in largest_suite_size_per_selector_cls.items()
                 for n_candidates in selector_cls.list_search_candidate_counts(
                     candidate_pool, largest_suite_size=largest_suite_size
                 )
-            ],
+            ),
         )
 
         # --- suites -----------------------------
-        seed, iterations_per_candidate = self.seed, self.iterations_per_candidate
+        seed = self.seed
         on_search_finish = selection_progress_reporter.record_search_finish
         a_series_selector = SunnbearASuiteSelector(
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
-            iterations_per_candidate=iterations_per_candidate,
+            iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearASuiteSelector],
             on_search_finish=on_search_finish,
         )
         all_selection_details = a_series_selector.select_suite_details(
@@ -158,7 +170,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             ],
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
-            iterations_per_candidate=iterations_per_candidate,
+            iterations_per_candidate=iterations_per_candidate_per_selector_cls[SunnbearBSuiteSelector],
             on_search_finish=on_search_finish,
         )
         all_selection_details += b_series_selector.select_suite_details(
@@ -167,12 +179,13 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         if largest_pub_suite_size is not None:
             pub_series_selector = PublicationsSuiteSelector(
                 seed=seed,
-                iterations_per_candidate=iterations_per_candidate,
+                iterations_per_candidate=iterations_per_candidate_per_selector_cls[PublicationsSuiteSelector],
                 on_search_finish=on_search_finish,
             )
             all_selection_details += pub_series_selector.select_suite_details(
                 candidate_pool, largest_suite_size=largest_pub_suite_size
             )
+        selection_progress_reporter.record_stage_totals()
 
         # --- drops ------------------------------
         kept_problem_id_set = {
@@ -209,49 +222,54 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
 #  _SuiteSelectionProgressReporter
 # ==================================================================================================
 class _SuiteSelectionProgressReporter:
-    """`_SuiteSelectionProgressReporter` counts the candidate iterations of `SuiteSelectionStage`'s searches.
+    """`_SuiteSelectionProgressReporter` reports the progress of `SuiteSelectionStage` and logs its searches' timing.
 
-    The reporter reports the candidate iterations to the run's `PipelineProgressTracker`. The total is known before the
-    first search, from the number of candidates of each search that the stage plans.
+    The reporter reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known
+    before the first search. It logs each search's `SearchTiming` in the progress file and prints it to stdout, and at
+    the end the stage's totals of measured and modeled seconds, with their `measured_to_modeled_time_ratio`: a ratio far
+    from 1 shows that the constants of the `SearchTimeEstimator`s no longer fit.
     """
 
-    def __init__(
-        self,
-        *,
-        progress_tracker: PipelineProgressTracker,
-        iterations_per_candidate: int,
-        searches: Sequence[tuple[type[SuiteSelector], int]],
-    ) -> None:
-        """Start at 0 candidate iterations done, and report the total to `progress_tracker`.
-
-        The total is the sum of the candidate iterations of the searches; `searches` holds 1 pair per search: the
-        selector class, which sets the search's budget, and the search's number of candidates.
-        """
+    def __init__(self, *, progress_tracker: PipelineProgressTracker, total_modeled_sec: float) -> None:
+        """Start at 0 modeled seconds done out of `total_modeled_sec`, and report the total to `progress_tracker`."""
         self.progress_tracker = progress_tracker
-        self.iterations_per_candidate = iterations_per_candidate
-        self.n_done = 0
-        self.n_total = sum(
-            self._compute_candidate_iterations(selector_cls, n_candidates) for selector_cls, n_candidates in searches
-        )
-        self.progress_tracker.record_units_done(
-            n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT
-        )
+        self.total_modeled_sec = total_modeled_sec
+        self.modeled_sec_done = 0.0
+        self.measured_sec_done = 0.0
+        self._report_progress()
 
-    def record_search_finish(self, selector_cls: type[SuiteSelector], n_candidates: int) -> None:
-        """Count a finished search of `selector_cls` among `n_candidates` candidates, and report the progress."""
-        self.n_done += self._compute_candidate_iterations(selector_cls, n_candidates)
-        self.progress_tracker.record_units_done(
-            n_done=self.n_done, n_total=self.n_total, unit=CANDIDATE_ITERATIONS_UNIT
+    def record_search_finish(self, search_timing: SearchTiming) -> None:
+        """Log `search_timing`, count its modeled seconds as done, and report the stage's progress."""
+        self.modeled_sec_done += search_timing.modeled_sec
+        self.measured_sec_done += search_timing.measured_sec
+        self.progress_tracker.record_log_entry(asdict(search_timing))
+        print(
+            f"{search_timing.suite_name}: {search_timing.n_candidates} candidates, {search_timing.n_workers} workers, "
+            f"{search_timing.iterations_per_worker} iterations per worker, "
+            f"{search_timing.measured_sec:.0f} s measured, {search_timing.modeled_sec:.0f} s modeled"
+        )
+        self._report_progress()
+
+    def record_stage_totals(self) -> None:
+        """Log the stage's totals of measured and modeled seconds, and their ratio."""
+        measured_to_modeled_time_ratio = self.measured_sec_done / self.modeled_sec_done
+        self.progress_tracker.record_log_entry(
+            {
+                "measured_sec": self.measured_sec_done,
+                "modeled_sec": self.modeled_sec_done,
+                "measured_to_modeled_time_ratio": measured_to_modeled_time_ratio,
+            }
+        )
+        print(
+            f"suite selection: {self.measured_sec_done:.0f} s measured, {self.modeled_sec_done:.0f} s modeled, "
+            f"measured_to_modeled_time_ratio {measured_to_modeled_time_ratio:.2f}"
         )
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _compute_candidate_iterations(self, selector_cls: type[SuiteSelector], n_candidates: int) -> int:
-        """Return the candidate iterations of a search of `selector_cls` among `n_candidates` candidates."""
-        return (
-            selector_cls.compute_search_iterations_per_worker(
-                n_candidates, iterations_per_candidate=self.iterations_per_candidate
-            )
-            * n_candidates
+    def _report_progress(self) -> None:
+        """Report the modeled seconds done and in total, rounded to whole seconds, to `progress_tracker`."""
+        self.progress_tracker.record_units_done(
+            n_done=round(self.modeled_sec_done), n_total=round(self.total_modeled_sec), unit=MODELED_SECONDS_UNIT
         )

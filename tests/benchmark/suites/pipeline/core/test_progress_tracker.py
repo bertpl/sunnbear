@@ -1,6 +1,6 @@
-"""`PipelineProgressTracker` keeps each stage's progress, estimates the running stage's remaining time, and has the
-workspace write the progress file at a stage's start and end, and in between at most once every
-`min_sec_between_writes`."""
+"""`PipelineProgressTracker` keeps each stage's progress and log entries, estimates the running stage's remaining time,
+and has the workspace write the progress file at a stage's start and end and at each log entry, and in between at most
+once every `min_sec_between_writes`."""
 
 import datetime
 
@@ -166,3 +166,23 @@ def test_a_report_with_no_running_stage_is_refused():
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="No stage is running"):
         tracker.record_units_done(n_done=1, n_total=2, unit="candidates")
+
+
+def test_a_log_entry_joins_the_running_stage_and_is_written_at_once(tmp_path):
+    """A log entry is added to the running stage's log entries, in order, and the progress file holds it at once; with
+    no stage running, a log entry is refused."""
+    # --- arrange ----------------------
+    workspace = PipelineWorkspace(tmp_path)
+    tracker = PipelineProgressTracker(stage_ids=_STAGE_IDS, workspace=workspace)
+
+    # --- act --------------------------
+    with pytest.raises(ValueError, match="No stage is running"):
+        tracker.record_log_entry({"suite_name": "sb-64a"})
+    tracker.record_stage_start(PipelineStageId.CANDIDATE_GENERATION)
+    tracker.record_log_entry({"suite_name": "sb-64a", "measured_sec": 1.5})
+    tracker.record_log_entry({"measured_to_modeled_time_ratio": 0.9})
+
+    # --- assert -----------------------
+    expected_log_entries = ({"suite_name": "sb-64a", "measured_sec": 1.5}, {"measured_to_modeled_time_ratio": 0.9})
+    assert tracker.progress().stages[0].log_entries == expected_log_entries
+    assert workspace.read_progress().stages[0].log_entries == expected_log_entries

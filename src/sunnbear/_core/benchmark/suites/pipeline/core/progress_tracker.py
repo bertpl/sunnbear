@@ -1,7 +1,7 @@
 """`PipelineProgressTracker` follows a run of the benchmark suite pipeline, and has its progress file written."""
 
 import datetime
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from .progress import PipelineProgress, PipelineStageProgress, PipelineStageStatus
 from .stage_id import PipelineStageId
@@ -84,6 +84,19 @@ class PipelineProgressTracker:
                 or (now - self._last_written_at).total_seconds() >= self.min_sec_between_writes
             ):
                 self._write()
+
+    def record_log_entry(self, entry: Mapping[str, str | int | float]) -> None:
+        """Add `entry` to the running stage's log entries, and write the progress file.
+
+        Raises:
+            ValueError: If no stage is running.
+        """
+        if self._running_stage_id is None:
+            raise ValueError("No stage is running.")
+        else:
+            log_entries = self._stage_progresses[self._running_stage_id].log_entries
+            self._update_stage(self._running_stage_id, log_entries=(*log_entries, dict(entry)))
+            self._write()
 
     def record_stage_finish(self, manifest: PipelineStageManifest) -> None:
         """Record that the stage of `manifest` has finished, write the progress file, and call `on_stage_finished`."""

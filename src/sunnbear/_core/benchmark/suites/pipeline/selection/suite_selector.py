@@ -16,10 +16,15 @@ A search is reproducible, because:
   iteration counts in every run;
 - the workers' seeds derive from the selector's seed.
 
+A series' budget is a number of hours. `SuiteSelector.compute_iterations_per_candidate` turns it into iterations per
+candidate with the class's `SearchTimeEstimator`, whose constants are fixed in the code, so the iteration counts depend
+only on the hours and on the number of candidates of each search, never on the machine.
+
 Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
 number of rows grows only with the logarithm of the search's duration.
 """
 
+import time
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
@@ -41,6 +46,8 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
 from sunnbear._core.problems.core import ProblemId
 
 from .candidate_pool import CandidatePool
+from .search_time_estimator import SearchTimeEstimator
+from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_separation_info import SuiteSeparationInfo
@@ -52,15 +59,13 @@ from .suite_separation_info import SuiteSeparationInfo
 class SuiteSelector(ABC):
     """A `SuiteSelector` selects the benchmark suites of 1 series, each smaller suite inside the next larger one.
 
-    A subclass sets `series`, and implements:
+    A subclass sets `series`, and `n_search_workers` and `search_time_estimator` together, and implements:
 
     - `_build_max_div_problem`, which holds the objective of the series' searches;
     - `_select_suite_details`, which selects 1 suite under the constraints of the series.
 
     A subclass may also override:
 
-    - `n_search_workers` and `search_budget_factor`, the number of max-div workers of each search and the multiplier of
-      each worker's iteration budget;
     - `build_series_candidate_pool`, to narrow the series' candidates;
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;
@@ -74,29 +79,29 @@ class SuiteSelector(ABC):
         n_search_workers: The number of max-div workers of each search, whatever the machine, so that the selection
             does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
             the a-series' largest searches, although each worker runs slower.
-        search_budget_factor: The multiplier of `iterations_per_candidate` in the budget of each worker of a search.
+        search_time_estimator: The estimator of the time of the series' searches, whose constants hold only for
+            `n_search_workers`.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
-    n_search_workers: ClassVar[int] = 32
-    search_budget_factor: ClassVar[float] = 1.0
+    n_search_workers: ClassVar[int]
+    search_time_estimator: ClassVar[SearchTimeEstimator]
 
     def __init__(
         self,
         *,
         seed: int,
-        iterations_per_candidate: int,
-        on_search_finish: Callable[[type["SuiteSelector"], int], None] | None = None,
+        iterations_per_candidate: float,
+        on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector, whose max-div searches all use `seed`.
 
         Args:
             seed: The seed of each max-div search; 2 selectors with the same arguments select the same suites.
-            iterations_per_candidate: The iterations of each max-div worker per candidate of a search, before
-                `search_budget_factor` applies. Each search starts `n_search_workers` worker processes, whatever the
-                machine.
-            on_search_finish: Called after each search with the selector's class and the search's number of
-                candidates; ``None`` for no call.
+            iterations_per_candidate: The iterations of each max-div worker per candidate of a search;
+                `compute_iterations_per_candidate` gives the value that fills a budget in hours. Each search starts
+                `n_search_workers` worker processes, whatever the machine.
+            on_search_finish: Called after each search with its `SearchTiming`; ``None`` for no call.
         """
         self.seed = seed
         self.iterations_per_candidate = iterations_per_candidate
@@ -141,7 +146,8 @@ class SuiteSelector(ABC):
         The problem of `_build_max_div_problem` may hold items beyond the candidates, in rows after theirs; the
         returned selection leaves those items out.
 
-        The search prints max-div's tabular progress rows to stdout, and `on_search_finish` is called once it ends.
+        The search prints max-div's tabular progress rows to stdout, and `on_search_finish` is called once it ends, with
+        the search's `SearchTiming`.
 
         Args:
             candidate_pool: The candidates to select from.
@@ -161,6 +167,10 @@ class SuiteSelector(ABC):
             raise ValueError(f"A pool of {len(problem_ids)} candidates cannot fill a selection of {selection_size}.")
         else:
             # --- search -------------------------
+            t_start = time.perf_counter()
+            iterations_per_worker = self.compute_search_iterations_per_worker(
+                len(problem_ids), iterations_per_candidate=self.iterations_per_candidate
+            )
             max_div_problem = self._build_max_div_problem(candidate_pool, k=selection_size, constraints=constraints)
             with warnings.catch_warnings():
                 # max-div warns when the workers outnumber the cores, and `n_search_workers` may set more workers than
@@ -169,19 +179,23 @@ class SuiteSelector(ABC):
                 solver = (
                     ParallelMaxDivSolverBuilder(max_div_problem)
                     .with_seed(self.seed)
-                    .with_workers(
-                        iterations(
-                            self.compute_search_iterations_per_worker(
-                                len(problem_ids), iterations_per_candidate=self.iterations_per_candidate
-                            )
-                        ),
-                        n_workers=self.n_search_workers,
-                    )
+                    .with_workers(iterations(iterations_per_worker), n_workers=self.n_search_workers)
                     .build()
                 )
                 i_selected = solver.solve(verbosity=Verbosity.TABULAR).i_selected
             if self.on_search_finish is not None:
-                self.on_search_finish(type(self), len(problem_ids))
+                self.on_search_finish(
+                    SearchTiming(
+                        suite_name=self.series.name_format.format(size=selection_size),
+                        n_candidates=len(problem_ids),
+                        n_workers=self.n_search_workers,
+                        iterations_per_worker=iterations_per_worker,
+                        measured_sec=time.perf_counter() - t_start,
+                        modeled_sec=self.search_time_estimator.estimate_search_sec(
+                            len(problem_ids), iterations_per_worker=iterations_per_worker
+                        ),
+                    )
+                )
 
             # --- check --------------------------
             selected_problem_ids = tuple(problem_ids[idx] for idx in sorted(i_selected) if idx < len(problem_ids))
@@ -237,13 +251,41 @@ class SuiteSelector(ABC):
         return [n_series_candidates, *suite_sizes[:-1]]
 
     @classmethod
-    def compute_search_iterations_per_worker(cls, n_candidates: int, *, iterations_per_candidate: int) -> int:
+    def compute_iterations_per_candidate(
+        cls, candidate_pool: CandidatePool, *, largest_suite_size: int, selection_hours: float
+    ) -> float:
+        """Return the iterations per candidate that make the series' searches take `selection_hours` in all.
+
+        The searches are those of `list_search_candidate_counts`. Each search's time is its iterations per worker times
+        the time of 1 iteration that `search_time_estimator` gives, and its iterations per worker are the iterations per
+        candidate times its number of candidates, so the series' time is the iterations per candidate times the sum,
+        over its searches, of the number of candidates times the time of 1 iteration; this method solves that for the
+        iterations per candidate. The rounding of `compute_search_iterations_per_worker` makes the searches take
+        slightly less.
+        """
+        sec_per_iteration_per_candidate = sum(
+            n_candidates * cls.search_time_estimator.estimate_iteration_sec(n_candidates)
+            for n_candidates in cls.list_search_candidate_counts(candidate_pool, largest_suite_size=largest_suite_size)
+        )
+        return 3600 * selection_hours / sec_per_iteration_per_candidate
+
+    @classmethod
+    def compute_search_iterations_per_worker(cls, n_candidates: int, *, iterations_per_candidate: float) -> int:
         """Return the number of iterations per max-div worker of a search among `n_candidates` candidates.
 
-        The budget is `search_budget_factor` times `iterations_per_candidate` per candidate, rounded down, and at least
-        1 iteration.
+        The budget is `iterations_per_candidate` per candidate, rounded down, and at least 1 iteration.
         """
-        return max(1, int(cls.search_budget_factor * iterations_per_candidate * n_candidates))
+        return max(1, int(iterations_per_candidate * n_candidates))
+
+    @classmethod
+    def estimate_search_sec(cls, n_candidates: int, *, iterations_per_candidate: float) -> float:
+        """Return the seconds that `search_time_estimator` gives for a search among `n_candidates` candidates."""
+        return cls.search_time_estimator.estimate_search_sec(
+            n_candidates,
+            iterations_per_worker=cls.compute_search_iterations_per_worker(
+                n_candidates, iterations_per_candidate=iterations_per_candidate
+            ),
+        )
 
     # --------------------------------------------------------------------------
     #  Helpers
