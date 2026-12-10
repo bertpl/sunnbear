@@ -15,7 +15,8 @@
 - every suite carries the id of its series, and the name and aliases that its series gives it;
 - every suite's diversity score is the score of its own test problems, by the objective of its series;
 - the stage records max-div's iterations per candidate and seed in its parameters;
-- the stage reports its progress in candidate iterations, whose total its last search completes.
+- the stage reports its progress in candidate iterations, counted for each search by its series' budget, whose total
+  its last search completes.
 """
 
 from collections import Counter
@@ -31,6 +32,9 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracke
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     DifficultyTier,
     EdiBinMapping,
+    PublicationsSuiteSelector,
+    SunnbearASuiteSelector,
+    SunnbearBSuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
 from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import CANDIDATE_ITERATIONS_UNIT
@@ -279,7 +283,8 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
 
 def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done():
     """The stage's total of candidate iterations is the sum, over its searches, of each search's iterations per worker
-    times its number of candidates, and the searches done reach that total.
+    times its number of candidates, and the searches done reach that total; each series' `search_budget_factor` scales
+    the iterations per worker of its searches.
 
     Of 160 candidates, 140 of category 1, the stage runs 4 searches:
 
@@ -300,6 +305,14 @@ def test_the_stage_reports_candidate_iterations_until_its_planned_total_is_done(
 
     # --- assert -----------------------
     [stage_progress] = progress_tracker.progress().stages
-    expected_total = sum(_ITERATIONS_PER_CANDIDATE * n**2 for n in (160, 96, 140, 128))
+    expected_total = sum(
+        int(selector_cls.search_budget_factor * _ITERATIONS_PER_CANDIDATE * n) * n
+        for selector_cls, n in (
+            (SunnbearASuiteSelector, 160),
+            (SunnbearBSuiteSelector, 96),
+            (PublicationsSuiteSelector, 140),
+            (PublicationsSuiteSelector, 128),
+        )
+    )
     assert stage_progress.unit == CANDIDATE_ITERATIONS_UNIT
     assert (stage_progress.n_units_done, stage_progress.n_units_total) == (expected_total, expected_total)

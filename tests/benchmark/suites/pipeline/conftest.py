@@ -1,12 +1,20 @@
-"""The fixture of this conftest makes max-div's searches in suite selection start 2 worker processes, not
-`SELECTION_N_WORKERS`, in every test of the pipeline, to keep the tests fast."""
+"""The fixture of this conftest makes max-div's searches in suite selection start 2 worker processes, not each
+selector's `n_search_workers`, in every test of the pipeline, to keep the tests fast."""
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.selection import suite_selector
+from sunnbear._core.benchmark.suites.pipeline.selection import SuiteSelector
 
 
 @pytest.fixture(autouse=True)
 def two_selection_workers(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Run max-div's searches with 2 workers; with 1 worker max-div warns that it gains nothing over a single solve."""
-    monkeypatch.setattr(suite_selector, "SELECTION_N_WORKERS", 2)
+    """Run max-div's searches with 2 workers; with 1 worker max-div warns that it gains nothing over a single solve.
+
+    The fixture sets `n_search_workers` on every selector class that sets its own, so that no subclass keeps more.
+    """
+    unvisited_selector_classes = [SuiteSelector]
+    while unvisited_selector_classes:
+        selector_cls = unvisited_selector_classes.pop()
+        unvisited_selector_classes += selector_cls.__subclasses__()
+        if "n_search_workers" in vars(selector_cls):
+            monkeypatch.setattr(selector_cls, "n_search_workers", 2)

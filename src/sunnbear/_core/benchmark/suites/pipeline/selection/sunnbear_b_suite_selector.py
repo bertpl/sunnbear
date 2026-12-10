@@ -82,6 +82,12 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
+    # An iteration of this module's objective of 2 terms costs several times one of the a-series' objective, and more
+    # so under many workers, which compete for the memory bandwidth of the 2 full distance matrices. 16 workers run
+    # about as many iterations per second in total as 32, so each search ends about twice as soon; with half the budget,
+    # the largest search takes about as long as the a-series' search of the same size.
+    n_search_workers = 16
+    search_budget_factor = 0.5
 
     def __init__(
         self,
