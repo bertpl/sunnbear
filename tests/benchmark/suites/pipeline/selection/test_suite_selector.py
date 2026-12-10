@@ -48,6 +48,7 @@ from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import
 )
 
 _ITERATIONS_PER_CANDIDATE = EXAMPLE_SELECTION_ITERATIONS_PER_CANDIDATE
+_SELECTOR_CLASSES = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
 _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 
 
@@ -259,8 +260,8 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
         search_timing.iterations_per_worker,
     ) == ("sb-16a", 28, SunnbearASuiteSelector.n_search_workers, iterations_per_worker)
     assert search_timing.measured_sec > 0
-    assert search_timing.modeled_sec == SunnbearASuiteSelector.search_time_estimator.estimate_search_sec(
-        28, iterations_per_worker=iterations_per_worker
+    assert search_timing.modeled_sec == iterations_per_worker * (
+        SunnbearASuiteSelector.search_time_estimator.estimate_iteration_sec(28)
     )
 
 
@@ -296,7 +297,7 @@ def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
     """Each selector class of a series sets `n_search_workers` and `search_time_estimator` itself, because the
     estimator's constants hold only for the class's number of workers."""
     # --- act / assert -----------------
-    for selector_cls in (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector):
+    for selector_cls in _SELECTOR_CLASSES:
         assert {"n_search_workers", "search_time_estimator"} <= vars(selector_cls).keys()
 
 
@@ -341,8 +342,7 @@ def test_each_built_in_series_has_1_selector_class():
     """The selector classes of the a-series, the b-series and the pub-series name the built-in series, in the order of
     `BUILT_IN_SERIES`."""
     # --- act / assert -----------------
-    selector_classes = (SunnbearASuiteSelector, SunnbearBSuiteSelector, PublicationsSuiteSelector)
-    assert tuple(selector_cls.series for selector_cls in selector_classes) == BUILT_IN_SERIES
+    assert tuple(selector_cls.series for selector_cls in _SELECTOR_CLASSES) == BUILT_IN_SERIES
 
 
 def test_the_pub_series_selector_selects_without_bins(monkeypatch):

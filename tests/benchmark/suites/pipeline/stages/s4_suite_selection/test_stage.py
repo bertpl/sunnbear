@@ -32,6 +32,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracke
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     DifficultyTier,
     EdiBinMapping,
+    SearchTiming,
 )
 from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
 from sunnbear._core.benchmark.suites.pipeline.stages.s4_suite_selection.stage import MODELED_SECONDS_UNIT
@@ -305,9 +306,10 @@ def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
     # --- assert -----------------------
     [stage_progress] = progress_tracker.progress().stages
     *search_entries, totals_entry = stage_progress.log_entries
-    assert [entry["suite_name"] for entry in search_entries] == ["sb-64a", "sb-64b", "pub-128", "pub-64"]
-    assert [entry["n_candidates"] for entry in search_entries] == [160, 96, 140, 128]
-    modeled_sec = sum(entry["modeled_sec"] for entry in search_entries)
+    search_timings = [SearchTiming(**entry) for entry in search_entries]
+    assert [timing.suite_name for timing in search_timings] == ["sb-64a", "sb-64b", "pub-128", "pub-64"]
+    assert [timing.n_candidates for timing in search_timings] == [160, 96, 140, 128]
+    modeled_sec = sum(timing.modeled_sec for timing in search_timings)
     assert modeled_sec == pytest.approx(3600 * sum(_SELECTION_HOURS_PER_SERIES_ID.values()), rel=0.01)
     assert totals_entry["modeled_sec"] == pytest.approx(modeled_sec)
     assert totals_entry["measured_to_modeled_time_ratio"] == pytest.approx(totals_entry["measured_sec"] / modeled_sec)

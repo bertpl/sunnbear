@@ -19,7 +19,7 @@ class SearchTiming:
         n_workers: The number of max-div workers of the search.
         iterations_per_worker: The iterations of each worker.
         measured_sec: The wall-clock seconds of the search, its setup included.
-        modeled_sec: The seconds that the selector class's `SearchTimeEstimator` gives for the search.
+        modeled_sec: The search's seconds, as estimated by the selector class's `SearchTimeEstimator`.
     """
 
     suite_name: str
@@ -28,3 +28,11 @@ class SearchTiming:
     iterations_per_worker: int
     measured_sec: float
     modeled_sec: float
+
+    def format_summary(self) -> str:
+        """Return the search's timing as 1 line of text."""
+        return (
+            f"{self.suite_name}: {self.n_candidates} candidates, {self.n_workers} workers, "
+            f"{self.iterations_per_worker} iterations per worker, "
+            f"{self.measured_sec:.0f} s measured, {self.modeled_sec:.0f} s modeled"
+        )

@@ -26,7 +26,7 @@ class PipelineFidelity(Enum):
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
     Characterization's settings are calibrated for the time that a run over a catalog of about 100k valid test
-    problems takes. Suite selection takes the hours that each member sets per series, whatever the catalog's size:
+    problems takes. Suite selection takes each member's hours per series, whatever the catalog's size:
     each `SuiteSelector` turns its series' hours into iteration counts.
 
     No setting of a member is lower than the same setting of the next lower fidelity. Each member sets the work of a

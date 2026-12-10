@@ -23,9 +23,10 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
 from sunnbear._core.benchmark.suites.pipeline.state import SuiteSelectionStateAccessor
 from sunnbear._core.utils.worker_pool import WorkerPool
 
-# `MODELED_SECONDS_UNIT` is the unit in which the stage reports its progress: the seconds that each search's
-# `SearchTimeEstimator` gives for it, rounded to whole seconds. A series whose iterations cost more weighs more, so the
-# estimate of the stage's end is off only as much as the estimators are.
+# `MODELED_SECONDS_UNIT` is the unit in which the stage reports its progress: each search's seconds as estimated by its
+# `SearchTimeEstimator`, rounded to whole seconds. A search's share of the reported progress is its share of the
+# modeled time, also for a series whose iterations take longer, so the estimate of the stage's end is off only as much
+# as the estimators are.
 MODELED_SECONDS_UNIT = "modeled seconds"
 
 
@@ -97,9 +98,11 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         """Store the tiers and the EDI bin mapping, select the suites, drop the other candidates, and store the details.
 
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
-        workers stay idle. After each search, the stage reports its progress to `progress_tracker` in modeled seconds,
-        and logs the search's `SearchTiming` in the progress file and to stdout; after the last search, it logs the
-        totals of measured and modeled seconds and their ratio.
+        workers stay idle. The stage reports on its searches:
+
+        - after each search, it reports its progress to `progress_tracker` in modeled seconds, and logs the search's
+          `SearchTiming` in the progress file and to stdout;
+        - after the last search, it logs the totals of measured and modeled seconds and their ratio.
 
         Raises:
             PipelineStopError: If there are fewer candidates than twice the smallest size that both the a-series and
@@ -141,14 +144,13 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         }
         selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
-            total_modeled_sec=sum(
-                selector_cls.estimate_search_sec(
-                    n_candidates, iterations_per_candidate=iterations_per_candidate_per_selector_cls[selector_cls]
+            modeled_sec_total=sum(
+                selector_cls.estimate_series_sec(
+                    candidate_pool,
+                    largest_suite_size=largest_suite_size,
+                    iterations_per_candidate=iterations_per_candidate_per_selector_cls[selector_cls],
                 )
                 for selector_cls, largest_suite_size in largest_suite_size_per_selector_cls.items()
-                for n_candidates in selector_cls.list_search_candidate_counts(
-                    candidate_pool, largest_suite_size=largest_suite_size
-                )
             ),
         )
 
@@ -185,7 +187,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             all_selection_details += pub_series_selector.select_suite_details(
                 candidate_pool, largest_suite_size=largest_pub_suite_size
             )
-        selection_progress_reporter.record_stage_totals()
+        selection_progress_reporter.record_stage_time_totals()
 
         # --- drops ------------------------------
         kept_problem_id_set = {
@@ -230,10 +232,10 @@ class _SuiteSelectionProgressReporter:
     from 1 shows that the constants of the `SearchTimeEstimator`s no longer fit.
     """
 
-    def __init__(self, *, progress_tracker: PipelineProgressTracker, total_modeled_sec: float) -> None:
-        """Start at 0 modeled seconds done out of `total_modeled_sec`, and report the total to `progress_tracker`."""
+    def __init__(self, *, progress_tracker: PipelineProgressTracker, modeled_sec_total: float) -> None:
+        """Start at 0 modeled seconds done out of `modeled_sec_total`, and report the total to `progress_tracker`."""
         self.progress_tracker = progress_tracker
-        self.total_modeled_sec = total_modeled_sec
+        self.modeled_sec_total = modeled_sec_total
         self.modeled_sec_done = 0.0
         self.measured_sec_done = 0.0
         self._report_progress()
@@ -243,14 +245,10 @@ class _SuiteSelectionProgressReporter:
         self.modeled_sec_done += search_timing.modeled_sec
         self.measured_sec_done += search_timing.measured_sec
         self.progress_tracker.record_log_entry(asdict(search_timing))
-        print(
-            f"{search_timing.suite_name}: {search_timing.n_candidates} candidates, {search_timing.n_workers} workers, "
-            f"{search_timing.iterations_per_worker} iterations per worker, "
-            f"{search_timing.measured_sec:.0f} s measured, {search_timing.modeled_sec:.0f} s modeled"
-        )
+        print(search_timing.format_summary())
         self._report_progress()
 
-    def record_stage_totals(self) -> None:
+    def record_stage_time_totals(self) -> None:
         """Log the stage's totals of measured and modeled seconds, and their ratio."""
         measured_to_modeled_time_ratio = self.measured_sec_done / self.modeled_sec_done
         self.progress_tracker.record_log_entry(
@@ -271,5 +269,5 @@ class _SuiteSelectionProgressReporter:
     def _report_progress(self) -> None:
         """Report the modeled seconds done and in total, rounded to whole seconds, to `progress_tracker`."""
         self.progress_tracker.record_units_done(
-            n_done=round(self.modeled_sec_done), n_total=round(self.total_modeled_sec), unit=MODELED_SECONDS_UNIT
+            n_done=round(self.modeled_sec_done), n_total=round(self.modeled_sec_total), unit=MODELED_SECONDS_UNIT
         )
