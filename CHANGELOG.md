@@ -5,22 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.39 (2026-12-11)
 
 ### Added
 
 - Add `mc_tuple_index` to `describe_function_curve`, to describe a test problem's curve at the c that a benchmark run uses for that MC tuple
 - Add `x_start` and `x_end` to `describe_function_curve`, to describe a test problem's curve over another x-range than its interval
-
-### Changed
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.38 (2026-12-11)
 
