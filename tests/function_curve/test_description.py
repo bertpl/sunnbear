@@ -36,8 +36,8 @@ def _finite_with_y(*y: float) -> FiniteFunctionCurvePiece:
 def _description(
     pieces, breaks=(), x_resolution: float = 0.5, b: float = 2.0, x_start: float = 0.0, x_end: float | None = None
 ) -> FunctionCurveDescription:
-    """Return a description at ``c = 0`` with the interval ``[0, b]``, by default over that interval; with b = 2,
-    `x_resolution` 0.5 allows steps of up to 1."""
+    """Return a description at ``c = 0`` with the interval ``[0, b]``, whose described x-range is by default that
+    interval; with b = 2, `x_resolution` 0.5 allows steps of up to 1."""
     return FunctionCurveDescription(
         a=0.0,
         b=b,
@@ -64,27 +64,29 @@ def test_description_accepts_every_kind_of_neighbor():
 
 
 @pytest.mark.parametrize(
-    "pieces, breaks, x_resolution, b, match",
+    "pieces, breaks, x_resolution, b, x_start, x_end, match",
     [
-        ((_finite(0.0),), (), 0.5, 0.0, "a < b"),
-        ((_finite(0.0, 1.0, 2.0),), (), 0.0, 2.0, "x_resolution"),
-        ((), (), 0.5, 2.0, "at least 1 piece"),
-        ((_finite(0.5, 1.5, 2.0),), (), 0.5, 2.0, "cover the described x-range"),
-        ((_finite(0.0, 1.0, 1.5),), (), 0.5, 2.0, "cover the described x-range"),
-        ((_finite(0.0, 1.5, 2.0),), (), 0.5, 2.0, "too far apart"),
-        ((_non_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (), 0.5, 2.0, "follow each other"),
-        ((_finite(0.0, 1.0), _non_finite(1.5, 2.0)), (), 0.5, 2.0, "share its end"),
-        ((_finite(0.0, 1.0), _finite(1.5, 2.0)), (), 0.5, 2.0, "need 1 break each"),
-        ((_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (_jump(1.5),), 0.5, 2.0, "need 1 break each"),
-        ((_finite(0.0, 0.5), _finite(1.5, 2.0)), (_jump(1.75),), 0.5, 2.0, "between its 2 finite pieces"),
-        ((_finite(0.0, 0.25), _finite(1.75, 2.0)), (_jump(1.5),), 0.5, 2.0, "too far from a finite piece"),
+        ((_finite(0.0),), (), 0.5, 0.0, 0.0, None, "a < b"),
+        ((_finite(0.0, 1.0, 2.0),), (), 0.0, 2.0, 0.0, None, "x_resolution"),
+        ((), (), 0.5, 2.0, 0.0, None, "at least 1 piece"),
+        ((_finite(0.5, 1.5, 2.0),), (), 0.5, 2.0, 0.0, None, "cover the described x-range"),
+        ((_finite(0.0, 1.0, 1.5),), (), 0.5, 2.0, 0.0, None, "cover the described x-range"),
+        ((_finite(0.0, 1.5, 2.0),), (), 0.5, 2.0, 0.0, None, "too far apart"),
+        ((_non_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (), 0.5, 2.0, 0.0, None, "follow each other"),
+        ((_finite(0.0, 1.0), _non_finite(1.5, 2.0)), (), 0.5, 2.0, 0.0, None, "share its end"),
+        ((_finite(0.0, 1.0), _finite(1.5, 2.0)), (), 0.5, 2.0, 0.0, None, "need 1 break each"),
+        ((_finite(0.0, 1.0), _non_finite(1.0, 2.0)), (_jump(1.5),), 0.5, 2.0, 0.0, None, "need 1 break each"),
+        ((_finite(0.0, 0.5), _finite(1.5, 2.0)), (_jump(1.75),), 0.5, 2.0, 0.0, None, "between its 2 finite pieces"),
+        ((_finite(0.0, 0.25), _finite(1.75, 2.0)), (_jump(1.5),), 0.5, 2.0, 0.0, None, "too far from a finite piece"),
+        ((_finite(1.0),), (), 0.5, 2.0, 1.0, 1.0, "x_start < x_end"),
+        ((_finite(1.5),), (), 0.5, 2.0, 1.5, 0.5, "x_start < x_end"),
     ],
 )
-def test_description_refuses_a_broken_guarantee(pieces, breaks, x_resolution, b, match):
+def test_description_refuses_a_broken_guarantee(pieces, breaks, x_resolution, b, x_start, x_end, match):
     """A description that breaks a guarantee of its class docstring raises `ValidationError`."""
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match=match):
-        _description(pieces=pieces, breaks=breaks, x_resolution=x_resolution, b=b)
+        _description(pieces=pieces, breaks=breaks, x_resolution=x_resolution, b=b, x_start=x_start, x_end=x_end)
 
 
 @pytest.mark.parametrize(
@@ -150,14 +152,6 @@ def test_description_refuses_input_that_is_not_a_mapping():
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match="valid dictionary"):
         FunctionCurveDescription.model_validate([1.0, 2.0])
-
-
-@pytest.mark.parametrize("x_start, x_end", [(1.0, 1.0), (1.5, 0.5)])
-def test_description_refuses_a_described_x_range_whose_ends_do_not_ascend(x_start, x_end):
-    """A described x-range with ``x_start >= x_end`` raises `ValidationError`."""
-    # --- act / assert -----------------
-    with pytest.raises(ValidationError, match="x_start < x_end"):
-        _description(pieces=(_finite(x_start),), x_start=x_start, x_end=x_end)
 
 
 def test_description_covers_a_described_x_range_wider_than_the_interval():

@@ -73,8 +73,8 @@ class NonFiniteFunctionCurvePiece(BaseModel):
     f has no finite value, or raises an exception, at every x-value that was evaluated inside the stretch, from
     `x_start` to `x_end`.
 
-    Each end of the stretch is either an end of the described x-range, where f has no finite value either, or the
-    x-value of the nearest point of the finite piece beside the stretch.
+    Each end of the stretch is either an end of the x-range that the `FunctionCurveDescription` describes, where f has
+    no finite value either, or the x-value of the nearest point of the finite piece beside the stretch.
 
     Attributes:
         kind: Always `FunctionCurvePieceKind.NON_FINITE`; it tells this class apart from `FiniteFunctionCurvePiece`.
