@@ -1,5 +1,5 @@
-"""`SearchTimeEstimator` estimates the time of a search among N candidates, at I iterations per worker, as
-`fixed_sec_per_search + I * (sec_per_iteration_at_zero_candidates + sec_per_iteration_per_pool_candidate * N)`."""
+"""`SearchTimeEstimator` estimates a search's time with the model of its class docstring, and inverts that model into
+iterations per worker."""
 
 import pytest
 
@@ -53,7 +53,7 @@ def test_the_iterations_per_worker_take_what_remains_of_a_target_time_after_the_
 
 
 def test_the_iterations_per_worker_per_candidate_make_several_searches_take_a_target_time():
-    """Searches among 1,000 and 500 candidates take 2 fixed times per search of 0.5 s, plus 0.2 s and 0.075 s per
+    """Searches among 1,000 and 500 candidates take a fixed 0.5 s each, plus 0.2 s and 0.075 s, respectively, for each
     iteration per worker per candidate, so a target of 2.1 s gives 4 iterations per worker per candidate."""
     # --- act --------------------------
     iterations_per_worker_per_candidate = _SEARCH_TIME_ESTIMATOR.compute_iterations_per_worker_per_candidate(
