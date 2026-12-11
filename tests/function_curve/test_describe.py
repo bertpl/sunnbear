@@ -6,13 +6,13 @@ import math
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import CRange, FormulaRegistry
-from sunnbear._core.problems.function_curve import (
+from sunnbear._core.function_curve import (
     FiniteFunctionCurvePiece,
     FunctionCurveDescription,
     NonFiniteFunctionCurvePiece,
     describe_function_curve,
 )
+from sunnbear._core.problems.core import CRange, FormulaRegistry
 
 
 @pytest.fixture
