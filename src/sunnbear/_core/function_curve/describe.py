@@ -23,8 +23,8 @@ def describe_function_curve(
     - `mc_tuple_index` names a tuple of the shipped Monte Carlo tuple set, and the curve is described at a benchmark
       run's ``c`` for that tuple: the exact value of ``c`` with which the run evaluates f in its solve for that tuple.
 
-    The curve is described over the described x-range, from `x_start` to `x_end`, which by default is the test
-    problem's interval. Outside the interval, the pipeline never validated f.
+    The described x-range runs from `x_start` to `x_end`, and by default is the test problem's interval. Outside the
+    interval, f was never validated: sunnbear validates a test problem only over its interval.
 
     The result meets the guarantees that `FunctionCurveDescription` checks, among them:
 
@@ -62,7 +62,7 @@ def describe_function_curve(
             - both or neither of `c` and `mc_tuple_index` are given;
             - `mc_tuple_index` is negative or not below the largest size of the shipped tuple set; a negative index
               does not count from the end;
-            - `x_start` and `x_end` are not finite with ``x_start < x_end``;
+            - `x_start` or `x_end` is not finite, or ``x_start >= x_end``;
             - `x_resolution` does not lie in (0, 1].
     """
     if c is not None and mc_tuple_index is None:
@@ -76,7 +76,7 @@ def describe_function_curve(
         a=problem.a,
         b=problem.b,
         c=c_value,
-        x_start=problem.a if x_start is None else x_start,
-        x_end=problem.b if x_end is None else x_end,
+        x_start=x_start,
+        x_end=x_end,
         x_resolution=x_resolution,
     )

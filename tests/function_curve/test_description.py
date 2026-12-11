@@ -36,7 +36,7 @@ def _finite_with_y(*y: float) -> FiniteFunctionCurvePiece:
 def _description(
     pieces, breaks=(), x_resolution: float = 0.5, b: float = 2.0, x_start: float = 0.0, x_end: float | None = None
 ) -> FunctionCurveDescription:
-    """Return a description of the interval ``[0, b]`` at ``c = 0``, by default over that interval; with b = 2,
+    """Return a description at ``c = 0`` with the interval ``[0, b]``, by default over that interval; with b = 2,
     `x_resolution` 0.5 allows steps of up to 1."""
     return FunctionCurveDescription(
         a=0.0,
@@ -154,14 +154,14 @@ def test_description_refuses_input_that_is_not_a_mapping():
 
 @pytest.mark.parametrize("x_start, x_end", [(1.0, 1.0), (1.5, 0.5)])
 def test_description_refuses_a_described_x_range_whose_ends_do_not_ascend(x_start, x_end):
-    """A described x-range with ``x_start >= x_end`` raises `ValidationError`, as it does when read back from JSON."""
+    """A described x-range with ``x_start >= x_end`` raises `ValidationError`."""
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match="x_start < x_end"):
         _description(pieces=(_finite(x_start),), x_start=x_start, x_end=x_end)
 
 
 def test_description_covers_a_described_x_range_wider_than_the_interval():
-    """Pieces that cover a described x-range around the interval build a description; an exact 0 of f at a, inside
+    """Pieces that cover a described x-range around the interval build a description; an exact 0 of f at `a`, inside
     that range, is a root only where f changes sign."""
     # --- act --------------------------
     description = _description(

@@ -25,8 +25,8 @@ _STEP_ROUNDING_REL_TOL = 1e-9
 class FunctionCurveDescription(BaseModel):
     """A `FunctionCurveDescription` describes a test problem's curve at 1 value of ``c`` over the described x-range.
 
-    The described x-range runs from `x_start` to `x_end`. By default it is the test problem's interval, from `a` to
-    `b`, but it may be wider or narrower, or lie elsewhere. Outside the interval, the pipeline never validated f.
+    The described x-range may be the test problem's interval, from `a` to `b`, or be wider or narrower than it, or lie
+    elsewhere. Outside the interval, f was never validated: sunnbear validates a test problem only over its interval.
 
     It checks these guarantees when it is built:
 
@@ -116,10 +116,14 @@ class FunctionCurveDescription(BaseModel):
         - across a run of consecutive points where f is exactly 0, the root lies in the middle of that run, which for
           a run of 1 point is that point.
 
-        If f is exactly 0 at an end of the interval, `a` or `b`, where the described x-range starts or ends, that end
-        of the interval is a root, because a bracketing interval with f exactly 0 at an end holds a root at that end.
-        At an end of the described x-range that is no end of the interval, only a change of sign makes a root. A sign
-        change across a non-finite piece is no root, because f has no value there.
+        At the ends of the described x-range, 2 rules apply:
+
+        - where the described x-range starts at `a` or ends at `b`, an exact 0 of f there is a root, because a
+          bracketing interval with f exactly 0 at an end holds a root at that end;
+        - at an end of the described x-range other than `a` or `b`, an exact 0 of f is a root only where f changes
+          sign.
+
+        A sign change across a non-finite piece is no root, because f has no value there.
 
         When 2 roots of f lie between the same 2 consecutive points, f has the same sign at both points, so neither
         root is found: `roots` need not hold every root of f.
@@ -164,7 +168,7 @@ class FunctionCurveDescription(BaseModel):
         return root_xs
 
     def _check_pieces(self) -> None:
-        """Check that the pieces cover the described x-range without gaps, and that their points lie close enough.
+        """Check that the pieces cover the described x-range without gaps, and that the points of each lie close enough.
 
         Raises:
             ValueError: If a guarantee about the pieces does not hold.
@@ -211,7 +215,15 @@ class FunctionCurveDescription(BaseModel):
     # --------------------------------------------------------------------------
     @classmethod
     def from_x_fun(
-        cls, x_fun: XFun, *, a: float, b: float, c: float, x_start: float, x_end: float, x_resolution: float
+        cls,
+        x_fun: XFun,
+        *,
+        a: float,
+        b: float,
+        c: float,
+        x_start: float | None = None,
+        x_end: float | None = None,
+        x_resolution: float,
     ) -> Self:
         """Return the description of the curve of `x_fun` over the described x-range, without breaks.
 
@@ -230,21 +242,27 @@ class FunctionCurveDescription(BaseModel):
             b: The end of the interval.
             c: The value of ``c`` at which `x_fun` evaluates f; the description records it and does not check it
                 against `x_fun`.
-            x_start: The start of the described x-range.
-            x_end: The end of the described x-range.
+            x_start: The start of the described x-range, which may lie outside the interval; by default `a`.
+            x_end: The end of the described x-range, which may lie outside the interval; by default `b`.
             x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of
                 ``b - a``; above 0 and at most 1.
 
         Raises:
-            ValueError: If `x_start` and `x_end` are not finite with ``x_start < x_end``, or if `x_resolution` does
-                not lie in (0, 1].
+            ValueError: If `x_start` or `x_end` is not finite, or ``x_start >= x_end``, or if `x_resolution` does not
+                lie in (0, 1].
         """
+        if x_start is None:
+            x_start = a
+        if x_end is None:
+            x_end = b
         if not (math.isfinite(x_start) and math.isfinite(x_end) and x_start < x_end):
             raise ValueError(f"The described x-range needs finite x_start < x_end (got {x_start}..{x_end}).")
         elif not 0.0 < x_resolution <= 1.0:
             raise ValueError(f"x_resolution must lie in (0, 1] (got {x_resolution}).")
         else:
-            # The width is divided by the interval's width first, so that over the interval, the ratio is exactly 1.
+            # The described x-range's width is divided by the interval's width first, so that over the interval this
+            # quotient is exactly 1 and the grid has the ceil(1 / x_resolution) intervals of a description of the
+            # interval.
             n_intervals = math.ceil((x_end - x_start) / (b - a) / x_resolution)
             grid_x, grid_y = evaluate_on_even_grid(x_fun, x_min=x_start, x_max=x_end, n_intervals=n_intervals)
             is_finite = np.isfinite(grid_y)

@@ -1,4 +1,4 @@
-"""`describe_function_curve` describes a curve in pieces that cover the interval, the same on every call."""
+"""`describe_function_curve` describes a curve in pieces that cover the described x-range, the same on every call."""
 
 import json
 import math
@@ -71,25 +71,38 @@ def test_describe_gives_the_same_result_on_every_call(cubic):
 
 
 @pytest.mark.parametrize(
-    "is_finite_at, x_resolution, expected_pieces",
+    "is_finite_at, x_resolution, x_start, x_end, expected_pieces",
     [
         (
             lambda x: -0.5 <= x <= 0.0,
             0.125,
+            None,
+            None,
             (
                 NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=-0.5),
                 FiniteFunctionCurvePiece(x=(-0.5, -0.25, 0.0), y=(-0.5, -0.25, 0.0)),
                 NonFiniteFunctionCurvePiece(x_start=0.0, x_end=1.0),
             ),
         ),
-        (lambda x: False, 0.5, (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)),
+        (lambda x: False, 0.5, None, None, (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)),
+        (  # outside the interval
+            lambda x: -1.0 <= x <= 1.0,
+            0.25,
+            -2.0,
+            2.0,
+            (
+                NonFiniteFunctionCurvePiece(x_start=-2.0, x_end=-1.0),
+                FiniteFunctionCurvePiece(x=(-1.0, -0.5, 0.0, 0.5, 1.0), y=(-1.0, -0.5, 0.0, 0.5, 1.0)),
+                NonFiniteFunctionCurvePiece(x_start=1.0, x_end=2.0),
+            ),
+        ),
     ],
 )
 def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
-    is_finite_at, x_resolution, expected_pieces
+    is_finite_at, x_resolution, x_start, x_end, expected_pieces
 ):
     """A run of x-values where f raises or is not finite becomes a non-finite piece, which ends at a finite point,
-    or at a or b."""
+    or at an end of the described x-range."""
     # --- arrange ----------------------
     problem = _ProblemWithNonFiniteStretches(is_finite_at=is_finite_at)
 
@@ -97,6 +110,8 @@ def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
     description = describe_function_curve(
         problem,  # ty: ignore[invalid-argument-type]
         c=0.0,
+        x_start=x_start,
+        x_end=x_end,
         x_resolution=x_resolution,
     )
 
@@ -176,8 +191,7 @@ def test_describe_refuses_both_or_neither_of_c_and_mc_tuple_index(cubic, c, mc_t
 
 @pytest.mark.parametrize("x_start, x_end, expected_x_range", [(-3.0, 3.0, (-3.0, 3.0)), (0.0, None, (0.0, 2.0))])
 def test_describe_covers_the_described_x_range(cubic, x_start, x_end, expected_x_range):
-    """The pieces cover the described x-range, an end left out defaults to the interval's, the points lie at most
-    `x_resolution` times the interval's width apart, and the interval stays as it is."""
+    """The pieces cover the described x-range, by default the interval, with steps scaled to the interval's width."""
     # --- act --------------------------
     description = describe_function_curve(cubic, c=0.5, x_start=x_start, x_end=x_end, x_resolution=0.01)
 
@@ -187,28 +201,6 @@ def test_describe_covers_the_described_x_range(cubic, x_start, x_end, expected_x
     assert (piece.x_start, piece.x_end) == expected_x_range
     assert np.max(np.diff(piece.x)) <= 0.01 * 4.0 * (1.0 + 1e-9)
     assert (description.a, description.b) == (-2.0, 2.0)
-
-
-def test_describe_makes_a_stretch_outside_the_interval_without_finite_values_a_non_finite_piece():
-    """Where f is not finite or raises outside the interval, the description gets a non-finite piece there."""
-    # --- arrange ----------------------
-    problem = _ProblemWithNonFiniteStretches(is_finite_at=lambda x: -1.0 <= x <= 1.0)
-
-    # --- act --------------------------
-    description = describe_function_curve(
-        problem,  # ty: ignore[invalid-argument-type]
-        c=0.0,
-        x_start=-2.0,
-        x_end=2.0,
-        x_resolution=0.25,
-    )
-
-    # --- assert -----------------------
-    assert description.pieces == (
-        NonFiniteFunctionCurvePiece(x_start=-2.0, x_end=-1.0),
-        FiniteFunctionCurvePiece(x=(-1.0, -0.5, 0.0, 0.5, 1.0), y=(-1.0, -0.5, 0.0, 0.5, 1.0)),
-        NonFiniteFunctionCurvePiece(x_start=1.0, x_end=2.0),
-    )
 
 
 @pytest.mark.parametrize("x_start, x_end", [(1.0, 1.0), (1.0, -1.0), (-math.inf, 1.0), (0.0, math.nan)])
