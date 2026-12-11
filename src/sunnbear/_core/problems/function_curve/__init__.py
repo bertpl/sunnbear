@@ -1,4 +1,4 @@
-"""This package describes a test problem's curve at 1 value of c, as pieces and the breaks between them.
+"""This package describes a test problem's curve at 1 value of c, as pieces, the breaks between them, and its roots.
 
 `describe_function_curve` evaluates the curve and returns a `FunctionCurveDescription`. The public module
 `sunnbear.inspect.problems` re-exports this package's names, and its docstring describes each of them.

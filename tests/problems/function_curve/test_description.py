@@ -27,6 +27,12 @@ def _jump(x: float) -> FunctionCurveBreak:
     return FunctionCurveBreak(x=x, kind=FunctionCurveBreakKind.JUMP)
 
 
+def _finite_with_y(*y: float) -> FiniteFunctionCurvePiece:
+    """Return a finite piece on ``[0, 2]`` with evenly spaced x-values and the values `y` of f."""
+    n_intervals = len(y) - 1
+    return FiniteFunctionCurvePiece(x=tuple(2.0 * idx / n_intervals for idx in range(len(y))), y=y)
+
+
 def _description(pieces, breaks=(), x_resolution: float = 0.5, b: float = 2.0) -> FunctionCurveDescription:
     """Return a description on ``[0, b]`` at ``c = 0``; with b = 2, `x_resolution` 0.5 allows steps of up to 1."""
     return FunctionCurveDescription(a=0.0, b=b, c=0.0, x_resolution=x_resolution, pieces=pieces, breaks=breaks)
@@ -90,3 +96,45 @@ def test_non_finite_piece_refuses_reversed_ends():
     # --- act / assert -----------------
     with pytest.raises(ValidationError, match="x_start < x_end"):
         _non_finite(1.0, 0.5)
+
+
+@pytest.mark.parametrize(
+    "pieces, expected_root_xs",
+    [
+        ((_finite_with_y(-1.0, 3.0, 3.0),), (0.25,)),  # where the line between 2 consecutive points crosses 0
+        ((_finite_with_y(-1.0, 0.0, 1.0),), (1.0,)),  # an exact 0 between values of opposite signs
+        ((_finite_with_y(1.0, 0.0, 1.0),), ()),  # an exact 0 between values of the same sign
+        ((_finite_with_y(-1.0, 0.0, 0.0, 1.0, 1.0),), (0.75,)),  # the middle of a run of exact zeros
+        ((_finite_with_y(0.0, 1.0, 1.0),), (0.0,)),  # an exact 0 at a
+        ((_finite_with_y(1.0, 1.0, 0.0),), (2.0,)),  # an exact 0 at b
+        ((_finite_with_y(1.0, 2.0, 3.0),), ()),
+        ((_finite_with_y(-1.0, 1.0, -1.0, 1.0, -1.0),), (0.25, 0.75, 1.25, 1.75)),
+        ((_finite_with_y(-1e308, 1e308, 1e308),), (0.5,)),  # the difference of the 2 values overflows
+        (
+            (_finite_with_y(-1e-320, 1e-320, 1e-320),),
+            (0.5,),
+        ),  # a sign test by the product of the 2 values would underflow to 0
+        (  # f has no value on a non-finite piece, so a sign change across it is no root
+            (
+                FiniteFunctionCurvePiece(x=(0.0, 0.5), y=(-1.0, -1.0)),
+                _non_finite(0.5, 1.5),
+                FiniteFunctionCurvePiece(x=(1.5, 2.0), y=(1.0, 1.0)),
+            ),
+            (),
+        ),
+    ],
+)
+def test_roots_are_the_sign_changes_within_a_finite_piece(pieces, expected_root_xs):
+    """Each case's roots follow the rules of `FunctionCurveDescription.roots`."""
+    # --- act --------------------------
+    description = _description(pieces=pieces)
+
+    # --- assert -----------------------
+    assert description.roots == expected_root_xs
+
+
+def test_description_refuses_input_that_is_not_a_mapping():
+    """Input that is not a mapping of fields, such as a JSON list, raises `ValidationError`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValidationError, match="valid dictionary"):
+        FunctionCurveDescription.model_validate([1.0, 2.0])

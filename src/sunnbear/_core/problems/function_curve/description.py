@@ -1,11 +1,11 @@
-"""`FunctionCurveDescription` describes a test problem's curve at 1 value of c, in pieces and breaks."""
+"""`FunctionCurveDescription` describes a test problem's curve at 1 value of c, in pieces, breaks and roots."""
 
 import itertools
 import math
 from typing import Self
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, computed_field, model_validator
 
 from sunnbear._core.problems.core import XFun
 from sunnbear._core.utils.even_grid import evaluate_on_even_grid
@@ -34,6 +34,9 @@ class FunctionCurveDescription(BaseModel):
     - exactly 1 break lies between 2 consecutive finite pieces, at most `x_resolution` from each of them, and none lies
       beside a non-finite piece; so a plot that joins the consecutive points of each finite piece with lines never
       draws a line across a break.
+
+    Its roots are computed from its pieces, by the rules of `roots`, so they need no check; a `roots` key in the input
+    is ignored, so that a dumped description can be read back.
 
     Attributes:
         a: The start of the test problem's interval.
@@ -72,6 +75,52 @@ class FunctionCurveDescription(BaseModel):
             self._check_breaks()
             return self
 
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_dumped_roots(cls, data: object) -> object:
+        """Drop the key ``roots`` from the input, so that a dumped description can be read back.
+
+        The model forbids extra keys, and pydantic counts the computed field `roots` in the input as one. The roots are
+        computed again from the pieces.
+        """
+        if isinstance(data, dict) and "roots" in data:
+            return {key: value for key, value in data.items() if key != "roots"}
+        else:
+            return data
+
+    # --------------------------------------------------------------------------
+    #  Roots
+    # --------------------------------------------------------------------------
+    @computed_field
+    @property
+    def roots(self) -> tuple[float, ...]:
+        """Return the roots of the curve, in ascending order of x: the x-values where f changes sign.
+
+        A root is a change of f's sign, because a bracketing solver finds only such a root; an x-value where f is
+        exactly 0 but has the same sign on both sides is no root.
+
+        Within each finite piece, 1 root lies between each pair of points where f has opposite signs, if f is exactly 0
+        at every point between the 2 points of that pair:
+
+        - between 2 consecutive points, the root lies where the straight line between them crosses 0, so a plot that
+          joins the points with straight lines passes through it;
+        - across a run of consecutive points where f is exactly 0, the root lies in the middle of that run, which for
+          a run of 1 point is that point.
+
+        If f is exactly 0 at `a` or at `b`, that bound is a root, because a bracketing interval with f exactly 0 at a
+        bound holds a root at that bound. A sign change across a non-finite piece is no root, because f has no value
+        there.
+
+        When 2 roots of f lie between the same 2 consecutive points, f has the same sign at both points, so neither
+        root is found: `roots` need not hold every root of f.
+        """
+        return tuple(
+            root_x
+            for piece in self.pieces
+            if isinstance(piece, FiniteFunctionCurvePiece)
+            for root_x in self._find_roots_in_piece(piece)
+        )
+
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
@@ -82,6 +131,27 @@ class FunctionCurveDescription(BaseModel):
         The distance includes the margin `_STEP_ROUNDING_REL_TOL` for rounding.
         """
         return self.x_resolution * (self.b - self.a) * (1.0 + _STEP_ROUNDING_REL_TOL)
+
+    def _find_roots_in_piece(self, piece: FiniteFunctionCurvePiece) -> list[float]:
+        """Return the x-values of the roots in the finite piece `piece`, in ascending order, by the rules of `roots`."""
+        x, y = piece.x, piece.y
+        root_xs: list[float] = []
+        if y[0] == 0.0 and piece.x_start == self.a:
+            root_xs.append(self.a)
+        signs = np.sign(y)
+        nonzero_idxs = np.flatnonzero(signs != 0.0).tolist()
+        for left_idx, right_idx in itertools.pairwise(nonzero_idxs):
+            if signs[left_idx] != signs[right_idx]:
+                if right_idx == left_idx + 1:
+                    # The line between the 2 points crosses 0 at this fraction of the way from the left point. The
+                    # fraction is computed from the ratio of the 2 values, because their difference can overflow.
+                    fraction = 1.0 / (1.0 + abs(y[right_idx] / y[left_idx]))
+                    root_xs.append(x[left_idx] + fraction * (x[right_idx] - x[left_idx]))
+                else:
+                    root_xs.append(0.5 * (x[left_idx + 1] + x[right_idx - 1]))
+        if y[-1] == 0.0 and piece.x_end == self.b:
+            root_xs.append(self.b)
+        return root_xs
 
     def _check_pieces(self) -> None:
         """Check that the pieces cover the interval without gaps, and that each finite piece's points lie close enough.

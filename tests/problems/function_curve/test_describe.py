@@ -117,6 +117,33 @@ def test_description_writes_each_piece_s_kind_to_json_and_reads_it_back():
     assert FunctionCurveDescription.model_validate_json(json_text) == description
 
 
+def test_describe_finds_the_root_of_the_cubic(cubic):
+    """The cubic at c = 0.5 has 1 found root, and f changes sign between 1 grid step below and 1 grid step above it."""
+    # --- arrange ----------------------
+    f = cubic.build_x_fun(0.5)
+
+    # --- act --------------------------
+    description = describe_function_curve(cubic, c=0.5, x_resolution=0.001)
+
+    # --- assert -----------------------
+    step = 0.001 * (description.b - description.a)  # the largest distance between 2 consecutive points
+    (root_x,) = description.roots
+    assert f(root_x - step) < 0.0 < f(root_x + step)
+
+
+def test_description_writes_its_roots_to_json_and_reads_them_back(cubic):
+    """The JSON of a description holds its roots, and reading it back computes the same roots again."""
+    # --- arrange ----------------------
+    description = describe_function_curve(cubic, c=0.5, x_resolution=0.01)
+
+    # --- act --------------------------
+    json_text = description.model_dump_json()
+
+    # --- assert -----------------------
+    assert tuple(json.loads(json_text)["roots"]) == description.roots
+    assert FunctionCurveDescription.model_validate_json(json_text) == description
+
+
 @pytest.mark.parametrize("x_resolution", [0.0, -0.1, 1.5])
 def test_describe_refuses_an_x_resolution_outside_its_range(cubic, x_resolution):
     """An `x_resolution` outside (0, 1] raises `ValueError`."""

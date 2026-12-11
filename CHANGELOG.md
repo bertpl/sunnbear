@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the roots of a test problem's curve, where its function changes sign, to `FunctionCurveDescription`
+
 ### Changed
 
 ### Deprecated
