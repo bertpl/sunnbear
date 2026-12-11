@@ -36,7 +36,8 @@ class FunctionCurveDescription(BaseModel):
       beside a non-finite piece; so a plot that joins the consecutive points of each finite piece with lines never
       draws a line across a break.
 
-    Its roots are computed from its pieces, by the rules of `roots`, so they need no check.
+    Its roots are computed from its pieces, by the rules of `roots`, so they need no check; a `roots` key in the input
+    is ignored, so that a dumped description can be read back.
 
     Attributes:
         a: The start of the test problem's interval.
@@ -99,8 +100,8 @@ class FunctionCurveDescription(BaseModel):
         A root is a change of f's sign, because a bracketing solver finds only such a root; an x-value where f is
         exactly 0 but has the same sign on both sides is no root.
 
-        Within each finite piece, 1 root lies between each 2 points where f has opposite signs and f is exactly 0 at
-        every point between them:
+        Within each finite piece, 1 root lies between each pair of points where f has opposite signs, if f is exactly 0
+        at every point between the 2 points of that pair:
 
         - between 2 consecutive points, the root lies where the straight line between them crosses 0, so a plot that
           joins the points with straight lines passes through it;

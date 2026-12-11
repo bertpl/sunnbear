@@ -18,8 +18,10 @@ def describe_function_curve(problem: TestProblem, *, c: float, x_resolution: flo
 
     `describe_function_curve` does not search for breaks, so the result holds none. A pole or a jump of f then lies
     between 2 consecutive points of a finite piece, and a plot that joins those 2 points with a line draws that line
-    across the pole or the jump. Where f changes sign across such a pole or jump, the result's `roots` holds a root
-    there, as a bracketing solver converges to it.
+    across the pole or the jump.
+
+    Where f changes sign across such a pole or jump, the result's `roots` holds a root there, because a bracketing
+    solver converges to that sign change as it does to a root.
 
     Where the points lie is not part of the result's guarantees: a caller must not assume that they are evenly spaced.
 
