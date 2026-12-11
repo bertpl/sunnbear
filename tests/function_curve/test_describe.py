@@ -172,3 +172,48 @@ def test_describe_refuses_both_or_neither_of_c_and_mc_tuple_index(cubic, c, mc_t
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="exactly 1 of c and mc_tuple_index"):
         describe_function_curve(cubic, c=c, mc_tuple_index=mc_tuple_index, x_resolution=0.01)
+
+
+@pytest.mark.parametrize("x_start, x_end, expected_x_range", [(-3.0, 3.0, (-3.0, 3.0)), (0.0, None, (0.0, 2.0))])
+def test_describe_covers_the_described_x_range(cubic, x_start, x_end, expected_x_range):
+    """The pieces cover the described x-range, an end left out defaults to the interval's, the points lie at most
+    `x_resolution` times the interval's width apart, and the interval stays as it is."""
+    # --- act --------------------------
+    description = describe_function_curve(cubic, c=0.5, x_start=x_start, x_end=x_end, x_resolution=0.01)
+
+    # --- assert -----------------------
+    (piece,) = description.pieces
+    assert (description.x_start, description.x_end) == expected_x_range
+    assert (piece.x_start, piece.x_end) == expected_x_range
+    assert np.max(np.diff(piece.x)) <= 0.01 * 4.0 * (1.0 + 1e-9)
+    assert (description.a, description.b) == (-2.0, 2.0)
+
+
+def test_describe_makes_a_stretch_outside_the_interval_without_finite_values_a_non_finite_piece():
+    """Where f is not finite or raises outside the interval, the description gets a non-finite piece there."""
+    # --- arrange ----------------------
+    problem = _ProblemWithNonFiniteStretches(is_finite_at=lambda x: -1.0 <= x <= 1.0)
+
+    # --- act --------------------------
+    description = describe_function_curve(
+        problem,  # ty: ignore[invalid-argument-type]
+        c=0.0,
+        x_start=-2.0,
+        x_end=2.0,
+        x_resolution=0.25,
+    )
+
+    # --- assert -----------------------
+    assert description.pieces == (
+        NonFiniteFunctionCurvePiece(x_start=-2.0, x_end=-1.0),
+        FiniteFunctionCurvePiece(x=(-1.0, -0.5, 0.0, 0.5, 1.0), y=(-1.0, -0.5, 0.0, 0.5, 1.0)),
+        NonFiniteFunctionCurvePiece(x_start=1.0, x_end=2.0),
+    )
+
+
+@pytest.mark.parametrize("x_start, x_end", [(1.0, 1.0), (1.0, -1.0), (-math.inf, 1.0), (0.0, math.nan)])
+def test_describe_refuses_a_described_x_range_that_is_not_finite_or_does_not_ascend(cubic, x_start, x_end):
+    """Ends of the described x-range that are not finite, or that do not ascend, raise `ValueError`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="x_start < x_end"):
+        describe_function_curve(cubic, c=0.0, x_start=x_start, x_end=x_end, x_resolution=0.01)

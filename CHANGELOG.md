@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `mc_tuple_index` to `describe_function_curve`, to describe a test problem's curve at the c that a benchmark run uses for that MC tuple
+- Add `x_start` and `x_end` to `describe_function_curve`, to describe a test problem's curve over another x-range than its interval
 
 ### Changed
 
