@@ -1,12 +1,21 @@
 """`describe_function_curve` describes a test problem's curve at 1 value of c: its pieces, breaks and roots."""
 
+from sunnbear._core.benchmark.protocol import compute_c_of_mc_tuple
 from sunnbear._core.problems.core import TestProblem
 
 from .description import FunctionCurveDescription
 
 
-def describe_function_curve(problem: TestProblem, *, c: float, x_resolution: float) -> FunctionCurveDescription:
-    """Return the description of `problem`'s curve at `c` over its interval: its pieces, breaks and roots.
+def describe_function_curve(
+    problem: TestProblem, *, c: float | None = None, mc_tuple_index: int | None = None, x_resolution: float
+) -> FunctionCurveDescription:
+    """Return the description of `problem`'s curve at 1 value of ``c`` over its interval: its pieces, breaks and roots.
+
+    The value of ``c`` is named in 1 of 2 ways, and exactly 1 of `c` and `mc_tuple_index` must be given:
+
+    - `c` gives the value itself;
+    - `mc_tuple_index` names a tuple of the shipped Monte Carlo tuple set, and the curve is described at the ``c`` that
+      a benchmark run uses for that tuple, the exact float at which the run's solve evaluates f.
 
     The result meets the guarantees that `FunctionCurveDescription` checks, among them:
 
@@ -28,12 +37,23 @@ def describe_function_curve(problem: TestProblem, *, c: float, x_resolution: flo
     Args:
         problem: The test problem whose curve is described.
         c: The value of ``c``; it may lie outside the test problem's c-range.
+        mc_tuple_index: The index of a tuple of the shipped tuple set, counted from 0 in the order of its largest size;
+            each size is a prefix of the next, so the index names the same tuple at every size. The ``c`` of that tuple
+            lies within the test problem's c-range, and the result's `c` holds it.
         x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of the width
             of the test problem's interval; above 0 and at most 1.
 
     Raises:
-        ValueError: If `x_resolution` does not lie in (0, 1].
+        ValueError: If both or neither of `c` and `mc_tuple_index` are given, if `mc_tuple_index` lies outside the
+            largest size of the shipped tuple set (a negative index does not count from the end), or if
+            `x_resolution` does not lie in (0, 1].
     """
+    if c is not None and mc_tuple_index is None:
+        c_value = c
+    elif c is None and mc_tuple_index is not None:
+        c_value = compute_c_of_mc_tuple(c_range=problem.c_range, mc_tuple_index=mc_tuple_index)
+    else:
+        raise ValueError("Give exactly 1 of c and mc_tuple_index.")
     return FunctionCurveDescription.from_x_fun(
-        problem.build_x_fun(c), a=problem.a, b=problem.b, c=c, x_resolution=x_resolution
+        problem.build_x_fun(c_value), a=problem.a, b=problem.b, c=c_value, x_resolution=x_resolution
     )

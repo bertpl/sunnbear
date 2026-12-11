@@ -6,6 +6,7 @@ import math
 import numpy as np
 import pytest
 
+from sunnbear._core.benchmark.protocol import compute_c_of_mc_tuple
 from sunnbear._core.function_curve import (
     FiniteFunctionCurvePiece,
     FunctionCurveDescription,
@@ -150,3 +151,24 @@ def test_describe_refuses_an_x_resolution_outside_its_range(cubic, x_resolution)
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="x_resolution"):
         describe_function_curve(cubic, c=0.0, x_resolution=x_resolution)
+
+
+def test_describe_at_an_mc_tuple_index_uses_the_c_of_that_tuple(cubic):
+    """At an MC tuple index, the curve is described at the c of that tuple, which the result's c holds."""
+    # --- arrange ----------------------
+    c = compute_c_of_mc_tuple(c_range=cubic.c_range, mc_tuple_index=517)
+
+    # --- act --------------------------
+    description = describe_function_curve(cubic, mc_tuple_index=517, x_resolution=0.01)
+
+    # --- assert -----------------------
+    assert description == describe_function_curve(cubic, c=c, x_resolution=0.01)
+    assert description.c == c
+
+
+@pytest.mark.parametrize("c, mc_tuple_index", [(None, None), (0.0, 0)])
+def test_describe_refuses_both_or_neither_of_c_and_mc_tuple_index(cubic, c, mc_tuple_index):
+    """Giving both or neither of `c` and `mc_tuple_index` raises `ValueError`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="exactly 1 of c and mc_tuple_index"):
+        describe_function_curve(cubic, c=c, mc_tuple_index=mc_tuple_index, x_resolution=0.01)
