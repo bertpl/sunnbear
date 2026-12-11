@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from sunnbear._core.problems.function_curve import (
+from sunnbear._core.function_curve import (
     FiniteFunctionCurvePiece,
     FunctionCurveBreak,
     FunctionCurveBreakKind,

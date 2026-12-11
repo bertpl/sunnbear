@@ -11,7 +11,7 @@
 What the description guarantees is described in the docstring of `FunctionCurveDescription`.
 """
 
-from sunnbear._core.problems.function_curve import (
+from sunnbear._core.function_curve import (
     FiniteFunctionCurvePiece,
     FunctionCurveBreak,
     FunctionCurveBreakKind,
