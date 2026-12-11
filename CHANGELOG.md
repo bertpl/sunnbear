@@ -5,23 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.38 (2026-12-11)
 
 ### Added
 
 - Add the roots of a test problem's curve, where its function changes sign, to `FunctionCurveDescription`
 
-### Changed
-
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Fix the citations of 24 publications of the published test problems, which changes 6 of their citation keys
-
-### Security
 
 ## 0.4.37 (2026-12-11)
 
