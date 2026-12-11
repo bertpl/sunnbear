@@ -14,8 +14,8 @@ def describe_function_curve(
     The value of ``c`` is named in 1 of 2 ways, and exactly 1 of `c` and `mc_tuple_index` must be given:
 
     - `c` gives the value itself;
-    - `mc_tuple_index` names a tuple of the shipped Monte Carlo tuple set, and the curve is described at the ``c`` that
-      a benchmark run uses for that tuple, the exact float at which the run's solve evaluates f.
+    - `mc_tuple_index` names a tuple of the shipped Monte Carlo tuple set, and the curve is described at a benchmark
+      run's ``c`` for that tuple: the exact float at which the run evaluates f when it solves that tuple.
 
     The result meets the guarantees that `FunctionCurveDescription` checks, among them:
 
@@ -37,16 +37,20 @@ def describe_function_curve(
     Args:
         problem: The test problem whose curve is described.
         c: The value of ``c``; it may lie outside the test problem's c-range.
-        mc_tuple_index: The index of a tuple of the shipped tuple set, counted from 0 in the order of its largest size;
-            each size is a prefix of the next, so the index names the same tuple at every size. The ``c`` of that tuple
-            lies within the test problem's c-range, and the result's `c` holds it.
+        mc_tuple_index: The index of a tuple of the shipped tuple set. That set comes in several sizes, and the
+            tuples of each size are the first tuples of the next size, so the index names the same tuple at every
+            size; it counts from 0 in the order of the tuples of the largest size. The ``c`` of that tuple lies within
+            the test problem's c-range and is the result's `c`.
         x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of the width
             of the test problem's interval; above 0 and at most 1.
 
     Raises:
-        ValueError: If both or neither of `c` and `mc_tuple_index` are given, if `mc_tuple_index` lies outside the
-            largest size of the shipped tuple set (a negative index does not count from the end), or if
-            `x_resolution` does not lie in (0, 1].
+        ValueError: If any of these holds:
+
+            - both or neither of `c` and `mc_tuple_index` are given;
+            - `mc_tuple_index` is negative or not below the largest size of the shipped tuple set; a negative index
+              does not count from the end;
+            - `x_resolution` does not lie in (0, 1].
     """
     if c is not None and mc_tuple_index is None:
         c_value = c

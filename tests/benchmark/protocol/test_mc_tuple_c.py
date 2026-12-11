@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import CRange
 
 @pytest.mark.parametrize("mc_tuple_index", [0, 1, 517, 1023])
 def test_the_c_of_a_tuple_is_the_c_of_its_solve_in_a_benchmark_run(mc_tuple_index):
-    """The c at an index is exactly the c that `MCSolveSettings` gives the solve of that tuple."""
+    """The c at an index is exactly the c that `MCSolveSettings` gives that tuple."""
     # --- arrange ----------------------
     c_range = CRange(c_min=-0.3, c_max=1.7)
     mc_solve_settings = MCSolveSettings(

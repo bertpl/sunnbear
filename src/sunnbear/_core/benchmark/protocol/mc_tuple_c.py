@@ -1,4 +1,4 @@
-"""`compute_c_of_mc_tuple` returns the ``c`` that a benchmark run uses for 1 tuple of the shipped MC tuple set."""
+"""`compute_c_of_mc_tuple` returns a benchmark run's ``c`` for 1 tuple of the shipped Monte Carlo tuple set."""
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.problems.core import CRange
@@ -10,20 +10,22 @@ from .mc_solve_settings import MCSolveSettings
 #  compute_c_of_mc_tuple
 # ==================================================================================================
 def compute_c_of_mc_tuple(*, c_range: CRange, mc_tuple_index: int) -> float:
-    """Return the ``c`` that a benchmark run uses for the tuple at `mc_tuple_index` of the shipped tuple set.
+    """Return a benchmark run's ``c`` for the tuple at `mc_tuple_index` of the shipped tuple set.
 
-    `mc_tuple_index` counts from 0 in the order of the largest size of the shipped tuple set. Each size is a prefix of
-    the next, so the index names the same tuple at every size.
+    The shipped tuple set comes in several sizes, and the tuples of each size are the first tuples of the next size, so
+    an index names the same tuple at every size. `mc_tuple_index` counts from 0 in the order of the tuples of the
+    largest size.
 
-    The ``v`` of every tuple of the largest size is mapped onto `c_range` with `MCSolveSettings.map_v_onto_c_range`, as
-    a benchmark run maps them, so the result is the exact float at which the run's solve of that tuple evaluates f.
+    The result is the exact float at which a benchmark run evaluates f when it solves that tuple, because the tuple's
+    ``v``, which sets its ``c``, is mapped onto `c_range` with `MCSolveSettings.map_v_onto_c_range`, as the run maps it.
 
     Args:
-        c_range: The c-range of the test problem.
+        c_range: The c-range of the test problem, onto which the tuple's ``v`` is mapped.
         mc_tuple_index: The index of the tuple; at least 0 and below the largest size.
 
     Raises:
-        ValueError: If `mc_tuple_index` lies outside that range; a negative index does not count from the end.
+        ValueError: If `mc_tuple_index` is negative or not below the largest size; a negative index does not count
+            from the end.
     """
     largest_size = max(MCTuplesSize)
     if not 0 <= mc_tuple_index < largest_size:

@@ -5,7 +5,7 @@
   `DEFAULT_N_BISECTION_FEVALS`; the budget is `MAX_FEVALS_FACTOR` times `n_bisection_fevals`;
 - `MCSolveSettings` maps the tuples of a Monte Carlo tuple set onto the `xtol` and the ``c`` of a test problem's
   solves, with ``c`` within the test problem's `CRange`, and gives those solves their evaluation budget;
-- `compute_c_of_mc_tuple` returns the ``c`` of 1 tuple of the shipped tuple set, named by its index, as a run maps it;
+- `compute_c_of_mc_tuple` returns a benchmark run's ``c`` for 1 tuple of the shipped tuple set, named by its index;
 - `derive_seed` derives a seed per `SeedPurpose`, test problem and Monte Carlo sample from a root seed;
 - `is_solution_correct` judges whether a solver's answer lies within `xtol` of a root.
 """
