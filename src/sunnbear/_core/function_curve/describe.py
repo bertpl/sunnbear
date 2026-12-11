@@ -15,7 +15,7 @@ def describe_function_curve(
 
     - `c` gives the value itself;
     - `mc_tuple_index` names a tuple of the shipped Monte Carlo tuple set, and the curve is described at a benchmark
-      run's ``c`` for that tuple: the exact float at which the run evaluates f when it solves that tuple.
+      run's ``c`` for that tuple: the exact value of ``c`` with which the run evaluates f in its solve for that tuple.
 
     The result meets the guarantees that `FunctionCurveDescription` checks, among them:
 
@@ -37,10 +37,9 @@ def describe_function_curve(
     Args:
         problem: The test problem whose curve is described.
         c: The value of ``c``; it may lie outside the test problem's c-range.
-        mc_tuple_index: The index of a tuple of the shipped tuple set. That set comes in several sizes, and the
-            tuples of each size are the first tuples of the next size, so the index names the same tuple at every
-            size; it counts from 0 in the order of the tuples of the largest size. The ``c`` of that tuple lies within
-            the test problem's c-range and is the result's `c`.
+        mc_tuple_index: The index of a tuple of the shipped tuple set, counting from 0 in the order of the tuples of
+            its largest size in `MCTuplesSize`; each size holds the first tuples of the next, so the index names the
+            same tuple at every size. The tuple's ``c`` lies within `problem`'s c-range.
         x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of the width
             of the test problem's interval; above 0 and at most 1.
 
