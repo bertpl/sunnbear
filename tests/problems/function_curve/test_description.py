@@ -27,7 +27,7 @@ def _jump(x: float) -> FunctionCurveBreak:
     return FunctionCurveBreak(x=x, kind=FunctionCurveBreakKind.JUMP)
 
 
-def _curve(*y: float) -> FiniteFunctionCurvePiece:
+def _finite_with_values(*y: float) -> FiniteFunctionCurvePiece:
     """Return a finite piece on ``[0, 2]`` with evenly spaced x-values and the values `y` of f."""
     n_intervals = len(y) - 1
     return FiniteFunctionCurvePiece(x=tuple(2.0 * idx / n_intervals for idx in range(len(y))), y=y)
@@ -101,16 +101,19 @@ def test_non_finite_piece_refuses_reversed_ends():
 @pytest.mark.parametrize(
     "pieces, expected_root_xs",
     [
-        ((_curve(-1.0, 3.0, 3.0),), (0.25,)),  # where the line between 2 consecutive points crosses 0
-        ((_curve(-1.0, 0.0, 1.0),), (1.0,)),  # an exact 0 between values of opposite signs
-        ((_curve(1.0, 0.0, 1.0),), ()),  # an exact 0 between values of the same sign
-        ((_curve(-1.0, 0.0, 0.0, 1.0, 1.0),), (0.75,)),  # the middle of a run of exact zeros
-        ((_curve(0.0, 1.0, 1.0),), (0.0,)),  # an exact 0 at a
-        ((_curve(1.0, 1.0, 0.0),), (2.0,)),  # an exact 0 at b
-        ((_curve(1.0, 2.0, 3.0),), ()),
-        ((_curve(-1.0, 1.0, -1.0, 1.0, -1.0),), (0.25, 0.75, 1.25, 1.75)),
-        ((_curve(-1e308, 1e308, 1e308),), (0.5,)),  # the difference of the 2 values overflows
-        ((_curve(-1e-320, 1e-320, 1e-320),), (0.5,)),  # the product of the 2 values underflows
+        ((_finite_with_values(-1.0, 3.0, 3.0),), (0.25,)),  # where the line between 2 consecutive points crosses 0
+        ((_finite_with_values(-1.0, 0.0, 1.0),), (1.0,)),  # an exact 0 between values of opposite signs
+        ((_finite_with_values(1.0, 0.0, 1.0),), ()),  # an exact 0 between values of the same sign
+        ((_finite_with_values(-1.0, 0.0, 0.0, 1.0, 1.0),), (0.75,)),  # the middle of a run of exact zeros
+        ((_finite_with_values(0.0, 1.0, 1.0),), (0.0,)),  # an exact 0 at a
+        ((_finite_with_values(1.0, 1.0, 0.0),), (2.0,)),  # an exact 0 at b
+        ((_finite_with_values(1.0, 2.0, 3.0),), ()),
+        ((_finite_with_values(-1.0, 1.0, -1.0, 1.0, -1.0),), (0.25, 0.75, 1.25, 1.75)),
+        ((_finite_with_values(-1e308, 1e308, 1e308),), (0.5,)),  # the difference of the 2 values overflows
+        (
+            (_finite_with_values(-1e-320, 1e-320, 1e-320),),
+            (0.5,),
+        ),  # a sign test by the product of the 2 values would underflow to 0
         (  # f has no value on a non-finite piece, so a sign change across it is no root
             (
                 FiniteFunctionCurvePiece(x=(0.0, 0.5), y=(-1.0, -1.0)),
@@ -122,8 +125,7 @@ def test_non_finite_piece_refuses_reversed_ends():
     ],
 )
 def test_roots_are_the_sign_changes_within_a_finite_piece(pieces, expected_root_xs):
-    """Each sign change of f within a finite piece is 1 root, an exact 0 at a or b is a root at that bound, and a sign
-    change across a non-finite piece is none."""
+    """Each case's roots follow the rules of `FunctionCurveDescription.roots`."""
     # --- act --------------------------
     description = _description(pieces=pieces)
 

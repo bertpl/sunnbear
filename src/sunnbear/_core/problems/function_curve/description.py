@@ -36,7 +36,7 @@ class FunctionCurveDescription(BaseModel):
       beside a non-finite piece; so a plot that joins the consecutive points of each finite piece with lines never
       draws a line across a break.
 
-    Its roots are computed from its pieces, by the rules that `roots` states, so they need no check.
+    Its roots are computed from its pieces, by the rules of `roots`, so they need no check.
 
     Attributes:
         a: The start of the test problem's interval.
@@ -80,7 +80,8 @@ class FunctionCurveDescription(BaseModel):
     def _drop_dumped_roots(cls, data: object) -> object:
         """Drop the key ``roots`` from the input, so that a dumped description can be read back.
 
-        `roots` is computed from the pieces, so the roots of a dump are computed again, not read.
+        The model forbids extra keys, and pydantic counts the computed field `roots` in the input as one. The roots are
+        computed again from the pieces.
         """
         if isinstance(data, dict) and "roots" in data:
             return {key: value for key, value in data.items() if key != "roots"}
@@ -96,20 +97,22 @@ class FunctionCurveDescription(BaseModel):
         """Return the roots of the curve, in ascending order of x: the x-values where f changes sign.
 
         A root is a change of f's sign, because a bracketing solver finds only such a root; an x-value where f is
-        exactly 0 but has the same sign on both sides is no root. Within each finite piece, each sign change between
-        2 points with nonzero values of f, with only points where f is exactly 0 between them, is 1 root:
+        exactly 0 but has the same sign on both sides is no root.
 
-        - between 2 consecutive points, the root lies where the straight line between them crosses 0, so it lies on
-          the curve that a plot draws;
+        Within each finite piece, 1 root lies between each 2 points where f has opposite signs and f is exactly 0 at
+        every point between them:
+
+        - between 2 consecutive points, the root lies where the straight line between them crosses 0, so a plot that
+          joins the points with straight lines passes through it;
         - across a run of consecutive points where f is exactly 0, the root lies in the middle of that run, which for
           a run of 1 point is that point.
 
-        A run of points where f is exactly 0 at `a` or at `b` is a root at that bound, as a bracketing interval whose
-        bound has the value 0 holds a root there. A sign change across a non-finite piece is no root, because f has
-        no value there.
+        If f is exactly 0 at `a` or at `b`, that bound is a root, because a bracketing interval with f exactly 0 at a
+        bound holds a root at that bound. A sign change across a non-finite piece is no root, because f has no value
+        there.
 
-        Every sign change between 2 consecutive points of a finite piece is reported, but 2 roots that lie closer
-        together than 2 consecutive points can go unseen, so the roots need not be every root of the function.
+        When 2 roots of f lie between the same 2 consecutive points, f has the same sign at both points, so neither
+        root is found: `roots` need not hold every root of f.
         """
         return tuple(
             FunctionCurveRoot(x=x)
@@ -132,23 +135,23 @@ class FunctionCurveDescription(BaseModel):
     def _find_roots_in_piece(self, piece: FiniteFunctionCurvePiece) -> list[float]:
         """Return the x-values of the roots in the finite piece `piece`, in ascending order, by the rules of `roots`."""
         x, y = piece.x, piece.y
-        roots: list[float] = []
+        root_xs: list[float] = []
         if y[0] == 0.0 and piece.x_start == self.a:
-            roots.append(self.a)
+            root_xs.append(self.a)
         signs = np.sign(y)
         nonzero_idxs = np.flatnonzero(signs != 0.0).tolist()
         for left_idx, right_idx in itertools.pairwise(nonzero_idxs):
             if signs[left_idx] != signs[right_idx]:
                 if right_idx == left_idx + 1:
-                    # The line between the 2 points crosses 0 at this fraction of the way from the left point. It is
-                    # computed from the ratio of the 2 values, because their difference can overflow.
+                    # The line between the 2 points crosses 0 at this fraction of the way from the left point. The
+                    # fraction is computed from the ratio of the 2 values, because their difference can overflow.
                     fraction = 1.0 / (1.0 + abs(y[right_idx] / y[left_idx]))
-                    roots.append(x[left_idx] + fraction * (x[right_idx] - x[left_idx]))
+                    root_xs.append(x[left_idx] + fraction * (x[right_idx] - x[left_idx]))
                 else:
-                    roots.append(0.5 * (x[left_idx + 1] + x[right_idx - 1]))
+                    root_xs.append(0.5 * (x[left_idx + 1] + x[right_idx - 1]))
         if y[-1] == 0.0 and piece.x_end == self.b:
-            roots.append(self.b)
-        return roots
+            root_xs.append(self.b)
+        return root_xs
 
     def _check_pieces(self) -> None:
         """Check that the pieces cover the interval without gaps, and that each finite piece's points lie close enough.
