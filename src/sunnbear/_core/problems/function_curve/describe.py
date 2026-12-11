@@ -1,4 +1,4 @@
-"""`describe_function_curve` describes a test problem's curve at 1 value of c, as pieces and the breaks between them."""
+"""`describe_function_curve` describes a test problem's curve at 1 value of c: its pieces, breaks and roots."""
 
 from sunnbear._core.problems.core import TestProblem
 
@@ -6,7 +6,7 @@ from .description import FunctionCurveDescription
 
 
 def describe_function_curve(problem: TestProblem, *, c: float, x_resolution: float) -> FunctionCurveDescription:
-    """Return the description of `problem`'s curve at `c` over its interval: its pieces and the breaks between them.
+    """Return the description of `problem`'s curve at `c` over its interval: its pieces, breaks and roots.
 
     The result meets the guarantees that `FunctionCurveDescription` checks, among them:
 
