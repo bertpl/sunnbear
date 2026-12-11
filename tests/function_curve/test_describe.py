@@ -1,4 +1,4 @@
-"""`describe_function_curve` describes a curve in pieces that cover the interval, the same on every call."""
+"""`describe_function_curve` describes a curve in pieces that cover the described x-range, the same on every call."""
 
 import json
 import math
@@ -48,18 +48,24 @@ class _ProblemWithNonFiniteStretches:
         return f
 
 
-def test_describe_gives_1_finite_piece_over_the_interval(cubic):
-    """A curve with finite values everywhere is 1 finite piece from a to b, its points at most x_resolution apart."""
+@pytest.mark.parametrize(
+    "x_start, x_end, expected_x_range",
+    [(None, None, (-2.0, 2.0)), (-3.0, 3.0, (-3.0, 3.0)), (0.0, None, (0.0, 2.0))],
+)
+def test_describe_gives_1_finite_piece_over_the_described_x_range(cubic, x_start, x_end, expected_x_range):
+    """A curve with finite values everywhere is 1 finite piece over the described x-range, by default the interval,
+    its points at most x_resolution apart as a fraction of the interval's width."""
     # --- act --------------------------
-    description = describe_function_curve(cubic, c=0.5, x_resolution=0.001)
+    description = describe_function_curve(cubic, c=0.5, x_start=x_start, x_end=x_end, x_resolution=0.001)
 
     # --- assert -----------------------
     (piece,) = description.pieces
     assert isinstance(piece, FiniteFunctionCurvePiece)
-    assert (piece.x_start, piece.x_end) == (-2.0, 2.0)
+    assert (description.x_start, description.x_end) == expected_x_range
+    assert (piece.x_start, piece.x_end) == expected_x_range
     assert np.max(np.diff(piece.x)) <= 0.001 * 4.0 * (1.0 + 1e-9)
     assert piece.y == tuple(cubic.build_x_fun(0.5)(x) for x in piece.x)
-    assert (description.c, description.breaks) == (0.5, ())
+    assert (description.a, description.b, description.c, description.breaks) == (-2.0, 2.0, 0.5, ())
 
 
 def test_describe_gives_the_same_result_on_every_call(cubic):
@@ -71,25 +77,38 @@ def test_describe_gives_the_same_result_on_every_call(cubic):
 
 
 @pytest.mark.parametrize(
-    "is_finite_at, x_resolution, expected_pieces",
+    "is_finite_at, x_resolution, x_start, x_end, expected_pieces",
     [
         (
             lambda x: -0.5 <= x <= 0.0,
             0.125,
+            None,
+            None,
             (
                 NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=-0.5),
                 FiniteFunctionCurvePiece(x=(-0.5, -0.25, 0.0), y=(-0.5, -0.25, 0.0)),
                 NonFiniteFunctionCurvePiece(x_start=0.0, x_end=1.0),
             ),
         ),
-        (lambda x: False, 0.5, (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)),
+        (lambda x: False, 0.5, None, None, (NonFiniteFunctionCurvePiece(x_start=-1.0, x_end=1.0),)),
+        (  # the described x-range reaches outside the interval
+            lambda x: -1.0 <= x <= 1.0,
+            0.25,
+            -2.0,
+            2.0,
+            (
+                NonFiniteFunctionCurvePiece(x_start=-2.0, x_end=-1.0),
+                FiniteFunctionCurvePiece(x=(-1.0, -0.5, 0.0, 0.5, 1.0), y=(-1.0, -0.5, 0.0, 0.5, 1.0)),
+                NonFiniteFunctionCurvePiece(x_start=1.0, x_end=2.0),
+            ),
+        ),
     ],
 )
 def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
-    is_finite_at, x_resolution, expected_pieces
+    is_finite_at, x_resolution, x_start, x_end, expected_pieces
 ):
     """A run of x-values where f raises or is not finite becomes a non-finite piece, which ends at a finite point,
-    or at a or b."""
+    or at an end of the described x-range."""
     # --- arrange ----------------------
     problem = _ProblemWithNonFiniteStretches(is_finite_at=is_finite_at)
 
@@ -97,6 +116,8 @@ def test_describe_makes_each_stretch_without_finite_values_a_non_finite_piece(
     description = describe_function_curve(
         problem,  # ty: ignore[invalid-argument-type]
         c=0.0,
+        x_start=x_start,
+        x_end=x_end,
         x_resolution=x_resolution,
     )
 
@@ -172,3 +193,11 @@ def test_describe_refuses_both_or_neither_of_c_and_mc_tuple_index(cubic, c, mc_t
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="exactly 1 of c and mc_tuple_index"):
         describe_function_curve(cubic, c=c, mc_tuple_index=mc_tuple_index, x_resolution=0.01)
+
+
+@pytest.mark.parametrize("x_start, x_end", [(1.0, 1.0), (1.0, -1.0), (-math.inf, 1.0), (0.0, math.nan)])
+def test_describe_refuses_a_described_x_range_that_is_not_finite_or_does_not_ascend(cubic, x_start, x_end):
+    """Ends of the described x-range that are not finite, or that do not ascend, raise `ValueError`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="x_start < x_end"):
+        describe_function_curve(cubic, c=0.0, x_start=x_start, x_end=x_end, x_resolution=0.01)
