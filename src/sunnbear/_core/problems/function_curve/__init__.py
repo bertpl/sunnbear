@@ -14,7 +14,6 @@ from .curve_piece import (
     FunctionCurvePieceKind,
     NonFiniteFunctionCurvePiece,
 )
-from .curve_root import FunctionCurveRoot
 from .describe import describe_function_curve
 from .description import FunctionCurveDescription
 
@@ -25,7 +24,6 @@ __all__ = [
     "FunctionCurveDescription",
     "FunctionCurvePiece",
     "FunctionCurvePieceKind",
-    "FunctionCurveRoot",
     "NonFiniteFunctionCurvePiece",
     "describe_function_curve",
 ]

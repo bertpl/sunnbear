@@ -12,7 +12,6 @@ from sunnbear._core.utils.even_grid import evaluate_on_even_grid
 
 from .curve_break import FunctionCurveBreak
 from .curve_piece import FiniteFunctionCurvePiece, FunctionCurvePiece, NonFiniteFunctionCurvePiece
-from .curve_root import FunctionCurveRoot
 
 # The steps of an even grid of n intervals differ from ``(b - a) / n`` by rounding, so a step that should equal the
 # largest allowed distance between 2 points can exceed it by a few units in the last place; the check of that distance
@@ -94,7 +93,7 @@ class FunctionCurveDescription(BaseModel):
     # --------------------------------------------------------------------------
     @computed_field
     @property
-    def roots(self) -> tuple[FunctionCurveRoot, ...]:
+    def roots(self) -> tuple[float, ...]:
         """Return the roots of the curve, in ascending order of x: the x-values where f changes sign.
 
         A root is a change of f's sign, because a bracketing solver finds only such a root; an x-value where f is
@@ -116,10 +115,10 @@ class FunctionCurveDescription(BaseModel):
         root is found: `roots` need not hold every root of f.
         """
         return tuple(
-            FunctionCurveRoot(x=x)
+            root_x
             for piece in self.pieces
             if isinstance(piece, FiniteFunctionCurvePiece)
-            for x in self._find_roots_in_piece(piece)
+            for root_x in self._find_roots_in_piece(piece)
         )
 
     # --------------------------------------------------------------------------

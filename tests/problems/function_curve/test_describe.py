@@ -127,8 +127,8 @@ def test_describe_finds_the_root_of_the_cubic(cubic):
 
     # --- assert -----------------------
     step = 0.001 * (description.b - description.a)  # the largest distance between 2 consecutive points
-    (root,) = description.roots
-    assert f(root.x - step) < 0.0 < f(root.x + step)
+    (root_x,) = description.roots
+    assert f(root_x - step) < 0.0 < f(root_x + step)
 
 
 def test_description_writes_its_roots_to_json_and_reads_them_back(cubic):
@@ -140,7 +140,7 @@ def test_description_writes_its_roots_to_json_and_reads_them_back(cubic):
     json_text = description.model_dump_json()
 
     # --- assert -----------------------
-    assert [root["x"] for root in json.loads(json_text)["roots"]] == [root.x for root in description.roots]
+    assert tuple(json.loads(json_text)["roots"]) == description.roots
     assert FunctionCurveDescription.model_validate_json(json_text) == description
 
 

@@ -130,7 +130,7 @@ def test_roots_are_the_sign_changes_within_a_finite_piece(pieces, expected_root_
     description = _description(pieces=pieces)
 
     # --- assert -----------------------
-    assert tuple(root.x for root in description.roots) == expected_root_xs
+    assert description.roots == expected_root_xs
 
 
 def test_description_refuses_input_that_is_not_a_mapping():
