@@ -1,17 +1,19 @@
 {
-  "id": "TestZero16",
+  "id": "Burkardt16",
   "type": "software",
   "author": [
     {
       "family": "Burkardt",
-      "given": "John"
+      "given": "J."
     }
   ],
   "title": "TEST_ZERO",
   "issued": {
     "date-parts": [
       [
-        2016
+        2016,
+        12,
+        1
       ]
     ]
   },

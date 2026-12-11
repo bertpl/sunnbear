@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix the citations of 24 publications of the published test problems, which changes 6 of their keys
+
 ### Security
 
 ## 0.4.37 (2026-12-11)

@@ -1,18 +1,20 @@
 {
-  "id": "SciMLBenchmarks26",
+  "id": "Gittins26",
   "type": "software",
   "author": [
     {
       "family": "Gittins",
-      "given": "Fabian"
+      "given": "F."
     }
   ],
-  "title": "Interval Rootfinding Test Suite",
+  "title": "Interval rootfinding test suite",
   "container-title": "SciMLBenchmarks.jl",
   "issued": {
     "date-parts": [
       [
-        2026
+        2026,
+        9,
+        26
       ]
     ]
   },
