@@ -261,8 +261,8 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
         search_timing.iterations_per_worker,
     ) == ("sb-16a", 28, SunnbearASuiteSelector.n_search_workers, iterations_per_worker)
     assert search_timing.measured_sec > 0
-    assert search_timing.modeled_sec == iterations_per_worker * (
-        SunnbearASuiteSelector.search_time_estimator.estimate_iteration_sec(28)
+    assert search_timing.modeled_sec == SunnbearASuiteSelector.search_time_estimator.estimate_search_sec(
+        28, iterations_per_worker=iterations_per_worker
     )
 
 

@@ -41,11 +41,15 @@ class PublicationsSuiteSelector(SuiteSelector):
 
     series = PUB_SERIES
     # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
+    #
     # The pub-series' pools are small, so the part of an iteration's time that does not grow with the number of
-    # candidates is most of it.
+    # candidates is most of it. A fit to the measured times of the pub-series' searches finds no fixed time per
+    # search.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        sec_per_iteration_at_zero_candidates=5.2e-4, sec_per_iteration_per_pool_candidate=1.6e-7
+        fixed_sec_per_search=0.0,
+        sec_per_iteration_at_zero_candidates=5.0e-4,
+        sec_per_iteration_per_pool_candidate=1.7e-7,
     )
 
     @classmethod

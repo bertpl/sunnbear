@@ -269,8 +269,8 @@ class SuiteSelector(ABC):
         The searches are those of `count_search_candidates_by_suite_size`. Each search gets a target time, which the
         class's `search_time_estimator` turns into iterations per worker with its `compute_iterations_per_worker`:
 
-        - the searches share the hours so that each search's iterations per worker are proportional to its number of
-          candidates;
+        - the searches share the hours that remain after their fixed times per search, so that each search's
+          iterations per worker are proportional to its number of candidates;
         - a search whose share would fall below its minimum search time, `min_search_share_of_series_hours` times the
           hours, gets that minimum instead, and the other searches share the rest of the hours, so the searches still
           take `selection_hours` in all.
@@ -278,15 +278,11 @@ class SuiteSelector(ABC):
         Only the hours, the candidate counts and the class's constants decide the iterations per worker, so a rerun
         selects the same suites.
         """
-        # --- search times -----------------------
+        # --- searches ---------------------------
         search_time_estimator = cls.search_time_estimator
         n_candidates_by_suite_size = cls.count_search_candidates_by_suite_size(
             candidate_pool, largest_suite_size=largest_suite_size
         )
-        search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size = {
-            size: search_time_estimator.estimate_search_sec(n_candidates, iterations_per_worker=n_candidates)
-            for size, n_candidates in n_candidates_by_suite_size.items()
-        }
 
         # --- target times -----------------------
         series_sec = 3600 * selection_hours
@@ -295,27 +291,28 @@ class SuiteSelector(ABC):
         # A search whose share falls below the minimum search time gets that minimum, and the other searches share what
         # remains. This repeats until no remaining search falls below the minimum search time.
         while len(target_sec_by_suite_size) < len(n_candidates_by_suite_size):
-            sharing_suite_sizes = [size for size in n_candidates_by_suite_size if size not in target_sec_by_suite_size]
-            iterations_per_worker_per_candidate = (series_sec - min_search_sec * len(target_sec_by_suite_size)) / sum(
-                search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size] for size in sharing_suite_sizes
+            sharing_n_candidates_by_suite_size = {
+                size: n_candidates
+                for size, n_candidates in n_candidates_by_suite_size.items()
+                if size not in target_sec_by_suite_size
+            }
+            iterations_per_worker_per_candidate = search_time_estimator.compute_iterations_per_worker_per_candidate(
+                list(sharing_n_candidates_by_suite_size.values()),
+                target_sec=series_sec - min_search_sec * len(target_sec_by_suite_size),
             )
+            sharing_target_sec_by_suite_size = {
+                size: search_time_estimator.estimate_search_sec(
+                    n_candidates, iterations_per_worker=iterations_per_worker_per_candidate * n_candidates
+                )
+                for size, n_candidates in sharing_n_candidates_by_suite_size.items()
+            }
             suite_sizes_below_min = [
-                size
-                for size in sharing_suite_sizes
-                if iterations_per_worker_per_candidate
-                * search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size]
-                < min_search_sec
+                size for size, target_sec in sharing_target_sec_by_suite_size.items() if target_sec < min_search_sec
             ]
             if suite_sizes_below_min:
                 target_sec_by_suite_size.update(dict.fromkeys(suite_sizes_below_min, min_search_sec))
             else:
-                target_sec_by_suite_size.update(
-                    {
-                        size: iterations_per_worker_per_candidate
-                        * search_sec_at_1_iteration_per_worker_per_candidate_by_suite_size[size]
-                        for size in sharing_suite_sizes
-                    }
-                )
+                target_sec_by_suite_size.update(sharing_target_sec_by_suite_size)
 
         # --- iterations per worker --------------
         return {
