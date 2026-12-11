@@ -216,8 +216,8 @@ EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for siz
 # each selector class's `SearchTimeEstimator`, these hours give each series about 20 iterations per worker per
 # candidate, or more, on the stage tests' pools of up to 256 candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
-    SB_A_SERIES.series_id: 1.5e-3,
-    SB_B_SERIES.series_id: 1.5e-3,
+    SB_A_SERIES.series_id: 3e-3,
+    SB_B_SERIES.series_id: 2e-3,
     PUB_SERIES.series_id: 1e-3,
 }
 

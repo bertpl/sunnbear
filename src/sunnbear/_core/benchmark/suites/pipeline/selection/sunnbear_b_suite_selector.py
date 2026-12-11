@@ -94,7 +94,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
     n_search_workers = 16
     search_time_estimator = SearchTimeEstimator(
-        sec_per_iteration_at_zero_candidates=4.9e-4, sec_per_iteration_per_pool_candidate=3.7e-7
+        fixed_sec_per_search=2.1,
+        sec_per_iteration_at_zero_candidates=2.6e-4,
+        sec_per_iteration_per_pool_candidate=3.4e-7,
     )
 
     def __init__(
