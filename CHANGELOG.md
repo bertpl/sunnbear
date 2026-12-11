@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Give each benchmark suite size a minimum share of the time of the internal benchmark suite pipeline's suite selection
+
 ### Deprecated
 
 ### Removed
