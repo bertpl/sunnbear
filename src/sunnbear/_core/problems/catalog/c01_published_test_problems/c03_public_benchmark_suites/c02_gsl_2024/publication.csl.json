@@ -1,21 +1,23 @@
 {
-  "id": "GSL24",
+  "id": "Priedhorsky24",
   "type": "software",
   "author": [
     {
       "family": "Priedhorsky",
-      "given": "Reid"
+      "given": "R."
     },
     {
       "family": "Gough",
-      "given": "Brian"
+      "given": "B."
     }
   ],
-  "title": "GNU Scientific Library (GSL)",
+  "title": "GNU Scientific Library",
   "issued": {
     "date-parts": [
       [
-        2024
+        2024,
+        5,
+        25
       ]
     ]
   },

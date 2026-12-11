@@ -1,5 +1,5 @@
 {
-  "id": "Ganchovski26b",
+  "id": "Ganchovski26c",
   "type": "document",
   "author": [
     {
@@ -7,11 +7,13 @@
       "given": "N."
     }
   ],
-  "title": "Root-finding Test Functions",
+  "title": "Root-finding test functions",
   "issued": {
     "date-parts": [
       [
-        2026
+        2026,
+        10,
+        10
       ]
     ]
   },

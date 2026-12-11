@@ -7,7 +7,7 @@
       "given": "C. B."
     }
   ],
-  "title": "Numerical Computing with MATLAB",
+  "title": "Numerical computing with MATLAB",
   "issued": {
     "date-parts": [
       [
@@ -18,6 +18,6 @@
   "URL": "https://www.mathworks.com/moler/chapters.html",
   "publisher": "SIAM",
   "publisher-place": "Philadelphia",
-  "ISBN": "0-89871-560-1",
+  "ISBN": "978-0-89871-560-6",
   "note": "The MathWorks, Natick, MA, publishes the electronic edition. The URL is the author's web edition, 1 PDF per chapter; chapter 4: https://www.mathworks.com/content/dam/mathworks/mathworks-dot-com/moler/zeros.pdf."
 }

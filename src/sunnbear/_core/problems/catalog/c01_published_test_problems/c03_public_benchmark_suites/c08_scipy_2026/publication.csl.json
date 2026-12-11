@@ -5,11 +5,18 @@
   "issued": {
     "date-parts": [
       [
-        2026
+        2026,
+        8,
+        21
       ]
     ]
   },
   "URL": "https://github.com/scipy/scipy/blob/v1.18.1/scipy/optimize/_tstutils.py",
   "version": "1.18.1",
-  "note": "The module scipy/optimize/_tstutils.py."
+  "note": "The module scipy/optimize/_tstutils.py.",
+  "author": [
+    {
+      "literal": "SciPy"
+    }
+  ]
 }
