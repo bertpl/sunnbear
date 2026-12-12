@@ -4,11 +4,12 @@ The formula comes from the row with the key ``I`` in the survey of published tes
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Ridders1979SectionI(Formula):
             "A cubic with 1 root, and below that root a local maximum and a local minimum, both with values below $-4$."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

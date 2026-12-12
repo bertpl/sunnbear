@@ -4,13 +4,14 @@ The formula comes from the row with the key ``Problem 2`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import bessel_j0, bessel_j1, bessel_y0, bessel_y1
 
@@ -39,7 +40,7 @@ class DowellJarratt1972Problem2(Formula):
         interval="[0.1, 1]",
         summary="A difference of 2 products of Bessel functions, with 1 root and a shallow minimum above that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, K: float) -> float:

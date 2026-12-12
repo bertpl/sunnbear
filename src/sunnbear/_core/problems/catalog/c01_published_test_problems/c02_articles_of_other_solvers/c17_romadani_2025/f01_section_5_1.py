@@ -4,11 +4,12 @@ The formula comes from the row with the key ``5.1`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Romadani2025Section51(Formula):
         interval="[0, 1]",
         summary=r"An increasing polynomial with 1 simple root, flat at $\x = \c$, where the first 4 derivatives are 0.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

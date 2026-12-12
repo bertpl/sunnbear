@@ -6,11 +6,11 @@ A change of formula f1.1.8.1 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ScalesX,
 )
 
 
@@ -53,7 +53,7 @@ class ModifiedFord1997Function1(Formula):
             ),
         ),
     )
-    effect_of_c = EffectOfC.SCALES_X
+    effect_of_c = ScalesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

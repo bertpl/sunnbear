@@ -6,11 +6,12 @@ A change of formula f1.1.2.4 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -58,7 +59,7 @@ class ModifiedDowellJarratt1972Problem3(Formula):
             ),
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

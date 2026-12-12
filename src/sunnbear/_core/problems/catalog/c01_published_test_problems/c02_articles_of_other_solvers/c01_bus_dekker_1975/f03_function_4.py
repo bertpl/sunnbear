@@ -4,13 +4,14 @@ The formula comes from the row with the key ``I.4`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -36,7 +37,7 @@ class BusDekker1975Function4(Formula):
             r"concave below an inflection point that lies above the root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
@@ -89,7 +90,7 @@ class NonAnalyticSmoothFunction(Formula):
             r"$\param{eps}$ is 0 or $2^{-918}$",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float, eps: float) -> float:

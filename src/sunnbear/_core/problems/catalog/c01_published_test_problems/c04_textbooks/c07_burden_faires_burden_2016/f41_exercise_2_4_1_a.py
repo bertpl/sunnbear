@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2.4-1(a)`` in the survey of publis
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -35,7 +36,7 @@ class BurdenFairesBurden2016Exercise241A(Formula):
             r"many floats within $8 \cdot 10^{-9}$ of the double root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,11 +4,12 @@ The formula comes from the row with the key ``27`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -28,7 +29,7 @@ class Ellithy2026Problem27(Formula):
         interval="[1, 3]",
         summary="A quartic with 1 root on the interval, 0.80 above the upper of the quartic's 2 minima of $-5$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

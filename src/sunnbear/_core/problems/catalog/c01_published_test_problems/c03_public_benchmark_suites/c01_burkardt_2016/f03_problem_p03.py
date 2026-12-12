@@ -6,13 +6,14 @@ The formula comes from the row with the key ``p03`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -39,7 +40,7 @@ class Burkardt2016ProblemP03(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A function with 1 root, positive but below $10^{-9}$ more than 24 above that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

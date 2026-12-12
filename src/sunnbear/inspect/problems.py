@@ -1,4 +1,4 @@
-"""This module re-exports `describe_function_curve`, which describes a test problem's curve at 1 value of c.
+"""This module re-exports the functions that describe a test problem's curve and give a benchmark run's values of c.
 
 - `describe_function_curve` returns a `FunctionCurveDescription`: the curve's pieces, the breaks between them, and
   its roots;
@@ -9,6 +9,9 @@
   `FunctionCurveBreakKind`.
 
 What the description guarantees is described in the docstring of `FunctionCurveDescription`.
+
+`compute_c_values_of_mc_tuples` returns the values of c with which a benchmark run evaluates f, 1 per tuple, in the
+order in which `describe_function_curve`'s `mc_tuple_index` counts the tuples.
 """
 
 from sunnbear._core.function_curve import (
@@ -19,6 +22,7 @@ from sunnbear._core.function_curve import (
     FunctionCurvePiece,
     FunctionCurvePieceKind,
     NonFiniteFunctionCurvePiece,
+    compute_c_values_of_mc_tuples,
     describe_function_curve,
 )
 
@@ -30,5 +34,6 @@ __all__ = [
     "FunctionCurvePiece",
     "FunctionCurvePieceKind",
     "NonFiniteFunctionCurvePiece",
+    "compute_c_values_of_mc_tuples",
     "describe_function_curve",
 ]

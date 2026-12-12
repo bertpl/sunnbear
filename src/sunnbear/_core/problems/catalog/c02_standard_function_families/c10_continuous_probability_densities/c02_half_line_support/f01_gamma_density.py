@@ -4,23 +4,22 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
+    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position_and_offsets,
     interval_around_root,
     is_distribution_param_tuple_valid,
     power_limit_at_end,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -28,6 +27,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import gamma_log_density, gamma_log_density_ratio
 
@@ -70,9 +70,9 @@ class GammaDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant "
             r"$1 / \Gamma(\param{k})$.",
-            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang "
             r"density at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby "
@@ -80,12 +80,12 @@ class GammaDensity(Formula):
         ),
         param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
+        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = gamma_log_density(r, k)
         if 0.0 < y < math.inf:
             return density_difference(log_density_at_root, gamma_log_density(y, k), gamma_log_density_ratio(y, u, r, k))

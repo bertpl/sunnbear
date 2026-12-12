@@ -6,13 +6,14 @@ The formula comes from the row with the key ``§4.3, §4.4; Ex. 4.1, 4.8`` in th
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import sign
 
@@ -47,7 +48,7 @@ class Moler2004Section44(Formula):
         summary="The signed square root, with an infinite slope at its root.",
         notes=(r"$\param{x_star}$ is the source's parameter $a$.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x_star: float, a: float, b: float, c_scale: float) -> float:

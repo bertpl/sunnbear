@@ -6,11 +6,12 @@ The formula comes from the row with the key ``f10`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -35,7 +36,7 @@ class Borchers2026FunctionF10(Formula):
             "A function with 1 root between 2 local extrema: a minimum 0.14 below the root and a maximum 0.27 above it."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

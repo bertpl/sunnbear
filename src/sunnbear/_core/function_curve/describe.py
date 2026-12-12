@@ -68,7 +68,7 @@ def describe_function_curve(
     if c is not None and mc_tuple_index is None:
         c_value = c
     elif c is None and mc_tuple_index is not None:
-        c_value = compute_c_of_mc_tuple(c_range=problem.c_range, mc_tuple_index=mc_tuple_index)
+        c_value = compute_c_of_mc_tuple(problem, mc_tuple_index=mc_tuple_index)
     else:
         raise ValueError("Give exactly 1 of c and mc_tuple_index.")
     return FunctionCurveDescription.from_x_fun(

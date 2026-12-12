@@ -4,11 +4,12 @@ The formula comes from the row with the key ``func6`` in the survey of published
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Gsl2024FunctionFunc6(Formula):
         interval="[0.9995, 1.0002]",
         summary="A 7th power on an interval so narrow that the function stays below $10^{-22}$ in magnitude there.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -1,6 +1,9 @@
 """`follows_effect_of_c` checks, by evaluating a test problem's function, whether it applies ``c`` in a given way.
 
-For each way of `EffectOfC`, the derivative ``df/dc`` at ``c = 0``, or, where ``f`` has no derivative in ``c`` at
+The check judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of a
+`ShiftsXOrY`.
+
+For each way that the check judges, the derivative ``df/dc`` at ``c = 0``, or, where ``f`` has no derivative in ``c`` at
 ``c = 0``, each of its 1-sided derivatives, takes a known form in terms of ``f`` and ``df/dx``:
 
 - shifting x by ``s*c``: ``df/dc = -s*df/dx``;
@@ -20,13 +23,13 @@ root; the factor adds a term ``g'(0)*f`` to ``df/dc``.
 The check runs in these steps:
 
 - it estimates the derivatives at ``c = 0``, at x-values across the interval, by central differences; for
-  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, it estimates ``df/dc`` by a 1-sided difference of 2nd order on each side of
+  `ShiftsOrStretchesX`, it estimates ``df/dc`` by a 1-sided difference of 2nd order on each side of
   ``c = 0``;
 - it fits the coefficients of the way's form of ``df/dc`` to the differences, weighting each x-value by the inverse of
   its difference in c: a function's values can span many orders of magnitude across its interval, as an exponential's
   do, so each residual must count relative to the difference at its x-value;
 - it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`, and, for
-  `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, when the 2 sides' differences in c differ by more than `_RESIDUAL_RTOL` relative
+  `ShiftsOrStretchesX`, when the 2 sides' differences in c differ by more than `_RESIDUAL_RTOL` relative
   to the larger of the 2 at some x-value.
 
 The check repeats this procedure with the step sizes of its differences multiplied by each scale of `_STEP_SCALES`,
@@ -40,11 +43,10 @@ one whose values are very large, the check cannot decide and returns None.
 """
 
 import math
-from typing import assert_never
 
 import numpy as np
 
-from sunnbear._core.problems.core import CandidateTestProblem, EffectOfC
+from sunnbear._core.problems.core import CandidateTestProblem, EffectOfC, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
 
 # _X_FRACTIONS places the x-values in the interval, away from its bounds and from its midpoint, where many functions
 # have a root or an extremum.
@@ -70,12 +72,18 @@ _STEP_SCALES = (1.0, 1e-2, 1e-4)
 def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC) -> bool | None:
     """Return whether `candidate`'s function applies ``c`` as `effect_of_c` says, judged across its interval.
 
+    The check judges the way of `effect_of_c`, and ignores the amount of a shift that a `ShiftsXOrY` declares.
+
     Returns:
         True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL` and, for
-        `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the 2 sides' differences in c differ. Otherwise:
+        `ShiftsOrStretchesX`, the 2 sides' differences in c differ. Otherwise:
 
         - False if at least 1 scale decides;
         - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every scale.
+
+    Raises:
+        ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
+            or an `OtherEffectOfC`.
     """
     is_decided = False
     for step_scale in _STEP_SCALES:
@@ -95,8 +103,8 @@ def _follows_effect_of_c_at_step_scale(
 ) -> bool | None:
     """Return the check's verdict with its steps in x and c multiplied by `step_scale`, or None if it cannot decide."""
     # --- differences at each x-value ------------
-    # the domain-aware way has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
-    if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+    # `ShiftsOrStretchesX` has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
+    if isinstance(effect_of_c, ShiftsOrStretchesX):
         sides = (1, -1)
     else:
         sides = (0,)
@@ -124,7 +132,7 @@ def _follows_effect_of_c_at_step_scale(
     follows_form_per_side = [
         _follows_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
     ]
-    if effect_of_c is EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+    if isinstance(effect_of_c, ShiftsOrStretchesX):
         # where the 2 sides' differences agree, the function only shifts or scales x
         difference_above, difference_below = differences_c
         weights = 1.0 / np.maximum(np.abs(difference_above), np.abs(difference_below))
@@ -155,23 +163,23 @@ def _follows_form(
     """Return whether the differences in c fit the form of `effect_of_c`'s ``df/dc``, and, for a way that moves x,
     whether the terms that move x are significant.
 
-    For `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, the form is the one that holds on 1 side of ``c = 0``.
+    For `ShiftsOrStretchesX`, the form is the one that holds on 1 side of ``c = 0``.
     """
     match effect_of_c:
-        case EffectOfC.SHIFTS_Y:
+        case ShiftsXOrY(x_shift_per_unit_of_c=None):
             terms = np.ones((len(x), 1))
             n_x_terms = 0
-        case EffectOfC.SHIFTS_X:
+        case ShiftsXOrY(y_shift_per_unit_of_c=None):
             terms = np.column_stack([difference_x, f])
             n_x_terms = 1
-        case EffectOfC.SCALES_X:
+        case ScalesX():
             terms = np.column_stack([x * difference_x, f])
             n_x_terms = 1
-        case EffectOfC.SHIFTS_X_DOMAIN_AWARE:
+        case ShiftsOrStretchesX():
             terms = np.column_stack([x * difference_x, difference_x, f])
             n_x_terms = 2
         case _:
-            assert_never(effect_of_c)
+            raise ValueError(f"follows_effect_of_c does not judge the way {effect_of_c!r}.")
     weights = 1.0 / np.abs(difference_c)
     coefficients, *_ = np.linalg.lstsq(terms * weights[:, np.newaxis], difference_c * weights, rcond=None)
     relative_residuals = np.abs(terms @ coefficients - difference_c) * weights

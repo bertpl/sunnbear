@@ -6,11 +6,12 @@ The formula comes from the row with the key ``P10`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class BadrAlmotairiElGhamry2021ProblemP10(Formula):
         interval="[-2, 4]",
         summary="A function with 1 simple root and, 2.9 below that root, a local minimum of only 0.44.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

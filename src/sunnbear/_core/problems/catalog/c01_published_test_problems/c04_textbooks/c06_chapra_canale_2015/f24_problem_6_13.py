@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Prob. 6.13`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -34,7 +35,7 @@ class ChapraCanale2015Problem613(Formula):
         interval="[0, 2]",
         summary="An increasing convex function with a slope between 5 and 7 on the whole interval, and 1 simple root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

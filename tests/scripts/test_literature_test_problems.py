@@ -15,7 +15,7 @@ from sunnbear._core.problems.catalog.c01_published_test_problems import Publishe
 from sunnbear._core.problems.catalog.c01_published_test_problems.c99_modified_published_test_problems import (
     ModifiedPublishedTestProblems,
 )
-from sunnbear._core.problems.core import EffectOfC, FormulaRegistry
+from sunnbear._core.problems.core import EffectOfC, FormulaRegistry, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
@@ -317,14 +317,16 @@ def test_modified_category_has_the_name_of_its_published_category(category):
 @pytest.mark.parametrize("formula", _PUBLISHED_FORMULAS, ids=lambda formula: formula.label)
 @pytest.mark.parametrize("c", [0.1, -0.1])
 def test_published_formula_shifts_x_by_c(formula, c):
-    """A published formula shifts x by ``c_scale*c``, by category 1's rule, and declares `EffectOfC.SHIFTS_X`."""
+    """A published formula shifts x by ``c_scale*c``, by category 1's rule, and declares a `ShiftsXOrY` that shifts
+    along x alone."""
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
         ways = _c_ways_followed(candidate, c)
 
         # --- assert -------------------
         assert "shifts x" in ways, candidate.id
-    assert formula.effect_of_c is EffectOfC.SHIFTS_X
+    assert isinstance(formula.effect_of_c, ShiftsXOrY)
+    assert formula.effect_of_c.y_shift_per_unit_of_c is None
 
 
 @pytest.mark.parametrize("formula", _MODIFIED_FORMULAS, ids=lambda formula: formula.label)
@@ -336,13 +338,28 @@ def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
         ways = _c_ways_followed(candidate, c)
 
         # --- assert -------------------
-        assert _C_WAY_NAME_BY_EFFECT_OF_C[formula.effect_of_c] in ways, candidate.id
+        assert _c_way_name(formula.effect_of_c) in ways, candidate.id
 
 
-def test_c_way_name_by_effect_of_c_covers_every_effect_but_shifts_x_domain_aware():
-    """`_C_WAY_NAME_BY_EFFECT_OF_C` names a way of `_c_ways_followed` for each member of `EffectOfC` except
-    `EffectOfC.SHIFTS_X_DOMAIN_AWARE`, which is not a way of `ModifiedPublishedTestProblems`."""
-    assert set(_C_WAY_NAME_BY_EFFECT_OF_C) == set(EffectOfC) - {EffectOfC.SHIFTS_X_DOMAIN_AWARE}
+@pytest.mark.parametrize(
+    "effect_of_c, expected",
+    [
+        (ShiftsXOrY(x_shift_per_unit_of_c=1.0), "shifts x"),
+        (ShiftsXOrY(y_shift_per_unit_of_c=1.0), "adds to f"),
+        (ScalesX(), "scales x"),
+    ],
+)
+def test_c_way_name_names_each_way_of_the_modified_published_test_problems(effect_of_c, expected):
+    """`_c_way_name` gives each way of `ModifiedPublishedTestProblems` its name in `_c_ways_followed`."""
+    assert _c_way_name(effect_of_c) == expected
+
+
+def test_c_way_name_rejects_a_way_that_the_modified_published_test_problems_do_not_state():
+    """`_c_way_name` raises `ValueError` for `ShiftsOrStretchesX`, which is not a way of
+    `ModifiedPublishedTestProblems`."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="ModifiedPublishedTestProblems"):
+        _c_way_name(ShiftsOrStretchesX())
 
 
 @pytest.mark.parametrize("formula", _CATEGORY_1_FORMULAS, ids=lambda formula: formula.label)
@@ -781,12 +798,21 @@ def _first_run_formulas_table(script_modules):
     )
 
 
-# _C_WAY_NAME_BY_EFFECT_OF_C maps each way of `EffectOfC` to its name in `_c_ways_followed`.
-_C_WAY_NAME_BY_EFFECT_OF_C = {
-    EffectOfC.SHIFTS_X: "shifts x",
-    EffectOfC.SHIFTS_Y: "adds to f",
-    EffectOfC.SCALES_X: "scales x",
-}
+def _c_way_name(effect_of_c: EffectOfC) -> str:
+    """Return the name in `_c_ways_followed` of the way of `effect_of_c`.
+
+    Raises:
+        ValueError: If the way is not 1 of those that `ModifiedPublishedTestProblems` states.
+    """
+    match effect_of_c:
+        case ShiftsXOrY(y_shift_per_unit_of_c=None):
+            return "shifts x"
+        case ShiftsXOrY(x_shift_per_unit_of_c=None):
+            return "adds to f"
+        case ScalesX():
+            return "scales x"
+        case _:
+            raise ValueError(f"{effect_of_c!r} is not a way that ModifiedPublishedTestProblems states.")
 
 
 def _c_ways_followed(candidate, c):

@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2.4`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import sign
 
@@ -38,7 +39,7 @@ class OliveiraTakahashi2021IllBehavedFunction4(Formula):
             r'band $4.5 \cdot 10^{-8}$ wide, referred to in the source as "Circles".'
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

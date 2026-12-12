@@ -14,7 +14,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -22,6 +22,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import (
     generalized_normal_log_density,
@@ -84,7 +85,7 @@ class GeneralizedNormalDensity(Formula):
         ),
         param_conditions=(r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:

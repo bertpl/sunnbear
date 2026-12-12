@@ -13,7 +13,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -21,6 +21,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import (
     exponentially_modified_gaussian_cdf_difference,
@@ -81,7 +82,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         ),
         param_conditions=(r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:

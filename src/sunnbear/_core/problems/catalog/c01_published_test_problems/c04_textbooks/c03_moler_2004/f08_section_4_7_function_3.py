@@ -4,13 +4,14 @@ The formula comes from the row with the key ``§4.7#3`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import bessel_j0
 
@@ -36,7 +37,7 @@ class Moler2004Section47Function3(Formula):
         interval="[0, 2]",
         summary=r"A function with a maximum at $\x = \c$ and 1 simple root on the interval, 1.52 above that maximum.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, y: float) -> float:

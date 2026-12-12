@@ -6,13 +6,14 @@ The formula comes from the row with the key ``aps15_f`` in the survey of publish
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -48,7 +49,7 @@ class Scipy2026FunctionAps15F(Formula):
             r"exponentially through 1 simple root, more steeply for larger $\param{n}$."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

@@ -6,11 +6,12 @@ The formula comes from the row with the key ``3.1-3(h); 3.2-5(e); 3.3-3(g)`` in 
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Epperson2013Exercise313H(Formula):
         interval=r"[0, \pi]",
         summary=r"A convex function with 2 simple roots, 1 of them at $\x = \c$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

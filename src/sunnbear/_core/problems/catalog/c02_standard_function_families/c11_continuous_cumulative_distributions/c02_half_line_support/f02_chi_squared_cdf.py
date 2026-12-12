@@ -7,17 +7,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
-    domain_aware_position_and_offsets,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -26,6 +25,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
     ParamRounding,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import (
     chi_squared_cdf,
@@ -73,8 +73,8 @@ class ChiSquaredCDF(Formula):
             r"$\fn{F}$ is the CDF of the chi-squared distribution, written with the lower incomplete gamma function "
             r"$\gamma$.",
             CDF_DIFFERENCE_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             CDF_SUPPORT_END_NOTE,
             r"This CDF is the gamma CDF with shape $\param{nu}/2$ on an $\x$-axis scaled by 2; the chi-squared CDF has "
             r"a formula of its own because a reader looks for it by name.",
@@ -82,7 +82,7 @@ class ChiSquaredCDF(Formula):
         ),
         param_conditions=(r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -90,7 +90,7 @@ class ChiSquaredCDF(Formula):
 
         Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
         """
-        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
+        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         if 0.0 < y < math.inf:
             return chi_squared_cdf_difference(y, u, r, nu)
         elif y <= 0.0:

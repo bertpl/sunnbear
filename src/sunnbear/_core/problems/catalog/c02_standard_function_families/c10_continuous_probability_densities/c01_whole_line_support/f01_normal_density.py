@@ -13,7 +13,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import (
+    UNDECLARED_SHIFT_AMOUNT,
+    Formula,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamRecipe,
+    ShiftsXOrY,
+)
 from sunnbear._core.utils.math_functions import normal_log_density, normal_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
@@ -48,7 +55,7 @@ class NormalDensity(Formula):
         ),
         param_conditions=DENSITY_PARAM_CONDITIONS,
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:

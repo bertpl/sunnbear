@@ -1,7 +1,6 @@
 """This formula is Wilkinson's second polynomial of degree ``n``, with ``c`` moving its zeros by a common factor."""
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -9,6 +8,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
+    ScalesX,
 )
 
 from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree, value_range_limit_latex
@@ -59,7 +59,7 @@ class SecondWilkinsonPolynomial(Formula):
         notes=(DEGREE_1_NOTE,),
         param_conditions=(r"$\param{n}$ is an integer from 2 to 40",),
     )
-    effect_of_c = EffectOfC.SCALES_X
+    effect_of_c = ScalesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

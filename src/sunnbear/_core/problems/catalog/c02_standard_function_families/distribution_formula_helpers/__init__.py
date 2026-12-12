@@ -23,7 +23,6 @@ from .density_difference import (
     density_difference_off_support,
     power_limit_at_end,
 )
-from .domain_aware_position_and_offsets import domain_aware_position_and_offsets
 from .half_line_support import HALF_LINE_POSITION_LATEX
 from .interval_around_root import interval_around_root
 from .offset_from_root import offset_from_root
@@ -34,17 +33,18 @@ from .params_and_texts import (
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAMS,
+    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
 )
 from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
+from .shifted_or_stretched_position_and_offsets import shifted_or_stretched_position_and_offsets
 from .two_ended_support import (
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     interval_in_two_ended_support,
@@ -58,9 +58,6 @@ __all__ = [
     "CDF_SUPPORT_END_NOTE",
     "CDF_SUPPORT_END_PARAM_CONDITIONS",
     "DENSITY_PARAM_CONDITIONS",
-    "DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE",
-    "DOMAIN_AWARE_NOTE",
-    "DOMAIN_AWARE_OFFSET_NOTE",
     "HALF_LINE_POSITION_LATEX",
     "HIGHEST_DENSITY_VALUE",
     "INTERVAL_AROUND_ROOT_LATEX",
@@ -69,11 +66,13 @@ __all__ = [
     "PERIODIC_PARAM_CONDITIONS",
     "ROOT_AND_DISTANCE_PARAMS",
     "ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT",
+    "SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE",
+    "SHIFTS_OR_STRETCHES_X_NOTE",
+    "SHIFTS_OR_STRETCHES_X_OFFSET_NOTE",
     "SUPPORT_END_NOTE",
     "SUPPORT_END_PARAM_CONDITIONS",
     "density_difference",
     "density_difference_off_support",
-    "domain_aware_position_and_offsets",
     "interval_around_root",
     "interval_in_two_ended_support",
     "interval_in_two_ended_support_latex",
@@ -82,4 +81,5 @@ __all__ = [
     "offset_from_root",
     "position_in_two_ended_support_latex",
     "power_limit_at_end",
+    "shifted_or_stretched_position_and_offsets",
 ]

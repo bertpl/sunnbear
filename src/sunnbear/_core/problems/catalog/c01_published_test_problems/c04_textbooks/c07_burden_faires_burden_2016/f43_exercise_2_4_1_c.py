@@ -4,11 +4,12 @@ The formula comes from the row with the key ``2.4-1(c)`` in the survey of publis
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -36,7 +37,7 @@ class BurdenFairesBurden2016Exercise241C(Formula):
             r"about $5 \cdot 10^{-6}$ of the triple root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

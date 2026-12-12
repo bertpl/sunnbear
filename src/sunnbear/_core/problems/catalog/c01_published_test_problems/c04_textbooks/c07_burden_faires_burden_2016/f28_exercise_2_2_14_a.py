@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2.2-14(a); 2.5-12(a)`` in the surv
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class BurdenFairesBurden2016Exercise2214A(Formula):
         interval="[2, 3]",
         summary=r"A decreasing function with 1 simple root, at $\c$ plus the fixed point of $2 + \sin(\tmp{u})$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

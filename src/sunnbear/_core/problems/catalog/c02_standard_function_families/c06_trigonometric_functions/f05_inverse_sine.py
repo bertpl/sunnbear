@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -54,7 +55,7 @@ class InverseSine(Formula):
         ),
         param_conditions=(r"$0 \le \param{d} < 1$",),
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:

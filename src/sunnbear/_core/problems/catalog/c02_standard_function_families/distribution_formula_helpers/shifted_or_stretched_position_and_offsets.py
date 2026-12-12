@@ -1,4 +1,4 @@
-"""This module holds the map of x onto a density's own axis for a formula that applies ``c`` the domain-aware way.
+"""This module holds the map of x onto a density's own axis for a formula that declares `ShiftsOrStretchesX`.
 
 The density's support runs from 0 to an upper end, ``math.inf`` on a half-line. ``c`` shifts the density, so the root
 lies at ``x = r + c``, unless the shift would move an end of the support toward the nearer bound of the interval:
@@ -9,7 +9,7 @@ lies at ``x = r + c``, unless the shift would move an end of the support toward 
 - for ``c < 0`` on a half-line, and for ``c = 0``, x is shifted.
 
 Each stretch keeps its end in place and moves the root to ``r + c``, as the shift would; no end comes closer to its
-bound than at ``c = 0``. This way of applying ``c`` is `EffectOfC.SHIFTS_X_DOMAIN_AWARE`.
+bound than at ``c = 0``. This way of applying ``c`` is `ShiftsOrStretchesX`.
 """
 
 import math
@@ -20,7 +20,9 @@ from .offset_from_root import offset_from_root
 
 
 @numba.njit
-def domain_aware_position_and_offsets(x: float, c: float, r: float, upper_end: float) -> tuple[float, float, float]:
+def shifted_or_stretched_position_and_offsets(
+    x: float, c: float, r: float, upper_end: float
+) -> tuple[float, float, float]:
     """Return the position ``y`` of ``x`` on the density's own axis, ``upper_end - y`` and ``u = y - r``.
 
     The map is affine, ``y = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.

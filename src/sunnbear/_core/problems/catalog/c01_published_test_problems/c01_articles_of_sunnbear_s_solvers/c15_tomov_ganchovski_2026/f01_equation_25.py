@@ -4,13 +4,14 @@ The formula comes from the row with the key ``(25)`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -43,7 +44,7 @@ class TomovGanchovski2026Equation25(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A piecewise function whose slope is continuous at its root and whose second derivative jumps there.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

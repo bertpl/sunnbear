@@ -6,11 +6,12 @@ The formula comes from the row with the key ``(4.2)`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -43,7 +44,7 @@ class Brent1973Equation42(Formula):
             r"below $\x = 10^{6} \c - 10^{6}$ by a parabola that opens downward."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

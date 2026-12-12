@@ -52,7 +52,7 @@ def position_in_two_ended_support_latex(upper_end_latex: str) -> str:
     """Return the LaTeX of ``y``, the position of ``x`` on the density's own axis, for a support from 0 to an end.
 
     `upper_end_latex` is the upper end's LaTeX. ``x`` is stretched about 0 for ``c > 0`` and about the upper end for
-    ``c <= 0``, as `domain_aware_position_and_offsets` computes it.
+    ``c <= 0``, as `shifted_or_stretched_position_and_offsets` computes it.
     """
     e = upper_end_latex
     return (

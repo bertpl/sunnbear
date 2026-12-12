@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Ex. 4.10(c)`` in the survey of pub
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import bessel_j0, bessel_y0
 
@@ -33,7 +34,7 @@ class Moler2004Exercise410C(Formula):
             r"A function, $+\infty$ at $\x = 10 \c$, with 10 simple roots and an oscillation of decaying amplitude."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

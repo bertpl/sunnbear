@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Ex. 4.1`` in the survey of publish
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Moler2004Exercise41(Formula):
         interval="[1, 4]",
         summary=r"The sine, falling through 1 simple root on the interval, at $\x = \pi + \c$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

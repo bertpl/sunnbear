@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2.3-2, 2.3-4`` in the survey of pu
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -36,7 +37,7 @@ class BurdenFairesBurden2016Exercise232(Formula):
             "A function decreasing through its 1 simple root to a local minimum of $-1$ that lies 0.87 above that root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

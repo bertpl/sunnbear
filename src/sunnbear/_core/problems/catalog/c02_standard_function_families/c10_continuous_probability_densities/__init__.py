@@ -11,7 +11,7 @@ normalizing constant, and ``y`` the position of ``x`` on that axis:
   ``upper end - r``, so ``d2 = 1`` puts the upper bound on the upper end;
 - ``c`` shifts the density, ``y = x - c``, so the root lies at ``x = r + c``. Where the shift would move an end of the
   support toward the nearer bound of the interval, x is stretched about that end instead
-  (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), which also puts the root at ``x = r + c``.
+  (`ShiftsOrStretchesX`), which also puts the root at ``x = r + c``.
 
 The distances are relative to ``|r|``, and ``d2`` of a density with 2 support ends to ``upper end - r``, so that
 logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow relative to the root's distance to the origin or

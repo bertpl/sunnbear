@@ -4,11 +4,12 @@ The formula comes from the row with the key ``f45`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -28,7 +29,7 @@ class GanchovskiEtAl2026FunctionF45(Formula):
         interval="[-1, 1.5]",
         summary="A 7th power, below $10^{-4}$ in magnitude within 0.26 of its root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

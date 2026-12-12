@@ -4,13 +4,14 @@ The formula comes from the row with the key ``2.3-13`` in the survey of publishe
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -40,7 +41,7 @@ class BurdenFairesBurden2016Exercise2313(Formula):
             "A quartic with 2 real roots, 1 on each published interval, and slopes of $-222$ and 666 at those roots."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

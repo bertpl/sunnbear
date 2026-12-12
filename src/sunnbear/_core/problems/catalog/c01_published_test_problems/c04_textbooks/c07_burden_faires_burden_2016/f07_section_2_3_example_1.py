@@ -7,13 +7,14 @@ published test problems.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -44,7 +45,7 @@ class BurdenFairesBurden2016Section23Example1(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary=r"A decreasing function with 1 root, at $\param{c_scale} \c$ plus the fixed point of the cosine.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

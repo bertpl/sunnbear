@@ -6,13 +6,14 @@ The formula comes from the row with the key ``Prob. 5.18`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -62,7 +63,7 @@ class ChapraCanale2015Problem518(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $T$, the temperature, in °C.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, osf: float) -> float:

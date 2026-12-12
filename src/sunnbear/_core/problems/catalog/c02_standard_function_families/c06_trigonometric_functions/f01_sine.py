@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ShiftsXOrY,
 )
 
 
@@ -43,7 +44,7 @@ class Sine(Formula):
         summary="The sine, from nearly a line on a narrow interval to many roots at equal distances on a wide one.",
         param_conditions=(r"$\param{b} > 0$",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:

@@ -1,7 +1,7 @@
 """This formula is a power on an interval that starts at or near the edge of the power's domain, ``x^p - 0.5 + c``."""
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -9,6 +9,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 from .helpers import FINE_LOG10_POWER_STEP, distance_axis, power_axis
@@ -49,7 +50,7 @@ class NearEdgePower(Formula):
             r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:

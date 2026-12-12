@@ -4,13 +4,14 @@ The formula comes from the rows with the keys ``T2.1``, ``T2.2`` and ``T2.3`` in
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -40,7 +41,7 @@ class Sabharwal2019Function1(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A parabola with 1 simple root on each of the 3 intervals, and the parabola's other root below all 3.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
