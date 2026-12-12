@@ -4,16 +4,16 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
-    domain_aware_position_and_offsets,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -41,7 +41,7 @@ class IrwinHallDensity(Formula):
     of degree ``n - 1`` between each 2 consecutive integers; those integers are its knots, where its ``(n - 1)``th
     derivative jumps.
 
-    With ``y`` and ``u = y - r`` from `domain_aware_position_and_offsets`, the formula computes
+    With ``y`` and ``u = y - r`` from `shifted_or_stretched_position_and_offsets`, the formula computes
     ``M_n(y) - M_n(r)`` by `irwin_hall_density_difference`, which keeps full precision next to the root. The
     category's docstring describes the form and the other parameters.
     """
@@ -85,8 +85,8 @@ class IrwinHallDensity(Formula):
             r"Where $|\tmp{u}| \le 1$, the code computes the difference of the 2 values of $\fn{p}$ by a recursion of "
             r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that the difference keeps full "
             r"precision next to the root; further out, the code subtracts the 2 values.",
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\fn{p}$ is 0 at both ends of its support, for $\param{n} \ge 2$.",
             r"The exponents of $\param{r}$ on its logarithmic axis are offset from the multiples of 0.05, so that the "
@@ -113,7 +113,7 @@ class IrwinHallDensity(Formula):
 
         At or past an end of the support, it evaluates ``p(y) - p(r)`` from ``p = 0``.
         """
-        y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, n)
+        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, n)
         if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
             return irwin_hall_density_difference(y, u, r, int(n))
         else:

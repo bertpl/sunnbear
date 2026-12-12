@@ -6,14 +6,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    domain_aware_position_and_offsets,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -78,8 +78,8 @@ class IrwinHallCDF(Formula):
             r"Where $|\tmp{u}| \le 1$, the code computes $f$ by a recursion of the differences of $M_m$, whose terms "
             r"are all multiples of $\tmp{u}$, so that $f$ keeps full precision next to the root; further out, the code "
             r"subtracts the 2 values of $\fn{F}$.",
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             CDF_SUPPORT_END_NOTE,
             r"The root lies in the lower half of the support, $\param{r} \le \param{n} / 2$: a root in the upper half "
             r"gives the mirror images of the same test problems.",
@@ -97,7 +97,7 @@ class IrwinHallCDF(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``F(y) - F(r)`` with `irwin_hall_cdf_difference`, ``y`` the position of ``x`` on the support."""
-        y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, n)
+        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, n)
         return irwin_hall_cdf_difference(y, distance_to_upper_end, u, r, int(n))
 
     def interval_bounds(self, n: float, r: float, d1: float, d2: float) -> tuple[float, float]:

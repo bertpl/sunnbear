@@ -4,19 +4,19 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
+    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position_and_offsets,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -67,9 +67,9 @@ class LogNormalDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
             r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\tmp{D}$ equals $-(\ln(\tmp{y})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - \tmp{v}$; the difference "
             r"of the 2 squares is written as $\tmp{v} (2 \ln(\param{r}) + \tmp{v})$, which keeps full precision next "
@@ -83,7 +83,7 @@ class LogNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
+        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = log_normal_log_density(r, sigma)
         if 0.0 < y < math.inf:
             return density_difference(

@@ -8,7 +8,7 @@ from enum import Enum
 #  UndeclaredShiftAmount
 # ==================================================================================================
 class UndeclaredShiftAmount(Enum):
-    """`UndeclaredShiftAmount` marks a shift along an axis whose amount per unit of ``c`` a formula does not declare."""
+    """`UndeclaredShiftAmount` marks a shift along an axis whose amount per unit of ``c`` is not declared."""
 
     UNDECLARED = "undeclared"
 

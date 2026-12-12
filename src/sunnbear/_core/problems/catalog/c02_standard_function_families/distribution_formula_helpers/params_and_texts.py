@@ -48,7 +48,7 @@ CDF_PARAM_CONDITIONS = (
     r"$f$ has opposite signs at the 2 bounds at $\c = 0$",
 )
 
-# This is the shared part of `LOG_DENSITY_RATIO_NOTE` and `DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE`.
+# This is the shared part of `LOG_DENSITY_RATIO_NOTE` and `SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE`.
 _LOG_DENSITY_RATIO_FORM = (
     r"with $\tmp{D} = \ln(\fn{p}(\param{r} + \tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full "
     r"precision next to the root, where $\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ "
@@ -58,9 +58,9 @@ _LOG_DENSITY_RATIO_FORM = (
 # This is the note of every formula that shifts x and computes f from the logarithm of the ratio of the 2 values of p.
 LOG_DENSITY_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
 
-# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares and computes f from the logarithm
+# This is the note of every formula that declares `ShiftsOrStretchesX` and computes f from the logarithm
 # of the ratio of the 2 values of p.
-DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE = (
+SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE = (
     r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
 )
 
@@ -76,15 +76,15 @@ SUPPORT_END_PARAM_CONDITIONS = (
     r"no bound lies on an end of the support where $\fn{p}$ has a pole",
 )
 
-# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares, on how c moves the density.
-DOMAIN_AWARE_NOTE = (
+# This is the note of every formula that declares `ShiftsOrStretchesX`, on how c moves the density.
+SHIFTS_OR_STRETCHES_X_NOTE = (
     r"Where a shift by $\c$ would move an end of the support toward the nearer bound of the interval, $\x$ is "
     r"stretched about that end instead, so no end comes closer to its bound than at $\c = 0$; either way, the root "
     r"lies at $\x = \param{r} + \c$."
 )
 
-# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares, on how it computes y and u.
-DOMAIN_AWARE_OFFSET_NOTE = (
+# This is the note of every formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
+SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = (
     r"$\tmp{u}$ is $\x - \c - \param{r}$ times the factor by which $\tmp{y}$ stretches $\x$; that factor is 1 where "
     r"$\c$ shifts $\x$. $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that "
     r"$\tmp{u}$ is not 0 on several floats of $\x$ around the root. $\tmp{y}$ is computed from the distance of $\x$ "

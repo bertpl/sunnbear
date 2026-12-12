@@ -4,19 +4,19 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position_and_offsets,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -85,9 +85,9 @@ class LogitNormalDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the logit-normal distribution without its normalizing constant "
             r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"$\tmp{v_1} - \tmp{v_2}$ is the change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$, so the 1st "
             r"term of $\tmp{D}$ is the change of the exponent of $\fn{p}$: the difference of its 2 squares, written "
@@ -104,7 +104,7 @@ class LogitNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past an end of the support from ``p = 0``."""
-        y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, 1.0)
+        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         log_density_at_root = logit_normal_log_density(r, 1.0 - r, mu, sigma)
         if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
             return density_difference(

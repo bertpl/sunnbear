@@ -4,20 +4,20 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAMS,
+    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
     density_difference,
     density_difference_off_support,
-    domain_aware_position_and_offsets,
     interval_around_root,
     is_distribution_param_tuple_valid,
     power_limit_at_end,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -78,9 +78,9 @@ class LogLogisticDensity(Formula):
         notes=(
             r"$\fn{p}$ is the density of the log-logistic distribution with scale 1, without its normalizing constant "
             r"$\param{beta}$.",
-            DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             SUPPORT_END_NOTE,
             r"The 2nd term of $\tmp{D}$ is $-2 \ln\left((1 + \tmp{y}^{\param{beta}}) / (1 + "
             r"\param{r}^{\param{beta}})\right)$, written in a form that keeps full precision next to the root. Where "
@@ -96,7 +96,7 @@ class LogLogisticDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = domain_aware_position_and_offsets(x, c, r, math.inf)
+        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = log_logistic_log_density(r, beta)
         if 0.0 < y < math.inf:
             return density_difference(

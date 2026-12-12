@@ -38,7 +38,7 @@ Ownership summary:
   `is_param_tuple_valid` — one class, one module, in `catalog`; defining the
   class registers it. It also declares what a reader sees of it: its `presentation`
   (`FormulaPresentation`, in the LaTeX notation that the `presentation` package describes) and its `effect_of_c`,
-  an instance of a subclass of `EffectOfC` (in `effect_of_c`).
+  an instance of a subclass of `EffectOfC`, which the `effect_of_c` package defines.
   A formula from a publication declares its `location_in_publication`; the category that holds the formulas of 1
   publication declares the `Publication`, which `FormulaRegistry.publication_of` finds for each formula.
 - the framework owns everything mechanical: numba compilation — once per

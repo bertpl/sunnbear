@@ -12,8 +12,8 @@ from .base import EffectOfC
 class ScalesX(EffectOfC):
     """`ScalesX` is the way of applying ``c`` that scales the function along the x-axis.
 
-    The formula's code computes ``f(x, c) = f(x*k(c), 0)``, for a function ``k`` of ``c`` alone. The declaration gives
-    no shifts of the curve.
+    The formula's code computes ``f(x, c) = f(x*k(c), 0)``, for a function ``k`` of ``c`` alone. Its
+    `compute_curve_shifts_per_unit_of_c` returns None.
     """
 
     @property

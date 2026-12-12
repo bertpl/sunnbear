@@ -55,6 +55,7 @@ def test_the_sentence_cases_cover_every_way():
 
 def test_a_shift_along_neither_axis_is_rejected():
     """`ShiftsXOrY` without an amount along either axis raises `ValueError`."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match="ShiftsXOrY needs a shift"):
         ShiftsXOrY()
 
@@ -131,6 +132,7 @@ def test_only_a_shift_with_every_amount_declared_has_curve_shifts(effect_of_c, e
 def test_an_amount_must_name_parameters_of_the_formula(isolated_formula_registry, amount, match):
     """Defining a formula whose shift's amount names a parameter that it does not declare, or takes ``*args``, raises
     `ValueError`."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match=match):
 
         class _BadShift(Formula):
@@ -302,8 +304,8 @@ def test_check_of_shifts_accepts_only_the_formula_s_shifts(formula_cls, shifts, 
 
 @pytest.mark.parametrize("x_shift_per_unit_of_c, expected", [(1.0, True), (1.01, False)])
 def test_check_of_shifts_judges_a_shift_along_x(isolated_formula_registry, x_shift_per_unit_of_c, expected):
-    """`follows_curve_shifts` accepts the shift along x of a formula that shifts x by ``c``, and rejects 1 that is 1 %
-    larger."""
+    """`follows_curve_shifts` accepts the shift along x of a formula that shifts x by ``c``, and rejects a shift that is
+    1 % larger."""
     # --- arrange ----------------------
     to_y = _BUMP_MAPS["shift"][1]
 

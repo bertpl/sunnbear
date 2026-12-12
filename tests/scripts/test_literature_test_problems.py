@@ -357,6 +357,7 @@ def test_c_way_name_names_each_way_of_the_modified_published_test_problems(effec
 def test_c_way_name_rejects_a_way_that_the_modified_published_test_problems_do_not_state():
     """`_c_way_name` raises `ValueError` for `ShiftsOrStretchesX`, which is not a way of
     `ModifiedPublishedTestProblems`."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match="ModifiedPublishedTestProblems"):
         _c_way_name(ShiftsOrStretchesX())
 

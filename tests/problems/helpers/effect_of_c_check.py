@@ -3,7 +3,7 @@
 The check judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of a
 `ShiftsXOrY`.
 
-For each way that it judges, the derivative ``df/dc`` at ``c = 0``, or, where ``f`` has no derivative in ``c`` at
+For each way that the check judges, the derivative ``df/dc`` at ``c = 0``, or, where ``f`` has no derivative in ``c`` at
 ``c = 0``, each of its 1-sided derivatives, takes a known form in terms of ``f`` and ``df/dx``:
 
 - shifting x by ``s*c``: ``df/dc = -s*df/dx``;

@@ -6,14 +6,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    domain_aware_position_and_offsets,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -80,8 +80,8 @@ class LogitNormalCDF(Formula):
             r"the normal density, and the "
             r"change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$ as $\ln(1 + \tmp{u} / \param{r}) - "
             r"\ln(1 - \tmp{u} / (1 - \param{r}))$, so that $f$ keeps full precision.",
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             CDF_SUPPORT_END_NOTE,
             r"The root lies in the lower half of the support: replacing $\param{mu}$ by $-\param{mu}$ gives the mirror "
             r"images in the upper half.",
@@ -98,7 +98,7 @@ class LogitNormalCDF(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``F(y) - F(r)`` with `logit_normal_cdf_difference`, ``y`` the position of ``x`` on the support."""
-        y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, 1.0)
+        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         return logit_normal_cdf_difference(y, distance_to_upper_end, u, r, mu, sigma)
 
     def interval_bounds(self, mu: float, sigma: float, r: float, d1: float, d2: float) -> tuple[float, float]:

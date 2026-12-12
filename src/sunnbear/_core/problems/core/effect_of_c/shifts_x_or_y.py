@@ -27,8 +27,9 @@ class ShiftsXOrY(EffectOfC):
     - a function of parameters of the formula, whose arguments are named as the formula names its parameters, such as
       ``lambda n: 1 / (n * n)``;
     - `UNDECLARED_SHIFT_AMOUNT`, where ``c`` shifts the function along that axis by an amount that the formula does not
-      declare; then the declaration gives no shifts of the curve. A formula whose ``c`` also multiplies the function's
-      values by a factor ``g(c)`` declares `UNDECLARED_SHIFT_AMOUNT`, because its curve does not follow the form above.
+      declare; then `compute_curve_shifts_per_unit_of_c` returns None. A formula whose ``c`` also multiplies the
+      function's values by a factor ``g(c)`` declares `UNDECLARED_SHIFT_AMOUNT`, because its curve does not follow the
+      form above.
 
     Raises:
         ValueError: At construction, if neither amount is given.

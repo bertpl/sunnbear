@@ -8,8 +8,8 @@ Each formula declares 1 instance of a subclass in `Formula.effect_of_c`:
 - `ShiftsOrStretchesX` shifts the function along the x-axis, or stretches it about an end of its domain;
 - `OtherEffectOfC` is a way that fits none of these, described by its own sentence.
 
-Every subclass gives its sentence for a reader; a `ShiftsXOrY` that declares every amount also gives a test problem's
-shifts of its curve per unit of ``c``, as a `CurveShiftsPerUnitOfC`.
+Every subclass gives a sentence that describes its way of applying ``c`` to a reader; a `ShiftsXOrY` that declares every
+amount also gives a test problem's shifts of its curve per unit of ``c``, as a `CurveShiftsPerUnitOfC`.
 """
 
 from .base import EffectOfC

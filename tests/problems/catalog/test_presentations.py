@@ -36,15 +36,15 @@ def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestPr
     return (candidates[0], candidates[len(candidates) // 2], candidates[-1])
 
 
-# _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve; the property reads
-# the declaration alone, so that collecting the tests builds no candidates
+# _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve;
+# `has_declared_curve_shifts` reads the declaration alone, so that collecting the tests builds no candidates
 _FORMULAS_WITH_CURVE_SHIFTS = [
     formula
     for formula in _SHIPPED_FORMULAS
     if formula.effect_of_c is not None and formula.effect_of_c.has_declared_curve_shifts
 ]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
-# declares its curve shifts gets the stricter check of follows_curve_shifts instead
+# declares the shifts of its curve gets the stricter check of follows_curve_shifts instead
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS

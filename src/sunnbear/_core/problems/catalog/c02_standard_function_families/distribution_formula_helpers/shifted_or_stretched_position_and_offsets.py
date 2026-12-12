@@ -20,7 +20,9 @@ from .offset_from_root import offset_from_root
 
 
 @numba.njit
-def domain_aware_position_and_offsets(x: float, c: float, r: float, upper_end: float) -> tuple[float, float, float]:
+def shifted_or_stretched_position_and_offsets(
+    x: float, c: float, r: float, upper_end: float
+) -> tuple[float, float, float]:
     """Return the position ``y`` of ``x`` on the density's own axis, ``upper_end - y`` and ``u = y - r``.
 
     The map is affine, ``y = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.

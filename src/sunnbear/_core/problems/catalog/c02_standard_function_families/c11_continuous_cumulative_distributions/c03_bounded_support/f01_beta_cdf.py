@@ -5,14 +5,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
-    DOMAIN_AWARE_NOTE,
-    DOMAIN_AWARE_OFFSET_NOTE,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    domain_aware_position_and_offsets,
+    SHIFTS_OR_STRETCHES_X_NOTE,
+    SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
     position_in_two_ended_support_latex,
+    shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -77,8 +77,8 @@ class BetaCDF(Formula):
             r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with "
             r"$\mathrm{B}$ the beta function.",
             CDF_DIFFERENCE_NOTE,
-            DOMAIN_AWARE_NOTE,
-            DOMAIN_AWARE_OFFSET_NOTE,
+            SHIFTS_OR_STRETCHES_X_NOTE,
+            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
             CDF_SUPPORT_END_NOTE,
             r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
             r"mirror images in the upper half.",
@@ -97,7 +97,7 @@ class BetaCDF(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``F(y) - F(r)`` with `beta_cdf_difference`, ``y`` the position of ``x`` on the support."""
-        y, distance_to_upper_end, u = domain_aware_position_and_offsets(x, c, r, 1.0)
+        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         return beta_cdf_difference(y, distance_to_upper_end, u, r, alpha, beta)
 
     def interval_bounds(self, alpha: float, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:

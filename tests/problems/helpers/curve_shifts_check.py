@@ -5,16 +5,19 @@ With ``s_x`` and ``s_y`` the shifts per unit of ``c`` of a `CurveShiftsPerUnitOf
 each side of 0.
 
 The values of ``c`` move the curve by a fraction of the interval's width along x, or, for a shift along y alone, by a
-fraction of the range of ``f`` over the interval at ``c = 0``: a benchmark's c-range moves a curve by a similar amount,
-and the shift grows linearly with ``c``, so these values of ``c`` test the declared shifts as well as any others would.
+fraction of the range of ``f`` over the interval at ``c = 0``. A benchmark's c-range moves a curve by a similar amount.
+The shift grows linearly with ``c``, so these values of ``c`` test the declared shifts as well as any others would.
 
 The 2 sides need not agree to the last bit: the formula computes its shifted x in its own order of operations, which
 can round differently from ``x - s_x*c``, as happens where a formula keeps full precision next to its root.
 
-So, at each x-value, the check evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` float64
-units below and above it, and accepts the x-value where the left side lies between the smallest and largest of these 3
-values, widened by `_RTOL` times the range of ``f(x, c)`` over the interval. Then, at an x-value next to a step of the
-function, a difference in rounding cannot make the check fail.
+So, at each x-value, the check:
+
+- evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
+- accepts the x-value where the left side lies between the smallest and largest of these 3 values, widened by `_RTOL`
+  times the range of ``f(x, c)`` over the interval.
+
+Then, at an x-value next to a step of the function, a difference in rounding cannot make the check fail.
 
 The check judges a value of ``c`` only where at least `_MIN_FINITE_X_VALUES` x-values give finite values on both sides;
 an x-value where both sides are non-finite agrees.
@@ -66,7 +69,10 @@ def follows_curve_shifts(candidate: CandidateTestProblem, shifts: CurveShiftsPer
 def _c_values(
     candidate: CandidateTestProblem, shifts: CurveShiftsPerUnitOfC, x_values: np.ndarray
 ) -> tuple[float, ...]:
-    """Return the values of ``c`` that move the curve by each fraction of `_C_FRACTIONS`, or none for a zero shift."""
+    """Return the values of ``c`` that move the curve by each fraction of `_C_FRACTIONS`.
+
+    The result is empty where the shift, or for a shift along y alone the range of ``f`` over the interval, is 0.
+    """
     if shifts.x_shift_per_unit_of_c != 0.0:
         c_at_fraction_1 = (candidate.b - candidate.a) / abs(shifts.x_shift_per_unit_of_c)
     elif shifts.y_shift_per_unit_of_c != 0.0:
