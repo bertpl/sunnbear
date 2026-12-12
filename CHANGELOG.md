@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix the summaries of 2 published test problems, which placed their jump or their flat point at the wrong value of x
+
 ### Security
 
 ## 0.4.39 (2026-12-11)
