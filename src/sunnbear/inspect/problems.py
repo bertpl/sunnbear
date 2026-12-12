@@ -17,8 +17,10 @@ order in which `describe_function_curve`'s `mc_tuple_index` counts the tuples.
 its curve moves per unit of c, and None elsewhere.
 
 With those shifts, the curve at each value of c that `compute_c_values_of_mc_tuples` returns is the curve at ``c = 0``
-moved by c times the shifts, so 1 description of the curve at ``c = 0`` is enough to draw the curve at every one of
-those values of c.
+moved by c times the shifts, ``f(x, c) = f(x - x_shift_per_unit_of_c*c, 0) + y_shift_per_unit_of_c*c``, where a
+positive shift moves the curve right or up. So 1 description of the curve at ``c = 0`` is enough to draw the curve at
+every one of those values of c, if its `x_start` and `x_end` widen the interval ``[a, b]`` to span from the smallest
+``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of c.
 """
 
 from sunnbear._core.function_curve import (

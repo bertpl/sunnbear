@@ -3,8 +3,8 @@
 The checks of a formula's own notation, placeholders and definitions run when its class is defined (`Formula`,
 `FormulaPresentation`); these tests add the requirements that apply only to the shipped formulas and categories.
 
-The tests of how category 1's formulas apply ``c`` live with the survey of published test problems, because they use
-the rule of category 1 for the size of the shift.
+The tests of category 1's rule for the size of the shift live with the survey of published test problems;
+`test_formula_moves_its_curve_by_its_declared_shifts` checks the declared shifts of category 1's formulas as well.
 """
 
 import numpy as np
