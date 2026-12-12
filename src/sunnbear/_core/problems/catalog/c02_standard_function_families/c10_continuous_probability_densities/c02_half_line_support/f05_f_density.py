@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -143,7 +143,7 @@ class FDensityPresentation(FormulaPresentation, formula=FDensity):
             latex_symbol=r"\nu_2",
             meaning=r"The denominator's degrees of freedom: the tail falls as $\x^{-\param{nu2}/2 - 1}$.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (

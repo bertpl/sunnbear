@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
@@ -106,7 +106,7 @@ class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauch
             latex_symbol=r"\gamma",
             meaning=r"The scale of the wrapped Cauchy density: a narrow peak when small, a flat wave when large.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (r"\fn{p}(\x)", r"\frac{1}{\sinh^2(\param{gamma}/2) + \sin^2(\x/2)}"),

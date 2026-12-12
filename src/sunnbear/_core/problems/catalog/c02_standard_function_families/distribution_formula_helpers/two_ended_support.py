@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import ParamPresentation
 
 # This is what a reader sees of the parameters `ROOT_AND_DISTANCE_PARAM_NAMES`, for a formula with 2 support ends,
 # whose interval is `interval_in_two_ended_support`.
-ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
+ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT = (
     ParamPresentation(
         "r",
         latex_symbol="r",

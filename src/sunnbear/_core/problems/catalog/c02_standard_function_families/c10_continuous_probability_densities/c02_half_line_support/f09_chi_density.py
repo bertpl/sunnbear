@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -122,7 +122,7 @@ class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
                 r"mode lies at $\sqrt{\param{k} - 1}$ for $\param{k} \ge 1$."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^2/2}"),

@@ -44,11 +44,6 @@ def _presentation_of(formula: Formula) -> FormulaPresentation:
     return presentation
 
 
-def _effect_of_c(formula: Formula):
-    """Return how a shipped formula applies ``c``, as its presentation declares."""
-    return _presentation_of(formula).effect_of_c
-
-
 def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestProblem, ...]:
     """Return a formula's first, middle and last candidates, at which the tests of how it applies ``c`` evaluate it."""
     candidates = formula.build_all_candidates()
@@ -58,7 +53,7 @@ def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestPr
 # _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve: those that declare
 # ShiftsXOrY
 _FORMULAS_WITH_CURVE_SHIFTS = [
-    formula for formula in _SHIPPED_FORMULAS if isinstance(_effect_of_c(formula), ShiftsXOrY)
+    formula for formula in _SHIPPED_FORMULAS if isinstance(_presentation_of(formula).effect_of_c, ShiftsXOrY)
 ]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
 # declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
@@ -70,7 +65,7 @@ _FORMULAS_TO_CHECK_FOR_C = [
     and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
-    and not isinstance(_effect_of_c(formula), OtherEffectOfC)
+    and not isinstance(_presentation_of(formula).effect_of_c, OtherEffectOfC)
 ]
 _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
@@ -86,7 +81,7 @@ def test_formula_texts_hold_no_code():
     failing = []
     for formula in _SHIPPED_FORMULAS:
         recipe_texts = [text for recipe in formula.recipes() for text in recipe.texts_for_a_reader()]
-        if any("`" in text for text in (*_presentation_of(formula).texts_for_a_reader, *recipe_texts)):
+        if any("`" in text for text in (*_presentation_of(formula).texts_for_a_reader(), *recipe_texts)):
             failing.append(formula.label)
 
     # --- assert -----------------------
@@ -114,7 +109,7 @@ def test_recipe_summaries_name_only_parameters():
         for recipe in formula.recipes():
             if recipe.summary is not None:
                 try:
-                    _presentation_of(formula).render_with_symbols(recipe.summary)
+                    _presentation_of(formula).render_text_with_symbols(recipe.summary)
                 except ValueError as error:
                     failing.append(f"{formula.label}: {error}")
 
@@ -203,7 +198,7 @@ def test_formula_applies_c_as_declared(formula):
     """
     # --- act --------------------------
     results = [
-        follows_effect_of_c(candidate, _effect_of_c(formula))
+        follows_effect_of_c(candidate, _presentation_of(formula).effect_of_c)
         for candidate in _first_middle_and_last_candidates(formula)
     ]
 
@@ -237,7 +232,7 @@ def test_the_check_of_c_does_not_confirm_a_rough_formula(formula):
     `test_formula_applies_c_as_declared` could check."""
     # --- act --------------------------
     results = [
-        follows_effect_of_c(candidate, _effect_of_c(formula))
+        follows_effect_of_c(candidate, _presentation_of(formula).effect_of_c)
         for candidate in _first_middle_and_last_candidates(formula)
     ]
 

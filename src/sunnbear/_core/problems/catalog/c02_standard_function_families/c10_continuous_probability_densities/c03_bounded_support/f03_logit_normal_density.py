@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -149,7 +149,7 @@ class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDen
                 r"support when large."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     )
     definitions = (
         (

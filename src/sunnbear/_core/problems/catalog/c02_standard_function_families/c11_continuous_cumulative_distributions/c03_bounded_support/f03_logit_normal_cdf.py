@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_in_two_ended_support,
@@ -138,7 +138,7 @@ class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
                 r"of the support when large."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     )
     definitions = (
         (

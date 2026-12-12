@@ -16,7 +16,7 @@ def define_presentation(formula_cls: type[Formula], **declarations: object) -> t
     - `effect_of_c`: a shift along y by ``-c``.
 
     Args:
-        formula_cls: The class of the formula that the presentation belongs to.
+        formula_cls: The class of the presented formula.
         **declarations: The class attributes of the presentation that the test sets.
     """
     placeholders = "".join(rf" + \param{{{name}}}" for name in formula_cls.param_names)

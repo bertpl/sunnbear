@@ -111,8 +111,8 @@ class JacobiPolynomial(Formula):
         )
         lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
         upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
-        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader of the formula's
-        # `texts_for_a_reader` sees why their values start and end where they do
+        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader sees why their values
+        # start and end where they do
         summary = (
             r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
             rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."

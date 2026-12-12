@@ -6,8 +6,9 @@ from sunnbear._core.problems.presentation import ParamPresentation
 # root to the bounds. They follow the distribution's shape parameters.
 ROOT_AND_DISTANCE_PARAM_NAMES = ("r", "d1", "d2")
 
-# This is what a reader sees of those parameters, for a density or CDF formula whose interval is `interval_around_root`.
-ROOT_AND_DISTANCE_PARAMS = (
+# This is what a reader sees of the parameters `ROOT_AND_DISTANCE_PARAM_NAMES`, for a density or CDF formula whose
+# interval is `interval_around_root`.
+ROOT_AND_DISTANCE_PARAM_PRESENTATIONS = (
     ParamPresentation(
         "r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."
     ),

@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
@@ -109,7 +109,7 @@ class VonMisesDensityPresentation(FormulaPresentation, formula=VonMisesDensity):
             latex_symbol=r"\kappa",
             meaning=r"The concentration: a flat wave when small, a narrow bell around the mode when large.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (r"\fn{p}(\x)", r"e^{\param{kappa} (\cos(\x) - 1)}"),

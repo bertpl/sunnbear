@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -143,7 +143,7 @@ class FCDFPresentation(FormulaPresentation, formula=FCDF):
             latex_symbol=r"\nu_2",
             meaning=r"The denominator's degrees of freedom: $1 - \fn{F}$ falls as $\x^{-\param{nu2}/2}$.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (

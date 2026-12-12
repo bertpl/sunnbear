@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
@@ -86,7 +86,7 @@ class LogisticDensity(Formula):
 class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
     """This class declares what a reader sees of `LogisticDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAMS
+    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"\frac{e^{-\x}}{(1 + e^{-\x})^2}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

@@ -23,5 +23,4 @@ def compute_curve_shifts_per_unit_of_c(problem: CandidateTestProblem | TestProbl
     if presentation is None:
         return None
     else:
-        param_values_by_name = dict(zip(problem.id.param_names, problem.id.param_values, strict=True))
-        return presentation.effect_of_c.compute_curve_shifts_per_unit_of_c(param_values_by_name)
+        return presentation.compute_curve_shifts_per_unit_of_c(problem.id.param_values)

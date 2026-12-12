@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
@@ -97,7 +97,7 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
             latex_symbol=r"\alpha",
             meaning="The skewness: the normal distribution at 0, the half-normal distribution as it grows.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),

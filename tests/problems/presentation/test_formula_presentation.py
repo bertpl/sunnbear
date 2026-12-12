@@ -59,7 +59,7 @@ def test_defining_a_presentation_registers_it_for_its_formula(line_cls):
     # --- assert -----------------------
     assert presentation_before is None
     assert isinstance(FormulaPresentationRegistry.presentation_of(formula), presentation_cls)
-    assert presentation_cls.formula is line_cls
+    assert presentation_cls.formula_cls is line_cls
 
 
 def test_a_formula_has_1_presentation(line_cls):
@@ -236,7 +236,7 @@ def test_render_with_symbols_renders_a_text_that_the_presentation_does_not_hold(
     presentation = FormulaPresentationRegistry.presentation_of(ExampleCubic())
 
     # --- act / assert -----------------
-    assert presentation.render_with_symbols(r"The sweep of $\param{p1}$.") == r"The sweep of $\prm{p1}{p_1}$."
+    assert presentation.render_text_with_symbols(r"The sweep of $\param{p1}$.") == r"The sweep of $\prm{p1}{p_1}$."
 
 
 def test_param_descriptions_hold_the_rendered_meanings(line_cls):
@@ -275,7 +275,7 @@ def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condit
     )()
 
     # --- act --------------------------
-    texts = presentation.texts_for_a_reader
+    texts = presentation.texts_for_a_reader()
 
     # --- assert -----------------------
     assert texts == ("The slope.", "A line.", "A note.", r"$\param{b} > 0$", r"$\param{m} \ne 0$")

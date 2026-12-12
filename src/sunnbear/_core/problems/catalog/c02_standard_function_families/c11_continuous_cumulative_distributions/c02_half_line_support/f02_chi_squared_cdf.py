@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -130,7 +130,7 @@ class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
                 r"lies at $\param{nu}$, and the CDF's rise narrows relative to it as $\param{nu}$ grows."
             ),
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\gamma(\param{nu}/2, \x/2)}{\Gamma(\param{nu}/2)}"),

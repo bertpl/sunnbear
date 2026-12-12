@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
@@ -110,7 +110,7 @@ class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedN
             latex_symbol=r"\beta",
             meaning="The exponent of the density: below 1, a cusp at the mode; as it grows, a flat top.",
         ),
-        *ROOT_AND_DISTANCE_PARAMS,
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
         (

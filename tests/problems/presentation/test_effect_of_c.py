@@ -107,8 +107,8 @@ def test_an_amount_that_names_parameters_of_the_formula_passes_the_check():
     ],
 )
 def test_an_amount_must_name_parameters_of_the_formula(isolated_formula_registry, amount, match):
-    """Defining a presentation whose shift's amount names a parameter that its formula does not declare, or takes
-    ``*args``, raises `ValueError`."""
+    """Defining a presentation raises `ValueError` where the function that gives its shift's amount names a parameter
+    that the formula does not declare, or takes ``*args``."""
 
     # --- arrange ----------------------
     class ShiftedLine(Formula):

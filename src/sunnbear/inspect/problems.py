@@ -22,9 +22,10 @@ positive shift moves the curve right or up. So 1 description of the curve at ``c
 every one of those values of c, if its `x_start` and `x_end` widen the interval ``[a, b]`` to span from the smallest
 ``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of c.
 
-The module also re-exports 2 types of the results of a `FormulaPresentation`, which `sunnbear.inspect.presentation`
-re-exports: `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's
-values, and `ParamDescription` holds what a reader sees of 1 parameter.
+The module also re-exports `FormulaLatex` and `ParamDescription`, the types that the methods of `FormulaPresentation`
+return; `sunnbear.inspect.presentation` re-exports `FormulaPresentation` itself. `FormulaLatex` holds a formula's math
+as LaTeX, with its parameters' symbols or with a test problem's values, and `ParamDescription` holds what a reader sees
+of 1 parameter.
 """
 
 from sunnbear._core.function_curve import (

@@ -1,26 +1,30 @@
 r"""This package holds what a reader sees of a formula: its math in LaTeX, texts about it, and how it applies ``c``.
 
 A formula's module declares a subclass of `FormulaPresentation` below the formula's class. The subclass names its
-formula and declares, per parameter, a `ParamPresentation` with the parameter's symbol and meaning, then the expression
-and the interval in LaTeX, the definitions of the temporary variables and intermediate functions that the expression
-uses, a summary, notes and the conditions on the formula's parameters. It also declares how the formula's code applies
-``c``, as an instance of a subclass of `EffectOfC`, which the `effect_of_c` package defines. A formula from a
-publication declares its location in that publication.
+formula and declares:
+
+- per parameter, a `ParamPresentation` with the parameter's symbol and meaning;
+- the expression and the interval in LaTeX, and the definitions of the temporary variables and intermediate functions
+  that the expression uses;
+- a summary, notes and the conditions on the formula's parameters;
+- how the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`, which the `effect_of_c` package
+  defines;
+- for a formula from a publication, the formula's location in that publication (`location_in_publication`).
 
 Defining the subclass registers it, and `FormulaPresentationRegistry.presentation_of` finds a formula's presentation. A
 formula needs no presentation to build test problems: this package depends on `sunnbear._core.problems.core`, which
-imports nothing from it.
+imports nothing from this package.
 
 Every text is written in sunnbear's LaTeX notation, described below. `LatexTemplate` holds 1 text in that notation,
 checks it, and lists the parameters, temporary variables and intermediate functions that the text names.
 
 `FormulaPresentation` renders its math for a consumer, such as the website, as a `FormulaLatex` in 1 of 2 forms:
 
-- **with symbols** (`FormulaPresentation.latex_with_symbols`): each placeholder becomes its parameter's `latex_symbol`;
+- **with symbols** (`FormulaPresentation.latex_with_symbols`): each placeholder ``\param{name}`` becomes its
+  parameter's `latex_symbol`;
 - **with values** (`FormulaPresentation.latex_with_values`): each placeholder becomes a test problem's value, spelled
   as the test problem's id spells it, with ``\cdot`` before a value that follows a number.
 
-A text for a reader is always rendered with symbols (`FormulaPresentation.render_with_symbols`).
 `FormulaLatex.display` joins the definitions and ``f(\x, \c) = `` plus the expression into 1 aligned display, in either
 form. `FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
 
@@ -29,7 +33,8 @@ A text is 1 of 2 kinds:
 - **LaTeX math:** each side of a definition, the expression and the interval. The whole text is math, with no ``$``.
 - **A text for a reader:** prose that marks its math as ``$…$`` inline and ``$$…$$`` for display, as mkdocs does. The
   texts for a reader are a presentation's summary, notes and parameter conditions, a parameter's meaning, a recipe's
-  summary, a grid axis's values label and values summary, and a category's description.
+  summary, a grid axis's values label and values summary, and a category's description. Such a text is always rendered
+  with symbols (`FormulaPresentation.render_text_with_symbols`).
 
 The LaTeX of both kinds uses this notation:
 

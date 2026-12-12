@@ -1,7 +1,7 @@
 r"""This module re-exports the classes that declare what a reader sees of a formula.
 
-A formula needs no presentation to build test problems and to be benchmarked. A presentation is what a consumer that
-shows formulas to a reader, such as a website, reads.
+A formula needs no presentation to build test problems and to be benchmarked. A consumer that shows formulas to a
+reader, such as a website, reads a formula's presentation.
 
 - `FormulaPresentation` is the base class of a formula's presentation: a subclass names its formula, as in
   ``class OddPowerPresentation(FormulaPresentation, formula=OddPower)``, and declares the formula's math in LaTeX, its
@@ -14,6 +14,9 @@ shows formulas to a reader, such as a website, reads.
   render that notation's own commands, such as `\tmp{...}`, as plain LaTeX.
 
 The notation is described in the docstring of the implementation package, `sunnbear._core.problems.presentation`.
+
+The types of a presentation's rendered results, `FormulaLatex` and `ParamDescription`, are re-exported by
+`sunnbear.inspect.problems`.
 """
 
 from sunnbear._core.problems.presentation import (

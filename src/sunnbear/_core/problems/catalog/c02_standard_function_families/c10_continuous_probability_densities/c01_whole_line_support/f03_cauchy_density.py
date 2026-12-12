@@ -5,7 +5,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
@@ -70,7 +70,7 @@ class CauchyDensity(Formula):
 class CauchyDensityPresentation(FormulaPresentation, formula=CauchyDensity):
     """This class declares what a reader sees of `CauchyDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAMS
+    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"\frac{1}{1 + \x^2}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

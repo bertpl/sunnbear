@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from sunnbear._core.problems.core import Formula, ParamNotation
 
-from .effect_of_c import EffectOfC
+from .effect_of_c import CurveShiftsPerUnitOfC, EffectOfC
 from .formula_latex import FormulaLatex
 from .latex_template import LatexTemplate
 from .param_description import ParamDescription
@@ -19,8 +19,8 @@ from .registry import FormulaPresentationRegistry
 class FormulaPresentation:
     r"""`FormulaPresentation` declares what a reader sees of 1 formula, and renders it.
 
-    A subclass declares the presentation of the formula that it names, and defining it registers it with
-    `FormulaPresentationRegistry`::
+    A subclass declares the presentation of the formula that it names. Defining the subclass registers an instance of
+    it with `FormulaPresentationRegistry`, whose `presentation_of` returns that instance for the formula::
 
         class OddPowerPresentation(FormulaPresentation, formula=OddPower):
             params = (ParamPresentation("p", latex_symbol="p"),)
@@ -37,19 +37,14 @@ class FormulaPresentation:
     ``\\`` or ``&`` that separate and align those lines; an environment inside a text, such as ``cases``, keeps its
     own.
 
-    Each class attribute of text holds 1 of the 2 kinds of text that the package's docstring defines:
+    Each class attribute that holds a text holds 1 of the 2 kinds of text that the package's docstring defines:
 
-    | Class attribute | Kind of text |
-    |---|---|
-    | `definitions` | LaTeX math on each side, with no ``$`` |
-    | `expression` | LaTeX math, with no ``$`` |
-    | `interval` | LaTeX math, with no ``$`` |
-    | `summary` | a text for a reader, with its math as ``$…$`` inline and ``$$…$$`` for display |
-    | `notes` | texts for a reader, with their math as ``$…$`` inline and ``$$…$$`` for display |
-    | `param_conditions` | texts for a reader, with their math as ``$…$`` inline and ``$$…$$`` for display |
+    - **LaTeX math, with no ``$``:** each side of `definitions`, `expression` and `interval`;
+    - **texts for a reader, with their math as ``$…$`` inline and ``$$…$$`` for display:** `summary`, `notes` and
+      `param_conditions`.
 
     Class attributes:
-        formula: The class of the formula that the presentation belongs to, taken from the class keyword ``formula``.
+        formula_cls: The class of the presented formula, taken from the class keyword ``formula``.
         params: What a reader sees of each parameter (`ParamPresentation`), 1 per parameter of the formula, in the
             order of `Formula.param_names`. Empty for a formula without parameters.
         expression: The right side of ``f(x, c) = …``, as the formula's code computes it, including the conditions
@@ -99,7 +94,7 @@ class FormulaPresentation:
             publication itself.
     """
 
-    formula: ClassVar[type[Formula]]
+    formula_cls: ClassVar[type[Formula]]
     params: ClassVar[tuple[ParamPresentation, ...]] = ()
     expression: ClassVar[str]
     interval: ClassVar[str]
@@ -134,7 +129,7 @@ class FormulaPresentation:
                 - the formula already has a presentation.
         """
         super().__init_subclass__(**kwargs)
-        cls.formula = formula
+        cls.formula_cls = formula
         cls._validate_required_declarations()
         cls._validate_params()
         cls._validate_definitions()
@@ -151,7 +146,7 @@ class FormulaPresentation:
 
         Each symbol is wrapped in ``\prm{name}{…}`` (`LatexTemplate.substitute`).
         """
-        return self._build_formula_latex(self.render_with_symbols)
+        return self._build_formula_latex(self.render_text_with_symbols)
 
     def latex_with_values(self, param_values: tuple[float, ...]) -> FormulaLatex:
         r"""Return the formula's math with each placeholder replaced by a test problem's value.
@@ -171,11 +166,11 @@ class FormulaPresentation:
             ValueError: If `param_values` does not hold 1 value per parameter, or if a value has no spelling
                 (`ParamNotation.spell_value_in_latex`).
         """
-        values_by_name = dict(zip(self.formula.param_names, param_values, strict=True))
+        values_by_name = dict(zip(self.formula_cls.param_names, param_values, strict=True))
         latex_by_name = {name: ParamNotation.spell_value_in_latex(value) for name, value in values_by_name.items()}
         return self._build_formula_latex(lambda text: LatexTemplate(text).substitute_values(latex_by_name))
 
-    def render_with_symbols(self, text: str) -> str:
+    def render_text_with_symbols(self, text: str) -> str:
         r"""Return `text`, in sunnbear's LaTeX notation, with each placeholder replaced by its parameter's symbol.
 
         Each symbol is wrapped in ``\prm{name}{…}`` (`LatexTemplate.substitute`). A text for a reader is always
@@ -196,14 +191,27 @@ class FormulaPresentation:
             if param.meaning is None:
                 meaning = None
             else:
-                meaning = self.render_with_symbols(param.meaning)
+                meaning = self.render_text_with_symbols(param.meaning)
             descriptions.append(ParamDescription(name=param.name, latex_symbol=param.latex_symbol, meaning=meaning))
         return tuple(descriptions)
 
-    @property
-    def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return the presentation's texts for a reader, as declared: meanings, summary, notes, parameter conditions."""
-        return self._texts_for_a_reader()
+    @classmethod
+    def texts_for_a_reader(cls) -> tuple[str, ...]:
+        """Return the presentation's unrendered texts for a reader: its meanings, summary, notes and conditions."""
+        meanings = [param.meaning for param in cls.params if param.meaning is not None]
+        return (*meanings, cls.summary, *cls.notes, *cls.param_conditions)
+
+    # --------------------------------------------------------------------------
+    #  Effect of c
+    # --------------------------------------------------------------------------
+    def compute_curve_shifts_per_unit_of_c(self, param_values: tuple[float, ...]) -> CurveShiftsPerUnitOfC | None:
+        """Return how far a test problem's curve moves per unit of ``c``, or None where `effect_of_c` does not state it.
+
+        Args:
+            param_values: The test problem's parameter values, in the order of `Formula.param_names`.
+        """
+        param_values_by_name = dict(zip(self.formula_cls.param_names, param_values, strict=True))
+        return self.effect_of_c.compute_curve_shifts_per_unit_of_c(param_values_by_name)
 
     # --------------------------------------------------------------------------
     #  Helpers
@@ -217,18 +225,6 @@ class FormulaPresentation:
         )
 
     @classmethod
-    def _texts_for_a_reader(cls) -> tuple[str, ...]:
-        """Return the declared texts for a reader: the parameters' meanings, the summary, the notes, the conditions."""
-        meanings = [param.meaning for param in cls.params if param.meaning is not None]
-        return (*meanings, cls.summary, *cls.notes, *cls.param_conditions)
-
-    @classmethod
-    def _math_texts(cls) -> tuple[str, ...]:
-        """Return the texts that are LaTeX math: each side of each definition, `expression` and `interval`."""
-        sides = [side for definition in cls.definitions for side in definition]
-        return (*sides, cls.expression, cls.interval)
-
-    @classmethod
     def _validate_required_declarations(cls) -> None:
         """Raise `ValueError` if the subclass leaves out a declaration that a complete presentation needs."""
         missing = [name for name in cls._REQUIRED_DECLARATIONS if not hasattr(cls, name)]
@@ -239,10 +235,10 @@ class FormulaPresentation:
     def _validate_params(cls) -> None:
         """Raise `ValueError` if `params` does not hold 1 `ParamPresentation` per parameter of the formula, in order."""
         presented_names = tuple(param.name for param in cls.params)
-        if presented_names != cls.formula.param_names:
+        if presented_names != cls.formula_cls.param_names:
             raise ValueError(
-                f"{cls.__name__} presents the parameters {list(presented_names)}, but {cls.formula.__name__} declares "
-                f"{list(cls.formula.param_names)}; a presentation presents each parameter, in order."
+                f"{cls.__name__} presents the parameters {list(presented_names)}, but its formula declares "
+                f"{list(cls.formula_cls.param_names)}; a presentation presents each parameter, in order."
             )
 
     @classmethod
@@ -270,7 +266,7 @@ class FormulaPresentation:
                 raise ValueError(f"{cls.__name__}: {left_side!r} defines a name that an earlier line defines.")
             defined_names.append(left_names[0])
             unused.add(left_names[0])
-        for text in (cls.expression, cls.interval, *cls._texts_for_a_reader()):
+        for text in (cls.expression, cls.interval, *cls.texts_for_a_reader()):
             cls._check_temporary_variables_and_functions_are_defined(
                 LatexTemplate(text), defined_names, f"the text {text!r}"
             )
@@ -297,9 +293,10 @@ class FormulaPresentation:
             ValueError: If a placeholder names an undeclared parameter, or a parameter appears in none of the
                 definitions, the expression and the interval.
         """
-        param_names = cls.formula.param_names
-        math_names = {name for text in cls._math_texts() for name in LatexTemplate(text).placeholder_names}
-        reader_names = {name for text in cls._texts_for_a_reader() for name in LatexTemplate(text).placeholder_names}
+        param_names = cls.formula_cls.param_names
+        math_texts = (*(side for definition in cls.definitions for side in definition), cls.expression, cls.interval)
+        math_names = {name for text in math_texts for name in LatexTemplate(text).placeholder_names}
+        reader_names = {name for text in cls.texts_for_a_reader() for name in LatexTemplate(text).placeholder_names}
         undeclared = sorted((math_names | reader_names) - set(param_names))
         if undeclared:
             raise ValueError(f"{cls.__name__} names the undeclared parameters {undeclared}.")

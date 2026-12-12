@@ -8,7 +8,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 @dataclass(frozen=True)
 class FormulaLatex:
-    r"""`FormulaLatex` holds a formula's math as LaTeX in which each placeholder of a parameter is replaced.
+    r"""`FormulaLatex` holds a formula's math as LaTeX, with each placeholder replaced by a symbol or a value.
 
     `FormulaPresentation.latex_with_symbols` gives it with each parameter's symbol, and
     `FormulaPresentation.latex_with_values` with the values of 1 parameter tuple. The LaTeX keeps the markers of
@@ -18,7 +18,7 @@ class FormulaLatex:
         definitions: The temporary variables and intermediate functions that the expression uses, in order, each as
             a pair of its left side and its right side.
         expression: The right side of ``f(\x, \c) = …``.
-        interval: The formula's interval.
+        interval: The interval that `Formula.interval_bounds` returns, in LaTeX, such as ``[-2, 2]``.
     """
 
     definitions: tuple[tuple[str, str], ...]

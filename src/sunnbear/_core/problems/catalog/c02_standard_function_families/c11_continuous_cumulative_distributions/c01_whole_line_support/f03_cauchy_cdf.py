@@ -5,7 +5,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
@@ -76,7 +76,7 @@ class CauchyCDF(Formula):
 class CauchyCDFPresentation(FormulaPresentation, formula=CauchyCDF):
     """This class declares what a reader sees of `CauchyCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAMS
+    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"\frac{1}{2} + \frac{1}{\pi} \arctan(\x)"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

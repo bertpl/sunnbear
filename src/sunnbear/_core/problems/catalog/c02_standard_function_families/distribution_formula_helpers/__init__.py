@@ -37,7 +37,7 @@ from .params_and_texts import (
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -47,7 +47,7 @@ from .params_and_texts import (
 from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
 from .shifted_or_stretched_position_and_offsets import shifted_or_stretched_position_and_offsets
 from .two_ended_support import (
-    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     position_in_two_ended_support_latex,
@@ -65,9 +65,9 @@ __all__ = [
     "LOG_DENSITY_RATIO_NOTE",
     "OFFSET_FROM_ROOT_NOTE",
     "PERIODIC_PARAM_CONDITIONS",
-    "ROOT_AND_DISTANCE_PARAMS",
-    "ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT",
     "ROOT_AND_DISTANCE_PARAM_NAMES",
+    "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS",
+    "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT",
     "SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE",
     "SHIFTS_OR_STRETCHES_X_NOTE",
     "SHIFTS_OR_STRETCHES_X_OFFSET_NOTE",

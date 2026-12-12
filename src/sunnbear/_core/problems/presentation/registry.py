@@ -1,4 +1,4 @@
-"""The presentation registry holds the presentation of each formula that declares one."""
+"""`FormulaPresentationRegistry` holds the presentation of each formula that has one."""
 
 from typing import TYPE_CHECKING, ClassVar
 
@@ -29,7 +29,7 @@ class FormulaPresentationRegistry:
         Raises:
             ValueError: If the formula's class already has a registered presentation.
         """
-        formula_cls = presentation_cls.formula
+        formula_cls = presentation_cls.formula_cls
         existing_presentation = cls._presentations_by_formula_cls.get(formula_cls)
         if existing_presentation is not None:
             raise ValueError(
