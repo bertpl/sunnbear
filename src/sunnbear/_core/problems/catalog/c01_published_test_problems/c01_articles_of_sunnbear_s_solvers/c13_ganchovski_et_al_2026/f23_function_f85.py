@@ -6,7 +6,6 @@ The formula comes from the row with the key ``f85`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class GanchovskiEtAl2026FunctionF85(Formula):
         interval="[-10, 10]",
         summary="A sine minus a line, with 3 roots, the upper 2 on either side of a local maximum only 0.042 above 0.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

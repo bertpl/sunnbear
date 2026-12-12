@@ -6,7 +6,6 @@ The formula comes from the row with the key ``aps14_f`` in the survey of publish
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -46,7 +45,7 @@ class Scipy2026FunctionAps14F(Formula):
             r"with 1 simple root 0.62 above the kink."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

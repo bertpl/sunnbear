@@ -4,7 +4,6 @@ The formula comes from the row with the key ``(2.1.2)`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Atkinson1989Equation212(Formula):
         interval="[1, 2]",
         summary="A sextic with 1 simple root on the interval, increasingly steep above that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

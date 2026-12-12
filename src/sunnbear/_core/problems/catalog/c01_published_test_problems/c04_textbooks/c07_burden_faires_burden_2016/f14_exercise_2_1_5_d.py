@@ -6,7 +6,6 @@ The formula comes from the row with the key ``2.1-5(d)`` in the survey of publis
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +39,7 @@ class BurdenFairesBurden2016Exercise215D(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A function positive between its 2 simple roots, with 1 root on each published interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

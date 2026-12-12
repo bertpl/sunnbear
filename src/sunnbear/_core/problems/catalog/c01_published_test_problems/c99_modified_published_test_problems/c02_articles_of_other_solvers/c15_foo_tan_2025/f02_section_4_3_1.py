@@ -6,7 +6,6 @@ A change of formula f1.2.15.2 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -67,7 +66,7 @@ class ModifiedFooTan2025Section431(Formula):
             ),
         ),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, y: float) -> float:

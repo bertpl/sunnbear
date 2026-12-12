@@ -6,7 +6,6 @@ The formula comes from the row with the key ``(23)`` in the survey of published 
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +34,7 @@ class OliveiraTakahashi2021Equation23(Formula):
         interval="[-100, 100]",
         summary="A parabola with 2 simple roots 100 apart, only the lower of which lies on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

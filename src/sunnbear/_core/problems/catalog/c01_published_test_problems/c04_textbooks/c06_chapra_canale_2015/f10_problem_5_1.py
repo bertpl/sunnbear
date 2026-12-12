@@ -4,7 +4,6 @@ The formula comes from the row with the key ``Prob. 5.1`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class ChapraCanale2015Problem51(Formula):
         interval="[5, 10]",
         summary="A concave parabola on an interval that holds only the larger of the parabola's 2 simple roots.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

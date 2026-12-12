@@ -6,7 +6,6 @@ A change of formula f1.1.6.3 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -64,7 +63,7 @@ class ModifiedAlefeldPotraShi1995Problem12(Formula):
             r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

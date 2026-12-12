@@ -6,7 +6,6 @@ The formula comes from the rows with the keys ``f5`` and ``f6`` in the survey of
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -44,7 +43,7 @@ class RootsJl2026FunctionF5(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A quadratic minus an exponential, decreasing everywhere, with 1 root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

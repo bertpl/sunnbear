@@ -12,6 +12,10 @@ What the description guarantees is described in the docstring of `FunctionCurveD
 
 `compute_c_values_of_mc_tuples` returns the values of c with which a benchmark run evaluates f, 1 per tuple, in the
 order in which `describe_function_curve`'s `mc_tuple_index` counts the tuples.
+
+`compute_curve_shifts_per_unit_of_c` returns a `CurveShiftsPerUnitOfC` where the test problem's formula declares how
+far its curve moves per unit of c, and None elsewhere. With those shifts, the curve at each of the values of c is the
+curve at ``c = 0`` moved by c times the shifts, so 1 description of the curve at ``c = 0`` draws all of them.
 """
 
 from sunnbear._core.function_curve import (
@@ -23,6 +27,7 @@ from sunnbear._core.function_curve import (
     FunctionCurvePieceKind,
     NonFiniteFunctionCurvePiece,
     compute_c_values_of_mc_tuples,
+    compute_curve_shifts_per_unit_of_c,
     describe_function_curve,
 )
 
@@ -35,5 +40,6 @@ __all__ = [
     "FunctionCurvePieceKind",
     "NonFiniteFunctionCurvePiece",
     "compute_c_values_of_mc_tuples",
+    "compute_curve_shifts_per_unit_of_c",
     "describe_function_curve",
 ]

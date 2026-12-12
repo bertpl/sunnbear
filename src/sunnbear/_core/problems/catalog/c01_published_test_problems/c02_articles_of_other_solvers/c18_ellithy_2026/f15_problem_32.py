@@ -4,7 +4,6 @@ The formula comes from the row with the key ``32`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +28,7 @@ class Ellithy2026Problem32(Formula):
         interval="[-0.5, 0]",
         summary="A quartic that decreases over the interval, with 1 root that lies 0.72 below the quartic's minimum.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

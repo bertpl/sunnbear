@@ -6,7 +6,6 @@ The formula comes from the row with the key ``f75`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -39,7 +38,7 @@ class GanchovskiEtAl2026FunctionF75(Formula):
             r'band $4.5 \cdot 10^{-8}$ wide, referred to in the source as "Circles".'
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``2`` in the survey of published tes
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +33,7 @@ class ParidaGupta2006Example2(Formula):
             "on the interval."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``I.3`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +39,7 @@ class BusDekker1975Function3(Formula):
             r"5$, where the slope is about $\param{n}^2$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``T2.2`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class Gao2026Table2Function2(Formula):
         interval="[-3, 5]",
         summary="A 7th power, below $10^{-4}$ in magnitude within 0.26 of its root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

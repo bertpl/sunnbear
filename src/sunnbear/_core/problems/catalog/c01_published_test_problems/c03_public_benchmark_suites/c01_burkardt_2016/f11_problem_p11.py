@@ -4,7 +4,6 @@ The formula comes from the row with the key ``p11`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -42,7 +41,7 @@ class Burkardt2016ProblemP11(Formula):
             r'referred to in the source as "The Pinhead".'
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, epsilon: float, a: float, b: float, c_scale: float) -> float:

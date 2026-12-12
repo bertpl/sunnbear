@@ -4,7 +4,6 @@ The formula comes from the row with the key ``Fig. 2.2`` in the survey of publis
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +33,7 @@ class Bradie2006Figure22(Formula):
             "A function flat at its root of multiplicity 7 and below $10^{-7}$ in magnitude within 0.1 of that root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

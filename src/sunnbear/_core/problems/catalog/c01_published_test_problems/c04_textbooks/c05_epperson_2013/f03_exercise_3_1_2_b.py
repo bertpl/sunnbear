@@ -6,7 +6,6 @@ The formula comes from the row with the key ``3.1-2(b)`` in the survey of publis
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Epperson2013Exercise312B(Formula):
         interval="[0.1, 1]",
         summary=(r"An increasing function, steepest at the lower bound, with 1 root, at $\c$ plus the omega constant."),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

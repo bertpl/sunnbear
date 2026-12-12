@@ -4,7 +4,6 @@ The formula comes from the row with the key ``f6`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -53,7 +52,7 @@ class Scipy2026FunctionF6(Formula):
             r"of $\tmp{u}$ give independent values.",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

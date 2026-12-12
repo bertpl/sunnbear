@@ -4,7 +4,6 @@ The formula comes from the row with the key ``14`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +28,7 @@ class Suhadolnik2012Function14(Formula):
         interval="[0.1, 1.5]",
         summary="A cubic with 1 simple root and a slope that falls to 0 at the inflection point, 1 below that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

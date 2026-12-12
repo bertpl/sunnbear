@@ -6,7 +6,6 @@ The formula comes from the row with the key ``Example 1.4`` in the survey of pub
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -63,7 +62,7 @@ class SuliMayers2003Example14(Formula):
             r"$\param{alpha} = 1$ and 1 for $\param{alpha} = 2$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float) -> float:

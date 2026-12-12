@@ -4,7 +4,6 @@ The formula comes from the row with the key ``(2.7.3); P38(b)`` in the survey of
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -37,7 +36,7 @@ class Atkinson1989Equation273(Formula):
             r"points within $1.5 \cdot 10^{-5}$ of the triple root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

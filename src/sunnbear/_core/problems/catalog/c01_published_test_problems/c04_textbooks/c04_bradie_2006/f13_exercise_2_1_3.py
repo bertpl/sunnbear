@@ -6,7 +6,6 @@ The formula comes from the row with the key ``2.1-3; 2.2-8; 2.4-9; 2.5-9`` in th
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +33,7 @@ class Bradie2006Exercise213(Formula):
         interval="[3, 4]",
         summary=r"The sine, with 1 simple root on the interval, at $\x = \pi + \c$, which is also an inflection point.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,6 @@ A change of formula f1.4.2.5 may need a matching change of this module.
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -65,7 +64,7 @@ class ModifiedSuliMayers2003Equation133(Formula):
             ),
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, a: float, b: float, c_scale: float) -> float:

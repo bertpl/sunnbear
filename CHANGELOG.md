@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `compute_c_values_of_mc_tuples` to `sunnbear.inspect.problems`, which returns a test problem's value of c for each shipped MC tuple
+- Add `compute_curve_shifts_per_unit_of_c` to `sunnbear.inspect.problems`, for the shifts of a test problem's curve per unit of c of the formulas that shift x or y by a constant amount
 
 ### Changed
 

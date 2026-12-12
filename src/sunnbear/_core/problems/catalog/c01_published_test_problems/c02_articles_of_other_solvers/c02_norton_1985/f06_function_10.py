@@ -4,7 +4,6 @@ The formula comes from the row with the key ``10`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -42,7 +41,7 @@ class Norton1985Function10(Formula):
         ),
         notes=(r"$\param{w1}$ and $\param{w2}$ are the source's parameters $a$ and $b$.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w1: float, w2: float, n: float) -> float:

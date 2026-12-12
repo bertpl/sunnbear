@@ -4,7 +4,6 @@ The formula comes from the row with the key ``Problem 1`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -37,7 +36,7 @@ class DowellJarratt1972Problem1(Formula):
             r"pole as $\param{N}$ grows."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, N: float) -> float:

@@ -6,7 +6,6 @@ The formula comes from the row with the key ``Ex. 1`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +39,7 @@ class LiEtAl2026Example1(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A function with 1 simple root and local extrema whose values are all at least 0.78 away from 0.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

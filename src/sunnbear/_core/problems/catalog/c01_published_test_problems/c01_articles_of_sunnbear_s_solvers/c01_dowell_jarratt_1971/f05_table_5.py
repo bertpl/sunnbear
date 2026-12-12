@@ -4,7 +4,6 @@ The formula comes from the row with the key ``Table 5`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -39,7 +38,7 @@ class DowellJarratt1971Table5(Formula):
             r" within $3 \cdot 10^{-5}$ above $\x = \c$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

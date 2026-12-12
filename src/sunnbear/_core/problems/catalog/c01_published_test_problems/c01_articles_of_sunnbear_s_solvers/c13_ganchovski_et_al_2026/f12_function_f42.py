@@ -4,7 +4,6 @@ The formula comes from the row with the key ``f42`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -42,7 +41,7 @@ class GanchovskiEtAl2026FunctionF42(Formula):
             "A quartic with 3 simple roots 1 apart on each of its 2 intervals, and its 4th root below both intervals."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

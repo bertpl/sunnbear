@@ -13,7 +13,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     offset_from_root,
 )
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -76,7 +75,7 @@ class SkewNormalCDF(Formula):
         ),
         param_conditions=CDF_PARAM_CONDITIONS,
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:

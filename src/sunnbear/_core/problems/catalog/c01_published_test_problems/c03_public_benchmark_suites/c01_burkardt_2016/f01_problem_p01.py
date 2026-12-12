@@ -6,7 +6,6 @@ The formula comes from the row with the key ``p01`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -42,7 +41,7 @@ class Burkardt2016ProblemP01(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A sine minus a line, with many local extrema, 3 roots on the wide interval and 1 on the narrow one.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

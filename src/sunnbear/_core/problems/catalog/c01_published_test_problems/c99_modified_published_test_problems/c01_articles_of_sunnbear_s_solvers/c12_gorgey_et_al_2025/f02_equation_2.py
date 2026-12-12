@@ -6,7 +6,6 @@ A change of formula f1.1.12.2 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -41,7 +40,7 @@ class ModifiedGorgeyEtAl2025Equation2(Formula):
         summary="The natural logarithm, steepest at the lower bound.",
         notes=(r"The interval starts at 0.02, not at the published 0, where $\ln(\tmp{u})$ is not finite.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

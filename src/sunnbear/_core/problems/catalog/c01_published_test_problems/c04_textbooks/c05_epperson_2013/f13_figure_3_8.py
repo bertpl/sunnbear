@@ -4,7 +4,6 @@ The formula comes from the row with the key ``Fig. 3.8`` in the survey of publis
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class Epperson2013Figure38(Formula):
         interval="[0, 4]",
         summary="A parabola whose 1 simple root on the interval lies at a distance of 1 above the parabola's vertex.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

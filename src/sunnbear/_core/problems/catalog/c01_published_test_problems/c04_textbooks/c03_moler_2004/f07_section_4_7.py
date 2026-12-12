@@ -4,7 +4,6 @@ The formula comes from the row with the key ``§4.7; Ex. 4.1, 4.2`` in the surve
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -41,7 +40,7 @@ class Moler2004Section47(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A cubic whose local maximum and local minimum both lie below 0, so that the cubic has 1 real root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

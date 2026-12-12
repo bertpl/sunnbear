@@ -1,7 +1,6 @@
 """This formula is a line plus an odd power, ``m*x + (1 - m)*x^p + c``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -48,7 +47,7 @@ class LinearPlusOddPower(Formula):
         summary=r"A line combined with an odd power, with 1 root or, for a negative $\param{m}$, up to 3.",
         param_conditions=(r"$\param{p}$ is an odd integer of at least 3",),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, m: float) -> float:

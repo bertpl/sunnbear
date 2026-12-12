@@ -130,12 +130,17 @@ def _follows_curve_shifts_at_c(
 
 
 def _evaluate_f(candidate: CandidateTestProblem, x_values: np.ndarray, c: float) -> np.ndarray:
-    """Return ``f`` at `x_values` and `c`, with NaN where ``f`` raises an arithmetic or value error."""
+    """Return ``f`` at `x_values` and `c`, with NaN where ``f`` raises an arithmetic or value error or is complex."""
     xc_fun = candidate.xc_fun
     values = []
     for x in x_values:
         try:
-            values.append(xc_fun(float(x), c))
+            value = xc_fun(float(x), c)
         except (ArithmeticError, ValueError):
-            values.append(math.nan)
+            value = math.nan
+        # with numba's compilation disabled, Python's ** gives a complex number where numba gives NaN, as for a
+        # fractional power of a negative value
+        if isinstance(value, complex):
+            value = math.nan
+        values.append(value)
     return np.array(values, dtype=float)

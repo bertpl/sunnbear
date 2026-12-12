@@ -4,7 +4,6 @@ The formula comes from the row with the key ``S3.2`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -32,7 +31,7 @@ class Gao2026Section3Function2(Formula):
         interval="[-5, 10]",
         summary="A function with an infinite slope at its root, nearly flat farther than 1 from that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``T2.6`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Sabharwal2019Function6(Formula):
             "A parabola with both of its simple roots on the interval, so that the parabola is positive at both bounds."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

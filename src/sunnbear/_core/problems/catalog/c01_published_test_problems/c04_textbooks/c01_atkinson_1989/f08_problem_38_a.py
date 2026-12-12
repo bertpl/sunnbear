@@ -4,7 +4,6 @@ The formula comes from the row with the key ``P38(a)`` in the survey of publishe
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Atkinson1989Problem38A(Formula):
         interval="[-3, 5]",
         summary="A quartic, positive at both bounds, with 4 simple roots on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

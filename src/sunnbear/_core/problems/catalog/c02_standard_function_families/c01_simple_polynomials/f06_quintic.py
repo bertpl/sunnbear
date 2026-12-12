@@ -1,7 +1,6 @@
 """This formula is the quintic ``x + w2*(x^2 - 1) + w3*(x^3 - x) + w4*(x^4 - x^2) + w5*(x^5 - x^3) + c``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -56,7 +55,7 @@ class Quintic(Formula):
         interval="[-1, 1]",
         summary="A quintic whose 4 parameters set its shape, with 1, 3 or 5 roots.",
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w2: float, w3: float, w4: float, w5: float) -> float:
