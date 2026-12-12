@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -72,7 +71,7 @@ class LambertWEquation(Formula):
             r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d: d)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:

@@ -1,9 +1,9 @@
 """`compute_curve_shifts_per_unit_of_c` returns how far a test problem's curve moves per unit of c."""
 
-from sunnbear._core.problems.core import CurveShiftsPerUnitOfC, TestProblem
+from sunnbear._core.problems.core import CandidateTestProblem, CurveShiftsPerUnitOfC, TestProblem
 
 
-def compute_curve_shifts_per_unit_of_c(problem: TestProblem) -> CurveShiftsPerUnitOfC | None:
+def compute_curve_shifts_per_unit_of_c(problem: CandidateTestProblem | TestProblem) -> CurveShiftsPerUnitOfC | None:
     """Return how far `problem`'s curve moves per unit of ``c``, or None where its formula declares no shifts.
 
     The curve at ``c`` is the curve at ``c = 0``, moved by ``c`` times the shifts:

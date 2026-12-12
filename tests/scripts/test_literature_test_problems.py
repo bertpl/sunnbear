@@ -11,11 +11,19 @@ import textwrap
 
 import pytest
 
+from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 from sunnbear._core.problems.catalog.c01_published_test_problems.c99_modified_published_test_problems import (
     ModifiedPublishedTestProblems,
 )
-from sunnbear._core.problems.core import EffectOfC, FormulaRegistry, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
+from sunnbear._core.problems.core import (
+    CurveShiftsPerUnitOfC,
+    EffectOfC,
+    FormulaRegistry,
+    ScalesX,
+    ShiftsOrStretchesX,
+    ShiftsXOrY,
+)
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
@@ -317,16 +325,18 @@ def test_modified_category_has_the_name_of_its_published_category(category):
 @pytest.mark.parametrize("formula", _PUBLISHED_FORMULAS, ids=lambda formula: formula.label)
 @pytest.mark.parametrize("c", [0.1, -0.1])
 def test_published_formula_shifts_x_by_c(formula, c):
-    """A published formula shifts x by ``c_scale*c``, by category 1's rule, and declares a `ShiftsXOrY` that shifts
-    along x alone."""
+    """A published formula shifts x by ``c_scale*c``, by category 1's rule, and declares that shift along
+    x and no shift along y."""
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
         ways = _c_ways_followed(candidate, c)
+        shifts = compute_curve_shifts_per_unit_of_c(candidate)
 
         # --- assert -------------------
         assert "shifts x" in ways, candidate.id
-    assert isinstance(formula.effect_of_c, ShiftsXOrY)
-    assert formula.effect_of_c.y_shift_per_unit_of_c is None
+        assert shifts == CurveShiftsPerUnitOfC(
+            x_shift_per_unit_of_c=PublishedTestProblems.c_scale(candidate.a, candidate.b), y_shift_per_unit_of_c=0.0
+        ), candidate.id
 
 
 @pytest.mark.parametrize("formula", _MODIFIED_FORMULAS, ids=lambda formula: formula.label)

@@ -10,10 +10,9 @@ r"""This module re-exports the classes of test problems and of the formula catal
   go under the top-level category numbered `USER_DEFINED_FORMULA_CATEGORY_NUMBER`;
 - `EffectOfC` is the base class of the ways in which a formula applies `c`; a formula declares an instance of 1 of its
   subclasses, `ShiftsXOrY`, `ScalesX`, `ShiftsOrStretchesX` or `OtherEffectOfC`;
-- `ShiftsXOrY` takes the amount of each shift as a `ShiftAmount`: a number, a function of the formula's parameters, or
-  `UNDECLARED_SHIFT_AMOUNT`, the only member of `UndeclaredShiftAmount`;
+- `ShiftsXOrY` takes the amount of each shift as a number or as a function of the formula's parameters;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of `c`, which
-  `EffectOfC.compute_curve_shifts_per_unit_of_c` gives where a `ShiftsXOrY` declares every amount;
+  `EffectOfC.compute_curve_shifts_per_unit_of_c` gives for a `ShiftsXOrY`;
 - the recipe classes, `ParamRecipe` and its subclasses, list a formula's parameter values; `ParamNotation` writes each
   value as text, and `deduplicate_param_tuples` removes duplicate parameter tuples;
 - the other names are the types of the fields of the classes named above and of their methods' results, and 3 constants:
@@ -29,7 +28,6 @@ from ._core.problems import (
     CANONICAL_DIGITS,
     DEDUP_DIGITS,
     PLAIN_MARKER_MACROS,
-    UNDECLARED_SHIFT_AMOUNT,
     USER_DEFINED_FORMULA_CATEGORY_NUMBER,
     CandidateTestProblem,
     CRange,
@@ -55,11 +53,9 @@ from ._core.problems import (
     ProblemId,
     Publication,
     ScalesX,
-    ShiftAmount,
     ShiftsOrStretchesX,
     ShiftsXOrY,
     TestProblem,
-    UndeclaredShiftAmount,
     XCFun,
     XFun,
     deduplicate_param_tuples,
@@ -69,7 +65,6 @@ __all__ = [
     "CANONICAL_DIGITS",
     "DEDUP_DIGITS",
     "PLAIN_MARKER_MACROS",
-    "UNDECLARED_SHIFT_AMOUNT",
     "USER_DEFINED_FORMULA_CATEGORY_NUMBER",
     "CRange",
     "CandidateTestProblem",
@@ -95,11 +90,9 @@ __all__ = [
     "ProblemId",
     "Publication",
     "ScalesX",
-    "ShiftAmount",
     "ShiftsOrStretchesX",
     "ShiftsXOrY",
     "TestProblem",
-    "UndeclaredShiftAmount",
     "XCFun",
     "XFun",
     "deduplicate_param_tuples",

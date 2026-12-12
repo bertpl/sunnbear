@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -78,7 +77,7 @@ class InverseTangent(Formula):
             r"$|\param{d} - 1| < \frac{2}{\pi} \arctan(\param{b})$, so that the root lies inside the interval",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float, d: float) -> float:

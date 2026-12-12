@@ -11,7 +11,8 @@ import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, OtherEffectOfC
+from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, OtherEffectOfC, ShiftsXOrY
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
@@ -36,13 +37,9 @@ def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestPr
     return (candidates[0], candidates[len(candidates) // 2], candidates[-1])
 
 
-# _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve;
-# `has_declared_curve_shifts` reads the declaration alone, so that collecting the tests builds no candidates
-_FORMULAS_WITH_CURVE_SHIFTS = [
-    formula
-    for formula in _SHIPPED_FORMULAS
-    if formula.effect_of_c is not None and formula.effect_of_c.has_declared_curve_shifts
-]
+# _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve: those that declare
+# ShiftsXOrY
+_FORMULAS_WITH_CURVE_SHIFTS = [formula for formula in _SHIPPED_FORMULAS if isinstance(formula.effect_of_c, ShiftsXOrY)]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
 # declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
 # test cases check an OtherEffectOfC
@@ -217,9 +214,7 @@ def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     # --- act --------------------------
     results = []
     for candidate in _first_middle_and_last_candidates(formula):
-        params = dict(zip(candidate.id.param_names, candidate.id.param_values, strict=True))
-        shifts = formula.effect_of_c.compute_curve_shifts_per_unit_of_c(params)
-        results.append(follows_curve_shifts(candidate, shifts))
+        results.append(follows_curve_shifts(candidate, compute_curve_shifts_per_unit_of_c(candidate)))
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]

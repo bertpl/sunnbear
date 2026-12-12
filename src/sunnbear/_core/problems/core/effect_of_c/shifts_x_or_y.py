@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 from .base import EffectOfC
 from .curve_shifts_per_unit_of_c import CurveShiftsPerUnitOfC
-from .shift_amount import ShiftAmount, UndeclaredShiftAmount
 
 
 # ==================================================================================================
@@ -25,18 +24,17 @@ class ShiftsXOrY(EffectOfC):
     - None (default), where ``c`` does not shift the function along that axis;
     - a number;
     - a function of parameters of the formula, whose arguments are named as the formula names its parameters, such as
-      ``lambda n: 1 / (n * n)``;
-    - `UNDECLARED_SHIFT_AMOUNT`, where ``c`` shifts the function along that axis by an amount that the formula does not
-      declare; then `compute_curve_shifts_per_unit_of_c` returns None. A formula whose ``c`` also multiplies the
-      function's values by a factor ``g(c)`` declares `UNDECLARED_SHIFT_AMOUNT`, because its curve does not follow the
-      form above.
+      ``lambda n: 1 / (n * n)``.
+
+    A formula whose ``c`` also multiplies the function's values by a factor ``g(c)`` does not follow the form above, so
+    it declares another way, such as `OtherEffectOfC`.
 
     Raises:
         ValueError: At construction, if neither amount is given.
     """
 
-    x_shift_per_unit_of_c: ShiftAmount | None = None
-    y_shift_per_unit_of_c: ShiftAmount | None = None
+    x_shift_per_unit_of_c: float | Callable[..., float] | None = None
+    y_shift_per_unit_of_c: float | Callable[..., float] | None = None
 
     def __post_init__(self) -> None:
         """Reject a declaration that shifts the function along neither axis."""
@@ -53,25 +51,15 @@ class ShiftsXOrY(EffectOfC):
         else:
             return "Shifts the function along the x-axis and the y-axis."
 
-    @property
-    def has_declared_curve_shifts(self) -> bool:
-        """Return whether neither amount is `UNDECLARED_SHIFT_AMOUNT`, so that the declaration gives the shifts."""
-        amounts = (self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c)
-        return not any(isinstance(amount, UndeclaredShiftAmount) for amount in amounts)
-
-    def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC | None:
-        """Return the declared shifts at the test problem's parameter values, or None if an amount is undeclared.
+    def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC:
+        """Return the declared shifts at the test problem's parameter values.
 
         An axis that ``c`` does not shift along has a shift of 0.
         """
-        x_amount, y_amount = self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c
-        if isinstance(x_amount, UndeclaredShiftAmount) or isinstance(y_amount, UndeclaredShiftAmount):
-            return None
-        else:
-            return CurveShiftsPerUnitOfC(
-                x_shift_per_unit_of_c=self._evaluate_amount(x_amount, params),
-                y_shift_per_unit_of_c=self._evaluate_amount(y_amount, params),
-            )
+        return CurveShiftsPerUnitOfC(
+            x_shift_per_unit_of_c=self._evaluate_amount(self.x_shift_per_unit_of_c, params),
+            y_shift_per_unit_of_c=self._evaluate_amount(self.y_shift_per_unit_of_c, params),
+        )
 
     def validate_against_param_names(self, param_names: tuple[str, ...]) -> None:
         """Check that each amount that is a function names only parameters of the formula.
@@ -81,7 +69,7 @@ class ShiftsXOrY(EffectOfC):
                 ``**kwargs``.
         """
         for amount in (self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c):
-            if not (amount is None or isinstance(amount, int | float | UndeclaredShiftAmount)):
+            if not (amount is None or isinstance(amount, int | float)):
                 unknown_names = [name for name in self._amount_param_names(amount) if name not in param_names]
                 if unknown_names:
                     raise ValueError(

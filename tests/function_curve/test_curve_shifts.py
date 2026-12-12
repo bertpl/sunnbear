@@ -5,7 +5,6 @@ import pytest
 
 from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     CRange,
     CurveShiftsPerUnitOfC,
     Formula,
@@ -40,7 +39,6 @@ def test_the_shifts_follow_the_formula_s_declaration():
             ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1 / n),
             CurveShiftsPerUnitOfC(x_shift_per_unit_of_c=0.5, y_shift_per_unit_of_c=0.0),
         ),
-        (ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), None),
         (ScalesX(), None),
         (None, None),
     ],

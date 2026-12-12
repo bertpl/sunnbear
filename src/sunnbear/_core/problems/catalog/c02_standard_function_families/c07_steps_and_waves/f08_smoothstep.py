@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -79,7 +78,7 @@ class Smoothstep(Formula):
             r"$0 < \param{d} \le \frac{1}{2}$",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda b: b)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, b: float, d: float) -> float:

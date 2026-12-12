@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -57,7 +56,7 @@ class FloorFunction(Formula):
         ),
         param_conditions=(r"$\param{n}$ is an integer of at least 1",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: n)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

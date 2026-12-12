@@ -3,7 +3,6 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     CurveShiftsPerUnitOfC,
     EffectOfC,
     Formula,
@@ -27,7 +26,7 @@ from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPowe
 # _SENTENCE_CASES holds at least 1 declaration of each subclass of EffectOfC, with its sentence
 _SENTENCE_CASES = [
     (ShiftsXOrY(x_shift_per_unit_of_c=1.0), "Shifts the function along the x-axis."),
-    (ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), "Shifts the function along the y-axis."),
+    (ShiftsXOrY(y_shift_per_unit_of_c=1.0), "Shifts the function along the y-axis."),
     (
         ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=2.0),
         "Shifts the function along the x-axis and the y-axis.",
@@ -79,16 +78,14 @@ def test_a_shift_along_neither_axis_is_rejected():
             ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale, y_shift_per_unit_of_c=lambda n, c_scale: n),
             CurveShiftsPerUnitOfC(x_shift_per_unit_of_c=100.0, y_shift_per_unit_of_c=2.0),
         ),
-        (ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), None),
-        (ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), None),
         (ScalesX(), None),
         (ShiftsOrStretchesX(), None),
         (OtherEffectOfC(sentence="Rotates the function."), None),
     ],
 )
 def test_curve_shifts_follow_the_declared_amounts(effect_of_c, expected):
-    """A `ShiftsXOrY` gives its amounts at the parameter values, 0 along an axis that it does not shift; an undeclared
-    amount and every other way give no shifts."""
+    """A `ShiftsXOrY` gives its amounts at the parameter values, 0 along an axis that it does not shift; every other way
+    gives no shifts."""
     # --- act --------------------------
     shifts = effect_of_c.compute_curve_shifts_per_unit_of_c({"n": 2.0, "c_scale": 100.0})
 
@@ -103,23 +100,6 @@ def test_an_amount_that_names_parameters_of_the_formula_passes_the_check():
 
     # --- act / assert -----------------
     effect_of_c.validate_against_param_names(("n", "c_scale"))
-
-
-@pytest.mark.parametrize(
-    "effect_of_c, expected",
-    [
-        (ShiftsXOrY(x_shift_per_unit_of_c=1.0), True),
-        (ShiftsXOrY(x_shift_per_unit_of_c=lambda n: n, y_shift_per_unit_of_c=2.0), True),
-        (ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), False),
-        (ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT), False),
-        (ScalesX(), False),
-        (ShiftsOrStretchesX(), False),
-        (OtherEffectOfC(sentence="Rotates the function."), False),
-    ],
-)
-def test_only_a_shift_with_every_amount_declared_has_curve_shifts(effect_of_c, expected):
-    """`has_declared_curve_shifts` is True only for a `ShiftsXOrY` that declares every amount."""
-    assert effect_of_c.has_declared_curve_shifts is expected
 
 
 @pytest.mark.parametrize(
@@ -191,8 +171,8 @@ _BUMP_MAPS = {
 }
 # _JUDGED_WAYS holds 1 declaration of each way that follows_effect_of_c judges; the check ignores the amounts
 _JUDGED_WAYS = (
-    ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT),
-    ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT),
+    ShiftsXOrY(x_shift_per_unit_of_c=1.0),
+    ShiftsXOrY(y_shift_per_unit_of_c=1.0),
     ScalesX(),
     ShiftsOrStretchesX(),
 )

@@ -53,15 +53,12 @@ Ownership summary:
 from .c_range import CRange
 from .category import USER_DEFINED_FORMULA_CATEGORY_NUMBER, FormulaCategory
 from .effect_of_c import (
-    UNDECLARED_SHIFT_AMOUNT,
     CurveShiftsPerUnitOfC,
     EffectOfC,
     OtherEffectOfC,
     ScalesX,
-    ShiftAmount,
     ShiftsOrStretchesX,
     ShiftsXOrY,
-    UndeclaredShiftAmount,
 )
 from .formula import Formula
 from .identity import ProblemId

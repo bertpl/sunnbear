@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -98,7 +97,7 @@ class GegenbauerPolynomial(Formula):
             r"$-0.5 < \param{alpha} \le 7$",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
