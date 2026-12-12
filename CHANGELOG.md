@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.41 (2026-12-12)
 
 ### Added
 
@@ -16,15 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move a formula's `presentation` and `effect_of_c` from class attributes of `Formula` to a subclass of `FormulaPresentation`, and move `FormulaPresentation`, `EffectOfC` and the other classes that such a subclass uses from `sunnbear.problems` to `sunnbear.inspect.presentation`
 - Replace `Formula.params` with `param_names`, and replace the LaTeX methods of `Formula` with methods of `FormulaPresentation` that return a `FormulaLatex`
 
-### Deprecated
-
 ### Removed
 
 - Remove `describe_function_curve`, `compute_curve_shifts_per_unit_of_c` and `compute_c_values_of_mc_tuples` from `sunnbear.inspect.problems`; `TestProblemInspection` gives their results, and `FormulaInspection` gives the curve shifts of a `CandidateTestProblem`
-
-### Fixed
-
-### Security
 
 ## 0.4.40 (2026-12-12)
 
