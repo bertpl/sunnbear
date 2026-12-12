@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
+from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, OtherEffectOfC
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
@@ -217,9 +218,7 @@ def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     # --- act --------------------------
     results = []
     for candidate in _first_middle_and_last_candidates(formula):
-        params = dict(zip(candidate.id.param_names, candidate.id.param_values, strict=True))
-        shifts = formula.effect_of_c.compute_curve_shifts_per_unit_of_c(params)
-        results.append(follows_curve_shifts(candidate, shifts))
+        results.append(follows_curve_shifts(candidate, compute_curve_shifts_per_unit_of_c(candidate)))
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]

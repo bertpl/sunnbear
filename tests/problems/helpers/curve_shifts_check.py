@@ -17,17 +17,19 @@ can round differently from ``x - s_x*c``, as happens where a formula keeps full 
 So, at each x-value, the check:
 
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
-- accepts the x-value where the left side lies within the tolerance, `_RTOL` times the range of ``f(x, c)`` over the
-  interval, of the right side at ``x - s_x*c``;
-- elsewhere does not judge the x-value where the 3 values of the right side differ by more than the tolerance: a step
-  or a pole of the function lies within rounding distance of the x-value, so the 2 sides can fall on either side of it;
+- accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance,
+  `_RTOL` times the range of ``f(x, c)`` over the interval;
+- otherwise skips the x-value where the 3 values of the right side differ by more than the tolerance: a step or a pole
+  of the function then lies within rounding distance of the x-value, so the left side and the right side can lie on
+  opposite sides of the step or pole;
 - rejects every other x-value.
 
-A function that is rough at the scale of float64 rounding passes the first test where the formula and the check round
-the shifted x the same way.
+An x-value that the check does not judge does not count toward `_MIN_FINITE_X_VALUES`, so a function that is rough at
+the scale of float64 rounding is judged only at the x-values where the formula and the check round the shifted x the
+same way.
 
-The check judges a value of ``c`` only where at least `_MIN_FINITE_X_VALUES` x-values give finite values on both sides;
-an x-value where both sides are non-finite agrees.
+The check judges a value of ``c`` only where it accepts at least `_MIN_FINITE_X_VALUES` x-values; an x-value where both
+sides are non-finite agrees, but does not count toward them.
 """
 
 import math
