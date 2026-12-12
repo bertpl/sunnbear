@@ -5,13 +5,8 @@ The formula comes from the row with the key ``func11`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsJl2026FunctionFunc11(Formula):
@@ -24,18 +19,7 @@ class RootsJl2026FunctionFunc11(Formula):
 
     number = (1, 3, 6, 4)
     name = "Function func11"
-    params = ()
-    location_in_publication = "test_derivative_free.jl, func11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"e^{- \tmp{u}} - \cos{\left(\tmp{u} \right)}",
-        interval="[-2, 2]",
-        summary=(
-            "An exponential minus a cosine, with 1 root on either side of a shallow minimum, and values that grow "
-            "exponentially below the lower root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class RootsJl2026FunctionFunc11(Formula):
         FormulaTestCase.value(params={}, x=-0.8, c=0.1, expected=6.276849559106034),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsJl2026FunctionFunc11Presentation(FormulaPresentation, formula=RootsJl2026FunctionFunc11):
+    """This class declares what a reader sees of `RootsJl2026FunctionFunc11`."""
+
+    param_presentations = ()
+    location_in_publication = "test_derivative_free.jl, func11"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"e^{- \tmp{u}} - \cos{\left(\tmp{u} \right)}"
+    interval = "[-2, 2]"
+    summary = (
+        "An exponential minus a cosine, with 1 root on either side of a shallow minimum, and values that grow "
+        "exponentially below the lower root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

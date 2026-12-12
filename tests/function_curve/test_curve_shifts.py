@@ -1,21 +1,13 @@
-"""`compute_curve_shifts_per_unit_of_c` returns how far a test problem's curve moves per unit of c, from its formula's
-declaration."""
+"""`compute_curve_shifts_per_unit_of_c` returns how far a test problem's curve moves per unit of c, from the declaration
+of its formula's presentation."""
 
 import pytest
 
 from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
-from sunnbear._core.problems.core import (
-    CRange,
-    CurveShiftsPerUnitOfC,
-    Formula,
-    FormulaParam,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ScalesX,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import CRange, Formula, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC, ScalesX, ShiftsXOrY
 from tests.problems.helpers.example_formulas import ExampleCubic
+from tests.problems.helpers.presentations import define_presentation
 
 _C_RANGE = CRange(c_min=-0.5, c_max=0.5)
 
@@ -45,15 +37,15 @@ def test_the_shifts_follow_the_formula_s_declaration():
 )
 def test_the_shifts_take_the_test_problem_s_parameter_values(isolated_formula_registry, effect_of_c, expected):
     """`compute_curve_shifts_per_unit_of_c` evaluates a declared amount at the test problem's parameter values, and
-    returns None where the formula declares no shifts."""
+    returns None where the formula's presentation declares no shifts, or the formula has no presentation."""
 
     # --- arrange ----------------------
     class ShiftedLine(Formula):
-        """This formula is the line ``x - c/n``; the test sets its `effect_of_c`."""
+        """This formula is the line ``x - c/n``; the test defines its presentation, with its `effect_of_c`."""
 
         number = (99, 905)
         name = "Shifted line"
-        params = (FormulaParam("n"),)
+        param_names = ("n",)
         jit = False
 
         @staticmethod
@@ -69,7 +61,8 @@ def test_the_shifts_take_the_test_problem_s_parameter_values(isolated_formula_re
             """Return the single value ``n = 2``."""
             return (ParamProductGrid(axes=(ParamAxis("n", 2.0, 2.0, 1.0),)),)
 
-    ShiftedLine.effect_of_c = effect_of_c
+    if effect_of_c is not None:
+        define_presentation(ShiftedLine, effect_of_c=effect_of_c)
     problem = ShiftedLine().build_all_candidates()[0].calibrated(_C_RANGE)
 
     # --- act / assert -----------------

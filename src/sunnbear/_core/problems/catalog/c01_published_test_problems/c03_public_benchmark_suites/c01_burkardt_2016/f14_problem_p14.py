@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``p14`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP14(Formula):
@@ -26,25 +19,7 @@ class Burkardt2016ProblemP14(Formula):
 
     number = (1, 3, 1, 14)
     name = "Problem p14"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - "
-            r"0.9\right)^{2} + 0.04} + 2 \tmp{u} - 5.2"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A line plus 2 peaks, with 3 roots, the upper 2 close together around a shallow minimum, referred to in "
-            'the source as "The Camel".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -79,3 +54,28 @@ class Burkardt2016ProblemP14(Formula):
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 10.0, "c_scale": 10.0}, expected=(-10.0, 10.0)),
         FormulaTestCase.interval_bounds(params={"a": -0.5, "b": 3.0, "c_scale": 10.0}, expected=(-0.5, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP14Presentation(FormulaPresentation, formula=Burkardt2016ProblemP14):
+    """This class declares what a reader sees of `Burkardt2016ProblemP14`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p14"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - "
+        r"0.9\right)^{2} + 0.04} + 2 \tmp{u} - 5.2"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A line plus 2 peaks, with 3 roots, the upper 2 close together around a shallow minimum, referred to in "
+        'the source as "The Camel".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

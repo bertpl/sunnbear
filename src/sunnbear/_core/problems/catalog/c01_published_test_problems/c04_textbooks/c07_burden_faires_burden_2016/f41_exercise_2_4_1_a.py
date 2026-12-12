@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-1(a)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise241A(Formula):
@@ -24,18 +19,7 @@ class BurdenFairesBurden2016Exercise241A(Formula):
 
     number = (1, 4, 7, 41)
     name = "Exercise 2.4-1(a)"
-    params = ()
-    location_in_publication = "Exercise 2.4-1(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - 2 \tmp{u} e^{- \tmp{u}} + e^{- 2 \tmp{u}}",
-        interval="[0, 1]",
-        summary=(
-            r"The square of $\tmp{u} - e^{-\tmp{u}}$ written out, never negative in exact arithmetic but negative at "
-            r"many floats within $8 \cdot 10^{-9}$ of the double root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class BurdenFairesBurden2016Exercise241A(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=0.8122144755858882),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise241APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise241A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise241A`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.4-1(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - 2 \tmp{u} e^{- \tmp{u}} + e^{- 2 \tmp{u}}"
+    interval = "[0, 1]"
+    summary = (
+        r"The square of $\tmp{u} - e^{-\tmp{u}}$ written out, never negative in exact arithmetic but negative at "
+        r"many floats within $8 \cdot 10^{-9}$ of the double root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

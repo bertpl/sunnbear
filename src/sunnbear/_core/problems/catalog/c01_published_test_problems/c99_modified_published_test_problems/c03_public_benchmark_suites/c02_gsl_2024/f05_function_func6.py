@@ -3,13 +3,8 @@
 A change of formula f1.3.2.5 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGsl2024FunctionFunc6(Formula):
@@ -35,26 +30,7 @@ class ModifiedGsl2024FunctionFunc6(Formula):
 
     number = (1, 99, 3, 2, 5)
     name = "Function func6"
-    params = ()
-    location_in_publication = "test_funcs.c, func6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.001 \c"),),
-        expression=r"\tmp{u}^{7}",
-        interval="[-0.0005, 0.0002]",
-        summary=(
-            "A 7th power on an interval so narrow that the function stays below $10^{-22}$ in magnitude over the whole "
-            "interval."
-        ),
-        notes=(
-            (
-                r"The expression is the published function, $(\x - 1)^7$, evaluated at $\x + 1$, on the "
-                "published interval $[0.9995, 1.0002]$ shifted by $-1$, because the published interval's "
-                "largest bound is about 1429 times its width, more than the benchmark suite inclusion "
-                "conditions allow."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.001)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -79,3 +55,29 @@ class ModifiedGsl2024FunctionFunc6(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-0.0005, 0.0002)),
         FormulaTestCase.value(params={}, x=-0.00029, c=0.175, expected=-4.700788051621643e-24, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGsl2024FunctionFunc6Presentation(FormulaPresentation, formula=ModifiedGsl2024FunctionFunc6):
+    """This class declares what a reader sees of `ModifiedGsl2024FunctionFunc6`."""
+
+    param_presentations = ()
+    location_in_publication = "test_funcs.c, func6"
+    definitions = ((r"\tmp{u}", r"\x - 0.001 \c"),)
+    expression = r"\tmp{u}^{7}"
+    interval = "[-0.0005, 0.0002]"
+    summary = (
+        "A 7th power on an interval so narrow that the function stays below $10^{-22}$ in magnitude over the whole "
+        "interval."
+    )
+    notes = (
+        (
+            r"The expression is the published function, $(\x - 1)^7$, evaluated at $\x + 1$, on the "
+            "published interval $[0.9995, 1.0002]$ shifted by $-1$, because the published interval's "
+            "largest bound is about 1429 times its width, more than the benchmark suite inclusion "
+            "conditions allow."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.001)

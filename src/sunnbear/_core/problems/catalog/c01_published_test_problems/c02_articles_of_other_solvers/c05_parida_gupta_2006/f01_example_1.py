@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ParidaGupta2006Example1(Formula):
@@ -23,18 +18,7 @@ class ParidaGupta2006Example1(Formula):
 
     number = (1, 2, 5, 1)
     name = "Example 1"
-    params = ()
-    location_in_publication = "Example 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"\tmp{u}^{5} - 300 \tmp{u}^{2} - 126 \tmp{u} + 5005",
-        interval="[-20, 20]",
-        summary=(
-            "A quintic with 3 simple roots, the upper 2 only about 0.001 apart, on either side of a minimum just below "
-            "0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,20 @@ class ParidaGupta2006Example1(Formula):
         FormulaTestCase.value(params={}, x=-8.0, c=0.1, expected=-1979495.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-20.0, 20.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ParidaGupta2006Example1Presentation(FormulaPresentation, formula=ParidaGupta2006Example1):
+    """This class declares what a reader sees of `ParidaGupta2006Example1`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 1"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"\tmp{u}^{5} - 300 \tmp{u}^{2} - 126 \tmp{u} + 5005"
+    interval = "[-20, 20]"
+    summary = (
+        "A quintic with 3 simple roots, the upper 2 only about 0.001 apart, on either side of a minimum just below 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

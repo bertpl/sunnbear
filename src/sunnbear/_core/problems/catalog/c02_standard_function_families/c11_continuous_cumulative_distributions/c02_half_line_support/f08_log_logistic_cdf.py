@@ -8,23 +8,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     log_logistic_cdf,
     log_logistic_cdf_complement,
@@ -44,43 +37,7 @@ class LogLogisticCDF(Formula):
 
     number = (2, 11, 2, 8)
     name = "Log-logistic CDF"
-    params = (
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning=(
-                r"The shape: next to the support's end $\fn{F}$ rises as $\x^{\param{beta}}$, and $1 - \fn{F}$ falls "
-                r"as $\x^{-\param{beta}}$; the rise around the median 1 narrows as $\param{beta}$ grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{\x^{\param{beta}}}{1 + \x^{\param{beta}}}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The log-logistic CDF, the logistic function of $\param{beta} \ln(\x)$, a rise from 0 to 1 with power "
-            r"tails at both ends, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the log-logistic distribution with scale 1.",
-            r"With $s(t) = 1 / (1 + e^{-t})$ the logistic function, $a = \param{beta} \ln(\param{r})$ and "
-            r"$d = \param{beta} \ln(1 + \tmp{u} / \param{r})$, the expression equals "
-            r"$$(1 - e^{-d}) \, s(a + d) \, s(-a)$$ for $d \ge 0$, and $-(1 - e^{d}) \, s(a) \, s(-a - d)$ for "
-            r"$d < 0$: products in which no 2 nearly equal values are subtracted.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $\x / (1 + \x)$.",
-        ),
-        param_conditions=(r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -151,3 +108,46 @@ class LogLogisticCDF(Formula):
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1e300, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.interval_bounds(params={"beta": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogLogisticCDFPresentation(FormulaPresentation, formula=LogLogisticCDF):
+    """This class declares what a reader sees of `LogLogisticCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning=(
+                r"The shape: next to the support's end $\fn{F}$ rises as $\x^{\param{beta}}$, and $1 - \fn{F}$ falls "
+                r"as $\x^{-\param{beta}}$; the rise around the median 1 narrows as $\param{beta}$ grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{\x^{\param{beta}}}{1 + \x^{\param{beta}}}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The log-logistic CDF, the logistic function of $\param{beta} \ln(\x)$, a rise from 0 to 1 with power "
+        r"tails at both ends, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the log-logistic distribution with scale 1.",
+        r"With $s(t) = 1 / (1 + e^{-t})$ the logistic function, $a = \param{beta} \ln(\param{r})$ and "
+        r"$d = \param{beta} \ln(1 + \tmp{u} / \param{r})$, the expression equals "
+        r"$$(1 - e^{-d}) \, s(a + d) \, s(-a)$$ for $d \ge 0$, and $-(1 - e^{d}) \, s(a) \, s(-a - d)$ for "
+        r"$d < 0$: products in which no 2 nearly equal values are subtracted.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $\x / (1 + \x)$.",
+    )
+    param_conditions = (r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

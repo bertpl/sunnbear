@@ -5,15 +5,8 @@ The formula comes from the row with the key ``1`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ford1997Function1(Formula):
@@ -27,22 +20,7 @@ class Ford1997Function1(Formula):
 
     number = (1, 1, 8, 1)
     name = "Function 1"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section “Numerical Tests”, function 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\sin{\left(\frac{0.01}{\tmp{u}} \right)} - 0.01",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with 1 root, where the slope is about $-0.01$; the maximum nearest that root is 0.99, at $\x ="
-            r" 0.02/\pi + \param{c_scale} \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -81,3 +59,25 @@ class Ford1997Function1(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.2, "b": 6.0, "c_scale": 10.0}, expected=(0.2, 6.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.004, "b": 200.0, "c_scale": 100.0}, expected=(0.004, 200.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ford1997Function1Presentation(FormulaPresentation, formula=Ford1997Function1):
+    """This class declares what a reader sees of `Ford1997Function1`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section “Numerical Tests”, function 1"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\sin{\left(\frac{0.01}{\tmp{u}} \right)} - 0.01"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with 1 root, where the slope is about $-0.01$; the maximum nearest that root is 0.99, at $\x ="
+        r" 0.02/\pi + \param{c_scale} \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

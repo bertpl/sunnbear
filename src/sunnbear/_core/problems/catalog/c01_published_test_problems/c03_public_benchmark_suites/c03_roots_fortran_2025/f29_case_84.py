@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``84–85`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case84(Formula):
@@ -25,25 +18,7 @@ class RootsFortran2025Case84(Formula):
 
     number = (1, 3, 3, 29)
     name = "Case 84"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 84–85"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\left(\left(\left(\tmp{u} \tmp{u} - 6\right) \tmp{u} - 8\right) \tmp{u} - 3\right) "
-            r"\tmp{u}^{4} - 1"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"$\tmp{u}^4 (\tmp{u} + 1)^3 (\tmp{u} - 3) - 1$ multiplied out, with 1 root on each published interval, "
-            r"flat around $\x = 10 \c$ and steep beyond both roots."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -74,3 +49,28 @@ class RootsFortran2025Case84(Formula):
         FormulaTestCase.interval_bounds(params={"a": -5.0, "b": 0.0, "c_scale": 10.0}, expected=(-5.0, 0.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 5.0, "c_scale": 10.0}, expected=(0.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case84Presentation(FormulaPresentation, formula=RootsFortran2025Case84):
+    """This class declares what a reader sees of `RootsFortran2025Case84`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 84–85"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\left(\left(\left(\tmp{u} \tmp{u} - 6\right) \tmp{u} - 8\right) \tmp{u} - 3\right) "
+        r"\tmp{u}^{4} - 1"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"$\tmp{u}^4 (\tmp{u} + 1)^3 (\tmp{u} - 3) - 1$ multiplied out, with 1 root on each published interval, "
+        r"flat around $\x = 10 \c$ and steep beyond both roots."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

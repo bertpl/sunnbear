@@ -3,13 +3,8 @@
 A change of formula f1.3.2.3 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGsl2024FunctionFunc3(Formula):
@@ -35,26 +30,7 @@ class ModifiedGsl2024FunctionFunc3(Formula):
 
     number = (1, 99, 3, 2, 3)
     name = "Function func3"
-    params = ()
-    location_in_publication = "test_funcs.c, func3"
-    presentation = FormulaPresentation(
-        expression=r"\x^{2} - 10^{-8} + \c",
-        interval="[0, 1]",
-        summary="A parabola with its minimum at the lower bound and 1 root on the interval.",
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                r"problem, because its roots, $\pm 10^{-4}$, lie $10^{-4}$ from the lower bound 0, so that "
-                "a shift along x by more than $10^{-4}$ changes the function's sign there."
-            ),
-            (
-                "This changes what the test problem tests: the published root lies close to the lower "
-                r"bound of a wide interval, while adding $\c$ moves the root to $\sqrt{10^{-8} - \c}$, "
-                r"near 0.5 at $\c = -0.25$."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -73,3 +49,29 @@ class ModifiedGsl2024FunctionFunc3(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=0.33999999),
         FormulaTestCase.value(params={}, x=0.0, c=-0.25, expected=-0.25000001),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGsl2024FunctionFunc3Presentation(FormulaPresentation, formula=ModifiedGsl2024FunctionFunc3):
+    """This class declares what a reader sees of `ModifiedGsl2024FunctionFunc3`."""
+
+    param_presentations = ()
+    location_in_publication = "test_funcs.c, func3"
+    expression = r"\x^{2} - 10^{-8} + \c"
+    interval = "[0, 1]"
+    summary = "A parabola with its minimum at the lower bound and 1 root on the interval."
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            r"problem, because its roots, $\pm 10^{-4}$, lie $10^{-4}$ from the lower bound 0, so that "
+            "a shift along x by more than $10^{-4}$ changes the function's sign there."
+        ),
+        (
+            "This changes what the test problem tests: the published root lies close to the lower "
+            r"bound of a wide interval, while adding $\c$ moves the root to $\sqrt{10^{-8} - \c}$, "
+            r"near 0.5 at $\c = -0.25$."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

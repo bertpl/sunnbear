@@ -5,15 +5,8 @@ The formula comes from the row with the key ``I.2`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BusDekker1975Function2(Formula):
@@ -25,15 +18,7 @@ class BusDekker1975Function2(Formula):
 
     number = (1, 2, 1, 1)
     name = "Function 2"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Group I, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}",
-        interval="[0, 1]",
-        summary=r"An increasing function with 1 simple root, nearer $\x = \c$ for larger $\param{n}$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -59,3 +44,18 @@ class BusDekker1975Function2(Formula):
         FormulaTestCase.value(params={"n": 4.0}, x=0.3, c=0.0, expected=0.4086009595088363),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BusDekker1975Function2Presentation(FormulaPresentation, formula=BusDekker1975Function2):
+    """This class declares what a reader sees of `BusDekker1975Function2`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Group I, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}"
+    interval = "[0, 1]"
+    summary = r"An increasing function with 1 simple root, nearer $\x = \c$ for larger $\param{n}$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

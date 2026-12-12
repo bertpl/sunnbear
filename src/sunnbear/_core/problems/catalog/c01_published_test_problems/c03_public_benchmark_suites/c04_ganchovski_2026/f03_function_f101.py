@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f101`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ganchovski2026FunctionF101(Formula):
@@ -22,20 +17,7 @@ class Ganchovski2026FunctionF101(Formula):
 
     number = (1, 3, 4, 3)
     name = "Function f101"
-    params = ()
-    location_in_publication = "f101"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} - \tmp{u}^{2} & \text{for}\: \tmp{u} < 0 \\7 \tmp{u}^{2} & \text{otherwise} " r"\end{cases}"
-        ),
-        interval="[-3, 1]",
-        summary=(
-            "A piecewise quadratic that changes sign at its root despite a slope of 0 there, and is 7 times as "
-            "steep above the root as below."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +42,23 @@ class Ganchovski2026FunctionF101(Formula):
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=7.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ganchovski2026FunctionF101Presentation(FormulaPresentation, formula=Ganchovski2026FunctionF101):
+    """This class declares what a reader sees of `Ganchovski2026FunctionF101`."""
+
+    param_presentations = ()
+    location_in_publication = "f101"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} - \tmp{u}^{2} & \text{for}\: \tmp{u} < 0 \\7 \tmp{u}^{2} & \text{otherwise} " r"\end{cases}"
+    )
+    interval = "[-3, 1]"
+    summary = (
+        "A piecewise quadratic that changes sign at its root despite a slope of 0 there, and is 7 times as "
+        "steep above the root as below."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

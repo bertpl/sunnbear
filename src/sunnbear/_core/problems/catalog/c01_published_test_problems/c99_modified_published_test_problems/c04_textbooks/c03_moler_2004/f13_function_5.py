@@ -5,13 +5,8 @@ A change of formula f1.4.3.13 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedMoler2004Function5(Formula):
@@ -30,23 +25,7 @@ class ModifiedMoler2004Function5(Formula):
 
     number = (1, 99, 4, 3, 13)
     name = "Function 5"
-    params = ()
-    location_in_publication = "Exercise 4.1, function 5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} 0 & \text{if } \tmp{u} = \pi \\ \frac{1}{\tmp{u} - \pi} & \text{otherwise} " r"\end{cases}"
-        ),
-        interval="[0, 5]",
-        summary="A hyperbola whose only sign change is a jump through 0 at the pole.",
-        notes=(
-            (
-                r"The expression is 0 at the pole, $\tmp{u} = \pi$ in float64, where the published "
-                "function divides by 0."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -70,3 +49,26 @@ class ModifiedMoler2004Function5(Formula):
         FormulaTestCase.value(params={}, x=3.141592653589793, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Function5Presentation(FormulaPresentation, formula=ModifiedMoler2004Function5):
+    """This class declares what a reader sees of `ModifiedMoler2004Function5`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 4.1, function 5"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} 0 & \text{if } \tmp{u} = \pi \\ \frac{1}{\tmp{u} - \pi} & \text{otherwise} " r"\end{cases}"
+    )
+    interval = "[0, 5]"
+    summary = "A hyperbola whose only sign change is a jump through 0 at the pole."
+    notes = (
+        (
+            r"The expression is 0 at the pole, $\tmp{u} = \pi$ in float64, where the published "
+            "function divides by 0."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

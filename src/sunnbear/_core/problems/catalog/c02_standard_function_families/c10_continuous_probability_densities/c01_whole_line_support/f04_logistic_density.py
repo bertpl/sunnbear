@@ -7,19 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import logistic_log_density, logistic_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
@@ -33,36 +29,7 @@ class LogisticDensity(Formula):
 
     number = (2, 10, 1, 4)
     name = "Logistic density"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\frac{e^{-\x}}{(1 + e^{-\x})^2}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
-            (
-                r"\tmp{D}",
-                r"-2 \ln\left(1 + 2 \sinh^2\left(\frac{\tmp{\delta}}{4}\right) + "
-                r"\tanh\left(\frac{|\param{r}|}{2}\right) \sinh\left(\frac{\tmp{\delta}}{2}\right)\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The logistic density, a bell with exponential tails, shifted down by its value at the root, which lies "
-            r"on a flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the standard logistic distribution, which needs no normalizing constant.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            r"Where $|\tmp{\delta}| > 1$, $\tmp{D} = -\tmp{\delta} - 2 \left(\ln(1 + e^{-|\param{r} + \tmp{u}|}) - "
-            r"\ln(1 + e^{-|\param{r}|})\right)$: toward the mode, the 2 terms of $\tmp{D}$ after the 1 are large and "
-            r"cancel, and away from it, $\sinh$ overflows.",
-            SYMMETRIC_DENSITY_NOTE,
-        ),
-        param_conditions=DENSITY_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -111,3 +78,39 @@ class LogisticDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
+    """This class declares what a reader sees of `LogisticDensity`."""
+
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    definitions = (
+        (r"\fn{p}(\x)", r"\frac{e^{-\x}}{(1 + e^{-\x})^2}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
+        (
+            r"\tmp{D}",
+            r"-2 \ln\left(1 + 2 \sinh^2\left(\frac{\tmp{\delta}}{4}\right) + "
+            r"\tanh\left(\frac{|\param{r}|}{2}\right) \sinh\left(\frac{\tmp{\delta}}{2}\right)\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The logistic density, a bell with exponential tails, shifted down by its value at the root, which lies "
+        r"on a flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the standard logistic distribution, which needs no normalizing constant.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        r"Where $|\tmp{\delta}| > 1$, $\tmp{D} = -\tmp{\delta} - 2 \left(\ln(1 + e^{-|\param{r} + \tmp{u}|}) - "
+        r"\ln(1 + e^{-|\param{r}|})\right)$: toward the mode, the 2 terms of $\tmp{D}$ after the 1 are large and "
+        r"cancel, and away from it, $\sinh$ overflows.",
+        SYMMETRIC_DENSITY_NOTE,
+    )
+    param_conditions = DENSITY_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

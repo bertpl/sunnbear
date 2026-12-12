@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``f47`` and ``f48`` in the survey 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF47(Formula):
@@ -28,18 +21,7 @@ class GanchovskiEtAl2026FunctionF47(Formula):
 
     number = (1, 1, 13, 17)
     name = "Function f47"
-    params = (FormulaParam("k", latex_symbol="k"),)
-    location_in_publication = "Table 2, f47 and f48"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(r"\frac{1}{\sqrt{\tmp{u}}} - 2 \ln{\left(5 \cdot 10^{\param{k}} \sqrt{\tmp{u}} \right)} + " r"0.8"),
-        interval="[0.0005, 0.5]",
-        summary=(
-            r"A decreasing function, unbounded toward $\x = \c$ just below the lower bound, with its 1 root 0.008"
-            r" above $\x = \c$, or 0.0013 for $\param{k} = 7$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("k",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float) -> float:
@@ -61,3 +43,21 @@ class GanchovskiEtAl2026FunctionF47(Formula):
         FormulaTestCase.value(params={"k": 7.0}, x=0.15035, c=0.0, expected=-30.181295918814723),
         FormulaTestCase.interval_bounds(params={"k": 3.0}, expected=(0.0005, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF47Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF47):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF47`."""
+
+    param_presentations = (ParamPresentation("k", latex_symbol="k"),)
+    location_in_publication = "Table 2, f47 and f48"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{1}{\sqrt{\tmp{u}}} - 2 \ln{\left(5 \cdot 10^{\param{k}} \sqrt{\tmp{u}} \right)} + " r"0.8"
+    interval = "[0.0005, 0.5]"
+    summary = (
+        r"A decreasing function, unbounded toward $\x = \c$ just below the lower bound, with its 1 root 0.008"
+        r" above $\x = \c$, or 0.0013 for $\param{k} = 7$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

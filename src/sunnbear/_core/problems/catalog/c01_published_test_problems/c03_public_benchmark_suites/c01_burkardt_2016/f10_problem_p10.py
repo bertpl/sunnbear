@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``p10`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP10(Formula):
@@ -25,22 +18,7 @@ class Burkardt2016ProblemP10(Formula):
 
     number = (1, 3, 1, 10)
     name = "Problem p10"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\frac{20 \tmp{u}}{100 \tmp{u} \tmp{u} + 1}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A rational function with 1 root between a local minimum and a local maximum, both 0.1 from the root, "
-            'decaying toward 0 farther out, referred to in the source as "The Repeller".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +53,25 @@ class Burkardt2016ProblemP10(Formula):
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 11.0, "c_scale": 10.0}, expected=(-10.0, 11.0)),
         FormulaTestCase.interval_bounds(params={"a": -0.14, "b": 1.0, "c_scale": 1.0}, expected=(-0.14, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP10Presentation(FormulaPresentation, formula=Burkardt2016ProblemP10):
+    """This class declares what a reader sees of `Burkardt2016ProblemP10`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p10"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{20 \tmp{u}}{100 \tmp{u} \tmp{u} + 1}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A rational function with 1 root between a local minimum and a local maximum, both 0.1 from the root, "
+        'decaying toward 0 farther out, referred to in the source as "The Repeller".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

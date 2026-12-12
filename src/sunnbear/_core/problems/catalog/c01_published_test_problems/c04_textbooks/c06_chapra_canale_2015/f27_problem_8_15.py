@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 8.15`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem815(Formula):
@@ -28,23 +21,7 @@ class ChapraCanale2015Problem815(Formula):
 
     number = (1, 4, 6, 27)
     name = "Problem 8.15"
-    params = (
-        FormulaParam(
-            "Ct", latex_symbol=r"C_{\mathrm{t}}", meaning="The target concentration of dissolved oxygen, in mg/L."
-        ),
-    )
-    location_in_publication = "Prob. 8.15"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\param{Ct} - \left(10 - 20 \left(e^{- 0.2 \tmp{u}} - e^{- 0.75 \tmp{u}}\right)\right)",
-        interval="[0, 2]",
-        summary=(
-            "A target concentration minus the oxygen sag curve downstream of a sewage discharge, increasing through 1 "
-            "simple root to a maximum 1.8 above that root."
-        ),
-        notes=(r"$\param{Ct}$ is the source's parameter $c$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("Ct",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, Ct: float) -> float:
@@ -65,3 +42,26 @@ class ChapraCanale2015Problem815(Formula):
         FormulaTestCase.value(params={"Ct": 5.0}, x=0.6, c=0.5, expected=-3.950896260435952),
         FormulaTestCase.interval_bounds(params={"Ct": 5.0}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem815Presentation(FormulaPresentation, formula=ChapraCanale2015Problem815):
+    """This class declares what a reader sees of `ChapraCanale2015Problem815`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "Ct", latex_symbol=r"C_{\mathrm{t}}", meaning="The target concentration of dissolved oxygen, in mg/L."
+        ),
+    )
+    location_in_publication = "Prob. 8.15"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\param{Ct} - \left(10 - 20 \left(e^{- 0.2 \tmp{u}} - e^{- 0.75 \tmp{u}}\right)\right)"
+    interval = "[0, 2]"
+    summary = (
+        "A target concentration minus the oxygen sag curve downstream of a sewage discharge, increasing through 1 "
+        "simple root to a maximum 1.8 above that root."
+    )
+    notes = (r"$\param{Ct}$ is the source's parameter $c$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

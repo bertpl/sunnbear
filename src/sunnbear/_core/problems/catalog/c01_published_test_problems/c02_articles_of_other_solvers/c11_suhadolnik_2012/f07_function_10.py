@@ -5,13 +5,8 @@ The formula comes from the row with the key ``10`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function10(Formula):
@@ -22,18 +17,7 @@ class Suhadolnik2012Function10(Formula):
 
     number = (1, 2, 11, 7)
     name = "Function 10"
-    params = ()
-    location_in_publication = "Table 1, function 10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}^{2} + 7 \tmp{u} - 30} - 1",
-        interval="[2.6, 3.5]",
-        summary=(
-            "A function that never falls below $-1$ but grows steeply above its 1 root, reaching about 50 at only 0.3 "
-            "above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Suhadolnik2012Function10(Formula):
         FormulaTestCase.value(params={}, x=2.87, c=0.225, expected=-0.9887678491341472),
         FormulaTestCase.interval_bounds(params={}, expected=(2.6, 3.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function10Presentation(FormulaPresentation, formula=Suhadolnik2012Function10):
+    """This class declares what a reader sees of `Suhadolnik2012Function10`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, function 10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}^{2} + 7 \tmp{u} - 30} - 1"
+    interval = "[2.6, 3.5]"
+    summary = (
+        "A function that never falls below $-1$ but grows steeply above its 1 root, reaching about 50 at only 0.3 "
+        "above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

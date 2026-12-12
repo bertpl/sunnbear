@@ -5,13 +5,8 @@ The formula comes from the row with the key ``Problem 3`` in the survey of publi
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class DowellJarratt1972Problem3(Formula):
@@ -30,18 +25,7 @@ class DowellJarratt1972Problem3(Formula):
 
     number = (1, 1, 2, 4)
     name = "Problem 3"
-    params = ()
-    location_in_publication = "Problem 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sum_{n=-\infty}^{\infty} (-1)^n \tmp{u}^{(3n^2 + n)/2} - 1",
-        interval="[-0.9999, -0.0001]",
-        summary=(
-            r"The Euler function $\prod_{k \ge 1} (1 - \tmp{u}^k)$ minus 1, nearly flat at $-1$ near $\x = \c - 1$, "
-            r"with 1 root and a second at $\x = \c$, just past the upper bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -76,3 +60,21 @@ class DowellJarratt1972Problem3(Formula):
         FormulaTestCase.value(params={}, x=-0.9999, c=0.25, expected=math.nan),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.9999, -0.0001)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1972Problem3Presentation(FormulaPresentation, formula=DowellJarratt1972Problem3):
+    """This class declares what a reader sees of `DowellJarratt1972Problem3`."""
+
+    param_presentations = ()
+    location_in_publication = "Problem 3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sum_{n=-\infty}^{\infty} (-1)^n \tmp{u}^{(3n^2 + n)/2} - 1"
+    interval = "[-0.9999, -0.0001]"
+    summary = (
+        r"The Euler function $\prod_{k \ge 1} (1 - \tmp{u}^k)$ minus 1, nearly flat at $-1$ near $\x = \c - 1$, "
+        r"with 1 root and a second at $\x = \c$, just past the upper bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

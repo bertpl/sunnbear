@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§2.2 Ex. 1; Fig. 2.2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Section22Example1(Formula):
@@ -22,18 +17,7 @@ class BurdenFairesBurden2016Section22Example1(Formula):
 
     number = (1, 4, 7, 4)
     name = "Section 2.2, example 1"
-    params = ()
-    location_in_publication = "§2.2 Example 1; Fig. 2.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} - \left(\tmp{u}^{2} - 2\right)",
-        interval="[-3, 3]",
-        summary=(
-            "A concave parabola with both its simple roots inside the interval, so that the parabola has the same sign "
-            "at both bounds."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,23 @@ class BurdenFairesBurden2016Section22Example1(Formula):
         FormulaTestCase.value(params={}, x=-1.2, c=0.15, expected=-7.990000000000001),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Section22Example1Presentation(
+    FormulaPresentation, formula=BurdenFairesBurden2016Section22Example1
+):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Section22Example1`."""
+
+    param_presentations = ()
+    location_in_publication = "§2.2 Example 1; Fig. 2.2"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} - \left(\tmp{u}^{2} - 2\right)"
+    interval = "[-3, 3]"
+    summary = (
+        "A concave parabola with both its simple roots inside the interval, so that the parabola has the same sign "
+        "at both bounds."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.4-2(b)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise242B(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise242B(Formula):
 
     number = (1, 4, 7, 46)
     name = "Exercise 2.4-2(b)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{6} + 6 \tmp{u}^{5} + 9 \tmp{u}^{4} - 2 \tmp{u}^{3} - 6 \tmp{u}^{2} + 1",
-        interval="[-3, -2]",
-        summary=(
-            r"The square of $\tmp{u}^3 + 3\tmp{u}^2 - 1$ written out, with a double root and rounding errors that turn "
-            r"the function negative within $8 \cdot 10^{-8}$ of that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise242B(Formula):
         FormulaTestCase.value(params={}, x=-2.7, c=0.25, expected=0.3190837656250017),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, -2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise242BPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise242B):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise242B`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.4-2(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{6} + 6 \tmp{u}^{5} + 9 \tmp{u}^{4} - 2 \tmp{u}^{3} - 6 \tmp{u}^{2} + 1"
+    interval = "[-3, -2]"
+    summary = (
+        r"The square of $\tmp{u}^3 + 3\tmp{u}^2 - 1$ written out, with a double root and rounding errors that turn "
+        r"the function negative within $8 \cdot 10^{-8}$ of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

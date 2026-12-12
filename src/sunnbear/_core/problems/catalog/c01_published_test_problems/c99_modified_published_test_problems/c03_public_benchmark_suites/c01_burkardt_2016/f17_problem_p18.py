@@ -3,15 +3,8 @@
 A change of formula f1.3.1.17 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedBurkardt2016ProblemP18(Formula):
@@ -45,39 +38,7 @@ class ModifiedBurkardt2016ProblemP18(Formula):
 
     number = (1, 99, 3, 1, 17)
     name = "Problem p18"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p18"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"10^{14} \left(\tmp{u} - 1\right)^{7}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function so flat at its root of multiplicity 7 that the function stays below $10^{-4}$ in magnitude on a"
-            " band 0.005 wide around that root."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$10^{14} \left(\tmp{u}^{7} - 7 "
-                r"\tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 \tmp{u}^{2} "
-                r"+ 7 \tmp{u} - 1\right),$$ without the cancellation that makes the published function "
-                "exactly 0 at many x-values up to about 0.01 from the root."
-            ),
-            (
-                "This changes what the test problem tests: the source writes the polynomial term by term "
-                "to make it hard to evaluate accurately, and the expression evaluates it without that "
-                "cancellation."
-            ),
-            (
-                "The source takes this polynomial from Cleve B. Moler, Numerical Computing with MATLAB, SIAM (2004), "
-                "ISBN 978-0-898716-60-3."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -117,3 +78,42 @@ class ModifiedBurkardt2016ProblemP18(Formula):
             params={"a": 0.99, "b": 1.013, "c_scale": 0.01}, x=0.9969, c=0.575, expected=-0.42520943728900457
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurkardt2016ProblemP18Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP18):
+    """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP18`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p18"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"10^{14} \left(\tmp{u} - 1\right)^{7}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function so flat at its root of multiplicity 7 that the function stays below $10^{-4}$ in magnitude on a"
+        " band 0.005 wide around that root."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$10^{14} \left(\tmp{u}^{7} - 7 "
+            r"\tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 \tmp{u}^{2} "
+            r"+ 7 \tmp{u} - 1\right),$$ without the cancellation that makes the published function "
+            "exactly 0 at many x-values up to about 0.01 from the root."
+        ),
+        (
+            "This changes what the test problem tests: the source writes the polynomial term by term "
+            "to make it hard to evaluate accurately, and the expression evaluates it without that "
+            "cancellation."
+        ),
+        (
+            "The source takes this polynomial from Cleve B. Moler, Numerical Computing with MATLAB, SIAM (2004), "
+            "ISBN 978-0-898716-60-3."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

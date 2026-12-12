@@ -5,15 +5,8 @@ The formula comes from the row with the key ``(8)`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SteffenEtAl2025Equation8(Formula):
@@ -35,62 +28,7 @@ class SteffenEtAl2025Equation8(Formula):
 
     number = (1, 1, 11, 2)
     name = "Equation (8)"
-    params = (
-        FormulaParam(
-            "lambda_",
-            latex_symbol=r"\lambda",
-            meaning=(
-                r"Together with $\param{sigma}$, a constant that selects the cubic equation of state; "
-                "2 for Peng–Robinson."
-            ),
-        ),
-        FormulaParam(
-            "sigma",
-            latex_symbol=r"\sigma",
-            meaning=(
-                r"Together with $\param{lambda_}$, a constant that selects the cubic equation of state; "
-                r"$-1$ for Peng–Robinson."
-            ),
-        ),
-        FormulaParam(
-            "Lambda", latex_symbol=r"\Lambda", meaning="The equation of state's constant in its attraction parameter."
-        ),
-        FormulaParam(
-            "Gamma", latex_symbol=r"\Gamma", meaning="The equation of state's constant in its covolume parameter."
-        ),
-        FormulaParam("omega", latex_symbol=r"\omega", meaning="The fluid's acentric factor."),
-        FormulaParam(
-            "Tr", latex_symbol="T_r", meaning="The reduced temperature, the temperature over the critical temperature."
-        ),
-        FormulaParam(
-            "Pr", latex_symbol="P_r", meaning="The reduced pressure, the pressure over the critical pressure."
-        ),
-    )
-    location_in_publication = "Eq. (8)"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (
-                r"\fn{\alpha}(\param{omega}, \param{Tr})",
-                r"\left(1 + (0.37464 + 1.54226 \param{omega} - 0.26992 \param{omega}^2)"
-                r"\left(1 - \sqrt{\param{Tr}}\right)\right)^2",
-            ),
-        ),
-        expression=(
-            r"\tmp{u}^3 - \left(1 - \param{lambda_} + \frac{\param{Tr}}{\param{Gamma} \param{Pr}}\right) \tmp{u}^2 "
-            r"+ \left(\param{sigma} - \param{lambda_} - \frac{\param{lambda_} \param{Tr}}{\param{Gamma} \param{Pr}} "
-            r"+ \frac{\param{Lambda} \fn{\alpha}(\param{omega}, \param{Tr})}{\param{Gamma}^2 \param{Pr}}\right) "
-            r"\tmp{u} "
-            r"- \left(\param{sigma} + \frac{\param{sigma} \param{Tr}}{\param{Gamma} \param{Pr}} "
-            r"+ \frac{\param{Lambda} \fn{\alpha}(\param{omega}, \param{Tr})}{\param{Gamma}^2 \param{Pr}}\right)"
-        ),
-        interval="[14, 17]",
-        summary=(
-            "The Peng–Robinson equation of state, a cubic in the ratio of volume to covolume, on an interval around the"
-            " vapor-phase root, the largest of its 3."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("lambda_", "sigma", "Lambda", "Gamma", "omega", "Tr", "Pr")
 
     @staticmethod
     def parametrized_fun(
@@ -172,3 +110,65 @@ class SteffenEtAl2025Equation8(Formula):
             expected=(14.0, 17.0),
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SteffenEtAl2025Equation8Presentation(FormulaPresentation, formula=SteffenEtAl2025Equation8):
+    """This class declares what a reader sees of `SteffenEtAl2025Equation8`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "lambda_",
+            latex_symbol=r"\lambda",
+            meaning=(
+                r"Together with $\param{sigma}$, a constant that selects the cubic equation of state; "
+                "2 for Peng–Robinson."
+            ),
+        ),
+        ParamPresentation(
+            "sigma",
+            latex_symbol=r"\sigma",
+            meaning=(
+                r"Together with $\param{lambda_}$, a constant that selects the cubic equation of state; "
+                r"$-1$ for Peng–Robinson."
+            ),
+        ),
+        ParamPresentation(
+            "Lambda", latex_symbol=r"\Lambda", meaning="The equation of state's constant in its attraction parameter."
+        ),
+        ParamPresentation(
+            "Gamma", latex_symbol=r"\Gamma", meaning="The equation of state's constant in its covolume parameter."
+        ),
+        ParamPresentation("omega", latex_symbol=r"\omega", meaning="The fluid's acentric factor."),
+        ParamPresentation(
+            "Tr", latex_symbol="T_r", meaning="The reduced temperature, the temperature over the critical temperature."
+        ),
+        ParamPresentation(
+            "Pr", latex_symbol="P_r", meaning="The reduced pressure, the pressure over the critical pressure."
+        ),
+    )
+    location_in_publication = "Eq. (8)"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (
+            r"\fn{\alpha}(\param{omega}, \param{Tr})",
+            r"\left(1 + (0.37464 + 1.54226 \param{omega} - 0.26992 \param{omega}^2)"
+            r"\left(1 - \sqrt{\param{Tr}}\right)\right)^2",
+        ),
+    )
+    expression = (
+        r"\tmp{u}^3 - \left(1 - \param{lambda_} + \frac{\param{Tr}}{\param{Gamma} \param{Pr}}\right) \tmp{u}^2 "
+        r"+ \left(\param{sigma} - \param{lambda_} - \frac{\param{lambda_} \param{Tr}}{\param{Gamma} \param{Pr}} "
+        r"+ \frac{\param{Lambda} \fn{\alpha}(\param{omega}, \param{Tr})}{\param{Gamma}^2 \param{Pr}}\right) "
+        r"\tmp{u} "
+        r"- \left(\param{sigma} + \frac{\param{sigma} \param{Tr}}{\param{Gamma} \param{Pr}} "
+        r"+ \frac{\param{Lambda} \fn{\alpha}(\param{omega}, \param{Tr})}{\param{Gamma}^2 \param{Pr}}\right)"
+    )
+    interval = "[14, 17]"
+    summary = (
+        "The Peng–Robinson equation of state, a cubic in the ratio of volume to covolume, on an interval around the"
+        " vapor-phase root, the largest of its 3."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

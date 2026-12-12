@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``T5.1-4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1993Problem4(Formula):
@@ -27,25 +20,7 @@ class AlefeldPotraShi1993Problem4(Formula):
 
     number = (1, 2, 4, 4)
     name = "Problem 4"
-    params = (
-        FormulaParam("q", latex_symbol="q", meaning=r"The value of $\tmp{u}^{\param{n}}$ at the root."),
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 5.1, problem 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{\param{n}} - \param{q}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "An even power, steep toward the upper bound and nearly flat below its 1 simple root on each published "
-            "interval."
-        ),
-        notes=(r"$\param{q}$ is the source's parameter $a$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("q", "n", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, n: float, a: float, b: float, c_scale: float) -> float:
@@ -147,3 +122,28 @@ class AlefeldPotraShi1993Problem4(Formula):
             params={"q": 1.0, "n": 8.0, "a": 0.95, "b": 4.05, "c_scale": 1.0}, expected=(0.95, 4.05)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1993Problem4Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem4):
+    """This class declares what a reader sees of `AlefeldPotraShi1993Problem4`."""
+
+    param_presentations = (
+        ParamPresentation("q", latex_symbol="q", meaning=r"The value of $\tmp{u}^{\param{n}}$ at the root."),
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 5.1, problem 4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{\param{n}} - \param{q}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "An even power, steep toward the upper bound and nearly flat below its 1 simple root on each published "
+        "interval."
+    )
+    notes = (r"$\param{q}$ is the source's parameter $a$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

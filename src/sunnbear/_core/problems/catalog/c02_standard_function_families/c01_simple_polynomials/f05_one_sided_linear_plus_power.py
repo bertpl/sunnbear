@@ -2,15 +2,13 @@
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import HIGHEST_POWER, decimal_axis_text
 
@@ -37,23 +35,7 @@ class OneSidedLinearPlusPower(Formula):
 
     number = (2, 1, 5)
     name = "One-sided linear plus power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("w", latex_symbol="w"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\frac{\x + \param{w} \x^{\param{p}}}{1 + \param{w}} - 0.5 + \c",
-        interval="[0, 1]",
-        summary=(
-            r"A weighted mean of a line and a power, with 1 root and, for a large $\param{w}$, flat next to the lower "
-            "bound."
-        ),
-        param_conditions=(
-            r"$\param{p}$ is an integer of at least 2",
-            r"$\param{w} \ge 0$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "w")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, w: float) -> float:
@@ -95,3 +77,26 @@ class OneSidedLinearPlusPower(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "w": -0.5}),  # negative weight
         FormulaTestCase.interval_bounds(params={"p": 2.0, "w": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OneSidedLinearPlusPowerPresentation(FormulaPresentation, formula=OneSidedLinearPlusPower):
+    """This class declares what a reader sees of `OneSidedLinearPlusPower`."""
+
+    param_presentations = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("w", latex_symbol="w"),
+    )
+    expression = r"\frac{\x + \param{w} \x^{\param{p}}}{1 + \param{w}} - 0.5 + \c"
+    interval = "[0, 1]"
+    summary = (
+        r"A weighted mean of a line and a power, with 1 root and, for a large $\param{w}$, flat next to the lower "
+        "bound."
+    )
+    param_conditions = (
+        r"$\param{p}$ is an integer of at least 2",
+        r"$\param{w} \ge 0$",
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

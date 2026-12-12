@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import uniform_noise
 
 
@@ -30,29 +25,7 @@ class Scipy2026FunctionF6(Formula):
 
     number = (1, 3, 8, 6)
     name = "Function f6"
-    params = ()
-    location_in_publication = "Collection “original”, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"U(\tmp{u}) & \text{if } \tmp{u} > 1 \\ "
-            r"-U(\tmp{u}) & \text{if } \tmp{u} < 1 \\ "
-            r"0 & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[0.5, \sqrt{3}]",
-        summary=(
-            "A function of pseudo-random values, negative below the root and positive above it, whose magnitude does "
-            "not depend on the distance to the root."
-        ),
-        notes=(
-            r"$U(\tmp{u})$ is a pseudo-random value in $[0, 1)$ that depends only on $\tmp{u}$ and is distributed "
-            r"uniformly: evaluations at the same $\tmp{u}$ give the same value, and evaluations at different values "
-            r"of $\tmp{u}$ give independent values.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -80,3 +53,32 @@ class Scipy2026FunctionF6(Formula):
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.7320508075688772)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Scipy2026FunctionF6Presentation(FormulaPresentation, formula=Scipy2026FunctionF6):
+    """This class declares what a reader sees of `Scipy2026FunctionF6`."""
+
+    param_presentations = ()
+    location_in_publication = "Collection “original”, f6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"U(\tmp{u}) & \text{if } \tmp{u} > 1 \\ "
+        r"-U(\tmp{u}) & \text{if } \tmp{u} < 1 \\ "
+        r"0 & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[0.5, \sqrt{3}]"
+    summary = (
+        "A function of pseudo-random values, negative below the root and positive above it, whose magnitude does "
+        "not depend on the distance to the root."
+    )
+    notes = (
+        r"$U(\tmp{u})$ is a pseudo-random value in $[0, 1)$ that depends only on $\tmp{u}$ and is distributed "
+        r"uniformly: evaluations at the same $\tmp{u}$ give the same value, and evaluations at different values "
+        r"of $\tmp{u}$ give independent values.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

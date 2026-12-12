@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Scipy2026FunctionF2(Formula):
@@ -22,15 +17,7 @@ class Scipy2026FunctionF2(Formula):
 
     number = (1, 3, 8, 2)
     name = "Function f2"
-    params = ()
-    location_in_publication = "Collection “original”, f2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - 1",
-        interval=r"[0.5, \sqrt{3}]",
-        summary="A parabola with 1 simple root on the interval and the vertex 1 below that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Scipy2026FunctionF2(Formula):
         FormulaTestCase.value(params={}, x=0.869615, c=0.3075, expected=-0.684026726775),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.7320508075688772)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Scipy2026FunctionF2Presentation(FormulaPresentation, formula=Scipy2026FunctionF2):
+    """This class declares what a reader sees of `Scipy2026FunctionF2`."""
+
+    param_presentations = ()
+    location_in_publication = "Collection “original”, f2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - 1"
+    interval = r"[0.5, \sqrt{3}]"
+    summary = "A parabola with 1 simple root on the interval and the vertex 1 below that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

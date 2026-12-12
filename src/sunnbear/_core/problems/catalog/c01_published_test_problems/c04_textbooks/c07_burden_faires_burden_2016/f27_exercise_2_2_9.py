@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.2-9`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise229(Formula):
@@ -25,15 +20,7 @@ class BurdenFairesBurden2016Exercise229(Formula):
 
     number = (1, 4, 7, 27)
     name = "Exercise 2.2-9"
-    params = ()
-    location_in_publication = "Exercise 2.2-9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} - \left(\pi + 0.5 \sin{\left(\frac{\tmp{u}}{2} \right)}\right)",
-        interval=r"[0, 2 \pi]",
-        summary="An increasing function with a slope between 0.75 and 1.25 on the whole interval and 1 simple root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class BurdenFairesBurden2016Exercise229(Formula):
         FormulaTestCase.value(params={}, x=1.88496, c=0.157, expected=-2.905047598902962),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 6.283185307179586)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise229Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise229):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise229`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.2-9"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} - \left(\pi + 0.5 \sin{\left(\frac{\tmp{u}}{2} \right)}\right)"
+    interval = r"[0, 2 \pi]"
+    summary = "An increasing function with a slope between 0.75 and 1.25 on the whole interval and 1 simple root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

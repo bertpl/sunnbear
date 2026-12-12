@@ -1,7 +1,7 @@
 """Each shipped formula and category declares what a reader sees of it, and each formula applies ``c`` as it declares.
 
-The checks of a formula's own notation, placeholders and definitions run when its class is defined (`Formula`,
-`FormulaPresentation`); these tests add the requirements that apply only to the shipped formulas and categories.
+The checks of a presentation's own notation, placeholders and definitions run when its class is defined
+(`FormulaPresentation`); these tests add the requirements that apply only to the shipped formulas and categories.
 
 The tests of category 1's rule for the size of the shift live with the survey of published test problems;
 `test_formula_moves_its_curve_by_its_declared_shifts` checks the declared shifts of category 1's formulas as well.
@@ -12,10 +12,16 @@ import pytest
 
 import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, OtherEffectOfC, ShiftsXOrY
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
+from sunnbear._core.problems.presentation import (
+    FormulaPresentationRegistry,
+    OtherEffectOfC,
+    ShiftsXOrY,
+)
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
+from tests.problems.helpers.presentations import presentation_of_shipped_formula
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 _CATALOG_PREFIX = f"{catalog.__name__}."
@@ -39,7 +45,11 @@ def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestPr
 
 # _FORMULAS_WITH_CURVE_SHIFTS holds the formulas whose effect_of_c gives the shifts of their curve: those that declare
 # ShiftsXOrY
-_FORMULAS_WITH_CURVE_SHIFTS = [formula for formula in _SHIPPED_FORMULAS if isinstance(formula.effect_of_c, ShiftsXOrY)]
+_FORMULAS_WITH_CURVE_SHIFTS = [
+    formula
+    for formula in _SHIPPED_FORMULAS
+    if isinstance(presentation_of_shipped_formula(formula).effect_of_c, ShiftsXOrY)
+]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
 # declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
 # test cases check an OtherEffectOfC
@@ -50,7 +60,7 @@ _FORMULAS_TO_CHECK_FOR_C = [
     and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
-    and not isinstance(formula.effect_of_c, OtherEffectOfC)
+    and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, OtherEffectOfC)
 ]
 _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
@@ -63,9 +73,12 @@ _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in
 def test_formula_texts_hold_no_code():
     """A text for a reader names no class or constant of sunnbear's code, so it holds no code span in backticks."""
     # --- act --------------------------
-    failing = [
-        formula.label for formula in _SHIPPED_FORMULAS if any("`" in text for text in formula.texts_for_a_reader())
-    ]
+    failing = []
+    for formula in _SHIPPED_FORMULAS:
+        recipe_texts = [text for recipe in formula.recipes() for text in recipe.texts_for_a_reader()]
+        texts = (*presentation_of_shipped_formula(formula).texts_for_a_reader(), *recipe_texts)
+        if any("`" in text for text in texts):
+            failing.append(formula.label)
 
     # --- assert -----------------------
     assert failing == []
@@ -92,7 +105,7 @@ def test_recipe_summaries_name_only_parameters():
         for recipe in formula.recipes():
             if recipe.summary is not None:
                 try:
-                    formula.latex_with_symbols(recipe.summary)
+                    presentation_of_shipped_formula(formula).render_text_with_symbols(recipe.summary)
                 except ValueError as error:
                     failing.append(f"{formula.label}: {error}")
 
@@ -104,27 +117,14 @@ def test_recipe_summaries_name_only_parameters():
 #  Required declarations
 # ==================================================================================================
 def test_formulas_declare_what_a_reader_sees():
-    """A shipped formula declares its presentation, how it applies ``c``, its symbols and its recipes' summaries."""
+    """A shipped formula has a presentation, and each of its recipes has a summary."""
     # --- act --------------------------
     failing = []
     for formula in _SHIPPED_FORMULAS:
-        has_symbols = all(param.latex_symbol is not None for param in formula.params)
+        has_presentation = FormulaPresentationRegistry.presentation_of(formula) is not None
         has_recipe_summaries = all(recipe.summary is not None for recipe in formula.recipes())
-        if formula.presentation is None or formula.effect_of_c is None or not has_symbols or not has_recipe_summaries:
+        if not has_presentation or not has_recipe_summaries:
             failing.append(formula.label)
-
-    # --- assert -----------------------
-    assert failing == []
-
-
-def test_formulas_declare_their_summaries():
-    """A shipped formula's presentation holds its summary."""
-    # --- act --------------------------
-    failing = [
-        formula.label
-        for formula in _SHIPPED_FORMULAS
-        if formula.presentation is None or formula.presentation.summary is None
-    ]
 
     # --- assert -----------------------
     assert failing == []
@@ -139,10 +139,7 @@ def test_formulas_declare_parameter_conditions_exactly_where_they_check_paramete
     failing = []
     for formula in _SHIPPED_FORMULAS:
         has_param_check = type(formula).is_param_tuple_valid is not Formula.is_param_tuple_valid
-        if formula.presentation is not None:
-            has_param_conditions = len(formula.presentation.param_conditions) > 0
-        else:
-            has_param_conditions = False
+        has_param_conditions = len(presentation_of_shipped_formula(formula).param_conditions) > 0
         if has_param_check != has_param_conditions:
             failing.append(formula.label)
 
@@ -168,7 +165,7 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
     bound_index = {"a": 0, "b": 1}
     failing = []
     for formula in _SHIPPED_FORMULAS:
-        for i_param, param in enumerate(formula.params):
+        for i_param, param in enumerate(presentation_of_shipped_formula(formula).param_presentations):
             if param.name in bound_index or param.latex_symbol in bound_index:
                 is_bound = param.name == param.latex_symbol and all(
                     formula.interval_bounds(*param_values)[bound_index[param.name]] == param_values[i_param]
@@ -189,14 +186,19 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
     "formula", _FORMULAS_TO_CHECK_FOR_C, ids=[formula.label for formula in _FORMULAS_TO_CHECK_FOR_C]
 )
 def test_formula_applies_c_as_declared(formula):
-    """Evaluated at its first, middle and last candidate, a formula applies ``c`` as its `effect_of_c` says.
+    """Evaluated at its first, middle and last candidate, a formula applies ``c`` as its presentation's `effect_of_c`
+    says.
 
     `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere, so it
     must judge at least 1, and each candidate that it judges must follow the declared way.
+
+    A formula whose presentation declares an `OtherEffectOfC` is not checked here: that declaration states no way of
+    applying ``c`` that an evaluation could confirm.
     """
     # --- act --------------------------
     results = [
-        follows_effect_of_c(candidate, formula.effect_of_c) for candidate in _first_middle_and_last_candidates(formula)
+        follows_effect_of_c(candidate, presentation_of_shipped_formula(formula).effect_of_c)
+        for candidate in _first_middle_and_last_candidates(formula)
     ]
 
     # --- assert -----------------------
@@ -229,7 +231,8 @@ def test_the_check_of_c_does_not_confirm_a_rough_formula(formula):
     `test_formula_applies_c_as_declared` could check."""
     # --- act --------------------------
     results = [
-        follows_effect_of_c(candidate, formula.effect_of_c) for candidate in _first_middle_and_last_candidates(formula)
+        follows_effect_of_c(candidate, presentation_of_shipped_formula(formula).effect_of_c)
+        for candidate in _first_middle_and_last_candidates(formula)
     ]
 
     # --- assert -----------------------

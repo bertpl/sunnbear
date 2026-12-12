@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class LogPeriodicOscillation(Formula):
@@ -41,54 +39,7 @@ class LogPeriodicOscillation(Formula):
 
     number = (2, 8, 8)
     name = "Log-periodic oscillation"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The power of the amplitude $|\x - \c|^{\param{alpha}}$, and the Hölder exponent at the root at "
-                r"$\x = \c$, where the other roots accumulate."
-            ),
-        ),
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning=(
-                r"The rate of the oscillation in $\ln(|\x - \c|)$, whose period there is "
-                r"$\frac{2 \pi}{\param{beta}}$."
-            ),
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 0 \\ "
-            r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \cos(\param{beta} \ln(|\tmp{u}|)) "
-            r"& \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A log-periodic oscillation, the real part of a complex power of $\x - \c$, whose roots accumulate at the "
-            r"root at $\x = \c$ from both sides, each a constant factor closer to it than the one before, with an "
-            "amplitude that is a power of the distance to it."
-        ),
-        notes=(
-            (
-                r"Unlike the chirp, the formula needs no term $2^{-918} \, \tmp{u}$ to keep $f$ from being exactly 0 "
-                r"next to $\tmp{u} = 0$: $\cos(\param{beta} \ln(|\tmp{u}|))$ is finite for every float other than 0, "
-                r"so $f$ is exactly 0 only where $|\tmp{u}|^{\param{alpha}}$ underflows, far closer to $\tmp{u} = 0$ "
-                "than bisection resolves."
-            ),
-            (
-                r"At the smallest $\param{beta}$ of the recipes, $\frac{1}{4}$, only the 2 largest roots on each side "
-                r"of $\tmp{u} = 0$ lie farther from it than bisection resolves."
-            ),
-        ),
-        param_conditions=(r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("alpha", "beta")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float) -> float:
@@ -148,3 +99,57 @@ class LogPeriodicOscillation(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 0.0}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "beta": 8.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogPeriodicOscillationPresentation(FormulaPresentation, formula=LogPeriodicOscillation):
+    """This class declares what a reader sees of `LogPeriodicOscillation`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The power of the amplitude $|\x - \c|^{\param{alpha}}$, and the Hölder exponent at the root at "
+                r"$\x = \c$, where the other roots accumulate."
+            ),
+        ),
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning=(
+                r"The rate of the oscillation in $\ln(|\x - \c|)$, whose period there is "
+                r"$\frac{2 \pi}{\param{beta}}$."
+            ),
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 0 \\ "
+        r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \cos(\param{beta} \ln(|\tmp{u}|)) "
+        r"& \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A log-periodic oscillation, the real part of a complex power of $\x - \c$, whose roots accumulate at the "
+        r"root at $\x = \c$ from both sides, each a constant factor closer to it than the one before, with an "
+        "amplitude that is a power of the distance to it."
+    )
+    notes = (
+        (
+            r"Unlike the chirp, the formula needs no term $2^{-918} \, \tmp{u}$ to keep $f$ from being exactly 0 "
+            r"next to $\tmp{u} = 0$: $\cos(\param{beta} \ln(|\tmp{u}|))$ is finite for every float other than 0, "
+            r"so $f$ is exactly 0 only where $|\tmp{u}|^{\param{alpha}}$ underflows, far closer to $\tmp{u} = 0$ "
+            "than bisection resolves."
+        ),
+        (
+            r"At the smallest $\param{beta}$ of the recipes, $\frac{1}{4}$, only the 2 largest roots on each side "
+            r"of $\tmp{u} = 0$ lie farther from it than bisection resolves."
+        ),
+    )
+    param_conditions = (r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

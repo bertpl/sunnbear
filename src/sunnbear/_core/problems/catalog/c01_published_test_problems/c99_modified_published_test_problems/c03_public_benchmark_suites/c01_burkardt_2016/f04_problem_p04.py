@@ -5,13 +5,8 @@ A change of formula f1.3.1.4 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ScalesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ScalesX
 
 
 class ModifiedBurkardt2016ProblemP04(Formula):
@@ -38,22 +33,7 @@ class ModifiedBurkardt2016ProblemP04(Formula):
 
     number = (1, 99, 3, 1, 4)
     name = "Problem p04"
-    params = ()
-    location_in_publication = "Problem p04"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x e^{-\c \ln(20/10^{-5})}"),),
-        expression=r"e^{\tmp{u}} - \frac{1}{100 \tmp{u} \tmp{u}}",
-        interval="[10^{-5}, 20]",
-        summary=r"An increasing function with 1 root, steep next to the lower bound because of a pole at $\x = 0$.",
-        notes=(
-            (
-                r"$\c$ scales x, so that the root moves by the factor $(20/10^{-5})^{\c}$ and never "
-                "reaches 0: the interval spans orders of magnitude next to the pole at 0, and a shift "
-                "along x would move the lower bound across it."
-            ),
-        ),
-    )
-    effect_of_c = ScalesX()
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -70,3 +50,25 @@ class ModifiedBurkardt2016ProblemP04(Formula):
         return ()
 
     test_cases = (FormulaTestCase.value(params={}, x=0.0603418, c=0.25, expected=-3882.9917266298216),)
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurkardt2016ProblemP04Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP04):
+    """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP04`."""
+
+    param_presentations = ()
+    location_in_publication = "Problem p04"
+    definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(20/10^{-5})}"),)
+    expression = r"e^{\tmp{u}} - \frac{1}{100 \tmp{u} \tmp{u}}"
+    interval = "[10^{-5}, 20]"
+    summary = r"An increasing function with 1 root, steep next to the lower bound because of a pole at $\x = 0$."
+    notes = (
+        (
+            r"$\c$ scales x, so that the root moves by the factor $(20/10^{-5})^{\c}$ and never "
+            "reaches 0: the interval spans orders of magnitude next to the pole at 0, and a shift "
+            "along x would move the lower bound across it."
+        ),
+    )
+    effect_of_c = ScalesX()

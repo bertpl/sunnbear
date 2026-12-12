@@ -7,21 +7,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     generalized_normal_cdf_difference,
     generalized_normal_log_normalized_density,
@@ -45,49 +38,7 @@ class GeneralizedNormalCDF(Formula):
 
     number = (2, 11, 1, 7)
     name = "Generalized normal CDF"
-    params = (
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning="The exponent of the density: below 1, a cusp at the mode; as it grows, a flat top.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{2} + \frac{\operatorname{sgn}(\x)}{2} P\left(\frac{1}{\param{beta}}, "
-                r"|\x|^{\param{beta}}\right)",
-            ),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The generalized normal CDF, an S-shaped rise from 0 to 1 whose slope peaks in a cusp, a rounded top or a "
-            r"flat top, depending on the exponent, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the generalized normal distribution, whose density is proportional to "
-            r"$e^{-|\x|^{\param{beta}}}$, and $P$ the regularized lower incomplete gamma function.",
-            CDF_DIFFERENCE_NOTE,
-            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the integral is taken in "
-            r"the variable $\ln(|\x|)$, so that the density's cusp at 0 never lies inside it.",
-            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
-            r"parts on either side, which do not cancel.",
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DISTRIBUTION_NOTE,
-            r"Named cases on the axis of $\param{beta}$: the Laplace CDF at $\param{beta} = 1$ and the normal CDF, at "
-            r"scale $1 / \sqrt{2}$, at $\param{beta} = 2$; both also have their own formula.",
-            r"$\param{beta}$ ends at $2^{2.5}$ in the near-linear and body recipes, and at $2^{8}$ in the others.",
-            r"The near-linear and body recipes stop lower because, from $\param{beta} = 2^{3}$ on, the flat top of the "
-            r"density makes the CDF exactly straight in float64 next to the median; validation then rejects as "
-            r"straight every near-linear test problem and most test problems of the body recipe.",
-        ),
-        param_conditions=(r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -145,3 +96,52 @@ class GeneralizedNormalCDF(Formula):
         FormulaTestCase.invalid(params={"beta": 2.0, "r": -30.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedNormalCDF):
+    """This class declares what a reader sees of `GeneralizedNormalCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning="The exponent of the density: below 1, a cusp at the mode; as it grows, a flat top.",
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{2} + \frac{\operatorname{sgn}(\x)}{2} P\left(\frac{1}{\param{beta}}, "
+            r"|\x|^{\param{beta}}\right)",
+        ),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The generalized normal CDF, an S-shaped rise from 0 to 1 whose slope peaks in a cusp, a rounded top or a "
+        r"flat top, depending on the exponent, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the generalized normal distribution, whose density is proportional to "
+        r"$e^{-|\x|^{\param{beta}}}$, and $P$ the regularized lower incomplete gamma function.",
+        CDF_DIFFERENCE_NOTE,
+        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the integral is taken in "
+        r"the variable $\ln(|\x|)$, so that the density's cusp at 0 never lies inside it.",
+        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
+        r"parts on either side, which do not cancel.",
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DISTRIBUTION_NOTE,
+        r"Named cases on the axis of $\param{beta}$: the Laplace CDF at $\param{beta} = 1$ and the normal CDF, at "
+        r"scale $1 / \sqrt{2}$, at $\param{beta} = 2$; both also have their own formula.",
+        r"$\param{beta}$ ends at $2^{2.5}$ in the near-linear and body recipes, and at $2^{8}$ in the others.",
+        r"The near-linear and body recipes stop lower because, from $\param{beta} = 2^{3}$ on, the flat top of the "
+        r"density makes the CDF exactly straight in float64 next to the median; validation then rejects as "
+        r"straight every near-linear test problem and most test problems of the body recipe.",
+    )
+    param_conditions = (r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

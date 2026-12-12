@@ -5,15 +5,8 @@ The formula comes from the row with the key ``6`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1995Problem6(Formula):
@@ -27,18 +20,7 @@ class AlefeldPotraShi1995Problem6(Formula):
 
     number = (1, 1, 6, 2)
     name = "Problem 6"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table I, problem 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \tmp{u} e^{- \param{n}} - 2 e^{- \param{n} \tmp{u}} + 1",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing function with 1 simple root, which nears $\x = \c$ as $\param{n}$ grows; for $\param{n} "
-            r"\geq 20$, the function is nearly 1 from $5/\param{n}$ above that root upward."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -74,3 +56,21 @@ class AlefeldPotraShi1995Problem6(Formula):
         FormulaTestCase.value(params={"n": 100.0}, x=0.3, c=0.0, expected=0.9999999999998128),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1995Problem6Presentation(FormulaPresentation, formula=AlefeldPotraShi1995Problem6):
+    """This class declares what a reader sees of `AlefeldPotraShi1995Problem6`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table I, problem 6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \tmp{u} e^{- \param{n}} - 2 e^{- \param{n} \tmp{u}} + 1"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function with 1 simple root, which nears $\x = \c$ as $\param{n}$ grows; for $\param{n} "
+        r"\geq 20$, the function is nearly 1 from $5/\param{n}$ above that root upward."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

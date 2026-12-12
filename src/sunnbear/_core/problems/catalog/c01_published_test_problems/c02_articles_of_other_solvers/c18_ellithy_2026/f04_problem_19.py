@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``19`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem19(Formula):
@@ -20,15 +15,7 @@ class Ellithy2026Problem19(Formula):
 
     number = (1, 2, 18, 4)
     name = "Problem 19"
-    params = ()
-    location_in_publication = "dataset.json, problem 19"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 1\right)^{3} + 4 \left(\tmp{u} - 1\right)^{2} - 10",
-        interval="[0, 3]",
-        summary="A cubic with a local minimum of $-10$ and 1 root that lies 1.37 above that minimum.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Ellithy2026Problem19(Formula):
         FormulaTestCase.value(params={}, x=0.9, c=0.75, expected=-7.724125),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem19Presentation(FormulaPresentation, formula=Ellithy2026Problem19):
+    """This class declares what a reader sees of `Ellithy2026Problem19`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 19"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1\right)^{3} + 4 \left(\tmp{u} - 1\right)^{2} - 10"
+    interval = "[0, 3]"
+    summary = "A cubic with a local minimum of $-10$ and 1 root that lies 1.37 above that minimum."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

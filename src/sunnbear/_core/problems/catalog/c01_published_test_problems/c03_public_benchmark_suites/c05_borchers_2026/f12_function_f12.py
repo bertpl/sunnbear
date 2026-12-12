@@ -5,15 +5,8 @@ The formula comes from the row with the key ``f12`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF12(Formula):
@@ -29,24 +22,7 @@ class Borchers2026FunctionF12(Formula):
 
     number = (1, 3, 5, 12)
     name = "Function f12"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§5.6, f12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\ln{\left(\tmp{u} \right)} + \frac{\tmp{u}^{2}}{2 e^{1}} - \frac{2 \tmp{u}}{\sqrt{e^{1}}} " r"+ 1"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"An increasing function so flat at its triple root that rounding errors decide its sign within about $2 "
-            r"\cdot 10^{-5}$ of the root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -79,3 +55,25 @@ class Borchers2026FunctionF12(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1.0, "b": 3.4, "c_scale": 1.0}, expected=(1.0, 3.4)),
         FormulaTestCase.interval_bounds(params={"a": 1.0, "b": 2.5, "c_scale": 1.0}, expected=(1.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF12Presentation(FormulaPresentation, formula=Borchers2026FunctionF12):
+    """This class declares what a reader sees of `Borchers2026FunctionF12`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§5.6, f12"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\ln{\left(\tmp{u} \right)} + \frac{\tmp{u}^{2}}{2 e^{1}} - \frac{2 \tmp{u}}{\sqrt{e^{1}}} " r"+ 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"An increasing function so flat at its triple root that rounding errors decide its sign within about $2 "
+        r"\cdot 10^{-5}$ of the root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-2(a)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise242A(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise242A(Formula):
 
     number = (1, 4, 7, 45)
     name = "Exercise 2.4-2(a)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"1 - 4 \tmp{u} \cos{\left(\tmp{u} \right)} + 2 \tmp{u}^{2} + \cos{\left(2 \tmp{u} \right)}",
-        interval="[0, 1]",
-        summary=(
-            r"Twice the square of $\tmp{u} - \cos(\tmp{u})$ written out, with a double root and rounding errors that "
-            r"turn the function negative within about $10^{-8}$ of that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise242A(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=1.8002541131990326),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise242APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise242A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise242A`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.4-2(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"1 - 4 \tmp{u} \cos{\left(\tmp{u} \right)} + 2 \tmp{u}^{2} + \cos{\left(2 \tmp{u} \right)}"
+    interval = "[0, 1]"
+    summary = (
+        r"Twice the square of $\tmp{u} - \cos(\tmp{u})$ written out, with a double root and rounding errors that "
+        r"turn the function negative within about $10^{-8}$ of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

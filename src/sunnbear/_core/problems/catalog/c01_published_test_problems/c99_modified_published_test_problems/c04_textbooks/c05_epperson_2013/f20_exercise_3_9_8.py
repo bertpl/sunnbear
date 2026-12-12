@@ -5,13 +5,8 @@ A change of formula f1.4.5.20 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Exercise398(Formula):
@@ -31,25 +26,7 @@ class ModifiedEpperson2013Exercise398(Formula):
 
     number = (1, 99, 4, 5, 20)
     name = "Exercise 3.9-8"
-    params = ()
-    location_in_publication = "Exercise 3.9-8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \sin{\left(\pi \tmp{u} \right)} + \tmp{u}",
-        interval="[1.3, 2]",
-        summary=(
-            "A function that increases through 1 simple root on the interval, with a local minimum 0.23 to the left of "
-            "that root."
-        ),
-        notes=(
-            (
-                "The interval starts at 1.3, not at the published 1, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +49,28 @@ class ModifiedEpperson2013Exercise398(Formula):
         FormulaTestCase.value(params={}, x=1.51, c=0.175, expected=-0.40226302887638243),
         FormulaTestCase.interval_bounds(params={}, expected=(1.3, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Exercise398Presentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise398):
+    """This class declares what a reader sees of `ModifiedEpperson2013Exercise398`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 3.9-8"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \sin{\left(\pi \tmp{u} \right)} + \tmp{u}"
+    interval = "[1.3, 2]"
+    summary = (
+        "A function that increases through 1 simple root on the interval, with a local minimum 0.23 to the left of "
+        "that root."
+    )
+    notes = (
+        (
+            "The interval starts at 1.3, not at the published 1, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

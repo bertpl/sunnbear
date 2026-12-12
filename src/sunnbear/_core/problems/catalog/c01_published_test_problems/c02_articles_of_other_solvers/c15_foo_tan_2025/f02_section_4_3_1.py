@@ -5,15 +5,8 @@ The formula comes from the row with the key ``4.3.1`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class FooTan2025Section431(Formula):
@@ -33,30 +26,7 @@ class FooTan2025Section431(Formula):
 
     number = (1, 2, 15, 2)
     name = "Section 4.3.1"
-    params = (
-        FormulaParam("q", latex_symbol="q", meaning=r"The alphabet size of the $\param{q}$-ary entropy."),
-        FormulaParam("y", latex_symbol="y"),
-    )
-    location_in_publication = "Section 4.3.1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{\tmp{u} \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
-            r"\frac{\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\\tmp{u} \ln{\left(\tmp{u} \right)} & "
-            r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \frac{\begin{cases} 0 & "
-            r"\text{for}\: \tmp{u} = 1 \\\left(1 - \tmp{u}\right) \ln{\left(1 - \tmp{u} \right)} & "
-            r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \param{y}"
-        ),
-        interval=(
-            r"\left[0, "
-            r"\frac{170141183460469231731687303715884105726}{170141183460469231731687303715884105727}\right]"
-        ),
-        summary=(
-            r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\tmp{u} - "
-            r"\param{y}$, with 1 root just below that line's root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("q", "y")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, y: float) -> float:
@@ -122,3 +92,33 @@ class FooTan2025Section431(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"q": 1.7014118346046923e38, "y": 0.1}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class FooTan2025Section431Presentation(FormulaPresentation, formula=FooTan2025Section431):
+    """This class declares what a reader sees of `FooTan2025Section431`."""
+
+    param_presentations = (
+        ParamPresentation("q", latex_symbol="q", meaning=r"The alphabet size of the $\param{q}$-ary entropy."),
+        ParamPresentation("y", latex_symbol="y"),
+    )
+    location_in_publication = "Section 4.3.1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{\tmp{u} \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
+        r"\frac{\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\\tmp{u} \ln{\left(\tmp{u} \right)} & "
+        r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \frac{\begin{cases} 0 & "
+        r"\text{for}\: \tmp{u} = 1 \\\left(1 - \tmp{u}\right) \ln{\left(1 - \tmp{u} \right)} & "
+        r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \param{y}"
+    )
+    interval = (
+        r"\left[0, "
+        r"\frac{170141183460469231731687303715884105726}{170141183460469231731687303715884105727}\right]"
+    )
+    summary = (
+        r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\tmp{u} - "
+        r"\param{y}$, with 1 root just below that line's root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

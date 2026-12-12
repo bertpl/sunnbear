@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``I.3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BusDekker1975Function3(Formula):
@@ -26,20 +19,7 @@ class BusDekker1975Function3(Formula):
 
     number = (1, 2, 1, 2)
     name = "Function 3"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Group I, function 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"A concave parabola with 1 root on the interval, at about $\x = \c + 1/\param{n}^2$ for $\param{n} \geq "
-            r"5$, where the slope is about $\param{n}^2$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -62,3 +42,21 @@ class BusDekker1975Function3(Formula):
         FormulaTestCase.value(params={"n": 10.0}, x=0.3, c=0.0, expected=20.599999999999998),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BusDekker1975Function3Presentation(FormulaPresentation, formula=BusDekker1975Function3):
+    """This class declares what a reader sees of `BusDekker1975Function3`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Group I, function 3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
+    interval = "[0, 1]"
+    summary = (
+        r"A concave parabola with 1 root on the interval, at about $\x = \c + 1/\param{n}^2$ for $\param{n} \geq "
+        r"5$, where the slope is about $\param{n}^2$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

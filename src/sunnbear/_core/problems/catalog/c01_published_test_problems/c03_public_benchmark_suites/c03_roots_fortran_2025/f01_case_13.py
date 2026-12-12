@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``13`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case13(Formula):
@@ -20,18 +15,7 @@ class RootsFortran2025Case13(Formula):
 
     number = (1, 3, 3, 1)
     name = "Case 13"
-    params = ()
-    location_in_publication = "root_tests.f90, case 13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{3} - 2 \tmp{u} - \tmp{u} + 3",
-        interval="[-3, 2]",
-        summary=(
-            "A cubic with 1 real root, left of both of the cubic's local extrema, and a local minimum whose value is "
-            "only 1."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class RootsFortran2025Case13(Formula):
         FormulaTestCase.value(params={}, x=-1.5, c=0.125, expected=-9.546875),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case13Presentation(FormulaPresentation, formula=RootsFortran2025Case13):
+    """This class declares what a reader sees of `RootsFortran2025Case13`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 13"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{3} - 2 \tmp{u} - \tmp{u} + 3"
+    interval = "[-3, 2]"
+    summary = (
+        "A cubic with 1 real root, left of both of the cubic's local extrema, and a local minimum whose value is "
+        "only 1."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

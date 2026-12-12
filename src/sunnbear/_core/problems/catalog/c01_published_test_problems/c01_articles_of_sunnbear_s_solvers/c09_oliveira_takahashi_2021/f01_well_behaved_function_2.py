@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1.2`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction2(Formula):
@@ -22,18 +17,7 @@ class OliveiraTakahashi2021WellBehavedFunction2(Formula):
 
     number = (1, 1, 9, 1)
     name = "Well-behaved function 2"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tan{\left(\tmp{u} - \frac{1}{10} \right)}",
-        interval="[-1, 1]",
-        summary=(
-            "An increasing tangent with 1 simple root midway between 2 poles, one below the lower bound and one above "
-            "the upper bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,23 @@ class OliveiraTakahashi2021WellBehavedFunction2(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-1.5574077246549023),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction2Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction2
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction2`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tan{\left(\tmp{u} - \frac{1}{10} \right)}"
+    interval = "[-1, 1]"
+    summary = (
+        "An increasing tangent with 1 simple root midway between 2 poles, one below the lower bound and one above "
+        "the upper bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

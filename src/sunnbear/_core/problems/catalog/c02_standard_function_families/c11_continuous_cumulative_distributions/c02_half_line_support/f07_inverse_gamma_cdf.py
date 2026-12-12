@@ -9,23 +9,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     inverse_gamma_cdf,
     inverse_gamma_cdf_complement,
@@ -45,42 +38,7 @@ class InverseGammaCDF(Formula):
 
     number = (2, 11, 2, 7)
     name = "Inverse gamma CDF"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The shape: $1 - \fn{F}$ falls as $\x^{-\param{alpha}}$; the rise lies near "
-                r"$1 / \param{alpha}$ and narrows relative to it as $\param{alpha}$ grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{\Gamma(\param{alpha}, 1/\x)}{\Gamma(\param{alpha})}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The inverse gamma CDF, a rise from 0 to 1 that is flat at the support's end and ends in a power tail, "
-            r"shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the inverse gamma distribution, written with the upper incomplete gamma function "
-            r"$\Gamma(\param{alpha}, \x)$.",
-            CDF_DIFFERENCE_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"Named case on the axis of $\param{alpha}$: the Lévy CDF at $\param{alpha} = 1/2$, up to a rescaling of "
-            r"$\x$.",
-        ),
-        param_conditions=(r"$\param{alpha} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -155,3 +113,45 @@ class InverseGammaCDF(Formula):
         ),  # the density at the root below 2^-1000
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseGammaCDFPresentation(FormulaPresentation, formula=InverseGammaCDF):
+    """This class declares what a reader sees of `InverseGammaCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The shape: $1 - \fn{F}$ falls as $\x^{-\param{alpha}}$; the rise lies near "
+                r"$1 / \param{alpha}$ and narrows relative to it as $\param{alpha}$ grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{\Gamma(\param{alpha}, 1/\x)}{\Gamma(\param{alpha})}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The inverse gamma CDF, a rise from 0 to 1 that is flat at the support's end and ends in a power tail, "
+        r"shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the inverse gamma distribution, written with the upper incomplete gamma function "
+        r"$\Gamma(\param{alpha}, \x)$.",
+        CDF_DIFFERENCE_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"Named case on the axis of $\param{alpha}$: the Lévy CDF at $\param{alpha} = 1/2$, up to a rescaling of "
+        r"$\x$.",
+    )
+    param_conditions = (r"$\param{alpha} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

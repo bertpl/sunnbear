@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§4.7; Ex. 4.1, 4.2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Moler2004Section47(Formula):
@@ -28,19 +21,7 @@ class Moler2004Section47(Formula):
 
     number = (1, 4, 3, 7)
     name = "Section 4.7"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§4.7; Exercises 4.1, 4.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{3} - 2 \tmp{u} - 5",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A cubic whose local maximum and local minimum both lie below 0, so that the cubic has 1 real root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -67,3 +48,22 @@ class Moler2004Section47(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 3.0, "c_scale": 1.0}, expected=(0.0, 3.0)),
         FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 3.0, "c_scale": 1.0}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section47Presentation(FormulaPresentation, formula=Moler2004Section47):
+    """This class declares what a reader sees of `Moler2004Section47`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§4.7; Exercises 4.1, 4.2"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{3} - 2 \tmp{u} - 5"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A cubic whose local maximum and local minimum both lie below 0, so that the cubic has 1 real root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

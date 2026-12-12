@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``21`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case21(Formula):
@@ -23,18 +16,7 @@ class RootsFortran2025Case21(Formula):
 
     number = (1, 3, 3, 3)
     name = "Case 21"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "root_tests.f90, case 21"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{\param{n}}",
-        interval="[0, 1.01]",
-        summary=(
-            r"A function that is a line at $\param{n} = 2$ and, as $\param{n}$ grows, steeper at $\x = \c$, with "
-            r"its 1 root closer to that point."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -65,3 +47,21 @@ class RootsFortran2025Case21(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.303, c=0.0, expected=0.09107675643804244),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.01)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case21Presentation(FormulaPresentation, formula=RootsFortran2025Case21):
+    """This class declares what a reader sees of `RootsFortran2025Case21`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "root_tests.f90, case 21"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{\param{n}}"
+    interval = "[0, 1.01]"
+    summary = (
+        r"A function that is a line at $\param{n} = 2$ and, as $\param{n}$ grows, steeper at $\x = \c$, with "
+        r"its 1 root closer to that point."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

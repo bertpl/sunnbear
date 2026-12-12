@@ -37,7 +37,8 @@ import math
 
 import numpy as np
 
-from sunnbear._core.problems.core import CandidateTestProblem, CurveShiftsPerUnitOfC
+from sunnbear._core.problems.core import CandidateTestProblem
+from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC
 
 # _N_X_VALUES is the number of x-values, evenly spaced across the interval, bounds included.
 _N_X_VALUES = 101

@@ -1,4 +1,4 @@
-r"""This module re-exports the classes of test problems and of the formula catalog that builds them.
+"""This module re-exports the classes of test problems and of the formula catalog that builds them.
 
 - `TestProblem` holds a formula with its parameter values, its interval and the range of its parameter `c` as
   a `CRange`; `ProblemId` identifies a test problem by its formula number and its named parameter values;
@@ -8,39 +8,29 @@ r"""This module re-exports the classes of test problems and of the formula catal
   of the categories that group them;
 - `FormulaRegistry` finds every formula and category, both the shipped ones and a user's own; a user's own formulas
   go under the top-level category numbered `USER_DEFINED_FORMULA_CATEGORY_NUMBER`;
-- `EffectOfC` is the base class of the ways in which a formula applies `c`; a formula declares an instance of 1 of its
-  subclasses, `ShiftsXOrY`, `ScalesX`, `ShiftsOrStretchesX` or `OtherEffectOfC`;
-- `ShiftsXOrY` takes the amount of each shift as a number or as a function of the formula's parameters;
-- `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of `c`, which
-  `EffectOfC.compute_curve_shifts_per_unit_of_c` gives for a `ShiftsXOrY`;
 - the recipe classes, `ParamRecipe` and its subclasses, list a formula's parameter values; `ParamNotation` writes each
   value as text, and `deduplicate_param_tuples` removes duplicate parameter tuples;
-- the other names are the types of the fields of the classes named above and of their methods' results, and 3 constants:
+- the other names are the types of the fields of the classes named above and of their methods' results, and 2 constants:
   `CANONICAL_DIGITS` and `DEDUP_DIGITS`, the significant digits at which parameter values are rounded and
-  deduplicated, and `PLAIN_MARKER_MACROS`, the KaTeX macros that render sunnbear's own LaTeX commands in a
-  `LatexTemplate`, such as `\tmp{...}`, as plain LaTeX.
+  deduplicated.
 
 How test problems are built from formulas is described in the docstring of the implementation package,
 `sunnbear._core.problems.core`. Importing this module registers the shipped formulas with `FormulaRegistry`.
+
+A user's own formula needs only the names of this module. What a reader sees of a formula, such as its LaTeX, is
+declared in a separate class, with the classes of `sunnbear.inspect.presentation`.
 """
 
 from ._core.problems import (
     CANONICAL_DIGITS,
     DEDUP_DIGITS,
-    PLAIN_MARKER_MACROS,
     USER_DEFINED_FORMULA_CATEGORY_NUMBER,
     CandidateTestProblem,
     CRange,
-    CurveShiftsPerUnitOfC,
-    EffectOfC,
     Formula,
     FormulaCategory,
-    FormulaParam,
-    FormulaPresentation,
     FormulaRegistry,
     FormulaTestCase,
-    LatexTemplate,
-    OtherEffectOfC,
     ParamAxis,
     ParamCoupledGrid,
     ParamGrid,
@@ -52,9 +42,6 @@ from ._core.problems import (
     ParamTable,
     ProblemId,
     Publication,
-    ScalesX,
-    ShiftsOrStretchesX,
-    ShiftsXOrY,
     TestProblem,
     XCFun,
     XFun,
@@ -64,20 +51,13 @@ from ._core.problems import (
 __all__ = [
     "CANONICAL_DIGITS",
     "DEDUP_DIGITS",
-    "PLAIN_MARKER_MACROS",
     "USER_DEFINED_FORMULA_CATEGORY_NUMBER",
     "CRange",
     "CandidateTestProblem",
-    "CurveShiftsPerUnitOfC",
-    "EffectOfC",
     "Formula",
     "FormulaCategory",
-    "FormulaParam",
-    "FormulaPresentation",
     "FormulaRegistry",
     "FormulaTestCase",
-    "LatexTemplate",
-    "OtherEffectOfC",
     "ParamAxis",
     "ParamCoupledGrid",
     "ParamGrid",
@@ -89,9 +69,6 @@ __all__ = [
     "ParamTable",
     "ProblemId",
     "Publication",
-    "ScalesX",
-    "ShiftsOrStretchesX",
-    "ShiftsXOrY",
     "TestProblem",
     "XCFun",
     "XFun",

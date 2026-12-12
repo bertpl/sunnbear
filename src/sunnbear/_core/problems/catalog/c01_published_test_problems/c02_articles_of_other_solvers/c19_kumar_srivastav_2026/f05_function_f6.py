@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f6`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class KumarSrivastav2026FunctionF6(Formula):
@@ -24,15 +19,7 @@ class KumarSrivastav2026FunctionF6(Formula):
 
     number = (1, 2, 19, 5)
     name = "Function f6"
-    params = ()
-    location_in_publication = "Table 3, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)} - 0.3",
-        interval="[0, 2]",
-        summary="A function that rises through 1 simple root to a maximum of 0.7, 1.27 above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class KumarSrivastav2026FunctionF6(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=-0.20016658335317186),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class KumarSrivastav2026FunctionF6Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF6):
+    """This class declares what a reader sees of `KumarSrivastav2026FunctionF6`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 3, f6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)} - 0.3"
+    interval = "[0, 2]"
+    summary = "A function that rises through 1 simple root to a maximum of 0.7, 1.27 above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

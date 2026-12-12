@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Logarithm(Formula):
@@ -36,17 +34,7 @@ class Logarithm(Formula):
 
     number = (2, 5, 2)
     name = "Logarithm"
-    params = (FormulaParam("d", latex_symbol="d"),)
-    presentation = FormulaPresentation(
-        expression=r"\frac{2 \ln(\x)}{\ln(1 / \param{d})} + 1 + \c",
-        interval=r"[\param{d}, 1]",
-        summary=(
-            r"The logarithm, steep next to the lower bound and flat over most of the interval for a small "
-            r"$\param{d}$."
-        ),
-        param_conditions=(r"$0 < \param{d} < 1$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -85,3 +73,20 @@ class Logarithm(Formula):
         FormulaTestCase.invalid(params={"d": 1.0}),
         FormulaTestCase.interval_bounds(params={"d": 0.01}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogarithmPresentation(FormulaPresentation, formula=Logarithm):
+    """This class declares what a reader sees of `Logarithm`."""
+
+    param_presentations = (ParamPresentation("d", latex_symbol="d"),)
+    expression = r"\frac{2 \ln(\x)}{\ln(1 / \param{d})} + 1 + \c"
+    interval = r"[\param{d}, 1]"
+    summary = (
+        r"The logarithm, steep next to the lower bound and flat over most of the interval for a small "
+        r"$\param{d}$."
+    )
+    param_conditions = (r"$0 < \param{d} < 1$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

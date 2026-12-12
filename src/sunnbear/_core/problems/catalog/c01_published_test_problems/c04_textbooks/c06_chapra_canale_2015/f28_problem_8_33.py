@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 8.33`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem833(Formula):
@@ -28,27 +21,7 @@ class ChapraCanale2015Problem833(Formula):
 
     number = (1, 4, 6, 28)
     name = "Problem 8.33"
-    params = (
-        FormulaParam("R", latex_symbol="R", meaning="The resistance, in ohms."),
-        FormulaParam("C", latex_symbol="C", meaning="The capacitance, in farads."),
-        FormulaParam("L", latex_symbol="L", meaning="The inductance, in henries."),
-        FormulaParam("Z", latex_symbol="Z", meaning="The target impedance, in ohms."),
-    )
-    location_in_publication = "Prob. 8.33"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 1000 \c"),),
-        expression=(
-            r"\frac{1}{\param{Z}} - \sqrt{\frac{1}{\param{R}^{2}} + \left(\tmp{u} \param{C} - "
-            r"\frac{1}{\tmp{u} \param{L}}\right)^{2}}"
-        ),
-        interval="[1, 1000]",
-        summary=(
-            "The impedance equation of a parallel RLC circuit in terms of the angular frequency, with 1 simple root, "
-            "right of which the function stays between 0 and 0.009."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $\omega$, the angular frequency, in rad/s.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
+    param_names = ("R", "C", "L", "Z")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, R: float, C: float, L: float, Z: float) -> float:
@@ -77,3 +50,30 @@ class ChapraCanale2015Problem833(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"R": 225.0, "C": 6e-07, "L": 0.5, "Z": 75.0}, expected=(1.0, 1000.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem833Presentation(FormulaPresentation, formula=ChapraCanale2015Problem833):
+    """This class declares what a reader sees of `ChapraCanale2015Problem833`."""
+
+    param_presentations = (
+        ParamPresentation("R", latex_symbol="R", meaning="The resistance, in ohms."),
+        ParamPresentation("C", latex_symbol="C", meaning="The capacitance, in farads."),
+        ParamPresentation("L", latex_symbol="L", meaning="The inductance, in henries."),
+        ParamPresentation("Z", latex_symbol="Z", meaning="The target impedance, in ohms."),
+    )
+    location_in_publication = "Prob. 8.33"
+    definitions = ((r"\tmp{u}", r"\x - 1000 \c"),)
+    expression = (
+        r"\frac{1}{\param{Z}} - \sqrt{\frac{1}{\param{R}^{2}} + \left(\tmp{u} \param{C} - "
+        r"\frac{1}{\tmp{u} \param{L}}\right)^{2}}"
+    )
+    interval = "[1, 1000]"
+    summary = (
+        "The impedance equation of a parallel RLC circuit in terms of the angular frequency, with 1 simple root, "
+        "right of which the function stays between 0 and 0.009."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $\omega$, the angular frequency, in rad/s.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)

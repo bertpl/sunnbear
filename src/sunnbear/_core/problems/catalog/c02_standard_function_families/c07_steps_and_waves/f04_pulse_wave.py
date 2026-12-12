@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class PulseWave(Formula):
@@ -37,33 +35,7 @@ class PulseWave(Formula):
 
     number = (2, 7, 4)
     name = "Pulse wave"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning=r"The number of periods between the first and the last up-jump."),
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=(
-                r"The duty cycle, and the distance of the lower level below 0; the upper level lies at "
-                r"$1 - \param{d}$."
-            ),
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"1 - \param{d} & \text{if } \tmp{u} - \lfloor \tmp{u} \rfloor < \param{d} \\ "
-            r"-\param{d} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"\left[-\frac{1 - \param{d}}{2}, \param{n} + \frac{\param{d}}{2}\right]",
-        summary=(
-            "The pulse wave with zero mean, whose sign changes at many jumps of alternating direction, where it has "
-            "no root, between 2 levels."
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1", r"$0 < \param{d} \le \frac{1}{2}$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -122,3 +94,38 @@ class PulseWave(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "d": 0.75}),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "d": 0.25}, expected=(-0.375, 2.125)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class PulseWavePresentation(FormulaPresentation, formula=PulseWave):
+    """This class declares what a reader sees of `PulseWave`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n", latex_symbol="n", meaning=r"The number of periods between the first and the last up-jump."
+        ),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=(
+                r"The duty cycle, and the distance of the lower level below 0; the upper level lies at "
+                r"$1 - \param{d}$."
+            ),
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"1 - \param{d} & \text{if } \tmp{u} - \lfloor \tmp{u} \rfloor < \param{d} \\ "
+        r"-\param{d} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"\left[-\frac{1 - \param{d}}{2}, \param{n} + \frac{\param{d}}{2}\right]"
+    summary = (
+        "The pulse wave with zero mean, whose sign changes at many jumps of alternating direction, where it has "
+        "no root, between 2 levels."
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 1", r"$0 < \param{d} \le \frac{1}{2}$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

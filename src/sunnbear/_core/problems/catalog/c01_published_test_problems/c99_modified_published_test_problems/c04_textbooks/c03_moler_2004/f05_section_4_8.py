@@ -3,13 +3,8 @@
 A change of formula f1.4.3.5 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_j0
 
 
@@ -36,22 +31,7 @@ class ModifiedMoler2004Section48(Formula):
 
     number = (1, 99, 4, 3, 5)
     name = "Section 4.8"
-    params = ()
-    location_in_publication = "§4.7, §4.8; Exercises 4.7, 4.10(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"J_{0}\left(\tmp{u}\right)",
-        interval="[0, 30]",
-        summary="The Bessel function $J_0$, an oscillation of decaying amplitude, with 9 simple roots.",
-        notes=(
-            (
-                r"The interval ends at 30, not at the published $10\pi$, so that it holds 9 of the "
-                "published interval's 10 roots: with an even number of roots, the function has the same "
-                "sign at both published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -71,3 +51,25 @@ class ModifiedMoler2004Section48(Formula):
         FormulaTestCase.value(params={}, x=9.0, c=0.75, expected=0.5118276717359181),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 30.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Section48Presentation(FormulaPresentation, formula=ModifiedMoler2004Section48):
+    """This class declares what a reader sees of `ModifiedMoler2004Section48`."""
+
+    param_presentations = ()
+    location_in_publication = "§4.7, §4.8; Exercises 4.7, 4.10(a)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"J_{0}\left(\tmp{u}\right)"
+    interval = "[0, 30]"
+    summary = "The Bessel function $J_0$, an oscillation of decaying amplitude, with 9 simple roots."
+    notes = (
+        (
+            r"The interval ends at 30, not at the published $10\pi$, so that it holds 9 of the "
+            "published interval's 10 roots: with an even number of roots, the function has the same "
+            "sign at both published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

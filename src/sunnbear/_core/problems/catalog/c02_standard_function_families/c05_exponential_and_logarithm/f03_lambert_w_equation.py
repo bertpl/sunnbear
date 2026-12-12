@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class LambertWEquation(Formula):
@@ -45,33 +43,7 @@ class LambertWEquation(Formula):
 
     number = (2, 5, 3)
     name = "Lambert W equation"
-    params = (
-        FormulaParam(
-            "d", latex_symbol="d", meaning=r"The distance from the minimum of $\tmp{u} e^{\tmp{u}}$ to the root."
-        ),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \param{d} \c"),
-            (r"\tmp{r}", r"\param{d} - 1"),
-        ),
-        expression=r"(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1)",
-        interval=r"[-1, \param{b}]",
-        summary=(
-            r"The defining equation of the Lambert W function, $\tmp{u} e^{\tmp{u}} = \tmp{r} e^{\tmp{r}}$, with the "
-            r"root next to the minimum of $\tmp{u} e^{\tmp{u}}$ for a small $\param{d}$."
-        ),
-        notes=(
-            r"The expression equals $$\tmp{u} e^{\tmp{u}} - \tmp{r} e^{\tmp{r}};$$ its form keeps full precision next "
-            r"to the root.",
-        ),
-        param_conditions=(
-            r"$\param{d} > 0$",
-            r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d: d)
+    param_names = ("d", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -117,3 +89,36 @@ class LambertWEquation(Formula):
         FormulaTestCase.invalid(params={"d": 3.0, "b": 2.0}),  # the root, at 2, lies beyond b
         FormulaTestCase.interval_bounds(params={"d": 1.0, "b": 10.0}, expected=(-1.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LambertWEquationPresentation(FormulaPresentation, formula=LambertWEquation):
+    """This class declares what a reader sees of `LambertWEquation`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "d", latex_symbol="d", meaning=r"The distance from the minimum of $\tmp{u} e^{\tmp{u}}$ to the root."
+        ),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x - \param{d} \c"),
+        (r"\tmp{r}", r"\param{d} - 1"),
+    )
+    expression = r"(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1)"
+    interval = r"[-1, \param{b}]"
+    summary = (
+        r"The defining equation of the Lambert W function, $\tmp{u} e^{\tmp{u}} = \tmp{r} e^{\tmp{r}}$, with the "
+        r"root next to the minimum of $\tmp{u} e^{\tmp{u}}$ for a small $\param{d}$."
+    )
+    notes = (
+        r"The expression equals $$\tmp{u} e^{\tmp{u}} - \tmp{r} e^{\tmp{r}};$$ its form keeps full precision next "
+        r"to the root.",
+    )
+    param_conditions = (
+        r"$\param{d} > 0$",
+        r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d: d)

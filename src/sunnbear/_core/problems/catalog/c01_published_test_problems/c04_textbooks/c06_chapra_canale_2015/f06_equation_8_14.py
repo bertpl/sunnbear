@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§8.2, (8.14)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Equation814(Formula):
@@ -33,36 +26,7 @@ class ChapraCanale2015Equation814(Formula):
 
     number = (1, 4, 6, 6)
     name = "Equation (8.14)"
-    params = (
-        FormulaParam(
-            "pCO2",
-            latex_symbol=r"p_{\mathrm{CO_2}}",
-            meaning="The partial pressure of carbon dioxide in the air, in ppm.",
-        ),
-    )
-    location_in_publication = "§8.2, Eq. (8.14)"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 10 \c"),
-            (r"\tmp{H}", r"10^{-\tmp{u}}"),
-            (r"\tmp{K_H}", r"10^{-1.46}"),
-            (r"\tmp{K_1}", r"10^{-6.3}"),
-            (r"\tmp{K_2}", r"10^{-10.3}"),
-            (r"\tmp{K_w}", r"10^{-14}"),
-        ),
-        expression=(
-            r"\frac{\tmp{K_1}}{10^6 \tmp{H}} \tmp{K_H} \param{pCO2} "
-            r"+ \frac{2 \tmp{K_2} \tmp{K_1}}{10^6 \tmp{H}^2} \tmp{K_H} \param{pCO2} "
-            r"+ \frac{\tmp{K_w}}{\tmp{H}} - \tmp{H}"
-        ),
-        interval="[2, 12]",
-        summary=(
-            "The charge balance of rainwater in terms of the pH, below $10^{-4}$ in magnitude within 1.5 of its 1 "
-            "simple root but above 500 at 6.4 above that root."
-        ),
-        notes=(r"$\tmp{u}$ is the pH of the rainwater.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("pCO2",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, pCO2: float) -> float:
@@ -87,3 +51,39 @@ class ChapraCanale2015Equation814(Formula):
         FormulaTestCase.value(params={"pCO2": 375.0}, x=5.0, c=0.0, expected=-9.34731815699206e-06),
         FormulaTestCase.interval_bounds(params={"pCO2": 315.0}, expected=(2.0, 12.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Equation814Presentation(FormulaPresentation, formula=ChapraCanale2015Equation814):
+    """This class declares what a reader sees of `ChapraCanale2015Equation814`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "pCO2",
+            latex_symbol=r"p_{\mathrm{CO_2}}",
+            meaning="The partial pressure of carbon dioxide in the air, in ppm.",
+        ),
+    )
+    location_in_publication = "§8.2, Eq. (8.14)"
+    definitions = (
+        (r"\tmp{u}", r"\x - 10 \c"),
+        (r"\tmp{H}", r"10^{-\tmp{u}}"),
+        (r"\tmp{K_H}", r"10^{-1.46}"),
+        (r"\tmp{K_1}", r"10^{-6.3}"),
+        (r"\tmp{K_2}", r"10^{-10.3}"),
+        (r"\tmp{K_w}", r"10^{-14}"),
+    )
+    expression = (
+        r"\frac{\tmp{K_1}}{10^6 \tmp{H}} \tmp{K_H} \param{pCO2} "
+        r"+ \frac{2 \tmp{K_2} \tmp{K_1}}{10^6 \tmp{H}^2} \tmp{K_H} \param{pCO2} "
+        r"+ \frac{\tmp{K_w}}{\tmp{H}} - \tmp{H}"
+    )
+    interval = "[2, 12]"
+    summary = (
+        "The charge balance of rainwater in terms of the pH, below $10^{-4}$ in magnitude within 1.5 of its 1 "
+        "simple root but above 500 at 6.4 above that root."
+    )
+    notes = (r"$\tmp{u}$ is the pH of the rainwater.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

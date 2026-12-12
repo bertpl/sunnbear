@@ -5,13 +5,8 @@ A change of formula f1.3.6.2 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRootsJl2026FunctionFunc9(Formula):
@@ -41,30 +36,7 @@ class ModifiedRootsJl2026FunctionFunc9(Formula):
 
     number = (1, 99, 3, 6, 2)
     name = "Function func9"
-    params = ()
-    location_in_publication = "test_derivative_free.jl, func9; runbenchmarks.jl, f7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tanh{\left(\tmp{u} \right)} - \tan{\left(\tmp{u} \right)}",
-        interval="[5, 7.7]",
-        summary=(
-            "A hyperbolic tangent minus a tangent, decreasing through 1 root, and steep toward the tangent's 2 poles, "
-            "which lie on either side of the interval."
-        ),
-        notes=(
-            (
-                "The interval ends at 7.7, not at the published 12, so that it holds 1 root and no pole: "
-                r"7.7 lies left of the pole of $\tan(\tmp{u})$ at $5\pi/2$, and the published interval "
-                "holds 2 roots and 2 poles, so that the function has the same sign at both published "
-                "bounds."
-            ),
-            (
-                "This changes what the test problem tests: the source finds every root in $[5, 12]$, and "
-                "a solver on the modified interval finds only 1."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -84,3 +56,33 @@ class ModifiedRootsJl2026FunctionFunc9(Formula):
         FormulaTestCase.value(params={}, x=5.81, c=0.675, expected=3.22359613381936),
         FormulaTestCase.interval_bounds(params={}, expected=(5.0, 7.7)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRootsJl2026FunctionFunc9Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc9):
+    """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc9`."""
+
+    param_presentations = ()
+    location_in_publication = "test_derivative_free.jl, func9; runbenchmarks.jl, f7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tanh{\left(\tmp{u} \right)} - \tan{\left(\tmp{u} \right)}"
+    interval = "[5, 7.7]"
+    summary = (
+        "A hyperbolic tangent minus a tangent, decreasing through 1 root, and steep toward the tangent's 2 poles, "
+        "which lie on either side of the interval."
+    )
+    notes = (
+        (
+            "The interval ends at 7.7, not at the published 12, so that it holds 1 root and no pole: "
+            r"7.7 lies left of the pole of $\tan(\tmp{u})$ at $5\pi/2$, and the published interval "
+            "holds 2 roots and 2 poles, so that the function has the same sign at both published "
+            "bounds."
+        ),
+        (
+            "This changes what the test problem tests: the source finds every root in $[5, 12]$, and "
+            "a solver on the modified interval finds only 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

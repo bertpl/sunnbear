@@ -1,13 +1,7 @@
 """This formula is a line plus the mean ``E_n(x)`` of ``n`` even powers from 2, ``x + w*(E_n(x) - 1) + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_term_count, term_count_axis, weight_recipes
 
@@ -29,17 +23,7 @@ class LinearPlusSumOfEvenPowers(Formula):
 
     number = (2, 1, 3)
     name = "Linear plus sum of even powers"
-    params = (
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("w", latex_symbol="w"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\x + \param{w} \left(\frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k} - 1\right) + \c",
-        interval="[-1, 1]",
-        summary="A line bent by a sum of even powers, with 1 root.",
-        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("n", "w")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float) -> float:
@@ -74,3 +58,20 @@ class LinearPlusSumOfEvenPowers(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "w": 1.0}),  # a sum of 1 term
         FormulaTestCase.interval_bounds(params={"n": 2.0, "w": 1.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LinearPlusSumOfEvenPowersPresentation(FormulaPresentation, formula=LinearPlusSumOfEvenPowers):
+    """This class declares what a reader sees of `LinearPlusSumOfEvenPowers`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("w", latex_symbol="w"),
+    )
+    expression = r"\x + \param{w} \left(\frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k} - 1\right) + \c"
+    interval = "[-1, 1]"
+    summary = "A line bent by a sum of even powers, with 1 root."
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

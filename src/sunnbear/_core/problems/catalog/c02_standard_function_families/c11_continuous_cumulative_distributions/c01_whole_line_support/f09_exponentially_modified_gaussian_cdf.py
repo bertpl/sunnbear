@@ -7,21 +7,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     exponentially_modified_gaussian_cdf_difference,
     exponentially_modified_gaussian_log_normalized_density,
@@ -40,48 +33,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
 
     number = (2, 11, 1, 9)
     name = "Exponentially modified Gaussian CDF"
-    params = (
-        FormulaParam(
-            "lambda_",
-            latex_symbol=r"\lambda",
-            meaning=(
-                "The rate of the exponential variable added to a standard normal one: a long right tail for a small "
-                "value, the normal distribution as it grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (
-                r"\fn{F}(\x)",
-                r"\fn{\Phi}(\x) - e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})",
-            ),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The exponentially modified Gaussian CDF, an S-shaped rise from 0 to 1 that approaches 1 slowly, "
-            r"exponentially, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and $\fn{F}$ "
-            r"the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",
-            CDF_DIFFERENCE_NOTE,
-            r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is "
-            r"computed from an integral of positive terms over the upper tail of the normal density.",
-            OFFSET_FROM_ROOT_NOTE,
-            r"The formula uses the rate $\param{lambda_}$, as statistics references do; chromatography uses the time "
-            r"constant $\tau = 1 / \param{lambda_}$.",
-            r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{lambda_}$.",
-            r"The right tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still "
-            r"rises with $|\param{r}|$.",
-        ),
-        param_conditions=(r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -132,3 +84,51 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=ExponentiallyModifiedGaussianCDF):
+    """This class declares what a reader sees of `ExponentiallyModifiedGaussianCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "lambda_",
+            latex_symbol=r"\lambda",
+            meaning=(
+                "The rate of the exponential variable added to a standard normal one: a long right tail for a small "
+                "value, the normal distribution as it grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (
+            r"\fn{F}(\x)",
+            r"\fn{\Phi}(\x) - e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})",
+        ),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The exponentially modified Gaussian CDF, an S-shaped rise from 0 to 1 that approaches 1 slowly, "
+        r"exponentially, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and $\fn{F}$ "
+        r"the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",
+        CDF_DIFFERENCE_NOTE,
+        r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is "
+        r"computed from an integral of positive terms over the upper tail of the normal density.",
+        OFFSET_FROM_ROOT_NOTE,
+        r"The formula uses the rate $\param{lambda_}$, as statistics references do; chromatography uses the time "
+        r"constant $\tau = 1 / \param{lambda_}$.",
+        r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{lambda_}$.",
+        r"The right tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still "
+        r"rises with $|\param{r}|$.",
+    )
+    param_conditions = (r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

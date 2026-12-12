@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-1(b)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise241B(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise241B(Formula):
 
     number = (1, 4, 7, 42)
     name = "Exercise 2.4-1(b)"
-    params = ()
-    location_in_publication = "Exercise 2.4-1(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\cos{\left(\tmp{u} + \sqrt{2} \right)} + \tmp{u} \left(\frac{\tmp{u}}{2} + \sqrt{2}\right)",
-        interval="[-2, -1]",
-        summary=(
-            r"A function with a root of multiplicity 4 and a sign that rounding decides within $3 \cdot 10^{-4}$ of "
-            r"that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise241B(Formula):
         FormulaTestCase.value(params={}, x=-1.7, c=0.25, expected=0.0034009584801659456),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, -1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise241BPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise241B):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise241B`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.4-1(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\cos{\left(\tmp{u} + \sqrt{2} \right)} + \tmp{u} \left(\frac{\tmp{u}}{2} + \sqrt{2}\right)"
+    interval = "[-2, -1]"
+    summary = (
+        r"A function with a root of multiplicity 4 and a sign that rounding decides within $3 \cdot 10^{-4}$ of "
+        r"that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

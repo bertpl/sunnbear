@@ -8,23 +8,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     PERIODIC_PARAM_CONDITIONS,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import von_mises_log_density, von_mises_log_density_ratio
 
 from .helpers import periodic_recipes
@@ -39,41 +32,7 @@ class VonMisesDensity(Formula):
 
     number = (2, 10, 3, 2)
     name = "Von Mises density"
-    params = (
-        FormulaParam(
-            "kappa",
-            latex_symbol=r"\kappa",
-            meaning=r"The concentration: a flat wave when small, a narrow bell around the mode when large.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"e^{\param{kappa} (\cos(\x) - 1)}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"-2 \param{kappa} \sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\param{r} + \frac{\tmp{u}}{2}\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The von Mises density, a periodic bell around its mode at 0, shifted down by its value at the root, "
-            r"which lies on the falling flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the von Mises distribution without its normalizing constant "
-            r"$e^{\param{kappa}} / (2 \pi I_0(\param{kappa}))$, so that its mode is 1.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            r"A periodic density has no ends: $\c$ only shifts it.",
-            r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
-            r"$\param{d1} \le 1$, or extends past it.",
-        ),
-        param_conditions=(r"$\param{kappa} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, r: float, d1: float, d2: float) -> float:
@@ -136,3 +95,44 @@ class VonMisesDensity(Formula):
         FormulaTestCase.invalid(params={"kappa": 1000.0, "r": 3.0, "d1": 0.01, "d2": 0.01}),
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class VonMisesDensityPresentation(FormulaPresentation, formula=VonMisesDensity):
+    """This class declares what a reader sees of `VonMisesDensity`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "kappa",
+            latex_symbol=r"\kappa",
+            meaning=r"The concentration: a flat wave when small, a narrow bell around the mode when large.",
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"e^{\param{kappa} (\cos(\x) - 1)}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"-2 \param{kappa} \sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\param{r} + \frac{\tmp{u}}{2}\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The von Mises density, a periodic bell around its mode at 0, shifted down by its value at the root, "
+        r"which lies on the falling flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the von Mises distribution without its normalizing constant "
+        r"$e^{\param{kappa}} / (2 \pi I_0(\param{kappa}))$, so that its mode is 1.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        r"A periodic density has no ends: $\c$ only shifts it.",
+        r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
+        r"$\param{d1} \le 1$, or extends past it.",
+    )
+    param_conditions = (r"$\param{kappa} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

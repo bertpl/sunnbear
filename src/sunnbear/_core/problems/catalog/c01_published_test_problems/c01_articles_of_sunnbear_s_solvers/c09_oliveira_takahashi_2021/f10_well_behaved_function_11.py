@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1.11`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction11(Formula):
@@ -26,18 +21,7 @@ class OliveiraTakahashi2021WellBehavedFunction11(Formula):
 
     number = (1, 1, 9, 10)
     name = "Well-behaved function 11"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\Phi{\left(\tmp{u} - 1 \right)} - \frac{\sqrt{2}}{4}",
-        interval="[-1, 1]",
-        summary=(
-            "The normal cumulative distribution function minus a constant, with 1 simple root 0.38 below the inflection"
-            " point, where the slope is largest."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +42,23 @@ class OliveiraTakahashi2021WellBehavedFunction11(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.324836830777272),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction11Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction11
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction11`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 11"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\Phi{\left(\tmp{u} - 1 \right)} - \frac{\sqrt{2}}{4}"
+    interval = "[-1, 1]"
+    summary = (
+        "The normal cumulative distribution function minus a constant, with 1 simple root 0.38 below the inflection"
+        " point, where the slope is largest."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

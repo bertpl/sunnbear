@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus, softplus_difference
 
 from .helpers import activation_recipes
@@ -43,49 +37,7 @@ class Mish(Formula):
 
     number = (2, 9, 5)
     name = "Mish"
-    params = (
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of Mish, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{s}(\x)", r"\ln(1 + e^{\x})"),
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-            (r"\tmp{d}", r"\fn{s}(\tmp{y_r} + \tmp{u}) - \fn{s}(\tmp{y_r})"),
-        ),
-        expression=(
-            r"\tmp{u} \tanh(\fn{s}(\tmp{y_r} + \tmp{u})) + \tmp{y_r} \frac{\sinh(\tmp{d})}"
-            r"{\cosh(\fn{s}(\tmp{y_r} + \tmp{u})) \cosh(\fn{s}(\tmp{y_r}))}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Mish, a line on the right and an exponential tail with a minimum on the left, with the root on the line, "
-            r"in the tail or at the origin."
-        ),
-        notes=(
-            r"The expression equals $$\operatorname{mish}(\tmp{u} - \param{x0}) - \operatorname{mish}(-\param{x0}),$$ "
-            r"with $\operatorname{mish}(\x) = \x \tanh(\fn{s}(\x))$.",
-            r"Subtracting the 2 values of Mish would lose every digit next to the root. The expression avoids every "
-            r"such subtraction. The difference of the 2 values of $\tanh$ is written as $$\tanh(p) - \tanh(q) = "
-            r"\frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
-            r"The difference $\tmp{d}$ of the 2 values of $\fn{s}$ is computed as $$\tmp{d} = \ln\left(1 + "
-            r"\frac{e^{\tmp{u}} - 1}{1 + e^{-\tmp{y_r}}}\right),$$ with $e^{\tmp{u}} - 1$ computed by "
-            r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1, and $\ln(1 + \dots)$ by "
-            r"$\operatorname{log1p}$, not by adding 1 to a small value.",
-            r"Where the logarithm's argument falls below 1/2, far left of the root, $\tmp{d}$ is the direct difference "
-            r"of the 2 values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as "
-            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, from the exponential of an argument of at most 0, so it never "
-            r"overflows.",
-        ),
-        param_conditions=(
-            r"$\param{a} < 0 < \param{b}$",
-            r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-            r"root that the function has for $\param{x0} > 0$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -136,3 +88,54 @@ class Mish(Formula):
         FormulaTestCase.invalid(params={"x0": 1.0, "a": -1.0, "b": 2.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class MishPresentation(FormulaPresentation, formula=Mish):
+    """This class declares what a reader sees of `Mish`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "x0", latex_symbol="x_0", meaning="The location of the origin of Mish, relative to the root."
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\fn{s}(\x)", r"\ln(1 + e^{\x})"),
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+        (r"\tmp{d}", r"\fn{s}(\tmp{y_r} + \tmp{u}) - \fn{s}(\tmp{y_r})"),
+    )
+    expression = (
+        r"\tmp{u} \tanh(\fn{s}(\tmp{y_r} + \tmp{u})) + \tmp{y_r} \frac{\sinh(\tmp{d})}"
+        r"{\cosh(\fn{s}(\tmp{y_r} + \tmp{u})) \cosh(\fn{s}(\tmp{y_r}))}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Mish, a line on the right and an exponential tail with a minimum on the left, with the root on the line, "
+        r"in the tail or at the origin."
+    )
+    notes = (
+        r"The expression equals $$\operatorname{mish}(\tmp{u} - \param{x0}) - \operatorname{mish}(-\param{x0}),$$ "
+        r"with $\operatorname{mish}(\x) = \x \tanh(\fn{s}(\x))$.",
+        r"Subtracting the 2 values of Mish would lose every digit next to the root. The expression avoids every "
+        r"such subtraction. The difference of the 2 values of $\tanh$ is written as $$\tanh(p) - \tanh(q) = "
+        r"\frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
+        r"The difference $\tmp{d}$ of the 2 values of $\fn{s}$ is computed as $$\tmp{d} = \ln\left(1 + "
+        r"\frac{e^{\tmp{u}} - 1}{1 + e^{-\tmp{y_r}}}\right),$$ with $e^{\tmp{u}} - 1$ computed by "
+        r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1, and $\ln(1 + \dots)$ by "
+        r"$\operatorname{log1p}$, not by adding 1 to a small value.",
+        r"Where the logarithm's argument falls below 1/2, far left of the root, $\tmp{d}$ is the direct difference "
+        r"of the 2 values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as "
+        r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, from the exponential of an argument of at most 0, so it never "
+        r"overflows.",
+    )
+    param_conditions = (
+        r"$\param{a} < 0 < \param{b}$",
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

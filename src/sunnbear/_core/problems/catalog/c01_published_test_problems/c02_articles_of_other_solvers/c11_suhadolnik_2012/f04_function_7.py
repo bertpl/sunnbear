@@ -5,13 +5,8 @@ The formula comes from the row with the key ``7`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function7(Formula):
@@ -22,15 +17,7 @@ class Suhadolnik2012Function7(Formula):
 
     number = (1, 2, 11, 4)
     name = "Function 7"
-    params = ()
-    location_in_publication = "Table 1, function 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 1\right) e^{- \tmp{u}}",
-        interval="[0, 1.5]",
-        summary="A function with 1 simple root, steepest at the lower bound and below 0.14 above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Suhadolnik2012Function7(Formula):
         FormulaTestCase.value(params={}, x=0.45, c=0.375, expected=-0.8581627248539114),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function7Presentation(FormulaPresentation, formula=Suhadolnik2012Function7):
+    """This class declares what a reader sees of `Suhadolnik2012Function7`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, function 7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1\right) e^{- \tmp{u}}"
+    interval = "[0, 1.5]"
+    summary = "A function with 1 simple root, steepest at the lower bound and below 0.14 above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

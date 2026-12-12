@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f3`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Galdino2011FunctionF3(Formula):
@@ -22,15 +17,7 @@ class Galdino2011FunctionF3(Formula):
 
     number = (1, 2, 9, 3)
     name = "Function f3"
-    params = ()
-    location_in_publication = "Table IV, f3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\sin{\left(\tmp{u} \right)} - \frac{\tmp{u}}{4}\right)^{3}",
-        interval="[2, 3]",
-        summary="A function with a triple root, below $10^{-3}$ in magnitude on a band 0.19 wide around that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Galdino2011FunctionF3(Formula):
         FormulaTestCase.value(params={}, x=2.3, c=0.25, expected=0.05267633307479046),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Galdino2011FunctionF3Presentation(FormulaPresentation, formula=Galdino2011FunctionF3):
+    """This class declares what a reader sees of `Galdino2011FunctionF3`."""
+
+    param_presentations = ()
+    location_in_publication = "Table IV, f3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\sin{\left(\tmp{u} \right)} - \frac{\tmp{u}}{4}\right)^{3}"
+    interval = "[2, 3]"
+    summary = "A function with a triple root, below $10^{-3}$ in magnitude on a band 0.19 wide around that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

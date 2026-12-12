@@ -3,13 +3,8 @@
 A change of formula f1.4.6.18 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 # ROOT is the float64 nearest to the published polynomial's root near 5.61.
 ROOT = 5.609788960859374
@@ -53,34 +48,7 @@ class ModifiedChapraCanale2015Problem510(Formula):
 
     number = (1, 99, 4, 6, 18)
     name = "Problem 5.10"
-    params = ()
-    location_in_publication = "Prob. 5.10"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{t}", r"\tmp{u} - 5.609788960859374"),
-        ),
-        expression=(
-            r"4.692574564789708 \cdot 10^{-16} + \tmp{t} \left(8.195425149706974 + \tmp{t} "
-            r"\left(19.183458051653208 + \tmp{t} \left(14.439155843437497 + "
-            r"\tmp{t}\right)\right)\right)"
-        ),
-        interval="[4.5, 6]",
-        summary=(
-            "A quartic with 1 simple root on the interval and, left of that root, a local maximum of $-1$ and a "
-            "local minimum only 0.12 lower."
-        ),
-        notes=(
-            (
-                r"The expression is the Taylor expansion of the published polynomial, $$\tmp{u}^{4} - 8 "
-                r"\tmp{u}^{3} - 35 \tmp{u}^{2} + 450 \tmp{u} - 1001,$$ at the float64 value nearest to its "
-                "root, with its coefficients rounded to float64. Unlike the published form, it has no "
-                "terms that cancel next to the root, where the published polynomial is exactly 0 at many "
-                "x-values."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -105,3 +73,37 @@ class ModifiedChapraCanale2015Problem510(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(4.5, 6.0)),
         FormulaTestCase.value(params={}, x=4.95, c=0.375, expected=-2.791687109374998),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChapraCanale2015Problem510Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Problem510):
+    """This class declares what a reader sees of `ModifiedChapraCanale2015Problem510`."""
+
+    param_presentations = ()
+    location_in_publication = "Prob. 5.10"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{t}", r"\tmp{u} - 5.609788960859374"),
+    )
+    expression = (
+        r"4.692574564789708 \cdot 10^{-16} + \tmp{t} \left(8.195425149706974 + \tmp{t} "
+        r"\left(19.183458051653208 + \tmp{t} \left(14.439155843437497 + "
+        r"\tmp{t}\right)\right)\right)"
+    )
+    interval = "[4.5, 6]"
+    summary = (
+        "A quartic with 1 simple root on the interval and, left of that root, a local maximum of $-1$ and a "
+        "local minimum only 0.12 lower."
+    )
+    notes = (
+        (
+            r"The expression is the Taylor expansion of the published polynomial, $$\tmp{u}^{4} - 8 "
+            r"\tmp{u}^{3} - 35 \tmp{u}^{2} + 450 \tmp{u} - 1001,$$ at the float64 value nearest to its "
+            "root, with its coefficients rounded to float64. Unlike the published form, it has no "
+            "terms that cancel next to the root, where the published polynomial is exactly 0 at many "
+            "x-values."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

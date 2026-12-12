@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ParidaGupta2006Example4(Formula):
@@ -23,21 +18,7 @@ class ParidaGupta2006Example4(Formula):
 
     number = (1, 2, 5, 3)
     name = "Example 4"
-    params = ()
-    location_in_publication = "Example 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\tmp{u}^{6} - 36 \tmp{u}^{5} + 450 \tmp{u}^{4} - 2400 \tmp{u}^{3} + 5400 \tmp{u}^{2} - "
-            r"4320 \tmp{u} + 720"
-        ),
-        interval="[10, 22]",
-        summary=(
-            r"The Laguerre polynomial of degree 6, scaled by 720, with only the largest root on the interval and a "
-            r"minimum 1.7 below that root, of about $-1.3 \cdot 10^{5}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +39,24 @@ class ParidaGupta2006Example4(Formula):
         FormulaTestCase.value(params={}, x=13.6, c=0.3, expected=-14713.047103999992),
         FormulaTestCase.interval_bounds(params={}, expected=(10.0, 22.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ParidaGupta2006Example4Presentation(FormulaPresentation, formula=ParidaGupta2006Example4):
+    """This class declares what a reader sees of `ParidaGupta2006Example4`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 4"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\tmp{u}^{6} - 36 \tmp{u}^{5} + 450 \tmp{u}^{4} - 2400 \tmp{u}^{3} + 5400 \tmp{u}^{2} - "
+        r"4320 \tmp{u} + 720"
+    )
+    interval = "[10, 22]"
+    summary = (
+        r"The Laguerre polynomial of degree 6, scaled by 720, with only the largest root on the interval and a "
+        r"minimum 1.7 below that root, of about $-1.3 \cdot 10^{5}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

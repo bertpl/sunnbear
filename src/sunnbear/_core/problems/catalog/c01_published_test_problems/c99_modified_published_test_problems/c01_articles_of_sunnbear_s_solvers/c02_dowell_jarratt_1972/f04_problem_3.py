@@ -5,13 +5,8 @@ A change of formula f1.1.2.4 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedDowellJarratt1972Problem3(Formula):
@@ -37,28 +32,7 @@ class ModifiedDowellJarratt1972Problem3(Formula):
 
     number = (1, 99, 1, 2, 4)
     name = "Problem 3"
-    params = ()
-    location_in_publication = "Problem 3"
-    presentation = FormulaPresentation(
-        expression=r"\sum_{n=-\infty}^{\infty} (-1)^n \x^{(3n^2 + n)/2} - 1 + \c",
-        interval="[-0.9999, -0.0001]",
-        summary=(
-            r"The Euler function $\prod_{k \ge 1} (1 - \x^k)$ minus 1, nearly flat next to the lower bound, with 1 "
-            r"root."
-        ),
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                "problem, because the published lower bound lies $10^{-4}$ from $-1$, where the series "
-                "diverges, and the upper bound lies $10^{-4}$ from a second root at 0."
-            ),
-            (
-                "A shift along x by more than $10^{-4}$ would evaluate the series where it diverges, or "
-                "move the root at 0 into the interval."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -92,3 +66,31 @@ class ModifiedDowellJarratt1972Problem3(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-0.9999, -0.0001)),
         FormulaTestCase.value(params={}, x=-1.0, c=0.0, expected=math.nan),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedDowellJarratt1972Problem3Presentation(FormulaPresentation, formula=ModifiedDowellJarratt1972Problem3):
+    """This class declares what a reader sees of `ModifiedDowellJarratt1972Problem3`."""
+
+    param_presentations = ()
+    location_in_publication = "Problem 3"
+    expression = r"\sum_{n=-\infty}^{\infty} (-1)^n \x^{(3n^2 + n)/2} - 1 + \c"
+    interval = "[-0.9999, -0.0001]"
+    summary = (
+        r"The Euler function $\prod_{k \ge 1} (1 - \x^k)$ minus 1, nearly flat next to the lower bound, with 1 "
+        r"root."
+    )
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            "problem, because the published lower bound lies $10^{-4}$ from $-1$, where the series "
+            "diverges, and the upper bound lies $10^{-4}$ from a second root at 0."
+        ),
+        (
+            "A shift along x by more than $10^{-4}$ would evaluate the series where it diverges, or "
+            "move the root at 0 into the interval."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

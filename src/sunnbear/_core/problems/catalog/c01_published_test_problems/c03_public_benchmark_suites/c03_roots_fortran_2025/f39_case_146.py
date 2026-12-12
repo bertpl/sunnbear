@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``146`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case146(Formula):
@@ -22,15 +17,7 @@ class RootsFortran2025Case146(Formula):
 
     number = (1, 3, 3, 39)
     name = "Case 146"
-    params = ()
-    location_in_publication = "root_tests.f90, case 146"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 1",
-        interval="[0.51, 1.5]",
-        summary="A cubic with 1 simple root, increasing and convex on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class RootsFortran2025Case146(Formula):
         FormulaTestCase.value(params={}, x=0.807, c=0.2475, expected=-0.8248539801249999),
         FormulaTestCase.interval_bounds(params={}, expected=(0.51, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case146Presentation(FormulaPresentation, formula=RootsFortran2025Case146):
+    """This class declares what a reader sees of `RootsFortran2025Case146`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 146"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 1"
+    interval = "[0.51, 1.5]"
+    summary = "A cubic with 1 simple root, increasing and convex on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

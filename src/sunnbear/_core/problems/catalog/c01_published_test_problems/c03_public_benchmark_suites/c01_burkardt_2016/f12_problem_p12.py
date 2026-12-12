@@ -5,15 +5,8 @@ The formula comes from the row with the key ``p12`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP12(Formula):
@@ -28,39 +21,7 @@ class Burkardt2016ProblemP12(Formula):
 
     number = (1, 3, 1, 12)
     name = "Problem p12"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The function's scale: away from $\x = 1$, the function equals "
-                r"$\param{k} (\x - 1) e^{-1/(\x - 1)^2}$."
-            ),
-        ),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"-\exp\left(\ln(\param{k}) + \ln\left(\left|\tmp{u} - 1\right|\right) "
-            r"- \frac{1}{(\tmp{u} - 1)^2}\right) "
-            r"& \text{if } \tmp{u} < 1 \\ "
-            r"0 & \text{if } \tmp{u} = 1 \\ "
-            r"\exp\left(\ln(\param{k}) + \ln\left(\left|\tmp{u} - 1\right|\right) "
-            r"- \frac{1}{(\tmp{u} - 1)^2}\right) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function with all derivatives 0 at its root, and exactly 0 in floating point on a band 0.073 wide, "
-            'referred to in the source as "Flat Stanley".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -112,3 +73,42 @@ class Burkardt2016ProblemP12(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"k": 1000.0, "a": 0.5, "b": 2.0, "c_scale": 1.0}, expected=(0.5, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP12Presentation(FormulaPresentation, formula=Burkardt2016ProblemP12):
+    """This class declares what a reader sees of `Burkardt2016ProblemP12`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The function's scale: away from $\x = 1$, the function equals "
+                r"$\param{k} (\x - 1) e^{-1/(\x - 1)^2}$."
+            ),
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p12"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"-\exp\left(\ln(\param{k}) + \ln\left(\left|\tmp{u} - 1\right|\right) "
+        r"- \frac{1}{(\tmp{u} - 1)^2}\right) "
+        r"& \text{if } \tmp{u} < 1 \\ "
+        r"0 & \text{if } \tmp{u} = 1 \\ "
+        r"\exp\left(\ln(\param{k}) + \ln\left(\left|\tmp{u} - 1\right|\right) "
+        r"- \frac{1}{(\tmp{u} - 1)^2}\right) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function with all derivatives 0 at its root, and exactly 0 in floating point on a band 0.073 wide, "
+        'referred to in the source as "Flat Stanley".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

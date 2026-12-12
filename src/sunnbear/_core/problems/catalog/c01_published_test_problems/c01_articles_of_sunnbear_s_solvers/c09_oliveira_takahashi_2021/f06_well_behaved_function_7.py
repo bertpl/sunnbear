@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1.7`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction7(Formula):
@@ -25,18 +20,7 @@ class OliveiraTakahashi2021WellBehavedFunction7(Formula):
 
     number = (1, 1, 9, 6)
     name = "Well-behaved function 7"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(\left|{\tmp{u} - \frac{10}{9}}\right| \right)}",
-        interval="[-1, 1]",
-        summary=(
-            r"A logarithm with 1 simple root, at a distance of 1 below the logarithm's singularity, where the function "
-            r"tends to $-\infty$ from both sides."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,23 @@ class OliveiraTakahashi2021WellBehavedFunction7(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=0.6986873609355607),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction7Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction7
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction7`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(\left|{\tmp{u} - \frac{10}{9}}\right| \right)}"
+    interval = "[-1, 1]"
+    summary = (
+        r"A logarithm with 1 simple root, at a distance of 1 below the logarithm's singularity, where the function "
+        r"tends to $-\infty$ from both sides."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

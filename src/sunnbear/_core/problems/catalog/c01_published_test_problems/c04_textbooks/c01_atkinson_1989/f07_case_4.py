@@ -5,13 +5,8 @@ The formula comes from the row with the key ``§2.8 case (4); P34(iv)`` in the s
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Case4(Formula):
@@ -27,20 +22,7 @@ class Atkinson1989Case4(Formula):
 
     number = (1, 4, 1, 7)
     name = "Case (4)"
-    params = ()
-    location_in_publication = "§2.8 case (4); Problem 34(iv)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 1 \\ "
-            r"(\tmp{u} - 1) e^{-1/(\tmp{u} - 1)^2} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 3]",
-        summary="A function with all derivatives 0 at its root, and exactly 0 in floating point on a band 0.073 wide.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -66,3 +48,23 @@ class Atkinson1989Case4(Formula):
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Case4Presentation(FormulaPresentation, formula=Atkinson1989Case4):
+    """This class declares what a reader sees of `Atkinson1989Case4`."""
+
+    param_presentations = ()
+    location_in_publication = "§2.8 case (4); Problem 34(iv)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 1 \\ "
+        r"(\tmp{u} - 1) e^{-1/(\tmp{u} - 1)^2} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 3]"
+    summary = "A function with all derivatives 0 at its root, and exactly 0 in floating point on a band 0.073 wide."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``3`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Zhang2011Section3(Formula):
@@ -24,18 +19,7 @@ class Zhang2011Section3(Formula):
 
     number = (1, 2, 10, 1)
     name = "Section 3"
-    params = ()
-    location_in_publication = "Section 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} - \tmp{u}^{3}",
-        interval="[-4, 4]",
-        summary=(
-            "A function with 1 root, decreasing except for a rise of only 0.018 that ends at a local maximum 0.87 below"
-            " that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Zhang2011Section3(Formula):
         FormulaTestCase.value(params={}, x=-1.6, c=0.2, expected=45.759241583665855),
         FormulaTestCase.interval_bounds(params={}, expected=(-4.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Zhang2011Section3Presentation(FormulaPresentation, formula=Zhang2011Section3):
+    """This class declares what a reader sees of `Zhang2011Section3`."""
+
+    param_presentations = ()
+    location_in_publication = "Section 3"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}^{3}"
+    interval = "[-4, 4]"
+    summary = (
+        "A function with 1 root, decreasing except for a rise of only 0.018 that ends at a local maximum 0.87 below"
+        " that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

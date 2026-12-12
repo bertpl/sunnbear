@@ -1,15 +1,7 @@
 """This formula is the quintic ``x + w2*(x^2 - 1) + w3*(x^3 - x) + w4*(x^4 - x^2) + w5*(x^5 - x^3) + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamRecipe,
-    ParamSubsetGrid,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Quintic(Formula):
@@ -41,21 +33,7 @@ class Quintic(Formula):
 
     number = (2, 1, 6)
     name = "Quintic"
-    params = (
-        FormulaParam("w2", latex_symbol="w_2", meaning=r"The weight of $\x^2 - 1$."),
-        FormulaParam("w3", latex_symbol="w_3", meaning=r"The weight of $\x^3 - \x$."),
-        FormulaParam("w4", latex_symbol="w_4", meaning=r"The weight of $\x^4 - \x^2$."),
-        FormulaParam("w5", latex_symbol="w_5", meaning=r"The weight of $\x^5 - \x^3$."),
-    )
-    presentation = FormulaPresentation(
-        expression=(
-            r"\x + \param{w2} (\x^2 - 1) + \param{w3} (\x^3 - \x) + \param{w4} (\x^4 - \x^2) "
-            r"+ \param{w5} (\x^5 - \x^3) + \c"
-        ),
-        interval="[-1, 1]",
-        summary="A quintic whose 4 parameters set its shape, with 1, 3 or 5 roots.",
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("w2", "w3", "w4", "w5")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w2: float, w3: float, w4: float, w5: float) -> float:
@@ -108,3 +86,24 @@ class Quintic(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"w2": 1.0, "w3": 1.0, "w4": 1.0, "w5": 1.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class QuinticPresentation(FormulaPresentation, formula=Quintic):
+    """This class declares what a reader sees of `Quintic`."""
+
+    param_presentations = (
+        ParamPresentation("w2", latex_symbol="w_2", meaning=r"The weight of $\x^2 - 1$."),
+        ParamPresentation("w3", latex_symbol="w_3", meaning=r"The weight of $\x^3 - \x$."),
+        ParamPresentation("w4", latex_symbol="w_4", meaning=r"The weight of $\x^4 - \x^2$."),
+        ParamPresentation("w5", latex_symbol="w_5", meaning=r"The weight of $\x^5 - \x^3$."),
+    )
+    expression = (
+        r"\x + \param{w2} (\x^2 - 1) + \param{w3} (\x^3 - \x) + \param{w4} (\x^4 - \x^2) "
+        r"+ \param{w5} (\x^5 - \x^3) + \c"
+    )
+    interval = "[-1, 1]"
+    summary = "A quintic whose 4 parameters set its shape, with 1, 3 or 5 roots."
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

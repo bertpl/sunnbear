@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``I`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ridders1979SectionI(Formula):
@@ -22,17 +17,7 @@ class Ridders1979SectionI(Formula):
 
     number = (1, 1, 5, 1)
     name = "Section I"
-    params = ()
-    location_in_publication = "Section I"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{3} - \tmp{u} - 5",
-        interval="[-1, 3]",
-        summary=(
-            "A cubic with 1 root, and below that root a local maximum and a local minimum, both with values below $-4$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,20 @@ class Ridders1979SectionI(Formula):
         FormulaTestCase.value(params={}, x=0.2, c=0.1, expected=-4.712),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ridders1979SectionIPresentation(FormulaPresentation, formula=Ridders1979SectionI):
+    """This class declares what a reader sees of `Ridders1979SectionI`."""
+
+    param_presentations = ()
+    location_in_publication = "Section I"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{3} - \tmp{u} - 5"
+    interval = "[-1, 3]"
+    summary = (
+        "A cubic with 1 root, and below that root a local maximum and a local minimum, both with values below $-4$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

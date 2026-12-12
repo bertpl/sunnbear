@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class IsmuniyartoPinheiroSokhna2025Section3(Formula):
@@ -31,23 +26,7 @@ class IsmuniyartoPinheiroSokhna2025Section3(Formula):
 
     number = (1, 2, 16, 1)
     name = "Section 3"
-    params = ()
-    location_in_publication = "§3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"- \frac{2000 {1.2}^{\tmp{u}}}{{1.2}^{\tmp{u}} - 1} + \frac{50 \tmp{u}}{{1.2}^{\tmp{u}} - "
-            r"1} + 3750 - \left(- \frac{600 \left(1 + 0.2\right)^{\tmp{u}}}{{1.2}^{\tmp{u}} - 1} + "
-            r"\frac{200 \tmp{u}}{{1.2}^{\tmp{u}} - 1}\right)"
-        ),
-        interval="[2, 10]",
-        summary=(
-            r"A break-even equation in the year $\tmp{u}$, with 1 root, steepest at the lower bound, below which lies a"
-            r" pole at $\x = 10 \c$."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $n$, the year.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -73,3 +52,28 @@ class IsmuniyartoPinheiroSokhna2025Section3(Formula):
         FormulaTestCase.value(params={}, x=4.4, c=0.2, expected=-856.170946467351),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class IsmuniyartoPinheiroSokhna2025Section3Presentation(
+    FormulaPresentation, formula=IsmuniyartoPinheiroSokhna2025Section3
+):
+    """This class declares what a reader sees of `IsmuniyartoPinheiroSokhna2025Section3`."""
+
+    param_presentations = ()
+    location_in_publication = "§3"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"- \frac{2000 {1.2}^{\tmp{u}}}{{1.2}^{\tmp{u}} - 1} + \frac{50 \tmp{u}}{{1.2}^{\tmp{u}} - "
+        r"1} + 3750 - \left(- \frac{600 \left(1 + 0.2\right)^{\tmp{u}}}{{1.2}^{\tmp{u}} - 1} + "
+        r"\frac{200 \tmp{u}}{{1.2}^{\tmp{u}} - 1}\right)"
+    )
+    interval = "[2, 10]"
+    summary = (
+        r"A break-even equation in the year $\tmp{u}$, with 1 root, steepest at the lower bound, below which lies a"
+        r" pole at $\x = 10 \c$."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $n$, the year.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

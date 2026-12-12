@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``7.6-c`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class TomovGanchovski2026FunctionC(Formula):
@@ -23,15 +18,7 @@ class TomovGanchovski2026FunctionC(Formula):
 
     number = (1, 1, 15, 3)
     name = "Function c"
-    params = ()
-    location_in_publication = "Section 7.6, function c"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}",
-        interval="[-1, 1]",
-        summary=r"The identity function, shifted so that its root lies at $\x = \c$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class TomovGanchovski2026FunctionC(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.9),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class TomovGanchovski2026FunctionCPresentation(FormulaPresentation, formula=TomovGanchovski2026FunctionC):
+    """This class declares what a reader sees of `TomovGanchovski2026FunctionC`."""
+
+    param_presentations = ()
+    location_in_publication = "Section 7.6, function c"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}"
+    interval = "[-1, 1]"
+    summary = r"The identity function, shifted so that its root lies at $\x = \c$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

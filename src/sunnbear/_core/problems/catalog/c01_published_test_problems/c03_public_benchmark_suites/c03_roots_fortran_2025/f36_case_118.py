@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``118`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case118(Formula):
@@ -20,24 +15,7 @@ class RootsFortran2025Case118(Formula):
 
     number = (1, 3, 3, 36)
     name = "Case 118"
-    params = ()
-    location_in_publication = "root_tests.f90, case 118"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - \tmp{u} - 2",
-        interval="[1, 2]",
-        summary=(
-            "A cubic with 1 simple root, convex on the interval, and increasing from its local minimum 0.94 below that "
-            "root."
-        ),
-        notes=(
-            (
-                'The source takes this function from the example of the English Wikipedia article "ITP method", '
-                "https://en.wikipedia.org/wiki/ITP_method."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +36,27 @@ class RootsFortran2025Case118(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-1.892375),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case118Presentation(FormulaPresentation, formula=RootsFortran2025Case118):
+    """This class declares what a reader sees of `RootsFortran2025Case118`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 118"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - \tmp{u} - 2"
+    interval = "[1, 2]"
+    summary = (
+        "A cubic with 1 simple root, convex on the interval, and increasing from its local minimum 0.94 below that "
+        "root."
+    )
+    notes = (
+        (
+            'The source takes this function from the example of the English Wikipedia article "ITP method", '
+            "https://en.wikipedia.org/wiki/ITP_method."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -26,7 +26,8 @@ import mpmath
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTable, ShiftsXOrY
+from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentationRegistry, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
@@ -48,7 +49,8 @@ def test_c_shifts_x_by_c_itself(formula):
     candidates = formula.build_all_candidates()
 
     # --- act / assert -----------------
-    assert formula.effect_of_c == ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    presentation = FormulaPresentationRegistry.presentation_of(formula)
+    assert presentation.effect_of_c == ShiftsXOrY(x_shift_per_unit_of_c=1.0)
     for candidate in candidates:
         for x in np.linspace(candidate.a, candidate.b, 11):
             for c in (-0.1, -0.01, 0.0, 0.003, 0.1):

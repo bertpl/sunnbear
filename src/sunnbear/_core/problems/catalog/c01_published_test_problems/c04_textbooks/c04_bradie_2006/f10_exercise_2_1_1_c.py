@@ -6,15 +6,8 @@ The formula comes from the rows with the keys ``2.1-1(c); 2.2-1(c); 2.4-1(c); 2.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise211C(Formula):
@@ -34,21 +27,7 @@ class Bradie2006Exercise211C(Formula):
 
     number = (1, 4, 4, 10)
     name = "Exercise 2.1-1(c)"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = (
-        "Exercises 2.1-1(c), 2.2-1(c), 2.4-1(c), 2.5-1(c); Fig. 2.7; Examples 2.6, 2.7, 2.14, 2.15"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{- \tmp{u}} - \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=r"A convex function with 1 root on both intervals, at $\param{c_scale} \c$ plus the omega constant.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -77,3 +56,24 @@ class Bradie2006Exercise211C(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": -2.0, "b": 5.0, "c_scale": 10.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise211CPresentation(FormulaPresentation, formula=Bradie2006Exercise211C):
+    """This class declares what a reader sees of `Bradie2006Exercise211C`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = (
+        "Exercises 2.1-1(c), 2.2-1(c), 2.4-1(c), 2.5-1(c); Fig. 2.7; Examples 2.6, 2.7, 2.14, 2.15"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{- \tmp{u}} - \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"A convex function with 1 root on both intervals, at $\param{c_scale} \c$ plus the omega constant."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

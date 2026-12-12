@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f7`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Galdino2011FunctionF7(Formula):
@@ -22,15 +17,7 @@ class Galdino2011FunctionF7(Formula):
 
     number = (1, 2, 9, 7)
     name = "Function f7"
-    params = ()
-    location_in_publication = "Table IV, f7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\left(\tmp{u} - 3\right)^{5}} - e^{\tmp{u} - 1}",
-        interval="[4, 5]",
-        summary=r"A function that rises from its 1 simple root to about $3 \cdot 10^{7}$ only 0.5 above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Galdino2011FunctionF7(Formula):
         FormulaTestCase.value(params={}, x=4.3, c=0.25, expected=-17.532053742823347),
         FormulaTestCase.interval_bounds(params={}, expected=(4.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Galdino2011FunctionF7Presentation(FormulaPresentation, formula=Galdino2011FunctionF7):
+    """This class declares what a reader sees of `Galdino2011FunctionF7`."""
+
+    param_presentations = ()
+    location_in_publication = "Table IV, f7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - e^{\tmp{u} - 1}"
+    interval = "[4, 5]"
+    summary = r"A function that rises from its 1 simple root to about $3 \cdot 10^{7}$ only 0.5 above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

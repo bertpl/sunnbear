@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``T2.2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Gao2026Table2Function2(Formula):
@@ -22,15 +17,7 @@ class Gao2026Table2Function2(Formula):
 
     number = (1, 1, 14, 4)
     name = "Table 2, function 2"
-    params = ()
-    location_in_publication = "Table 2, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{7}",
-        interval="[-3, 5]",
-        summary="A 7th power, below $10^{-4}$ in magnitude within 0.26 of its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Gao2026Table2Function2(Formula):
         FormulaTestCase.value(params={}, x=-0.6, c=0.2, expected=-803.1810176000002),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gao2026Table2Function2Presentation(FormulaPresentation, formula=Gao2026Table2Function2):
+    """This class declares what a reader sees of `Gao2026Table2Function2`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, function 2"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{7}"
+    interval = "[-3, 5]"
+    summary = "A 7th power, below $10^{-4}$ in magnitude within 0.26 of its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

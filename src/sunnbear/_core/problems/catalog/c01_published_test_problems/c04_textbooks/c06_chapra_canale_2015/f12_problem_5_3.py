@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem53(Formula):
@@ -23,15 +18,7 @@ class ChapraCanale2015Problem53(Formula):
 
     number = (1, 4, 6, 12)
     name = "Problem 5.3"
-    params = ()
-    location_in_publication = "Prob. 5.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"-25 + 82 \tmp{u} - 90 \tmp{u}^{2} + 44 \tmp{u}^{3} - 8 \tmp{u}^{4} + 0.7 \tmp{u}^{5}",
-        interval="[0.5, 1]",
-        summary="An increasing quintic, steepest at the lower bound, with only 1 real root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class ChapraCanale2015Problem53(Formula):
         FormulaTestCase.value(params={}, x=0.65, c=0.125, expected=-0.969146965820312),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem53Presentation(FormulaPresentation, formula=ChapraCanale2015Problem53):
+    """This class declares what a reader sees of `ChapraCanale2015Problem53`."""
+
+    param_presentations = ()
+    location_in_publication = "Prob. 5.3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"-25 + 82 \tmp{u} - 90 \tmp{u}^{2} + 44 \tmp{u}^{3} - 8 \tmp{u}^{4} + 0.7 \tmp{u}^{5}"
+    interval = "[0.5, 1]"
+    summary = "An increasing quintic, steepest at the lower bound, with only 1 real root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

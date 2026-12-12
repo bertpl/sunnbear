@@ -3,13 +3,8 @@
 A change of formula f1.4.5.21 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Example310(Formula):
@@ -31,25 +26,7 @@ class ModifiedEpperson2013Example310(Formula):
 
     number = (1, 99, 4, 5, 21)
     name = "Example 3.10"
-    params = ()
-    location_in_publication = "Examples 3.10, 3.11, 3.14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} - \tmp{u} - 1",
-        interval="[-2, 1]",
-        summary=(
-            "A convex quartic that falls steeply from the lower bound through 1 simple root, with the quartic's minimum"
-            " 1.35 to the right of that root."
-        ),
-        notes=(
-            (
-                "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +49,28 @@ class ModifiedEpperson2013Example310(Formula):
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=12.563506250000003),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Example310Presentation(FormulaPresentation, formula=ModifiedEpperson2013Example310):
+    """This class declares what a reader sees of `ModifiedEpperson2013Example310`."""
+
+    param_presentations = ()
+    location_in_publication = "Examples 3.10, 3.11, 3.14"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} - \tmp{u} - 1"
+    interval = "[-2, 1]"
+    summary = (
+        "A convex quartic that falls steeply from the lower bound through 1 simple root, with the quartic's minimum"
+        " 1.35 to the right of that root."
+    )
+    notes = (
+        (
+            "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

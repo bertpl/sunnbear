@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 # `LOG_LARGEST_PHASE` is the logarithm of 1.7e308, the largest phase ``abs(u)^(-beta)`` that the formula evaluates. It
@@ -60,61 +58,7 @@ class Chirp(Formula):
 
     number = (2, 8, 7)
     name = "Chirp"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The power of the amplitude $|\x - \c|^{\param{alpha}}$, and the Hölder exponent at the root at "
-                r"$\x = \c$, where the other roots accumulate."
-            ),
-        ),
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning=(
-                r"The rate of the oscillation: the larger $\param{beta}$ is, the faster the phase "
-                r"$|\x - \c|^{-\param{beta}}$ grows toward the root at $\x = \c$."
-            ),
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 0 \\ "
-            r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right) "
-            r"+ 2^{-918} \, \tmp{u} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"An odd chirp: an oscillation whose frequency grows without bound toward the root at $\x = \c$, so that "
-            "infinitely many roots accumulate at that root from both sides, with an amplitude that is a power of the "
-            "distance to it."
-        ),
-        notes=(
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps $f$ from being exactly 0 within about "
-                r"$10^{-308 / \param{beta}}$ of $\tmp{u} = 0$, where $|\tmp{u}|^{-\param{beta}}$ overflows and $f$ is "
-                "the term alone."
-            ),
-            (
-                r"The formula takes the odd form of the chirp, "
-                r"$\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} "
-                r"\sin\left(|\tmp{u}|^{-\param{beta}}\right)$, "
-                r"so that $f$ changes sign across $[-1, 1]$; the chirp of wavelet analysis is the even form "
-                r"$|\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right)$."
-            ),
-            (
-                r"At the smallest $\param{beta}$ of the recipes, $2^{-6}$, every root other than $\tmp{u} = 0$ lies "
-                r"within $\pi^{-64}$, about $1.5 \cdot 10^{-32}$, of it, far closer than bisection resolves, so $f$ "
-                r"changes sign as if at a single root."
-            ),
-        ),
-        param_conditions=(r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("alpha", "beta")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float) -> float:
@@ -196,3 +140,64 @@ class Chirp(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 0.0}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "beta": 8.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChirpPresentation(FormulaPresentation, formula=Chirp):
+    """This class declares what a reader sees of `Chirp`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The power of the amplitude $|\x - \c|^{\param{alpha}}$, and the Hölder exponent at the root at "
+                r"$\x = \c$, where the other roots accumulate."
+            ),
+        ),
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning=(
+                r"The rate of the oscillation: the larger $\param{beta}$ is, the faster the phase "
+                r"$|\x - \c|^{-\param{beta}}$ grows toward the root at $\x = \c$."
+            ),
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 0 \\ "
+        r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right) "
+        r"+ 2^{-918} \, \tmp{u} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"An odd chirp: an oscillation whose frequency grows without bound toward the root at $\x = \c$, so that "
+        "infinitely many roots accumulate at that root from both sides, with an amplitude that is a power of the "
+        "distance to it."
+    )
+    notes = (
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps $f$ from being exactly 0 within about "
+            r"$10^{-308 / \param{beta}}$ of $\tmp{u} = 0$, where $|\tmp{u}|^{-\param{beta}}$ overflows and $f$ is "
+            "the term alone."
+        ),
+        (
+            r"The formula takes the odd form of the chirp, "
+            r"$\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} "
+            r"\sin\left(|\tmp{u}|^{-\param{beta}}\right)$, "
+            r"so that $f$ changes sign across $[-1, 1]$; the chirp of wavelet analysis is the even form "
+            r"$|\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right)$."
+        ),
+        (
+            r"At the smallest $\param{beta}$ of the recipes, $2^{-6}$, every root other than $\tmp{u} = 0$ lies "
+            r"within $\pi^{-64}$, about $1.5 \cdot 10^{-32}$, of it, far closer than bisection resolves, so $f$ "
+            r"changes sign as if at a single root."
+        ),
+    )
+    param_conditions = (r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

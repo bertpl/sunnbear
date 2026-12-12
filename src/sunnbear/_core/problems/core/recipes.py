@@ -27,7 +27,7 @@ A `ParamRecipe` materializes parameter tuples, and comes in 2 kinds:
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
 written as one more recipe, not as a richer axis. Every recipe's parameter
-names must match the names of the formula's declared `params`, which is what fixes the
+names must match the formula's declared `param_names`, which is what fixes the
 meaning of tuple position (`Formula._validate_recipes`).
 
 When an axis's notation builds each grid value (`ParamNotation.build_value_from_argument`),
@@ -391,7 +391,8 @@ class ParamRecipe(ABC):
 
     Attributes:
         summary: One sentence for a reader on what the recipe covers, such as "The sweep of $\param{b}$ at
-            $\param{d} = 1$.". The sentence is a text for a reader in sunnbear's LaTeX notation (`presentation`),
+            $\param{d} = 1$.". The sentence is a text for a reader in sunnbear's LaTeX notation
+            (`sunnbear._core.problems.presentation`),
             with its math as ``$…$`` inline and ``$$…$$`` for display. None by default; the catalog's tests require it
             of every recipe of a shipped formula.
     """

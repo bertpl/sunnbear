@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.10`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem510(Formula):
@@ -24,18 +19,7 @@ class ChapraCanale2015Problem510(Formula):
 
     number = (1, 4, 6, 18)
     name = "Problem 5.10"
-    params = ()
-    location_in_publication = "Prob. 5.10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} - 8 \tmp{u}^{3} - 35 \tmp{u}^{2} + 450 \tmp{u} - 1001",
-        interval="[4.5, 6]",
-        summary=(
-            "A quartic with 1 simple root on the interval and, left of that root, a local maximum of $-1$ and a local "
-            "minimum only 0.12 lower."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class ChapraCanale2015Problem510(Formula):
         FormulaTestCase.value(params={}, x=4.95, c=0.375, expected=-2.791687109374998),
         FormulaTestCase.interval_bounds(params={}, expected=(4.5, 6.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem510Presentation(FormulaPresentation, formula=ChapraCanale2015Problem510):
+    """This class declares what a reader sees of `ChapraCanale2015Problem510`."""
+
+    param_presentations = ()
+    location_in_publication = "Prob. 5.10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} - 8 \tmp{u}^{3} - 35 \tmp{u}^{2} + 450 \tmp{u} - 1001"
+    interval = "[4.5, 6]"
+    summary = (
+        "A quartic with 1 simple root on the interval and, left of that root, a local maximum of $-1$ and a local "
+        "minimum only 0.12 lower."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

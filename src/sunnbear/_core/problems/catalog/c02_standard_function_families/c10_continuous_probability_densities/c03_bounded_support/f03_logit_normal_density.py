@@ -4,7 +4,8 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -18,16 +19,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import logit_normal_log_density, logit_normal_log_density_ratio
 
 from .helpers import two_ended_recipe
@@ -43,63 +36,7 @@ class LogitNormalDensity(Formula):
 
     number = (2, 10, 3, 3)
     name = "Logit-normal density"
-    params = (
-        FormulaParam(
-            "mu",
-            latex_symbol=r"\mu",
-            meaning=r"The mean of $\ln(\x / (1 - \x))$: it moves the bulk of the density toward an end of the support.",
-        ),
-        FormulaParam(
-            "sigma",
-            latex_symbol=r"\sigma",
-            meaning=(
-                r"The standard deviation of $\ln(\x / (1 - \x))$: 1 bell when small, 2 peaks next to the ends of the "
-                r"support when large."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{p}(\x)",
-                r"\frac{1}{\x (1 - \x)} e^{-(\ln(\x / (1 - \x)) - \param{mu})^2 / (2 \param{sigma}^2)}",
-            ),
-            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (r"\tmp{v_1}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
-            (r"\tmp{v_2}", r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)"),
-            (r"\tmp{w}", r"\ln\left(\frac{\param{r}}{1 - \param{r}}\right) - \param{mu}"),
-            (
-                r"\tmp{D}",
-                r"-\frac{(\tmp{v_1} - \tmp{v_2}) (\tmp{v_1} - \tmp{v_2} + 2 \tmp{w})}{2 \param{sigma}^2} - \tmp{v_1} "
-                r"- \tmp{v_2}",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=interval_in_two_ended_support_latex("1"),
-        summary=(
-            r"The logit-normal density on $[0, 1]$, a bell or 2 peaks next to the ends, flat to all orders at both "
-            r"ends, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the logit-normal distribution without its normalizing constant "
-            r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"$\tmp{v_1} - \tmp{v_2}$ is the change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$, so the 1st "
-            r"term of $\tmp{D}$ is the change of the exponent of $\fn{p}$: the difference of its 2 squares, written "
-            r"as a product that keeps full precision next to the root, where $\tmp{v_1}$ and $\tmp{v_2}$ are small.",
-            r"Both ends of the support are flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
-            r"Next to an end, $f$ can round to exactly its constant level $-\fn{p}(\param{r})$ over part of the "
-            r"interval: the logit-normal density adds that flat stretch to the catalog, and the stretch makes some of "
-            r"its test problems harder.",
-        ),
-        param_conditions=(r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -190,3 +127,66 @@ class LogitNormalDensity(Formula):
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDensity):
+    """This class declares what a reader sees of `LogitNormalDensity`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "mu",
+            latex_symbol=r"\mu",
+            meaning=r"The mean of $\ln(\x / (1 - \x))$: it moves the bulk of the density toward an end of the support.",
+        ),
+        ParamPresentation(
+            "sigma",
+            latex_symbol=r"\sigma",
+            meaning=(
+                r"The standard deviation of $\ln(\x / (1 - \x))$: 1 bell when small, 2 peaks next to the ends of the "
+                r"support when large."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (
+            r"\fn{p}(\x)",
+            r"\frac{1}{\x (1 - \x)} e^{-(\ln(\x / (1 - \x)) - \param{mu})^2 / (2 \param{sigma}^2)}",
+        ),
+        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{v_1}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
+        (r"\tmp{v_2}", r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)"),
+        (r"\tmp{w}", r"\ln\left(\frac{\param{r}}{1 - \param{r}}\right) - \param{mu}"),
+        (
+            r"\tmp{D}",
+            r"-\frac{(\tmp{v_1} - \tmp{v_2}) (\tmp{v_1} - \tmp{v_2} + 2 \tmp{w})}{2 \param{sigma}^2} - \tmp{v_1} "
+            r"- \tmp{v_2}",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = interval_in_two_ended_support_latex("1")
+    summary = (
+        r"The logit-normal density on $[0, 1]$, a bell or 2 peaks next to the ends, flat to all orders at both "
+        r"ends, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the logit-normal distribution without its normalizing constant "
+        r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"$\tmp{v_1} - \tmp{v_2}$ is the change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$, so the 1st "
+        r"term of $\tmp{D}$ is the change of the exponent of $\fn{p}$: the difference of its 2 squares, written "
+        r"as a product that keeps full precision next to the root, where $\tmp{v_1}$ and $\tmp{v_2}$ are small.",
+        r"Both ends of the support are flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
+        r"Next to an end, $f$ can round to exactly its constant level $-\fn{p}(\param{r})$ over part of the "
+        r"interval: the logit-normal density adds that flat stretch to the catalog, and the stretch makes some of "
+        r"its test problems harder.",
+    )
+    param_conditions = (r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF3(Formula):
@@ -22,18 +17,7 @@ class Borchers2026FunctionF3(Formula):
 
     number = (1, 3, 5, 3)
     name = "Function f3"
-    params = ()
-    location_in_publication = "§5.6, f3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"35 \tmp{u}^{35} - 1",
-        interval="[-0.5, 1.9]",
-        summary=(
-            r"A 35th power minus 1, with 1 root, steep above that root, and exactly $-1$ in floating point on a band "
-            r"0.63 wide centered on $\x = \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Borchers2026FunctionF3(Formula):
         FormulaTestCase.value(params={}, x=1.18, c=0.6, expected=-0.9999998163259429),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.5, 1.9)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF3Presentation(FormulaPresentation, formula=Borchers2026FunctionF3):
+    """This class declares what a reader sees of `Borchers2026FunctionF3`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"35 \tmp{u}^{35} - 1"
+    interval = "[-0.5, 1.9]"
+    summary = (
+        r"A 35th power minus 1, with 1 root, steep above that root, and exactly $-1$ in floating point on a band "
+        r"0.63 wide centered on $\x = \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

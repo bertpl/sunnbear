@@ -5,15 +5,8 @@ The formula comes from the row with the key ``T5.1-3`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1993Problem3(Formula):
@@ -26,22 +19,7 @@ class AlefeldPotraShi1993Problem3(Formula):
 
     number = (1, 2, 4, 3)
     name = "Problem 3"
-    params = (
-        FormulaParam("w", latex_symbol="w", meaning=r"The factor that multiplies $\tmp{u} e^{\param{k} \tmp{u}}$."),
-        FormulaParam("k", latex_symbol="k", meaning="The rate of the exponential factor."),
-    )
-    location_in_publication = "Table 5.1, problem 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"\param{w} \tmp{u} e^{\param{k} \tmp{u}}",
-        interval="[-9, 31]",
-        summary=(
-            "A function with 1 simple root, growing exponentially in magnitude below that root and, past a minimum at "
-            "most 1 above that root, decaying exponentially toward 0."
-        ),
-        notes=(r"$\param{w}$ and $\param{k}$ are the source's parameters $a$ and $b$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ("w", "k")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, k: float) -> float:
@@ -70,3 +48,27 @@ class AlefeldPotraShi1993Problem3(Formula):
         FormulaTestCase.value(params={"w": -200.0, "k": -3.0}, x=3.0, c=0.0, expected=-0.07404588245200773),
         FormulaTestCase.interval_bounds(params={"w": -40.0, "k": -1.0}, expected=(-9.0, 31.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1993Problem3Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem3):
+    """This class declares what a reader sees of `AlefeldPotraShi1993Problem3`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "w", latex_symbol="w", meaning=r"The factor that multiplies $\tmp{u} e^{\param{k} \tmp{u}}$."
+        ),
+        ParamPresentation("k", latex_symbol="k", meaning="The rate of the exponential factor."),
+    )
+    location_in_publication = "Table 5.1, problem 3"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"\param{w} \tmp{u} e^{\param{k} \tmp{u}}"
+    interval = "[-9, 31]"
+    summary = (
+        "A function with 1 simple root, growing exponentially in magnitude below that root and, past a minimum at "
+        "most 1 above that root, decaying exponentially toward 0."
+    )
+    notes = (r"$\param{w}$ and $\param{k}$ are the source's parameters $a$ and $b$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

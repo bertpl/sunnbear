@@ -51,14 +51,14 @@ class ShiftsXOrY(EffectOfC):
         else:
             return "Shifts the function along the x-axis and the y-axis."
 
-    def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC:
+    def compute_curve_shifts_per_unit_of_c(self, param_values_by_name: Mapping[str, float]) -> CurveShiftsPerUnitOfC:
         """Return the declared shifts at the test problem's parameter values.
 
         An axis that ``c`` does not shift along has a shift of 0.
         """
         return CurveShiftsPerUnitOfC(
-            x_shift_per_unit_of_c=self._evaluate_amount(self.x_shift_per_unit_of_c, params),
-            y_shift_per_unit_of_c=self._evaluate_amount(self.y_shift_per_unit_of_c, params),
+            x_shift_per_unit_of_c=self._evaluate_amount(self.x_shift_per_unit_of_c, param_values_by_name),
+            y_shift_per_unit_of_c=self._evaluate_amount(self.y_shift_per_unit_of_c, param_values_by_name),
         )
 
     def validate_against_param_names(self, param_names: tuple[str, ...]) -> None:
@@ -81,15 +81,17 @@ class ShiftsXOrY(EffectOfC):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _evaluate_amount(amount: float | Callable[..., float] | None, params: Mapping[str, float]) -> float:
-        """Return a declared amount at the parameter values `params`."""
+    def _evaluate_amount(
+        amount: float | Callable[..., float] | None, param_values_by_name: Mapping[str, float]
+    ) -> float:
+        """Return a declared amount at the parameter values `param_values_by_name`."""
         if amount is None:
             return 0.0
         elif isinstance(amount, int | float):
             return float(amount)
         else:
             names = ShiftsXOrY._amount_param_names(amount)
-            return float(amount(**{name: params[name] for name in names}))
+            return float(amount(**{name: param_values_by_name[name] for name in names}))
 
     @staticmethod
     def _amount_param_names(amount: Callable[..., float]) -> tuple[str, ...]:

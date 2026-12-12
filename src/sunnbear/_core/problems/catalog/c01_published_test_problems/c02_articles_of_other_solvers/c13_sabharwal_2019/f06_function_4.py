@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``T2.4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Sabharwal2019Function4(Formula):
@@ -23,18 +18,7 @@ class Sabharwal2019Function4(Formula):
 
     number = (1, 2, 13, 6)
     name = "Function 4"
-    params = ()
-    location_in_publication = "Table 2, function 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \tmp{u} - 2",
-        interval="[1, 4]",
-        summary=(
-            r"A quadratic that factors as $(\tmp{u} - 2)(\tmp{u} + 1)$, with only the quadratic's upper root on the "
-            r"interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class Sabharwal2019Function4(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=-1.8275000000000001),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Sabharwal2019Function4Presentation(FormulaPresentation, formula=Sabharwal2019Function4):
+    """This class declares what a reader sees of `Sabharwal2019Function4`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, function 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \tmp{u} - 2"
+    interval = "[1, 4]"
+    summary = (
+        r"A quadratic that factors as $(\tmp{u} - 2)(\tmp{u} + 1)$, with only the quadratic's upper root on the "
+        r"interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

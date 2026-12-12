@@ -5,15 +5,8 @@ The formula comes from the row with the key ``89–90`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case89(Formula):
@@ -27,19 +20,7 @@ class RootsFortran2025Case89(Formula):
 
     number = (1, 3, 3, 31)
     name = "Case 89"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 89–90"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{1 - \tmp{u}} \left(\tmp{u} - 1\right) \cdot 10 - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A function with 1 root on each of 2 adjacent intervals and its maximum between those 2 roots.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -66,3 +47,22 @@ class RootsFortran2025Case89(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 5.0, "c_scale": 1.0}, expected=(2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case89Presentation(FormulaPresentation, formula=RootsFortran2025Case89):
+    """This class declares what a reader sees of `RootsFortran2025Case89`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 89–90"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{1 - \tmp{u}} \left(\tmp{u} - 1\right) \cdot 10 - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A function with 1 root on each of 2 adjacent intervals and its maximum between those 2 roots."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

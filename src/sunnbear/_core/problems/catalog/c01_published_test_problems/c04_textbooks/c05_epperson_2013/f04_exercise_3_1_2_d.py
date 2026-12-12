@@ -4,13 +4,8 @@ The formula comes from the row with the key ``3.1-2(d), 3.1-3(d); 3.2-5(a); 3.3-
 4.4-4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise312D(Formula):
@@ -26,20 +21,7 @@ class Epperson2013Exercise312D(Formula):
 
     number = (1, 4, 5, 4)
     name = "Exercise 3.1-2(d)"
-    params = ()
-    location_in_publication = (
-        "Exercises 3.1-2(d), 3.1-3(d), 3.2-5(a), 3.3-3(f); Examples 3.10, 3.12, 3.20; Exercises 4.4-3, 4.4-4"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{6} - \tmp{u} - 1",
-        interval="[0, 2]",
-        summary=(
-            "A polynomial that rises steeply through 1 simple root after staying between $-1.6$ and $-1$ from 1.13 to "
-            "0.14 below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +42,23 @@ class Epperson2013Exercise312D(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=-1.099999),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise312DPresentation(FormulaPresentation, formula=Epperson2013Exercise312D):
+    """This class declares what a reader sees of `Epperson2013Exercise312D`."""
+
+    param_presentations = ()
+    location_in_publication = (
+        "Exercises 3.1-2(d), 3.1-3(d), 3.2-5(a), 3.3-3(f); Examples 3.10, 3.12, 3.20; Exercises 4.4-3, 4.4-4"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{6} - \tmp{u} - 1"
+    interval = "[0, 2]"
+    summary = (
+        "A polynomial that rises steeply through 1 simple root after staying between $-1.6$ and $-1$ from 1.13 to "
+        "0.14 below that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

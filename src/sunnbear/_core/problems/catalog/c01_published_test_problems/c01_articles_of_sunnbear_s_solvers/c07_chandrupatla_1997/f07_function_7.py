@@ -5,15 +5,8 @@ The formula comes from the row with the key ``7`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Chandrupatla1997Function7(Formula):
@@ -27,27 +20,7 @@ class Chandrupatla1997Function7(Formula):
 
     number = (1, 1, 7, 7)
     name = "Function 7"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } |\tmp{u}| < 3.8 \cdot 10^{-4} \\ "
-            r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
-            "in floating point on a band 0.073 wide."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -106,3 +79,30 @@ class Chandrupatla1997Function7(Formula):
         FormulaTestCase.interval_bounds(params={"a": -5.0, "b": 50.0, "c_scale": 100.0}, expected=(-5.0, 50.0)),
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 100.0, "c_scale": 100.0}, expected=(-10.0, 100.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Chandrupatla1997Function7Presentation(FormulaPresentation, formula=Chandrupatla1997Function7):
+    """This class declares what a reader sees of `Chandrupatla1997Function7`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 7"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } |\tmp{u}| < 3.8 \cdot 10^{-4} \\ "
+        r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
+        "in floating point on a band 0.073 wide."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

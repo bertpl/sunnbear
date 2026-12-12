@@ -6,15 +6,8 @@ The formula comes from the row with the key ``Ex. 3.1, 3.2, 3.7, 3.17; Tables 3.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Epperson2013Example31(Formula):
@@ -31,24 +24,7 @@ class Epperson2013Example31(Formula):
 
     number = (1, 4, 5, 1)
     name = "Example 3.1"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = (
-        "Examples 3.1, 3.2, 3.7, 3.17; Tables 3.13, 3.17; Exercises 3.5-5, 3.9-12, 3.11-13, 3.11-14; Tables"
-        " 4.13, 4.14; Exercises 4.4-1, 4.4-2"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"2 - e^{\tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A decreasing exponential whose slope grows in magnitude by a factor $e^{10}$ across the wide interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -79,3 +55,25 @@ class Epperson2013Example31(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": -5.0, "b": 5.0, "c_scale": 10.0}, expected=(-5.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Example31Presentation(FormulaPresentation, formula=Epperson2013Example31):
+    """This class declares what a reader sees of `Epperson2013Example31`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = (
+        "Examples 3.1, 3.2, 3.7, 3.17; Tables 3.13, 3.17; Exercises 3.5-5, 3.9-12, 3.11-13, 3.11-14; Tables"
+        " 4.13, 4.14; Exercises 4.4-1, 4.4-2"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"2 - e^{\tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A decreasing exponential whose slope grows in magnitude by a factor $e^{10}$ across the wide interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

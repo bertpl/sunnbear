@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-6(a); 2.3-11(a)`` in the surve
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise216A(Formula):
@@ -24,18 +19,7 @@ class BurdenFairesBurden2016Exercise216A(Formula):
 
     number = (1, 4, 7, 15)
     name = "Exercise 2.1-6(a)"
-    params = ()
-    location_in_publication = "Exercises 2.1-6(a), 2.3-11(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"3 \tmp{u} - e^{\tmp{u}}",
-        interval="[1, 2]",
-        summary=(
-            r"A concave function with 1 simple root on the interval and a nearly flat maximum 0.41 below that root, at "
-            r"$\x = \ln(3) + \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class BurdenFairesBurden2016Exercise216A(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=0.2923488819368362),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise216APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise216A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise216A`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.1-6(a), 2.3-11(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"3 \tmp{u} - e^{\tmp{u}}"
+    interval = "[1, 2]"
+    summary = (
+        r"A concave function with 1 simple root on the interval and a nearly flat maximum 0.41 below that root, at "
+        r"$\x = \ln(3) + \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

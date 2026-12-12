@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``p13`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP13(Formula):
@@ -27,23 +20,7 @@ class Burkardt2016ProblemP13(Formula):
 
     number = (1, 3, 1, 13)
     name = "Problem p13"
-    params = (
-        FormulaParam("m", latex_symbol="m", meaning="The line's slope."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\param{m} \left(\tmp{u} - 100\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A line so flat that its values stay below $10^{-9}$ in magnitude within 100 of its root, referred to in "
-            'the source as "Lazy Boy".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("m", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, a: float, b: float, c_scale: float) -> float:
@@ -96,3 +73,26 @@ class Burkardt2016ProblemP13(Formula):
             expected=(-100000000000.0, 100000000.0),
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP13Presentation(FormulaPresentation, formula=Burkardt2016ProblemP13):
+    """This class declares what a reader sees of `Burkardt2016ProblemP13`."""
+
+    param_presentations = (
+        ParamPresentation("m", latex_symbol="m", meaning="The line's slope."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p13"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\param{m} \left(\tmp{u} - 100\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A line so flat that its values stay below $10^{-9}$ in magnitude within 100 of its root, referred to in "
+        'the source as "Lazy Boy".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

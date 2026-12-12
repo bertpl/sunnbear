@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class CantorFunction(Formula):
@@ -49,55 +47,7 @@ class CantorFunction(Formula):
 
     number = (2, 8, 4)
     name = "Cantor function"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The number of steps of the construction."),
-        FormulaParam(
-            "y0",
-            latex_symbol="y_0",
-            meaning="The reference value of the level: 0, or the value of a plateau.",
-        ),
-        FormulaParam("d", latex_symbol="d", meaning=r"The level's distance above $\param{y0}$."),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{t}_k", r"\lfloor 3^k \tmp{u} \rfloor - 3 \lfloor 3^{k - 1} \tmp{u} \rfloor"),
-            (r"\tmp{N}", r"\min(\{k \le \param{n} : \tmp{t}_k = 1\} \cup \{\param{n} + 1\})"),
-        ),
-        expression=(
-            r"\lfloor \tmp{u} \rfloor + \sum_{k=1}^{\tmp{N} - 1} \frac{\tmp{t}_k}{2^{k + 1}} + "
-            r"\begin{cases} "
-            r"2^{-\tmp{N}} & \text{if } \tmp{N} \le \param{n} \\ "
-            r"2^{-\param{n}} (3^{\param{n}} \tmp{u} - \lfloor 3^{\param{n}} \tmp{u} \rfloor) & \text{otherwise} "
-            r"\end{cases} - \param{y0} - \param{d}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"The Cantor function after $\param{n}$ steps of its construction, minus a level: increasing, constant "
-            "on each middle third removed in those steps and linear between them, with 1 root on a linear piece."
-        ),
-        notes=(
-            (
-                "The formula takes no level that is the value of a plateau: $f$ is then 0 on the whole plateau, and a "
-                "tiny linear term would have to pick an x-value of the plateau as the root, a choice that would decide "
-                r"how hard the test problem is. $\param{y0}$ is 0 or the value of a plateau, and the level "
-                r"$\param{y0} + \param{d}$ lies $\param{d}$ above it."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            (
-                r"$\param{y0} \ge 0$ and $2^{\param{n}} \param{y0}$ is an integer, so that $\param{y0}$ is 0 or the "
-                "value of a plateau"
-            ),
-            r"$\param{d} > 0$ and $\param{y0} + \param{d} \le \frac{1}{2}$",
-            (
-                r"$2^{\param{n}} \param{d}$ is not an integer, so that the level $\param{y0} + \param{d}$ is not the "
-                "value of a plateau"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "y0", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, y0: float, d: float) -> float:
@@ -247,3 +197,58 @@ class CantorFunction(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "y0": 0.25, "d": 0.125}),  # 3/8 is a plateau's value at n = 3
         FormulaTestCase.interval_bounds(params={"n": 25.0, "y0": 0.0, "d": 0.3}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class CantorFunctionPresentation(FormulaPresentation, formula=CantorFunction):
+    """This class declares what a reader sees of `CantorFunction`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n", meaning="The number of steps of the construction."),
+        ParamPresentation(
+            "y0",
+            latex_symbol="y_0",
+            meaning="The reference value of the level: 0, or the value of a plateau.",
+        ),
+        ParamPresentation("d", latex_symbol="d", meaning=r"The level's distance above $\param{y0}$."),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{t}_k", r"\lfloor 3^k \tmp{u} \rfloor - 3 \lfloor 3^{k - 1} \tmp{u} \rfloor"),
+        (r"\tmp{N}", r"\min(\{k \le \param{n} : \tmp{t}_k = 1\} \cup \{\param{n} + 1\})"),
+    )
+    expression = (
+        r"\lfloor \tmp{u} \rfloor + \sum_{k=1}^{\tmp{N} - 1} \frac{\tmp{t}_k}{2^{k + 1}} + "
+        r"\begin{cases} "
+        r"2^{-\tmp{N}} & \text{if } \tmp{N} \le \param{n} \\ "
+        r"2^{-\param{n}} (3^{\param{n}} \tmp{u} - \lfloor 3^{\param{n}} \tmp{u} \rfloor) & \text{otherwise} "
+        r"\end{cases} - \param{y0} - \param{d}"
+    )
+    interval = "[0, 1]"
+    summary = (
+        r"The Cantor function after $\param{n}$ steps of its construction, minus a level: increasing, constant "
+        "on each middle third removed in those steps and linear between them, with 1 root on a linear piece."
+    )
+    notes = (
+        (
+            "The formula takes no level that is the value of a plateau: $f$ is then 0 on the whole plateau, and a "
+            "tiny linear term would have to pick an x-value of the plateau as the root, a choice that would decide "
+            r"how hard the test problem is. $\param{y0}$ is 0 or the value of a plateau, and the level "
+            r"$\param{y0} + \param{d}$ lies $\param{d}$ above it."
+        ),
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        (
+            r"$\param{y0} \ge 0$ and $2^{\param{n}} \param{y0}$ is an integer, so that $\param{y0}$ is 0 or the "
+            "value of a plateau"
+        ),
+        r"$\param{d} > 0$ and $\param{y0} + \param{d} \le \frac{1}{2}$",
+        (
+            r"$2^{\param{n}} \param{d}$ is not an integer, so that the level $\param{y0} + \param{d}$ is not the "
+            "value of a plateau"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -4,15 +4,8 @@ The formula comes from the row with the key ``§3.2 (p. 100), Fig. 3.4, Table 3.
 of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Epperson2013Table33(Formula):
@@ -27,21 +20,7 @@ class Epperson2013Table33(Formula):
 
     number = (1, 4, 5, 15)
     name = "Table 3.3"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§3.2 (p. 100), Fig. 3.4, Table 3.3; Example 3.19, Table 3.16"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\frac{20 \tmp{u} - 1}{19 \tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A hyperbola with 1 simple root, and on $[-0.2, 0.2]$ also a pole, where the function changes sign as well."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -76,3 +55,24 @@ class Epperson2013Table33(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.01, "b": 1.0, "c_scale": 1.0}, expected=(0.01, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": -0.2, "b": 0.2, "c_scale": 1.0}, expected=(-0.2, 0.2)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Table33Presentation(FormulaPresentation, formula=Epperson2013Table33):
+    """This class declares what a reader sees of `Epperson2013Table33`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§3.2 (p. 100), Fig. 3.4, Table 3.3; Example 3.19, Table 3.16"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{20 \tmp{u} - 1}{19 \tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A hyperbola with 1 simple root, and on $[-0.2, 0.2]$ also a pole, where the function changes sign as well."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

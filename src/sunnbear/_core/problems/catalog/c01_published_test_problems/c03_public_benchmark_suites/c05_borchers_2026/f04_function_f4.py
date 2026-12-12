@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f4`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF4(Formula):
@@ -25,18 +20,7 @@ class Borchers2026FunctionF4(Formula):
 
     number = (1, 3, 5, 4)
     name = "Function f4"
-    params = ()
-    location_in_publication = "§5.6, f4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \left(\frac{\tmp{u}}{e^{9}} - e^{- 9 \tmp{u}}\right) + 1",
-        interval="[-0.5, 0.7]",
-        summary=(
-            "An exponential plus a negligible linear term, with 1 root, steep toward the lower bound and nearly flat at"
-            " about 1 from 0.5 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class Borchers2026FunctionF4(Formula):
         FormulaTestCase.value(params={}, x=-0.14, c=0.3, expected=-103.9147604988257),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.5, 0.7)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF4Presentation(FormulaPresentation, formula=Borchers2026FunctionF4):
+    """This class declares what a reader sees of `Borchers2026FunctionF4`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \left(\frac{\tmp{u}}{e^{9}} - e^{- 9 \tmp{u}}\right) + 1"
+    interval = "[-0.5, 0.7]"
+    summary = (
+        "An exponential plus a negligible linear term, with 1 root, steep toward the lower bound and nearly flat at"
+        " about 1 from 0.5 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

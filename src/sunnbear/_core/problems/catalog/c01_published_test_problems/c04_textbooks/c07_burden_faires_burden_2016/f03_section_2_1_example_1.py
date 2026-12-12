@@ -4,13 +4,8 @@ The formula comes from the row with the key ``§2.1 Ex. 1, 2; Table 2.1; §2.2 I
 (p. 84); §2.5 Ill. (p. 89), Table 2.11`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Section21Example1(Formula):
@@ -30,21 +25,7 @@ class BurdenFairesBurden2016Section21Example1(Formula):
 
     number = (1, 4, 7, 3)
     name = "Section 2.1, example 1"
-    params = ()
-    location_in_publication = (
-        "§2.1 Examples 1, 2; Table 2.1; §2.2 Ill. (pp. 60, 62–63), Table 2.2; §2.4 Ill. (p. 84); §2.5 Ill."
-        " (p. 89), Table 2.11"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} + 4 \tmp{u}^{2} - 10",
-        interval="[1, 2]",
-        summary=(
-            "A cubic, increasing and convex on the interval, with only 1 real root, because the cubic's local maximum "
-            "is $-0.52$, just below 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -65,3 +46,26 @@ class BurdenFairesBurden2016Section21Example1(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-4.4323749999999995),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Section21Example1Presentation(
+    FormulaPresentation, formula=BurdenFairesBurden2016Section21Example1
+):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Section21Example1`."""
+
+    param_presentations = ()
+    location_in_publication = (
+        "§2.1 Examples 1, 2; Table 2.1; §2.2 Ill. (pp. 60, 62–63), Table 2.2; §2.4 Ill. (p. 84); §2.5 Ill."
+        " (p. 89), Table 2.11"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} + 4 \tmp{u}^{2} - 10"
+    interval = "[1, 2]"
+    summary = (
+        "A cubic, increasing and convex on the interval, with only 1 real root, because the cubic's local maximum "
+        "is $-0.52$, just below 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

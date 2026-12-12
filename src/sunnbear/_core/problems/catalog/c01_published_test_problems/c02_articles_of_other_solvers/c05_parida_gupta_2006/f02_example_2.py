@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ParidaGupta2006Example2(Formula):
@@ -22,18 +17,7 @@ class ParidaGupta2006Example2(Formula):
 
     number = (1, 2, 5, 2)
     name = "Example 2"
-    params = ()
-    location_in_publication = "Example 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"3 \tmp{u}^{2} - 11.12 \tmp{u} + 9.1389",
-        interval="[-30, 2]",
-        summary=(
-            "A parabola whose 2 roots lie 1.25 apart near the upper bound of a wide interval, with only the lower root "
-            "on the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class ParidaGupta2006Example2(Formula):
         FormulaTestCase.value(params={}, x=-20.4, c=0.08, expected=2744.6268999999998),
         FormulaTestCase.interval_bounds(params={}, expected=(-30.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ParidaGupta2006Example2Presentation(FormulaPresentation, formula=ParidaGupta2006Example2):
+    """This class declares what a reader sees of `ParidaGupta2006Example2`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 2"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"3 \tmp{u}^{2} - 11.12 \tmp{u} + 9.1389"
+    interval = "[-30, 2]"
+    summary = (
+        "A parabola whose 2 roots lie 1.25 apart near the upper bound of a wide interval, with only the lower root "
+        "on the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

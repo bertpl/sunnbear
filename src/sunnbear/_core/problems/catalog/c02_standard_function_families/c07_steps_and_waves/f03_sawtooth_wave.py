@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SawtoothWave(Formula):
@@ -36,20 +34,7 @@ class SawtoothWave(Formula):
 
     number = (2, 7, 3)
     name = "Sawtooth wave"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning=r"The number of teeth on each side of the root at $\x = \c$."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \left\lfloor \tmp{u} + \frac{1}{2} \right\rfloor",
-        interval=r"\left[-\left(\param{n} + \frac{1}{4}\right), \param{n} + \frac{1}{4}\right]",
-        summary=(
-            "The sawtooth wave, with many roots on ramps of slope 1 and, between them, as many jumps at which the sign "
-            "changes without a root."
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -88,3 +73,23 @@ class SawtoothWave(Formula):
         FormulaTestCase.invalid(params={"n": 1.5}),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(-2.25, 2.25)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SawtoothWavePresentation(FormulaPresentation, formula=SawtoothWave):
+    """This class declares what a reader sees of `SawtoothWave`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n", meaning=r"The number of teeth on each side of the root at $\x = \c$."),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \left\lfloor \tmp{u} + \frac{1}{2} \right\rfloor"
+    interval = r"\left[-\left(\param{n} + \frac{1}{4}\right), \param{n} + \frac{1}{4}\right]"
+    summary = (
+        "The sawtooth wave, with many roots on ramps of slope 1 and, between them, as many jumps at which the sign "
+        "changes without a root."
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -2,16 +2,12 @@ import math
 
 import pytest
 
-from sunnbear._core.problems.core import (
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
     EffectOfC,
-    Formula,
-    FormulaParam,
-    FormulaTestCase,
+    FormulaPresentationRegistry,
     OtherEffectOfC,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
     ScalesX,
     ShiftsOrStretchesX,
     ShiftsXOrY,
@@ -19,6 +15,7 @@ from sunnbear._core.problems.core import (
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
+from tests.problems.helpers.presentations import define_presentation
 
 # ==================================================================================================
 #  The ways of applying c
@@ -110,31 +107,33 @@ def test_an_amount_that_names_parameters_of_the_formula_passes_the_check():
     ],
 )
 def test_an_amount_must_name_parameters_of_the_formula(isolated_formula_registry, amount, match):
-    """Defining a formula whose shift's amount names a parameter that it does not declare, or takes ``*args``, raises
-    `ValueError`."""
+    """Defining a presentation raises `ValueError` where the function that gives its shift's amount names a parameter
+    that the formula does not declare, or takes ``*args``."""
+
+    # --- arrange ----------------------
+    class ShiftedLine(Formula):
+        """This formula is the line ``x - c/n``."""
+
+        number = (99, 902)
+        name = "Shifted line"
+        param_names = ("n",)
+
+        @staticmethod
+        def parametrized_fun(x: float, c: float, n: float) -> float:
+            """Return ``x - c/n``."""
+            return x - c / n
+
+        def interval_bounds(self, n: float) -> tuple[float, float]:
+            """Return the interval ``[-1, 1]``."""
+            return (-1.0, 1.0)
+
+        def recipes(self) -> tuple[ParamRecipe, ...]:
+            """Return the single value ``n = 1``."""
+            return (ParamProductGrid(axes=(ParamAxis("n", 1.0, 1.0, 1.0),)),)
+
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=match):
-
-        class _BadShift(Formula):
-            """This formula's shift's amount names parameters that the formula does not declare."""
-
-            number = (99, 902)
-            name = "Bad shift"
-            params = (FormulaParam("n"),)
-            effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=amount)
-
-            @staticmethod
-            def parametrized_fun(x: float, c: float, n: float) -> float:
-                """Return ``x - c/n``."""
-                return x - c / n
-
-            def interval_bounds(self, n: float) -> tuple[float, float]:
-                """Return the interval ``[-1, 1]``."""
-                return (-1.0, 1.0)
-
-            def recipes(self) -> tuple[ParamRecipe, ...]:
-                """Return the single value ``n = 1``."""
-                return (ParamProductGrid(axes=(ParamAxis("n", 1.0, 1.0, 1.0),)),)
+        define_presentation(ShiftedLine, effect_of_c=ShiftsXOrY(x_shift_per_unit_of_c=amount))
 
 
 # ==================================================================================================
@@ -193,9 +192,8 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
 
             number = (99, 901)
             name = "Moved bump"
-            params = (FormulaParam("r"),)
+            param_names = ("r",)
             jit = False
-            effect_of_c = declared_effect_of_c
 
             @staticmethod
             def parametrized_fun(x: float, c: float, r: float) -> float:
@@ -218,6 +216,7 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
 
             test_cases = (FormulaTestCase.value(params={"r": 0.3}, x=0.3, c=0.0, expected=0.0),)
 
+        define_presentation(MovedBump, effect_of_c=declared_effect_of_c)
         return MovedBump
 
 
@@ -239,7 +238,8 @@ def test_check_accepts_only_the_declared_way(formula_cls, effect_of_c):
     candidate = formula_cls().build_all_candidates()[-1]
 
     # --- act / assert -----------------
-    assert follows_effect_of_c(candidate, effect_of_c) == _is_same_way(effect_of_c, formula_cls.effect_of_c)
+    declared_effect_of_c = FormulaPresentationRegistry.presentation_of(candidate.formula).effect_of_c
+    assert follows_effect_of_c(candidate, effect_of_c) == _is_same_way(effect_of_c, declared_effect_of_c)
 
 
 @pytest.mark.parametrize(
@@ -295,7 +295,6 @@ def test_check_of_shifts_judges_a_shift_along_x(isolated_formula_registry, x_shi
         number = (99, 903)
         name = "Shifted bump"
         jit = False
-        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
         @staticmethod
         def parametrized_fun(x: float, c: float) -> float:
@@ -334,7 +333,6 @@ def test_check_of_shifts_accepts_a_step_whose_shifted_x_rounds_differently(isola
         number = (99, 904)
         name = "Shifted step"
         jit = False
-        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1 / 3)
 
         @staticmethod
         def parametrized_fun(x: float, c: float) -> float:
@@ -373,7 +371,6 @@ def test_check_of_shifts_rejects_a_wrong_shift_of_a_periodic_function(
         number = (99, 907)
         name = "Shifted sawtooth"
         jit = False
-        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
         @staticmethod
         def parametrized_fun(x: float, c: float) -> float:

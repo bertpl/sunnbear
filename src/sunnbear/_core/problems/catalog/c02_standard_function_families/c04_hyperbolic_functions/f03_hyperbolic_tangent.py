@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 # Up to this ``d``, `HyperbolicTangent.parametrized_fun` computes ``1 + tanh(x - c)`` from ``exp(2*(x - c))``
 # for ``x < c``, where the root lies in the lower tail of ``tanh``. Above it, ``tanh(x - c) + (1 - d)`` is accurate
@@ -44,37 +42,7 @@ class HyperbolicTangent(Formula):
 
     number = (2, 4, 3)
     name = "Hyperbolic tangent"
-    params = (
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam(
-            "d", latex_symbol="d", meaning=r"The height of $\tanh$ above its lower asymptote, $-1$, at the root."
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{2 e^{2 \tmp{u}}}{1 + e^{2 \tmp{u}}} - \param{d} "
-            r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
-            r"\tanh(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[-\param{b}, \param{b}]",
-        summary=(
-            "The hyperbolic tangent, a smooth step much narrower than a wide interval, with the root in the step or far"
-            " out in the step's lower tail."
-        ),
-        notes=(
-            r"Both cases equal $$1 + \tanh(\x - \c) - \param{d};$$ the first keeps full precision next to a root in "
-            r"the lower tail of $\tanh$.",
-        ),
-        param_conditions=(
-            r"$\param{b} > 0$",
-            r"$0 < \param{d} < 2$",
-            r"$|\param{d} - 1| < \tanh(\param{b})$, so that the root lies inside the interval",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("b", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float, d: float) -> float:
@@ -151,3 +119,40 @@ class HyperbolicTangent(Formula):
         FormulaTestCase.invalid(params={"b": 1.0, "d": 0.1}),  # tanh(1) is about 0.76, so the root lies below -1
         FormulaTestCase.interval_bounds(params={"b": 32.0, "d": 0.5}, expected=(-32.0, 32.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HyperbolicTangentPresentation(FormulaPresentation, formula=HyperbolicTangent):
+    """This class declares what a reader sees of `HyperbolicTangent`."""
+
+    param_presentations = (
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation(
+            "d", latex_symbol="d", meaning=r"The height of $\tanh$ above its lower asymptote, $-1$, at the root."
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{2 e^{2 \tmp{u}}}{1 + e^{2 \tmp{u}}} - \param{d} "
+        r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
+        r"\tanh(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "The hyperbolic tangent, a smooth step much narrower than a wide interval, with the root in the step or far"
+        " out in the step's lower tail."
+    )
+    notes = (
+        r"Both cases equal $$1 + \tanh(\x - \c) - \param{d};$$ the first keeps full precision next to a root in "
+        r"the lower tail of $\tanh$.",
+    )
+    param_conditions = (
+        r"$\param{b} > 0$",
+        r"$0 < \param{d} < 2$",
+        r"$|\param{d} - 1| < \tanh(\param{b})$, so that the root lies inside the interval",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

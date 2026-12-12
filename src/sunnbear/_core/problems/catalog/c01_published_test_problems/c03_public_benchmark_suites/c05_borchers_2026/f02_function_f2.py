@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF2(Formula):
@@ -22,18 +17,7 @@ class Borchers2026FunctionF2(Formula):
 
     number = (1, 3, 5, 2)
     name = "Function f2"
-    params = ()
-    location_in_publication = "§5.6, f2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"11 \tmp{u}^{11} - 1",
-        interval="[0.4, 1.6]",
-        summary=(
-            "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ on the interval "
-            "more than 0.28 below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Borchers2026FunctionF2(Formula):
         FormulaTestCase.value(params={}, x=0.76, c=0.3, expected=-0.9978535101773714),
         FormulaTestCase.interval_bounds(params={}, expected=(0.4, 1.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF2Presentation(FormulaPresentation, formula=Borchers2026FunctionF2):
+    """This class declares what a reader sees of `Borchers2026FunctionF2`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"11 \tmp{u}^{11} - 1"
+    interval = "[0.4, 1.6]"
+    summary = (
+        "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ on the interval "
+        "more than 0.28 below that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

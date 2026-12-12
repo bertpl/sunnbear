@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``21`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem21(Formula):
@@ -20,15 +15,7 @@ class Ellithy2026Problem21(Formula):
 
     number = (1, 2, 18, 6)
     name = "Problem 21"
-    params = ()
-    location_in_publication = "dataset.json, problem 21"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u}^{2} - 4\right) \left(\tmp{u} + 1.5\right) \left(\tmp{u} - 0.5\right)",
-        interval="[0, 2]",
-        summary="A quartic that dips below 0 between a simple root and a second simple root 1.5 above it.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Ellithy2026Problem21(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=2.5536000000000003),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem21Presentation(FormulaPresentation, formula=Ellithy2026Problem21):
+    """This class declares what a reader sees of `Ellithy2026Problem21`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 21"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u}^{2} - 4\right) \left(\tmp{u} + 1.5\right) \left(\tmp{u} - 0.5\right)"
+    interval = "[0, 2]"
+    summary = "A quartic that dips below 0 between a simple root and a second simple root 1.5 above it."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

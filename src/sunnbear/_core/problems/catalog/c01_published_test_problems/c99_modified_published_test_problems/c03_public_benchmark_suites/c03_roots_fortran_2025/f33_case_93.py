@@ -3,13 +3,8 @@
 A change of formula f1.3.3.33 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRootsFortran2025Case93(Formula):
@@ -29,21 +24,7 @@ class ModifiedRootsFortran2025Case93(Formula):
 
     number = (1, 99, 3, 3, 33)
     name = "Case 93"
-    params = ()
-    location_in_publication = "root_tests.f90, case 93–94"
-    presentation = FormulaPresentation(
-        expression=r"\left(\x - 10\right) \x + 23 - \x^{0.4} + \c",
-        interval="[0, 6]",
-        summary=r"A quadratic minus $\x^{0.4}$, with 1 root and an infinite slope at the lower bound.",
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                r"problem, because a shift along x by any $\c > 0$ evaluates $\x^{0.4}$ left of 0, where "
-                "it is not real."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -62,3 +43,24 @@ class ModifiedRootsFortran2025Case93(Formula):
         FormulaTestCase.value(params={}, x=1.8, c=0.25, expected=7.22494618097175),
         FormulaTestCase.value(params={}, x=0.0, c=-0.25, expected=22.75),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRootsFortran2025Case93Presentation(FormulaPresentation, formula=ModifiedRootsFortran2025Case93):
+    """This class declares what a reader sees of `ModifiedRootsFortran2025Case93`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 93–94"
+    expression = r"\left(\x - 10\right) \x + 23 - \x^{0.4} + \c"
+    interval = "[0, 6]"
+    summary = r"A quadratic minus $\x^{0.4}$, with 1 root and an infinite slope at the lower bound."
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            r"problem, because a shift along x by any $\c > 0$ evaluates $\x^{0.4}$ left of 0, where "
+            "it is not real."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``155–157`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case155(Formula):
@@ -25,21 +18,7 @@ class RootsFortran2025Case155(Formula):
 
     number = (1, 3, 3, 44)
     name = "Case 155"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 155–157"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(\tmp{u}^{2} - \tmp{u} - 6\right) \left(\tmp{u}^{2} - 3 \tmp{u} + 2\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A quartic with 4 simple roots, the upper 3 of them 1 apart, and 1 of those 3 on each published interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -72,3 +51,22 @@ class RootsFortran2025Case155(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1.001, "b": 2.001, "c_scale": 1.0}, expected=(1.001, 2.001)),
         FormulaTestCase.interval_bounds(params={"a": 2.5, "b": 10.0, "c_scale": 10.0}, expected=(2.5, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case155Presentation(FormulaPresentation, formula=RootsFortran2025Case155):
+    """This class declares what a reader sees of `RootsFortran2025Case155`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 155–157"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\tmp{u}^{2} - \tmp{u} - 6\right) \left(\tmp{u}^{2} - 3 \tmp{u} + 2\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A quartic with 4 simple roots, the upper 3 of them 1 apart, and 1 of those 3 on each published interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

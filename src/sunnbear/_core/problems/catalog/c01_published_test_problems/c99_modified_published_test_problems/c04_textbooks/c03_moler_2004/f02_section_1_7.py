@@ -3,13 +3,8 @@
 A change of formula f1.4.3.2 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedMoler2004Section17(Formula):
@@ -39,27 +34,7 @@ class ModifiedMoler2004Section17(Formula):
 
     number = (1, 99, 4, 3, 2)
     name = "Section 1.7"
-    params = ()
-    location_in_publication = "§1.7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.01 \c"),),
-        expression=r"\left(\tmp{u} - 1\right)^{7}",
-        interval="[0.988, 1.012]",
-        summary=r"A 7th power, below $5 \cdot 10^{-12}$ in magnitude over the whole interval.",
-        notes=(
-            (
-                r"The expression equals the published function, $$\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 "
-                r"\tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 \tmp{u}^{2} + 7 \tmp{u} - 1,$$ "
-                "without the cancellation that makes the published function exactly 0 at many x-values "
-                "across the interval."
-            ),
-            (
-                "This changes what the test problem tests: the source plots the published function on the "
-                "interval to show its rounding error, which the expression does not have."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -86,3 +61,30 @@ class ModifiedMoler2004Section17(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(0.988, 1.012)),
         FormulaTestCase.value(params={}, x=0.9952, c=0.6, expected=-1.7138242687795553e-14, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Section17Presentation(FormulaPresentation, formula=ModifiedMoler2004Section17):
+    """This class declares what a reader sees of `ModifiedMoler2004Section17`."""
+
+    param_presentations = ()
+    location_in_publication = "§1.7"
+    definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
+    expression = r"\left(\tmp{u} - 1\right)^{7}"
+    interval = "[0.988, 1.012]"
+    summary = r"A 7th power, below $5 \cdot 10^{-12}$ in magnitude over the whole interval."
+    notes = (
+        (
+            r"The expression equals the published function, $$\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 "
+            r"\tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 \tmp{u}^{2} + 7 \tmp{u} - 1,$$ "
+            "without the cancellation that makes the published function exactly 0 at many x-values "
+            "across the interval."
+        ),
+        (
+            "This changes what the test problem tests: the source plots the published function on the "
+            "interval to show its rounding error, which the expression does not have."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)

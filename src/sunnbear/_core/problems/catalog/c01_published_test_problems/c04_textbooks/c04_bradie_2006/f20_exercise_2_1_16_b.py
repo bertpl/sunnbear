@@ -4,13 +4,8 @@ The formula comes from the row with the key ``2.1-16(b); 2.2-11(b); 2.3-15; 2.4-
 published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2116B(Formula):
@@ -24,15 +19,7 @@ class Bradie2006Exercise2116B(Formula):
 
     number = (1, 4, 4, 20)
     name = "Exercise 2.1-16(b)"
-    params = ()
-    location_in_publication = "Exercises 2.1-16(b), 2.2-11(b), 2.3-15, 2.4-14(b), 2.5-18(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - \tmp{u}^{2} - 10 \tmp{u} + 7",
-        interval="[0, 1]",
-        summary="A cubic that decreases across the interval, which holds 1 of the cubic's 3 real roots.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Bradie2006Exercise2116B(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=6.497625),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2116BPresentation(FormulaPresentation, formula=Bradie2006Exercise2116B):
+    """This class declares what a reader sees of `Bradie2006Exercise2116B`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.1-16(b), 2.2-11(b), 2.3-15, 2.4-14(b), 2.5-18(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - \tmp{u}^{2} - 10 \tmp{u} + 7"
+    interval = "[0, 1]"
+    summary = "A cubic that decreases across the interval, which holds 1 of the cubic's 3 real roots."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

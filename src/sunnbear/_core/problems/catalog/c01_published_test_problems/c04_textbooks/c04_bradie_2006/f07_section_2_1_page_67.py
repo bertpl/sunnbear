@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§2.1 (p. 67); 2.1-19; 2.5-20`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Bradie2006Section21Page67(Formula):
@@ -33,33 +26,7 @@ class Bradie2006Section21Page67(Formula):
 
     number = (1, 4, 4, 7)
     name = "Section 2.1 (page 67)"
-    params = (
-        FormulaParam("P", latex_symbol="P", meaning="The initial investment."),
-        FormulaParam("d", latex_symbol="d", meaning="The deposit at the end of each month."),
-        FormulaParam("A", latex_symbol="A", meaning="The target balance after 3 years."),
-    )
-    location_in_publication = "§2.1 (p. 67); Exercises 2.1-19, 2.5-20"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 0.1 \c"),
-            (r"\tmp{g}", r"\left(1 + \frac{\tmp{u}}{12}\right)^{36}"),
-        ),
-        expression=(
-            r"\begin{cases} "
-            r"\param{P} + 36 \param{d} - \param{A} & \text{if } \tmp{u} = 0 \\ "
-            r"\param{P} \tmp{g} + \param{d} \frac{\tmp{g} - 1}{\tmp{u}/12} "
-            r"- \param{A} "
-            r"& \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0.01, 0.1]",
-        summary=(
-            "A savings balance minus a goal as a slightly convex function of the annual interest rate, with 1 simple "
-            "root on the interval."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $r$, the annual interest rate.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ("P", "d", "A")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, P: float, d: float, A: float) -> float:
@@ -138,3 +105,36 @@ class Bradie2006Section21Page67(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"P": 13500.0, "d": 250.0, "A": 25000.0}, expected=(0.01, 0.1)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Section21Page67Presentation(FormulaPresentation, formula=Bradie2006Section21Page67):
+    """This class declares what a reader sees of `Bradie2006Section21Page67`."""
+
+    param_presentations = (
+        ParamPresentation("P", latex_symbol="P", meaning="The initial investment."),
+        ParamPresentation("d", latex_symbol="d", meaning="The deposit at the end of each month."),
+        ParamPresentation("A", latex_symbol="A", meaning="The target balance after 3 years."),
+    )
+    location_in_publication = "§2.1 (p. 67); Exercises 2.1-19, 2.5-20"
+    definitions = (
+        (r"\tmp{u}", r"\x - 0.1 \c"),
+        (r"\tmp{g}", r"\left(1 + \frac{\tmp{u}}{12}\right)^{36}"),
+    )
+    expression = (
+        r"\begin{cases} "
+        r"\param{P} + 36 \param{d} - \param{A} & \text{if } \tmp{u} = 0 \\ "
+        r"\param{P} \tmp{g} + \param{d} \frac{\tmp{g} - 1}{\tmp{u}/12} "
+        r"- \param{A} "
+        r"& \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0.01, 0.1]"
+    summary = (
+        "A savings balance minus a goal as a slightly convex function of the annual interest rate, with 1 simple "
+        "root on the interval."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $r$, the annual interest rate.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

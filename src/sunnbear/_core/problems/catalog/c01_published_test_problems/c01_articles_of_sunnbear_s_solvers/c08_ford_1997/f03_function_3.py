@@ -5,15 +5,8 @@ The formula comes from the row with the key ``3`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ford1997Function3(Formula):
@@ -27,22 +20,7 @@ class Ford1997Function3(Formula):
 
     number = (1, 1, 8, 3)
     name = "Function 3"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section “Numerical Tests”, function 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\frac{e^{\frac{21000}{\tmp{u}}}}{1.11 \cdot 10^{11} \tmp{u}^{2}} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A decreasing function with 1 root, above $6 \cdot 10^{9}$ at 200 below that root and within $10^{-3}$ of "
-            r"$-1$ from 115 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -81,3 +59,25 @@ class Ford1997Function3(Formula):
         FormulaTestCase.interval_bounds(params={"a": 400.0, "b": 600.0, "c_scale": 100.0}, expected=(400.0, 600.0)),
         FormulaTestCase.interval_bounds(params={"a": 350.0, "b": 850.0, "c_scale": 1000.0}, expected=(350.0, 850.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ford1997Function3Presentation(FormulaPresentation, formula=Ford1997Function3):
+    """This class declares what a reader sees of `Ford1997Function3`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section “Numerical Tests”, function 3"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{e^{\frac{21000}{\tmp{u}}}}{1.11 \cdot 10^{11} \tmp{u}^{2}} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A decreasing function with 1 root, above $6 \cdot 10^{9}$ at 200 below that root and within $10^{-3}$ of "
+        r"$-1$ from 115 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

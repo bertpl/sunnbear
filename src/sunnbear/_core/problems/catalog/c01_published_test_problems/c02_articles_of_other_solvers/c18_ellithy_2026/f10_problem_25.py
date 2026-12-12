@@ -5,13 +5,8 @@ The formula comes from the row with the key ``25`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem25(Formula):
@@ -22,18 +17,7 @@ class Ellithy2026Problem25(Formula):
 
     number = (1, 2, 18, 10)
     name = "Problem 25"
-    params = ()
-    location_in_publication = "dataset.json, problem 25"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{2} \left|{\sin{\left(\tmp{u} \right)}}\right| - 4.1",
-        interval="[0, 4]",
-        summary=(
-            r"A function that rises to a local maximum only 0.15 below 0, falls to a kink at $\x = \pi + 10 \c$, and "
-            r"then rises through 1 root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Ellithy2026Problem25(Formula):
         FormulaTestCase.value(params={}, x=1.2, c=0.1, expected=-4.092053226768198),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem25Presentation(FormulaPresentation, formula=Ellithy2026Problem25):
+    """This class declares what a reader sees of `Ellithy2026Problem25`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 25"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{2} \left|{\sin{\left(\tmp{u} \right)}}\right| - 4.1"
+    interval = "[0, 4]"
+    summary = (
+        r"A function that rises to a local maximum only 0.15 below 0, falls to a kink at $\x = \pi + 10 \c$, and "
+        r"then rises through 1 root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

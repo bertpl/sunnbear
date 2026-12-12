@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ford1997Function2(Formula):
@@ -25,24 +18,7 @@ class Ford1997Function2(Formula):
 
     number = (1, 1, 8, 2)
     name = "Function 2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section “Numerical Tests”, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\frac{\left(\tmp{u} - 1\right) \prod_{i=1}^{10} \left(\tmp{u}^{2} + \tmp{u} + " r"i\right)}{10^{8}}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A polynomial of degree 21 with 1 real root, within 0.19 of 0 from 2 below that root up to the root, and "
-            "growing steeply above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -92,3 +68,25 @@ class Ford1997Function2(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.5, "b": 1.5, "c_scale": 1.0}, expected=(0.5, 1.5)),
         FormulaTestCase.interval_bounds(params={"a": -5.0, "b": 10.0, "c_scale": 10.0}, expected=(-5.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ford1997Function2Presentation(FormulaPresentation, formula=Ford1997Function2):
+    """This class declares what a reader sees of `Ford1997Function2`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section “Numerical Tests”, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{\left(\tmp{u} - 1\right) \prod_{i=1}^{10} \left(\tmp{u}^{2} + \tmp{u} + " r"i\right)}{10^{8}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A polynomial of degree 21 with 1 real root, within 0.19 of 0 from 2 below that root up to the root, and "
+        "growing steeply above it."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

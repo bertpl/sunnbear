@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``2.1-5(c)`` and ``2.3-6(c)`` in t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise215C(Formula):
@@ -32,23 +25,7 @@ class BurdenFairesBurden2016Exercise215C(Formula):
 
     number = (1, 4, 7, 13)
     name = "Exercise 2.1-5(c)"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercises 2.1-5(c), 2.3-6(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"2 \tmp{u} \cos{\left(2 \tmp{u} \right)} - \left(\tmp{u} - \param{k}\right)^{2}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with 1 simple root on each published interval and, for $\param{k} = -1$, a slope of 0 at $\x ="
-            r" \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -93,3 +70,26 @@ class BurdenFairesBurden2016Exercise215C(Formula):
         FormulaTestCase.interval_bounds(params={"k": 2.0, "a": 2.0, "b": 3.0, "c_scale": 1.0}, expected=(2.0, 3.0)),
         FormulaTestCase.interval_bounds(params={"k": 2.0, "a": 3.0, "b": 4.0, "c_scale": 1.0}, expected=(3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise215CPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise215C):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise215C`."""
+
+    param_presentations = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercises 2.1-5(c), 2.3-6(c)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"2 \tmp{u} \cos{\left(2 \tmp{u} \right)} - \left(\tmp{u} - \param{k}\right)^{2}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with 1 simple root on each published interval and, for $\param{k} = -1$, a slope of 0 at $\x ="
+        r" \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

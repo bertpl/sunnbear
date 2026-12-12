@@ -9,24 +9,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ParamRounding,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe, ParamRounding
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     f_distribution_cdf,
     f_distribution_cdf_complement,
@@ -47,54 +39,7 @@ class FCDF(Formula):
 
     number = (2, 11, 2, 5)
     name = "F CDF"
-    params = (
-        FormulaParam(
-            "nu1",
-            latex_symbol=r"\nu_1",
-            meaning=(
-                r"The numerator's degrees of freedom: next to the support's end $\fn{F}$ rises as "
-                r"$\x^{\param{nu1}/2}$."
-            ),
-        ),
-        FormulaParam(
-            "nu2",
-            latex_symbol=r"\nu_2",
-            meaning=r"The denominator's degrees of freedom: $1 - \fn{F}$ falls as $\x^{-\param{nu2}/2}$.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"I_{\param{nu1} \x / (\param{nu1} \x + \param{nu2})}\left(\frac{\param{nu1}}{2}, "
-                r"\frac{\param{nu2}}{2}\right)",
-            ),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The F distribution's CDF, a rise from 0 to 1 that starts as a power of $\x$ and ends in a power tail, "
-            r"narrowing around 1 as both degrees of freedom grow, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the F distribution, written with the regularized incomplete beta function $I$.",
-            CDF_DIFFERENCE_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and "
-            r"$d_2$; this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
-        ),
-        param_conditions=(
-            r"$\param{nu1} > 0$ and $\param{nu2} > 0$",
-            *CDF_PARAM_CONDITIONS,
-            *CDF_SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("nu1", "nu2", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
@@ -176,3 +121,57 @@ class FCDF(Formula):
             params={"nu1": 2.0, "nu2": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class FCDFPresentation(FormulaPresentation, formula=FCDF):
+    """This class declares what a reader sees of `FCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "nu1",
+            latex_symbol=r"\nu_1",
+            meaning=(
+                r"The numerator's degrees of freedom: next to the support's end $\fn{F}$ rises as "
+                r"$\x^{\param{nu1}/2}$."
+            ),
+        ),
+        ParamPresentation(
+            "nu2",
+            latex_symbol=r"\nu_2",
+            meaning=r"The denominator's degrees of freedom: $1 - \fn{F}$ falls as $\x^{-\param{nu2}/2}$.",
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"I_{\param{nu1} \x / (\param{nu1} \x + \param{nu2})}\left(\frac{\param{nu1}}{2}, "
+            r"\frac{\param{nu2}}{2}\right)",
+        ),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The F distribution's CDF, a rise from 0 to 1 that starts as a power of $\x$ and ends in a power tail, "
+        r"narrowing around 1 as both degrees of freedom grow, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the F distribution, written with the regularized incomplete beta function $I$.",
+        CDF_DIFFERENCE_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and "
+        r"$d_2$; this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
+    )
+    param_conditions = (
+        r"$\param{nu1} > 0$ and $\param{nu2} > 0$",
+        *CDF_PARAM_CONDITIONS,
+        *CDF_SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

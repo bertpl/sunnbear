@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f9`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF9(Formula):
@@ -24,18 +19,7 @@ class Borchers2026FunctionF9(Formula):
 
     number = (1, 3, 5, 9)
     name = "Function f9"
-    params = ()
-    location_in_publication = "§5.6, f9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tan{\left(\tmp{u} \right)} - \tmp{u} - 0.0463025",
-        interval="[-0.9, 1.5]",
-        summary=(
-            r"A tangent minus a line, with 1 root, nearly constant around $\x = \c$ and steep next to the tangent's"
-            r" poles on either side of the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Borchers2026FunctionF9(Formula):
         FormulaTestCase.value(params={}, x=-0.18, c=0.6, expected=-0.25556403687660495),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.9, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF9Presentation(FormulaPresentation, formula=Borchers2026FunctionF9):
+    """This class declares what a reader sees of `Borchers2026FunctionF9`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tan{\left(\tmp{u} \right)} - \tmp{u} - 0.0463025"
+    interval = "[-0.9, 1.5]"
+    summary = (
+        r"A tangent minus a line, with 1 root, nearly constant around $\x = \c$ and steep next to the tangent's"
+        r" poles on either side of the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

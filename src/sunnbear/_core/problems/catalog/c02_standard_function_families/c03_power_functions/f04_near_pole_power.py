@@ -1,14 +1,7 @@
 """This formula is a reciprocal power on an interval that starts near its pole, ``(d/x)^p - 0.5 + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import distance_axis, power_axis
 
@@ -35,21 +28,7 @@ class NearPolePower(Formula):
 
     number = (2, 3, 4)
     name = "Near-pole power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("d", latex_symbol="d"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\left(\frac{\param{d}}{\x}\right)^{\param{p}} - 0.5 + \c",
-        interval=r"[\param{d}, 1]",
-        summary=r"A reciprocal power on an interval that starts near its pole, $\x = 0$.",
-        param_conditions=(
-            r"$\param{p} > 0$",
-            r"$\param{d} > 0$",
-            r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -93,3 +72,24 @@ class NearPolePower(Formula):
         FormulaTestCase.invalid(params={"p": 0.0, "d": 0.1}),
         FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.1}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NearPolePowerPresentation(FormulaPresentation, formula=NearPolePower):
+    """This class declares what a reader sees of `NearPolePower`."""
+
+    param_presentations = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("d", latex_symbol="d"),
+    )
+    expression = r"\left(\frac{\param{d}}{\x}\right)^{\param{p}} - 0.5 + \c"
+    interval = r"[\param{d}, 1]"
+    summary = r"A reciprocal power on an interval that starts near its pole, $\x = 0$."
+    param_conditions = (
+        r"$\param{p} > 0$",
+        r"$\param{d} > 0$",
+        r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

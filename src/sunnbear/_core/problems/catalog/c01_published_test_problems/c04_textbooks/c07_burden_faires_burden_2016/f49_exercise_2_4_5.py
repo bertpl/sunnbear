@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-5`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise245(Formula):
@@ -27,18 +22,7 @@ class BurdenFairesBurden2016Exercise245(Formula):
 
     number = (1, 4, 7, 49)
     name = "Exercise 2.4-5"
-    params = ()
-    location_in_publication = "Exercise 2.4-5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{6 \tmp{u}} + 1.441 e^{2 \tmp{u}} - 2.079 e^{4 \tmp{u}} - 0.333",
-        interval="[-1, 0]",
-        summary=(
-            r"The cube $(e^{2\tmp{u}} - \ln(2))^3$ written out with coefficients rounded to 4 digits, so that the "
-            r"triple root becomes 1 simple root with a slope of 0.002."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +43,21 @@ class BurdenFairesBurden2016Exercise245(Formula):
         FormulaTestCase.value(params={}, x=-0.7, c=0.25, expected=-0.1606344889316799),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise245Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise245):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise245`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.4-5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{6 \tmp{u}} + 1.441 e^{2 \tmp{u}} - 2.079 e^{4 \tmp{u}} - 0.333"
+    interval = "[-1, 0]"
+    summary = (
+        r"The cube $(e^{2\tmp{u}} - \ln(2))^3$ written out with coefficients rounded to 4 digits, so that the "
+        r"triple root becomes 1 simple root with a slope of 0.002."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

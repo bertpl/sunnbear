@@ -1,13 +1,7 @@
 """This formula is a line plus the mean ``O_n(x)`` of ``n`` odd powers from 3, ``m*x + (1 - m)*O_n(x) + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_term_count, slope_recipes, term_count_axis
 
@@ -29,17 +23,7 @@ class LinearPlusSumOfOddPowers(Formula):
 
     number = (2, 1, 4)
     name = "Linear plus sum of odd powers"
-    params = (
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("m", latex_symbol="m", meaning=r"The slope at $\x = 0$."),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\param{m} \x + (1 - \param{m}) \frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k+1} + \c",
-        interval="[-1, 1]",
-        summary=r"A line combined with a sum of odd powers, with 1 root or, for a negative $\param{m}$, up to 3.",
-        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("n", "m")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float) -> float:
@@ -74,3 +58,20 @@ class LinearPlusSumOfOddPowers(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "m": 0.5}),  # a sum of 1 term
         FormulaTestCase.interval_bounds(params={"n": 2.0, "m": 0.5}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LinearPlusSumOfOddPowersPresentation(FormulaPresentation, formula=LinearPlusSumOfOddPowers):
+    """This class declares what a reader sees of `LinearPlusSumOfOddPowers`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("m", latex_symbol="m", meaning=r"The slope at $\x = 0$."),
+    )
+    expression = r"\param{m} \x + (1 - \param{m}) \frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k+1} + \c"
+    interval = "[-1, 1]"
+    summary = r"A line combined with a sum of odd powers, with 1 root or, for a negative $\param{m}$, up to 3."
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

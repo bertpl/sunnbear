@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f86`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF86(Formula):
@@ -23,18 +18,7 @@ class GanchovskiEtAl2026FunctionF86(Formula):
 
     number = (1, 1, 13, 24)
     name = "Function f86"
-    params = ()
-    location_in_publication = "Table 2, f86"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"e^{\tmp{u}} - 1 - \tmp{u} - \frac{\tmp{u}^{2}}{2} - 0.005",
-        interval="[-2, 2]",
-        summary=(
-            r"The exponential minus its Taylor polynomial of degree 2, lowered by 0.005, so that its 1 root lies 0.3 "
-            r"above a stationary inflection at $\x = 10 \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class GanchovskiEtAl2026FunctionF86(Formula):
         FormulaTestCase.value(params={}, x=-0.8, c=0.1, expected=-0.6597011117784135),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF86Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF86):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF86`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f86"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"e^{\tmp{u}} - 1 - \tmp{u} - \frac{\tmp{u}^{2}}{2} - 0.005"
+    interval = "[-2, 2]"
+    summary = (
+        r"The exponential minus its Taylor polynomial of degree 2, lowered by 0.005, so that its 1 root lies 0.3 "
+        r"above a stationary inflection at $\x = 10 \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

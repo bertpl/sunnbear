@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Stage2013Section38(Formula):
@@ -21,20 +16,7 @@ class Stage2013Section38(Formula):
 
     number = (1, 2, 12, 5)
     name = "Section 3.8"
-    params = ()
-    location_in_publication = "§3.8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"|\tmp{u} - 2/3|^{0.5} & \text{if } \tmp{u} \le 2/3 \\ "
-            r"-|\tmp{u} - 2/3|^{0.5} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-10, 10]",
-        summary=r"The signed square root of $2/3 - \tmp{u}$, with an infinite slope at its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +41,23 @@ class Stage2013Section38(Formula):
         FormulaTestCase.value(params={}, x=5.0, c=0.0, expected=-2.0816659994661326),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Stage2013Section38Presentation(FormulaPresentation, formula=Stage2013Section38):
+    """This class declares what a reader sees of `Stage2013Section38`."""
+
+    param_presentations = ()
+    location_in_publication = "§3.8"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"|\tmp{u} - 2/3|^{0.5} & \text{if } \tmp{u} \le 2/3 \\ "
+        r"-|\tmp{u} - 2/3|^{0.5} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-10, 10]"
+    summary = r"The signed square root of $2/3 - \tmp{u}$, with an infinite slope at its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

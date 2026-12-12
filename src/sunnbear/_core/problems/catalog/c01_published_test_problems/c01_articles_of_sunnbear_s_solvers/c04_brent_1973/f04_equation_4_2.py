@@ -5,13 +5,8 @@ The formula comes from the row with the key ``(4.2)`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Brent1973Equation42(Formula):
@@ -27,23 +22,7 @@ class Brent1973Equation42(Formula):
 
     number = (1, 1, 4, 4)
     name = "Equation (4.2)"
-    params = ()
-    location_in_publication = "Section 4, Eq. (4.2)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10^{6} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"e^{\tmp{u}} & \text{if } \tmp{u} > -10^{6} \\ "
-            r"e^{-10^{6}} - (\tmp{u} + 10^{6})^2 & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1001200, 0]",
-        summary=(
-            r"An exponential that underflows to exactly 0 in floating point over nearly all of the interval, continued "
-            r"below $\x = 10^{6} \c - 10^{6}$ by a parabola that opens downward."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000000.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -68,3 +47,26 @@ class Brent1973Equation42(Formula):
         FormulaTestCase.value(params={}, x=-750300.0, c=0.25, expected=-90000.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1001200.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Brent1973Equation42Presentation(FormulaPresentation, formula=Brent1973Equation42):
+    """This class declares what a reader sees of `Brent1973Equation42`."""
+
+    param_presentations = ()
+    location_in_publication = "Section 4, Eq. (4.2)"
+    definitions = ((r"\tmp{u}", r"\x - 10^{6} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"e^{\tmp{u}} & \text{if } \tmp{u} > -10^{6} \\ "
+        r"e^{-10^{6}} - (\tmp{u} + 10^{6})^2 & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1001200, 0]"
+    summary = (
+        r"An exponential that underflows to exactly 0 in floating point over nearly all of the interval, continued "
+        r"below $\x = 10^{6} \c - 10^{6}$ by a parabola that opens downward."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000000.0)

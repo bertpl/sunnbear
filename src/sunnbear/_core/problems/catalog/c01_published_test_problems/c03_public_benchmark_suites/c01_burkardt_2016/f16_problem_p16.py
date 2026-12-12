@@ -5,15 +5,8 @@ The formula comes from the row with the key ``p16`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP16(Formula):
@@ -33,30 +26,7 @@ class Burkardt2016ProblemP16(Formula):
 
     number = (1, 3, 1, 16)
     name = "Problem p16"
-    params = (
-        FormulaParam("e", latex_symbol="e", meaning="The orbit's eccentricity."),
-        FormulaParam("m", latex_symbol="m", meaning="The mean anomaly, in degrees."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p16"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\frac{\pi \left(\tmp{u} - \param{m}\right)}{180} - \param{e} \sin{\left(\frac{\pi "
-            r"\tmp{u}}{180} \right)}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=r"Kepler's equation in degrees, at the eccentricity $\param{e} = 0.8$, flattest 23 below the root.",
-        notes=(
-            (
-                "The source cites 2 books for this equation: Peter Colwell, Solving Kepler's Equation Over Three "
-                "Centuries, Willmann-Bell (1993), and Jean Meeus, Astronomical Algorithms, Willmann-Bell (1991)."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("e", "m", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, e: float, m: float, a: float, b: float, c_scale: float) -> float:
@@ -104,3 +74,33 @@ class Burkardt2016ProblemP16(Formula):
             params={"e": 0.8, "m": 5.0, "a": 0.0, "b": 185.0, "c_scale": 100.0}, expected=(0.0, 185.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP16Presentation(FormulaPresentation, formula=Burkardt2016ProblemP16):
+    """This class declares what a reader sees of `Burkardt2016ProblemP16`."""
+
+    param_presentations = (
+        ParamPresentation("e", latex_symbol="e", meaning="The orbit's eccentricity."),
+        ParamPresentation("m", latex_symbol="m", meaning="The mean anomaly, in degrees."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p16"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\frac{\pi \left(\tmp{u} - \param{m}\right)}{180} - \param{e} \sin{\left(\frac{\pi "
+        r"\tmp{u}}{180} \right)}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"Kepler's equation in degrees, at the eccentricity $\param{e} = 0.8$, flattest 23 below the root."
+    notes = (
+        (
+            "The source cites 2 books for this equation: Peter Colwell, Solving Kepler's Equation Over Three "
+            "Centuries, Willmann-Bell (1993), and Jean Meeus, Astronomical Algorithms, Willmann-Bell (1991)."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

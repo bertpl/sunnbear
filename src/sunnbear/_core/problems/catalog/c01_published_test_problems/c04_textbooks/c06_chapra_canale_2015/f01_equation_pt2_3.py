@@ -6,15 +6,8 @@ The formula comes from the row with the key ``(PT2.3), (PT2.4); Ex. 5.1, 5.3–5
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015EquationPt23(Formula):
@@ -34,33 +27,7 @@ class ChapraCanale2015EquationPt23(Formula):
 
     number = (1, 4, 6, 1)
     name = "Equation (PT2.3)"
-    params = (
-        FormulaParam("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
-        FormulaParam("m", latex_symbol="m", meaning="The parachutist's mass, in kg."),
-        FormulaParam("v", latex_symbol="v", meaning="The target velocity, in m/s."),
-        FormulaParam("t", latex_symbol="t", meaning="The duration of the free fall, in s."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = (
-        "Eqs. (PT2.3), (PT2.4); Examples 5.1, 5.3–5.5; Fig. 5.1, 5.6, 5.7, 5.13; Prob. 5.14, 5.21, 5.23,"
-        " 5.26, 7.20, 7.21"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\frac{\param{g} \param{m}}{\tmp{u}} \left(1 - e^{- \frac{\tmp{u}}{\param{m}} "
-            r"\param{t}}\right) - \param{v}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A decreasing function of the drag coefficient with 1 simple root, where a falling parachutist reaches a "
-            r"target velocity after $\param{t}$ seconds."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $c$, the drag coefficient, in kg/s.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("g", "m", "v", "t", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(
@@ -127,3 +94,36 @@ class ChapraCanale2015EquationPt23(Formula):
             params={"g": 9.81, "m": 82.0, "v": 36.0, "t": 4.0, "a": 3.0, "b": 5.0, "c_scale": 1.0}, expected=(3.0, 5.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015EquationPt23Presentation(FormulaPresentation, formula=ChapraCanale2015EquationPt23):
+    """This class declares what a reader sees of `ChapraCanale2015EquationPt23`."""
+
+    param_presentations = (
+        ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
+        ParamPresentation("m", latex_symbol="m", meaning="The parachutist's mass, in kg."),
+        ParamPresentation("v", latex_symbol="v", meaning="The target velocity, in m/s."),
+        ParamPresentation("t", latex_symbol="t", meaning="The duration of the free fall, in s."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = (
+        "Eqs. (PT2.3), (PT2.4); Examples 5.1, 5.3–5.5; Fig. 5.1, 5.6, 5.7, 5.13; Prob. 5.14, 5.21, 5.23,"
+        " 5.26, 7.20, 7.21"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\frac{\param{g} \param{m}}{\tmp{u}} \left(1 - e^{- \frac{\tmp{u}}{\param{m}} "
+        r"\param{t}}\right) - \param{v}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A decreasing function of the drag coefficient with 1 simple root, where a falling parachutist reaches a "
+        r"target velocity after $\param{t}$ seconds."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $c$, the drag coefficient, in kg/s.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

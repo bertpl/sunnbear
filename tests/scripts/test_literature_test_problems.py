@@ -16,14 +16,15 @@ from sunnbear._core.problems.catalog.c01_published_test_problems import Publishe
 from sunnbear._core.problems.catalog.c01_published_test_problems.c99_modified_published_test_problems import (
     ModifiedPublishedTestProblems,
 )
-from sunnbear._core.problems.core import (
+from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
     EffectOfC,
-    FormulaRegistry,
     ScalesX,
     ShiftsOrStretchesX,
     ShiftsXOrY,
 )
+from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
@@ -300,7 +301,8 @@ def test_modified_formula_has_its_published_formula(formula):
     # --- assert -----------------------
     assert published_formula is not None
     assert formula.name == published_formula.name
-    assert formula.location_in_publication == published_formula.location_in_publication
+    location_in_publication = presentation_of_shipped_formula(published_formula).location_in_publication
+    assert presentation_of_shipped_formula(formula).location_in_publication == location_in_publication
 
 
 @pytest.mark.parametrize(
@@ -348,7 +350,7 @@ def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
         ways = _c_ways_followed(candidate, c)
 
         # --- assert -------------------
-        assert _c_way_name(formula.effect_of_c) in ways, candidate.id
+        assert _c_way_name(presentation_of_shipped_formula(formula).effect_of_c) in ways, candidate.id
 
 
 @pytest.mark.parametrize(

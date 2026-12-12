@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f5`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF5(Formula):
@@ -22,18 +17,7 @@ class Borchers2026FunctionF5(Formula):
 
     number = (1, 3, 5, 5)
     name = "Function f5"
-    params = ()
-    location_in_publication = "§5.6, f5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{9}",
-        interval="[-1.4, 1]",
-        summary=(
-            "A polynomial of degree 9 with 1 root, below 1 in magnitude on a stretch 1 wide that holds the root, and "
-            "steep below that stretch."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Borchers2026FunctionF5(Formula):
         FormulaTestCase.value(params={}, x=-0.68, c=0.6, expected=-1663.3592428321983),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.4, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF5Presentation(FormulaPresentation, formula=Borchers2026FunctionF5):
+    """This class declares what a reader sees of `Borchers2026FunctionF5`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{9}"
+    interval = "[-1.4, 1]"
+    summary = (
+        "A polynomial of degree 9 with 1 root, below 1 in magnitude on a stretch 1 wide that holds the root, and "
+        "steep below that stretch."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

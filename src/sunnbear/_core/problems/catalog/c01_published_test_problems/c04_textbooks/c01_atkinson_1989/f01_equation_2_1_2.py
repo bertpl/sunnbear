@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``(2.1.2)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Equation212(Formula):
@@ -24,15 +19,7 @@ class Atkinson1989Equation212(Formula):
 
     number = (1, 4, 1, 1)
     name = "Equation (2.1.2)"
-    params = ()
-    location_in_publication = "Eq. (2.1.2)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{6} - \tmp{u} - 1",
-        interval="[1, 2]",
-        summary="A sextic with 1 simple root on the interval, increasingly steep above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Atkinson1989Equation212(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-0.7099043593749997),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Equation212Presentation(FormulaPresentation, formula=Atkinson1989Equation212):
+    """This class declares what a reader sees of `Atkinson1989Equation212`."""
+
+    param_presentations = ()
+    location_in_publication = "Eq. (2.1.2)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{6} - \tmp{u} - 1"
+    interval = "[1, 2]"
+    summary = "A sextic with 1 simple root on the interval, increasingly steep above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

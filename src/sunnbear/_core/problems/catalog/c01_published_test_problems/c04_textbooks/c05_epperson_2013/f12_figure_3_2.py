@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Fig. 3.2, 3.6, 3.7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Epperson2013Figure32(Formula):
@@ -26,19 +19,7 @@ class Epperson2013Figure32(Formula):
 
     number = (1, 4, 5, 12)
     name = "Figure 3.2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Fig. 3.2, 3.6, 3.7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{2} - \frac{1}{2}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A parabola whose vertex lies 0.71 below its 1 simple root on each published interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -67,3 +48,22 @@ class Epperson2013Figure32(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 4.0, "c_scale": 10.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Figure32Presentation(FormulaPresentation, formula=Epperson2013Figure32):
+    """This class declares what a reader sees of `Epperson2013Figure32`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Fig. 3.2, 3.6, 3.7"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{2} - \frac{1}{2}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A parabola whose vertex lies 0.71 below its 1 simple root on each published interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

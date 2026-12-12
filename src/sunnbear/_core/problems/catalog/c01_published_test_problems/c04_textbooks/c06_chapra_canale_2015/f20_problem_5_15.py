@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 5.15`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem515(Formula):
@@ -28,27 +21,7 @@ class ChapraCanale2015Problem515(Formula):
 
     number = (1, 4, 6, 20)
     name = "Problem 5.15"
-    params = (
-        FormulaParam("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
-        FormulaParam("L", latex_symbol="L", meaning="The pipe's length, in m."),
-        FormulaParam("t", latex_symbol="t", meaning="The time since the tank started to drain, in s."),
-        FormulaParam("v", latex_symbol="v", meaning="The target outflow velocity, in m/s."),
-    )
-    location_in_publication = "Prob. 5.15"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\param{v} - \sqrt{2 \param{g} \tmp{u}} \tanh{\left(\frac{\sqrt{2 \param{g} \tmp{u}}}{2 "
-            r"\param{L}} \param{t} \right)}"
-        ),
-        interval="[0, 2]",
-        summary=(
-            "A target velocity minus the outflow velocity of a tank drained through a long pipe, as a decreasing "
-            "function of the tank's initial head with 1 simple root."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $H$, the tank's initial head, in m.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("g", "L", "t", "v")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, L: float, t: float, v: float) -> float:
@@ -77,3 +50,30 @@ class ChapraCanale2015Problem515(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem515Presentation(FormulaPresentation, formula=ChapraCanale2015Problem515):
+    """This class declares what a reader sees of `ChapraCanale2015Problem515`."""
+
+    param_presentations = (
+        ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
+        ParamPresentation("L", latex_symbol="L", meaning="The pipe's length, in m."),
+        ParamPresentation("t", latex_symbol="t", meaning="The time since the tank started to drain, in s."),
+        ParamPresentation("v", latex_symbol="v", meaning="The target outflow velocity, in m/s."),
+    )
+    location_in_publication = "Prob. 5.15"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\param{v} - \sqrt{2 \param{g} \tmp{u}} \tanh{\left(\frac{\sqrt{2 \param{g} \tmp{u}}}{2 "
+        r"\param{L}} \param{t} \right)}"
+    )
+    interval = "[0, 2]"
+    summary = (
+        "A target velocity minus the outflow velocity of a tank drained through a long pipe, as a decreasing "
+        "function of the tank's initial head with 1 simple root."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $H$, the tank's initial head, in m.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

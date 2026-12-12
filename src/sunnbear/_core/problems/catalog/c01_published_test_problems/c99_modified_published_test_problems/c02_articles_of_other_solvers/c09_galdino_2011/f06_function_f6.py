@@ -5,13 +5,8 @@ A change of formula f1.2.9.6 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGaldino2011FunctionF6(Formula):
@@ -34,22 +29,7 @@ class ModifiedGaldino2011FunctionF6(Formula):
 
     number = (1, 99, 2, 9, 6)
     name = "Function f6"
-    params = ()
-    location_in_publication = "Table IV, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)",
-        interval="[2.5, 3.5]",
-        summary="A function that stays below $10^{-4}$ in magnitude within 0.15 of its root of multiplicity 5.",
-        notes=(
-            (
-                r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without the cancellation that makes the "
-                r"published function, $$e^{\left(\tmp{u} - 3\right)^{5}} - 1,$$ exactly 0 at many x-values "
-                "next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +52,25 @@ class ModifiedGaldino2011FunctionF6(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(2.5, 3.5)),
         FormulaTestCase.value(params={}, x=2.8, c=0.25, expected=-0.018283601758623744),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGaldino2011FunctionF6Presentation(FormulaPresentation, formula=ModifiedGaldino2011FunctionF6):
+    """This class declares what a reader sees of `ModifiedGaldino2011FunctionF6`."""
+
+    param_presentations = ()
+    location_in_publication = "Table IV, f6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)"
+    interval = "[2.5, 3.5]"
+    summary = "A function that stays below $10^{-4}$ in magnitude within 0.15 of its root of multiplicity 5."
+    notes = (
+        (
+            r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without the cancellation that makes the "
+            r"published function, $$e^{\left(\tmp{u} - 3\right)^{5}} - 1,$$ exactly 0 at many x-values "
+            "next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

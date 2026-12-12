@@ -5,13 +5,8 @@ The formula comes from the row with the key ``Equation 5`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GorgeyEtAl2025Equation5(Formula):
@@ -25,21 +20,7 @@ class GorgeyEtAl2025Equation5(Formula):
 
     number = (1, 1, 12, 5)
     name = "Equation 5"
-    params = ()
-    location_in_publication = "Equation 5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\tmp{u} \sin{\left(\tmp{u} \right)} - \tmp{u}^{2} e^{\tmp{u}} + e^{- \tmp{u}} + "
-            r"\cos{\left(\tmp{u} \right)}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            "A decreasing function with 1 simple root, increasingly steep above that root and steepest at the upper "
-            "bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +41,23 @@ class GorgeyEtAl2025Equation5(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=3.456885873702464),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GorgeyEtAl2025Equation5Presentation(FormulaPresentation, formula=GorgeyEtAl2025Equation5):
+    """This class declares what a reader sees of `GorgeyEtAl2025Equation5`."""
+
+    param_presentations = ()
+    location_in_publication = "Equation 5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\tmp{u} \sin{\left(\tmp{u} \right)} - \tmp{u}^{2} e^{\tmp{u}} + e^{- \tmp{u}} + "
+        r"\cos{\left(\tmp{u} \right)}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        "A decreasing function with 1 simple root, increasingly steep above that root and steepest at the upper bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

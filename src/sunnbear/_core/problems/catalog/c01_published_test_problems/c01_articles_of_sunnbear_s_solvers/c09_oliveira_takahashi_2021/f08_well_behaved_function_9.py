@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1.9`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction9(Formula):
@@ -26,20 +21,7 @@ class OliveiraTakahashi2021WellBehavedFunction9(Formula):
 
     number = (1, 1, 9, 8)
     name = "Well-behaved function 9"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{1}{10^{3}} + \sum_{i=1}^{10} \frac{\sin{\left(\frac{\pi i^{3} \tmp{u}}{2} " r"\right)}}{\pi i^{3}}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A sum of 10 sines of rapidly rising frequency, with about 500 local extrema but only 1 simple root, near "
-            r'$\x = \c$, referred to in the source as "Weierstrass".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -71,3 +53,25 @@ class OliveiraTakahashi2021WellBehavedFunction9(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.28624612512652314),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction9Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction9
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction9`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{1}{10^{3}} + \sum_{i=1}^{10} \frac{\sin{\left(\frac{\pi i^{3} \tmp{u}}{2} " r"\right)}}{\pi i^{3}}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A sum of 10 sines of rapidly rising frequency, with about 500 local extrema but only 1 simple root, near "
+        r'$\x = \c$, referred to in the source as "Weierstrass".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

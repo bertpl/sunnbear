@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Fig. 2.2#2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
 
 
@@ -24,18 +19,7 @@ class Bradie2006Function2(Formula):
 
     number = (1, 4, 4, 5)
     name = "Function 2"
-    params = ()
-    location_in_publication = "Fig. 2.2, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sqrt[7]{\tmp{u} - 1}",
-        interval="[0, 2]",
-        summary=(
-            "A function with an infinite slope at its 1 root, and already 0.1 in magnitude at a distance of $10^{-7}$ "
-            "from that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Bradie2006Function2(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=-0.9850612054411155),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Function2Presentation(FormulaPresentation, formula=Bradie2006Function2):
+    """This class declares what a reader sees of `Bradie2006Function2`."""
+
+    param_presentations = ()
+    location_in_publication = "Fig. 2.2, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sqrt[7]{\tmp{u} - 1}"
+    interval = "[0, 2]"
+    summary = (
+        "A function with an infinite slope at its 1 root, and already 0.1 in magnitude at a distance of $10^{-7}$ "
+        "from that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

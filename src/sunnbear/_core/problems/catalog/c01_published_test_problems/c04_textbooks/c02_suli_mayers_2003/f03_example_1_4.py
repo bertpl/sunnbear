@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Example 1.4`` in the survey of pub
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Example14(Formula):
@@ -31,38 +24,7 @@ class SuliMayers2003Example14(Formula):
 
     number = (1, 4, 2, 3)
     name = "Example 1.4"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The exponent of $k$ in the terms $2^{-k^{\param{alpha}}}$ for $k = 0, 1, 2, \ldots$; $\fn{g}$ maps "
-                "each term to the next."
-            ),
-        ),
-    )
-    location_in_publication = "Example 1.4"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (
-                r"\fn{g}(\x)",
-                r"2^{-\left(1 + \left(\log_2\left(\frac{1}{\x}\right)\right)^{1/\param{alpha}}\right)^{\param{alpha}}}",
-            ),
-        ),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 0 \\ "
-            r"\tmp{u} - \fn{g}(\tmp{u}) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"A function with its only root at $\x = \c$, where the slope is 0 for $\param{alpha} = 1/2$, $1/2$ for "
-            r"$\param{alpha} = 1$ and 1 for $\param{alpha} = 2$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("alpha",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float) -> float:
@@ -90,3 +52,41 @@ class SuliMayers2003Example14(Formula):
         FormulaTestCase.value(params={"alpha": 0.5}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={"alpha": 0.5}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Example14Presentation(FormulaPresentation, formula=SuliMayers2003Example14):
+    """This class declares what a reader sees of `SuliMayers2003Example14`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The exponent of $k$ in the terms $2^{-k^{\param{alpha}}}$ for $k = 0, 1, 2, \ldots$; $\fn{g}$ maps "
+                "each term to the next."
+            ),
+        ),
+    )
+    location_in_publication = "Example 1.4"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (
+            r"\fn{g}(\x)",
+            r"2^{-\left(1 + \left(\log_2\left(\frac{1}{\x}\right)\right)^{1/\param{alpha}}\right)^{\param{alpha}}}",
+        ),
+    )
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 0 \\ "
+        r"\tmp{u} - \fn{g}(\tmp{u}) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 1]"
+    summary = (
+        r"A function with its only root at $\x = \c$, where the slope is 0 for $\param{alpha} = 1/2$, $1/2$ for "
+        r"$\param{alpha} = 1$ and 1 for $\param{alpha} = 2$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

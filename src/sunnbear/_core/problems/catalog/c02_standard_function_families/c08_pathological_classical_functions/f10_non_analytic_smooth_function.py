@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -46,50 +44,7 @@ class NonAnalyticSmoothFunction(Formula):
 
     number = (2, 8, 10)
     name = "Non-analytic smooth function"
-    params = (
-        FormulaParam("p", latex_symbol="p", meaning="The power in the exponent."),
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=(
-                r"The level, at least 0 and below $e^{-1}$, the value at $\x - \c = 1$ before the level is "
-                "subtracted."
-            ),
-        ),
-        FormulaParam("eps", latex_symbol=r"\varepsilon", meaning="The slope of the tiny linear term."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"-\param{d} & \text{if } \tmp{u} = 0 \\ "
-            r"\tmp{u} \, e^{-|\tmp{u}|^{-\param{p}}} - \param{d} + \param{eps} \, \tmp{u} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A smooth function that is not analytic at $\x = \c$, where its derivatives of every order are 0, so "
-            r"that in float64 it is flat on a band around that point, which widens as $\param{p}$ grows; the root "
-            "lies at the band's center or, for a level above 0, beyond the band."
-        ),
-        notes=(
-            (
-                r"Where $\param{eps} = 2^{-918}$, the tiny linear term keeps $f$ from being exactly 0 within about "
-                r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0; where "
-                r"$\param{eps} = 0$, the level $\param{d}$ moves the root out of that band."
-            ),
-            (
-                r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
-                r"function in its odd form, $\tmp{u} \, e^{-\tmp{u}^{-2}}$."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{p} > 0$",
-            r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval",
-            r"$\param{eps}$ is 0 or $2^{-918}$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("p", "d", "eps")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float, eps: float) -> float:
@@ -190,3 +145,53 @@ class NonAnalyticSmoothFunction(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "eps": 2.0**-900}),
         FormulaTestCase.interval_bounds(params={"p": 2.0, "d": 0.0, "eps": 0.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnalyticSmoothFunction):
+    """This class declares what a reader sees of `NonAnalyticSmoothFunction`."""
+
+    param_presentations = (
+        ParamPresentation("p", latex_symbol="p", meaning="The power in the exponent."),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=(
+                r"The level, at least 0 and below $e^{-1}$, the value at $\x - \c = 1$ before the level is "
+                "subtracted."
+            ),
+        ),
+        ParamPresentation("eps", latex_symbol=r"\varepsilon", meaning="The slope of the tiny linear term."),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"-\param{d} & \text{if } \tmp{u} = 0 \\ "
+        r"\tmp{u} \, e^{-|\tmp{u}|^{-\param{p}}} - \param{d} + \param{eps} \, \tmp{u} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A smooth function that is not analytic at $\x = \c$, where its derivatives of every order are 0, so "
+        r"that in float64 it is flat on a band around that point, which widens as $\param{p}$ grows; the root "
+        "lies at the band's center or, for a level above 0, beyond the band."
+    )
+    notes = (
+        (
+            r"Where $\param{eps} = 2^{-918}$, the tiny linear term keeps $f$ from being exactly 0 within about "
+            r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0; where "
+            r"$\param{eps} = 0$, the level $\param{d}$ moves the root out of that band."
+        ),
+        (
+            r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
+            r"function in its odd form, $\tmp{u} \, e^{-\tmp{u}^{-2}}$."
+        ),
+    )
+    param_conditions = (
+        r"$\param{p} > 0$",
+        r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval",
+        r"$\param{eps}$ is 0 or $2^{-918}$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

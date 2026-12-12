@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``2.3-13`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2313(Formula):
@@ -26,21 +19,7 @@ class BurdenFairesBurden2016Exercise2313(Formula):
 
     number = (1, 4, 7, 39)
     name = "Exercise 2.3-13"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.3-13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"230 \tmp{u}^{4} + 18 \tmp{u}^{3} + 9 \tmp{u}^{2} - 221 \tmp{u} - 9",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A quartic with 2 real roots, 1 on each published interval, and slopes of $-222$ and 666 at those roots."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -69,3 +48,22 @@ class BurdenFairesBurden2016Exercise2313(Formula):
         FormulaTestCase.interval_bounds(params={"a": -1.0, "b": 0.0, "c_scale": 1.0}, expected=(-1.0, 0.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2313Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2313):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2313`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.3-13"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"230 \tmp{u}^{4} + 18 \tmp{u}^{3} + 9 \tmp{u}^{2} - 221 \tmp{u} - 9"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A quartic with 2 real roots, 1 on each published interval, and slopes of $-222$ and 666 at those roots."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

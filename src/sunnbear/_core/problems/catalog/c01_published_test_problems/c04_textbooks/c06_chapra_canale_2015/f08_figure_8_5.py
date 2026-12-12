@@ -6,15 +6,8 @@ problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Figure85(Formula):
@@ -38,26 +31,7 @@ class ChapraCanale2015Figure85(Formula):
 
     number = (1, 4, 6, 8)
     name = "Figure 8.5"
-    params = (FormulaParam("eps", latex_symbol=r"\varepsilon", meaning="The roughness of the pipe's wall, in m."),)
-    location_in_publication = "§8.4, Eq. (8.21), Fig. 8.5; Prob. 8.13"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 0.1 \c"),
-            (r"\tmp{\mathrm{Re}}", r"\frac{1.23 \cdot 40 \cdot 0.005}{1.79 \cdot 10^{-5}}"),
-        ),
-        expression=(
-            r"\frac{1}{\sqrt{\tmp{u}}} "
-            r"+ 2 \log_{10}\left(\frac{\param{eps}}{3.7 \cdot 0.005} "
-            r"+ \frac{2.51}{\tmp{\mathrm{Re}} \sqrt{\tmp{u}}}\right)"
-        ),
-        interval="[0.008, 0.08]",
-        summary=(
-            "The Colebrook equation for the friction factor, decreasing through 1 simple root and steepest at the lower"
-            " bound."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $f$, the friction factor.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ("eps",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, eps: float) -> float:
@@ -82,3 +56,31 @@ class ChapraCanale2015Figure85(Formula):
         FormulaTestCase.value(params={"eps": 4.5e-05}, x=0.0296, c=0.0, expected=0.899026613174279),
         FormulaTestCase.interval_bounds(params={"eps": 1.5e-06}, expected=(0.008, 0.08)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Figure85Presentation(FormulaPresentation, formula=ChapraCanale2015Figure85):
+    """This class declares what a reader sees of `ChapraCanale2015Figure85`."""
+
+    param_presentations = (
+        ParamPresentation("eps", latex_symbol=r"\varepsilon", meaning="The roughness of the pipe's wall, in m."),
+    )
+    location_in_publication = "§8.4, Eq. (8.21), Fig. 8.5; Prob. 8.13"
+    definitions = (
+        (r"\tmp{u}", r"\x - 0.1 \c"),
+        (r"\tmp{\mathrm{Re}}", r"\frac{1.23 \cdot 40 \cdot 0.005}{1.79 \cdot 10^{-5}}"),
+    )
+    expression = (
+        r"\frac{1}{\sqrt{\tmp{u}}} "
+        r"+ 2 \log_{10}\left(\frac{\param{eps}}{3.7 \cdot 0.005} "
+        r"+ \frac{2.51}{\tmp{\mathrm{Re}} \sqrt{\tmp{u}}}\right)"
+    )
+    interval = "[0.008, 0.08]"
+    summary = (
+        "The Colebrook equation for the friction factor, decreasing through 1 simple root and steepest at the lower"
+        " bound."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $f$, the friction factor.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

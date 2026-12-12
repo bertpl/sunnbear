@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Problem 1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class DowellJarratt1972Problem1(Formula):
@@ -25,18 +18,7 @@ class DowellJarratt1972Problem1(Formula):
 
     number = (1, 1, 2, 2)
     name = "Problem 1"
-    params = (FormulaParam("N", latex_symbol="N"),)
-    location_in_publication = "Problem 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{\param{N} \tmp{u} - 1}{\left(\param{N} - 1\right) \tmp{u}}",
-        interval="[0.01, 1]",
-        summary=(
-            r"A hyperbola, steepest at the lower bound because of a pole below that bound, with 1 root that nears the "
-            r"pole as $\param{N}$ grows."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("N",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, N: float) -> float:
@@ -59,3 +41,21 @@ class DowellJarratt1972Problem1(Formula):
         FormulaTestCase.value(params={"N": 20.0}, x=0.307, c=0.0, expected=0.8811932110406309),
         FormulaTestCase.interval_bounds(params={"N": 2.0}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1972Problem1Presentation(FormulaPresentation, formula=DowellJarratt1972Problem1):
+    """This class declares what a reader sees of `DowellJarratt1972Problem1`."""
+
+    param_presentations = (ParamPresentation("N", latex_symbol="N"),)
+    location_in_publication = "Problem 1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{\param{N} \tmp{u} - 1}{\left(\param{N} - 1\right) \tmp{u}}"
+    interval = "[0.01, 1]"
+    summary = (
+        r"A hyperbola, steepest at the lower bound because of a pole below that bound, with 1 root that nears the "
+        r"pole as $\param{N}$ grows."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

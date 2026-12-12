@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§2.8 case (2); P34(ii); P14`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Case2(Formula):
@@ -22,15 +17,7 @@ class Atkinson1989Case2(Formula):
 
     number = (1, 4, 1, 5)
     name = "Case (2)"
-    params = ()
-    location_in_publication = "§2.8 case (2); Problem 34(ii); Problem 14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - 1",
-        interval="[0, 3]",
-        summary=r"A parabola with its vertex at $\x = \c$ and 1 simple root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Atkinson1989Case2(Formula):
         FormulaTestCase.value(params={}, x=0.9, c=0.75, expected=-0.9775),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Case2Presentation(FormulaPresentation, formula=Atkinson1989Case2):
+    """This class declares what a reader sees of `Atkinson1989Case2`."""
+
+    param_presentations = ()
+    location_in_publication = "§2.8 case (2); Problem 34(ii); Problem 14"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - 1"
+    interval = "[0, 3]"
+    summary = r"A parabola with its vertex at $\x = \c$ and 1 simple root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

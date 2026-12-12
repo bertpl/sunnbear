@@ -5,15 +5,8 @@ The formula comes from the row with the key ``2`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Norton1985Function2(Formula):
@@ -27,18 +20,7 @@ class Norton1985Function2(Formula):
 
     number = (1, 2, 2, 1)
     name = "Function 2"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Section 4, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing function whose root nears $\x = \c$ as $\param{n}$ grows, with values at $\param{n} = 20$ "
-            r"within 0.01 of 1 from 0.24 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,3 +48,21 @@ class Norton1985Function2(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.3, c=0.0, expected=0.9950424968833594),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Norton1985Function2Presentation(FormulaPresentation, formula=Norton1985Function2):
+    """This class declares what a reader sees of `Norton1985Function2`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Section 4, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function whose root nears $\x = \c$ as $\param{n}$ grows, with values at $\param{n} = 20$ "
+        r"within 0.01 of 1 from 0.24 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

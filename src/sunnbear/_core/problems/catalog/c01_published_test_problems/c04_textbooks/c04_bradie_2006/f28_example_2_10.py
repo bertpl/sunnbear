@@ -6,13 +6,8 @@ test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Example210(Formula):
@@ -28,18 +23,7 @@ class Bradie2006Example210(Formula):
 
     number = (1, 4, 4, 28)
     name = "Example 2.10"
-    params = ()
-    location_in_publication = "Example 2.10; Exercises 2.5-11(a), 2.6-4, 2.6-12, 2.6-13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} \left(1 - \cos{\left(\tmp{u} \right)}\right)",
-        interval="[-2, 1]",
-        summary=(
-            r"A function odd about its triple root and exactly 0 in floating point on a band about $2 \cdot 10^{-8}$ "
-            r"wide around that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +44,21 @@ class Bradie2006Example210(Formula):
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=-2.359841956625349),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Example210Presentation(FormulaPresentation, formula=Bradie2006Example210):
+    """This class declares what a reader sees of `Bradie2006Example210`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 2.10; Exercises 2.5-11(a), 2.6-4, 2.6-12, 2.6-13"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} \left(1 - \cos{\left(\tmp{u} \right)}\right)"
+    interval = "[-2, 1]"
+    summary = (
+        r"A function odd about its triple root and exactly 0 in floating point on a band about $2 \cdot 10^{-8}$ "
+        r"wide around that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

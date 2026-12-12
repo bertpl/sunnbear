@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``(2.7.3); P38(b)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Equation273(Formula):
@@ -25,18 +20,7 @@ class Atkinson1989Equation273(Formula):
 
     number = (1, 4, 1, 3)
     name = "Equation (2.7.3)"
-    params = ()
-    location_in_publication = "Eq. (2.7.3); Problem 38(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.1 \c"),),
-        expression=r"\tmp{u}^{4} - 5.4 \tmp{u}^{3} + 10.56 \tmp{u}^{2} - 8.954 \tmp{u} + 2.7951",
-        interval="[1, 1.2]",
-        summary=(
-            r"$(\tmp{u} - 1.1)^3 (\tmp{u} - 2.1)$ written out as a polynomial, whose computed sign is wrong at some "
-            r"points within $1.5 \cdot 10^{-5}$ of the triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class Atkinson1989Equation273(Formula):
         FormulaTestCase.value(params={}, x=1.06, c=0.5, expected=0.0007946099999999997),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 1.2)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Equation273Presentation(FormulaPresentation, formula=Atkinson1989Equation273):
+    """This class declares what a reader sees of `Atkinson1989Equation273`."""
+
+    param_presentations = ()
+    location_in_publication = "Eq. (2.7.3); Problem 38(b)"
+    definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
+    expression = r"\tmp{u}^{4} - 5.4 \tmp{u}^{3} + 10.56 \tmp{u}^{2} - 8.954 \tmp{u} + 2.7951"
+    interval = "[1, 1.2]"
+    summary = (
+        r"$(\tmp{u} - 1.1)^3 (\tmp{u} - 2.1)$ written out as a polynomial, whose computed sign is wrong at some "
+        r"points within $1.5 \cdot 10^{-5}$ of the triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

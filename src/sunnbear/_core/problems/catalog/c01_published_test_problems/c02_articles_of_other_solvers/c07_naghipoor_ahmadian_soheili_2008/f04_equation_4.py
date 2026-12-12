@@ -5,13 +5,8 @@ The formula comes from the row with the key ``T1.4`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class NaghipoorAhmadianSoheili2008Equation4(Formula):
@@ -24,18 +19,7 @@ class NaghipoorAhmadianSoheili2008Equation4(Formula):
 
     number = (1, 2, 7, 4)
     name = "Equation 4"
-    params = ()
-    location_in_publication = "Table 1, equation 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{1}{\tmp{u}} - \sin{\left(\tmp{u} \right)} + 1",
-        interval="[-1.3, -0.5]",
-        summary=(
-            "A decreasing function with a pole above the upper bound, 1 root 0.63 below that pole, and the steepest "
-            "slope at the upper bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,23 @@ class NaghipoorAhmadianSoheili2008Equation4(Formula):
         FormulaTestCase.value(params={}, x=-1.06, c=0.2, expected=1.158439547939722),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.3, -0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NaghipoorAhmadianSoheili2008Equation4Presentation(
+    FormulaPresentation, formula=NaghipoorAhmadianSoheili2008Equation4
+):
+    """This class declares what a reader sees of `NaghipoorAhmadianSoheili2008Equation4`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, equation 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{1}{\tmp{u}} - \sin{\left(\tmp{u} \right)} + 1"
+    interval = "[-1.3, -0.5]"
+    summary = (
+        "A decreasing function with a pole above the upper bound, 1 root 0.63 below that pole, and the steepest "
+        "slope at the upper bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

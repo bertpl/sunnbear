@@ -5,13 +5,8 @@ The formula comes from the row with the key ``99`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case99(Formula):
@@ -24,18 +19,7 @@ class RootsFortran2025Case99(Formula):
 
     number = (1, 3, 3, 35)
     name = "Case 99"
-    params = ()
-    location_in_publication = "root_tests.f90, case 99"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} + \tmp{u}",
-        interval="[-10, 10]",
-        summary=(
-            r"An increasing function with 3 or 4 inflections of slope 0 on the interval and 1 root, at $10 \c$ minus "
-            r"the fixed point of the cosine."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class RootsFortran2025Case99(Formula):
         FormulaTestCase.value(params={}, x=-4.0, c=0.5, expected=-9.911130261884677),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case99Presentation(FormulaPresentation, formula=RootsFortran2025Case99):
+    """This class declares what a reader sees of `RootsFortran2025Case99`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 99"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} + \tmp{u}"
+    interval = "[-10, 10]"
+    summary = (
+        r"An increasing function with 3 or 4 inflections of slope 0 on the interval and 1 root, at $10 \c$ minus "
+        r"the fixed point of the cosine."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

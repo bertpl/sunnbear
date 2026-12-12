@@ -5,15 +5,8 @@ A change of formula f1.4.6.2 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedChapraCanale2015Example52(Formula):
@@ -42,35 +35,7 @@ class ModifiedChapraCanale2015Example52(Formula):
 
     number = (1, 99, 4, 6, 2)
     name = "Example 5.2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Example 5.2; Fig. 5.4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\sin{\left(10 \tmp{u} \right)} + \cos{\left(3 \tmp{u} \right)}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "An oscillating function with 5 simple roots on $[3.3, 5]$, including a pair only 0.035 apart, of which "
-            "only the lower root lies on $[4.2, 4.26]$."
-        ),
-        notes=(
-            (
-                "The intervals are the published $[3, 5]$ and $[4.2, 4.3]$, narrowed to $[3.3, 5]$ and "
-                "$[4.2, 4.26]$ so that each holds an odd number of roots, 5 and 1: the published "
-                "intervals hold 6 and 2 roots, so that the function has the same sign at both bounds of "
-                "each."
-            ),
-            (
-                "This changes what the test problem tests on $[4.2, 4.26]$: the source plots the function "
-                "on $[4.2, 4.3]$ to show that what looks like a double root is 2 roots, and the modified "
-                "interval holds only the first."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -110,3 +75,38 @@ class ModifiedChapraCanale2015Example52(Formula):
         FormulaTestCase.interval_bounds(params={"a": 3.3, "b": 5.0, "c_scale": 1.0}, expected=(3.3, 5.0)),
         FormulaTestCase.interval_bounds(params={"a": 4.2, "b": 4.26, "c_scale": 0.1}, expected=(4.2, 4.26)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChapraCanale2015Example52Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Example52):
+    """This class declares what a reader sees of `ModifiedChapraCanale2015Example52`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Example 5.2; Fig. 5.4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\sin{\left(10 \tmp{u} \right)} + \cos{\left(3 \tmp{u} \right)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "An oscillating function with 5 simple roots on $[3.3, 5]$, including a pair only 0.035 apart, of which "
+        "only the lower root lies on $[4.2, 4.26]$."
+    )
+    notes = (
+        (
+            "The intervals are the published $[3, 5]$ and $[4.2, 4.3]$, narrowed to $[3.3, 5]$ and "
+            "$[4.2, 4.26]$ so that each holds an odd number of roots, 5 and 1: the published "
+            "intervals hold 6 and 2 roots, so that the function has the same sign at both bounds of "
+            "each."
+        ),
+        (
+            "This changes what the test problem tests on $[4.2, 4.26]$: the source plots the function "
+            "on $[4.2, 4.3]$ to show that what looks like a double root is 2 roots, and the modified "
+            "interval holds only the first."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -2,16 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
 
 
@@ -47,47 +39,7 @@ class PompeiuFunction(Formula):
 
     number = (2, 8, 9)
     name = "Pompeiu function"
-    params = (
-        FormulaParam(
-            "p",
-            latex_symbol="p",
-            meaning=r"The power of the weights $k^{-\param{p}}$ of the terms, which sets how fast they decay.",
-        ),
-        FormulaParam("d", latex_symbol="d", meaning="The level, the value of the sum at the root; it may be negative."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\fn{P}(\x)", r"\sum_{k=1}^{1024} k^{-\param{p}} \sqrt[3]{\x - q_k}"),),
-        expression=r"\fn{P}(\x - \c) - \param{d}",
-        interval="[0, 1]",
-        summary=(
-            "A partial sum of the Pompeiu function: cube roots centered on 1024 rationals, which make the function "
-            "strictly increasing, with 1 root and a vertical tangent at each of those rationals."
-        ),
-        notes=(
-            (
-                r"Here $q_k$ is the $k$-th rational number in $(0, 1)$ in lowest terms, in order of denominator, then "
-                r"numerator: $\frac{1}{2}, \frac{1}{3}, \frac{2}{3}, \frac{1}{4}, \frac{3}{4}, \frac{1}{5}, \ldots$"
-            ),
-            (
-                "The sum is cut off after 1024 terms, which hold the rationals with denominators up to 57 and 25 of "
-                "the 28 with the denominator 58; from 2 terms on, the number of terms changes little for a solver, so "
-                "it is not a parameter."
-            ),
-            (
-                r"At the largest $\param{p}$ of the recipes, 4, the weights of the terms after the first add up to "
-                r"less than $\frac{1}{10}$ of the first term's, so $\fn{P}(\x)$ is close to the single cube root "
-                r"$\sqrt[3]{\x - \frac{1}{2}}$, whose vertical tangent at $\frac{1}{2}$ dominates."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{p} > 1$",
-            (
-                r"$\fn{P}(0) < \param{d} < \fn{P}(1)$, about $-1.27$ and $1.31$ at $\param{p} = 2$, so that the "
-                "function changes sign on the interval"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("p", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -164,3 +116,52 @@ class PompeiuFunction(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "d": -1.3}),  # P(0) is about -1.27 at p = 2
         FormulaTestCase.interval_bounds(params={"p": 2.0, "d": 0.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class PompeiuFunctionPresentation(FormulaPresentation, formula=PompeiuFunction):
+    """This class declares what a reader sees of `PompeiuFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "p",
+            latex_symbol="p",
+            meaning=r"The power of the weights $k^{-\param{p}}$ of the terms, which sets how fast they decay.",
+        ),
+        ParamPresentation(
+            "d", latex_symbol="d", meaning="The level, the value of the sum at the root; it may be negative."
+        ),
+    )
+    definitions = ((r"\fn{P}(\x)", r"\sum_{k=1}^{1024} k^{-\param{p}} \sqrt[3]{\x - q_k}"),)
+    expression = r"\fn{P}(\x - \c) - \param{d}"
+    interval = "[0, 1]"
+    summary = (
+        "A partial sum of the Pompeiu function: cube roots centered on 1024 rationals, which make the function "
+        "strictly increasing, with 1 root and a vertical tangent at each of those rationals."
+    )
+    notes = (
+        (
+            r"Here $q_k$ is the $k$-th rational number in $(0, 1)$ in lowest terms, in order of denominator, then "
+            r"numerator: $\frac{1}{2}, \frac{1}{3}, \frac{2}{3}, \frac{1}{4}, \frac{3}{4}, \frac{1}{5}, \ldots$"
+        ),
+        (
+            "The sum is cut off after 1024 terms, which hold the rationals with denominators up to 57 and 25 of "
+            "the 28 with the denominator 58; from 2 terms on, the number of terms changes little for a solver, so "
+            "it is not a parameter."
+        ),
+        (
+            r"At the largest $\param{p}$ of the recipes, 4, the weights of the terms after the first add up to "
+            r"less than $\frac{1}{10}$ of the first term's, so $\fn{P}(\x)$ is close to the single cube root "
+            r"$\sqrt[3]{\x - \frac{1}{2}}$, whose vertical tangent at $\frac{1}{2}$ dominates."
+        ),
+    )
+    param_conditions = (
+        r"$\param{p} > 1$",
+        (
+            r"$\fn{P}(0) < \param{d} < \fn{P}(1)$, about $-1.27$ and $1.31$ at $\param{p} = 2$, so that the "
+            "function changes sign on the interval"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

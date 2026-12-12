@@ -5,13 +5,8 @@ A change of formula f1.1.13.21 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGanchovskiEtAl2026FunctionF81(Formula):
@@ -37,29 +32,7 @@ class ModifiedGanchovskiEtAl2026FunctionF81(Formula):
 
     number = (1, 99, 1, 13, 21)
     name = "Function f81"
-    params = ()
-    location_in_publication = "Table 2, f81"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
-            r"\\-1 & \text{otherwise} \end{cases}"
-        ),
-        interval="[-1.02, 1]",
-        summary=(
-            r"A function negative only up to $\x = \c - 1$ and, above that point, oscillating ever faster toward "
-            r'it and touching 0 infinitely often, referred to in the source as "Warsaw".'
-        ),
-        notes=(
-            (
-                "The interval starts at $-1.02$, not at the published $-1$, where the function jumps from "
-                r"$-1$ to a branch that is never negative: for any $\c < 0$, the shift along x puts the "
-                "published lower bound on that branch, so that the published interval holds no sign "
-                "change."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -83,3 +56,34 @@ class ModifiedGanchovskiEtAl2026FunctionF81(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-1.02, 1.0)),
         FormulaTestCase.value(params={}, x=-1.01, c=0.0, expected=-1.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGanchovskiEtAl2026FunctionF81Presentation(
+    FormulaPresentation, formula=ModifiedGanchovskiEtAl2026FunctionF81
+):
+    """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF81`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f81"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
+        r"\\-1 & \text{otherwise} \end{cases}"
+    )
+    interval = "[-1.02, 1]"
+    summary = (
+        r"A function negative only up to $\x = \c - 1$ and, above that point, oscillating ever faster toward "
+        r'it and touching 0 infinitely often, referred to in the source as "Warsaw".'
+    )
+    notes = (
+        (
+            "The interval starts at $-1.02$, not at the published $-1$, where the function jumps from "
+            r"$-1$ to a branch that is never negative: for any $\c < 0$, the shift along x puts the "
+            "published lower bound on that branch, so that the published interval holds no sign "
+            "change."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

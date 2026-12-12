@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``I.4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BusDekker1975Function4(Formula):
@@ -25,18 +18,7 @@ class BusDekker1975Function4(Formula):
 
     number = (1, 2, 1, 3)
     name = "Function 4"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Group I, function 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{\param{n}}",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing polynomial with 1 simple root, convex at $\param{n} = 1$, and for larger $\param{n}$ "
-            r"concave below an inflection point that lies above the root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -59,3 +41,21 @@ class BusDekker1975Function4(Formula):
         FormulaTestCase.value(params={"n": 10.0}, x=0.3, c=0.0, expected=0.06175247509999999),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BusDekker1975Function4Presentation(FormulaPresentation, formula=BusDekker1975Function4):
+    """This class declares what a reader sees of `BusDekker1975Function4`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Group I, function 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{\param{n}}"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing polynomial with 1 simple root, convex at $\param{n} = 1$, and for larger $\param{n}$ "
+        r"concave below an inflection point that lies above the root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

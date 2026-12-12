@@ -5,15 +5,8 @@ A change of formula f1.2.15.2 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedFooTan2025Section431(Formula):
@@ -40,33 +33,7 @@ class ModifiedFooTan2025Section431(Formula):
 
     number = (1, 99, 2, 15, 2)
     name = "Section 4.3.1"
-    params = (
-        FormulaParam("q", latex_symbol="q", meaning=r"The alphabet size of the $\param{q}$-ary entropy."),
-        FormulaParam("y", latex_symbol="y"),
-    )
-    location_in_publication = "Section 4.3.1"
-    presentation = FormulaPresentation(
-        expression=(
-            r"\frac{\x \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
-            r"\frac{\begin{cases} 0 & \text{for}\: \x = 0 \\\x \ln{\left(\x \right)} & "
-            r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \frac{\begin{cases} 0 & "
-            r"\text{for}\: \x = 1 \\\left(1 - \x\right) \ln{\left(1 - \x \right)} & \text{otherwise} "
-            r"\end{cases}}{\ln{\left(\param{q} \right)}} - \param{y} + \c"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\x - \param{y} + "
-            r"\c$, with 1 root just below $\param{y} - \c$."
-        ),
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                "problems, because a shift along x in either direction evaluates a logarithm outside its "
-                r"domain, $\ln(\x)$ left of 0 or $\ln(1 - \x)$ right of 1."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("q", "y")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, y: float) -> float:
@@ -109,3 +76,36 @@ class ModifiedFooTan2025Section431(Formula):
         ),
         FormulaTestCase.value(params={"q": 1.7014118346046923e38, "y": 0.1}, x=1.0, c=-0.25, expected=0.65),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedFooTan2025Section431Presentation(FormulaPresentation, formula=ModifiedFooTan2025Section431):
+    """This class declares what a reader sees of `ModifiedFooTan2025Section431`."""
+
+    param_presentations = (
+        ParamPresentation("q", latex_symbol="q", meaning=r"The alphabet size of the $\param{q}$-ary entropy."),
+        ParamPresentation("y", latex_symbol="y"),
+    )
+    location_in_publication = "Section 4.3.1"
+    expression = (
+        r"\frac{\x \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
+        r"\frac{\begin{cases} 0 & \text{for}\: \x = 0 \\\x \ln{\left(\x \right)} & "
+        r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \frac{\begin{cases} 0 & "
+        r"\text{for}\: \x = 1 \\\left(1 - \x\right) \ln{\left(1 - \x \right)} & \text{otherwise} "
+        r"\end{cases}}{\ln{\left(\param{q} \right)}} - \param{y} + \c"
+    )
+    interval = "[0, 1]"
+    summary = (
+        r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\x - \param{y} + "
+        r"\c$, with 1 root just below $\param{y} - \c$."
+    )
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            "problems, because a shift along x in either direction evaluates a logarithm outside its "
+            r"domain, $\ln(\x)$ left of 0 or $\ln(1 - \x)$ right of 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

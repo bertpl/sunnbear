@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 8.39`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem839(Formula):
@@ -28,33 +21,7 @@ class ChapraCanale2015Problem839(Formula):
 
     number = (1, 4, 6, 29)
     name = "Problem 8.39"
-    params = (
-        FormulaParam(
-            "uex", latex_symbol=r"u_{\mathrm{ex}}", meaning="The exhaust velocity relative to the rocket, in m/s."
-        ),
-        FormulaParam("m0", latex_symbol="m_{0}", meaning="The rocket's initial mass, in kg."),
-        FormulaParam("q", latex_symbol="q", meaning="The rate of fuel consumption, in kg/s."),
-        FormulaParam("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
-        FormulaParam("v", latex_symbol="v", meaning="The target velocity, in m/s."),
-    )
-    location_in_publication = "Prob. 8.39"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=(
-            r"\param{v} - \left(\param{uex} \ln{\left(\frac{\param{m0}}{\param{m0} - \param{q} \tmp{u}} "
-            r"\right)} - \param{g} \tmp{u}\right)"
-        ),
-        interval="[10, 50]",
-        summary=(
-            r"The rocket equation with a gravity term, in terms of the time, decreasing through 1 simple root toward a "
-            r"logarithmic singularity at $\x = \param{m0}/\param{q} + 100 \c$."
-        ),
-        notes=(
-            r"$\tmp{u}$ is the source's variable $t$, the time, in s.",
-            r"$\param{uex}$ is the source's parameter $u$.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ("uex", "m0", "q", "g", "v")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, uex: float, m0: float, q: float, g: float, v: float) -> float:
@@ -93,3 +60,36 @@ class ChapraCanale2015Problem839(Formula):
             params={"uex": 2200.0, "m0": 160000.0, "q": 2680.0, "g": 9.81, "v": 1000.0}, expected=(10.0, 50.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem839Presentation(FormulaPresentation, formula=ChapraCanale2015Problem839):
+    """This class declares what a reader sees of `ChapraCanale2015Problem839`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "uex", latex_symbol=r"u_{\mathrm{ex}}", meaning="The exhaust velocity relative to the rocket, in m/s."
+        ),
+        ParamPresentation("m0", latex_symbol="m_{0}", meaning="The rocket's initial mass, in kg."),
+        ParamPresentation("q", latex_symbol="q", meaning="The rate of fuel consumption, in kg/s."),
+        ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
+        ParamPresentation("v", latex_symbol="v", meaning="The target velocity, in m/s."),
+    )
+    location_in_publication = "Prob. 8.39"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = (
+        r"\param{v} - \left(\param{uex} \ln{\left(\frac{\param{m0}}{\param{m0} - \param{q} \tmp{u}} "
+        r"\right)} - \param{g} \tmp{u}\right)"
+    )
+    interval = "[10, 50]"
+    summary = (
+        r"The rocket equation with a gravity term, in terms of the time, decreasing through 1 simple root toward a "
+        r"logarithmic singularity at $\x = \param{m0}/\param{q} + 100 \c$."
+    )
+    notes = (
+        r"$\tmp{u}$ is the source's variable $t$, the time, in s.",
+        r"$\param{uex}$ is the source's parameter $u$.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

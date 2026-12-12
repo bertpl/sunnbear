@@ -5,15 +5,8 @@ The formula comes from the row with the key ``T5.1-13`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1993Problem13(Formula):
@@ -25,23 +18,7 @@ class AlefeldPotraShi1993Problem13(Formula):
 
     number = (1, 2, 4, 5)
     name = "Problem 13"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 5.1, problem 13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10^{4} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{\param{n}}{20} \left(\frac{\tmp{u}}{1.5} + \sin(\tmp{u}) - 1\right) & \text{if } \tmp{u} \ge 0 \\ "
-            r"-\frac{\param{n}}{20} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"\left[-10^{4}, \frac{\pi}{2}\right]",
-        summary=(
-            r"A continuous function, constant up to a kink at $\x = 10^{4} \c$ and increasing from there through 1 "
-            r"simple root, 0.62 above the kink."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10000.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -152,3 +129,26 @@ class AlefeldPotraShi1993Problem13(Formula):
         FormulaTestCase.value(params={"n": 1.0}, x=1.0, c=0.0, expected=0.025406882573728157),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(-10000.0, 1.5707963267948966)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1993Problem13Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem13):
+    """This class declares what a reader sees of `AlefeldPotraShi1993Problem13`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 5.1, problem 13"
+    definitions = ((r"\tmp{u}", r"\x - 10^{4} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{\param{n}}{20} \left(\frac{\tmp{u}}{1.5} + \sin(\tmp{u}) - 1\right) & \text{if } \tmp{u} \ge 0 \\ "
+        r"-\frac{\param{n}}{20} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"\left[-10^{4}, \frac{\pi}{2}\right]"
+    summary = (
+        r"A continuous function, constant up to a kink at $\x = 10^{4} \c$ and increasing from there through 1 "
+        r"simple root, 0.62 above the kink."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10000.0)

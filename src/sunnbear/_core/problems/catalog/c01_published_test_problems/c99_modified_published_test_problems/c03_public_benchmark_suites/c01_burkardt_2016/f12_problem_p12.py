@@ -5,15 +5,8 @@ A change of formula f1.3.1.12 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -46,49 +39,7 @@ class ModifiedBurkardt2016ProblemP12(Formula):
 
     number = (1, 99, 3, 1, 12)
     name = "Problem p12"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The scale of $\fn{g}$: for $\x \neq 1$, "
-                r"$\fn{g}(\x) = \param{k} (\x - 1) e^{-1/(\x - 1)^2}$."
-            ),
-        ),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p12"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \param{c_scale} \c"),
-            (
-                r"\fn{g}(\x)",
-                (
-                    r"\begin{cases} -\exp\left(\ln(\param{k}) + \ln\left(\left|\x - 1\right|\right) "
-                    r"- \frac{1}{(\x - 1)^2}\right) & \text{if } \x < 1 \\ 0 & \text{if } \x = 1 \\ "
-                    r"\exp\left(\ln(\param{k}) + \ln\left(\left|\x - 1\right|\right) "
-                    r"- \frac{1}{(\x - 1)^2}\right) & \text{otherwise} \end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            'around that root, referred to in the source as "Flat Stanley".'
-        ),
-        notes=(
-            (
-                r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
-                r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -150,3 +101,52 @@ class ModifiedBurkardt2016ProblemP12(Formula):
             params={"k": 1000.0, "a": -4.0, "b": 4.1, "c_scale": 10.0}, x=1.0, c=0.0, expected=0.0, atol=0.0
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurkardt2016ProblemP12Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP12):
+    """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP12`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The scale of $\fn{g}$: for $\x \neq 1$, "
+                r"$\fn{g}(\x) = \param{k} (\x - 1) e^{-1/(\x - 1)^2}$."
+            ),
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p12"
+    definitions = (
+        (r"\tmp{u}", r"\x - \param{c_scale} \c"),
+        (
+            r"\fn{g}(\x)",
+            (
+                r"\begin{cases} -\exp\left(\ln(\param{k}) + \ln\left(\left|\x - 1\right|\right) "
+                r"- \frac{1}{(\x - 1)^2}\right) & \text{if } \x < 1 \\ 0 & \text{if } \x = 1 \\ "
+                r"\exp\left(\ln(\param{k}) + \ln\left(\left|\x - 1\right|\right) "
+                r"- \frac{1}{(\x - 1)^2}\right) & \text{otherwise} \end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        'around that root, referred to in the source as "Flat Stanley".'
+    )
+    notes = (
+        (
+            r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
+            r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

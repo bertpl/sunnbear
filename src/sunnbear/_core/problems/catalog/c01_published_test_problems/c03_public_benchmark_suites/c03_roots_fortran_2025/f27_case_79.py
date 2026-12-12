@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``79–82`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case79(Formula):
@@ -25,24 +18,7 @@ class RootsFortran2025Case79(Formula):
 
     number = (1, 3, 3, 27)
     name = "Case 79"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 79–82"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\left(\left(\left(\tmp{u} - 20\right) \tmp{u} + 133\right) \tmp{u} - 330\right) " r"\tmp{u} + 236"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A quartic symmetric about its local maximum, with 1 root on each published interval and a local minimum "
-            "2.92 on each side of that maximum."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +51,25 @@ class RootsFortran2025Case79(Formula):
         FormulaTestCase.interval_bounds(params={"a": 4.0, "b": 8.0, "c_scale": 10.0}, expected=(4.0, 8.0)),
         FormulaTestCase.interval_bounds(params={"a": 8.0, "b": 9.0, "c_scale": 1.0}, expected=(8.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case79Presentation(FormulaPresentation, formula=RootsFortran2025Case79):
+    """This class declares what a reader sees of `RootsFortran2025Case79`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 79–82"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\left(\left(\tmp{u} - 20\right) \tmp{u} + 133\right) \tmp{u} - 330\right) " r"\tmp{u} + 236"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A quartic symmetric about its local maximum, with 1 root on each published interval and a local minimum "
+        "2.92 on each side of that maximum."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

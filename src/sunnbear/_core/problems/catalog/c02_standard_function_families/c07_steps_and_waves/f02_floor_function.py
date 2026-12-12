@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class FloorFunction(Formula):
@@ -40,23 +38,7 @@ class FloorFunction(Formula):
 
     number = (2, 7, 2)
     name = "Floor function"
-    params = (
-        FormulaParam(
-            "n",
-            latex_symbol="n",
-            meaning=r"The number of steps on each side of the step at which the sign changes.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\left\lfloor \x - \param{n} \c \right\rfloor + \frac{1}{2}",
-        interval=r"\left[-\left(\param{n} + \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]",
-        summary=(
-            "The floor function, a staircase of steps of height 1 that changes sign at 1 step, where it has no root, "
-            "and is close to a line across many steps."
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: n)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -94,3 +76,26 @@ class FloorFunction(Formula):
         FormulaTestCase.invalid(params={"n": 1.5}),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(-2.5, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class FloorFunctionPresentation(FormulaPresentation, formula=FloorFunction):
+    """This class declares what a reader sees of `FloorFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning=r"The number of steps on each side of the step at which the sign changes.",
+        ),
+    )
+    expression = r"\left\lfloor \x - \param{n} \c \right\rfloor + \frac{1}{2}"
+    interval = r"\left[-\left(\param{n} + \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]"
+    summary = (
+        "The floor function, a staircase of steps of height 1 that changes sign at 1 step, where it has no root, "
+        "and is close to a line across many steps."
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: n)

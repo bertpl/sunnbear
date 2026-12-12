@@ -3,13 +3,8 @@
 A change of formula f1.4.5.23 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Exercise31125(Formula):
@@ -36,23 +31,7 @@ class ModifiedEpperson2013Exercise31125(Formula):
 
     number = (1, 99, 4, 5, 23)
     name = "Exercise 3.11-25"
-    params = ()
-    location_in_publication = "Exercise 3.11-25"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.01 \c"),),
-        expression=r"\tmp{u}^{5}",
-        interval="[-0.002, 0.002]",
-        summary="A 5th power that is at most $10^{-15}$ in magnitude within 0.001 of its root.",
-        notes=(
-            (
-                r"The expression is the published function, $(\x - 1)^5$, evaluated at $\x + 1$, on the "
-                "published interval $[0.998, 1.002]$ shifted by $-1$, because the published interval's "
-                "largest bound is about 250 times its width, more than the benchmark suite inclusion "
-                "conditions allow."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -77,3 +56,26 @@ class ModifiedEpperson2013Exercise31125(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-0.002, 0.002)),
         FormulaTestCase.value(params={}, x=-0.0008, c=0.1, expected=-1.889568e-14, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Exercise31125Presentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise31125):
+    """This class declares what a reader sees of `ModifiedEpperson2013Exercise31125`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 3.11-25"
+    definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
+    expression = r"\tmp{u}^{5}"
+    interval = "[-0.002, 0.002]"
+    summary = "A 5th power that is at most $10^{-15}$ in magnitude within 0.001 of its root."
+    notes = (
+        (
+            r"The expression is the published function, $(\x - 1)^5$, evaluated at $\x + 1$, on the "
+            "published interval $[0.998, 1.002]$ shifted by $-1$, because the published interval's "
+            "largest bound is about 250 times its width, more than the benchmark suite inclusion "
+            "conditions allow."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)

@@ -5,15 +5,8 @@ The formula comes from the row with the key ``aps14_f`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Scipy2026FunctionAps14F(Formula):
@@ -29,23 +22,7 @@ class Scipy2026FunctionAps14F(Formula):
 
     number = (1, 3, 8, 7)
     name = "Function aps14_f"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Collection “aps”, aps14_f"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 1000 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{\param{n}}{20} \left(\frac{\tmp{u}}{1.5} + \sin(\tmp{u}) - 1\right) & \text{if } \tmp{u} > 0 \\ "
-            r"-\frac{\param{n}}{20} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"\left[-1000, \frac{\pi}{2}\right]",
-        summary=(
-            r"A continuous function, constant up to a kink at $\x = 1000 \c$, then oscillating around a rising line, "
-            r"with 1 simple root 0.62 above the kink."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -156,3 +133,26 @@ class Scipy2026FunctionAps14F(Formula):
         FormulaTestCase.value(params={"n": 1.0}, x=1.0, c=0.0, expected=0.025406882573728157),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(-1000.0, 1.5707963267948966)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Scipy2026FunctionAps14FPresentation(FormulaPresentation, formula=Scipy2026FunctionAps14F):
+    """This class declares what a reader sees of `Scipy2026FunctionAps14F`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Collection “aps”, aps14_f"
+    definitions = ((r"\tmp{u}", r"\x - 1000 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{\param{n}}{20} \left(\frac{\tmp{u}}{1.5} + \sin(\tmp{u}) - 1\right) & \text{if } \tmp{u} > 0 \\ "
+        r"-\frac{\param{n}}{20} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"\left[-1000, \frac{\pi}{2}\right]"
+    summary = (
+        r"A continuous function, constant up to a kink at $\x = 1000 \c$, then oscillating around a rising line, "
+        r"with 1 simple root 0.62 above the kink."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)

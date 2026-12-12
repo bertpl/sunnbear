@@ -9,23 +9,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     inverse_gaussian_cdf,
     inverse_gaussian_cdf_complement,
@@ -46,45 +39,7 @@ class InverseGaussianCDF(Formula):
 
     number = (2, 11, 2, 6)
     name = "Inverse Gaussian CDF"
-    params = (
-        FormulaParam(
-            "lambda_",
-            latex_symbol=r"\lambda",
-            meaning=(
-                "The shape, with the mean at 1: a rise next to the support's end and a long tail for a small value, a "
-                "nearly normal rise around 1 for a large one."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\Phi\left(\sqrt{\frac{\param{lambda_}}{\x}} (\x - 1)\right) + e^{2 \param{lambda_}} "
-                r"\Phi\left(-\sqrt{\frac{\param{lambda_}}{\x}} (\x + 1)\right)",
-            ),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The inverse Gaussian CDF, a rise from 0 to 1 that is flat at the support's end, skewed with a long tail "
-            r"or nearly normal by its shape, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the "
-            r"standard normal distribution. The 2nd term of $\fn{F}$ is computed with the Mills ratio "
-            r"$\Phi(-z) / \Phi'(z)$, so that $e^{2 \param{lambda_}}$ does not overflow.",
-            CDF_DIFFERENCE_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-        ),
-        param_conditions=(r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -157,3 +112,48 @@ class InverseGaussianCDF(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1000.0, "r": 10.0, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseGaussianCDFPresentation(FormulaPresentation, formula=InverseGaussianCDF):
+    """This class declares what a reader sees of `InverseGaussianCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "lambda_",
+            latex_symbol=r"\lambda",
+            meaning=(
+                "The shape, with the mean at 1: a rise next to the support's end and a long tail for a small value, a "
+                "nearly normal rise around 1 for a large one."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\Phi\left(\sqrt{\frac{\param{lambda_}}{\x}} (\x - 1)\right) + e^{2 \param{lambda_}} "
+            r"\Phi\left(-\sqrt{\frac{\param{lambda_}}{\x}} (\x + 1)\right)",
+        ),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The inverse Gaussian CDF, a rise from 0 to 1 that is flat at the support's end, skewed with a long tail "
+        r"or nearly normal by its shape, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the "
+        r"standard normal distribution. The 2nd term of $\fn{F}$ is computed with the Mills ratio "
+        r"$\Phi(-z) / \Phi'(z)$, so that $e^{2 \param{lambda_}}$ does not overflow.",
+        CDF_DIFFERENCE_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+    )
+    param_conditions = (r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

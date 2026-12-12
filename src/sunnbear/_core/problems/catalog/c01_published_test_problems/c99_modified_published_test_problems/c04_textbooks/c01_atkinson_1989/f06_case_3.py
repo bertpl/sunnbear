@@ -3,13 +3,8 @@
 A change of formula f1.4.1.6 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedAtkinson1989Case3(Formula):
@@ -32,24 +27,7 @@ class ModifiedAtkinson1989Case3(Formula):
 
     number = (1, 99, 4, 1, 6)
     name = "Case (3)"
-    params = ()
-    location_in_publication = "§2.8 case (3); Problem 34(iii)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 1\right)^{3}",
-        interval="[0, 3]",
-        summary=(
-            "A function with a triple root and values below $10^{-3}$ in magnitude on a band 0.2 wide around that root."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$-1 + \tmp{u} \left(3 + \tmp{u} \left(-3 "
-                r"+ \tmp{u}\right)\right),$$ without the cancellation that makes the published function "
-                "exactly 0 at many x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +50,27 @@ class ModifiedAtkinson1989Case3(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
         FormulaTestCase.value(params={}, x=0.9, c=0.75, expected=-0.6141249999999999),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedAtkinson1989Case3Presentation(FormulaPresentation, formula=ModifiedAtkinson1989Case3):
+    """This class declares what a reader sees of `ModifiedAtkinson1989Case3`."""
+
+    param_presentations = ()
+    location_in_publication = "§2.8 case (3); Problem 34(iii)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1\right)^{3}"
+    interval = "[0, 3]"
+    summary = (
+        "A function with a triple root and values below $10^{-3}$ in magnitude on a band 0.2 wide around that root."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$-1 + \tmp{u} \left(3 + \tmp{u} \left(-3 "
+            r"+ \tmp{u}\right)\right),$$ without the cancellation that makes the published function "
+            "exactly 0 at many x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

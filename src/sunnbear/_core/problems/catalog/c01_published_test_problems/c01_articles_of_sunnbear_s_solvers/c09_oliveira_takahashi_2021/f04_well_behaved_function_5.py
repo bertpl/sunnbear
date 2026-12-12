@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``1.5`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction5(Formula):
@@ -20,18 +15,7 @@ class OliveiraTakahashi2021WellBehavedFunction5(Formula):
 
     number = (1, 1, 9, 4)
     name = "Well-behaved function 5"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} + \tmp{u}^{10} - 1",
-        interval="[-1, 1]",
-        summary=(
-            r"A line plus a 10th power that matters only near and beyond $\x = \c \pm 1$, with 1 simple root 0.16 "
-            r"below $\x = \c + 1$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,23 @@ class OliveiraTakahashi2021WellBehavedFunction5(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-1.5513215598999999),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction5Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction5
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction5`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} + \tmp{u}^{10} - 1"
+    interval = "[-1, 1]"
+    summary = (
+        r"A line plus a 10th power that matters only near and beyond $\x = \c \pm 1$, with 1 simple root 0.16 "
+        r"below $\x = \c + 1$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

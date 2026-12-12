@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``driver`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Norton1985TheDriverOfTheAuthorSCode(Formula):
@@ -22,15 +17,7 @@ class Norton1985TheDriverOfTheAuthorSCode(Formula):
 
     number = (1, 2, 2, 7)
     name = "The driver of the author's code"
-    params = ()
-    location_in_publication = "the driver of the author's code"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{7} + 28 \tmp{u}^{4} - 480",
-        interval="[1, 2]",
-        summary="A polynomial with 1 simple root, where the slope is about 10 times the slope at 0.92 below that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Norton1985TheDriverOfTheAuthorSCode(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-444.55872457734375),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Norton1985TheDriverOfTheAuthorSCodePresentation(FormulaPresentation, formula=Norton1985TheDriverOfTheAuthorSCode):
+    """This class declares what a reader sees of `Norton1985TheDriverOfTheAuthorSCode`."""
+
+    param_presentations = ()
+    location_in_publication = "the driver of the author's code"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{7} + 28 \tmp{u}^{4} - 480"
+    interval = "[1, 2]"
+    summary = "A polynomial with 1 simple root, where the slope is about 10 times the slope at 0.92 below that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

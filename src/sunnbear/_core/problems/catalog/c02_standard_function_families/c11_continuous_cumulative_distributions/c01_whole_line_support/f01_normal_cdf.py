@@ -7,18 +7,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
@@ -32,26 +28,7 @@ class NormalCDF(Formula):
 
     number = (2, 11, 1, 1)
     name = "Normal CDF"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=r"The normal CDF, an S-shaped rise from 0 to 1, shifted down by its value at the root.",
-        notes=(
-            r"$\fn{F}$ is the CDF of the standard normal distribution, written with the complementary error function.",
-            CDF_DIFFERENCE_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DISTRIBUTION_NOTE,
-            r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, because from $|\param{r}| = 10^{1.58}$ on, the "
-            r"density at the root falls below $2^{-1000}$.",
-        ),
-        param_conditions=CDF_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -97,3 +74,29 @@ class NormalCDF(Formula):
         FormulaTestCase.invalid(params={"r": -40.0, "d1": 0.025, "d2": 0.025}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NormalCDFPresentation(FormulaPresentation, formula=NormalCDF):
+    """This class declares what a reader sees of `NormalCDF`."""
+
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = r"The normal CDF, an S-shaped rise from 0 to 1, shifted down by its value at the root."
+    notes = (
+        r"$\fn{F}$ is the CDF of the standard normal distribution, written with the complementary error function.",
+        CDF_DIFFERENCE_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DISTRIBUTION_NOTE,
+        r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, because from $|\param{r}| = 10^{1.58}$ on, the "
+        r"density at the root falls below $2^{-1000}$.",
+    )
+    param_conditions = CDF_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

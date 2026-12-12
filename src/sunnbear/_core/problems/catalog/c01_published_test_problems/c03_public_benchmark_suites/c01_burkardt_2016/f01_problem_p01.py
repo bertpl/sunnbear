@@ -5,15 +5,8 @@ The formula comes from the row with the key ``p01`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP01(Formula):
@@ -29,19 +22,7 @@ class Burkardt2016ProblemP01(Formula):
 
     number = (1, 3, 1, 1)
     name = "Problem p01"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p01"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)} - 0.5 \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A sine minus a line, with many local extrema, 3 roots on the wide interval and 1 on the narrow one.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -83,3 +64,22 @@ class Burkardt2016ProblemP01(Formula):
             params={"a": 1.57079632679, "b": 3.14159265359, "c_scale": 1.0}, expected=(1.57079632679, 3.14159265359)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP01Presentation(FormulaPresentation, formula=Burkardt2016ProblemP01):
+    """This class declares what a reader sees of `Burkardt2016ProblemP01`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p01"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)} - 0.5 \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A sine minus a line, with many local extrema, 3 roots on the wide interval and 1 on the narrow one."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

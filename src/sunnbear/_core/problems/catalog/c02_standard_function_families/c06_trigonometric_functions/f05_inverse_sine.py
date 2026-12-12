@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class InverseSine(Formula):
@@ -38,23 +36,7 @@ class InverseSine(Formula):
 
     number = (2, 6, 5)
     name = "Inverse sine"
-    params = (
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=r"The distance from each edge of the domain of $\arcsin$, at $-1$ and $1$, to the nearest bound.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\frac{\arcsin(\x)}{\arcsin(1 - \param{d})} + \c",
-        interval=r"[-(1 - \param{d}), 1 - \param{d}]",
-        summary=(
-            r"The inverse sine, steep next to both bounds for a small $\param{d}$, because both bounds then lie close "
-            r"to the edges of its domain, where its slope is infinite."
-        ),
-        param_conditions=(r"$0 \le \param{d} < 1$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -97,3 +79,26 @@ class InverseSine(Formula):
         FormulaTestCase.invalid(params={"d": 1.0}),
         FormulaTestCase.interval_bounds(params={"d": 0.25}, expected=(-0.75, 0.75)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseSinePresentation(FormulaPresentation, formula=InverseSine):
+    """This class declares what a reader sees of `InverseSine`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The distance from each edge of the domain of $\arcsin$, at $-1$ and $1$, to the nearest bound.",
+        ),
+    )
+    expression = r"\frac{\arcsin(\x)}{\arcsin(1 - \param{d})} + \c"
+    interval = r"[-(1 - \param{d}), 1 - \param{d}]"
+    summary = (
+        r"The inverse sine, steep next to both bounds for a small $\param{d}$, because both bounds then lie close "
+        r"to the edges of its domain, where its slope is infinite."
+    )
+    param_conditions = (r"$0 \le \param{d} < 1$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

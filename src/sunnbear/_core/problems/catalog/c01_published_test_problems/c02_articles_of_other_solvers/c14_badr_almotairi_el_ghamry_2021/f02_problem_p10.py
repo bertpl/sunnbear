@@ -5,13 +5,8 @@ The formula comes from the row with the key ``P10`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BadrAlmotairiElGhamry2021ProblemP10(Formula):
@@ -22,15 +17,7 @@ class BadrAlmotairiElGhamry2021ProblemP10(Formula):
 
     number = (1, 2, 14, 2)
     name = "Problem P10"
-    params = ()
-    location_in_publication = "Table 1, P10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} \cos{\left(\tmp{u} \right)} + 1",
-        interval="[-2, 4]",
-        summary="A function with 1 simple root and, 2.9 below that root, a local minimum of only 0.44.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class BadrAlmotairiElGhamry2021ProblemP10(Formula):
         FormulaTestCase.value(params={}, x=-0.2, c=0.15, expected=1.2190356403023919),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BadrAlmotairiElGhamry2021ProblemP10Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP10):
+    """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP10`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, P10"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} \cos{\left(\tmp{u} \right)} + 1"
+    interval = "[-2, 4]"
+    summary = "A function with 1 simple root and, 2.9 below that root, a local minimum of only 0.44."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

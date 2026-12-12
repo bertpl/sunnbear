@@ -6,7 +6,6 @@ from counted_float import FlopCountingContext
 from sunnbear._core.problems.core import (
     CRange,
     Formula,
-    FormulaParam,
     FormulaRegistry,
     ParamAxis,
     ParamNotation,
@@ -66,7 +65,7 @@ def test_candidates_deduplicates_across_recipes():
     class DupTest(Formula):
         number = (99, 999)
         name = "Dup test"
-        params = (FormulaParam("p1"),)
+        param_names = ("p1",)
         jit = False
 
         @staticmethod
@@ -160,7 +159,7 @@ def test_candidates_deduplicates_across_notations():
     class CrossNotation(Formula):
         number = (99, 995)
         name = "Cross notation"
-        params = (FormulaParam("p1"),)
+        param_names = ("p1",)
         jit = False
 
         @staticmethod
@@ -192,7 +191,7 @@ def _formula_cls(number_last_element: int, declared: tuple[str, ...], recipes: t
     namespace = {
         "number": (99, number_last_element),
         "name": f"Varying {number_last_element}",
-        "params": tuple(FormulaParam(name) for name in declared),
+        "param_names": declared,
         "jit": False,
         "parametrized_fun": staticmethod(fun or (lambda x, c, p1: x - c)),
         "interval_bounds": interval_bounds or (lambda self, p1: (-1.0, 1.0)),

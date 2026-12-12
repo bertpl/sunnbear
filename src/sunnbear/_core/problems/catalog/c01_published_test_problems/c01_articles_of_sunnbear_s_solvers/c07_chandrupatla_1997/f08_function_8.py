@@ -5,15 +5,8 @@ The formula comes from the row with the key ``8`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Chandrupatla1997Function8(Formula):
@@ -28,26 +21,7 @@ class Chandrupatla1997Function8(Formula):
 
     number = (1, 1, 7, 8)
     name = "Function 8"
-    params = (
-        FormulaParam("xi", latex_symbol=r"\xi"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"- \frac{3062 \left(1 - \param{xi}\right) e^{- \tmp{u}}}{\param{xi} + \left(1 - "
-            r"\param{xi}\right) e^{- \tmp{u}}} - 1013 + \frac{1628}{\tmp{u}}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A decreasing function with 1 root, 1.04 above a pole below the lower bound, leveling off toward $-1013$ "
-            r"as $\x$ grows."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("xi", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, a: float, b: float, c_scale: float) -> float:
@@ -119,3 +93,29 @@ class Chandrupatla1997Function8(Formula):
             params={"xi": 0.61489, "a": 0.0002, "b": 81.0, "c_scale": 100.0}, expected=(0.0002, 81.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Chandrupatla1997Function8Presentation(FormulaPresentation, formula=Chandrupatla1997Function8):
+    """This class declares what a reader sees of `Chandrupatla1997Function8`."""
+
+    param_presentations = (
+        ParamPresentation("xi", latex_symbol=r"\xi"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 8"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"- \frac{3062 \left(1 - \param{xi}\right) e^{- \tmp{u}}}{\param{xi} + \left(1 - "
+        r"\param{xi}\right) e^{- \tmp{u}}} - 1013 + \frac{1628}{\tmp{u}}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A decreasing function with 1 root, 1.04 above a pole below the lower bound, leveling off toward $-1013$ "
+        r"as $\x$ grows."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``74`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case74(Formula):
@@ -20,18 +15,7 @@ class RootsFortran2025Case74(Formula):
 
     number = (1, 3, 3, 25)
     name = "Case 74"
-    params = ()
-    location_in_publication = "root_tests.f90, case 74"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\left(\left(\tmp{u} - 3\right) \tmp{u} - 9\right) \tmp{u} - 6",
-        interval="[0, 8]",
-        summary=(
-            "A cubic that falls from a local maximum of $-1$ to a local minimum and then rises steeply, with 1 simple "
-            "root on the rise."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class RootsFortran2025Case74(Formula):
         FormulaTestCase.value(params={}, x=2.4, c=0.2, expected=-10.015999999999998),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 8.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case74Presentation(FormulaPresentation, formula=RootsFortran2025Case74):
+    """This class declares what a reader sees of `RootsFortran2025Case74`."""
+
+    param_presentations = ()
+    location_in_publication = "root_tests.f90, case 74"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\left(\left(\tmp{u} - 3\right) \tmp{u} - 9\right) \tmp{u} - 6"
+    interval = "[0, 8]"
+    summary = (
+        "A cubic that falls from a local maximum of $-1$ to a local minimum and then rises steeply, with 1 simple "
+        "root on the rise."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

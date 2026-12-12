@@ -4,13 +4,8 @@ The formula comes from the row with the key ``2.1-2; §2.3 (p. 86), Table 2.4; 2
 published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise212(Formula):
@@ -26,18 +21,7 @@ class Bradie2006Exercise212(Formula):
 
     number = (1, 4, 4, 12)
     name = "Exercise 2.1-2"
-    params = ()
-    location_in_publication = "Exercise 2.1-2; §2.3 (p. 86), Table 2.4; Exercises 2.2-4, 2.4-3, 2.5-5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} + \tmp{u}^{2} - 3 \tmp{u} - 3",
-        interval="[1, 2]",
-        summary=(
-            r"The cubic $(\tmp{u} + 1)(\tmp{u}^2 - 3)$ written out as a polynomial, with $\x = \sqrt{3} + \c$ as its "
-            r"only root on the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +42,21 @@ class Bradie2006Exercise212(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-3.889875),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise212Presentation(FormulaPresentation, formula=Bradie2006Exercise212):
+    """This class declares what a reader sees of `Bradie2006Exercise212`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.1-2; §2.3 (p. 86), Table 2.4; Exercises 2.2-4, 2.4-3, 2.5-5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} + \tmp{u}^{2} - 3 \tmp{u} - 3"
+    interval = "[1, 2]"
+    summary = (
+        r"The cubic $(\tmp{u} + 1)(\tmp{u}^2 - 3)$ written out as a polynomial, with $\x = \sqrt{3} + \c$ as its "
+        r"only root on the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

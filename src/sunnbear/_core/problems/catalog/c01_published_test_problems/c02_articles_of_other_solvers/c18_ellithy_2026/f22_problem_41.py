@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``41`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem41(Formula):
@@ -20,18 +15,7 @@ class Ellithy2026Problem41(Formula):
 
     number = (1, 2, 18, 22)
     name = "Problem 41"
-    params = ()
-    location_in_publication = "dataset.json, problem 41"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} + 0.3\right)^{7} - 0.01",
-        interval="[-2, 1]",
-        summary=(
-            r"A 7th power, nearly flat around $\x = \c - 0.3$, with 1 root and values below 0.02 in magnitude on a "
-            r"band 1.12 wide that holds that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Ellithy2026Problem41(Formula):
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=-21.504229774218757),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem41Presentation(FormulaPresentation, formula=Ellithy2026Problem41):
+    """This class declares what a reader sees of `Ellithy2026Problem41`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 41"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} + 0.3\right)^{7} - 0.01"
+    interval = "[-2, 1]"
+    summary = (
+        r"A 7th power, nearly flat around $\x = \c - 0.3$, with 1 root and values below 0.02 in magnitude on a "
+        r"band 1.12 wide that holds that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

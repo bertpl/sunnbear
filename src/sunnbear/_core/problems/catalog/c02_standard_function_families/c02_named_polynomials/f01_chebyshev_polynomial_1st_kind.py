@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
     CHEBYSHEV_LEGENDRE_RECIPE,
@@ -43,21 +37,7 @@ class ChebyshevFirstKindPolynomial(Formula):
 
     number = (2, 2, 1)
     name = "Chebyshev polynomial (1st kind)"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        expression=r"\cos(\param{n} \arccos(\x)) + \c",
-        interval=interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{\pi}{\param{n}}\right), 1\right]"),
-        summary=(
-            "The Chebyshev polynomial of the first kind, which oscillates with the same amplitude across its interval."
-        ),
-        notes=(
-            DEGREE_1_NOTE,
-            r"On $[-1, 1]$, $\cos(\param{n} \arccos(\x))$ is the Chebyshev polynomial of the first kind, "
-            r"$T_{\param{n}}(\x)$.",
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -94,3 +74,24 @@ class ChebyshevFirstKindPolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-math.sqrt(0.5), 1.0)),  # -cos(pi/4)
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChebyshevFirstKindPolynomialPresentation(FormulaPresentation, formula=ChebyshevFirstKindPolynomial):
+    """This class declares what a reader sees of `ChebyshevFirstKindPolynomial`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    expression = r"\cos(\param{n} \arccos(\x)) + \c"
+    interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{\pi}{\param{n}}\right), 1\right]")
+    summary = (
+        "The Chebyshev polynomial of the first kind, which oscillates with the same amplitude across its interval."
+    )
+    notes = (
+        DEGREE_1_NOTE,
+        r"On $[-1, 1]$, $\cos(\param{n} \arccos(\x))$ is the Chebyshev polynomial of the first kind, "
+        r"$T_{\param{n}}(\x)$.",
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

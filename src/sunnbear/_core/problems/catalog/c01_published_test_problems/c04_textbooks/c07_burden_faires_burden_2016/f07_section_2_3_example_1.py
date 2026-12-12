@@ -6,15 +6,8 @@ published test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Section23Example1(Formula):
@@ -32,19 +25,7 @@ class BurdenFairesBurden2016Section23Example1(Formula):
 
     number = (1, 4, 7, 7)
     name = "Section 2.3, example 1"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§2.3 Examples 1–3; Fig. 2.8; Tables 2.3–2.6; Exercise 2.5-1(d)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} - \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=r"A decreasing function with 1 root, at $\param{c_scale} \c$ plus the fixed point of the cosine.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -83,3 +64,24 @@ class BurdenFairesBurden2016Section23Example1(Formula):
             params={"a": 0.5, "b": 0.785398163397, "c_scale": 0.1}, expected=(0.5, 0.785398163397)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Section23Example1Presentation(
+    FormulaPresentation, formula=BurdenFairesBurden2016Section23Example1
+):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Section23Example1`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§2.3 Examples 1–3; Fig. 2.8; Tables 2.3–2.6; Exercise 2.5-1(d)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"A decreasing function with 1 root, at $\param{c_scale} \c$ plus the fixed point of the cosine."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

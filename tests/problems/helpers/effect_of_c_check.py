@@ -46,7 +46,8 @@ import math
 
 import numpy as np
 
-from sunnbear._core.problems.core import CandidateTestProblem, EffectOfC, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
+from sunnbear._core.problems.core import CandidateTestProblem
+from sunnbear._core.problems.presentation import EffectOfC, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
 
 # _X_FRACTIONS places the x-values in the interval, away from its bounds and from its midpoint, where many functions
 # have a root or an extremum.

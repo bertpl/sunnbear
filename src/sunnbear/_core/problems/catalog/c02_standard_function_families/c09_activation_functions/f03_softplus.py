@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus_difference
 
 from .helpers import activation_recipes
@@ -37,39 +31,7 @@ class Softplus(Formula):
 
     number = (2, 9, 3)
     name = "Softplus"
-    params = (
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of softplus, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\sigma}(\x)", r"\frac{1}{1 + e^{-\x}}"),
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-        ),
-        expression=r"\ln(1 + \fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1))",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Softplus, an exponential on the left and a line on the right, with the root on the line, in the "
-            r"exponential or in the bend between them."
-        ),
-        notes=(
-            r"The expression equals $$\operatorname{softplus}(\tmp{u} - \param{x0}) - "
-            r"\operatorname{softplus}(-\param{x0}),$$ with $\operatorname{softplus}(\x) = \ln(1 + e^{\x})$.",
-            r"Subtracting the 2 values of softplus would lose every digit next to the root. In the expression, "
-            r"$e^{\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
-            r"and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so the expression "
-            r"keeps full precision next to the root.",
-            r"Where $\fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
-            r"nears 0 and would lose precision; there the 2 values of softplus are subtracted directly instead, "
-            r"because they then differ by more than $\ln(2)$. In that branch, each value of softplus is computed as "
-            r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$; that form and $\fn{\sigma}$ both use the exponential of an argument "
-            r"of at most 0, so neither overflows.",
-        ),
-        param_conditions=(r"$\param{a} < 0 < \param{b}$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -106,3 +68,44 @@ class Softplus(Formula):
         FormulaTestCase.invalid(params={"x0": 0.0, "a": -1.0, "b": 0.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SoftplusPresentation(FormulaPresentation, formula=Softplus):
+    """This class declares what a reader sees of `Softplus`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "x0", latex_symbol="x_0", meaning="The location of the origin of softplus, relative to the root."
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\fn{\sigma}(\x)", r"\frac{1}{1 + e^{-\x}}"),
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+    )
+    expression = r"\ln(1 + \fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1))"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Softplus, an exponential on the left and a line on the right, with the root on the line, in the "
+        r"exponential or in the bend between them."
+    )
+    notes = (
+        r"The expression equals $$\operatorname{softplus}(\tmp{u} - \param{x0}) - "
+        r"\operatorname{softplus}(-\param{x0}),$$ with $\operatorname{softplus}(\x) = \ln(1 + e^{\x})$.",
+        r"Subtracting the 2 values of softplus would lose every digit next to the root. In the expression, "
+        r"$e^{\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
+        r"and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so the expression "
+        r"keeps full precision next to the root.",
+        r"Where $\fn{\sigma}(\tmp{y_r}) (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
+        r"nears 0 and would lose precision; there the 2 values of softplus are subtracted directly instead, "
+        r"because they then differ by more than $\ln(2)$. In that branch, each value of softplus is computed as "
+        r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$; that form and $\fn{\sigma}$ both use the exponential of an argument "
+        r"of at most 0, so neither overflows.",
+    )
+    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

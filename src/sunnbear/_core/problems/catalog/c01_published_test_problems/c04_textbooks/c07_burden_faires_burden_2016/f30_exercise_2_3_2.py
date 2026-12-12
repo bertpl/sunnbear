@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.3-2, 2.3-4`` in the survey of pu
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise232(Formula):
@@ -26,17 +21,7 @@ class BurdenFairesBurden2016Exercise232(Formula):
 
     number = (1, 4, 7, 30)
     name = "Exercise 2.3-2"
-    params = ()
-    location_in_publication = "Exercises 2.3-2, 2.3-4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"- \tmp{u}^{3} - \cos{\left(\tmp{u} \right)}",
-        interval="[-1, 0]",
-        summary=(
-            "A function decreasing through its 1 simple root to a local minimum of $-1$ that lies 0.87 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +42,20 @@ class BurdenFairesBurden2016Exercise232(Formula):
         FormulaTestCase.value(params={}, x=-0.7, c=0.25, expected=0.27569191053611636),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise232Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise232):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise232`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.3-2, 2.3-4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"- \tmp{u}^{3} - \cos{\left(\tmp{u} \right)}"
+    interval = "[-1, 0]"
+    summary = (
+        "A function decreasing through its 1 simple root to a local minimum of $-1$ that lies 0.87 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

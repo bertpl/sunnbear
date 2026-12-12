@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``9`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Norton1985Function9(Formula):
@@ -25,23 +18,7 @@ class Norton1985Function9(Formula):
 
     number = (1, 2, 2, 5)
     name = "Function 9"
-    params = (
-        FormulaParam("w1", latex_symbol="w_1", meaning=r"The coefficient of $\tmp{u}$."),
-        FormulaParam("w2", latex_symbol="w_2", meaning="The constant term."),
-        FormulaParam("n", latex_symbol="n"),
-    )
-    location_in_publication = "Section 4, function 9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{\param{n}} + \param{w1} \tmp{u} + \param{w2}",
-        interval="[-0.7, 1]",
-        summary=(
-            r"A function with 1 simple root that, at $\param{n} = 19$, stays below $2 \cdot 10^{-4}$ in magnitude from "
-            r"just below that root to 1.23 above it."
-        ),
-        notes=(r"$\param{w1}$ and $\param{w2}$ are the source's parameters $a$ and $b$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("w1", "w2", "n")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w1: float, w2: float, n: float) -> float:
@@ -75,3 +52,26 @@ class Norton1985Function9(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"w1": 0.0, "w2": 0.0001, "n": 3.0}, expected=(-0.7, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Norton1985Function9Presentation(FormulaPresentation, formula=Norton1985Function9):
+    """This class declares what a reader sees of `Norton1985Function9`."""
+
+    param_presentations = (
+        ParamPresentation("w1", latex_symbol="w_1", meaning=r"The coefficient of $\tmp{u}$."),
+        ParamPresentation("w2", latex_symbol="w_2", meaning="The constant term."),
+        ParamPresentation("n", latex_symbol="n"),
+    )
+    location_in_publication = "Section 4, function 9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{\param{n}} + \param{w1} \tmp{u} + \param{w2}"
+    interval = "[-0.7, 1]"
+    summary = (
+        r"A function with 1 simple root that, at $\param{n} = 19$, stays below $2 \cdot 10^{-4}$ in magnitude from "
+        r"just below that root to 1.23 above it."
+    )
+    notes = (r"$\param{w1}$ and $\param{w2}$ are the source's parameters $a$ and $b$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

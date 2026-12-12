@@ -5,13 +5,8 @@ A change of formula f1.3.6.3 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRootsJl2026FunctionFunc10(Formula):
@@ -35,29 +30,7 @@ class ModifiedRootsJl2026FunctionFunc10(Formula):
 
     number = (1, 99, 3, 6, 3)
     name = "Function func10"
-    params = ()
-    location_in_publication = "test_derivative_free.jl, func10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\arcsin{\left(\tmp{u}^{2} - 1 \right)} - \frac{\tmp{u}}{2} + 1",
-        interval="[-0.2, 1]",
-        summary=(
-            "A function with 1 root and a kink at the function's minimum, where the argument of the arcsine reaches "
-            "$-1$, the edge of the arcsine's domain."
-        ),
-        notes=(
-            (
-                "The interval starts at $-0.2$, not at the published $-0.5$, so that it holds 1 of the "
-                "published interval's 2 roots: with an even number of roots, the function has the same "
-                "sign at both published bounds."
-            ),
-            (
-                "This changes what the test problem tests: the source finds every root in $[-0.5, 1]$, "
-                "and a solver on the modified interval finds only 1."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -77,3 +50,32 @@ class ModifiedRootsJl2026FunctionFunc10(Formula):
         FormulaTestCase.value(params={}, x=0.16, c=0.3, expected=-0.3024816100652327),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.2, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRootsJl2026FunctionFunc10Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc10):
+    """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc10`."""
+
+    param_presentations = ()
+    location_in_publication = "test_derivative_free.jl, func10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\arcsin{\left(\tmp{u}^{2} - 1 \right)} - \frac{\tmp{u}}{2} + 1"
+    interval = "[-0.2, 1]"
+    summary = (
+        "A function with 1 root and a kink at the function's minimum, where the argument of the arcsine reaches "
+        "$-1$, the edge of the arcsine's domain."
+    )
+    notes = (
+        (
+            "The interval starts at $-0.2$, not at the published $-0.5$, so that it holds 1 of the "
+            "published interval's 2 roots: with an even number of roots, the function has the same "
+            "sign at both published bounds."
+        ),
+        (
+            "This changes what the test problem tests: the source finds every root in $[-0.5, 1]$, "
+            "and a solver on the modified interval finds only 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``36`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem36(Formula):
@@ -20,18 +15,7 @@ class Ellithy2026Problem36(Formula):
 
     number = (1, 2, 18, 19)
     name = "Problem 36"
-    params = ()
-    location_in_publication = "dataset.json, problem 36"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 1.8\right)^{6} \left(\tmp{u} - 1.81\right)",
-        interval="[0, 2]",
-        summary=(
-            "A function that touches 0 at a root of multiplicity 6, 0.01 below a simple root where the slope is only "
-            "$10^{-12}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Ellithy2026Problem36(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=-41.27524299),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem36Presentation(FormulaPresentation, formula=Ellithy2026Problem36):
+    """This class declares what a reader sees of `Ellithy2026Problem36`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 36"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1.8\right)^{6} \left(\tmp{u} - 1.81\right)"
+    interval = "[0, 2]"
+    summary = (
+        "A function that touches 0 at a root of multiplicity 6, 0.01 below a simple root where the slope is only "
+        "$10^{-12}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

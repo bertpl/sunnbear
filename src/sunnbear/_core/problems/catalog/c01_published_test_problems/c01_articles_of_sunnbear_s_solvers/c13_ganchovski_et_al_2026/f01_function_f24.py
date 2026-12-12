@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f24`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF24(Formula):
@@ -20,17 +15,7 @@ class GanchovskiEtAl2026FunctionF24(Formula):
 
     number = (1, 1, 13, 1)
     name = "Function f24"
-    params = ()
-    location_in_publication = "Table 2, f24"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}",
-        interval="[2.6, 4.6]",
-        summary=(
-            "A quintic whose 1 root on the interval is triple, flat around that root and increasingly steep above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +36,18 @@ class GanchovskiEtAl2026FunctionF24(Formula):
         FormulaTestCase.value(params={}, x=3.2, c=0.5, expected=-0.4695299999999992),
         FormulaTestCase.interval_bounds(params={}, expected=(2.6, 4.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF24Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF24):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF24`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f24"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}"
+    interval = "[2.6, 4.6]"
+    summary = "A quintic whose 1 root on the interval is triple, flat around that root and increasingly steep above it."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

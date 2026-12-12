@@ -5,13 +5,8 @@ A change of formula f1.4.5.8 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Exercise313H(Formula):
@@ -32,21 +27,7 @@ class ModifiedEpperson2013Exercise313H(Formula):
 
     number = (1, 99, 4, 5, 8)
     name = "Exercise 3.1-3(h)"
-    params = ()
-    location_in_publication = "Exercises 3.1-3(h), 3.2-5(e), 3.3-3(g)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \sin{\left(\tmp{u} \right)}",
-        interval=r"[0.03, \pi]",
-        summary="A convex function with 1 simple root on the interval and a second simple root below the lower bound.",
-        notes=(
-            (
-                "The interval starts at 0.03, not at the published 0, which is a root, so that the "
-                "function is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -69,3 +50,21 @@ class ModifiedEpperson2013Exercise313H(Formula):
         FormulaTestCase.value(params={}, x=0.963478, c=0.7775, expected=-0.15031994057295994),
         FormulaTestCase.interval_bounds(params={}, expected=(0.03, 3.141592653589793)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Exercise313HPresentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise313H):
+    """This class declares what a reader sees of `ModifiedEpperson2013Exercise313H`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 3.1-3(h), 3.2-5(e), 3.3-3(g)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \sin{\left(\tmp{u} \right)}"
+    interval = r"[0.03, \pi]"
+    summary = "A convex function with 1 simple root on the interval and a second simple root below the lower bound."
+    notes = (
+        ("The interval starts at 0.03, not at the published 0, which is a root, so that the function is not 0 there."),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

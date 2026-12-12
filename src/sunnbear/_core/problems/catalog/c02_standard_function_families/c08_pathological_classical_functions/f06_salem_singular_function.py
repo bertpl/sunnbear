@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamCoupledGrid,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SalemSingularFunction(Formula):
@@ -69,51 +67,7 @@ class SalemSingularFunction(Formula):
 
     number = (2, 8, 6)
     name = "Salem singular function"
-    params = (
-        FormulaParam(
-            "q",
-            latex_symbol="q",
-            meaning=(
-                r"Salem's parameter, the share of each dyadic interval's rise on its left half; at $\param{q} = "
-                r"\frac{1}{2}$, the function would be the identity."
-            ),
-        ),
-        FormulaParam("d", latex_symbol="d", meaning="The level, which the singular function takes at the root."),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{t}_k", r"\lfloor 2^k \tmp{u} \rfloor - 2 \lfloor 2^{k - 1} \tmp{u} \rfloor"),
-            (r"\tmp{s}_k", r"\tmp{t}_1 + \cdots + \tmp{t}_k"),
-        ),
-        expression=(
-            r"\lfloor \tmp{u} \rfloor + \sum_{k \ge 1} \tmp{t}_k \param{q}^{k - \tmp{s}_{k - 1}} "
-            r"(1 - \param{q})^{\tmp{s}_{k - 1}} - \param{d}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            "Salem's singular function minus a level: increasing, with a derivative of 0 almost everywhere, so that "
-            "it is flat next to almost every x-value and steep next to a few, with 1 root."
-        ),
-        notes=(
-            (
-                r"$f$ is summed from $-\param{d}$ on, so near a root at which the leading terms add up to "
-                r"$\param{d}$, $f$ is a power of the distance to the root, never exactly 0 at bisection's resolution; "
-                "the formula needs no tiny linear term."
-            ),
-            (
-                "The function is also known as de Rham's function, Lebesgue's singular function and the Riesz-Nagy "
-                "function; the name Lebesgue's singular function also stands for the Cantor function in some sources."
-            ),
-            (
-                r"Half the derivative of the singular function with respect to $\param{q}$, at "
-                r"$\param{q} = \frac{1}{2}$, is the blancmange curve, which is the Takagi-Landsberg function at "
-                r"$r = 2$, $\alpha = 1$ (Hata and Yamaguti)."
-            ),
-        ),
-        param_conditions=(r"$0 < \param{q} < \frac{1}{2}$", r"$0 < \param{d} < 1$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("q", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float) -> float:
@@ -208,3 +162,54 @@ class SalemSingularFunction(Formula):
         FormulaTestCase.invalid(params={"q": 0.25, "d": 1.0}),
         FormulaTestCase.interval_bounds(params={"q": 0.25, "d": 0.5}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SalemSingularFunctionPresentation(FormulaPresentation, formula=SalemSingularFunction):
+    """This class declares what a reader sees of `SalemSingularFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "q",
+            latex_symbol="q",
+            meaning=(
+                r"Salem's parameter, the share of each dyadic interval's rise on its left half; at $\param{q} = "
+                r"\frac{1}{2}$, the function would be the identity."
+            ),
+        ),
+        ParamPresentation("d", latex_symbol="d", meaning="The level, which the singular function takes at the root."),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{t}_k", r"\lfloor 2^k \tmp{u} \rfloor - 2 \lfloor 2^{k - 1} \tmp{u} \rfloor"),
+        (r"\tmp{s}_k", r"\tmp{t}_1 + \cdots + \tmp{t}_k"),
+    )
+    expression = (
+        r"\lfloor \tmp{u} \rfloor + \sum_{k \ge 1} \tmp{t}_k \param{q}^{k - \tmp{s}_{k - 1}} "
+        r"(1 - \param{q})^{\tmp{s}_{k - 1}} - \param{d}"
+    )
+    interval = "[0, 1]"
+    summary = (
+        "Salem's singular function minus a level: increasing, with a derivative of 0 almost everywhere, so that "
+        "it is flat next to almost every x-value and steep next to a few, with 1 root."
+    )
+    notes = (
+        (
+            r"$f$ is summed from $-\param{d}$ on, so near a root at which the leading terms add up to "
+            r"$\param{d}$, $f$ is a power of the distance to the root, never exactly 0 at bisection's resolution; "
+            "the formula needs no tiny linear term."
+        ),
+        (
+            "The function is also known as de Rham's function, Lebesgue's singular function and the Riesz-Nagy "
+            "function; the name Lebesgue's singular function also stands for the Cantor function in some sources."
+        ),
+        (
+            r"Half the derivative of the singular function with respect to $\param{q}$, at "
+            r"$\param{q} = \frac{1}{2}$, is the blancmange curve, which is the Takagi-Landsberg function at "
+            r"$r = 2$, $\alpha = 1$ (Hata and Yamaguti)."
+        ),
+    )
+    param_conditions = (r"$0 < \param{q} < \frac{1}{2}$", r"$0 < \param{d} < 1$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

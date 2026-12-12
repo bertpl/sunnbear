@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Table 6`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class DowellJarratt1971Table6(Formula):
@@ -27,18 +20,7 @@ class DowellJarratt1971Table6(Formula):
 
     number = (1, 1, 1, 6)
     name = "Table 6"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{- \param{n} \tmp{u}} \left(\tmp{u} - 1\right) + \tmp{u}^{\param{n}}",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing function with 1 root, flatter around it as $\param{n}$ grows, and below $10^{-3}$ in "
-            r"magnitude on a band 0.21 wide around that root at $\param{n} = 15$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,3 +48,21 @@ class DowellJarratt1971Table6(Formula):
         FormulaTestCase.value(params={"n": 15.0}, x=0.3, c=0.0, expected=-0.007776283227862616),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1971Table6Presentation(FormulaPresentation, formula=DowellJarratt1971Table6):
+    """This class declares what a reader sees of `DowellJarratt1971Table6`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{- \param{n} \tmp{u}} \left(\tmp{u} - 1\right) + \tmp{u}^{\param{n}}"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function with 1 root, flatter around it as $\param{n}$ grows, and below $10^{-3}$ in "
+        r"magnitude on a band 0.21 wide around that root at $\param{n} = 15$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

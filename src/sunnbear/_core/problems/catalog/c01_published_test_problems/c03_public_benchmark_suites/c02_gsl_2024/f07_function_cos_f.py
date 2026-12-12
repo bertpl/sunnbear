@@ -5,15 +5,8 @@ The formula comes from the row with the key ``cos_f`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Gsl2024FunctionCosF(Formula):
@@ -26,19 +19,7 @@ class Gsl2024FunctionCosF(Formula):
 
     number = (1, 3, 2, 7)
     name = "Function cos_f"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "test_funcs.c, cos_f"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="The cosine on 2 intervals that mirror each other, each with 1 root, at which the cosine is steepest.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -69,3 +50,22 @@ class Gsl2024FunctionCosF(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 3.0, "c_scale": 1.0}, expected=(0.0, 3.0)),
         FormulaTestCase.interval_bounds(params={"a": -3.0, "b": 0.0, "c_scale": 1.0}, expected=(-3.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gsl2024FunctionCosFPresentation(FormulaPresentation, formula=Gsl2024FunctionCosF):
+    """This class declares what a reader sees of `Gsl2024FunctionCosF`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "test_funcs.c, cos_f"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "The cosine on 2 intervals that mirror each other, each with 1 root, at which the cosine is steepest."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

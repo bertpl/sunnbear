@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``7.1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class LiEtAl2026Section71(Formula):
@@ -28,25 +21,7 @@ class LiEtAl2026Section71(Formula):
 
     number = (1, 2, 20, 3)
     name = "Section 7.1"
-    params = (
-        FormulaParam("a0", latex_symbol="a_0"),
-        FormulaParam("a1", latex_symbol="a_1"),
-        FormulaParam("a2", latex_symbol="a_2"),
-        FormulaParam("a3", latex_symbol="a_3"),
-        FormulaParam("m", latex_symbol="m"),
-    )
-    location_in_publication = "Section 7.1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(r"\param{a3} \tmp{u}^{\param{m}} + \param{a2} \tmp{u}^2 + \param{a1} \tmp{u} + \param{a0}"),
-        interval="[0, 2]",
-        summary=(
-            r"A cubic with 1 simple root on the interval for both parameter sets, at $\x = 1 + \c$ for $\param{a2} = "
-            r"1$, where the cubic decreases everywhere."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $\theta$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("a0", "a1", "a2", "a3", "m")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a0: float, a1: float, a2: float, a3: float, m: float) -> float:
@@ -97,3 +72,28 @@ class LiEtAl2026Section71(Formula):
             params={"a0": 1.0, "a1": -1.0, "a2": 1.0, "a3": -1.0, "m": 3.0}, expected=(0.0, 2.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LiEtAl2026Section71Presentation(FormulaPresentation, formula=LiEtAl2026Section71):
+    """This class declares what a reader sees of `LiEtAl2026Section71`."""
+
+    param_presentations = (
+        ParamPresentation("a0", latex_symbol="a_0"),
+        ParamPresentation("a1", latex_symbol="a_1"),
+        ParamPresentation("a2", latex_symbol="a_2"),
+        ParamPresentation("a3", latex_symbol="a_3"),
+        ParamPresentation("m", latex_symbol="m"),
+    )
+    location_in_publication = "Section 7.1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\param{a3} \tmp{u}^{\param{m}} + \param{a2} \tmp{u}^2 + \param{a1} \tmp{u} + \param{a0}"
+    interval = "[0, 2]"
+    summary = (
+        r"A cubic with 1 simple root on the interval for both parameter sets, at $\x = 1 + \c$ for $\param{a2} = "
+        r"1$, where the cubic decreases everywhere."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $\theta$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

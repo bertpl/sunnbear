@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f26`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF26(Formula):
@@ -22,15 +17,7 @@ class GanchovskiEtAl2026FunctionF26(Formula):
 
     number = (1, 1, 13, 3)
     name = "Function f26"
-    params = ()
-    location_in_publication = "Table 2, f26"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\sin{\left(\tmp{u} \right)} - \frac{\tmp{u}}{4}\right)^{3}",
-        interval="[2, 4]",
-        summary="A function with a triple root, below $10^{-3}$ in magnitude within 0.09 of that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class GanchovskiEtAl2026FunctionF26(Formula):
         FormulaTestCase.value(params={}, x=2.6, c=0.5, expected=0.03868627310755442),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF26Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF26):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF26`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f26"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\sin{\left(\tmp{u} \right)} - \frac{\tmp{u}}{4}\right)^{3}"
+    interval = "[2, 4]"
+    summary = "A function with a triple root, below $10^{-3}$ in magnitude within 0.09 of that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Chandrupatla1997Function1(Formula):
@@ -26,21 +19,7 @@ class Chandrupatla1997Function1(Formula):
 
     number = (1, 1, 7, 1)
     name = "Function 1"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{3} - 2 \tmp{u} - 5",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A cubic with 1 real root and 2 local extrema, which lie below that root and both have negative values."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -95,3 +74,22 @@ class Chandrupatla1997Function1(Formula):
             expected=(-10000000000.0, 10000000000.0),
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Chandrupatla1997Function1Presentation(FormulaPresentation, formula=Chandrupatla1997Function1):
+    """This class declares what a reader sees of `Chandrupatla1997Function1`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 1"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{3} - 2 \tmp{u} - 5"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A cubic with 1 real root and 2 local extrema, which lie below that root and both have negative values."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

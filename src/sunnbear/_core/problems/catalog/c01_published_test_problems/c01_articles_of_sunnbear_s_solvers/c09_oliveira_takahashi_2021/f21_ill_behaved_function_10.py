@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.10`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021IllBehavedFunction10(Formula):
@@ -27,21 +22,7 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
 
     number = (1, 1, 9, 21)
     name = "Ill-behaved function 10"
-    params = ()
-    location_in_publication = "Table 1, ill-behaved function 10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
-            r"\\0 & \text{otherwise} \end{cases} - 1"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A sine that oscillates ever faster toward $\x = \c - 1$, with roots that accumulate at that point, "
-            r'referred to in the source as "Warsaw".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -62,3 +43,26 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.5440211108893717),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021IllBehavedFunction10Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021IllBehavedFunction10
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction10`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, ill-behaved function 10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
+        r"\\0 & \text{otherwise} \end{cases} - 1"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A sine that oscillates ever faster toward $\x = \c - 1$, with roots that accumulate at that point, "
+        r'referred to in the source as "Warsaw".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

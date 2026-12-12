@@ -3,15 +3,8 @@
 A change of formula f1.4.2.5 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedSuliMayers2003Equation133(Formula):
@@ -34,37 +27,7 @@ class ModifiedSuliMayers2003Equation133(Formula):
 
     number = (1, 99, 4, 2, 5)
     name = "Equation (1.33)"
-    params = (
-        FormulaParam(
-            "mu",
-            latex_symbol=r"\mu",
-            meaning=(
-                r"The parameter of the logistic map $\param{mu} \tmp{u} (1 - \tmp{u})$, whose fixed points are the "
-                "formula's roots."
-            ),
-        ),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Eq. (1.33)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \param{mu} \tmp{u} \left(1 - \tmp{u}\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A parabola whose roots, $\param{c_scale} \c$ plus the fixed points of the logistic map, lie $1 - "
-            r"1/\param{mu}$ apart, with only the upper root on the interval."
-        ),
-        notes=(
-            r"$\param{mu}$ is the source's parameter $a$.",
-            (
-                "The interval starts at 0.01, not at the published 0, which is a root, so that the "
-                "function is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("mu", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, a: float, b: float, c_scale: float) -> float:
@@ -104,3 +67,37 @@ class ModifiedSuliMayers2003Equation133(Formula):
         FormulaTestCase.interval_bounds(params={"mu": 3.5, "a": 0.01, "b": 1.0, "c_scale": 1.0}, expected=(0.01, 1.0)),
         FormulaTestCase.interval_bounds(params={"mu": 3.99, "a": 0.01, "b": 1.0, "c_scale": 1.0}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedSuliMayers2003Equation133Presentation(FormulaPresentation, formula=ModifiedSuliMayers2003Equation133):
+    """This class declares what a reader sees of `ModifiedSuliMayers2003Equation133`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "mu",
+            latex_symbol=r"\mu",
+            meaning=(
+                r"The parameter of the logistic map $\param{mu} \tmp{u} (1 - \tmp{u})$, whose fixed points are the "
+                "formula's roots."
+            ),
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Eq. (1.33)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \param{mu} \tmp{u} \left(1 - \tmp{u}\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A parabola whose roots, $\param{c_scale} \c$ plus the fixed points of the logistic map, lie $1 - "
+        r"1/\param{mu}$ apart, with only the upper root on the interval."
+    )
+    notes = (
+        r"$\param{mu}$ is the source's parameter $a$.",
+        ("The interval starts at 0.01, not at the published 0, which is a root, so that the function is not 0 there."),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``III`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BusDekker1975GroupIii(Formula):
@@ -25,15 +18,7 @@ class BusDekker1975GroupIii(Formula):
 
     number = (1, 2, 1, 5)
     name = "Group III"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Group III"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{\param{n}}",
-        interval="[-1, 10]",
-        summary="An odd power, below 0.01 in magnitude within 0.2 of its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -65,3 +50,18 @@ class BusDekker1975GroupIii(Formula):
         FormulaTestCase.value(params={"n": 25.0}, x=2.3, c=0.0, expected=1104576757.1919525),
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BusDekker1975GroupIiiPresentation(FormulaPresentation, formula=BusDekker1975GroupIii):
+    """This class declares what a reader sees of `BusDekker1975GroupIii`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Group III"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{\param{n}}"
+    interval = "[-1, 10]"
+    summary = "An odd power, below 0.01 in magnitude within 0.2 of its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

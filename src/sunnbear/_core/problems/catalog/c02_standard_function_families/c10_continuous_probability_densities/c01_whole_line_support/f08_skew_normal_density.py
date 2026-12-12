@@ -7,22 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     skew_normal_log_density,
     skew_normal_log_density_ratio,
@@ -42,50 +35,7 @@ class SkewNormalDensity(Formula):
 
     number = (2, 10, 1, 8)
     name = "Skew normal density"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning="The skewness: the normal density at 0, the half-normal density as it grows.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (r"\fn{p}(\x)", r"e^{-\x^2/2} \fn{\Phi}(\param{alpha} \x)"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u}) + "
-                r"\ln\left(\frac{\fn{\Phi}(\param{alpha} (\param{r} + \tmp{u}))}"
-                r"{\fn{\Phi}(\param{alpha} \param{r})}\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The skew normal density, a Gaussian bell skewed to the right, shifted down by its value at the root, "
-            r"which lies on either flank."
-        ),
-        notes=(
-            r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
-            r"$\fn{p}$ the density of the skew normal distribution without its normalizing constant 2 / "
-            r"$\sqrt{2 \pi}$.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
-            r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
-            r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
-            r"a formula of its own.",
-            r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "
-            r"which moves with $\param{alpha}$.",
-            r"$\param{alpha}$ ends at $10^{1.5}$, where the left flank's level falls below $2^{-1000}$ for most "
-            r"$\param{r}$.",
-        ),
-        param_conditions=DENSITY_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -142,3 +92,53 @@ class SkewNormalDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensity):
+    """This class declares what a reader sees of `SkewNormalDensity`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning="The skewness: the normal density at 0, the half-normal density as it grows.",
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (r"\fn{p}(\x)", r"e^{-\x^2/2} \fn{\Phi}(\param{alpha} \x)"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u}) + "
+            r"\ln\left(\frac{\fn{\Phi}(\param{alpha} (\param{r} + \tmp{u}))}"
+            r"{\fn{\Phi}(\param{alpha} \param{r})}\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The skew normal density, a Gaussian bell skewed to the right, shifted down by its value at the root, "
+        r"which lies on either flank."
+    )
+    notes = (
+        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
+        r"$\fn{p}$ the density of the skew normal distribution without its normalizing constant 2 / "
+        r"$\sqrt{2 \pi}$.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
+        r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
+        r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
+        r"a formula of its own.",
+        r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "
+        r"which moves with $\param{alpha}$.",
+        r"$\param{alpha}$ ends at $10^{1.5}$, where the left flank's level falls below $2^{-1000}$ for most "
+        r"$\param{r}$.",
+    )
+    param_conditions = DENSITY_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

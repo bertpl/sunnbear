@@ -5,13 +5,8 @@ The formula comes from the row with the key ``Examples 1.1–1.3`` in the survey
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Example11(Formula):
@@ -25,15 +20,7 @@ class SuliMayers2003Example11(Formula):
 
     number = (1, 4, 2, 2)
     name = "Example 1.1"
-    params = ()
-    location_in_publication = "Examples 1.1–1.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} - 2 \tmp{u} - 1",
-        interval="[1, 2]",
-        summary=r"A convex function with its minimum at $\x = \ln(2) + \c$ and 1 simple root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class SuliMayers2003Example11(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-0.24234888193683618),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Example11Presentation(FormulaPresentation, formula=SuliMayers2003Example11):
+    """This class declares what a reader sees of `SuliMayers2003Example11`."""
+
+    param_presentations = ()
+    location_in_publication = "Examples 1.1–1.3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} - 2 \tmp{u} - 1"
+    interval = "[1, 2]"
+    summary = r"A convex function with its minimum at $\x = \ln(2) + \c$ and 1 simple root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

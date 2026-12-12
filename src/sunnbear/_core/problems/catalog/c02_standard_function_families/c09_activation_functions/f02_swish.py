@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import logistic
 
 from .helpers import activation_recipes
@@ -44,46 +38,7 @@ class Swish(Formula):
 
     number = (2, 9, 2)
     name = "Swish"
-    params = (
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of swish, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\sigma}(\x)", r"\frac{1}{1 + e^{-\x}}"),
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-        ),
-        expression=(
-            r"\fn{\sigma}(\tmp{y_r} + \tmp{u}) \left(\tmp{u} - \tmp{y_r} \fn{\sigma}(-\tmp{y_r}) "
-            r"(e^{-\tmp{u}} - 1)\right)"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Swish, a line on the right and an exponential tail with a minimum on the left, with the root on the "
-            r"line, in the tail or at the origin."
-        ),
-        notes=(
-            r"The expression equals $$\operatorname{swish}(\tmp{u} - \param{x0}) - \operatorname{swish}(-\param{x0}),"
-            r"$$ with $\operatorname{swish}(\x) = \x \fn{\sigma}(\x)$.",
-            r"Subtracting the 2 values of swish would lose every digit next to the root. The expression avoids that "
-            r"subtraction: the difference equals $\tmp{u} \fn{\sigma}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} "
-            r"(\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}))$, and the expression writes the difference "
-            r"of the 2 values of $\fn{\sigma}$ as $$\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}) = "
-            r"-\fn{\sigma}(\tmp{y_r} + \tmp{u}) \fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
-            r"$\fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} = \fn{\sigma}(-\tmp{y_r})$.",
-            r"The factor $e^{-\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
-            r"close to 1, so it keeps full precision next to the root; $\fn{\sigma}$ is computed from the exponential "
-            r"of an argument of at most 0, so it never overflows.",
-        ),
-        param_conditions=(
-            r"$\param{a} < 0 < \param{b}$",
-            r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-            r"root that the function has for $\param{x0} > 0$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -129,3 +84,51 @@ class Swish(Formula):
         FormulaTestCase.invalid(params={"x0": 1.0, "a": -1.0, "b": 2.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SwishPresentation(FormulaPresentation, formula=Swish):
+    """This class declares what a reader sees of `Swish`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "x0", latex_symbol="x_0", meaning="The location of the origin of swish, relative to the root."
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\fn{\sigma}(\x)", r"\frac{1}{1 + e^{-\x}}"),
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+    )
+    expression = (
+        r"\fn{\sigma}(\tmp{y_r} + \tmp{u}) \left(\tmp{u} - \tmp{y_r} \fn{\sigma}(-\tmp{y_r}) "
+        r"(e^{-\tmp{u}} - 1)\right)"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Swish, a line on the right and an exponential tail with a minimum on the left, with the root on the "
+        r"line, in the tail or at the origin."
+    )
+    notes = (
+        r"The expression equals $$\operatorname{swish}(\tmp{u} - \param{x0}) - \operatorname{swish}(-\param{x0}),"
+        r"$$ with $\operatorname{swish}(\x) = \x \fn{\sigma}(\x)$.",
+        r"Subtracting the 2 values of swish would lose every digit next to the root. The expression avoids that "
+        r"subtraction: the difference equals $\tmp{u} \fn{\sigma}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} "
+        r"(\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}))$, and the expression writes the difference "
+        r"of the 2 values of $\fn{\sigma}$ as $$\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}) = "
+        r"-\fn{\sigma}(\tmp{y_r} + \tmp{u}) \fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
+        r"$\fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} = \fn{\sigma}(-\tmp{y_r})$.",
+        r"The factor $e^{-\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
+        r"close to 1, so it keeps full precision next to the root; $\fn{\sigma}$ is computed from the exponential "
+        r"of an argument of at most 0, so it never overflows.",
+    )
+    param_conditions = (
+        r"$\param{a} < 0 < \param{b}$",
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Prob. 8.5`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem85(Formula):
@@ -26,30 +19,7 @@ class ChapraCanale2015Problem85(Formula):
 
     number = (1, 4, 6, 26)
     name = "Problem 8.5"
-    params = (
-        FormulaParam(
-            "K",
-            latex_symbol="K",
-            meaning=r"The equilibrium constant of the reversible reaction $2A + B \rightleftharpoons C$.",
-        ),
-        FormulaParam("ca0", latex_symbol="c_{a0}", meaning="The initial concentration of A."),
-        FormulaParam("cb0", latex_symbol="c_{b0}", meaning="The initial concentration of B."),
-        FormulaParam("cc0", latex_symbol="c_{c0}", meaning="The initial concentration of C."),
-    )
-    location_in_publication = "Prob. 8.5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\param{K} - \frac{\param{cc0} + \tmp{u}}{\left(\param{ca0} - 2 \tmp{u}\right)^{2} "
-            r"\left(\param{cb0} - \tmp{u}\right)}"
-        ),
-        interval="[0, 20]",
-        summary=(
-            "A chemical-equilibrium condition, nearly constant up to 6 below its 1 simple root, then falling through "
-            "that root toward a double pole 4.9 above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("K", "ca0", "cb0", "cc0")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, K: float, ca0: float, cb0: float, cc0: float) -> float:
@@ -82,3 +52,33 @@ class ChapraCanale2015Problem85(Formula):
             params={"K": 0.015, "ca0": 42.0, "cb0": 30.0, "cc0": 4.0}, expected=(0.0, 20.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem85Presentation(FormulaPresentation, formula=ChapraCanale2015Problem85):
+    """This class declares what a reader sees of `ChapraCanale2015Problem85`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "K",
+            latex_symbol="K",
+            meaning=r"The equilibrium constant of the reversible reaction $2A + B \rightleftharpoons C$.",
+        ),
+        ParamPresentation("ca0", latex_symbol="c_{a0}", meaning="The initial concentration of A."),
+        ParamPresentation("cb0", latex_symbol="c_{b0}", meaning="The initial concentration of B."),
+        ParamPresentation("cc0", latex_symbol="c_{c0}", meaning="The initial concentration of C."),
+    )
+    location_in_publication = "Prob. 8.5"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\param{K} - \frac{\param{cc0} + \tmp{u}}{\left(\param{ca0} - 2 \tmp{u}\right)^{2} "
+        r"\left(\param{cb0} - \tmp{u}\right)}"
+    )
+    interval = "[0, 20]"
+    summary = (
+        "A chemical-equilibrium condition, nearly constant up to 6 below its 1 simple root, then falling through "
+        "that root toward a double pole 4.9 above it."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

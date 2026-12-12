@@ -5,13 +5,8 @@ The formula comes from the row with the key ``47`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem47(Formula):
@@ -25,17 +20,7 @@ class Ellithy2026Problem47(Formula):
 
     number = (1, 2, 18, 27)
     name = "Problem 47"
-    params = ()
-    location_in_publication = "dataset.json, problem 47"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\cos{\left(\tmp{u} \right)} + \left(1 - \cos{\left(\tmp{u} \right)}\right)^{2} - 0.05 " r"\tmp{u}^{2}"
-        ),
-        interval="[3, 6]",
-        summary="A function with 1 root and, 1.60 below that root, a local maximum of 2.52.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +41,20 @@ class Ellithy2026Problem47(Formula):
         FormulaTestCase.value(params={}, x=3.9, c=0.75, expected=2.5037689766630495),
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 6.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem47Presentation(FormulaPresentation, formula=Ellithy2026Problem47):
+    """This class declares what a reader sees of `Ellithy2026Problem47`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 47"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\cos{\left(\tmp{u} \right)} + \left(1 - \cos{\left(\tmp{u} \right)}\right)^{2} - 0.05 " r"\tmp{u}^{2}"
+    )
+    interval = "[3, 6]"
+    summary = "A function with 1 root and, 1.60 below that root, a local maximum of 2.52."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

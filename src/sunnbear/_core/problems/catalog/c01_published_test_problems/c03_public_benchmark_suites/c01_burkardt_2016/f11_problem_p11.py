@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``p11`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP11(Formula):
@@ -25,23 +18,7 @@ class Burkardt2016ProblemP11(Formula):
 
     number = (1, 3, 1, 11)
     name = "Problem p11"
-    params = (
-        FormulaParam("epsilon", latex_symbol=r"\epsilon"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\frac{16 - \tmp{u}^{4}}{16 \tmp{u}^{4} + \param{epsilon}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A rational function with 1 root and a narrow peak of $1.6 \cdot 10^{6}$ that lies 2 below the root, "
-            r'referred to in the source as "The Pinhead".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("epsilon", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, epsilon: float, a: float, b: float, c_scale: float) -> float:
@@ -86,3 +63,26 @@ class Burkardt2016ProblemP11(Formula):
             params={"epsilon": 1e-05, "a": 0.25, "b": 5.0, "c_scale": 10.0}, expected=(0.25, 5.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP11Presentation(FormulaPresentation, formula=Burkardt2016ProblemP11):
+    """This class declares what a reader sees of `Burkardt2016ProblemP11`."""
+
+    param_presentations = (
+        ParamPresentation("epsilon", latex_symbol=r"\epsilon"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p11"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{16 - \tmp{u}^{4}}{16 \tmp{u}^{4} + \param{epsilon}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A rational function with 1 root and a narrow peak of $1.6 \cdot 10^{6}$ that lies 2 below the root, "
+        r'referred to in the source as "The Pinhead".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

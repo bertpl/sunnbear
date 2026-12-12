@@ -2,15 +2,13 @@
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
     DEGREE_1_NOTE,
@@ -65,34 +63,7 @@ class JacobiPolynomial(Formula):
 
     number = (2, 2, 5)
     name = "Jacobi polynomial"
-    params = (
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("alpha", latex_symbol=r"\alpha"),
-        FormulaParam("beta", latex_symbol=r"\beta"),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),),
-        expression=(
-            r"\frac{P^{(\param{alpha}, \param{beta})}_{\param{n}}(\tmp{y})}"
-            r"{P^{(\param{alpha}, \param{beta})}_{\param{n}}(1)}"
-        ),
-        interval=interval_by_parity_latex(
-            "[-1, 1]",
-            r"\left[-\cos\left(\frac{(1.25 + \param{beta}/2) \pi}"
-            r"{\param{n} + (\param{alpha} + \param{beta} + 1)/2}\right), 1\right]",
-        ),
-        summary=(
-            r"The Jacobi polynomial, whose amplitude toward the upper bound depends on $\param{alpha}$, and toward the "
-            r"lower bound on $\param{beta}$."
-        ),
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 2",
-            r"$-1 < \param{alpha} \le 3$",
-            r"$-1 < \param{beta} \le 3$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))
+    param_names = ("n", "alpha", "beta")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, beta: float) -> float:
@@ -140,8 +111,8 @@ class JacobiPolynomial(Formula):
         )
         lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
         upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
-        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader of the formula's
-        # `texts_for_a_reader` sees why their values start and end where they do
+        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader sees why their values
+        # start and end where they do
         summary = (
             r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
             rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
@@ -178,3 +149,37 @@ class JacobiPolynomial(Formula):
         # -cos(theta) with theta = (1.25 + 0.25)*pi/(4 + 0.5) = pi/3
         FormulaTestCase.interval_bounds(params={"n": 4.0, "alpha": -0.5, "beta": 0.5}, expected=(-0.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class JacobiPolynomialPresentation(FormulaPresentation, formula=JacobiPolynomial):
+    """This class declares what a reader sees of `JacobiPolynomial`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("alpha", latex_symbol=r"\alpha"),
+        ParamPresentation("beta", latex_symbol=r"\beta"),
+    )
+    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = (
+        r"\frac{P^{(\param{alpha}, \param{beta})}_{\param{n}}(\tmp{y})}"
+        r"{P^{(\param{alpha}, \param{beta})}_{\param{n}}(1)}"
+    )
+    interval = interval_by_parity_latex(
+        "[-1, 1]",
+        r"\left[-\cos\left(\frac{(1.25 + \param{beta}/2) \pi}"
+        r"{\param{n} + (\param{alpha} + \param{beta} + 1)/2}\right), 1\right]",
+    )
+    summary = (
+        r"The Jacobi polynomial, whose amplitude toward the upper bound depends on $\param{alpha}$, and toward the "
+        r"lower bound on $\param{beta}$."
+    )
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 2",
+        r"$-1 < \param{alpha} \le 3$",
+        r"$-1 < \param{beta} \le 3$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

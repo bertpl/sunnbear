@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.6-7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise267(Formula):
@@ -23,18 +18,7 @@ class BurdenFairesBurden2016Exercise267(Formula):
 
     number = (1, 4, 7, 50)
     name = "Exercise 2.6-7"
-    params = ()
-    location_in_publication = "Exercise 2.6-7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"600 \tmp{u}^{4} - 550 \tmp{u}^{3} + 200 \tmp{u}^{2} - 20 \tmp{u} - 1",
-        interval="[0.1, 1]",
-        summary=(
-            "A convex quartic with 2 real roots 0.27 apart, of which only the upper one, with a slope of 14, lies on "
-            "the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class BurdenFairesBurden2016Exercise267(Formula):
         FormulaTestCase.value(params={}, x=0.37, c=0.225, expected=-1.106513375),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise267Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise267):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise267`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.6-7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"600 \tmp{u}^{4} - 550 \tmp{u}^{3} + 200 \tmp{u}^{2} - 20 \tmp{u} - 1"
+    interval = "[0.1, 1]"
+    summary = (
+        "A convex quartic with 2 real roots 0.27 apart, of which only the upper one, with a slope of 14, lies on "
+        "the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

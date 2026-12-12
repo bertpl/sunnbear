@@ -5,15 +5,8 @@ A change of formula f1.4.6.1 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedChapraCanale2015EquationPt23(Formula):
@@ -51,39 +44,7 @@ class ModifiedChapraCanale2015EquationPt23(Formula):
 
     number = (1, 99, 4, 6, 1)
     name = "Equation (PT2.3)"
-    params = (
-        FormulaParam("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
-        FormulaParam("m", latex_symbol="m", meaning="The parachutist's mass, in kg."),
-        FormulaParam("v", latex_symbol="v", meaning="The target velocity, in m/s."),
-        FormulaParam("t", latex_symbol="t", meaning="The duration of the free fall, in s."),
-    )
-    location_in_publication = (
-        "Eqs. (PT2.3), (PT2.4); Examples 5.1, 5.3–5.5; Fig. 5.1, 5.6, 5.7, 5.13; Prob. 5.14, 5.21, 5.23,"
-        " 5.26, 7.20, 7.21"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{\param{g} \param{m}}{\tmp{u}} \left(-\operatorname{expm1}\left(- "
-            r"\frac{\tmp{u}}{\param{m}} \param{t}\right)\right) - \param{v}"
-        ),
-        interval="[3, 5]",
-        summary=(
-            r"A decreasing function of the drag coefficient with 1 simple root, where a falling parachutist reaches a "
-            r"target velocity after $\param{t}$ seconds."
-        ),
-        notes=(
-            r"$\tmp{u}$ is the source's variable $c$, the drag coefficient, in kg/s.",
-            (
-                r"The expression equals the published function, $$\frac{\param{g} \param{m}}{\tmp{u}} "
-                r"\left(1 - e^{- \frac{\tmp{u}}{\param{m}} \param{t}}\right) - \param{v},$$ without the "
-                "cancellation that makes the published function exactly 0 at many x-values next to the "
-                "root."
-            ),
-            r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("g", "m", "v", "t")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, m: float, v: float, t: float) -> float:
@@ -114,3 +75,44 @@ class ModifiedChapraCanale2015EquationPt23(Formula):
             params={"g": 9.81, "m": 82.0, "v": 36.0, "t": 4.0}, x=3.6, c=0.5, expected=0.417138544494483
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChapraCanale2015EquationPt23Presentation(
+    FormulaPresentation, formula=ModifiedChapraCanale2015EquationPt23
+):
+    """This class declares what a reader sees of `ModifiedChapraCanale2015EquationPt23`."""
+
+    param_presentations = (
+        ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
+        ParamPresentation("m", latex_symbol="m", meaning="The parachutist's mass, in kg."),
+        ParamPresentation("v", latex_symbol="v", meaning="The target velocity, in m/s."),
+        ParamPresentation("t", latex_symbol="t", meaning="The duration of the free fall, in s."),
+    )
+    location_in_publication = (
+        "Eqs. (PT2.3), (PT2.4); Examples 5.1, 5.3–5.5; Fig. 5.1, 5.6, 5.7, 5.13; Prob. 5.14, 5.21, 5.23,"
+        " 5.26, 7.20, 7.21"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{\param{g} \param{m}}{\tmp{u}} \left(-\operatorname{expm1}\left(- "
+        r"\frac{\tmp{u}}{\param{m}} \param{t}\right)\right) - \param{v}"
+    )
+    interval = "[3, 5]"
+    summary = (
+        r"A decreasing function of the drag coefficient with 1 simple root, where a falling parachutist reaches a "
+        r"target velocity after $\param{t}$ seconds."
+    )
+    notes = (
+        r"$\tmp{u}$ is the source's variable $c$, the drag coefficient, in kg/s.",
+        (
+            r"The expression equals the published function, $$\frac{\param{g} \param{m}}{\tmp{u}} "
+            r"\left(1 - e^{- \frac{\tmp{u}}{\param{m}} \param{t}}\right) - \param{v},$$ without the "
+            "cancellation that makes the published function exactly 0 at many x-values next to the "
+            "root."
+        ),
+        r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

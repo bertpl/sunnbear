@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RiemannNonDifferentiableFunction(Formula):
@@ -43,28 +41,7 @@ class RiemannNonDifferentiableFunction(Formula):
 
     number = (2, 8, 2)
     name = "Riemann non-differentiable function"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The number of terms of the series."),
-        FormulaParam("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\fn{R}(\x)", r"\sum_{k=1}^{\param{n}} \frac{\sin(k^2 \pi \x)}{k^2}"),),
-        expression=r"\fn{R}(\x - \c) - \param{d}",
-        interval=r"\left[-\frac{1}{2}, \frac{1}{2}\right]",
-        summary=(
-            "A partial sum of Riemann's non-differentiable function: sines whose frequency grows as the square of the "
-            "term's index, so that the function is rough at every scale down to its highest frequency, with 1 root "
-            r"at $\x = \c$ at the level 0 and possibly several at a positive level."
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            (
-                r"$0 \le \param{d} < \fn{R}(\frac{1}{2}) = \sum_{j=0}^{\lfloor (\param{n} - 1)/2 \rfloor} "
-                r"\frac{1}{(2 j + 1)^2}$, so that $f$ changes sign across the interval at $\c = 0$"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -132,3 +109,31 @@ class RiemannNonDifferentiableFunction(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "d": 1.12}),  # R(1/2) is 1 + 1/9, about 1.111
         FormulaTestCase.interval_bounds(params={"n": 4.0, "d": 0.0}, expected=(-0.5, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RiemannNonDifferentiableFunctionPresentation(FormulaPresentation, formula=RiemannNonDifferentiableFunction):
+    """This class declares what a reader sees of `RiemannNonDifferentiableFunction`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
+        ParamPresentation("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
+    )
+    definitions = ((r"\fn{R}(\x)", r"\sum_{k=1}^{\param{n}} \frac{\sin(k^2 \pi \x)}{k^2}"),)
+    expression = r"\fn{R}(\x - \c) - \param{d}"
+    interval = r"\left[-\frac{1}{2}, \frac{1}{2}\right]"
+    summary = (
+        "A partial sum of Riemann's non-differentiable function: sines whose frequency grows as the square of the "
+        "term's index, so that the function is rough at every scale down to its highest frequency, with 1 root "
+        r"at $\x = \c$ at the level 0 and possibly several at a positive level."
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        (
+            r"$0 \le \param{d} < \fn{R}(\frac{1}{2}) = \sum_{j=0}^{\lfloor (\param{n} - 1)/2 \rfloor} "
+            r"\frac{1}{(2 j + 1)^2}$, so that $f$ changes sign across the interval at $\c = 0$"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

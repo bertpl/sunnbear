@@ -5,13 +5,8 @@ The formula comes from the row with the key ``Ex. 4.1`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Moler2004Exercise41(Formula):
@@ -22,15 +17,7 @@ class Moler2004Exercise41(Formula):
 
     number = (1, 4, 3, 9)
     name = "Exercise 4.1"
-    params = ()
-    location_in_publication = "Exercise 4.1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)}",
-        interval="[1, 4]",
-        summary=r"The sine, falling through 1 simple root on the interval, at $\x = \pi + \c$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Moler2004Exercise41(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=0.912763940260521),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Exercise41Presentation(FormulaPresentation, formula=Moler2004Exercise41):
+    """This class declares what a reader sees of `Moler2004Exercise41`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 4.1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)}"
+    interval = "[1, 4]"
+    summary = r"The sine, falling through 1 simple root on the interval, at $\x = \pi + \c$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

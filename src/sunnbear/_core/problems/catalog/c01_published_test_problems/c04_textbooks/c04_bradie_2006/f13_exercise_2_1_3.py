@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-3; 2.2-8; 2.4-9; 2.5-9`` in th
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise213(Formula):
@@ -25,15 +20,7 @@ class Bradie2006Exercise213(Formula):
 
     number = (1, 4, 4, 13)
     name = "Exercise 2.1-3"
-    params = ()
-    location_in_publication = "Exercises 2.1-3, 2.2-8, 2.4-9, 2.5-9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)}",
-        interval="[3, 4]",
-        summary=r"The sine, with 1 simple root on the interval, at $\x = \pi + \c$, which is also an inflection point.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class Bradie2006Exercise213(Formula):
         FormulaTestCase.value(params={}, x=3.3, c=0.25, expected=0.0914646422324372),
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise213Presentation(FormulaPresentation, formula=Bradie2006Exercise213):
+    """This class declares what a reader sees of `Bradie2006Exercise213`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.1-3, 2.2-8, 2.4-9, 2.5-9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)}"
+    interval = "[3, 4]"
+    summary = r"The sine, with 1 simple root on the interval, at $\x = \pi + \c$, which is also an inflection point."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

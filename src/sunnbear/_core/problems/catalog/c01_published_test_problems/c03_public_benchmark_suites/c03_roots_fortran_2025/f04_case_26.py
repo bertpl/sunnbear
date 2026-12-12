@@ -6,15 +6,8 @@ The formula comes from the row with the key ``26–27`` in the survey of publish
 import math
 import sys
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 # MAX_EXP_ARGUMENT is the largest argument for which float64 exp does not overflow.
 MAX_EXP_ARGUMENT = math.log(sys.float_info.max)
@@ -31,31 +24,7 @@ class RootsFortran2025Case26(Formula):
 
     number = (1, 3, 3, 4)
     name = "Case 26"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, cases 26 and 27"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } 709.78 \, \tmp{u}^2 < 1 \\ "
-            r"\frac{\tmp{u}}{e^{1/\tmp{u}^2}} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function odd about its root, with all derivatives 0 at that root and exactly 0 on a band 0.075 wide "
-            "around that root."
-        ),
-        notes=(
-            r"The expression is 0 where $e^{1/\tmp{u}^2}$ exceeds the largest float64 value, which is about "
-            r"$e^{709.78}$.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -105,3 +74,34 @@ class RootsFortran2025Case26(Formula):
             params={"a": -1.1234, "b": 4.4567, "c_scale": 10.0}, expected=(-1.1234, 4.4567)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case26Presentation(FormulaPresentation, formula=RootsFortran2025Case26):
+    """This class declares what a reader sees of `RootsFortran2025Case26`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, cases 26 and 27"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } 709.78 \, \tmp{u}^2 < 1 \\ "
+        r"\frac{\tmp{u}}{e^{1/\tmp{u}^2}} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function odd about its root, with all derivatives 0 at that root and exactly 0 on a band 0.075 wide "
+        "around that root."
+    )
+    notes = (
+        r"The expression is 0 where $e^{1/\tmp{u}^2}$ exceeds the largest float64 value, which is about "
+        r"$e^{709.78}$.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

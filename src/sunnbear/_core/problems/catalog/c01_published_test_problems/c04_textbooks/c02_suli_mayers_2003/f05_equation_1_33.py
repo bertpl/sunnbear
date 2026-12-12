@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``(1.33)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Equation133(Formula):
@@ -26,28 +19,7 @@ class SuliMayers2003Equation133(Formula):
 
     number = (1, 4, 2, 5)
     name = "Equation (1.33)"
-    params = (
-        FormulaParam(
-            "mu",
-            latex_symbol=r"\mu",
-            meaning=(
-                r"The parameter of the logistic map $\param{mu} \tmp{u} (1 - \tmp{u})$, whose fixed points are the "
-                "formula's roots."
-            ),
-        ),
-    )
-    location_in_publication = "Eq. (1.33)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \param{mu} \tmp{u} \left(1 - \tmp{u}\right)",
-        interval="[0, 1]",
-        summary=(
-            r"A parabola whose roots, the fixed points of the logistic map, lie at $\x = \c$ and $\x = 1 - 1/\param{mu}"
-            r" + \c$."
-        ),
-        notes=(r"$\param{mu}$ is the source's parameter $a$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("mu",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float) -> float:
@@ -70,3 +42,31 @@ class SuliMayers2003Equation133(Formula):
         FormulaTestCase.value(params={"mu": 3.99}, x=0.3, c=0.0, expected=-0.5379),
         FormulaTestCase.interval_bounds(params={"mu": 3.4}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Equation133Presentation(FormulaPresentation, formula=SuliMayers2003Equation133):
+    """This class declares what a reader sees of `SuliMayers2003Equation133`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "mu",
+            latex_symbol=r"\mu",
+            meaning=(
+                r"The parameter of the logistic map $\param{mu} \tmp{u} (1 - \tmp{u})$, whose fixed points are the "
+                "formula's roots."
+            ),
+        ),
+    )
+    location_in_publication = "Eq. (1.33)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \param{mu} \tmp{u} \left(1 - \tmp{u}\right)"
+    interval = "[0, 1]"
+    summary = (
+        r"A parabola whose roots, the fixed points of the logistic map, lie at $\x = \c$ and $\x = 1 - 1/\param{mu}"
+        r" + \c$."
+    )
+    notes = (r"$\param{mu}$ is the source's parameter $a$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

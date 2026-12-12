@@ -5,13 +5,8 @@ A change of formula f1.2.13.9 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedSabharwal2019Function8(Formula):
@@ -31,21 +26,7 @@ class ModifiedSabharwal2019Function8(Formula):
 
     number = (1, 99, 2, 13, 9)
     name = "Function 8"
-    params = ()
-    location_in_publication = "Table 2, function 8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} e^{\tmp{u}} - 7",
-        interval="[-1, 2]",
-        summary=r"A function with 1 simple root, below $-6$ wherever $\x$ lies more than 0.96 below that root.",
-        notes=(
-            (
-                "The interval ends at 2, not at the published 1, so that it holds the function's root, "
-                "near 1.52, which the published interval leaves out."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -65,3 +46,24 @@ class ModifiedSabharwal2019Function8(Formula):
         FormulaTestCase.value(params={}, x=-0.1, c=0.75, expected=-7.3633026921564175),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedSabharwal2019Function8Presentation(FormulaPresentation, formula=ModifiedSabharwal2019Function8):
+    """This class declares what a reader sees of `ModifiedSabharwal2019Function8`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, function 8"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} e^{\tmp{u}} - 7"
+    interval = "[-1, 2]"
+    summary = r"A function with 1 simple root, below $-6$ wherever $\x$ lies more than 0.96 below that root."
+    notes = (
+        (
+            "The interval ends at 2, not at the published 1, so that it holds the function's root, "
+            "near 1.52, which the published interval leaves out."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

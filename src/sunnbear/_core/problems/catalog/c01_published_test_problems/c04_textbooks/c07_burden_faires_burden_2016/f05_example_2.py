@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§2.2 Ex. 2; Fig. 2.4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Example2(Formula):
@@ -25,22 +18,7 @@ class BurdenFairesBurden2016Example2(Formula):
 
     number = (1, 4, 7, 5)
     name = "Example 2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§2.2 Example 2; Fig. 2.4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \frac{\tmp{u}^{2} - 1}{3}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A concave parabola that rises through its lower root, the one on $[-1, 1]$, and falls through its upper "
-            "root, the one on $[3, 4]$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +53,25 @@ class BurdenFairesBurden2016Example2(Formula):
         FormulaTestCase.interval_bounds(params={"a": -1.0, "b": 1.0, "c_scale": 1.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": 3.0, "b": 4.0, "c_scale": 1.0}, expected=(3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Example2Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Example2):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Example2`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§2.2 Example 2; Fig. 2.4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \frac{\tmp{u}^{2} - 1}{3}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A concave parabola that rises through its lower root, the one on $[-1, 1]$, and falls through its upper "
+        "root, the one on $[3, 4]$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

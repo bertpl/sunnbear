@@ -4,18 +4,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_cdf_difference, cauchy_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
@@ -29,31 +25,7 @@ class CauchyCDF(Formula):
 
     number = (2, 11, 1, 3)
     name = "Cauchy CDF"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{1}{2} + \frac{1}{\pi} \arctan(\x)"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The Cauchy CDF, an S-shaped rise from 0 to 1 that approaches both as $1 / |\x|$, shifted down by its "
-            r"value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the standard Cauchy distribution.",
-            r"The difference of the 2 arctangents is computed as the angle of the point "
-            r"$(1 + \param{r} (\param{r} + \tmp{u}), \tmp{u})$, divided by $\pi$, which keeps full precision next to "
-            r"the root, where $\tmp{u}$ is small.",
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DISTRIBUTION_NOTE,
-            r"The Cauchy CDF is the CDF of Student's t distribution at $\nu = 1$; it has a formula of its own because "
-            r"a reader looks for it by name.",
-        ),
-        param_conditions=CDF_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -96,3 +68,34 @@ class CauchyCDF(Formula):
         FormulaTestCase.invalid(params={"r": -1e160, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class CauchyCDFPresentation(FormulaPresentation, formula=CauchyCDF):
+    """This class declares what a reader sees of `CauchyCDF`."""
+
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{1}{2} + \frac{1}{\pi} \arctan(\x)"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The Cauchy CDF, an S-shaped rise from 0 to 1 that approaches both as $1 / |\x|$, shifted down by its "
+        r"value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the standard Cauchy distribution.",
+        r"The difference of the 2 arctangents is computed as the angle of the point "
+        r"$(1 + \param{r} (\param{r} + \tmp{u}), \tmp{u})$, divided by $\pi$, which keeps full precision next to "
+        r"the root, where $\tmp{u}$ is small.",
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DISTRIBUTION_NOTE,
+        r"The Cauchy CDF is the CDF of Student's t distribution at $\nu = 1$; it has a formula of its own because "
+        r"a reader looks for it by name.",
+    )
+    param_conditions = CDF_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

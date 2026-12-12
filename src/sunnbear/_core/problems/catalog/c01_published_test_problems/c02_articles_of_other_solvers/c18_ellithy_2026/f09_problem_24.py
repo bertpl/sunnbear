@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``24`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem24(Formula):
@@ -20,15 +15,7 @@ class Ellithy2026Problem24(Formula):
 
     number = (1, 2, 18, 9)
     name = "Problem 24"
-    params = ()
-    location_in_publication = "dataset.json, problem 24"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"1 - 0.61 \tmp{u}",
-        interval="[1.5, 2]",
-        summary="A decreasing line with its root on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Ellithy2026Problem24(Formula):
         FormulaTestCase.value(params={}, x=1.65, c=0.125, expected=0.06975000000000005),
         FormulaTestCase.interval_bounds(params={}, expected=(1.5, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem24Presentation(FormulaPresentation, formula=Ellithy2026Problem24):
+    """This class declares what a reader sees of `Ellithy2026Problem24`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 24"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"1 - 0.61 \tmp{u}"
+    interval = "[1.5, 2]"
+    summary = "A decreasing line with its root on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

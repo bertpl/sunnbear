@@ -3,13 +3,8 @@
 A change of formula f1.4.1.8 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedAtkinson1989Problem38A(Formula):
@@ -31,25 +26,7 @@ class ModifiedAtkinson1989Problem38A(Formula):
 
     number = (1, 99, 4, 1, 8)
     name = "Problem 38(a)"
-    params = ()
-    location_in_publication = "Problem 38(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{4} - 5.7 \tmp{u}^{3} - 0.47 \tmp{u}^{2} + 29.865 \tmp{u} - 26.1602",
-        interval="[-3, 4]",
-        summary=(
-            "A quartic with 3 of its 4 simple roots on the interval, the upper 2 on either side of a local maximum of "
-            "3.6."
-        ),
-        notes=(
-            (
-                "The interval ends at 4, not at the published 5, so that it holds 3 of the published "
-                "interval's 4 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -69,3 +46,27 @@ class ModifiedAtkinson1989Problem38A(Formula):
         FormulaTestCase.value(params={}, x=-0.9, c=0.175, expected=46.787343749999984),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedAtkinson1989Problem38APresentation(FormulaPresentation, formula=ModifiedAtkinson1989Problem38A):
+    """This class declares what a reader sees of `ModifiedAtkinson1989Problem38A`."""
+
+    param_presentations = ()
+    location_in_publication = "Problem 38(a)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{4} - 5.7 \tmp{u}^{3} - 0.47 \tmp{u}^{2} + 29.865 \tmp{u} - 26.1602"
+    interval = "[-3, 4]"
+    summary = (
+        "A quartic with 3 of its 4 simple roots on the interval, the upper 2 on either side of a local maximum of 3.6."
+    )
+    notes = (
+        (
+            "The interval ends at 4, not at the published 5, so that it holds 3 of the published "
+            "interval's 4 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

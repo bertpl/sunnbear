@@ -3,13 +3,8 @@
 A change of formula f1.2.13.8 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedSabharwal2019Function6(Formula):
@@ -29,22 +24,7 @@ class ModifiedSabharwal2019Function6(Formula):
 
     number = (1, 99, 2, 13, 8)
     name = "Function 6"
-    params = ()
-    location_in_publication = "Table 2, function 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{2} + 5 \tmp{u} + 2",
-        interval="[-6, -0.9]",
-        summary="A parabola with only the lower of its 2 simple roots on the interval.",
-        notes=(
-            (
-                "The interval ends at $-0.9$, not at the published 0, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -64,3 +44,25 @@ class ModifiedSabharwal2019Function6(Formula):
         FormulaTestCase.value(params={}, x=-4.47, c=0.1275, expected=6.280024999999995),
         FormulaTestCase.interval_bounds(params={}, expected=(-6.0, -0.9)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedSabharwal2019Function6Presentation(FormulaPresentation, formula=ModifiedSabharwal2019Function6):
+    """This class declares what a reader sees of `ModifiedSabharwal2019Function6`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, function 6"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{2} + 5 \tmp{u} + 2"
+    interval = "[-6, -0.9]"
+    summary = "A parabola with only the lower of its 2 simple roots on the interval."
+    notes = (
+        (
+            "The interval ends at $-0.9$, not at the published 0, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

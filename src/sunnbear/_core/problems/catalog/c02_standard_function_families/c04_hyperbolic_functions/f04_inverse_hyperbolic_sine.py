@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class InverseHyperbolicSine(Formula):
@@ -33,14 +31,7 @@ class InverseHyperbolicSine(Formula):
 
     number = (2, 4, 4)
     name = "Inverse hyperbolic sine"
-    params = (FormulaParam("b", latex_symbol="b"),)
-    presentation = FormulaPresentation(
-        expression=r"\frac{\operatorname{arsinh}(\x)}{\operatorname{arsinh}(\param{b})} + \c",
-        interval=r"[-\param{b}, \param{b}]",
-        summary="The inverse hyperbolic sine, close to a signed logarithm on a wide interval.",
-        param_conditions=(r"$\param{b} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("b",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -73,3 +64,17 @@ class InverseHyperbolicSine(Formula):
         FormulaTestCase.invalid(params={"b": -1.0}),
         FormulaTestCase.interval_bounds(params={"b": 10.0}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseHyperbolicSinePresentation(FormulaPresentation, formula=InverseHyperbolicSine):
+    """This class declares what a reader sees of `InverseHyperbolicSine`."""
+
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
+    expression = r"\frac{\operatorname{arsinh}(\x)}{\operatorname{arsinh}(\param{b})} + \c"
+    interval = r"[-\param{b}, \param{b}]"
+    summary = "The inverse hyperbolic sine, close to a signed logarithm on a wide interval."
+    param_conditions = (r"$\param{b} > 0$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

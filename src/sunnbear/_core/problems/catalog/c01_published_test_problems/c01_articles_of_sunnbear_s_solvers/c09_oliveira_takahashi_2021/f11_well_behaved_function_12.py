@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1.12`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction12(Formula):
@@ -22,17 +17,7 @@ class OliveiraTakahashi2021WellBehavedFunction12(Formula):
 
     number = (1, 1, 9, 11)
     name = "Well-behaved function 12"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\phi{\left(\tmp{u} - 1 \right)} - \frac{\sqrt{2}}{4}",
-        interval="[-1, 1]",
-        summary=(
-            r"The normal density minus a constant, with 1 simple root 0.49 below the density's peak at $\x = 1 + \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,20 @@ class OliveiraTakahashi2021WellBehavedFunction12(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.2879375758185972),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction12Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction12
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction12`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, well-behaved function 12"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\phi{\left(\tmp{u} - 1 \right)} - \frac{\sqrt{2}}{4}"
+    interval = "[-1, 1]"
+    summary = r"The normal density minus a constant, with 1 simple root 0.49 below the density's peak at $\x = 1 + \c$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``3.1-2(b)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise312B(Formula):
@@ -24,15 +19,7 @@ class Epperson2013Exercise312B(Formula):
 
     number = (1, 4, 5, 3)
     name = "Exercise 3.1-2(b)"
-    params = ()
-    location_in_publication = "Exercise 3.1-2(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(\tmp{u} \right)} + \tmp{u}",
-        interval="[0.1, 1]",
-        summary=(r"An increasing function, steepest at the lower bound, with 1 root, at $\c$ plus the omega constant."),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Epperson2013Exercise312B(Formula):
         FormulaTestCase.value(params={}, x=0.37, c=0.225, expected=-1.7860215365615628),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise312BPresentation(FormulaPresentation, formula=Epperson2013Exercise312B):
+    """This class declares what a reader sees of `Epperson2013Exercise312B`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 3.1-2(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(\tmp{u} \right)} + \tmp{u}"
+    interval = "[0.1, 1]"
+    summary = r"An increasing function, steepest at the lower bound, with 1 root, at $\c$ plus the omega constant."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

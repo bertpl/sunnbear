@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.3-1, 2.3-3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise231(Formula):
@@ -23,15 +18,7 @@ class BurdenFairesBurden2016Exercise231(Formula):
 
     number = (1, 4, 7, 29)
     name = "Exercise 2.3-1"
-    params = ()
-    location_in_publication = "Exercises 2.3-1, 2.3-3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - 6",
-        interval="[2, 3]",
-        summary="A parabola with only its positive root on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class BurdenFairesBurden2016Exercise231(Formula):
         FormulaTestCase.value(params={}, x=2.3, c=0.25, expected=-1.7975000000000008),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise231Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise231):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise231`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.3-1, 2.3-3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - 6"
+    interval = "[2, 3]"
+    summary = "A parabola with only its positive root on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

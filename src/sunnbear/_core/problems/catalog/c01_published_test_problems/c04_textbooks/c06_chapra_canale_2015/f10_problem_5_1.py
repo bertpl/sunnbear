@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem51(Formula):
@@ -22,15 +17,7 @@ class ChapraCanale2015Problem51(Formula):
 
     number = (1, 4, 6, 10)
     name = "Problem 5.1"
-    params = ()
-    location_in_publication = "Prob. 5.1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"- 0.5 \tmp{u}^{2} + 2.5 \tmp{u} + 4.5",
-        interval="[5, 10]",
-        summary="A concave parabola on an interval that holds only the larger of the parabola's 2 simple roots.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class ChapraCanale2015Problem51(Formula):
         FormulaTestCase.value(params={}, x=6.5, c=0.125, expected=3.84375),
         FormulaTestCase.interval_bounds(params={}, expected=(5.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem51Presentation(FormulaPresentation, formula=ChapraCanale2015Problem51):
+    """This class declares what a reader sees of `ChapraCanale2015Problem51`."""
+
+    param_presentations = ()
+    location_in_publication = "Prob. 5.1"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"- 0.5 \tmp{u}^{2} + 2.5 \tmp{u} + 4.5"
+    interval = "[5, 10]"
+    summary = "A concave parabola on an interval that holds only the larger of the parabola's 2 simple roots."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

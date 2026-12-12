@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f87`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF87(Formula):
@@ -20,17 +15,7 @@ class GanchovskiEtAl2026FunctionF87(Formula):
 
     number = (1, 1, 13, 25)
     name = "Function f87"
-    params = ()
-    location_in_publication = "Table 2, f87"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{1}{\tmp{u} - 0.5} - 2 - 0.05",
-        interval="[0.6, 2]",
-        summary=(
-            "A hyperbola with a pole below the lower bound, steepest at that bound, and 1 root 0.49 above the pole."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +36,18 @@ class GanchovskiEtAl2026FunctionF87(Formula):
         FormulaTestCase.value(params={}, x=1.02, c=0.35, expected=3.8323529411764694),
         FormulaTestCase.interval_bounds(params={}, expected=(0.6, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF87Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF87):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF87`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f87"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{1}{\tmp{u} - 0.5} - 2 - 0.05"
+    interval = "[0.6, 2]"
+    summary = "A hyperbola with a pole below the lower bound, steepest at that bound, and 1 root 0.49 above the pole."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

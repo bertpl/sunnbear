@@ -1,5 +1,7 @@
 """This module defines 2 example formulas for the tests of the framework, under the user-defined category 99.
 
+Each formula has a presentation, defined below its class.
+
 Tests of the framework use these formulas, not shipped ones, so that a change to the shipped catalog leaves those
 tests as they are.
 
@@ -8,16 +10,8 @@ a worker process of a benchmark or pipeline run imports it by its module name. T
 fixture leaves both formulas out of its copy of the registry.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 # ==================================================================================================
@@ -28,13 +22,7 @@ class ExampleCubic(Formula):
 
     number = (99, 801)
     name = "Example cubic"
-    params = (FormulaParam("p1", latex_symbol="p_1"),)
-    presentation = FormulaPresentation(
-        expression=r"\x^3 - \param{p1} \x - \c",
-        interval="[-2, 2]",
-        summary=r"An example cubic, with 1 root for $\param{p1} \le 0$ and up to 3 roots for a larger $\param{p1}$.",
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
+    param_names = ("p1",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p1: float) -> float:
@@ -58,6 +46,16 @@ class ExampleCubic(Formula):
     )
 
 
+class ExampleCubicPresentation(FormulaPresentation, formula=ExampleCubic):
+    """This class declares what a reader sees of `ExampleCubic`."""
+
+    param_presentations = (ParamPresentation("p1", latex_symbol="p_1"),)
+    expression = r"\x^3 - \param{p1} \x - \c"
+    interval = "[-2, 2]"
+    summary = r"An example cubic, with 1 root for $\param{p1} \le 0$ and up to 3 roots for a larger $\param{p1}$."
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
+
+
 # ==================================================================================================
 #  ExampleOddPower
 # ==================================================================================================
@@ -66,13 +64,7 @@ class ExampleOddPower(Formula):
 
     number = (99, 802)
     name = "Example odd power"
-    params = (FormulaParam("p1", latex_symbol="p_1"),)
-    presentation = FormulaPresentation(
-        expression=r"\x^{\param{p1}} - \c",
-        interval="[-2, 2]",
-        summary="An example odd power, with 1 root of multiplicity 1 or more.",
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
+    param_names = ("p1",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p1: float) -> float:
@@ -102,3 +94,13 @@ class ExampleOddPower(Formula):
         FormulaTestCase.invalid(params={"p1": 1.5}),  # power that is not an integer
         FormulaTestCase.interval_bounds(params={"p1": 3.0}, expected=(-2.0, 2.0)),
     )
+
+
+class ExampleOddPowerPresentation(FormulaPresentation, formula=ExampleOddPower):
+    """This class declares what a reader sees of `ExampleOddPower`."""
+
+    param_presentations = (ParamPresentation("p1", latex_symbol="p_1"),)
+    expression = r"\x^{\param{p1}} - \c"
+    interval = "[-2, 2]"
+    summary = "An example odd power, with 1 root of multiplicity 1 or more."
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)

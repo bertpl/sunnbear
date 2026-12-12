@@ -9,12 +9,15 @@ Concrete formulas subclass `Formula` and implement 3 small hooks
 (`parametrized_fun`, `interval_bounds`, `recipes`); everything mechanical — numba
 compilation (once per formula, see `Formula._compiled_formula`), identity
 construction, candidate assembly and enumeration, registration — lives on the
-base class, so a formula module contains nothing but the mathematics. Subclasses
+base class, so a formula class contains nothing but the mathematics. Subclasses
 register themselves on definition (``__init_subclass__``), which also lets
 downstream users implement formulas for their own use cases without touching the package.
+
+What a reader sees of a formula, such as its LaTeX, is declared in a separate class, a subclass of
+`FormulaPresentation` in the package `sunnbear._core.problems.presentation`; a formula needs none to build and solve
+test problems.
 """
 
-import functools
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -22,11 +25,8 @@ from typing import ClassVar
 
 import numba
 
-from .effect_of_c import EffectOfC
 from .identity import ProblemId
-from .param import FormulaParam
-from .param_values import DEDUP_DIGITS, ParamNotation, deduplicate_param_tuples
-from .presentation import FormulaPresentation, LatexTemplate
+from .param_values import DEDUP_DIGITS, deduplicate_param_tuples
 from .recipes import ParamRecipe
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
@@ -46,30 +46,19 @@ class Formula(FormulaTaxonomyNode, ABC):
             ``number[:-1]``, and every formula belongs to a category, so the number has at least
             2 elements.
         name: Display name, e.g. "Odd power".
-        params: The formula's declared parameters (`FormulaParam`), in tuple-position order. Every recipe and every
-            hook signature is validated against the parameters' names (`param_names`), which also label ids and reports.
-            Empty for a formula without parameters.
+        param_names: The names of the formula's parameters, in tuple-position order, such as ``("alpha", "b")``. Every
+            recipe and every hook signature is validated against them, and they label ids and reports. Empty for a
+            formula without parameters.
         jit: Whether `parametrized_fun` is numba-compiled (default) — set
             False for formulas numba cannot compile.
         test_cases: The formula's own test cases (`FormulaTestCase`), which
             the generic formula test runs; every registered formula must
             declare at least 1.
-        location_in_publication: Where the formula appears in its publication, such as "Table I, problem 12", or None
-            (default) for a formula that no publication gives. `FormulaRegistry.publication_of` returns the publication
-            itself.
-        presentation: What a reader sees of the formula (`FormulaPresentation`), or None (default). The catalog's
-            tests require it of every shipped formula.
-        effect_of_c: How the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`, or None
-            (default). The catalog's tests require it of every shipped formula, and check it by evaluating the
-            formula, which they cannot do for an `OtherEffectOfC`.
     """
 
-    params: ClassVar[tuple[FormulaParam, ...]] = ()
+    param_names: ClassVar[tuple[str, ...]] = ()
     jit: ClassVar[bool] = True
     test_cases: ClassVar[tuple[FormulaTestCase, ...]] = ()
-    location_in_publication: ClassVar[str | None] = None
-    presentation: ClassVar[FormulaPresentation | None] = None
-    effect_of_c: ClassVar[EffectOfC | None] = None
     # populated lazily per concrete class by _compiled_formula (annotation only — no value,
     # so the `in cls.__dict__` cache check below is not satisfied by this declaration)
     _compiled_formula_cache: ClassVar["Callable[..., float]"]
@@ -81,30 +70,21 @@ class Formula(FormulaTaxonomyNode, ABC):
         machinery records the new class's abstract methods.
 
         Raises:
-            TypeError: If the subclass declares ``param_names``: `Formula` derives it from `params`, and a class
-                attribute of that name would hide the derived property.
-            ValueError: If a concrete subclass's presentation names a parameter that it does not declare, or leaves a
-                declared parameter out of its definitions, expression and interval (`_validate_presentation`), or if
-                its `effect_of_c` names a parameter that the subclass does not declare
-                (`EffectOfC.validate_against_param_names`).
+            TypeError: If `param_names` is not a tuple, as when the parentheses around 1 name lack the comma.
+            ValueError: If a name in `param_names` is not a Python identifier, as the signatures of the hooks need.
         """
         super().__init_subclass__(**kwargs)
-        if "param_names" in cls.__dict__:
-            raise TypeError(f"{cls.__name__} declares param_names; declare its parameters in params instead.")
+        if not isinstance(cls.param_names, tuple):
+            raise TypeError(f"{cls.__name__} declares param_names as {cls.param_names!r}; it must be a tuple of names.")
+        for name in cls.param_names:
+            if not name.isidentifier():
+                raise ValueError(f"A formula parameter's name must be a Python identifier (got {name!r}).")
         is_concrete = not any(
             getattr(getattr(cls, name), "__isabstractmethod__", False) for name in Formula.__abstractmethods__
         )
         if is_concrete:
             cls._validate_number_and_name(min_number_length=2)
-            cls._validate_presentation()
-            if cls.effect_of_c is not None:
-                cls.effect_of_c.validate_against_param_names(tuple(param.name for param in cls.params))
             FormulaRegistry.register_formula(cls)
-
-    @property
-    def param_names(self) -> tuple[str, ...]:
-        """Return the names of `params`, in tuple-position order, as ids, recipes and hook signatures use them."""
-        return tuple(param.name for param in self.params)
 
     # --------------------------------------------------------------------------
     #  Hooks implemented per formula
@@ -284,84 +264,6 @@ class Formula(FormulaTaxonomyNode, ABC):
         return tuple(candidates)
 
     # --------------------------------------------------------------------------
-    #  LaTeX of the presentation
-    # --------------------------------------------------------------------------
-    def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return its texts for a reader: its parameters' meanings, its recipes' texts, its presentation's texts."""
-        meanings = [param.meaning for param in self.params if param.meaning is not None]
-        recipe_texts = [text for recipe in self.recipes() for text in recipe.texts_for_a_reader()]
-        if self.presentation is not None:
-            return (*meanings, *recipe_texts, *self.presentation.texts_for_a_reader)
-        else:
-            return (*meanings, *recipe_texts)
-
-    def latex_with_symbols(self, text: str) -> str:
-        r"""Return `text`, in sunnbear's LaTeX notation, with each placeholder replaced by its parameter's symbol.
-
-        Each symbol is wrapped in ``\prm{name}{…}`` (`LatexTemplate.substitute`). A formula's texts for a reader are
-        always rendered with its parameters' symbols.
-
-        Raises:
-            ValueError: If `text` breaks sunnbear's LaTeX notation (`LatexTemplate`), or names a parameter that the
-                formula does not declare or that has no `latex_symbol`.
-        """
-        symbols = {param.name: param.latex_symbol for param in self.params if param.latex_symbol is not None}
-        return LatexTemplate(text).substitute(symbols)
-
-    def latex_with_values(self, text: str, param_values: tuple[float, ...]) -> str:
-        r"""Return `text`, in sunnbear's LaTeX notation, with each placeholder replaced by a test problem's value.
-
-        Each value is spelled as the test problem's id spells it, written in LaTeX
-        (`ParamNotation.spell_value_in_latex`), and wrapped in ``\prm{name}{…}``. The values are substituted, not
-        simplified: ``1 - \param{m}`` at ``m = 0.5`` gives ``1 - \prm{m}{0.5}``.
-
-        A value that follows a number gets ``\cdot`` before it, so that the value does not read as part of the number
-        before it; `LatexTemplate.substitute_values` states which texts count as a number. ``2 \param{n}`` at ``n = 4``
-        gives ``2 \cdot \prm{n}{4}``.
-
-        Args:
-            text: A definition's side, the expression or the interval of the formula's presentation.
-            param_values: The test problem's parameter values, in the order of `params`.
-
-        Raises:
-            ValueError: If `param_values` does not hold 1 value per parameter, if a value has no spelling
-                (`ParamNotation.spell_value_in_latex`), if `text` breaks sunnbear's LaTeX notation (`LatexTemplate`),
-                or if `text` names a parameter that the formula does not declare.
-        """
-        values = dict(zip(self.param_names, param_values, strict=True))
-        return LatexTemplate(text).substitute_values(
-            {name: ParamNotation.spell_value_in_latex(value) for name, value in values.items()}
-        )
-
-    def latex_display(self, param_values: tuple[float, ...] | None = None) -> str:
-        r"""Return the presentation as 1 LaTeX display: its definitions, then ``f(\x, \c) = `` and its expression.
-
-        With definitions, the display is an ``aligned`` environment of 1 line per definition, then the line of
-        ``f(\x, \c)``, aligned at their ``=``; without, it is the 1 line ``f(\x, \c) = …``.
-
-        Args:
-            param_values: A test problem's parameter values, in the order of `params`, for the display with values;
-                None (default) for the display with the parameters' symbols.
-
-        Raises:
-            ValueError: If the formula declares no presentation, or if a line cannot be rendered, as in
-                `latex_with_symbols` and `latex_with_values`.
-        """
-        if self.presentation is None:
-            raise ValueError(f"{self.label} declares no presentation.")
-        if param_values is None:
-            render = self.latex_with_symbols
-        else:
-            render = functools.partial(self.latex_with_values, param_values=param_values)
-        rendered = [(render(left), render(right)) for left, right in self.presentation.display_lines]
-        if len(rendered) > 1:
-            body = r" \\ ".join(f"{left} &= {right}" for left, right in rendered)
-            return rf"\begin{{aligned}} {body} \end{{aligned}}"
-        else:
-            left, right = rendered[0]
-            return f"{left} = {right}"
-
-    # --------------------------------------------------------------------------
     #  Validation
     # --------------------------------------------------------------------------
     def _validate_recipes(self, recipes: "tuple[ParamRecipe, ...]") -> None:
@@ -393,7 +295,7 @@ class Formula(FormulaTaxonomyNode, ABC):
         """Check that `param_names` matches the signature of every hook that receives the tuple.
 
         Independent of the recipes: this catches drift between the declaration
-        (`params`) and the implementations — `parametrized_fun`, `interval_bounds`,
+        (`param_names`) and the implementations — `parametrized_fun`, `interval_bounds`,
         and `is_param_tuple_valid` when overridden. Those hooks must name their
         parameters rather than take ``*params``; see `_declared_hook_param_names`
         for why that is required rather than merely conventional.
@@ -418,44 +320,13 @@ class Formula(FormulaTaxonomyNode, ABC):
                     f"{hook} takes {signature_names}; the two must agree."
                 )
 
-    @classmethod
-    def _validate_presentation(cls) -> None:
-        """Check that the presentation and the meanings name only declared parameters, and that its math names each one.
-
-        The meanings are those of the parameters, and the presentation's math is its definitions, expression and
-        interval.
-
-        A formula without a presentation is not checked; the catalog's tests require one of every shipped formula.
-
-        Raises:
-            ValueError: If a placeholder names an undeclared parameter, or a parameter appears in none of the
-                definitions, the expression and the interval.
-        """
-        if cls.presentation is not None:
-            param_names = [param.name for param in cls.params]
-            meaning_names = {
-                name
-                for param in cls.params
-                if param.meaning is not None
-                for name in LatexTemplate(param.meaning).placeholder_names
-            }
-            undeclared = sorted((cls.presentation.placeholder_names | meaning_names) - set(param_names))
-            if undeclared:
-                raise ValueError(f"{cls.__name__}'s presentation names the undeclared parameters {undeclared}.")
-            absent = [name for name in param_names if name not in cls.presentation.math_placeholder_names]
-            if absent:
-                raise ValueError(
-                    f"{cls.__name__}'s presentation leaves the parameters {absent} out of its definitions, expression "
-                    "and interval."
-                )
-
 
 def _declared_hook_param_names(fun: "Callable[..., object]", owner: str, hook: str, n_leading: int) -> tuple[str, ...]:
     """Return a hook's parameter names after its `n_leading` fixed arguments.
 
     The concrete-signature gate for formula hooks: every hook that receives the
     parameter tuple positionally must *name* its parameters, so that the
-    declaration (`Formula.params`), the implementation, and the recipes
+    declaration (`Formula.param_names`), the implementation, and the recipes
     can all be checked against one another. A ``*params`` signature would be
     unintrospectable and silently exempt that formula from the cross-checks.
 

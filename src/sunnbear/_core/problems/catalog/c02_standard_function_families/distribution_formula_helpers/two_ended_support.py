@@ -5,24 +5,24 @@ the lower end; the upper bound lies ``d2*(upper_end - r)`` above the root, with 
 the upper end.
 """
 
-from sunnbear._core.problems.core import FormulaParam
+from sunnbear._core.problems.presentation import ParamPresentation
 
-# These are the parameters of a formula with 2 support ends, whose interval is `interval_in_two_ended_support`; they
-# come after the distribution's shape parameters in the parameter tuple.
-ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT = (
-    FormulaParam(
+# `ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT` presents the parameters `ROOT_AND_DISTANCE_PARAM_NAMES`
+# to a reader, for a formula with 2 support ends, whose interval is `interval_in_two_ended_support`.
+ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT = (
+    ParamPresentation(
         "r",
         latex_symbol="r",
         meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$, inside the "
         r"support.",
     ),
-    FormulaParam(
+    ParamPresentation(
         "d1",
         latex_symbol="d_1",
         meaning=r"The distance from the root to the lower bound, as a multiple of $\param{r}$, the root's distance to "
         r"the support's lower end.",
     ),
-    FormulaParam(
+    ParamPresentation(
         "d2",
         latex_symbol="d_2",
         meaning=r"The distance from the root to the upper bound, as a multiple of the root's distance to the support's "

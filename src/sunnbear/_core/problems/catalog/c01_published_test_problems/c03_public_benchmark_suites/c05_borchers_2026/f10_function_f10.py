@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f10`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF10(Formula):
@@ -25,17 +20,7 @@ class Borchers2026FunctionF10(Formula):
 
     number = (1, 3, 5, 10)
     name = "Function f10"
-    params = ()
-    location_in_publication = "§5.6, f10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} + \tmp{u} \sin{\left(\sqrt{75} \tmp{u} \right)} - 0.2",
-        interval="[0.4, 1]",
-        summary=(
-            "A function with 1 root between 2 local extrema: a minimum 0.14 below the root and a maximum 0.27 above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +41,20 @@ class Borchers2026FunctionF10(Formula):
         FormulaTestCase.value(params={}, x=0.58, c=0.15, expected=-0.2515828857630686),
         FormulaTestCase.interval_bounds(params={}, expected=(0.4, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF10Presentation(FormulaPresentation, formula=Borchers2026FunctionF10):
+    """This class declares what a reader sees of `Borchers2026FunctionF10`."""
+
+    param_presentations = ()
+    location_in_publication = "§5.6, f10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} + \tmp{u} \sin{\left(\sqrt{75} \tmp{u} \right)} - 0.2"
+    interval = "[0.4, 1]"
+    summary = (
+        "A function with 1 root between 2 local extrema: a minimum 0.14 below the root and a maximum 0.27 above it."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotra1992Problem6(Formula):
@@ -25,17 +18,7 @@ class AlefeldPotra1992Problem6(Formula):
 
     number = (1, 2, 3, 4)
     name = "Problem 6"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 1, problem 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u}^{2} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
-        ),
-        interval="[0, 1]",
-        summary=r"A concave parabola whose 1 root on the interval lies at about $\x = \c + 1/(2 \param{n})$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -58,3 +41,20 @@ class AlefeldPotra1992Problem6(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.3, c=0.0, expected=7.58),
         FormulaTestCase.interval_bounds(params={"n": 5.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotra1992Problem6Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem6):
+    """This class declares what a reader sees of `AlefeldPotra1992Problem6`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 1, problem 6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u}^{2} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
+    )
+    interval = "[0, 1]"
+    summary = r"A concave parabola whose 1 root on the interval lies at about $\x = \c + 1/(2 \param{n})$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

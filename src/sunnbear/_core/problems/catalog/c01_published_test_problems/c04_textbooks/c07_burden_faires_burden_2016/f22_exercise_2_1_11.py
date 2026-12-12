@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``2.1-11`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2111(Formula):
@@ -25,25 +18,7 @@ class BurdenFairesBurden2016Exercise2111(Formula):
 
     number = (1, 4, 7, 22)
     name = "Exercise 2.1-11"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.1-11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \tmp{u} \left(\tmp{u} - 1\right)^{3} "
-            r"\left(\tmp{u} - 2\right)"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A polynomial with 5 roots on the wide intervals and 3 on the narrow ones, among them a triple root, and "
-            "below 0.01 in magnitude within 0.11 of that triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -86,3 +61,28 @@ class BurdenFairesBurden2016Exercise2111(Formula):
         FormulaTestCase.interval_bounds(params={"a": -1.75, "b": 1.5, "c_scale": 10.0}, expected=(-1.75, 1.5)),
         FormulaTestCase.interval_bounds(params={"a": -1.5, "b": 1.75, "c_scale": 10.0}, expected=(-1.5, 1.75)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2111Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2111):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2111`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.1-11"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \tmp{u} \left(\tmp{u} - 1\right)^{3} "
+        r"\left(\tmp{u} - 2\right)"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A polynomial with 5 roots on the wide intervals and 3 on the narrow ones, among them a triple root, and "
+        "below 0.01 in magnitude within 0.11 of that triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

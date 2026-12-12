@@ -5,15 +5,8 @@ A change of formula f1.1.13.5 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
@@ -38,29 +31,7 @@ class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
 
     number = (1, 99, 1, 13, 5)
     name = "Function f29"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 2, f29"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function that stays below $10^{-4}$ in magnitude within 0.15 of its root of multiplicity 5 and grows "
-            "increasingly steep above that root."
-        ),
-        notes=(
-            (
-                r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without the cancellation that makes the "
-                r"published function, $$e^{\left(\tmp{u} - 3\right)^{5}} - 1,$$ exactly 0 at many x-values "
-                "next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -98,3 +69,34 @@ class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
             params={"a": 2.6, "b": 3.6, "c_scale": 1.0}, x=2.9, c=0.25, expected=-0.005238418878905655
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGanchovskiEtAl2026FunctionF29Presentation(
+    FormulaPresentation, formula=ModifiedGanchovskiEtAl2026FunctionF29
+):
+    """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF29`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 2, f29"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function that stays below $10^{-4}$ in magnitude within 0.15 of its root of multiplicity 5 and grows "
+        "increasingly steep above that root."
+    )
+    notes = (
+        (
+            r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without the cancellation that makes the "
+            r"published function, $$e^{\left(\tmp{u} - 3\right)^{5}} - 1,$$ exactly 0 at many x-values "
+            "next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

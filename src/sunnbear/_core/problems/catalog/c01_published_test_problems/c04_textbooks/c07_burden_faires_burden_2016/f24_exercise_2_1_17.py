@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.1-17; 2.2-8; 2.5-7; 2.6-1(c)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2117(Formula):
@@ -23,15 +18,7 @@ class BurdenFairesBurden2016Exercise2117(Formula):
 
     number = (1, 4, 7, 24)
     name = "Exercise 2.1-17"
-    params = ()
-    location_in_publication = "Exercises 2.1-17, 2.2-8, 2.5-7, 2.6-1(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - \tmp{u} - 1",
-        interval="[1, 2]",
-        summary=r"A cubic whose only real root lies at $\c$ plus the plastic number.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class BurdenFairesBurden2016Exercise2117(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-0.8923749999999999),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2117Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2117):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2117`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.1-17, 2.2-8, 2.5-7, 2.6-1(c)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - \tmp{u} - 1"
+    interval = "[1, 2]"
+    summary = r"A cubic whose only real root lies at $\c$ plus the plastic number."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

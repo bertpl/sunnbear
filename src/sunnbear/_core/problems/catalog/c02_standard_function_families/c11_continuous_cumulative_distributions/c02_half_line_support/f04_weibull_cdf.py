@@ -8,23 +8,16 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     weibull_cdf,
     weibull_cdf_complement,
@@ -46,45 +39,7 @@ class WeibullCDF(Formula):
 
     number = (2, 11, 2, 4)
     name = "Weibull CDF"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The shape: next to the support's end $\fn{F}$ rises as $\x^{\param{k}}$; the CDF's rise around 1 "
-                r"narrows as $\param{k}$ grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"1 - e^{-\x^{\param{k}}}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The Weibull CDF, a rise from 0 to 1 that starts as a power of $\x$ and steepens around 1 as its shape "
-            r"grows, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the Weibull distribution with scale 1.",
-            r"The expression equals $$e^{-\param{r}^{\param{k}}} \left(1 - e^{-(\tmp{y}^{\param{k}} - "
-            r"\param{r}^{\param{k}})}\right),$$ in which no 2 nearly equal values are subtracted. "
-            r"$\tmp{y}^{\param{k}} - \param{r}^{\param{k}}$ is written as $\param{r}^{\param{k}} "
-            r"(e^{\param{k} v} - 1)$, with $v = \ln(1 + \tmp{u} / \param{r})$, which keeps full precision "
-            r"next to the root; where $\param{k} v > \ln(2)$, the 2 powers are subtracted.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"Named cases on the axis of $\param{k}$: the exponential CDF at $\param{k} = 1$, the Rayleigh CDF at "
-            r"$\param{k} = 2$.",
-        ),
-        param_conditions=(r"$\param{k} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -160,3 +115,48 @@ class WeibullCDF(Formula):
         ),  # the density at the root below 2^-1000
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class WeibullCDFPresentation(FormulaPresentation, formula=WeibullCDF):
+    """This class declares what a reader sees of `WeibullCDF`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The shape: next to the support's end $\fn{F}$ rises as $\x^{\param{k}}$; the CDF's rise around 1 "
+                r"narrows as $\param{k}$ grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"1 - e^{-\x^{\param{k}}}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The Weibull CDF, a rise from 0 to 1 that starts as a power of $\x$ and steepens around 1 as its shape "
+        r"grows, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the Weibull distribution with scale 1.",
+        r"The expression equals $$e^{-\param{r}^{\param{k}}} \left(1 - e^{-(\tmp{y}^{\param{k}} - "
+        r"\param{r}^{\param{k}})}\right),$$ in which no 2 nearly equal values are subtracted. "
+        r"$\tmp{y}^{\param{k}} - \param{r}^{\param{k}}$ is written as $\param{r}^{\param{k}} "
+        r"(e^{\param{k} v} - 1)$, with $v = \ln(1 + \tmp{u} / \param{r})$, which keeps full precision "
+        r"next to the root; where $\param{k} v > \ln(2)$, the 2 powers are subtracted.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"Named cases on the axis of $\param{k}$: the exponential CDF at $\param{k} = 1$, the Rayleigh CDF at "
+        r"$\param{k} = 2$.",
+    )
+    param_conditions = (r"$\param{k} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

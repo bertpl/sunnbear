@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChenLi2007Example1(Formula):
@@ -24,18 +19,7 @@ class ChenLi2007Example1(Formula):
 
     number = (1, 2, 6, 1)
     name = "Example 1"
-    params = ()
-    location_in_publication = "Example 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\ln{\left(\tmp{u} \right)}",
-        interval="[0.5, 5]",
-        summary=(
-            "The natural logarithm, steepest at the lower bound, with a singularity below that bound and the "
-            "logarithm's root at a distance of 1 above the singularity."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class ChenLi2007Example1(Formula):
         FormulaTestCase.value(params={}, x=1.85, c=0.1125, expected=-0.32158362412746216),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChenLi2007Example1Presentation(FormulaPresentation, formula=ChenLi2007Example1):
+    """This class declares what a reader sees of `ChenLi2007Example1`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 1"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\ln{\left(\tmp{u} \right)}"
+    interval = "[0.5, 5]"
+    summary = (
+        "The natural logarithm, steepest at the lower bound, with a singularity below that bound and the "
+        "logarithm's root at a distance of 1 above the singularity."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

@@ -7,22 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
-    ROOT_AND_DISTANCE_PARAMS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
+    ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     generalized_normal_log_density,
     generalized_normal_log_density_ratio,
@@ -46,45 +39,7 @@ class GeneralizedNormalDensity(Formula):
 
     number = (2, 10, 1, 7)
     name = "Generalized normal density"
-    params = (
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning="The exponent: a flat top as it grows, a cusp at the mode below 1.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"e^{-|\x|^{\param{beta}}}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
-            (
-                r"\tmp{D}",
-                r"-|\param{r}|^{\param{beta}} \left(\left(1 + \frac{\tmp{\delta}}{|\param{r}|}\right)^{\param{beta}} "
-                r"- 1\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The generalized normal density, a bell with a cusp, a rounded top or a flat top by its exponent, shifted "
-            r"down by its value at the root, which lies on a flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the generalized normal distribution without its normalizing constant.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            r"Where $(1 + \tmp{\delta} / |\param{r}|)^{\param{beta}} > e$, away from the root, $\tmp{D}$ is the "
-            r"difference of the 2 logarithms.",
-            SYMMETRIC_DENSITY_NOTE,
-            r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each "
-            r"also a formula of its own.",
-            r"$\param{beta}$ ends at $2^{8}$, which keeps the flat top in float64 for every $\param{r}$.",
-        ),
-        param_conditions=(r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -138,3 +93,48 @@ class GeneralizedNormalDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=GeneralizedNormalDensity):
+    """This class declares what a reader sees of `GeneralizedNormalDensity`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning="The exponent: a flat top as it grows, a cusp at the mode below 1.",
+        ),
+        *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"e^{-|\x|^{\param{beta}}}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
+        (
+            r"\tmp{D}",
+            r"-|\param{r}|^{\param{beta}} \left(\left(1 + \frac{\tmp{\delta}}{|\param{r}|}\right)^{\param{beta}} "
+            r"- 1\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The generalized normal density, a bell with a cusp, a rounded top or a flat top by its exponent, shifted "
+        r"down by its value at the root, which lies on a flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the generalized normal distribution without its normalizing constant.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        r"Where $(1 + \tmp{\delta} / |\param{r}|)^{\param{beta}} > e$, away from the root, $\tmp{D}$ is the "
+        r"difference of the 2 logarithms.",
+        SYMMETRIC_DENSITY_NOTE,
+        r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each "
+        r"also a formula of its own.",
+        r"$\param{beta}$ ends at $2^{8}$, which keeps the flat top in float64 for every $\param{r}$.",
+    )
+    param_conditions = (r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

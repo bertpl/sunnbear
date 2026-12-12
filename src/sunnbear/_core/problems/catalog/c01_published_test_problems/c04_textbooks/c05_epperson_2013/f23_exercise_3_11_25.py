@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.11-25`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise31125(Formula):
@@ -23,18 +18,7 @@ class Epperson2013Exercise31125(Formula):
 
     number = (1, 4, 5, 23)
     name = "Exercise 3.11-25"
-    params = ()
-    location_in_publication = "Exercise 3.11-25"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.01 \c"),),
-        expression=r"\left(\tmp{u} - 1\right)^{5}",
-        interval="[0.998, 1.002]",
-        summary=(
-            r"A 5th power that stays below $4 \cdot 10^{-14}$ in magnitude within 0.002 of its root, and yet has the "
-            r"correct computed sign everywhere."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class Epperson2013Exercise31125(Formula):
         FormulaTestCase.value(params={}, x=0.9992, c=0.1, expected=-1.8895680000001248e-14, atol=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.998, 1.002)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise31125Presentation(FormulaPresentation, formula=Epperson2013Exercise31125):
+    """This class declares what a reader sees of `Epperson2013Exercise31125`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 3.11-25"
+    definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
+    expression = r"\left(\tmp{u} - 1\right)^{5}"
+    interval = "[0.998, 1.002]"
+    summary = (
+        r"A 5th power that stays below $4 \cdot 10^{-14}$ in magnitude within 0.002 of its root, and yet has the "
+        r"correct computed sign everywhere."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)

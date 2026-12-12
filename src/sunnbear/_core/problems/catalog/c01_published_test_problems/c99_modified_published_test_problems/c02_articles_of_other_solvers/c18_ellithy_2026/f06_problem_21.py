@@ -3,13 +3,8 @@
 A change of formula f1.2.18.6 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEllithy2026Problem21(Formula):
@@ -28,24 +23,7 @@ class ModifiedEllithy2026Problem21(Formula):
 
     number = (1, 99, 2, 18, 6)
     name = "Problem 21"
-    params = ()
-    location_in_publication = "dataset.json, problem 21"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u}^{2} - 4\right) \left(\tmp{u} + 1.5\right) \left(\tmp{u} - 0.5\right)",
-        interval="[0, 1.98]",
-        summary=(
-            "A quartic that dips below 0 between a simple root inside the interval and a second root above the upper "
-            "bound."
-        ),
-        notes=(
-            (
-                "The interval ends at 1.98, not at the published 2, which is a root, so that the function "
-                "is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -65,3 +43,23 @@ class ModifiedEllithy2026Problem21(Formula):
         FormulaTestCase.value(params={}, x=0.594, c=0.495, expected=2.558511608601),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.98)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEllithy2026Problem21Presentation(FormulaPresentation, formula=ModifiedEllithy2026Problem21):
+    """This class declares what a reader sees of `ModifiedEllithy2026Problem21`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 21"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u}^{2} - 4\right) \left(\tmp{u} + 1.5\right) \left(\tmp{u} - 0.5\right)"
+    interval = "[0, 1.98]"
+    summary = (
+        "A quartic that dips below 0 between a simple root inside the interval and a second root above the upper bound."
+    )
+    notes = (
+        ("The interval ends at 1.98, not at the published 2, which is a root, so that the function is not 0 there."),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

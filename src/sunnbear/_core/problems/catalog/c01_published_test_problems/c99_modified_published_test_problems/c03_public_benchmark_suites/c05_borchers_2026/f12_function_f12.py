@@ -5,15 +5,8 @@ A change of formula f1.3.5.12 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedBorchers2026FunctionF12(Formula):
@@ -52,47 +45,7 @@ class ModifiedBorchers2026FunctionF12(Formula):
 
     number = (1, 99, 3, 5, 12)
     name = "Function f12"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§5.6, f12"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \param{c_scale} \c"),
-            (r"\tmp{t}", r"\frac{\tmp{u}}{\sqrt{e}} - 1"),
-        ),
-        expression=(
-            r"\begin{cases} \sum_{k=3}^{16} (-1)^{k+1} \frac{\tmp{t}^k}{k} & \text{if } |\tmp{t}| < "
-            r"\frac{1}{16} \\ \operatorname{log1p}(\tmp{t}) - \tmp{t} + \frac{\tmp{t}^2}{2} & "
-            r"\text{otherwise} \end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "An increasing function so flat at its triple root that the function stays below $10^{-5}$ in magnitude "
-            "within 0.05 of that root."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$\ln{\left(\tmp{u} \right)} + "
-                r"\frac{\tmp{u}^{2}}{2 e^{1}} - \frac{2 \tmp{u}}{\sqrt{e^{1}}} + 1,$$ without the "
-                "cancellation that makes the published function exactly 0 at many x-values next to the "
-                "root."
-            ),
-            (
-                r"$\operatorname{log1p}(z)$ is $\ln(1 + z)$, computed without rounding $1 + z$. Next to "
-                r"the root, the terms of $\operatorname{log1p}(\tmp{t}) - \tmp{t} + \frac{\tmp{t}^2}{2}$ "
-                r"cancel too, so that for $|\tmp{t}| < \frac{1}{16}$ the expression evaluates that "
-                "difference by its Taylor series."
-            ),
-            (
-                "This changes what the test problem tests: the source uses the function to show that root "
-                "finders in float64 locate its root only to about $10^{-5}$."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -145,3 +98,50 @@ class ModifiedBorchers2026FunctionF12(Formula):
             params={"a": 1.0, "b": 2.5, "c_scale": 1.0}, x=1.45, c=0.375, expected=-0.019154917200661727
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBorchers2026FunctionF12Presentation(FormulaPresentation, formula=ModifiedBorchers2026FunctionF12):
+    """This class declares what a reader sees of `ModifiedBorchers2026FunctionF12`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§5.6, f12"
+    definitions = (
+        (r"\tmp{u}", r"\x - \param{c_scale} \c"),
+        (r"\tmp{t}", r"\frac{\tmp{u}}{\sqrt{e}} - 1"),
+    )
+    expression = (
+        r"\begin{cases} \sum_{k=3}^{16} (-1)^{k+1} \frac{\tmp{t}^k}{k} & \text{if } |\tmp{t}| < "
+        r"\frac{1}{16} \\ \operatorname{log1p}(\tmp{t}) - \tmp{t} + \frac{\tmp{t}^2}{2} & "
+        r"\text{otherwise} \end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "An increasing function so flat at its triple root that the function stays below $10^{-5}$ in magnitude "
+        "within 0.05 of that root."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$\ln{\left(\tmp{u} \right)} + "
+            r"\frac{\tmp{u}^{2}}{2 e^{1}} - \frac{2 \tmp{u}}{\sqrt{e^{1}}} + 1,$$ without the "
+            "cancellation that makes the published function exactly 0 at many x-values next to the "
+            "root."
+        ),
+        (
+            r"$\operatorname{log1p}(z)$ is $\ln(1 + z)$, computed without rounding $1 + z$. Next to "
+            r"the root, the terms of $\operatorname{log1p}(\tmp{t}) - \tmp{t} + \frac{\tmp{t}^2}{2}$ "
+            r"cancel too, so that for $|\tmp{t}| < \frac{1}{16}$ the expression evaluates that "
+            "difference by its Taylor series."
+        ),
+        (
+            "This changes what the test problem tests: the source uses the function to show that root "
+            "finders in float64 locate its root only to about $10^{-5}$."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

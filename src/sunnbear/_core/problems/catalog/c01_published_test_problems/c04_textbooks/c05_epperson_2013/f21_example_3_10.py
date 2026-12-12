@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Ex. 3.10, 3.11, 3.14`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Example310(Formula):
@@ -24,18 +19,7 @@ class Epperson2013Example310(Formula):
 
     number = (1, 4, 5, 21)
     name = "Example 3.10"
-    params = ()
-    location_in_publication = "Examples 3.10, 3.11, 3.14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{4} - \tmp{u} - 1",
-        interval="[-2, 2]",
-        summary=(
-            "A convex quartic with both of its real roots on the interval, so that the function is positive at both "
-            "bounds."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,20 @@ class Epperson2013Example310(Formula):
         FormulaTestCase.value(params={}, x=-0.8, c=0.1, expected=11.297600000000001),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Example310Presentation(FormulaPresentation, formula=Epperson2013Example310):
+    """This class declares what a reader sees of `Epperson2013Example310`."""
+
+    param_presentations = ()
+    location_in_publication = "Examples 3.10, 3.11, 3.14"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{4} - \tmp{u} - 1"
+    interval = "[-2, 2]"
+    summary = (
+        "A convex quartic with both of its real roots on the interval, so that the function is positive at both bounds."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 6.17`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem617(Formula):
@@ -23,17 +18,7 @@ class ChapraCanale2015Problem617(Formula):
 
     number = (1, 4, 6, 25)
     name = "Problem 6.17"
-    params = ()
-    location_in_publication = "Prob. 6.17"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"0.0074 \tmp{u}^{4} - 0.284 \tmp{u}^{3} + 3.355 \tmp{u}^{2} - 12.183 \tmp{u} + 5",
-        interval="[15, 20]",
-        summary=(
-            "A quartic with 4 real roots and a local minimum 2.2 below the largest root, the only root on the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +39,20 @@ class ChapraCanale2015Problem617(Formula):
         FormulaTestCase.value(params={}, x=16.5, c=0.125, expected=-7.54040859375),
         FormulaTestCase.interval_bounds(params={}, expected=(15.0, 20.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem617Presentation(FormulaPresentation, formula=ChapraCanale2015Problem617):
+    """This class declares what a reader sees of `ChapraCanale2015Problem617`."""
+
+    param_presentations = ()
+    location_in_publication = "Prob. 6.17"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"0.0074 \tmp{u}^{4} - 0.284 \tmp{u}^{3} + 3.355 \tmp{u}^{2} - 12.183 \tmp{u} + 5"
+    interval = "[15, 20]"
+    summary = (
+        "A quartic with 4 real roots and a local minimum 2.2 below the largest root, the only root on the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

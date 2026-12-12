@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§4.1, §4.2, §4.4, §4.5`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Moler2004Section45(Formula):
@@ -28,15 +21,7 @@ class Moler2004Section45(Formula):
 
     number = (1, 4, 3, 3)
     name = "Section 4.5"
-    params = (FormulaParam("M", latex_symbol="M"),)
-    location_in_publication = "§4.1, §4.2, §4.4, §4.5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \param{M}",
-        interval="[1, 2]",
-        summary="A parabola with 1 simple root on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("M",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, M: float) -> float:
@@ -57,3 +42,18 @@ class Moler2004Section45(Formula):
         FormulaTestCase.value(params={"M": 2.0}, x=1.3, c=0.25, expected=-0.8974999999999999),
         FormulaTestCase.interval_bounds(params={"M": 2.0}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section45Presentation(FormulaPresentation, formula=Moler2004Section45):
+    """This class declares what a reader sees of `Moler2004Section45`."""
+
+    param_presentations = (ParamPresentation("M", latex_symbol="M"),)
+    location_in_publication = "§4.1, §4.2, §4.4, §4.5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \param{M}"
+    interval = "[1, 2]"
+    summary = "A parabola with 1 simple root on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

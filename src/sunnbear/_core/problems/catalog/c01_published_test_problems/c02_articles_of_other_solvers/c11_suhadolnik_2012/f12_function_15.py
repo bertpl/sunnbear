@@ -5,13 +5,8 @@ The formula comes from the row with the key ``15`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function15(Formula):
@@ -22,18 +17,7 @@ class Suhadolnik2012Function15(Formula):
 
     number = (1, 2, 11, 12)
     name = "Function 15"
-    params = ()
-    location_in_publication = "Table 1, function 15"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - \sin^{2}{\left(\tmp{u} \right)} - 1",
-        interval="[-1, 2]",
-        summary=(
-            r"A function with 1 root on the interval, symmetric about a flat minimum at $\x = \c$, where the first 3 "
-            r"derivatives are 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Suhadolnik2012Function15(Formula):
         FormulaTestCase.value(params={}, x=-0.1, c=0.75, expected=-0.8419222471477623),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function15Presentation(FormulaPresentation, formula=Suhadolnik2012Function15):
+    """This class declares what a reader sees of `Suhadolnik2012Function15`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 1, function 15"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - \sin^{2}{\left(\tmp{u} \right)} - 1"
+    interval = "[-1, 2]"
+    summary = (
+        r"A function with 1 root on the interval, symmetric about a flat minimum at $\x = \c$, where the first 3 "
+        r"derivatives are 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

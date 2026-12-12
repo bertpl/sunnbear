@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.1-12; 2.2-7; 2.4-6; 2.5-8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2112(Formula):
@@ -23,17 +18,7 @@ class Bradie2006Exercise2112(Formula):
 
     number = (1, 4, 4, 17)
     name = "Exercise 2.1-12"
-    params = ()
-    location_in_publication = "Exercises 2.1-12, 2.2-7, 2.4-6, 2.5-8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.1 \c"),),
-        expression=r"\frac{1}{\tmp{u}} - 37",
-        interval="[0.01, 0.1]",
-        summary=(
-            r"A hyperbola with 1 simple root on the interval and a pole at $\x = 0.1 \c$, just below the lower bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +39,18 @@ class Bradie2006Exercise2112(Formula):
         FormulaTestCase.value(params={}, x=0.037, c=0.225, expected=31.965517241379317),
         FormulaTestCase.interval_bounds(params={}, expected=(0.01, 0.1)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2112Presentation(FormulaPresentation, formula=Bradie2006Exercise2112):
+    """This class declares what a reader sees of `Bradie2006Exercise2112`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercises 2.1-12, 2.2-7, 2.4-6, 2.5-8"
+    definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
+    expression = r"\frac{1}{\tmp{u}} - 37"
+    interval = "[0.01, 0.1]"
+    summary = r"A hyperbola with 1 simple root on the interval and a pole at $\x = 0.1 \c$, just below the lower bound."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

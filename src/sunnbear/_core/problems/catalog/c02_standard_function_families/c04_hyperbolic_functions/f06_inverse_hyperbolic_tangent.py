@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class InverseHyperbolicTangent(Formula):
@@ -35,23 +33,7 @@ class InverseHyperbolicTangent(Formula):
 
     number = (2, 4, 6)
     name = "Inverse hyperbolic tangent"
-    params = (
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=r"The distance from each pole of $\operatorname{artanh}$, at $-1$ and $1$, to the nearest bound.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\frac{\operatorname{artanh}(\x)}{\operatorname{artanh}(1 - \param{d})} + \c",
-        interval=r"[-(1 - \param{d}), 1 - \param{d}]",
-        summary=(
-            r"The inverse hyperbolic tangent, steep next to both bounds for a small $\param{d}$, because both bounds "
-            r"then lie close to the poles of $\operatorname{artanh}$."
-        ),
-        param_conditions=(r"$0 < \param{d} < 1$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -89,3 +71,26 @@ class InverseHyperbolicTangent(Formula):
         FormulaTestCase.invalid(params={"d": 1.0}),
         FormulaTestCase.interval_bounds(params={"d": 0.1}, expected=(-0.9, 0.9)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseHyperbolicTangentPresentation(FormulaPresentation, formula=InverseHyperbolicTangent):
+    """This class declares what a reader sees of `InverseHyperbolicTangent`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The distance from each pole of $\operatorname{artanh}$, at $-1$ and $1$, to the nearest bound.",
+        ),
+    )
+    expression = r"\frac{\operatorname{artanh}(\x)}{\operatorname{artanh}(1 - \param{d})} + \c"
+    interval = r"[-(1 - \param{d}), 1 - \param{d}]"
+    summary = (
+        r"The inverse hyperbolic tangent, steep next to both bounds for a small $\param{d}$, because both bounds "
+        r"then lie close to the poles of $\operatorname{artanh}$."
+    )
+    param_conditions = (r"$0 < \param{d} < 1$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

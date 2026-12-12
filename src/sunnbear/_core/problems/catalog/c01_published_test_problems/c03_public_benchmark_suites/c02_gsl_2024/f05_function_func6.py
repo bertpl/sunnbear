@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``func6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Gsl2024FunctionFunc6(Formula):
@@ -22,15 +17,7 @@ class Gsl2024FunctionFunc6(Formula):
 
     number = (1, 3, 2, 5)
     name = "Function func6"
-    params = ()
-    location_in_publication = "test_funcs.c, func6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.001 \c"),),
-        expression=r"\left(\tmp{u} - 1\right)^{7}",
-        interval="[0.9995, 1.0002]",
-        summary="A 7th power on an interval so narrow that the function stays below $10^{-22}$ in magnitude there.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.001)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Gsl2024FunctionFunc6(Formula):
         FormulaTestCase.value(params={}, x=0.99971, c=0.175, expected=-4.700788051625088e-24, atol=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.9995, 1.0002)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gsl2024FunctionFunc6Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc6):
+    """This class declares what a reader sees of `Gsl2024FunctionFunc6`."""
+
+    param_presentations = ()
+    location_in_publication = "test_funcs.c, func6"
+    definitions = ((r"\tmp{u}", r"\x - 0.001 \c"),)
+    expression = r"\left(\tmp{u} - 1\right)^{7}"
+    interval = "[0.9995, 1.0002]"
+    summary = "A 7th power on an interval so narrow that the function stays below $10^{-22}$ in magnitude there."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.001)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.1-18`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2118(Formula):
@@ -22,15 +17,7 @@ class BurdenFairesBurden2016Exercise2118(Formula):
 
     number = (1, 4, 7, 25)
     name = "Exercise 2.1-18"
-    params = ()
-    location_in_publication = "Exercise 2.1-18"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} + \tmp{u} - 4",
-        interval="[1, 4]",
-        summary="An increasing cubic with 1 real root and a slope of at least 1 everywhere.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class BurdenFairesBurden2016Exercise2118(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=-1.3291250000000003),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2118Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2118):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2118`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.1-18"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} + \tmp{u} - 4"
+    interval = "[1, 4]"
+    summary = "An increasing cubic with 1 real root and a slope of at least 1 everywhere."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

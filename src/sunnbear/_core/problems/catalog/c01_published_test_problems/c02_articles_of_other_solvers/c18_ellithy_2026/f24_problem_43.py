@@ -5,13 +5,8 @@ The formula comes from the row with the key ``43`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem43(Formula):
@@ -28,20 +23,7 @@ class Ellithy2026Problem43(Formula):
 
     number = (1, 2, 18, 24)
     name = "Problem 43"
-    params = ()
-    location_in_publication = "dataset.json, problem 43"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.01 \c"),),
-        expression=(
-            r"- 2 \log_{10}{\left(2.7027 \cdot 10^{-5} + \frac{2.51}{10000000 \sqrt{\tmp{u}}} \right)} -"
-            r" \frac{1}{\sqrt{\tmp{u}}}"
-        ),
-        interval="[0.008, 0.03]",
-        summary=(
-            "The Colebrook–White equation for the friction factor of turbulent pipe flow, with 1 root on the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -62,3 +44,23 @@ class Ellithy2026Problem43(Formula):
         FormulaTestCase.value(params={}, x=0.0146, c=0.55, expected=-1.427137798069988),
         FormulaTestCase.interval_bounds(params={}, expected=(0.008, 0.03)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem43Presentation(FormulaPresentation, formula=Ellithy2026Problem43):
+    """This class declares what a reader sees of `Ellithy2026Problem43`."""
+
+    param_presentations = ()
+    location_in_publication = "dataset.json, problem 43"
+    definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
+    expression = (
+        r"- 2 \log_{10}{\left(2.7027 \cdot 10^{-5} + \frac{2.51}{10000000 \sqrt{\tmp{u}}} \right)} -"
+        r" \frac{1}{\sqrt{\tmp{u}}}"
+    )
+    interval = "[0.008, 0.03]"
+    summary = (
+        "The Colebrook–White equation for the friction factor of turbulent pipe flow, with 1 root on the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)

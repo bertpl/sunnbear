@@ -3,13 +3,8 @@
 A change of formula f1.4.5.15 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Table33(Formula):
@@ -33,25 +28,7 @@ class ModifiedEpperson2013Table33(Formula):
 
     number = (1, 99, 4, 5, 15)
     name = "Table 3.3"
-    params = ()
-    location_in_publication = "§3.2 (p. 100), Fig. 3.4, Table 3.3; Example 3.19, Table 3.16"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.1 \c"),),
-        expression=r"\frac{20 \tmp{u} - 1}{19 \tmp{u}}",
-        interval="[0.01, 0.2]",
-        summary=(
-            "An increasing hyperbola with 1 simple root, steep next to the lower bound because of the hyperbola's pole "
-            "below that bound."
-        ),
-        notes=(
-            (
-                "The interval starts at 0.01, the lower bound of the source's other interval, not at the "
-                "published $-0.2$, so that it holds the root and not the pole at 0. The pole is a second "
-                "sign change, so the function has the same sign at both published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -74,3 +51,28 @@ class ModifiedEpperson2013Table33(Formula):
         FormulaTestCase.value(params={}, x=0.067, c=0.475, expected=-1.6464237516869091),
         FormulaTestCase.interval_bounds(params={}, expected=(0.01, 0.2)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Table33Presentation(FormulaPresentation, formula=ModifiedEpperson2013Table33):
+    """This class declares what a reader sees of `ModifiedEpperson2013Table33`."""
+
+    param_presentations = ()
+    location_in_publication = "§3.2 (p. 100), Fig. 3.4, Table 3.3; Example 3.19, Table 3.16"
+    definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
+    expression = r"\frac{20 \tmp{u} - 1}{19 \tmp{u}}"
+    interval = "[0.01, 0.2]"
+    summary = (
+        "An increasing hyperbola with 1 simple root, steep next to the lower bound because of the hyperbola's pole "
+        "below that bound."
+    )
+    notes = (
+        (
+            "The interval starts at 0.01, the lower bound of the source's other interval, not at the "
+            "published $-0.2$, so that it holds the root and not the pole at 0. The pole is a second "
+            "sign change, so the function has the same sign at both published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f9`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsJl2026FunctionF9(Formula):
@@ -24,15 +19,7 @@ class RootsJl2026FunctionF9(Formula):
 
     number = (1, 3, 6, 9)
     name = "Function f9"
-    params = ()
-    location_in_publication = "runbenchmarks.jl, f9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(\tmp{u} \right)} + \sqrt{\tmp{u}} - 5",
-        interval="[7, 10]",
-        summary="A logarithm plus a square root, increasing and close to a line on the interval, with 1 root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class RootsJl2026FunctionF9(Formula):
         FormulaTestCase.value(params={}, x=7.9, c=0.75, expected=-0.35893925186989606),
         FormulaTestCase.interval_bounds(params={}, expected=(7.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsJl2026FunctionF9Presentation(FormulaPresentation, formula=RootsJl2026FunctionF9):
+    """This class declares what a reader sees of `RootsJl2026FunctionF9`."""
+
+    param_presentations = ()
+    location_in_publication = "runbenchmarks.jl, f9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(\tmp{u} \right)} + \sqrt{\tmp{u}} - 5"
+    interval = "[7, 10]"
+    summary = "A logarithm plus a square root, increasing and close to a line on the interval, with 1 root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

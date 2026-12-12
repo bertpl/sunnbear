@@ -6,15 +6,8 @@ test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Figure76(Formula):
@@ -29,22 +22,7 @@ class ChapraCanale2015Figure76(Formula):
 
     number = (1, 4, 6, 4)
     name = "Figure 7.6"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§7.7.1, Fig. 7.6; Example 7.4; §7.7.3, Fig. 7.7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \cos{\left(\tmp{u} \right)}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"An increasing function whose root lies at $\param{c_scale} \c$ plus the fixed point of the cosine, and "
-            r"whose slope is 0 at 3 or 4 values of $\x$ on the wider interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +53,25 @@ class ChapraCanale2015Figure76(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 10.0, "c_scale": 10.0}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Figure76Presentation(FormulaPresentation, formula=ChapraCanale2015Figure76):
+    """This class declares what a reader sees of `ChapraCanale2015Figure76`."""
+
+    param_presentations = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§7.7.1, Fig. 7.6; Example 7.4; §7.7.3, Fig. 7.7"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \cos{\left(\tmp{u} \right)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"An increasing function whose root lies at $\param{c_scale} \c$ plus the fixed point of the cosine, and "
+        r"whose slope is 0 at 3 or 4 values of $\x$ on the wider interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-17`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2117(Formula):
@@ -26,22 +21,7 @@ class Bradie2006Exercise2117(Formula):
 
     number = (1, 4, 4, 22)
     name = "Exercise 2.1-17"
-    params = ()
-    location_in_publication = "Exercise 2.1-17"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\cos{\left(4 \tmp{u} \sqrt{1 - \tmp{u}^{2}} \right)} - \left(-1 + 8 "
-            r"\tmp{u}^{2} - 8 \tmp{u}^{4}\right)"
-        ),
-        interval="[0, 0.5]",
-        summary=(
-            r"A function symmetric about its maximum at $\x = \c$, decreasing from that maximum to 1 simple root "
-            r"0.40 above the maximum."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $\zeta$, the nondimensional damping coefficient.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -62,3 +42,25 @@ class Bradie2006Exercise2117(Formula):
         FormulaTestCase.value(params={}, x=0.15, c=0.125, expected=1.990010410073922),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2117Presentation(FormulaPresentation, formula=Bradie2006Exercise2117):
+    """This class declares what a reader sees of `Bradie2006Exercise2117`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.1-17"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\cos{\left(4 \tmp{u} \sqrt{1 - \tmp{u}^{2}} \right)} - \left(-1 + 8 "
+        r"\tmp{u}^{2} - 8 \tmp{u}^{4}\right)"
+    )
+    interval = "[0, 0.5]"
+    summary = (
+        r"A function symmetric about its maximum at $\x = \c$, decreasing from that maximum to 1 simple root "
+        r"0.40 above the maximum."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $\zeta$, the nondimensional damping coefficient.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

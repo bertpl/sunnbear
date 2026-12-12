@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f91`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF91(Formula):
@@ -22,18 +17,7 @@ class GanchovskiEtAl2026FunctionF91(Formula):
 
     number = (1, 1, 13, 29)
     name = "Function f91"
-    params = ()
-    location_in_publication = "Table 2, f91"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} \sin{\left(\frac{1}{\tmp{u}} \right)} - 0.1 - 0.01",
-        interval="[0.01, 1]",
-        summary=(
-            r"An oscillation that speeds up and shrinks toward $\x = \c$, with 3 roots, the lower 2 only 0.018 "
-            r"apart."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class GanchovskiEtAl2026FunctionF91(Formula):
         FormulaTestCase.value(params={}, x=0.307, c=0.2475, expected=-0.16299331518211085),
         FormulaTestCase.interval_bounds(params={}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF91Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF91):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF91`."""
+
+    param_presentations = ()
+    location_in_publication = "Table 2, f91"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} \sin{\left(\frac{1}{\tmp{u}} \right)} - 0.1 - 0.01"
+    interval = "[0.01, 1]"
+    summary = (
+        r"An oscillation that speeds up and shrinks toward $\x = \c$, with 3 roots, the lower 2 only 0.018 "
+        r"apart."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

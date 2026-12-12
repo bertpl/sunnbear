@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChenLi2007Example2(Formula):
@@ -24,18 +19,7 @@ class ChenLi2007Example2(Formula):
 
     number = (1, 2, 6, 2)
     name = "Example 2"
-    params = ()
-    location_in_publication = "Example 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - e^{\sin{\left(\tmp{u} \right)}} + 1",
-        interval="[1, 4]",
-        summary=(
-            "A function that stays within 0.025 of a minimum over a stretch 0.33 wide, with a double root 1.16 below "
-            "that minimum and a simple root 0.54 above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class ChenLi2007Example2(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=-0.34119855052789855),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChenLi2007Example2Presentation(FormulaPresentation, formula=ChenLi2007Example2):
+    """This class declares what a reader sees of `ChenLi2007Example2`."""
+
+    param_presentations = ()
+    location_in_publication = "Example 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - e^{\sin{\left(\tmp{u} \right)}} + 1"
+    interval = "[1, 4]"
+    summary = (
+        "A function that stays within 0.025 of a minimum over a stretch 0.33 wide, with a double root 1.16 below "
+        "that minimum and a simple root 0.54 above it."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

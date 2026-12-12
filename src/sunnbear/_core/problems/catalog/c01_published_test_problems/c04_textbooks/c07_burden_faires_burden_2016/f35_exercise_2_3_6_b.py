@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.3-6(b)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise236B(Formula):
@@ -24,18 +19,7 @@ class BurdenFairesBurden2016Exercise236B(Formula):
 
     number = (1, 4, 7, 35)
     name = "Exercise 2.3-6(b)"
-    params = ()
-    location_in_publication = "Exercise 2.3-6(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(\tmp{u} - 1 \right)} + \cos{\left(\tmp{u} - 1 \right)}",
-        interval="[1.3, 2]",
-        summary=(
-            r"An increasing, concave function with 1 simple root, which lies 0.4 above the singularity of $\ln(\tmp{u} "
-            r"- 1)$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class BurdenFairesBurden2016Exercise236B(Formula):
         FormulaTestCase.value(params={}, x=1.51, c=0.175, expected=-0.1492144375244277),
         FormulaTestCase.interval_bounds(params={}, expected=(1.3, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise236BPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise236B):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise236B`."""
+
+    param_presentations = ()
+    location_in_publication = "Exercise 2.3-6(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(\tmp{u} - 1 \right)} + \cos{\left(\tmp{u} - 1 \right)}"
+    interval = "[1.3, 2]"
+    summary = (
+        r"An increasing, concave function with 1 simple root, which lies 0.4 above the singularity of $\ln(\tmp{u} "
+        r"- 1)$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 # Up to this ``d``, `InverseTangent.parametrized_fun` computes ``(2/pi)*atan(u) + 1`` from ``atan(-1/u)`` for ``u < 0``,
 # where the root lies in the lower tail of ``atan``. Above it, ``(2/pi)*atan(u) + (1 - d)`` is accurate to a few ulps of
@@ -45,39 +43,7 @@ class InverseTangent(Formula):
 
     number = (2, 6, 6)
     name = "Inverse tangent"
-    params = (
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=r"The height of $\frac{2}{\pi} \arctan$ above its lower asymptote, $-1$, at the root.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{2}{\pi} \arctan\left(-\frac{1}{\tmp{u}}\right) - \param{d} "
-            r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
-            r"\frac{2}{\pi} \arctan(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[-\param{b}, \param{b}]",
-        summary=(
-            "The inverse tangent, a step whose tails approach their plateaus only as the reciprocal of the distance "
-            "from the step, with the root in the step or far out in the step's lower tail."
-        ),
-        notes=(
-            r"Both cases equal $$\frac{2}{\pi} \arctan(\x - \c) + 1 - \param{d};$$ the first keeps full precision next "
-            r"to a root in the lower tail of $\arctan$.",
-        ),
-        param_conditions=(
-            r"$\param{b} > 0$",
-            r"$0 < \param{d} < 2$",
-            r"$|\param{d} - 1| < \frac{2}{\pi} \arctan(\param{b})$, so that the root lies inside the interval",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("b", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float, d: float) -> float:
@@ -158,3 +124,42 @@ class InverseTangent(Formula):
         FormulaTestCase.invalid(params={"b": 1.0, "d": 0.1}),  # (2/pi)*atan(1) is 0.5, so the root lies below -1
         FormulaTestCase.interval_bounds(params={"b": 32.0, "d": 0.5}, expected=(-32.0, 32.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseTangentPresentation(FormulaPresentation, formula=InverseTangent):
+    """This class declares what a reader sees of `InverseTangent`."""
+
+    param_presentations = (
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The height of $\frac{2}{\pi} \arctan$ above its lower asymptote, $-1$, at the root.",
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{2}{\pi} \arctan\left(-\frac{1}{\tmp{u}}\right) - \param{d} "
+        r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
+        r"\frac{2}{\pi} \arctan(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "The inverse tangent, a step whose tails approach their plateaus only as the reciprocal of the distance "
+        "from the step, with the root in the step or far out in the step's lower tail."
+    )
+    notes = (
+        r"Both cases equal $$\frac{2}{\pi} \arctan(\x - \c) + 1 - \param{d};$$ the first keeps full precision next "
+        r"to a root in the lower tail of $\arctan$.",
+    )
+    param_conditions = (
+        r"$\param{b} > 0$",
+        r"$0 < \param{d} < 2$",
+        r"$|\param{d} - 1| < \frac{2}{\pi} \arctan(\param{b})$, so that the root lies inside the interval",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
