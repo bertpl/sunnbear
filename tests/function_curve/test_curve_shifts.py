@@ -46,12 +46,12 @@ def test_the_shifts_follow_the_formula_s_declaration():
     ],
 )
 def test_the_shifts_take_the_test_problem_s_parameter_values(isolated_formula_registry, effect_of_c, expected):
-    """The shifts evaluate a declared amount at the test problem's parameter values; an undeclared amount, a way that
-    gives no shifts, and a formula without a declaration give None."""
+    """`compute_curve_shifts_per_unit_of_c` evaluates a declared amount at the test problem's parameter values, and
+    returns None where the formula declares no shifts."""
 
     # --- arrange ----------------------
     class ShiftedLine(Formula):
-        """This formula is the line ``x - c/n``, with a declaration of how it applies ``c`` that the test sets."""
+        """This formula is the line ``x - c/n``; the test sets its `effect_of_c`."""
 
         number = (99, 905)
         name = "Shifted line"

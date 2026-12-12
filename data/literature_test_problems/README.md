@@ -266,7 +266,7 @@ Each active formula of `formulas.csv` is a `Formula` in sunnbear's catalog, belo
     - where the source's name for the function's variable is not `x`, a note in the presentation's `notes` says what `\tmp{u}` stands for, such as `$\tmp{u}$ is the source's variable $h$, the depth of the water in the tank, in m.`; the word "variable" keeps a source's symbol apart from sunnbear's own, such as `c` or `f`; or `$\tmp{u}$ is the pH of the rainwater.` where the source's name for the variable is a word;
   - the expression: the function of the shifted variable, with the source's own numbers and order of terms; as in mathematical notation written for a reader, a whole number is written without a decimal point, as `2` for the source's `2.0`, and a factor of `1.0` is left out;
   - the interval;
-- declares `effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=...)` with the shifted variable's `c_scale`: its number for a formula with 1 interval, and `lambda c_scale: c_scale` for a formula with several intervals;
+- declares `effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=...)` with `c_scale` as the shift along x per unit of c: its number for a formula with 1 interval, and `lambda c_scale: c_scale` for a formula with several intervals;
 - gives its `ParamTable` a summary that names what the table lists:
   - "The published parameter values." where it lists only parameter values;
   - "The published parameter values and intervals." where it lists intervals too;
