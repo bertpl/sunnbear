@@ -84,17 +84,13 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # The workers compete for the memory bandwidth of the full distance matrices of the objective's 2 terms, so the
-    # searches run about as many iterations per second in total with 16 workers as with 32, and with 16 workers a search
-    # runs about as many iterations in total in the same hours.
-    #
     # The estimator's constants were measured at this `n_search_workers` and with max-div 0.23.0, so a change to either
     # needs new constants.
-    n_search_workers = 16
+    n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        fixed_sec_per_search=2.1,
-        sec_per_iteration_at_zero_candidates=1.0e-4,
-        sec_per_iteration_per_pool_candidate=1.4e-7,
+        fixed_sec_per_search=3.7,
+        sec_per_iteration_at_zero_candidates=2.0e-4,
+        sec_per_iteration_per_pool_candidate=2.6e-7,
     )
 
     def __init__(
