@@ -19,17 +19,16 @@ So, at each x-value, the check:
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
 - accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance,
   `_RTOL` times the range of ``f(x, c)`` over the interval;
-- otherwise skips the x-value where the 3 values of the right side differ by more than the tolerance: a step or a pole
-  of the function then lies within rounding distance of the x-value, so the left side and the right side can lie on
-  opposite sides of the step or pole;
+- otherwise skips the x-value where the right side at ``x - s_x*c`` is non-finite, or where the 3 values of the right
+  side differ by more than the tolerance: a step or a pole of the function then lies within `_X_NEIGHBOR_ULPS` ulps of
+  ``x - s_x*c``, so the left side and the right side can lie on opposite sides of the step or pole;
 - rejects every other x-value.
 
-An x-value that the check does not judge does not count toward `_MIN_FINITE_X_VALUES`, so a function that is rough at
-the scale of float64 rounding is judged only at the x-values where the formula and the check round the shifted x the
-same way.
+A function that is rough at the scale of float64 rounding is then accepted or rejected only at the x-values where the
+formula and the check round the shifted x the same way.
 
-The check judges a value of ``c`` only where it accepts at least `_MIN_FINITE_X_VALUES` x-values; an x-value where both
-sides are non-finite agrees, but does not count toward them.
+The check judges a value of ``c`` only where it accepts at least `_MIN_ACCEPTED_X_VALUES` x-values; an x-value where
+both sides are non-finite is not rejected, but does not count toward `_MIN_ACCEPTED_X_VALUES`.
 """
 
 import math
@@ -49,17 +48,16 @@ _RTOL = 1e-6
 # _X_NEIGHBOR_ULPS is the distance in float64 units, around the shifted x-value, over which the right side's range is
 # taken.
 _X_NEIGHBOR_ULPS = 64
-# _MIN_FINITE_X_VALUES is the smallest number of x-values with finite values on both sides at which the check judges a
-# value of c.
-_MIN_FINITE_X_VALUES = 10
+# _MIN_ACCEPTED_X_VALUES is the smallest number of accepted x-values at which the check judges a value of c.
+_MIN_ACCEPTED_X_VALUES = 10
 
 
 def follows_curve_shifts(candidate: CandidateTestProblem, shifts: CurveShiftsPerUnitOfC) -> bool | None:
     """Return whether `candidate`'s curve moves by `shifts` per unit of ``c``, judged across its interval.
 
     Returns:
-        True if the 2 sides agree at every x-value at every value of ``c`` that the check judges; False if they disagree
-        at some x-value of a judged value of ``c``; None if the check judges no value of ``c``.
+        True if the 2 sides agree at every judged x-value at every value of ``c`` that the check judges; False if they
+        disagree at some x-value of a judged value of ``c``; None if the check judges no value of ``c``.
     """
     x_values = np.linspace(candidate.a, candidate.b, _N_X_VALUES)
     is_judged = False
@@ -102,7 +100,7 @@ def _c_values(
 def _follows_curve_shifts_at_c(
     candidate: CandidateTestProblem, shifts: CurveShiftsPerUnitOfC, x_values: np.ndarray, c: float
 ) -> bool | None:
-    """Return whether the 2 sides agree at every x-value at `c`, or None if too few x-values are finite on both."""
+    """Return whether the 2 sides agree at every judged x-value at `c`, or None if it accepts too few x-values."""
     left = _evaluate_f(candidate, x_values, c)
     finite_left = left[np.isfinite(left)]
     if len(finite_left) == 0:
@@ -111,7 +109,7 @@ def _follows_curve_shifts_at_c(
         # the ulp of the largest |f| keeps the tolerance above 0 where f is constant over the interval
         f_range = float(np.max(finite_left) - np.min(finite_left))
         tolerance = _RTOL * max(f_range, math.ulp(float(np.max(np.abs(finite_left)))))
-        n_finite_on_both_sides = 0
+        n_accepted_x_values = 0
         for x, left_value in zip(x_values, left, strict=True):
             shifted_x = x - shifts.x_shift_per_unit_of_c * c
             neighbor_offset = _X_NEIGHBOR_ULPS * math.ulp(max(abs(shifted_x), abs(candidate.a), abs(candidate.b)))
@@ -126,13 +124,13 @@ def _follows_curve_shifts_at_c(
             elif len(finite_right) == 0:
                 return False
             elif abs(left_value - right[1]) <= tolerance:
-                n_finite_on_both_sides += 1
+                n_accepted_x_values += 1
             elif not math.isfinite(right[1]) or np.max(finite_right) - np.min(finite_right) > tolerance:
-                # a step or a pole lies within rounding distance of the shifted x-value, so the x-value is not judged
+                # a step or a pole lies within _X_NEIGHBOR_ULPS ulps of the shifted x-value, so this x-value is skipped
                 continue
             else:
                 return False
-        if n_finite_on_both_sides >= _MIN_FINITE_X_VALUES:
+        if n_accepted_x_values >= _MIN_ACCEPTED_X_VALUES:
             return True
         else:
             return None
