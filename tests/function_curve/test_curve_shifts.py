@@ -22,7 +22,7 @@ _C_RANGE = CRange(c_min=-0.5, c_max=0.5)
 
 
 def test_the_shifts_follow_the_formula_s_declaration():
-    """The shifts of an example cubic, which subtracts ``c`` from f, are 0 along x and -1 along y."""
+    """The shifts of `ExampleCubic`, the cubic ``x^3 - p1*x - c``, are 0 along x and -1 along y."""
     # --- arrange ----------------------
     problem = ExampleCubic().build_all_candidates()[0].calibrated(_C_RANGE)
 

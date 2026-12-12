@@ -14,9 +14,11 @@ What the description guarantees is described in the docstring of `FunctionCurveD
 order in which `describe_function_curve`'s `mc_tuple_index` counts the tuples.
 
 `compute_curve_shifts_per_unit_of_c` returns a `CurveShiftsPerUnitOfC` where the test problem's formula declares how far
-its curve moves per unit of c, and None elsewhere. With those shifts, the curve at each value of c that
-`compute_c_values_of_mc_tuples` returns is the curve at ``c = 0`` moved by c times the shifts, so 1 description of the
-curve at ``c = 0`` is enough to draw all of them.
+its curve moves per unit of c, and None elsewhere.
+
+With those shifts, the curve at each value of c that `compute_c_values_of_mc_tuples` returns is the curve at ``c = 0``
+moved by c times the shifts, so 1 description of the curve at ``c = 0`` is enough to draw the curve at every one of
+those values of c.
 """
 
 from sunnbear._core.function_curve import (
