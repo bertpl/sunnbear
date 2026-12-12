@@ -219,7 +219,7 @@ EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for siz
 # candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
     SB_A_SERIES.series_id: 3e-3,
-    SB_B_SERIES.series_id: 2e-3,
+    SB_B_SERIES.series_id: 3e-3,
     PUB_SERIES.series_id: 1e-3,
 }
 

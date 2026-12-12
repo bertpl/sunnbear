@@ -52,7 +52,13 @@ dependencies = [
     # iteration budget; from max-div 0.22.0 on, such a run returns the same selection for the same seed and worker count. The construction
     # also needs DistanceMetric.custom() and the `weights` of HybridDiversityMetric.geomean_of(), which every max-div
     # version from 0.21.8 on provides.
-    "max-div>=0.22.0",
+    #
+    # The search time estimates of the b-series' suite selection are measured with max-div 0.23.0, which speeds up
+    # searches in which a constraint requires certain items in every selection. The b-series' search has such a
+    # constraint: it requires the 2 stand-in items that represent the a-series suite (see `SunnbearBSuiteSelector`).
+    #
+    # With earlier max-div versions, the b-series' searches take longer than the estimates.
+    "max-div>=0.23.0",
     "mpl-composite>=0.1.2; python_version < '3.15'",
     "mpl-composite>=0.1.4; python_version >= '3.15'",
     # polars holds the benchmark results. Its wheels use the stable CPython ABI, so they install on every Python
