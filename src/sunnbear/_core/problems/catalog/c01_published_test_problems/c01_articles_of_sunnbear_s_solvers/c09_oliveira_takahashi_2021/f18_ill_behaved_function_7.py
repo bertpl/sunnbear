@@ -31,8 +31,8 @@ class OliveiraTakahashi2021IllBehavedFunction7(Formula):
         ),
         interval="[-1, 1]",
         summary=(
-            r"A parabola plus a unit step, with no root: its only sign change is a jump from $-1/2$ to $1/2$ at $\x = 2"
-            r" \c$."
+            r"A parabola plus a unit step, with no root: its only sign change is a jump from $-1/2$ to $1/2$ at"
+            r" $\x = \c$."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
