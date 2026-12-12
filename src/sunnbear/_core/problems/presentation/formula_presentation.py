@@ -137,7 +137,7 @@ class FormulaPresentation:
         super().__init_subclass__(**kwargs)
         cls.formula_cls = formula
         cls._validate_required_declarations()
-        cls._validate_params()
+        cls._validate_param_presentations()
         cls._validate_definitions()
         cls._validate_placeholders()
         cls.effect_of_c.validate_against_param_names(formula.param_names)
@@ -187,18 +187,25 @@ class FormulaPresentation:
             ValueError: If `text` breaks sunnbear's LaTeX notation (`LatexTemplate`), or names a parameter that the
                 formula does not declare.
         """
-        return LatexTemplate(text).substitute({param.name: param.latex_symbol for param in self.param_presentations})
+        symbols_by_name = {
+            param_presentation.name: param_presentation.latex_symbol for param_presentation in self.param_presentations
+        }
+        return LatexTemplate(text).substitute(symbols_by_name)
 
     @property
     def param_descriptions(self) -> tuple[ParamDescription, ...]:
         """Return what a reader sees of each parameter, in the formula's order, with each meaning rendered."""
         descriptions = []
-        for param in self.param_presentations:
-            if param.meaning is None:
+        for param_presentation in self.param_presentations:
+            if param_presentation.meaning is None:
                 meaning = None
             else:
-                meaning = self.render_text_with_symbols(param.meaning)
-            descriptions.append(ParamDescription(name=param.name, latex_symbol=param.latex_symbol, meaning=meaning))
+                meaning = self.render_text_with_symbols(param_presentation.meaning)
+            descriptions.append(
+                ParamDescription(
+                    name=param_presentation.name, latex_symbol=param_presentation.latex_symbol, meaning=meaning
+                )
+            )
         return tuple(descriptions)
 
     @classmethod
@@ -207,7 +214,11 @@ class FormulaPresentation:
 
         The texts are its parameters' meanings, its summary, its notes and its parameter conditions.
         """
-        meanings = [param.meaning for param in cls.param_presentations if param.meaning is not None]
+        meanings = [
+            param_presentation.meaning
+            for param_presentation in cls.param_presentations
+            if param_presentation.meaning is not None
+        ]
         return (*meanings, cls.summary, *cls.notes, *cls.param_conditions)
 
     # --------------------------------------------------------------------------
@@ -241,9 +252,9 @@ class FormulaPresentation:
             raise ValueError(f"{cls.__name__} does not declare {missing}; a presentation declares each of them.")
 
     @classmethod
-    def _validate_params(cls) -> None:
+    def _validate_param_presentations(cls) -> None:
         """Raise `ValueError` if `param_presentations` does not hold 1 item per parameter of the formula, in order."""
-        presented_names = tuple(param.name for param in cls.param_presentations)
+        presented_names = tuple(param_presentation.name for param_presentation in cls.param_presentations)
         if presented_names != cls.formula_cls.param_names:
             raise ValueError(
                 f"{cls.__name__} presents the parameters {list(presented_names)}, but its formula declares "

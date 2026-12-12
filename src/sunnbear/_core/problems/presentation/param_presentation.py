@@ -10,6 +10,9 @@ from dataclasses import KW_ONLY, dataclass
 class ParamPresentation:
     r"""`ParamPresentation` declares what a reader sees of 1 parameter, which a `FormulaPresentation` lists.
 
+    A `ParamPresentation` is the declared form, whose `meaning` still holds the placeholders of parameters; a
+    `ParamDescription` is the rendered form, which a consumer reads.
+
     Attributes:
         name: The parameter's name, as its formula declares it in `Formula.param_names`, such as ``"alpha"``.
         latex_symbol: The parameter's symbol in LaTeX, such as ``r"\alpha"``, which replaces the parameter's

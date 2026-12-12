@@ -10,6 +10,9 @@ from dataclasses import dataclass
 class ParamDescription:
     r"""`ParamDescription` holds what a reader sees of 1 parameter, as `FormulaPresentation.param_descriptions` gives.
 
+    A `ParamDescription` is the rendered form, which a consumer reads; a `ParamPresentation` is the declared form, which
+    a formula's author writes.
+
     Attributes:
         name: The parameter's name, such as ``"alpha"``.
         latex_symbol: The parameter's symbol in LaTeX, such as ``r"\alpha"``.
