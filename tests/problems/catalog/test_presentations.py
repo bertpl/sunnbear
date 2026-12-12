@@ -11,7 +11,6 @@ import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
-from sunnbear._core.function_curve import compute_curve_shifts_per_unit_of_c
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
 from sunnbear._core.problems.presentation import (
     FormulaPresentationRegistry,
@@ -213,10 +212,14 @@ def test_formula_applies_c_as_declared(formula):
 def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     """Evaluated at its first, middle and last candidate, a formula's curve moves by the shifts that its `effect_of_c`
     gives, at several values of ``c`` and at x-values across the interval."""
+    # --- arrange ----------------------
+    presentation = presentation_of_shipped_formula(formula)
+
     # --- act --------------------------
     results = []
     for candidate in _first_middle_and_last_candidates(formula):
-        results.append(follows_curve_shifts(candidate, compute_curve_shifts_per_unit_of_c(candidate)))
+        shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
+        results.append(follows_curve_shifts(candidate, shifts))
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]

@@ -1,31 +1,30 @@
-"""This module re-exports the functions that describe a test problem's curve and give a benchmark run's values of c.
+"""This module re-exports the classes that give what a reader sees of a formula and of a test problem.
 
-- `describe_function_curve` returns a `FunctionCurveDescription`: the curve's pieces, the breaks between them, and
-  its roots;
+A caller builds an inspection from the object that it inspects, as in ``FormulaInspection(formula)``:
+
+- `FormulaInspection` gives a formula's category, its publication, its parameters, its math in LaTeX, its texts for a
+  reader, how it applies c, and its recipes;
+- `TestProblemInspection` gives a calibrated test problem's formula inspection, its math in LaTeX with its parameter
+  values, its curve shifts per unit of c, its values of c for the tuples of the shipped Monte Carlo tuple set, and the
+  description of its curve at 1 value of c.
+
+A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
+every shipped formula has one. A candidate without a c-range has no inspection of its own: the `FormulaInspection` of
+its formula gives its LaTeX with values and its curve shifts, for the candidate's parameter values.
+
+The other names are the types of the inspections' results:
+
+- `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
+- `ParamDescription` holds what a reader sees of 1 parameter;
+- `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`, and `ParamAxisDescription` of 1 axis
+  of a grid recipe;
+- `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;
+- `FunctionCurveDescription` holds a curve's pieces, the breaks between them, and its roots;
 - a piece is a `FiniteFunctionCurvePiece`, which holds points, or a `NonFiniteFunctionCurvePiece`, which holds a
   stretch where f has no finite value; `FunctionCurvePiece` is the type of either, and the field `kind` of each piece,
   a `FunctionCurvePieceKind`, tells the 2 classes apart;
 - a `FunctionCurveBreak` holds a point between 2 consecutive finite pieces where f is discontinuous, with its
   `FunctionCurveBreakKind`.
-
-What the description guarantees is described in the docstring of `FunctionCurveDescription`.
-
-`compute_c_values_of_mc_tuples` returns the values of c with which a benchmark run evaluates f, 1 per tuple, in the
-order in which `describe_function_curve`'s `mc_tuple_index` counts the tuples.
-
-`compute_curve_shifts_per_unit_of_c` returns a `CurveShiftsPerUnitOfC` where the presentation of the test problem's
-formula declares how far its curve moves per unit of c, and None elsewhere.
-
-With those shifts, the curve at each value of c that `compute_c_values_of_mc_tuples` returns is the curve at ``c = 0``
-moved by c times the shifts, ``f(x, c) = f(x - x_shift_per_unit_of_c*c, 0) + y_shift_per_unit_of_c*c``, where a
-positive shift moves the curve right or up. So 1 description of the curve at ``c = 0`` is enough to draw the curve at
-every one of those values of c, if its `x_start` and `x_end` widen the interval ``[a, b]`` to span from the smallest
-``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of c.
-
-The module also re-exports `FormulaLatex` and `ParamDescription`, the return types of the methods of
-`FormulaPresentation`; `sunnbear.inspect.presentation` re-exports `FormulaPresentation` itself. `FormulaLatex` holds a
-formula's math as LaTeX, with its parameters' symbols or with a test problem's values, and `ParamDescription` holds
-what a reader sees of 1 parameter.
 """
 
 from sunnbear._core.function_curve import (
@@ -36,15 +35,20 @@ from sunnbear._core.function_curve import (
     FunctionCurvePiece,
     FunctionCurvePieceKind,
     NonFiniteFunctionCurvePiece,
-    compute_c_values_of_mc_tuples,
-    compute_curve_shifts_per_unit_of_c,
-    describe_function_curve,
+)
+from sunnbear._core.inspection import (
+    FormulaInspection,
+    ParamAxisDescription,
+    RecipeDescription,
+    RecipeKind,
+    TestProblemInspection,
 )
 from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC, FormulaLatex, ParamDescription
 
 __all__ = [
     "CurveShiftsPerUnitOfC",
     "FiniteFunctionCurvePiece",
+    "FormulaInspection",
     "FormulaLatex",
     "FunctionCurveBreak",
     "FunctionCurveBreakKind",
@@ -52,8 +56,9 @@ __all__ = [
     "FunctionCurvePiece",
     "FunctionCurvePieceKind",
     "NonFiniteFunctionCurvePiece",
+    "ParamAxisDescription",
     "ParamDescription",
-    "compute_c_values_of_mc_tuples",
-    "compute_curve_shifts_per_unit_of_c",
-    "describe_function_curve",
+    "RecipeDescription",
+    "RecipeKind",
+    "TestProblemInspection",
 ]

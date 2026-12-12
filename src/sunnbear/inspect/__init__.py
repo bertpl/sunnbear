@@ -7,10 +7,9 @@ A user who benchmarks a solver needs none of this package. Its modules are:
 - `presentation` holds the classes that declare what a reader sees of a formula: `FormulaPresentation`, which
   declares a formula's math in LaTeX and its texts for a reader, and the classes of its class attributes, such as
   `ParamPresentation` and `EffectOfC`;
-- `problems` holds `describe_function_curve`, which describes a test problem's curve at 1 value of c, as pieces and
-  the breaks between them; `compute_c_values_of_mc_tuples`, which returns a test problem's value of c for each tuple
-  of the shipped Monte Carlo tuple set; and `compute_curve_shifts_per_unit_of_c`, which returns how far a test
-  problem's curve moves per unit of c, where its formula declares that.
+- `problems` holds `FormulaInspection` and `TestProblemInspection`, which give what a reader sees of a formula and of
+  a test problem, such as the formula's math in LaTeX and the description of the test problem's curve, and the types
+  of their results.
 """
 
 __all__: list[str] = []
