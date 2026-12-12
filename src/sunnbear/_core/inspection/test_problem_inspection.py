@@ -18,15 +18,13 @@ class TestProblemInspection:
 
     The inspection computes nothing itself: each fact comes from the class or function that owns its data.
 
-    A `CandidateTestProblem` has no c-range, so it has no inspection of its own: `FormulaInspection(candidate.formula)`
-    gives the LaTeX with values and the curve shifts for `candidate.id.param_values`.
-
     Where `curve_shifts_per_unit_of_c` is not None, the curve at each value of ``c`` in `c_values_of_mc_tuples` is the
     curve at ``c = 0``, moved by ``c`` times the shifts, as `CurveShiftsPerUnitOfC` describes.
 
-    So 1 description of the curve at ``c = 0`` is enough to draw the curve at every one of those values of ``c``, if
-    the `x_start` and `x_end` passed to `describe_function_curve` widen the interval ``[a, b]`` to span from the
-    smallest ``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of ``c``.
+    So 1 description of the curve at ``c = 0`` is enough to draw the curve at every value of ``c`` in
+    `c_values_of_mc_tuples`, if the `x_start` and `x_end` passed to `describe_function_curve` widen the interval
+    ``[a, b]`` to span from the smallest ``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c``
+    over those values of ``c``.
     """
 
     __test__ = False  # the class name starts with "Test", and pytest must not collect it
@@ -81,15 +79,14 @@ class TestProblemInspection:
         """Return the description of the test problem's curve at 1 value of ``c``: its pieces, breaks and roots.
 
         Exactly 1 of `c` and `mc_tuple_index` must be given. `FunctionCurveDescription` states what the description
-        guarantees.
+        guarantees. Outside the test problem's interval, which `x_start` and `x_end` may widen, f was never validated.
 
         Args:
             c: The value of ``c``; it may lie outside the test problem's c-range.
             mc_tuple_index: The index of a tuple of the shipped tuple set, counting from 0 in the order of
                 `c_values_of_mc_tuples`; the curve is described at a benchmark run's ``c`` for that tuple.
             x_start: The start of the described x-range; by default the start of the test problem's interval.
-            x_end: The end of the described x-range; by default the end of the test problem's interval. Outside the
-                interval, f was never validated.
+            x_end: The end of the described x-range; by default the end of the test problem's interval.
             x_resolution: The largest distance between 2 consecutive points of a finite piece, as a fraction of the
                 width of the test problem's interval; above 0 and at most 1.
 
@@ -97,7 +94,8 @@ class TestProblemInspection:
             ValueError: If any of these holds:
 
                 - both or neither of `c` and `mc_tuple_index` are given;
-                - `mc_tuple_index` is negative or not below the length of `c_values_of_mc_tuples`;
+                - `mc_tuple_index` is negative or not below the length of `c_values_of_mc_tuples`; a negative index
+                  does not count from the end;
                 - `x_start` or `x_end` is not finite, or ``x_start >= x_end``;
                 - `x_resolution` does not lie in (0, 1].
         """

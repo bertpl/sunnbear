@@ -39,7 +39,7 @@ def test_a_recipe_of_an_unknown_class_has_no_kind():
 
     # --- arrange ----------------------
     class OwnTable(ParamTable):
-        """A recipe class defined outside sunnbear."""
+        """`OwnTable` is a recipe class defined outside sunnbear."""
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="No recipe kind"):
@@ -70,7 +70,7 @@ def test_description_holds_the_recipe_s_kind_summary_and_axes(recipe, kind, n_ax
     assert description.recipe is recipe
     assert description.kind is kind
     assert description.summary.endswith("$M$.")
-    assert len(description.axes) == n_axes
+    assert len(description.axis_descriptions) == n_axes
     assert (description.subset_summary is not None) == has_subset_summary
 
 

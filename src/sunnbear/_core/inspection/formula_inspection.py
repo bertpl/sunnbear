@@ -15,11 +15,11 @@ from .recipe_description import RecipeDescription
 #  FormulaInspection
 # ==================================================================================================
 class FormulaInspection:
-    """`FormulaInspection` gathers what a reader sees of 1 formula, for a consumer such as a website.
+    r"""`FormulaInspection` gathers what a reader sees of 1 formula, for a consumer such as a website.
 
     The inspection computes nothing itself: each fact comes from the class that owns its data.
 
-    Every text that names a parameter is returned rendered: each placeholder of a parameter is replaced by the
+    Every text that names a parameter is returned rendered: each placeholder ``\param{name}`` is replaced by the
     parameter's symbol, in sunnbear's LaTeX notation, which the docstring of `sunnbear._core.problems.presentation`
     describes.
 

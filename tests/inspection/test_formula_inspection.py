@@ -21,6 +21,8 @@ def line_cls(isolated_formula_registry) -> type[Formula]:
     """Define and return the formula of the line ``x - c/n``, without a presentation."""
 
     class ShiftedLine(Formula):
+        """This formula is the line ``x - c/n``; each test that needs a presentation defines it."""
+
         number = (99, 905)
         name = "Shifted line"
         param_names = ("n",)
@@ -122,7 +124,7 @@ def test_inspection_describes_each_recipe():
     assert recipe_description.kind is RecipeKind.PRODUCT_GRID
     assert recipe_description.summary == r"The sweep of $\prm{p1}{p_1}$ from 0 to 1."
     assert recipe_description.subset_summary is None
-    (axis_description,) = recipe_description.axes
+    (axis_description,) = recipe_description.axis_descriptions
     assert axis_description.param_name == "p1"
     assert axis_description.values_label == r"$0 \rightarrow 1$"
 

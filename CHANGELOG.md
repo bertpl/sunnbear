@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `FormulaInspection` and `TestProblemInspection` to `sunnbear.inspect.problems`, which give what a reader sees of a formula and of a test problem
+- Add `FormulaInspection` and `TestProblemInspection` to `sunnbear.inspect.problems`: 2 classes that give what a reader sees of a formula and of a test problem
 
 ### Changed
 
@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Remove `describe_function_curve`, `compute_curve_shifts_per_unit_of_c` and `compute_c_values_of_mc_tuples` from `sunnbear.inspect.problems`; `TestProblemInspection` gives their results
+- Remove `describe_function_curve`, `compute_curve_shifts_per_unit_of_c` and `compute_c_values_of_mc_tuples` from `sunnbear.inspect.problems`; `TestProblemInspection` gives their results, and `FormulaInspection` gives the curve shifts of a `CandidateTestProblem`
 
 ### Fixed
 

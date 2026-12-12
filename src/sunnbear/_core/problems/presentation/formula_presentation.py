@@ -215,12 +215,12 @@ class FormulaPresentation:
 
     @property
     def rendered_notes(self) -> tuple[str, ...]:
-        """Return the notes, each with each placeholder replaced by its parameter's symbol."""
+        """Return the notes, with each placeholder in them replaced by its parameter's symbol."""
         return tuple(self.render_text_with_symbols(note) for note in self.notes)
 
     @property
     def rendered_param_conditions(self) -> tuple[str, ...]:
-        """Return the parameter conditions, each with each placeholder replaced by its parameter's symbol."""
+        """Return the parameter conditions, with each placeholder in them replaced by its parameter's symbol."""
         return tuple(self.render_text_with_symbols(condition) for condition in self.param_conditions)
 
     @classmethod

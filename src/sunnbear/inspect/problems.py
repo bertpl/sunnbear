@@ -1,12 +1,18 @@
 """This module re-exports the classes that give what a reader sees of a formula and of a test problem.
 
-A caller builds an inspection from the object that it inspects, as in ``FormulaInspection(formula)``:
+A caller builds an inspection from a formula or a test problem, as in ``FormulaInspection(formula)``:
 
-- `FormulaInspection` gives a formula's category, its publication, its parameters, its math in LaTeX, its texts for a
-  reader, how it applies c, and its recipes;
-- `TestProblemInspection` gives a calibrated test problem's formula inspection, its math in LaTeX with its parameter
-  values, its curve shifts per unit of c, its values of c for the tuples of the shipped Monte Carlo tuple set, and the
-  description of its curve at 1 value of c.
+- `FormulaInspection` gives, of a formula:
+  - its category and its publication;
+  - its parameters, its math in LaTeX and its texts for a reader;
+  - how it applies c;
+  - its recipes;
+- `TestProblemInspection` gives, of a calibrated test problem:
+  - its formula's inspection;
+  - its math in LaTeX with its parameter values;
+  - its curve shifts per unit of c;
+  - its values of c for the tuples of the shipped Monte Carlo tuple set;
+  - the description of its curve at 1 value of c.
 
 A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
 every shipped formula has one. A `CandidateTestProblem` has no c-range, so it has no inspection of its own:
@@ -17,8 +23,8 @@ The other names are the types of the inspections' results:
 
 - `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
 - `ParamDescription` holds what a reader sees of 1 parameter;
-- `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`, and `ParamAxisDescription` of 1 axis
-  of a grid recipe;
+- `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
+  reader sees of 1 axis of a grid recipe;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;
 - `FunctionCurveDescription` holds a curve's pieces, the breaks between them, and its roots;
 - a piece is a `FiniteFunctionCurvePiece`, which holds points, or a `NonFiniteFunctionCurvePiece`, which holds a
