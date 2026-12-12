@@ -18,6 +18,7 @@ import jsonschema
 
 import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.presentation import FormulaPresentationRegistry
 
 _CATALOG_PREFIX = f"{catalog.__name__}."
 _SHIPPED_FORMULAS = [
@@ -60,7 +61,8 @@ def test_exactly_the_formulas_of_category_1_come_from_a_publication():
     for formula in _SHIPPED_FORMULAS:
         is_in_category_1 = formula.number[0] == 1
         has_publication = FormulaRegistry.publication_of(formula) is not None
-        has_location_in_publication = formula.location_in_publication is not None
+        presentation = FormulaPresentationRegistry.presentation_of(formula)
+        has_location_in_publication = presentation.location_in_publication is not None
         if is_in_category_1 != (has_publication and has_location_in_publication):
             failing.append(formula.label)
 

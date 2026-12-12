@@ -6,13 +6,8 @@ problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise211A(Formula):
@@ -25,18 +20,7 @@ class Bradie2006Exercise211A(Formula):
 
     number = (1, 4, 4, 8)
     name = "Exercise 2.1-1(a)"
-    params = ()
-    location_in_publication = "Exercises 2.1-1(a), 2.2-1(a), 2.4-1(a), 2.5-1(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(1 + \tmp{u} \right)} - \cos{\left(\tmp{u} \right)}",
-        interval="[0, 1]",
-        summary=(
-            "An increasing function with 1 simple root on the interval and a slope between 1 and 1.5 over the whole "
-            "interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class Bradie2006Exercise211A(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=-0.9499600962255342),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise211APresentation(FormulaPresentation, formula=Bradie2006Exercise211A):
+    """This class declares what a reader sees of `Bradie2006Exercise211A`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-1(a), 2.2-1(a), 2.4-1(a), 2.5-1(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(1 + \tmp{u} \right)} - \cos{\left(\tmp{u} \right)}"
+    interval = "[0, 1]"
+    summary = (
+        "An increasing function with 1 simple root on the interval and a slope between 1 and 1.5 over the whole "
+        "interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

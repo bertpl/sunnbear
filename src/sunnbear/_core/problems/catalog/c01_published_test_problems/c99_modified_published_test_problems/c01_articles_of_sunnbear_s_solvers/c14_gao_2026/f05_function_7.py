@@ -5,15 +5,8 @@ A change of formula f1.1.14.5 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -42,40 +35,7 @@ class ModifiedGao2026Function7(Formula):
 
     number = (1, 99, 1, 14, 5)
     name = "Function 7"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 4, function 7"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \param{c_scale} \c"),
-            (
-                r"\fn{g}(\x)",
-                (r"\begin{cases} 0 & \text{if } |\x| < 10^{-100} \\ \x e^{-1/\x^2} & \text{otherwise} " r"\end{cases}"),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            "around that root."
-        ),
-        notes=(
-            (
-                r"$\fn{g}(\x)$ is 0 for $|\x| < 10^{-100}$, where float64 rounds $\x e^{-1/\x^2}$ to 0 "
-                r"anyway; the published function is 0 only at $\x = 0$."
-            ),
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
-                r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -139,3 +99,43 @@ class ModifiedGao2026Function7(Formula):
         ),
         FormulaTestCase.value(params={"a": -1.0, "b": 4.0, "c_scale": 10.0}, x=0.0, c=0.0, expected=0.0, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGao2026Function7Presentation(FormulaPresentation, formula=ModifiedGao2026Function7):
+    """This class declares what a reader sees of `ModifiedGao2026Function7`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 4, function 7"
+    definitions = (
+        (r"\tmp{u}", r"\x - \param{c_scale} \c"),
+        (
+            r"\fn{g}(\x)",
+            (r"\begin{cases} 0 & \text{if } |\x| < 10^{-100} \\ \x e^{-1/\x^2} & \text{otherwise} " r"\end{cases}"),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        "around that root."
+    )
+    notes = (
+        (
+            r"$\fn{g}(\x)$ is 0 for $|\x| < 10^{-100}$, where float64 rounds $\x e^{-1/\x^2}$ to 0 "
+            r"anyway; the published function is 0 only at $\x = 0$."
+        ),
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
+            r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -7,19 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import laplace_log_density, laplace_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
@@ -33,31 +29,7 @@ class LaplaceDensity(Formula):
 
     number = (2, 10, 1, 5)
     name = "Laplace density"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"e^{-|\x|}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (r"\tmp{D}", r"-(|\param{r} + \tmp{u}| - |\param{r}|)"),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The Laplace density, 2 exponential flanks that meet at a kink at the mode, shifted down by its value at "
-            r"the root, which lies on a flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the standard Laplace distribution without its normalizing constant $1/2$.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DENSITY_NOTE,
-            r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to "
-            r"those of the exponential function; they stay, since the selection of the benchmark suites handles "
-            r"near-duplicates.",
-        ),
-        param_conditions=DENSITY_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -103,3 +75,34 @@ class LaplaceDensity(Formula):
         ),  # the level e^-700, below 2^-1000
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LaplaceDensityPresentation(FormulaPresentation, formula=LaplaceDensity):
+    """This class declares what a reader sees of `LaplaceDensity`."""
+
+    params = ROOT_AND_DISTANCE_PARAMS
+    definitions = (
+        (r"\fn{p}(\x)", r"e^{-|\x|}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (r"\tmp{D}", r"-(|\param{r} + \tmp{u}| - |\param{r}|)"),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The Laplace density, 2 exponential flanks that meet at a kink at the mode, shifted down by its value at "
+        r"the root, which lies on a flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the standard Laplace distribution without its normalizing constant $1/2$.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DENSITY_NOTE,
+        r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to "
+        r"those of the exponential function; they stay, since the selection of the benchmark suites handles "
+        r"near-duplicates.",
+    )
+    param_conditions = DENSITY_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

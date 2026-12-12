@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Table 2`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class DowellJarratt1971Table2(Formula):
@@ -27,18 +20,7 @@ class DowellJarratt1971Table2(Formula):
 
     number = (1, 1, 1, 2)
     name = "Table 2"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing function with 1 simple root, which nears $\x = \c$ as $\param{n}$ grows; for $\param{n} "
-            r"\geq 20$, the function is nearly 1 beyond $5/\param{n}$ above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,3 +48,21 @@ class DowellJarratt1971Table2(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.3, c=0.0, expected=0.9950424968833594),
         FormulaTestCase.interval_bounds(params={"n": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1971Table2Presentation(FormulaPresentation, formula=DowellJarratt1971Table2):
+    """This class declares what a reader sees of `DowellJarratt1971Table2`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \tmp{u} e^{- \param{n}} + 1 - 2 e^{- \param{n} \tmp{u}}"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function with 1 simple root, which nears $\x = \c$ as $\param{n}$ grows; for $\param{n} "
+        r"\geq 20$, the function is nearly 1 beyond $5/\param{n}$ above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

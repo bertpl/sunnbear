@@ -5,6 +5,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -14,16 +15,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import beta_cdf_difference, beta_log_normalized_density
 
 from .helpers import TwoEndedRecipeKind
@@ -38,61 +31,7 @@ class BetaCDF(Formula):
 
     number = (2, 11, 3, 1)
     name = "Beta CDF"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The exponent at the support's lower end: the CDF rises there with an infinite slope for "
-                r"$\param{alpha} < 1$, with a slope of 0 for $\param{alpha} > 1$."
-            ),
-        ),
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning=(
-                r"The exponent at the support's upper end: the CDF reaches 1 there with an infinite slope for "
-                r"$\param{beta} < 1$, with a slope of 0 for $\param{beta} > 1$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{\mathrm{B}(\param{alpha}, \param{beta})} \int_0^{\x} t^{\param{alpha} - 1} "
-                r"(1 - t)^{\param{beta} - 1} \, dt",
-            ),
-            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=interval_in_two_ended_support_latex("1"),
-        summary=(
-            r"The beta CDF on $[0, 1]$, a rise from 0 to 1 that starts and ends with a slope of 0 or infinite, "
-            r"shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with "
-            r"$\mathrm{B}$ the beta function.",
-            CDF_DIFFERENCE_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
-            r"mirror images in the upper half.",
-            r"A bound may lie on an end of the support even where the density has a pole there, because the CDF is "
-            r"finite at both ends.",
-        ),
-        param_conditions=(
-            r"$\param{alpha} > 0$ and $\param{beta} > 0$",
-            r"$0 < \param{r} < 1$",
-            *CDF_PARAM_CONDITIONS,
-            *CDF_SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -183,3 +122,64 @@ class BetaCDF(Formula):
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
+    """This class declares what a reader sees of `BetaCDF`."""
+
+    params = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The exponent at the support's lower end: the CDF rises there with an infinite slope for "
+                r"$\param{alpha} < 1$, with a slope of 0 for $\param{alpha} > 1$."
+            ),
+        ),
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning=(
+                r"The exponent at the support's upper end: the CDF reaches 1 there with an infinite slope for "
+                r"$\param{beta} < 1$, with a slope of 0 for $\param{beta} > 1$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{\mathrm{B}(\param{alpha}, \param{beta})} \int_0^{\x} t^{\param{alpha} - 1} "
+            r"(1 - t)^{\param{beta} - 1} \, dt",
+        ),
+        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = interval_in_two_ended_support_latex("1")
+    summary = (
+        r"The beta CDF on $[0, 1]$, a rise from 0 to 1 that starts and ends with a slope of 0 or infinite, "
+        r"shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with "
+        r"$\mathrm{B}$ the beta function.",
+        CDF_DIFFERENCE_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
+        r"mirror images in the upper half.",
+        r"A bound may lie on an end of the support even where the density has a pole there, because the CDF is "
+        r"finite at both ends.",
+    )
+    param_conditions = (
+        r"$\param{alpha} > 0$ and $\param{beta} > 0$",
+        r"$0 < \param{r} < 1$",
+        *CDF_PARAM_CONDITIONS,
+        *CDF_SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

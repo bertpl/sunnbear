@@ -5,13 +5,8 @@ The formula comes from the row with the key ``5.2.2`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026Section522(Formula):
@@ -24,17 +19,7 @@ class Borchers2026Section522(Formula):
 
     number = (1, 3, 5, 13)
     name = "Section 5.2.2"
-    params = ()
-    location_in_publication = "§5.2.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} \sin{\left(\pi \tmp{u} \right)}",
-        interval="[-2, 2]",
-        summary=(
-            r"A function symmetric about a double root at $\x = 10 \c$, with simple roots 1 and 2 away on each side."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +40,18 @@ class Borchers2026Section522(Formula):
         FormulaTestCase.value(params={}, x=-0.8, c=0.1, expected=-1.0580134541264514),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026Section522Presentation(FormulaPresentation, formula=Borchers2026Section522):
+    """This class declares what a reader sees of `Borchers2026Section522`."""
+
+    params = ()
+    location_in_publication = "§5.2.2"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} \sin{\left(\pi \tmp{u} \right)}"
+    interval = "[-2, 2]"
+    summary = r"A function symmetric about a double root at $\x = 10 \c$, with simple roots 1 and 2 away on each side."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

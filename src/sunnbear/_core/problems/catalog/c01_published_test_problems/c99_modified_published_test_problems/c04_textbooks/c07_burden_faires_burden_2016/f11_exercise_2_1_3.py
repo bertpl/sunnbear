@@ -3,13 +3,8 @@
 A change of formula f1.4.7.11 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurdenFairesBurden2016Exercise213(Formula):
@@ -39,25 +34,7 @@ class ModifiedBurdenFairesBurden2016Exercise213(Formula):
 
     number = (1, 99, 4, 7, 11)
     name = "Exercise 2.1-3"
-    params = ()
-    location_in_publication = "Exercises 2.1-3, 2.6-2(h)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 3\right) \left(\left(\tmp{u} - 2\right)^{2} - 2\right)",
-        interval="[3.2, 4]",
-        summary=(
-            "A cubic with 1 simple root on the interval and, 0.2 to the left of that root, a shallow minimum of "
-            "$-0.11$."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$\tmp{u}^{3} - 7 \tmp{u}^{2} + 14 \tmp{u} "
-                "- 6,$$ without the cancellation that makes the published function exactly 0 at many "
-                "x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -80,3 +57,29 @@ class ModifiedBurdenFairesBurden2016Exercise213(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(3.2, 4.0)),
         FormulaTestCase.value(params={}, x=3.44, c=0.2, expected=-0.11097600000000003),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurdenFairesBurden2016Exercise213Presentation(
+    FormulaPresentation, formula=ModifiedBurdenFairesBurden2016Exercise213
+):
+    """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise213`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-3, 2.6-2(h)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 3\right) \left(\left(\tmp{u} - 2\right)^{2} - 2\right)"
+    interval = "[3.2, 4]"
+    summary = (
+        "A cubic with 1 simple root on the interval and, 0.2 to the left of that root, a shallow minimum of $-0.11$."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$\tmp{u}^{3} - 7 \tmp{u}^{2} + 14 \tmp{u} "
+            "- 6,$$ without the cancellation that makes the published function exactly 0 at many "
+            "x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

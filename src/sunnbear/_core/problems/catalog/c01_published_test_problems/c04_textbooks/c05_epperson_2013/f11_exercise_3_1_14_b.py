@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.1-14(b)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise3114B(Formula):
@@ -22,17 +17,7 @@ class Epperson2013Exercise3114B(Formula):
 
     number = (1, 4, 5, 11)
     name = "Exercise 3.1-14(b)"
-    params = ()
-    location_in_publication = "Exercise 3.1-14(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{1}{\tmp{u} - 1}",
-        interval="[0, 3]",
-        summary=(
-            r"A hyperbola that changes sign only at the pole, jumping from $-\infty$ to $+\infty$, and has no root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,18 @@ class Epperson2013Exercise3114B(Formula):
         FormulaTestCase.value(params={}, x=0.9, c=0.75, expected=-1.1764705882352942),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise3114BPresentation(FormulaPresentation, formula=Epperson2013Exercise3114B):
+    """This class declares what a reader sees of `Epperson2013Exercise3114B`."""
+
+    params = ()
+    location_in_publication = "Exercise 3.1-14(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{1}{\tmp{u} - 1}"
+    interval = "[0, 3]"
+    summary = r"A hyperbola that changes sign only at the pole, jumping from $-\infty$ to $+\infty$, and has no root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

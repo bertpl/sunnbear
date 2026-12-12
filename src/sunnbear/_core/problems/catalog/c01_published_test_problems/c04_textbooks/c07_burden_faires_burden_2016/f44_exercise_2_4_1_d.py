@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-1(d); 2.5-2`` in the survey of
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise241D(Formula):
@@ -26,21 +21,7 @@ class BurdenFairesBurden2016Exercise241D(Formula):
 
     number = (1, 4, 7, 44)
     name = "Exercise 2.4-1(d)"
-    params = ()
-    location_in_publication = "Exercises 2.4-1(d), 2.5-2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"e^{6 \tmp{u}} + 3 \ln{\left(2 \right)}^{2} e^{2 \tmp{u}} - \ln{\left(8 \right)} e^{4 "
-            r"\tmp{u}} - \ln{\left(2 \right)}^{3}"
-        ),
-        interval="[-1, 0]",
-        summary=(
-            r"The cube $(e^{2\tmp{u}} - \ln(2))^3$ written out, below $10^{-3}$ in magnitude on a band 0.145 wide "
-            r"around the triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -66,3 +47,24 @@ class BurdenFairesBurden2016Exercise241D(Formula):
         FormulaTestCase.value(params={}, x=-0.7, c=0.25, expected=-0.16061531716931451),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise241DPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise241D):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise241D`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.4-1(d), 2.5-2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"e^{6 \tmp{u}} + 3 \ln{\left(2 \right)}^{2} e^{2 \tmp{u}} - \ln{\left(8 \right)} e^{4 "
+        r"\tmp{u}} - \ln{\left(2 \right)}^{3}"
+    )
+    interval = "[-1, 0]"
+    summary = (
+        r"The cube $(e^{2\tmp{u}} - \ln(2))^3$ written out, below $10^{-3}$ in magnitude on a band 0.145 wide "
+        r"around the triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

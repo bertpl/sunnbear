@@ -1,13 +1,7 @@
 """This formula is Wilkinson's polynomial of degree ``n``, divided by ``n!``, with ``x`` shifted by ``c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
@@ -44,18 +38,7 @@ class WilkinsonPolynomial(Formula):
 
     number = (2, 2, 9)
     name = "Wilkinson polynomial"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        expression=r"\prod_{k=1}^{\param{n}} \frac{\x - \c - k}{k}",
-        interval=interval_by_parity_latex(r"[0, \param{n} + 1]", r"[1.5, \param{n} + 1]"),
-        summary=(
-            r"Wilkinson's polynomial, with equally spaced roots and, for a large $\param{n}$, an amplitude far larger "
-            r"next to the bounds than in the middle."
-        ),
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -100,3 +83,21 @@ class WilkinsonPolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 20.0}, expected=(1.5, 21.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class WilkinsonPolynomialPresentation(FormulaPresentation, formula=WilkinsonPolynomial):
+    """This class declares what a reader sees of `WilkinsonPolynomial`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    expression = r"\prod_{k=1}^{\param{n}} \frac{\x - \c - k}{k}"
+    interval = interval_by_parity_latex(r"[0, \param{n} + 1]", r"[1.5, \param{n} + 1]")
+    summary = (
+        r"Wilkinson's polynomial, with equally spaced roots and, for a large $\param{n}$, an amplitude far larger "
+        r"next to the bounds than in the middle."
+    )
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

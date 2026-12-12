@@ -5,13 +5,8 @@ The formula comes from the row with the key ``(23)`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021Equation23(Formula):
@@ -26,15 +21,7 @@ class OliveiraTakahashi2021Equation23(Formula):
 
     number = (1, 1, 9, 24)
     name = "Equation (23)"
-    params = ()
-    location_in_publication = "Appendix C, Eq. (23)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"\left(\tmp{u} - \left(100 + 10 \pi\right)\right) \left(\tmp{u} - 10 \pi\right)",
-        interval="[-100, 100]",
-        summary="A parabola with 2 simple roots 100 apart, only the lower of which lies on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +42,18 @@ class OliveiraTakahashi2021Equation23(Formula):
         FormulaTestCase.value(params={}, x=-40.0, c=0.5, expected=26883.419870160356),
         FormulaTestCase.interval_bounds(params={}, expected=(-100.0, 100.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021Equation23Presentation(FormulaPresentation, formula=OliveiraTakahashi2021Equation23):
+    """This class declares what a reader sees of `OliveiraTakahashi2021Equation23`."""
+
+    params = ()
+    location_in_publication = "Appendix C, Eq. (23)"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"\left(\tmp{u} - \left(100 + 10 \pi\right)\right) \left(\tmp{u} - 10 \pi\right)"
+    interval = "[-100, 100]"
+    summary = "A parabola with 2 simple roots 100 apart, only the lower of which lies on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

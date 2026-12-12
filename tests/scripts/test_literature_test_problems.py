@@ -16,10 +16,12 @@ from sunnbear._core.problems.catalog.c01_published_test_problems import Publishe
 from sunnbear._core.problems.catalog.c01_published_test_problems.c99_modified_published_test_problems import (
     ModifiedPublishedTestProblems,
 )
-from sunnbear._core.problems.core import (
+from sunnbear._core.problems.core import Formula, FormulaRegistry
+from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
     EffectOfC,
-    FormulaRegistry,
+    FormulaPresentation,
+    FormulaPresentationRegistry,
     ScalesX,
     ShiftsOrStretchesX,
     ShiftsXOrY,
@@ -300,7 +302,8 @@ def test_modified_formula_has_its_published_formula(formula):
     # --- assert -----------------------
     assert published_formula is not None
     assert formula.name == published_formula.name
-    assert formula.location_in_publication == published_formula.location_in_publication
+    location_in_publication = _presentation_of(published_formula).location_in_publication
+    assert _presentation_of(formula).location_in_publication == location_in_publication
 
 
 @pytest.mark.parametrize(
@@ -348,7 +351,7 @@ def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
         ways = _c_ways_followed(candidate, c)
 
         # --- assert -------------------
-        assert _c_way_name(formula.effect_of_c) in ways, candidate.id
+        assert _c_way_name(_presentation_of(formula).effect_of_c) in ways, candidate.id
 
 
 @pytest.mark.parametrize(
@@ -806,6 +809,13 @@ def _first_run_formulas_table(script_modules):
         _formula_decisions(script_modules, [("d:3", "d:1")]),
         formulas_table_cls(()),
     )
+
+
+def _presentation_of(formula: Formula) -> FormulaPresentation:
+    """Return the presentation of a shipped formula, each of which has one."""
+    presentation = FormulaPresentationRegistry.presentation_of(formula)
+    assert presentation is not None
+    return presentation
 
 
 def _c_way_name(effect_of_c: EffectOfC) -> str:

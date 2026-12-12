@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``App. D`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class LiEtAl2026AppendixD(Formula):
@@ -24,18 +19,7 @@ class LiEtAl2026AppendixD(Formula):
 
     number = (1, 2, 20, 4)
     name = "Appendix D"
-    params = ()
-    location_in_publication = "Appendix D"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 3 \tmp{u}^{2} + \tmp{u} + 1",
-        interval="[0, 2]",
-        summary=(
-            "A cubic, point-symmetric about its root on the interval, with a local extremum 0.82 to either side of that"
-            " root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class LiEtAl2026AppendixD(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=1.071),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LiEtAl2026AppendixDPresentation(FormulaPresentation, formula=LiEtAl2026AppendixD):
+    """This class declares what a reader sees of `LiEtAl2026AppendixD`."""
+
+    params = ()
+    location_in_publication = "Appendix D"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 3 \tmp{u}^{2} + \tmp{u} + 1"
+    interval = "[0, 2]"
+    summary = (
+        "A cubic, point-symmetric about its root on the interval, with a local extremum 0.82 to either side of that"
+        " root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

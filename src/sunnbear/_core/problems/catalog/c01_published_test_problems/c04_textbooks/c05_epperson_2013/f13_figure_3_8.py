@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Fig. 3.8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Figure38(Formula):
@@ -22,15 +17,7 @@ class Epperson2013Figure38(Formula):
 
     number = (1, 4, 5, 13)
     name = "Figure 3.8"
-    params = ()
-    location_in_publication = "Fig. 3.8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\frac{\tmp{u}^{2}}{2} - \frac{1}{2}",
-        interval="[0, 4]",
-        summary="A parabola whose 1 simple root on the interval lies at a distance of 1 above the parabola's vertex.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Epperson2013Figure38(Formula):
         FormulaTestCase.value(params={}, x=1.2, c=0.1, expected=-0.48),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Figure38Presentation(FormulaPresentation, formula=Epperson2013Figure38):
+    """This class declares what a reader sees of `Epperson2013Figure38`."""
+
+    params = ()
+    location_in_publication = "Fig. 3.8"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\frac{\tmp{u}^{2}}{2} - \frac{1}{2}"
+    interval = "[0, 4]"
+    summary = "A parabola whose 1 simple root on the interval lies at a distance of 1 above the parabola's vertex."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

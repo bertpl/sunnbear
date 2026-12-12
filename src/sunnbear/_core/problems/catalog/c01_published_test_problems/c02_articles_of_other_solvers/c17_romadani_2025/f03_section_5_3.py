@@ -5,15 +5,8 @@ The formula comes from the row with the key ``5.3`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Romadani2025Section53(Formula):
@@ -28,22 +21,7 @@ class Romadani2025Section53(Formula):
 
     number = (1, 2, 17, 3)
     name = "Section 5.3"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section 5.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{- \tmp{u}} - e^{- 2 \tmp{u}} - e^{- 3 \tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with 1 simple root, growing steeply in magnitude below that root, where $-e^{-3 \tmp{u}}$ "
-            r"dominates, and positive but below $10^{-9}$ at more than 21 above the root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -78,3 +56,25 @@ class Romadani2025Section53(Formula):
         FormulaTestCase.interval_bounds(params={"a": -2.0, "b": 2.0, "c_scale": 10.0}, expected=(-2.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"a": -2.0, "b": 60.0, "c_scale": 100.0}, expected=(-2.0, 60.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Romadani2025Section53Presentation(FormulaPresentation, formula=Romadani2025Section53):
+    """This class declares what a reader sees of `Romadani2025Section53`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section 5.3"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{- \tmp{u}} - e^{- 2 \tmp{u}} - e^{- 3 \tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with 1 simple root, growing steeply in magnitude below that root, where $-e^{-3 \tmp{u}}$ "
+        r"dominates, and positive but below $10^{-9}$ at more than 21 above the root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

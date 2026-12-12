@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class VolterraFunction(Formula):
@@ -50,61 +48,7 @@ class VolterraFunction(Formula):
 
     number = (2, 8, 11)
     name = "Volterra function"
-    params = (
-        FormulaParam(
-            "d", latex_symbol="d", meaning="The level, the value of the function on the Smith-Volterra-Cantor set."
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{V}(\x)",
-                (
-                    r"\begin{cases} "
-                    r"0 & \text{if no removed interval holds } \x - \lfloor \x \rfloor \\ "
-                    r"t^2 \sin\left(\frac{1}{t}\right) & \text{if } t \le t_0 \\ "
-                    r"t_0^2 \sin\left(\frac{1}{t_0}\right) & \text{otherwise} "
-                    r"\end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{V}(\x - \c) + \param{d}",
-        interval=r"\left[0, \frac{1}{2}\right]",
-        summary=(
-            r"Volterra's function after 20 steps of its construction, plus a level: the function equals the level on "
-            r"the Smith-Volterra-Cantor set, of measure $\frac{1}{2}$, and has bumps of the form "
-            r"$t^2 \sin\left(\frac{1}{t}\right)$ next to the ends of the removed intervals, on which its roots lie."
-        ),
-        notes=(
-            (
-                "A removed interval is one of those of the first 20 steps of the construction of the "
-                r"Smith-Volterra-Cantor set: step $k$ removes an open interval of length $4^{-k}$ from the middle of "
-                r"each of the $2^{k-1}$ intervals that remain of $[0, 1]$. For $\x - \lfloor \x \rfloor$ in a removed "
-                r"interval, $t$ is its distance to the nearer end of that interval, and $t_0$ is the largest critical "
-                r"point of $t^2 \sin\left(\frac{1}{t}\right)$ at or below half the interval's length, the largest "
-                r"solution of $\tan\left(\frac{1}{t_0}\right) = \frac{1}{2 t_0}$ there."
-            ),
-            (
-                r"$\fn{V}$ is 0 on the whole Smith-Volterra-Cantor set, a set of measure $\frac{1}{2}$, not only "
-                r"near 1 root. A tiny linear term would make $f$ nonzero there only by fixing the x-value of that set "
-                r"at which $f$ changes sign, and any x-value of the set would serve as well as another, so the choice "
-                r"would be arbitrary. The level $\param{d}$ instead lifts $f$ to $\param{d}$ on the whole set, so "
-                r"every root lies on a bump of $\fn{V}$."
-            ),
-            (
-                r"The construction stops after 20 steps, where the removed intervals are $4^{-20} = 2^{-40}$ long, the "
-                r"resolution of bisection's 40 halvings; a later step only adds bumps less than $2^{-80}$ deep, too "
-                r"shallow to hold a root at any of the formula's levels, the smallest of which is $2^{-60}$."
-            ),
-        ),
-        param_conditions=(
-            (
-                r"$0 < \param{d} < -\fn{V}\left(\frac{1}{2}\right) \approx 0.0084106$, so that the function changes "
-                "sign on the interval"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -201,3 +145,64 @@ class VolterraFunction(Formula):
         FormulaTestCase.invalid(params={"d": 0.0085}),
         FormulaTestCase.interval_bounds(params={"d": 2.0**-10}, expected=(0.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class VolterraFunctionPresentation(FormulaPresentation, formula=VolterraFunction):
+    """This class declares what a reader sees of `VolterraFunction`."""
+
+    params = (
+        ParamPresentation(
+            "d", latex_symbol="d", meaning="The level, the value of the function on the Smith-Volterra-Cantor set."
+        ),
+    )
+    definitions = (
+        (
+            r"\fn{V}(\x)",
+            (
+                r"\begin{cases} "
+                r"0 & \text{if no removed interval holds } \x - \lfloor \x \rfloor \\ "
+                r"t^2 \sin\left(\frac{1}{t}\right) & \text{if } t \le t_0 \\ "
+                r"t_0^2 \sin\left(\frac{1}{t_0}\right) & \text{otherwise} "
+                r"\end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{V}(\x - \c) + \param{d}"
+    interval = r"\left[0, \frac{1}{2}\right]"
+    summary = (
+        r"Volterra's function after 20 steps of its construction, plus a level: the function equals the level on "
+        r"the Smith-Volterra-Cantor set, of measure $\frac{1}{2}$, and has bumps of the form "
+        r"$t^2 \sin\left(\frac{1}{t}\right)$ next to the ends of the removed intervals, on which its roots lie."
+    )
+    notes = (
+        (
+            "A removed interval is one of those of the first 20 steps of the construction of the "
+            r"Smith-Volterra-Cantor set: step $k$ removes an open interval of length $4^{-k}$ from the middle of "
+            r"each of the $2^{k-1}$ intervals that remain of $[0, 1]$. For $\x - \lfloor \x \rfloor$ in a removed "
+            r"interval, $t$ is its distance to the nearer end of that interval, and $t_0$ is the largest critical "
+            r"point of $t^2 \sin\left(\frac{1}{t}\right)$ at or below half the interval's length, the largest "
+            r"solution of $\tan\left(\frac{1}{t_0}\right) = \frac{1}{2 t_0}$ there."
+        ),
+        (
+            r"$\fn{V}$ is 0 on the whole Smith-Volterra-Cantor set, a set of measure $\frac{1}{2}$, not only "
+            r"near 1 root. A tiny linear term would make $f$ nonzero there only by fixing the x-value of that set "
+            r"at which $f$ changes sign, and any x-value of the set would serve as well as another, so the choice "
+            r"would be arbitrary. The level $\param{d}$ instead lifts $f$ to $\param{d}$ on the whole set, so "
+            r"every root lies on a bump of $\fn{V}$."
+        ),
+        (
+            r"The construction stops after 20 steps, where the removed intervals are $4^{-20} = 2^{-40}$ long, the "
+            r"resolution of bisection's 40 halvings; a later step only adds bumps less than $2^{-80}$ deep, too "
+            r"shallow to hold a root at any of the formula's levels, the smallest of which is $2^{-60}$."
+        ),
+    )
+    param_conditions = (
+        (
+            r"$0 < \param{d} < -\fn{V}\left(\frac{1}{2}\right) \approx 0.0084106$, so that the function changes "
+            "sign on the interval"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

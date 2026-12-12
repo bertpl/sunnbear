@@ -4,8 +4,6 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
@@ -13,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ButterworthFilterGain(Formula):
@@ -44,37 +42,7 @@ class ButterworthFilterGain(Formula):
 
     number = (2, 7, 6)
     name = "Butterworth filter gain"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The order of the filter."),
-        FormulaParam("d", latex_symbol="d", meaning="The level, between the gain's plateaus 1 and 0."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"|\x - \c|"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{1}{\sqrt{1 + \tmp{u}^{2 \param{n}}}} - \param{d} & \text{if } \tmp{u} \le 1 \\ "
-            r"\frac{\tmp{u}^{-\param{n}}}{\sqrt{1 + \tmp{u}^{-2 \param{n}}}} - \param{d} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 2]",
-        summary=(
-            "The gain of the Butterworth filter, maximally flat at its maximum; for a high order it is a steep step "
-            "with a tail that decays as a power, and the root lies in the step or in its tail."
-        ),
-        notes=(
-            r"Both cases equal $$\frac{1}{\sqrt{1 + |\x - \c|^{2 \param{n}}}} - \param{d};$$ the second keeps every "
-            r"power at or below 1, so that no value overflows at a high order.",
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            r"$0 < \param{d} \le \frac{1}{2}$",
-            (
-                r"$\left(\frac{1}{\param{d}^2} - 1\right)^{1 / (2 \param{n})} < 2$, so that the root lies inside the "
-                r"interval"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -154,3 +122,40 @@ class ButterworthFilterGain(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0**-10}),  # the root lies at about 1024
         FormulaTestCase.interval_bounds(params={"n": 4.0, "d": 0.5}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ButterworthFilterGainPresentation(FormulaPresentation, formula=ButterworthFilterGain):
+    """This class declares what a reader sees of `ButterworthFilterGain`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
+        ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's plateaus 1 and 0."),
+    )
+    definitions = ((r"\tmp{u}", r"|\x - \c|"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{1}{\sqrt{1 + \tmp{u}^{2 \param{n}}}} - \param{d} & \text{if } \tmp{u} \le 1 \\ "
+        r"\frac{\tmp{u}^{-\param{n}}}{\sqrt{1 + \tmp{u}^{-2 \param{n}}}} - \param{d} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 2]"
+    summary = (
+        "The gain of the Butterworth filter, maximally flat at its maximum; for a high order it is a steep step "
+        "with a tail that decays as a power, and the root lies in the step or in its tail."
+    )
+    notes = (
+        r"Both cases equal $$\frac{1}{\sqrt{1 + |\x - \c|^{2 \param{n}}}} - \param{d};$$ the second keeps every "
+        r"power at or below 1, so that no value overflows at a high order.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        r"$0 < \param{d} \le \frac{1}{2}$",
+        (
+            r"$\left(\frac{1}{\param{d}^2} - 1\right)^{1 / (2 \param{n})} < 2$, so that the root lies inside the "
+            r"interval"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

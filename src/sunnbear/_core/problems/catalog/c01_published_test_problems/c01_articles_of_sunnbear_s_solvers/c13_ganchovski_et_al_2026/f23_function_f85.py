@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f85`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF85(Formula):
@@ -22,15 +17,7 @@ class GanchovskiEtAl2026FunctionF85(Formula):
 
     number = (1, 1, 13, 23)
     name = "Function f85"
-    params = ()
-    location_in_publication = "Table 2, f85"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)} - 0.5 \tmp{u} - 0.3",
-        interval="[-10, 10]",
-        summary="A sine minus a line, with 3 roots, the upper 2 on either side of a local maximum only 0.042 above 0.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class GanchovskiEtAl2026FunctionF85(Formula):
         FormulaTestCase.value(params={}, x=-4.0, c=0.5, expected=3.7878815147582436),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF85Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF85):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF85`."""
+
+    params = ()
+    location_in_publication = "Table 2, f85"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)} - 0.5 \tmp{u} - 0.3"
+    interval = "[-10, 10]"
+    summary = "A sine minus a line, with 3 roots, the upper 2 on either side of a local maximum only 0.042 above 0."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

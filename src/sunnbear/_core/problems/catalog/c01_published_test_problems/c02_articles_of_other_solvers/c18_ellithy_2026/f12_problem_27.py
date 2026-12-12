@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``27`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem27(Formula):
@@ -20,15 +15,7 @@ class Ellithy2026Problem27(Formula):
 
     number = (1, 2, 18, 12)
     name = "Problem 27"
-    params = ()
-    location_in_publication = "dataset.json, problem 27"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} - 2 \tmp{u}^{2} - 4",
-        interval="[1, 3]",
-        summary="A quartic with 1 root on the interval, 0.80 above the upper of the quartic's 2 minima of $-5$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Ellithy2026Problem27(Formula):
         FormulaTestCase.value(params={}, x=1.6, c=0.5, expected=-4.9559),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem27Presentation(FormulaPresentation, formula=Ellithy2026Problem27):
+    """This class declares what a reader sees of `Ellithy2026Problem27`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 27"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} - 2 \tmp{u}^{2} - 4"
+    interval = "[1, 3]"
+    summary = "A quartic with 1 root on the interval, 0.80 above the upper of the quartic's 2 minima of $-5$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

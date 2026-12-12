@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f43`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF43(Formula):
@@ -20,15 +15,7 @@ class GanchovskiEtAl2026FunctionF43(Formula):
 
     number = (1, 1, 13, 13)
     name = "Function f43"
-    params = ()
-    location_in_publication = "Table 2, f43"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3}",
-        interval="[-1, 1.5]",
-        summary="A cube with a triple root, below 0.02 in magnitude within 0.25 of that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class GanchovskiEtAl2026FunctionF43(Formula):
         FormulaTestCase.value(params={}, x=-0.25, c=0.625, expected=-0.669921875),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF43Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF43):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF43`."""
+
+    params = ()
+    location_in_publication = "Table 2, f43"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3}"
+    interval = "[-1, 1.5]"
+    summary = "A cube with a triple root, below 0.02 in magnitude within 0.25 of that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

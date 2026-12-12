@@ -3,16 +3,8 @@
 import math
 from fractions import Fraction
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, is_valid_degree
 
@@ -58,22 +50,7 @@ class BernoulliPolynomial(Formula):
 
     number = (2, 2, 8)
     name = "Bernoulli polynomial"
-    params = (
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"B_{\param{n}}(\x - \c)",
-        interval=r"[\param{a}, \param{b}]",
-        summary="The Bernoulli polynomial of an odd degree, close to a sine between its outermost real roots.",
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(
-            r"$\param{n}$ is an odd integer from 3 to 49",
-            r"$\param{a} < 0.5 < \param{b}$ and $\param{a} + \param{b} = 1$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, a: float, b: float) -> float:
@@ -177,3 +154,25 @@ def _compute_bernoulli_numbers(highest_index: int) -> tuple[float, ...]:
 # `BernoulliPolynomial.parametrized_fun` reads this table as a global, because numba compiles that function without
 # its class.
 BERNOULLI_NUMBERS = _compute_bernoulli_numbers(HIGHEST_VALID_DEGREE)
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BernoulliPolynomialPresentation(FormulaPresentation, formula=BernoulliPolynomial):
+    """This class declares what a reader sees of `BernoulliPolynomial`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    expression = r"B_{\param{n}}(\x - \c)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "The Bernoulli polynomial of an odd degree, close to a sine between its outermost real roots."
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (
+        r"$\param{n}$ is an odd integer from 3 to 49",
+        r"$\param{a} < 0.5 < \param{b}$ and $\param{a} + \param{b} = 1$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

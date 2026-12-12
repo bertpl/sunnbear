@@ -5,13 +5,8 @@ The formula comes from the row with the key ``44`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case44(Formula):
@@ -23,18 +18,7 @@ class RootsFortran2025Case44(Formula):
 
     number = (1, 3, 3, 12)
     name = "Case 44"
-    params = ()
-    location_in_publication = "root_tests.f90, case 44"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"3 \tmp{u}^{2} \sin{\left(\tmp{u} \cdot 20 \right)} + \cos{\left(\tmp{u} \cdot 2 \right)}",
-        interval="[-0.7, 0.4]",
-        summary=(
-            r"An oscillation whose amplitude grows away from $\x = \c$, with 1 root close to the lower bound and, "
-            r"above that root, no local minimum below 0.2."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class RootsFortran2025Case44(Formula):
         FormulaTestCase.value(params={}, x=-0.37, c=0.275, expected=-0.13159178557021867),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.7, 0.4)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case44Presentation(FormulaPresentation, formula=RootsFortran2025Case44):
+    """This class declares what a reader sees of `RootsFortran2025Case44`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 44"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"3 \tmp{u}^{2} \sin{\left(\tmp{u} \cdot 20 \right)} + \cos{\left(\tmp{u} \cdot 2 \right)}"
+    interval = "[-0.7, 0.4]"
+    summary = (
+        r"An oscillation whose amplitude grows away from $\x = \c$, with 1 root close to the lower bound and, "
+        r"above that root, no local minimum below 0.2."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

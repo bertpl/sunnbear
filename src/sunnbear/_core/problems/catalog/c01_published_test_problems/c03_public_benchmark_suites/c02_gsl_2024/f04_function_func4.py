@@ -5,13 +5,8 @@ The formula comes from the row with the key ``func4`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Gsl2024FunctionFunc4(Formula):
@@ -24,18 +19,7 @@ class Gsl2024FunctionFunc4(Formula):
 
     number = (1, 3, 2, 4)
     name = "Function func4"
-    params = ()
-    location_in_publication = "test_funcs.c, func4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} e^{- \tmp{u}}",
-        interval=r"\left[- \frac{1}{3}, 2\right]",
-        summary=(
-            "A function with 1 root and a maximum that lies 1 above that root, past which the function decreases and "
-            "tends to 0 without changing sign."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Gsl2024FunctionFunc4(Formula):
         FormulaTestCase.value(params={}, x=0.366667, c=0.5825, expected=-0.26782611907005804),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.3333333333333333, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gsl2024FunctionFunc4Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc4):
+    """This class declares what a reader sees of `Gsl2024FunctionFunc4`."""
+
+    params = ()
+    location_in_publication = "test_funcs.c, func4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} e^{- \tmp{u}}"
+    interval = r"\left[- \frac{1}{3}, 2\right]"
+    summary = (
+        "A function with 1 root and a maximum that lies 1 above that root, past which the function decreases and "
+        "tends to 0 without changing sign."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

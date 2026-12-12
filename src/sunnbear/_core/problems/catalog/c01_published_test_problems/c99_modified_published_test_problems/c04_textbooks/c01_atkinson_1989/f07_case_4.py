@@ -5,13 +5,8 @@ A change of formula f1.4.1.7 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -44,35 +39,7 @@ class ModifiedAtkinson1989Case4(Formula):
 
     number = (1, 99, 4, 1, 7)
     name = "Case (4)"
-    params = ()
-    location_in_publication = "§2.8 case (4); Problem 34(iv)"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (
-                r"\fn{g}(\x)",
-                (
-                    r"\begin{cases} 0 & \text{if } \x = 1 \\ (\x - 1) e^{-1/(\x - 1)^2} & \text{otherwise} "
-                    r"\end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)",
-        interval="[0, 3]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            "around that root."
-        ),
-        notes=(
-            (
-                r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
-                r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -104,3 +71,38 @@ class ModifiedAtkinson1989Case4(Formula):
         FormulaTestCase.value(params={}, x=0.9999, c=0.0, expected=-4.512985939661577e-281, atol=0.0),
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=0.0, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedAtkinson1989Case4Presentation(FormulaPresentation, formula=ModifiedAtkinson1989Case4):
+    """This class declares what a reader sees of `ModifiedAtkinson1989Case4`."""
+
+    params = ()
+    location_in_publication = "§2.8 case (4); Problem 34(iv)"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (
+            r"\fn{g}(\x)",
+            (
+                r"\begin{cases} 0 & \text{if } \x = 1 \\ (\x - 1) e^{-1/(\x - 1)^2} & \text{otherwise} "
+                r"\end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)"
+    interval = "[0, 3]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        "around that root."
+    )
+    notes = (
+        (
+            r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
+            r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

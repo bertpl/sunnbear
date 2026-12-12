@@ -1,6 +1,6 @@
 """This package holds `EffectOfC`, the base class of the ways in which a formula applies its parameter ``c``.
 
-Each formula declares 1 instance of a subclass in `Formula.effect_of_c`:
+Each formula's presentation declares 1 instance of a subclass in `FormulaPresentation.effect_of_c`:
 
 - `ShiftsXOrY` shifts the function along the x-axis, the y-axis or both, and declares the amount of each shift per unit
   of ``c``;

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``46`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case46(Formula):
@@ -23,21 +18,7 @@ class RootsFortran2025Case46(Formula):
 
     number = (1, 3, 3, 14)
     name = "Case 46"
-    params = ()
-    location_in_publication = "root_tests.f90, case 46"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\sin{\left(\tmp{u} \cdot 10 \right)} + \sin{\left(\tmp{u} \cdot 2 \right)} + "
-            r"\arctan{\left(\frac{\tmp{u}}{3} \right)} \tmp{u}^{2} + e^{\tmp{u}} - 1"
-        ),
-        interval="[-10, 5]",
-        summary=(
-            "A rising function plus sines, with 1 root, local extrema only near that root, and 1 local maximum whose "
-            "value lies between $-0.2$ and 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +39,24 @@ class RootsFortran2025Case46(Formula):
         FormulaTestCase.value(params={}, x=-5.5, c=0.375, expected=-107.24013762885033),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case46Presentation(FormulaPresentation, formula=RootsFortran2025Case46):
+    """This class declares what a reader sees of `RootsFortran2025Case46`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 46"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\sin{\left(\tmp{u} \cdot 10 \right)} + \sin{\left(\tmp{u} \cdot 2 \right)} + "
+        r"\arctan{\left(\frac{\tmp{u}}{3} \right)} \tmp{u}^{2} + e^{\tmp{u}} - 1"
+    )
+    interval = "[-10, 5]"
+    summary = (
+        "A rising function plus sines, with 1 root, local extrema only near that root, and 1 local maximum whose "
+        "value lies between $-0.2$ and 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

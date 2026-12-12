@@ -5,22 +5,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import students_t_log_density, students_t_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
@@ -35,41 +28,7 @@ class StudentsTDensity(Formula):
 
     number = (2, 10, 1, 2)
     name = "Student's t density"
-    params = (
-        FormulaParam(
-            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\left(1 + \frac{\x^2}{\param{nu}}\right)^{-(\param{nu} + 1)/2}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"-\frac{\param{nu} + 1}{2} \ln\left(1 + \frac{\tmp{u} (2 \param{r} + \tmp{u})}"
-                r"{\param{nu} + \param{r}^2}\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"Student's t density, a bell with power tails, shifted down by its value at the root, which lies on a "
-            r"flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of Student's t distribution without its normalizing constant.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DENSITY_NOTE,
-            r"Named cases on the axis of $\param{nu}$: the Cauchy density at $\param{nu} = 1$, which also has its own "
-            r"formula because a reader looks for it by name; the normal density is the limit of a large "
-            r"$\param{nu}$, and has its own formula too.",
-            r"$\param{nu}$ ends at $10^{2.5}$, where the test problems' difficulty stops rising.",
-        ),
-        param_conditions=(r"$\param{nu} > 0$", *DENSITY_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -118,3 +77,44 @@ class StudentsTDensity(Formula):
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class StudentsTDensityPresentation(FormulaPresentation, formula=StudentsTDensity):
+    """This class declares what a reader sees of `StudentsTDensity`."""
+
+    params = (
+        ParamPresentation(
+            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\left(1 + \frac{\x^2}{\param{nu}}\right)^{-(\param{nu} + 1)/2}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"-\frac{\param{nu} + 1}{2} \ln\left(1 + \frac{\tmp{u} (2 \param{r} + \tmp{u})}"
+            r"{\param{nu} + \param{r}^2}\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"Student's t density, a bell with power tails, shifted down by its value at the root, which lies on a "
+        r"flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of Student's t distribution without its normalizing constant.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DENSITY_NOTE,
+        r"Named cases on the axis of $\param{nu}$: the Cauchy density at $\param{nu} = 1$, which also has its own "
+        r"formula because a reader looks for it by name; the normal density is the limit of a large "
+        r"$\param{nu}$, and has its own formula too.",
+        r"$\param{nu}$ ends at $10^{2.5}$, where the test problems' difficulty stops rising.",
+    )
+    param_conditions = (r"$\param{nu} > 0$", *DENSITY_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

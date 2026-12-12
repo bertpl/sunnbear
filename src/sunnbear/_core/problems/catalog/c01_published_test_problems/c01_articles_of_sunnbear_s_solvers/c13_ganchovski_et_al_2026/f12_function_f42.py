@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``f42`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF42(Formula):
@@ -27,21 +20,7 @@ class GanchovskiEtAl2026FunctionF42(Formula):
 
     number = (1, 1, 13, 12)
     name = "Function f42"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 2, f42"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(\tmp{u}^{2} - \tmp{u} - 6\right) \left(\tmp{u}^{2} - 3 \tmp{u} + 2\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A quartic with 3 simple roots 1 apart on each of its 2 intervals, and its 4th root below both intervals."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -76,3 +55,22 @@ class GanchovskiEtAl2026FunctionF42(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 4.0, "c_scale": 10.0}, expected=(0.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF42Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF42):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF42`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 2, f42"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\tmp{u}^{2} - \tmp{u} - 6\right) \left(\tmp{u}^{2} - 3 \tmp{u} + 2\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A quartic with 3 simple roots 1 apart on each of its 2 intervals, and its 4th root below both intervals."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

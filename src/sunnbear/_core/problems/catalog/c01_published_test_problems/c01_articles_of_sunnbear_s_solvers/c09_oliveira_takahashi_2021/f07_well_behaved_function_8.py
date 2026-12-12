@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``1.8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root, sign
 
 
@@ -22,21 +17,7 @@ class OliveiraTakahashi2021WellBehavedFunction8(Formula):
 
     number = (1, 1, 9, 7)
     name = "Well-behaved function 8"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{1}{3} + \operatorname{sign}{\left(\tmp{u} \right)} \sqrt[3]{\left|{\tmp{u}}\right|} "
-            r"+ \tmp{u}^{3}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A signed cube root plus a cube, with an infinite slope at $\x = \c$ and 1 simple root 0.037 below that "
-            r"point."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +38,26 @@ class OliveiraTakahashi2021WellBehavedFunction8(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-1.3611560512722964),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction8Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction8
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction8`."""
+
+    params = ()
+    location_in_publication = "Table 1, well-behaved function 8"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{1}{3} + \operatorname{sign}{\left(\tmp{u} \right)} \sqrt[3]{\left|{\tmp{u}}\right|} "
+        r"+ \tmp{u}^{3}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A signed cube root plus a cube, with an infinite slope at $\x = \c$ and 1 simple root 0.037 below that "
+        r"point."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

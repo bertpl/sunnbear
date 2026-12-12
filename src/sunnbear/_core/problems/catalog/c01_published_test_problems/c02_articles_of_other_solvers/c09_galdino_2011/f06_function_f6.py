@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f6`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Galdino2011FunctionF6(Formula):
@@ -24,18 +19,7 @@ class Galdino2011FunctionF6(Formula):
 
     number = (1, 2, 9, 6)
     name = "Function f6"
-    params = ()
-    location_in_publication = "Table IV, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\left(\tmp{u} - 3\right)^{5}} - 1",
-        interval="[2.5, 3.5]",
-        summary=(
-            "A function with a root of multiplicity 5, exactly 0 in floating point on a band 0.0012 wide around that "
-            "root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,20 @@ class Galdino2011FunctionF6(Formula):
         FormulaTestCase.value(params={}, x=2.8, c=0.25, expected=-0.018283601758623744),
         FormulaTestCase.interval_bounds(params={}, expected=(2.5, 3.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Galdino2011FunctionF6Presentation(FormulaPresentation, formula=Galdino2011FunctionF6):
+    """This class declares what a reader sees of `Galdino2011FunctionF6`."""
+
+    params = ()
+    location_in_publication = "Table IV, f6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - 1"
+    interval = "[2.5, 3.5]"
+    summary = (
+        "A function with a root of multiplicity 5, exactly 0 in floating point on a band 0.0012 wide around that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

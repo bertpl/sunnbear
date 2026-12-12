@@ -4,6 +4,7 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
@@ -19,16 +20,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     power_limit_at_end,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import beta_log_density, beta_log_density_ratio
 
 from .helpers import two_ended_recipe
@@ -44,61 +37,7 @@ class BetaDensity(Formula):
 
     number = (2, 10, 3, 1)
     name = "Beta density"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=r"The exponent at the support's lower end: a pole there for $\param{alpha} < 1$, a zero above 1.",
-        ),
-        FormulaParam(
-            "beta",
-            latex_symbol=r"\beta",
-            meaning=r"The exponent at the support's upper end: a pole there for $\param{beta} < 1$, a zero above 1.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\x^{\param{alpha} - 1} (1 - \x)^{\param{beta} - 1}"),
-            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"(\param{alpha} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) + (\param{beta} - 1) "
-                r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=interval_in_two_ended_support_latex("1"),
-        summary=(
-            r"The beta density on $[0, 1]$, with a pole, a finite value or a zero at each end, shifted down by its "
-            r"value at the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the beta distribution without its normalizing constant "
-            r"$1 / \mathrm{B}(\param{alpha}, \param{beta})$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"$\param{d2} = 1$, the last value of its axis, puts the upper bound on the support's upper end; a tuple "
-            r"with a pole there is invalid.",
-            r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
-            r"mirror images in the upper half.",
-            r"The named cases below have a recipe of their own, because the logarithmic axes of the exponents miss "
-            r"them and they add test problems of the lowest difficulty.",
-            r"The arcsine density, at $\param{alpha} = \param{beta} = 1/2$, has a pole at each end.",
-            r"The Wigner semicircle, at $\param{alpha} = \param{beta} = 3/2$, has an infinite slope at each end.",
-            r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric "
-            r"PERT density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
-        ),
-        param_conditions=(
-            r"$\param{alpha} > 0$ and $\param{beta} > 0$",
-            *DENSITY_PARAM_CONDITIONS,
-            *SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -207,3 +146,64 @@ class BetaDensity(Formula):
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BetaDensityPresentation(FormulaPresentation, formula=BetaDensity):
+    """This class declares what a reader sees of `BetaDensity`."""
+
+    params = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=r"The exponent at the support's lower end: a pole there for $\param{alpha} < 1$, a zero above 1.",
+        ),
+        ParamPresentation(
+            "beta",
+            latex_symbol=r"\beta",
+            meaning=r"The exponent at the support's upper end: a pole there for $\param{beta} < 1$, a zero above 1.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\x^{\param{alpha} - 1} (1 - \x)^{\param{beta} - 1}"),
+        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"(\param{alpha} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) + (\param{beta} - 1) "
+            r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = interval_in_two_ended_support_latex("1")
+    summary = (
+        r"The beta density on $[0, 1]$, with a pole, a finite value or a zero at each end, shifted down by its "
+        r"value at the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the beta distribution without its normalizing constant "
+        r"$1 / \mathrm{B}(\param{alpha}, \param{beta})$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"$\param{d2} = 1$, the last value of its axis, puts the upper bound on the support's upper end; a tuple "
+        r"with a pole there is invalid.",
+        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
+        r"mirror images in the upper half.",
+        r"The named cases below have a recipe of their own, because the logarithmic axes of the exponents miss "
+        r"them and they add test problems of the lowest difficulty.",
+        r"The arcsine density, at $\param{alpha} = \param{beta} = 1/2$, has a pole at each end.",
+        r"The Wigner semicircle, at $\param{alpha} = \param{beta} = 3/2$, has an infinite slope at each end.",
+        r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric "
+        r"PERT density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
+    )
+    param_conditions = (
+        r"$\param{alpha} > 0$ and $\param{beta} > 0$",
+        *DENSITY_PARAM_CONDITIONS,
+        *SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -15,16 +16,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import logit_normal_cdf_difference, logit_normal_log_normalized_density
 
 from .helpers import TwoEndedRecipeKind
@@ -39,61 +32,7 @@ class LogitNormalCDF(Formula):
 
     number = (2, 11, 3, 3)
     name = "Logit-normal CDF"
-    params = (
-        FormulaParam(
-            "mu",
-            latex_symbol=r"\mu",
-            meaning=r"The mean of $\ln(\x / (1 - \x))$: it moves the CDF's rise toward an end of the support.",
-        ),
-        FormulaParam(
-            "sigma",
-            latex_symbol=r"\sigma",
-            meaning=(
-                r"The standard deviation of $\ln(\x / (1 - \x))$: 1 rise when small, 2 steep rises next to the ends "
-                r"of the support when large."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x / (1 - \x)) - \param{mu}}{\sqrt{2} "
-                r"\param{sigma}}\right)",
-            ),
-            (r"\tmp{y}", position_in_two_ended_support_latex("1")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=interval_in_two_ended_support_latex("1"),
-        summary=(
-            r"The logit-normal CDF on $[0, 1]$, a rise from 0 to 1 that is flat to all orders at both ends, shifted "
-            r"down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the logit-normal distribution: the normal CDF of $\ln(\x / (1 - \x))$, with mean "
-            r"$\param{mu}$ and standard deviation $\param{sigma}$.",
-            r"The code computes $f$ as the difference of 2 values of the normal CDF, at $(\ln(\param{r} / (1 - "
-            r"\param{r})) - \param{mu}) / \param{sigma}$ and at the same expression in $\tmp{y}$.",
-            r"Next to the root, the code computes the difference of the 2 values of the normal CDF as the integral of "
-            r"the normal density, and the "
-            r"change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$ as $\ln(1 + \tmp{u} / \param{r}) - "
-            r"\ln(1 - \tmp{u} / (1 - \param{r}))$, so that $f$ keeps full precision.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"The root lies in the lower half of the support: replacing $\param{mu}$ by $-\param{mu}$ gives the mirror "
-            r"images in the upper half.",
-        ),
-        param_conditions=(
-            r"$\param{sigma} > 0$",
-            r"$0 < \param{r} < 1$",
-            *CDF_PARAM_CONDITIONS,
-            *CDF_SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -177,3 +116,64 @@ class LogitNormalCDF(Formula):
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
+    """This class declares what a reader sees of `LogitNormalCDF`."""
+
+    params = (
+        ParamPresentation(
+            "mu",
+            latex_symbol=r"\mu",
+            meaning=r"The mean of $\ln(\x / (1 - \x))$: it moves the CDF's rise toward an end of the support.",
+        ),
+        ParamPresentation(
+            "sigma",
+            latex_symbol=r"\sigma",
+            meaning=(
+                r"The standard deviation of $\ln(\x / (1 - \x))$: 1 rise when small, 2 steep rises next to the ends "
+                r"of the support when large."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x / (1 - \x)) - \param{mu}}{\sqrt{2} "
+            r"\param{sigma}}\right)",
+        ),
+        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = interval_in_two_ended_support_latex("1")
+    summary = (
+        r"The logit-normal CDF on $[0, 1]$, a rise from 0 to 1 that is flat to all orders at both ends, shifted "
+        r"down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the logit-normal distribution: the normal CDF of $\ln(\x / (1 - \x))$, with mean "
+        r"$\param{mu}$ and standard deviation $\param{sigma}$.",
+        r"The code computes $f$ as the difference of 2 values of the normal CDF, at $(\ln(\param{r} / (1 - "
+        r"\param{r})) - \param{mu}) / \param{sigma}$ and at the same expression in $\tmp{y}$.",
+        r"Next to the root, the code computes the difference of the 2 values of the normal CDF as the integral of "
+        r"the normal density, and the "
+        r"change of $\ln(\x / (1 - \x))$ from $\param{r}$ to $\tmp{y}$ as $\ln(1 + \tmp{u} / \param{r}) - "
+        r"\ln(1 - \tmp{u} / (1 - \param{r}))$, so that $f$ keeps full precision.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"The root lies in the lower half of the support: replacing $\param{mu}$ by $-\param{mu}$ gives the mirror "
+        r"images in the upper half.",
+    )
+    param_conditions = (
+        r"$\param{sigma} > 0$",
+        r"$0 < \param{r} < 1$",
+        *CDF_PARAM_CONDITIONS,
+        *CDF_SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

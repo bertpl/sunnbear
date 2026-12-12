@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Chandrupatla1997Function6(Formula):
@@ -25,22 +18,7 @@ class Chandrupatla1997Function6(Formula):
 
     number = (1, 1, 7, 6)
     name = "Function 6"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{19}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A 19th power, flat at its root of multiplicity 19 and below $10^{-4}$ in magnitude within 0.6 of that "
-            "root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -89,3 +67,24 @@ class Chandrupatla1997Function6(Formula):
         FormulaTestCase.interval_bounds(params={"a": -5.0, "b": 50.0, "c_scale": 100.0}, expected=(-5.0, 50.0)),
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 100.0, "c_scale": 100.0}, expected=(-10.0, 100.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Chandrupatla1997Function6Presentation(FormulaPresentation, formula=Chandrupatla1997Function6):
+    """This class declares what a reader sees of `Chandrupatla1997Function6`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 6"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{19}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A 19th power, flat at its root of multiplicity 19 and below $10^{-4}$ in magnitude within 0.6 of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

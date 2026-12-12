@@ -5,13 +5,8 @@ A change of formula f1.1.8.1 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ScalesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ScalesX
 
 
 class ModifiedFord1997Function1(Formula):
@@ -38,22 +33,7 @@ class ModifiedFord1997Function1(Formula):
 
     number = (1, 99, 1, 8, 1)
     name = "Function 1"
-    params = ()
-    location_in_publication = "Section “Numerical Tests”, function 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x e^{-\c \ln(200/0.004)}"),),
-        expression=r"\sin{\left(\frac{0.01}{\tmp{u}} \right)} - 0.01",
-        interval="[0.004, 200]",
-        summary="A function with 1 root and a maximum of 0.99 at about 0.0064 times that root.",
-        notes=(
-            (
-                r"$\c$ scales x, so that the root moves by the factor $(200/0.004)^{\c}$ and never reaches "
-                "0: the interval spans orders of magnitude next to the singularity at 0, and a shift "
-                "along x would move the lower bound across it."
-            ),
-        ),
-    )
-    effect_of_c = ScalesX()
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -70,3 +50,25 @@ class ModifiedFord1997Function1(Formula):
         return ()
 
     test_cases = (FormulaTestCase.value(params={}, x=2.63902, c=0.25, expected=0.046632716833441626),)
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedFord1997Function1Presentation(FormulaPresentation, formula=ModifiedFord1997Function1):
+    """This class declares what a reader sees of `ModifiedFord1997Function1`."""
+
+    params = ()
+    location_in_publication = "Section “Numerical Tests”, function 1"
+    definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(200/0.004)}"),)
+    expression = r"\sin{\left(\frac{0.01}{\tmp{u}} \right)} - 0.01"
+    interval = "[0.004, 200]"
+    summary = "A function with 1 root and a maximum of 0.99 at about 0.0064 times that root."
+    notes = (
+        (
+            r"$\c$ scales x, so that the root moves by the factor $(200/0.004)^{\c}$ and never reaches "
+            "0: the interval spans orders of magnitude next to the singularity at 0, and a shift "
+            "along x would move the lower bound across it."
+        ),
+    )
+    effect_of_c = ScalesX()

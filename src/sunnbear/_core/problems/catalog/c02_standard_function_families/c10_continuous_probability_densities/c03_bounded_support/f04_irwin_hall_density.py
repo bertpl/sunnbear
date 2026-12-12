@@ -4,6 +4,7 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -15,16 +16,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     irwin_hall_density,
     irwin_hall_density_difference,
@@ -48,64 +41,7 @@ class IrwinHallDensity(Formula):
 
     number = (2, 10, 3, 4)
     name = "Irwin-Hall density"
-    params = (
-        FormulaParam(
-            "n",
-            latex_symbol="n",
-            meaning=(
-                r"The number of uniform random variables summed, an integer: $\fn{p}$ is a polynomial of degree "
-                r"$\param{n} - 1$ between each 2 consecutive integers, its knots."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{p}(\x)",
-                r"\frac{1}{(\param{n} - 1)!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
-                r"(\x - k)^{\param{n} - 1}",
-            ),
-            (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{p}(\tmp{y}) - \fn{p}(\param{r})",
-        interval=interval_in_two_ended_support_latex(r"\param{n}"),
-        summary=(
-            r"The Irwin-Hall density on $[0, \param{n}]$, a polynomial between each 2 consecutive integers, shifted "
-            r"down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the Irwin-Hall density, of the sum of $\param{n}$ independent random variables uniform on "
-            r"$[0, 1]$.",
-            r"The sum that defines $\fn{p}$ cancels badly as $\param{n}$ grows. The code evaluates $\fn{p}$ by the "
-            r"B-spline recursion $M_m(\x) = (\x M_{m - 1}(\x) + (m - \x) M_{m - 1}(\x - 1)) / (m - 1)$, from "
-            r"$M_1$, the indicator of $[0, 1)$, up to $\fn{p} = M_{\param{n}}$; the recursion's terms are all "
-            r"positive.",
-            r"Where $|\tmp{u}| \le 1$, the code computes the difference of the 2 values of $\fn{p}$ by a recursion of "
-            r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that the difference keeps full "
-            r"precision next to the root; further out, the code subtracts the 2 values.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"$\fn{p}$ is 0 at both ends of its support, for $\param{n} \ge 2$.",
-            r"The exponents of $\param{r}$ on its logarithmic axis are offset from the multiples of 0.05, so that the "
-            r"axis holds neither of the knots 1 and 10; a separate recipe puts the root on a knot.",
-            r"The knots are visible in the graph of $\fn{p}$ only for $\param{n} \le 3$; for a larger $\param{n}$, "
-            r"$\fn{p}$ is a smooth bell, and $\param{n}$ changes mainly its lower tail, the power "
-            r"$\x^{\param{n} - 1} / (\param{n} - 1)!$.",
-            r"Named case: the triangle density at $\param{n} = 2$. The uniform density, at $\param{n} = 1$, is left "
-            r"out, because it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, "
-            r"is this density on a scaled x-axis.",
-        ),
-        param_conditions=(
-            r"$\param{n} \ge 2$ is an integer",
-            r"$0 < \param{r} < \param{n}$",
-            *DENSITY_PARAM_CONDITIONS,
-            *SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("n", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
@@ -187,3 +123,67 @@ class IrwinHallDensity(Formula):
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-12, "d1": 0.5, "d2": 0.5}),  # M_n(r) underflows to 0
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class IrwinHallDensityPresentation(FormulaPresentation, formula=IrwinHallDensity):
+    """This class declares what a reader sees of `IrwinHallDensity`."""
+
+    params = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning=(
+                r"The number of uniform random variables summed, an integer: $\fn{p}$ is a polynomial of degree "
+                r"$\param{n} - 1$ between each 2 consecutive integers, its knots."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (
+            r"\fn{p}(\x)",
+            r"\frac{1}{(\param{n} - 1)!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
+            r"(\x - k)^{\param{n} - 1}",
+        ),
+        (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{p}(\tmp{y}) - \fn{p}(\param{r})"
+    interval = interval_in_two_ended_support_latex(r"\param{n}")
+    summary = (
+        r"The Irwin-Hall density on $[0, \param{n}]$, a polynomial between each 2 consecutive integers, shifted "
+        r"down by its value at the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the Irwin-Hall density, of the sum of $\param{n}$ independent random variables uniform on "
+        r"$[0, 1]$.",
+        r"The sum that defines $\fn{p}$ cancels badly as $\param{n}$ grows. The code evaluates $\fn{p}$ by the "
+        r"B-spline recursion $M_m(\x) = (\x M_{m - 1}(\x) + (m - \x) M_{m - 1}(\x - 1)) / (m - 1)$, from "
+        r"$M_1$, the indicator of $[0, 1)$, up to $\fn{p} = M_{\param{n}}$; the recursion's terms are all "
+        r"positive.",
+        r"Where $|\tmp{u}| \le 1$, the code computes the difference of the 2 values of $\fn{p}$ by a recursion of "
+        r"the differences of $M_m$, whose terms are all multiples of $\tmp{u}$, so that the difference keeps full "
+        r"precision next to the root; further out, the code subtracts the 2 values.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"$\fn{p}$ is 0 at both ends of its support, for $\param{n} \ge 2$.",
+        r"The exponents of $\param{r}$ on its logarithmic axis are offset from the multiples of 0.05, so that the "
+        r"axis holds neither of the knots 1 and 10; a separate recipe puts the root on a knot.",
+        r"The knots are visible in the graph of $\fn{p}$ only for $\param{n} \le 3$; for a larger $\param{n}$, "
+        r"$\fn{p}$ is a smooth bell, and $\param{n}$ changes mainly its lower tail, the power "
+        r"$\x^{\param{n} - 1} / (\param{n} - 1)!$.",
+        r"Named case: the triangle density at $\param{n} = 2$. The uniform density, at $\param{n} = 1$, is left "
+        r"out, because it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, "
+        r"is this density on a scaled x-axis.",
+    )
+    param_conditions = (
+        r"$\param{n} \ge 2$ is an integer",
+        r"$0 < \param{r} < \param{n}$",
+        *DENSITY_PARAM_CONDITIONS,
+        *SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

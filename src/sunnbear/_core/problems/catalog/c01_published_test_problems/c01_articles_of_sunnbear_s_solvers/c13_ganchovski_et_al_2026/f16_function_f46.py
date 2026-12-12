@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f46`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF46(Formula):
@@ -22,18 +17,7 @@ class GanchovskiEtAl2026FunctionF46(Formula):
 
     number = (1, 1, 13, 16)
     name = "Function f46"
-    params = ()
-    location_in_publication = "Table 2, f46"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{e^{- 5 \tmp{u}} - \tmp{u} - 0.5}{\tmp{u}^{5}}",
-        interval="[0.09, 0.7]",
-        summary=(
-            "A function with a pole of order 5 below the lower bound, 1 simple root 0.1 above that pole, and a deep "
-            "minimum just above the root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class GanchovskiEtAl2026FunctionF46(Formula):
         FormulaTestCase.value(params={}, x=0.273, c=0.1525, expected=-2875.6536869539377),
         FormulaTestCase.interval_bounds(params={}, expected=(0.09, 0.7)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF46Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF46):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF46`."""
+
+    params = ()
+    location_in_publication = "Table 2, f46"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{e^{- 5 \tmp{u}} - \tmp{u} - 0.5}{\tmp{u}^{5}}"
+    interval = "[0.09, 0.7]"
+    summary = (
+        "A function with a pole of order 5 below the lower bound, 1 simple root 0.1 above that pole, and a deep "
+        "minimum just above the root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

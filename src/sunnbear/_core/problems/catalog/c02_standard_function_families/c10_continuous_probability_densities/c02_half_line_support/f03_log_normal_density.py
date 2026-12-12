@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DENSITY_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
@@ -18,16 +19,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import log_normal_log_density, log_normal_log_density_ratio
 
 from .helpers import half_line_recipes
@@ -42,43 +35,7 @@ class LogNormalDensity(Formula):
 
     number = (2, 10, 2, 3)
     name = "Log-normal density"
-    params = (
-        FormulaParam(
-            "sigma",
-            latex_symbol=r"\sigma",
-            meaning=(
-                r"The standard deviation of $\ln(\x)$: a narrow bell when small, a skewed one when large; the mode "
-                r"lies at $e^{-\param{sigma}^2}$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\frac{1}{\x} e^{-\ln(\x)^2 / (2 \param{sigma}^2)}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
-            (r"\tmp{D}", r"-\frac{\tmp{v} (2 \ln(\param{r}) + \tmp{v})}{2 \param{sigma}^2} - \tmp{v}"),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=r"The log-normal density, a bell with a long right tail, shifted down by its value at the root.",
-        notes=(
-            r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
-            r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"$\tmp{D}$ equals $-(\ln(\tmp{y})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - \tmp{v}$; the difference "
-            r"of the 2 squares is written as $\tmp{v} (2 \ln(\param{r}) + \tmp{v})$, which keeps full precision next "
-            r"to the root, where $\tmp{v}$ is small.",
-            r"The support's end is flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
-        ),
-        param_conditions=(r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -146,3 +103,46 @@ class LogNormalDensity(Formula):
         FormulaTestCase.invalid(params={"sigma": 0.1, "r": 100.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"sigma": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogNormalDensityPresentation(FormulaPresentation, formula=LogNormalDensity):
+    """This class declares what a reader sees of `LogNormalDensity`."""
+
+    params = (
+        ParamPresentation(
+            "sigma",
+            latex_symbol=r"\sigma",
+            meaning=(
+                r"The standard deviation of $\ln(\x)$: a narrow bell when small, a skewed one when large; the mode "
+                r"lies at $e^{-\param{sigma}^2}$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\frac{1}{\x} e^{-\ln(\x)^2 / (2 \param{sigma}^2)}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
+        (r"\tmp{D}", r"-\frac{\tmp{v} (2 \ln(\param{r}) + \tmp{v})}{2 \param{sigma}^2} - \tmp{v}"),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = r"The log-normal density, a bell with a long right tail, shifted down by its value at the root."
+    notes = (
+        r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
+        r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"$\tmp{D}$ equals $-(\ln(\tmp{y})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - \tmp{v}$; the difference "
+        r"of the 2 squares is written as $\tmp{v} (2 \ln(\param{r}) + \tmp{v})$, which keeps full precision next "
+        r"to the root, where $\tmp{v}$ is small.",
+        r"The support's end is flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
+    )
+    param_conditions = (r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

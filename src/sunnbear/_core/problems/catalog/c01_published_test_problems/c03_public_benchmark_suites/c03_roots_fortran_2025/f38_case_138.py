@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``138–139`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case138(Formula):
@@ -25,27 +18,7 @@ class RootsFortran2025Case138(Formula):
 
     number = (1, 3, 3, 38)
     name = "Case 138"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, cases 138 and 139"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"|\tmp{u} - 2/3|^{0.5} - 0.1 & \text{if } \tmp{u} \le 2/3 \\ "
-            r"-|\tmp{u} - 2/3|^{0.5} - 0.1 & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"The signed square root of $2/3 - \tmp{u}$, lowered by 0.1, with its root 0.01 below a point of infinite "
-            r"slope."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -88,3 +61,30 @@ class RootsFortran2025Case138(Formula):
             params={"a": -10000.0, "b": 10.0, "c_scale": 10000.0}, expected=(-10000.0, 10.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case138Presentation(FormulaPresentation, formula=RootsFortran2025Case138):
+    """This class declares what a reader sees of `RootsFortran2025Case138`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, cases 138 and 139"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"|\tmp{u} - 2/3|^{0.5} - 0.1 & \text{if } \tmp{u} \le 2/3 \\ "
+        r"-|\tmp{u} - 2/3|^{0.5} - 0.1 & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"The signed square root of $2/3 - \tmp{u}$, lowered by 0.1, with its root 0.01 below a point of infinite "
+        r"slope."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

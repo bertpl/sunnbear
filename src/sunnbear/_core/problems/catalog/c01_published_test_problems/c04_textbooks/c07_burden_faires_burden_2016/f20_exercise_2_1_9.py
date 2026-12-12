@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-9`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise219(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise219(Formula):
 
     number = (1, 4, 7, 20)
     name = "Exercise 2.1-9"
-    params = ()
-    location_in_publication = "Exercise 2.1-9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} - 2 - \cos{\left(e^{\tmp{u}} - 2 \right)}",
-        interval="[0.5, 1.5]",
-        summary=(
-            r"An increasing function with 1 root, at $\c$ plus the logarithm of the sum of 2 and the fixed point of the"
-            r" cosine."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise219(Formula):
         FormulaTestCase.value(params={}, x=0.8, c=0.25, expected=-1.2313804597298508),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise219Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise219):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise219`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.1-9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} - 2 - \cos{\left(e^{\tmp{u}} - 2 \right)}"
+    interval = "[0.5, 1.5]"
+    summary = (
+        r"An increasing function with 1 root, at $\c$ plus the logarithm of the sum of 2 and the fixed point of the"
+        r" cosine."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

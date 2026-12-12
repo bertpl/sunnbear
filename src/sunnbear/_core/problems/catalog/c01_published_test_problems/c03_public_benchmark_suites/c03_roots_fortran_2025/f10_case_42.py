@@ -5,13 +5,8 @@ The formula comes from the row with the key ``42`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case42(Formula):
@@ -24,17 +19,7 @@ class RootsFortran2025Case42(Formula):
 
     number = (1, 3, 3, 10)
     name = "Case 42"
-    params = ()
-    location_in_publication = "root_tests.f90, case 42"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} - 2 \tmp{u} - 1",
-        interval="[-0.001, 1]",
-        summary=(
-            r"A convex function with 2 roots 1.26 apart, of which only the lower one, $\x = \c$, lies on the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +40,20 @@ class RootsFortran2025Case42(Formula):
         FormulaTestCase.value(params={}, x=0.2993, c=0.25, expected=-0.04806453589010772),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.001, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case42Presentation(FormulaPresentation, formula=RootsFortran2025Case42):
+    """This class declares what a reader sees of `RootsFortran2025Case42`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 42"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} - 2 \tmp{u} - 1"
+    interval = "[-0.001, 1]"
+    summary = (
+        r"A convex function with 2 roots 1.26 apart, of which only the lower one, $\x = \c$, lies on the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Galdino2011FunctionF1(Formula):
@@ -22,18 +17,7 @@ class Galdino2011FunctionF1(Formula):
 
     number = (1, 2, 9, 1)
     name = "Function f1"
-    params = ()
-    location_in_publication = "Table IV, f1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}",
-        interval="[2.5, 3.5]",
-        summary=(
-            "A quintic whose 1 root on the interval is triple, with values below 0.021 in magnitude within 0.1 of that "
-            "root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Galdino2011FunctionF1(Formula):
         FormulaTestCase.value(params={}, x=2.8, c=0.25, expected=-1.4718965625000016),
         FormulaTestCase.interval_bounds(params={}, expected=(2.5, 3.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Galdino2011FunctionF1Presentation(FormulaPresentation, formula=Galdino2011FunctionF1):
+    """This class declares what a reader sees of `Galdino2011FunctionF1`."""
+
+    params = ()
+    location_in_publication = "Table IV, f1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}"
+    interval = "[2.5, 3.5]"
+    summary = (
+        "A quintic whose 1 root on the interval is triple, with values below 0.021 in magnitude within 0.1 of that "
+        "root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ A change of formula f1.4.7.47 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurdenFairesBurden2016Exercise242C(Formula):
@@ -40,23 +35,7 @@ class ModifiedBurdenFairesBurden2016Exercise242C(Formula):
 
     number = (1, 99, 4, 7, 47)
     name = "Exercise 2.4-2(c)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\sin{\left(\tmp{u} \right)} - e^{- \tmp{u}}\right)^{3}",
-        interval="[3, 4]",
-        summary="A decreasing cube, below $10^{-3}$ in magnitude within 0.1 of the triple root.",
-        notes=(
-            (
-                r"The expression equals the published function, $$\sin^{3}{\left(\tmp{u} \right)} + 3 e^{- "
-                r"2 \tmp{u}} \sin{\left(\tmp{u} \right)} - 3 e^{- \tmp{u}} \sin^{2}{\left(\tmp{u} \right)} "
-                r"- e^{- 3 \tmp{u}},$$ without the cancellation that makes the published function exactly "
-                "0 at many x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -79,3 +58,28 @@ class ModifiedBurdenFairesBurden2016Exercise242C(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 4.0)),
         FormulaTestCase.value(params={}, x=3.3, c=0.25, expected=8.579948567035882e-05),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurdenFairesBurden2016Exercise242CPresentation(
+    FormulaPresentation, formula=ModifiedBurdenFairesBurden2016Exercise242C
+):
+    """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise242C`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.4-2(c)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\sin{\left(\tmp{u} \right)} - e^{- \tmp{u}}\right)^{3}"
+    interval = "[3, 4]"
+    summary = "A decreasing cube, below $10^{-3}$ in magnitude within 0.1 of the triple root."
+    notes = (
+        (
+            r"The expression equals the published function, $$\sin^{3}{\left(\tmp{u} \right)} + 3 e^{- "
+            r"2 \tmp{u}} \sin{\left(\tmp{u} \right)} - 3 e^{- \tmp{u}} \sin^{2}{\left(\tmp{u} \right)} "
+            r"- e^{- 3 \tmp{u}},$$ without the cancellation that makes the published function exactly "
+            "0 at many x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

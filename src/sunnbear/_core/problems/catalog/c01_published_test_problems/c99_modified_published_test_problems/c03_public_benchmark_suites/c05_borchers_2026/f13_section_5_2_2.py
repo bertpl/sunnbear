@@ -5,13 +5,8 @@ A change of formula f1.3.5.13 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBorchers2026Section522(Formula):
@@ -36,26 +31,7 @@ class ModifiedBorchers2026Section522(Formula):
 
     number = (1, 99, 3, 5, 13)
     name = "Section 5.2.2"
-    params = ()
-    location_in_publication = "§5.2.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} \sin{\left(\pi \tmp{u} \right)}",
-        interval="[-2.04, 1.96]",
-        summary=r"A function symmetric about its double root at $\x = 10 \c$, with 3 simple roots on the interval.",
-        notes=(
-            (
-                "The interval is the published $[-2, 2]$ moved left by 0.04, so that neither bound is a "
-                r"root. At the published bounds, the roots $-2$ and 2, float64's value of $\pi$ makes the "
-                "function slightly negative, so that the function has the same sign at both."
-            ),
-            (
-                "This changes what the test problem tests: the source finds every root in $[-2, 2]$, and "
-                "a solver on the modified interval finds only 1."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -75,3 +51,29 @@ class ModifiedBorchers2026Section522(Formula):
         FormulaTestCase.value(params={}, x=-0.84, c=0.1, expected=-0.8864267603471567),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.04, 1.96)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBorchers2026Section522Presentation(FormulaPresentation, formula=ModifiedBorchers2026Section522):
+    """This class declares what a reader sees of `ModifiedBorchers2026Section522`."""
+
+    params = ()
+    location_in_publication = "§5.2.2"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} \sin{\left(\pi \tmp{u} \right)}"
+    interval = "[-2.04, 1.96]"
+    summary = r"A function symmetric about its double root at $\x = 10 \c$, with 3 simple roots on the interval."
+    notes = (
+        (
+            "The interval is the published $[-2, 2]$ moved left by 0.04, so that neither bound is a "
+            r"root. At the published bounds, the roots $-2$ and 2, float64's value of $\pi$ makes the "
+            "function slightly negative, so that the function has the same sign at both."
+        ),
+        (
+            "This changes what the test problem tests: the source finds every root in $[-2, 2]$, and "
+            "a solver on the modified interval finds only 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

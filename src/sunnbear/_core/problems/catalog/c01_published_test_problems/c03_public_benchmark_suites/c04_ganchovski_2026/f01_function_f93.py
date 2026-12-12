@@ -4,15 +4,8 @@ The formula comes from the rows with the keys ``f93``, ``f94``, ``f95``, ``f96``
 survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ganchovski2026FunctionF93(Formula):
@@ -32,18 +25,7 @@ class Ganchovski2026FunctionF93(Formula):
 
     number = (1, 3, 4, 1)
     name = "Function f93"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "f93, f94, f95, f96, f97, f98 and f99"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{\param{n}} - 0.001",
-        interval="[-10, 10]",
-        summary=(
-            r"An odd power minus 0.001, nearly flat on a band around $\x = 10 \c$ that ends at the root, and steep more"
-            r" than 1 away from $\x = 10 \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -76,3 +58,21 @@ class Ganchovski2026FunctionF93(Formula):
         FormulaTestCase.value(params={"n": 17.0}, x=-4.0, c=0.0, expected=-17179869184.001),
         FormulaTestCase.interval_bounds(params={"n": 5.0}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ganchovski2026FunctionF93Presentation(FormulaPresentation, formula=Ganchovski2026FunctionF93):
+    """This class declares what a reader sees of `Ganchovski2026FunctionF93`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "f93, f94, f95, f96, f97, f98 and f99"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{\param{n}} - 0.001"
+    interval = "[-10, 10]"
+    summary = (
+        r"An odd power minus 0.001, nearly flat on a band around $\x = 10 \c$ that ends at the root, and steep more"
+        r" than 1 away from $\x = 10 \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

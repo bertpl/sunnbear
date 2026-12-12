@@ -4,15 +4,8 @@ The formula comes from the row with the key ``§2 (p. 55); §2.2 (p. 78); 2.2-15
 problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Bradie2006Section2Page55(Formula):
@@ -30,26 +23,7 @@ class Bradie2006Section2Page55(Formula):
 
     number = (1, 4, 4, 1)
     name = "Section 2 (page 55)"
-    params = (
-        FormulaParam("R", latex_symbol="R", meaning="The sphere's radius, in cm."),
-        FormulaParam("rho_o", latex_symbol=r"\rho_{o}", meaning=r"The sphere's density, in $\mathrm{g/cm^3}$."),
-        FormulaParam("rho_f", latex_symbol=r"\rho_{f}", meaning=r"The fluid's density, in $\mathrm{g/cm^3}$."),
-    )
-    location_in_publication = "§2 (p. 55); §2.2 (p. 78); Exercise 2.2-15"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\frac{\param{rho_f}}{3} \tmp{u}^{3} - \param{R} \param{rho_f} \tmp{u}^{2} + \frac{4 "
-            r"\param{R}^{3} \param{rho_o}}{3}"
-        ),
-        interval="[0, 10]",
-        summary=(
-            r"A cubic whose simple root on the interval, the depth to which a floating sphere sinks, lies between local"
-            r" extrema at $\x = 10 \c$ and $\x = 10 + 10 \c$."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $h$, the depth to which the sphere sinks, in cm.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("R", "rho_o", "rho_f")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, R: float, rho_o: float, rho_f: float) -> float:
@@ -76,3 +50,29 @@ class Bradie2006Section2Page55(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"R": 5.0, "rho_o": 0.12, "rho_f": 0.89}, expected=(0.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Section2Page55Presentation(FormulaPresentation, formula=Bradie2006Section2Page55):
+    """This class declares what a reader sees of `Bradie2006Section2Page55`."""
+
+    params = (
+        ParamPresentation("R", latex_symbol="R", meaning="The sphere's radius, in cm."),
+        ParamPresentation("rho_o", latex_symbol=r"\rho_{o}", meaning=r"The sphere's density, in $\mathrm{g/cm^3}$."),
+        ParamPresentation("rho_f", latex_symbol=r"\rho_{f}", meaning=r"The fluid's density, in $\mathrm{g/cm^3}$."),
+    )
+    location_in_publication = "§2 (p. 55); §2.2 (p. 78); Exercise 2.2-15"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\frac{\param{rho_f}}{3} \tmp{u}^{3} - \param{R} \param{rho_f} \tmp{u}^{2} + \frac{4 "
+        r"\param{R}^{3} \param{rho_o}}{3}"
+    )
+    interval = "[0, 10]"
+    summary = (
+        r"A cubic whose simple root on the interval, the depth to which a floating sphere sinks, lies between local"
+        r" extrema at $\x = 10 \c$ and $\x = 10 + 10 \c$."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $h$, the depth to which the sphere sinks, in cm.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

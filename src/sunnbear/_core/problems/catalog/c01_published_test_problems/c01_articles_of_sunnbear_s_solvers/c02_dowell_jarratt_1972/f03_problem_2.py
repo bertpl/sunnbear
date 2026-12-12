@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Problem 2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_j0, bessel_j1, bessel_y0, bessel_y1
 
 
@@ -28,18 +21,7 @@ class DowellJarratt1972Problem2(Formula):
 
     number = (1, 1, 2, 3)
     name = "Problem 2"
-    params = (FormulaParam("K", latex_symbol="K"),)
-    location_in_publication = "Problem 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"J_{0}\left(\param{K}\right) Y_{1}\left(\param{K} \tmp{u}\right) - J_{1}\left(\param{K} "
-            r"\tmp{u}\right) Y_{0}\left(\param{K}\right)"
-        ),
-        interval="[0.1, 1]",
-        summary="A difference of 2 products of Bessel functions, with 1 root and a shallow minimum above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("K",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, K: float) -> float:
@@ -61,3 +43,21 @@ class DowellJarratt1972Problem2(Formula):
         FormulaTestCase.value(params={"K": 3.0}, x=0.37, c=0.0, expected=0.0009313171849989814),
         FormulaTestCase.interval_bounds(params={"K": 2.5}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1972Problem2Presentation(FormulaPresentation, formula=DowellJarratt1972Problem2):
+    """This class declares what a reader sees of `DowellJarratt1972Problem2`."""
+
+    params = (ParamPresentation("K", latex_symbol="K"),)
+    location_in_publication = "Problem 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"J_{0}\left(\param{K}\right) Y_{1}\left(\param{K} \tmp{u}\right) - J_{1}\left(\param{K} "
+        r"\tmp{u}\right) Y_{0}\left(\param{K}\right)"
+    )
+    interval = "[0.1, 1]"
+    summary = "A difference of 2 products of Bessel functions, with 1 root and a shallow minimum above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,15 +6,8 @@ The formula comes from the row with the key ``Ex. 2.2; Fig. 2.3; Tables 2.2, 2.3
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Bradie2006Example22(Formula):
@@ -33,25 +26,7 @@ class Bradie2006Example22(Formula):
 
     number = (1, 4, 4, 6)
     name = "Example 2.2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = (
-        "Example 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100); §2.5 (p. 109);"
-        " Exercises 2.1-13, 2.5-15, 2.6-3"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tan{\left(\pi \tmp{u} \right)} - \tmp{u} - 6",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"An increasing function with 1 simple root and, at or above the upper bound, the pole of $\tan(\pi "
-            r"\tmp{u})$, only 0.049 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -88,3 +63,28 @@ class Bradie2006Example22(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 0.48, "c_scale": 1.0}, expected=(0.0, 0.48)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 0.5, "c_scale": 1.0}, expected=(0.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Example22Presentation(FormulaPresentation, formula=Bradie2006Example22):
+    """This class declares what a reader sees of `Bradie2006Example22`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = (
+        "Example 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100); §2.5 (p. 109);"
+        " Exercises 2.1-13, 2.5-15, 2.6-3"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tan{\left(\pi \tmp{u} \right)} - \tmp{u} - 6"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"An increasing function with 1 simple root and, at or above the upper bound, the pole of $\tan(\pi "
+        r"\tmp{u})$, only 0.049 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

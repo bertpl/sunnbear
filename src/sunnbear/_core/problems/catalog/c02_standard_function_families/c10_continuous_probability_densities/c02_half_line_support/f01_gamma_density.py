@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DENSITY_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
@@ -19,16 +20,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     power_limit_at_end,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import gamma_log_density, gamma_log_density_ratio
 
 from .helpers import half_line_recipes
@@ -43,44 +36,7 @@ class GammaDensity(Formula):
 
     number = (2, 10, 2, 1)
     name = "Gamma density"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The shape: next to the support's end $\fn{p}$ behaves as $\x^{\param{k} - 1}$, a pole for "
-                r"$\param{k} < 1$; the mode lies at $\param{k} - 1$ for $\param{k} > 1$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (r"\tmp{D}", r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - \tmp{u}"),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The gamma density, a pole, an exponential or a skewed bell by its shape, shifted down by its value at "
-            r"the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant "
-            r"$1 / \Gamma(\param{k})$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang "
-            r"density at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby "
-            r"$\param{k}$ lacks, so it has no recipe of its own.",
-        ),
-        param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -146,3 +102,47 @@ class GammaDensity(Formula):
         FormulaTestCase.invalid(params={"k": 2.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GammaDensityPresentation(FormulaPresentation, formula=GammaDensity):
+    """This class declares what a reader sees of `GammaDensity`."""
+
+    params = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The shape: next to the support's end $\fn{p}$ behaves as $\x^{\param{k} - 1}$, a pole for "
+                r"$\param{k} < 1$; the mode lies at $\param{k} - 1$ for $\param{k} > 1$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{D}", r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - \tmp{u}"),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The gamma density, a pole, an exponential or a skewed bell by its shape, shifted down by its value at "
+        r"the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant "
+        r"$1 / \Gamma(\param{k})$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang "
+        r"density at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby "
+        r"$\param{k}$ lacks, so it has no recipe of its own.",
+    )
+    param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

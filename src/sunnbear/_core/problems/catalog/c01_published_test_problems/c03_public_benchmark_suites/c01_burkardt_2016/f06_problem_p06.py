@@ -5,15 +5,8 @@ The formula comes from the row with the key ``p06`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP06(Formula):
@@ -29,25 +22,7 @@ class Burkardt2016ProblemP06(Formula):
 
     number = (1, 3, 1, 6)
     name = "Problem p06"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p06"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 "
-            r"\tmp{u}\right)^{3}}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with a pole of order 3 and 2 roots, the lower one $2 \cdot 10^{-4}$ above the pole; the narrow"
-            r" interval holds only the upper root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -82,3 +57,28 @@ class Burkardt2016ProblemP06(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1e-05, "b": 20.0, "c_scale": 10.0}, expected=(1e-05, 20.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 2.0, "c_scale": 1.0}, expected=(0.0002, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP06Presentation(FormulaPresentation, formula=Burkardt2016ProblemP06):
+    """This class declares what a reader sees of `Burkardt2016ProblemP06`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p06"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 "
+        r"\tmp{u}\right)^{3}}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with a pole of order 3 and 2 roots, the lower one $2 \cdot 10^{-4}$ above the pole; the narrow"
+        r" interval holds only the upper root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

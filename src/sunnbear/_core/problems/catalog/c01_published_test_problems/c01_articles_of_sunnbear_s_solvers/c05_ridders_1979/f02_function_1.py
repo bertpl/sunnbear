@@ -5,15 +5,8 @@ The formula comes from the row with the key ``III.1`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ridders1979Function1(Formula):
@@ -27,21 +20,7 @@ class Ridders1979Function1(Formula):
 
     number = (1, 1, 5, 2)
     name = "Function 1"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section III, function 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} e^{\tmp{u}} - 10",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function nearly flat at $-10$ for $\x < \param{c_scale} \c$ and growing exponentially above its 1 root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -76,3 +55,24 @@ class Ridders1979Function1(Formula):
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 10.0, "c_scale": 10.0}, expected=(-10.0, 10.0)),
         FormulaTestCase.interval_bounds(params={"a": -100.0, "b": 100.0, "c_scale": 100.0}, expected=(-100.0, 100.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ridders1979Function1Presentation(FormulaPresentation, formula=Ridders1979Function1):
+    """This class declares what a reader sees of `Ridders1979Function1`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section III, function 1"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} e^{\tmp{u}} - 10"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function nearly flat at $-10$ for $\x < \param{c_scale} \c$ and growing exponentially above its 1 root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

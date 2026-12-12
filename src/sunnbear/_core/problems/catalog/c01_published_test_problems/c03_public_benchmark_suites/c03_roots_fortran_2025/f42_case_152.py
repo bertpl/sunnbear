@@ -5,13 +5,8 @@ The formula comes from the row with the key ``152`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case152(Formula):
@@ -22,18 +17,7 @@ class RootsFortran2025Case152(Formula):
 
     number = (1, 3, 3, 42)
     name = "Case 152"
-    params = ()
-    location_in_publication = "root_tests.f90, case 152"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\pi - \frac{1}{\tmp{u}}",
-        interval="[0.05, 5]",
-        summary=(
-            "An increasing function with a pole just below the lower bound, steep next to that bound and nearly flat "
-            "over most of the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class RootsFortran2025Case152(Formula):
         FormulaTestCase.value(params={}, x=1.535, c=0.12375, expected=-0.2197518842253342),
         FormulaTestCase.interval_bounds(params={}, expected=(0.05, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case152Presentation(FormulaPresentation, formula=RootsFortran2025Case152):
+    """This class declares what a reader sees of `RootsFortran2025Case152`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 152"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\pi - \frac{1}{\tmp{u}}"
+    interval = "[0.05, 5]"
+    summary = (
+        "An increasing function with a pole just below the lower bound, steep next to that bound and nearly flat "
+        "over most of the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

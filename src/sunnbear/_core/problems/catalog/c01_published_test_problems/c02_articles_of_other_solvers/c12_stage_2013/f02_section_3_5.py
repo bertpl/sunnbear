@@ -5,13 +5,8 @@ The formula comes from the row with the key ``3.5`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Stage2013Section35(Formula):
@@ -22,18 +17,7 @@ class Stage2013Section35(Formula):
 
     number = (1, 2, 12, 2)
     name = "Section 3.5"
-    params = ()
-    location_in_publication = "§3.5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} - \tmp{u}",
-        interval="[-10, 10]",
-        summary=(
-            r"A decreasing function with 1 root, at $10 \c$ plus the fixed point of the cosine, and 3 or 4 inflection "
-            r"points where the slope is 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Stage2013Section35(Formula):
         FormulaTestCase.value(params={}, x=-4.0, c=0.5, expected=8.088869738115323),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Stage2013Section35Presentation(FormulaPresentation, formula=Stage2013Section35):
+    """This class declares what a reader sees of `Stage2013Section35`."""
+
+    params = ()
+    location_in_publication = "§3.5"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"
+    interval = "[-10, 10]"
+    summary = (
+        r"A decreasing function with 1 root, at $10 \c$ plus the fixed point of the cosine, and 3 or 4 inflection "
+        r"points where the slope is 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

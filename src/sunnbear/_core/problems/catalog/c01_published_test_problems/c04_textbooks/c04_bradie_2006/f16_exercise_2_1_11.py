@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.1-11; 2.2-6; 2.4-5; 2.5-7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2111(Formula):
@@ -22,15 +17,7 @@ class Bradie2006Exercise2111(Formula):
 
     number = (1, 4, 4, 16)
     name = "Exercise 2.1-11"
-    params = ()
-    location_in_publication = "Exercises 2.1-11, 2.2-6, 2.4-5, 2.5-7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 13",
-        interval="[2, 3]",
-        summary="A convex, increasing cubic whose only real root lies on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Bradie2006Exercise2111(Formula):
         FormulaTestCase.value(params={}, x=2.3, c=0.25, expected=-4.384875000000002),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2111Presentation(FormulaPresentation, formula=Bradie2006Exercise2111):
+    """This class declares what a reader sees of `Bradie2006Exercise2111`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-11, 2.2-6, 2.4-5, 2.5-7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 13"
+    interval = "[2, 3]"
+    summary = "A convex, increasing cubic whose only real root lies on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

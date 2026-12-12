@@ -6,15 +6,8 @@ problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Epperson2013Example38(Formula):
@@ -30,22 +23,7 @@ class Epperson2013Example38(Formula):
 
     number = (1, 4, 5, 18)
     name = "Example 3.8"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Examples 3.8, 3.9, 3.15, 3.16; Table 3.12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \frac{e^{- \tmp{u}}}{2}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"An increasing, concave function whose root lies at $\param{c_scale} \c$ plus the fixed point of "
-            r"$e^{-\tmp{u}}/2$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -76,3 +54,25 @@ class Epperson2013Example38(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 0.5, "c_scale": 1.0}, expected=(0.0, 0.5)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Example38Presentation(FormulaPresentation, formula=Epperson2013Example38):
+    """This class declares what a reader sees of `Epperson2013Example38`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Examples 3.8, 3.9, 3.15, 3.16; Table 3.12"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \frac{e^{- \tmp{u}}}{2}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"An increasing, concave function whose root lies at $\param{c_scale} \c$ plus the fixed point of "
+        r"$e^{-\tmp{u}}/2$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

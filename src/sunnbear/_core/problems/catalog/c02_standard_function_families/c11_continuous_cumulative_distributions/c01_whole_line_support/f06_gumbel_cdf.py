@@ -6,18 +6,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gumbel_cdf_difference, gumbel_log_density
 
 from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
@@ -31,34 +27,7 @@ class GumbelCDF(Formula):
 
     number = (2, 11, 1, 6)
     name = "Gumbel CDF"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"e^{-e^{-\x}}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The Gumbel CDF, a skewed S-shaped rise that leaves 0 doubly exponentially and approaches 1 "
-            r"exponentially, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the standard Gumbel distribution.",
-            r"The ratio of the 2 values of $\fn{F}$ is $e^{z}$, with $z = e^{-\param{r}} (1 - e^{-\tmp{u}})$. Where "
-            r"$z$ lies between -1 and 1, the difference is computed as $\fn{F}(\param{r}) (e^{z} - 1)$, with "
-            r"$e^{z} - 1$ taken directly from $z$, which keeps full precision next to the root.",
-            r"Where $z$ lies outside $[-1, 1]$, the 2 values of $\fn{F}$ differ by more than a factor $e$, and they "
-            r"are subtracted.",
-            OFFSET_FROM_ROOT_NOTE,
-            r"The recipes split at the origin $\x - \c = 0$, the mode, not at the median $-\ln(\ln(2))$.",
-            r"The left tail recipe's $|\param{r}|$ ends at $10^{0.8}$, because from $|\param{r}| = 10^{0.82}$ on, the "
-            r"density at the root falls below $2^{-1000}$. The right one ends at $10^{2}$: up to there, the test "
-            r"problems' difficulty still rises with $|\param{r}|$.",
-        ),
-        param_conditions=CDF_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -114,3 +83,37 @@ class GumbelCDF(Formula):
         FormulaTestCase.invalid(params={"r": -7.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GumbelCDFPresentation(FormulaPresentation, formula=GumbelCDF):
+    """This class declares what a reader sees of `GumbelCDF`."""
+
+    params = ROOT_AND_DISTANCE_PARAMS
+    definitions = (
+        (r"\fn{F}(\x)", r"e^{-e^{-\x}}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The Gumbel CDF, a skewed S-shaped rise that leaves 0 doubly exponentially and approaches 1 "
+        r"exponentially, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the standard Gumbel distribution.",
+        r"The ratio of the 2 values of $\fn{F}$ is $e^{z}$, with $z = e^{-\param{r}} (1 - e^{-\tmp{u}})$. Where "
+        r"$z$ lies between -1 and 1, the difference is computed as $\fn{F}(\param{r}) (e^{z} - 1)$, with "
+        r"$e^{z} - 1$ taken directly from $z$, which keeps full precision next to the root.",
+        r"Where $z$ lies outside $[-1, 1]$, the 2 values of $\fn{F}$ differ by more than a factor $e$, and they "
+        r"are subtracted.",
+        OFFSET_FROM_ROOT_NOTE,
+        r"The recipes split at the origin $\x - \c = 0$, the mode, not at the median $-\ln(\ln(2))$.",
+        r"The left tail recipe's $|\param{r}|$ ends at $10^{0.8}$, because from $|\param{r}| = 10^{0.82}$ on, the "
+        r"density at the root falls below $2^{-1000}$. The right one ends at $10^{2}$: up to there, the test "
+        r"problems' difficulty still rises with $|\param{r}|$.",
+    )
+    param_conditions = CDF_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

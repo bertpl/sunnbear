@@ -3,13 +3,8 @@
 A change of formula f1.4.3.1 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedMoler2004Section11(Formula):
@@ -31,19 +26,7 @@ class ModifiedMoler2004Section11(Formula):
 
     number = (1, 99, 4, 3, 1)
     name = "Section 1.1"
-    params = ()
-    location_in_publication = "§1.1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\frac{1}{\tmp{u}} - \left(\tmp{u} - 1\right)",
-        interval="[0.04, 4]",
-        summary=(
-            "A decreasing function with a pole below the lower bound and 1 root, which lies the golden ratio above that"
-            " pole."
-        ),
-        notes=("The interval starts at 0.04, not at the published 0, where the function divides by 0.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -63,3 +46,22 @@ class ModifiedMoler2004Section11(Formula):
         FormulaTestCase.value(params={}, x=1.228, c=0.099, expected=4.963680672268908),
         FormulaTestCase.interval_bounds(params={}, expected=(0.04, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Section11Presentation(FormulaPresentation, formula=ModifiedMoler2004Section11):
+    """This class declares what a reader sees of `ModifiedMoler2004Section11`."""
+
+    params = ()
+    location_in_publication = "§1.1"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\frac{1}{\tmp{u}} - \left(\tmp{u} - 1\right)"
+    interval = "[0.04, 4]"
+    summary = (
+        "A decreasing function with a pole below the lower bound and 1 root, which lies the golden ratio above that"
+        " pole."
+    )
+    notes = ("The interval starts at 0.04, not at the published 0, where the function divides by 0.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

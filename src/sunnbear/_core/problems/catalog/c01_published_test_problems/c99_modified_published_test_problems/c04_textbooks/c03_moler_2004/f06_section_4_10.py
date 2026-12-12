@@ -3,13 +3,8 @@
 A change of formula f1.4.3.6 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedMoler2004Section410(Formula):
@@ -32,27 +27,7 @@ class ModifiedMoler2004Section410(Formula):
 
     number = (1, 99, 4, 3, 6)
     name = "Section 4.10"
-    params = ()
-    location_in_publication = "§4.7, §4.10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - " r"0.9\right)^{2} + 0.04} - 6"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            "A function with 1 simple root on the interval and 2 steep peaks to the right of that root, referred to in "
-            'the source as "humps".'
-        ),
-        notes=(
-            (
-                "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +47,30 @@ class ModifiedMoler2004Section410(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-5.005466778805719),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Section410Presentation(FormulaPresentation, formula=ModifiedMoler2004Section410):
+    """This class declares what a reader sees of `ModifiedMoler2004Section410`."""
+
+    params = ()
+    location_in_publication = "§4.7, §4.10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - " r"0.9\right)^{2} + 0.04} - 6"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        "A function with 1 simple root on the interval and 2 steep peaks to the right of that root, referred to in "
+        'the source as "humps".'
+    )
+    notes = (
+        (
+            "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

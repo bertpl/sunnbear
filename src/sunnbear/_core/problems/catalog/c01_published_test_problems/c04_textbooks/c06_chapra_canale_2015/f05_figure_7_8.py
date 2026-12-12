@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Fig. 7.8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Figure78(Formula):
@@ -22,15 +17,7 @@ class ChapraCanale2015Figure78(Formula):
 
     number = (1, 4, 6, 5)
     name = "Figure 7.8"
-    params = ()
-    location_in_publication = "Fig. 7.8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{3} - 10 \tmp{u} + 2",
-        interval="[-4, 4]",
-        summary="A cubic with all 3 of its simple roots on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class ChapraCanale2015Figure78(Formula):
         FormulaTestCase.value(params={}, x=-1.6, c=0.2, expected=-8.656000000000002),
         FormulaTestCase.interval_bounds(params={}, expected=(-4.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Figure78Presentation(FormulaPresentation, formula=ChapraCanale2015Figure78):
+    """This class declares what a reader sees of `ChapraCanale2015Figure78`."""
+
+    params = ()
+    location_in_publication = "Fig. 7.8"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{3} - 10 \tmp{u} + 2"
+    interval = "[-4, 4]"
+    summary = "A cubic with all 3 of its simple roots on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``73`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case73(Formula):
@@ -20,18 +15,7 @@ class RootsFortran2025Case73(Formula):
 
     number = (1, 3, 3, 24)
     name = "Case 73"
-    params = ()
-    location_in_publication = "root_tests.f90, case 73"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\left(\tmp{u} - 1\right) \tmp{u} \tmp{u} - 1",
-        interval="[0, 5]",
-        summary=(
-            "A cubic that stays between $-1.15$ and $-1$ from 1.47 to 0.47 below its 1 simple root, and rises steeply "
-            "above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class RootsFortran2025Case73(Formula):
         FormulaTestCase.value(params={}, x=1.5, c=0.125, expected=-1.046875),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case73Presentation(FormulaPresentation, formula=RootsFortran2025Case73):
+    """This class declares what a reader sees of `RootsFortran2025Case73`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 73"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\left(\tmp{u} - 1\right) \tmp{u} \tmp{u} - 1"
+    interval = "[0, 5]"
+    summary = (
+        "A cubic that stays between $-1.15$ and $-1$ from 1.47 to 0.47 below its 1 simple root, and rises steeply "
+        "above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

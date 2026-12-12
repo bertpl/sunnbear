@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -16,17 +17,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ParamRounding,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe, ParamRounding
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     chi_cdf,
     chi_cdf_complement,
@@ -46,41 +38,7 @@ class ChiCDF(Formula):
 
     number = (2, 11, 2, 9)
     name = "Chi CDF"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The degrees of freedom: next to the support's end $\fn{F}$ rises as $\x^{\param{k}}$; the rise lies "
-                r"near $\sqrt{\param{k}}$ and narrows relative to it as $\param{k}$ grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{\gamma(\param{k}/2, \x^2/2)}{\Gamma(\param{k}/2)}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The chi CDF, a rise from 0 to 1 with a Gaussian tail, which starts as a power of $\x$ and narrows around "
-            r"$\sqrt{\param{k}}$ as its degrees of freedom grow, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the chi distribution, written with the lower incomplete gamma function $\gamma$.",
-            CDF_DIFFERENCE_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"Named cases on the axis of $\param{k}$: the half-normal CDF at $\param{k} = 1$, the Rayleigh CDF at 2, "
-            r"and the Maxwell CDF at 3.",
-        ),
-        param_conditions=(r"$\param{k} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -155,3 +113,44 @@ class ChiCDF(Formula):
         ),  # the density at the root below 2^-1000
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChiCDFPresentation(FormulaPresentation, formula=ChiCDF):
+    """This class declares what a reader sees of `ChiCDF`."""
+
+    params = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The degrees of freedom: next to the support's end $\fn{F}$ rises as $\x^{\param{k}}$; the rise lies "
+                r"near $\sqrt{\param{k}}$ and narrows relative to it as $\param{k}$ grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{\gamma(\param{k}/2, \x^2/2)}{\Gamma(\param{k}/2)}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The chi CDF, a rise from 0 to 1 with a Gaussian tail, which starts as a power of $\x$ and narrows around "
+        r"$\sqrt{\param{k}}$ as its degrees of freedom grow, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the chi distribution, written with the lower incomplete gamma function $\gamma$.",
+        CDF_DIFFERENCE_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"Named cases on the axis of $\param{k}$: the half-normal CDF at $\param{k} = 1$, the Rayleigh CDF at 2, "
+        r"and the Maxwell CDF at 3.",
+    )
+    param_conditions = (r"$\param{k} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

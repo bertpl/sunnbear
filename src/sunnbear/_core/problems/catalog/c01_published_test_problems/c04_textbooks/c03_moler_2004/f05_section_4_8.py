@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§4.7, §4.8; Ex. 4.7, 4.10(a)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_j0
 
 
@@ -33,22 +26,7 @@ class Moler2004Section48(Formula):
 
     number = (1, 4, 3, 5)
     name = "Section 4.8"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§4.7, §4.8; Exercises 4.7, 4.10(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"J_{0}\left(\tmp{u}\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"The Bessel function $J_0$, an oscillation of decaying amplitude, with 10 simple roots on $[0, 10\pi]$ and"
-            r" 1 on each of the other intervals."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -185,3 +163,25 @@ class Moler2004Section48(Formula):
             params={"a": 0.0, "b": 31.4159265359, "c_scale": 10.0}, expected=(0.0, 31.4159265359)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section48Presentation(FormulaPresentation, formula=Moler2004Section48):
+    """This class declares what a reader sees of `Moler2004Section48`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§4.7, §4.8; Exercises 4.7, 4.10(a)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"J_{0}\left(\tmp{u}\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"The Bessel function $J_0$, an oscillation of decaying amplitude, with 10 simple roots on $[0, 10\pi]$ and"
+        r" 1 on each of the other intervals."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -25,6 +25,7 @@ import pytest
 
 import sunnbear
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.presentation import FormulaPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
 
@@ -35,7 +36,7 @@ from tests.problems.helpers import example_formulas  # noqa: F401
 @pytest.fixture
 def isolated_formula_registry(monkeypatch):
     """Give the test its own copy of the formula registry, so the formulas and categories that a test defines don't stay
-    registered after the test.
+    registered after the test. The presentations that a test defines don't stay registered either.
 
     The copy holds only sunnbear's own formulas. It leaves out the example formulas of
     `tests.problems.helpers.example_formulas`, so that a test is free to define formulas or subcategories under the
@@ -49,6 +50,11 @@ def isolated_formula_registry(monkeypatch):
     monkeypatch.setattr(FormulaRegistry, "_formulas_by_number", sunnbear_formulas)
     monkeypatch.setattr(FormulaRegistry, "_categories_by_number", dict(FormulaRegistry._categories_by_number))
     monkeypatch.setattr(FormulaRegistry, "_is_taxonomy_validated", False)
+    monkeypatch.setattr(
+        FormulaPresentationRegistry,
+        "_presentations_by_formula_cls",
+        dict(FormulaPresentationRegistry._presentations_by_formula_cls),
+    )
 
 
 @pytest.fixture

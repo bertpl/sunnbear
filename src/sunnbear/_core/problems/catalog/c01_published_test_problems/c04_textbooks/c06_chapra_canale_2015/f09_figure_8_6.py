@@ -5,13 +5,8 @@ The formula comes from the row with the key ``§8.4, (8.23), Fig. 8.6`` in the s
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Figure86(Formula):
@@ -31,25 +26,7 @@ class ChapraCanale2015Figure86(Formula):
 
     number = (1, 4, 6, 9)
     name = "Figure 8.6"
-    params = ()
-    location_in_publication = "§8.4, Eq. (8.23), Fig. 8.6"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 0.1 \c"),
-            (r"\tmp{\mathrm{Re}}", r"\frac{1.23 \cdot 40 \cdot 0.005}{1.79 \cdot 10^{-5}}"),
-        ),
-        expression=(
-            r"\tmp{u} - \frac{0.25}{\left(\log_{10}\left(\frac{1.5 \cdot 10^{-6}}{3.7 \cdot 0.005} "
-            r"+ \frac{2.51}{\tmp{\mathrm{Re}} \sqrt{\tmp{u}}}\right)\right)^2}"
-        ),
-        interval="[0.008, 0.08]",
-        summary=(
-            "The fixed-point form of the Colebrook equation for the friction factor, increasing and concave above a "
-            "double pole, with 1 simple root above that pole."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $f$, the friction factor.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -74,3 +51,28 @@ class ChapraCanale2015Figure86(Formula):
         FormulaTestCase.value(params={}, x=0.0296, c=0.18, expected=-0.021449364335113793),
         FormulaTestCase.interval_bounds(params={}, expected=(0.008, 0.08)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Figure86Presentation(FormulaPresentation, formula=ChapraCanale2015Figure86):
+    """This class declares what a reader sees of `ChapraCanale2015Figure86`."""
+
+    params = ()
+    location_in_publication = "§8.4, Eq. (8.23), Fig. 8.6"
+    definitions = (
+        (r"\tmp{u}", r"\x - 0.1 \c"),
+        (r"\tmp{\mathrm{Re}}", r"\frac{1.23 \cdot 40 \cdot 0.005}{1.79 \cdot 10^{-5}}"),
+    )
+    expression = (
+        r"\tmp{u} - \frac{0.25}{\left(\log_{10}\left(\frac{1.5 \cdot 10^{-6}}{3.7 \cdot 0.005} "
+        r"+ \frac{2.51}{\tmp{\mathrm{Re}} \sqrt{\tmp{u}}}\right)\right)^2}"
+    )
+    interval = "[0.008, 0.08]"
+    summary = (
+        "The fixed-point form of the Colebrook equation for the friction factor, increasing and concave above a "
+        "double pole, with 1 simple root above that pole."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $f$, the friction factor.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

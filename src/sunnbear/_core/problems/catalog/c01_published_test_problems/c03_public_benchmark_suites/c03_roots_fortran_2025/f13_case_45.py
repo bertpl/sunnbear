@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``45`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case45(Formula):
@@ -26,26 +19,7 @@ class RootsFortran2025Case45(Formula):
 
     number = (1, 3, 3, 13)
     name = "Case 45"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "root_tests.f90, case 45"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{\param{n} \tmp{u} - 1}{\left(\param{n} - 1\right) \tmp{u}}",
-        interval="[0.01, 1]",
-        summary=(
-            r"A hyperbola with 1 root close to the lower bound, steep there because of a pole $1/\param{n}$ below that "
-            r"root, and nearly flat over the upper half."
-        ),
-        notes=(
-            (
-                "The source takes this function from problem 11 of G. E. Alefeld, F. A. Potra and Yixun Shi, "
-                '"Algorithm 748: Enclosing Zeros of Continuous Functions", ACM Transactions on Mathematical Software '
-                r"21(3), 327–344 (1995), https://doi.org/10.1145/210089.210111. The article gives the function at "
-                r"$\param{n} = 20$ among other values; the value $\param{n} = 30$ is the source's own choice."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -67,3 +41,29 @@ class RootsFortran2025Case45(Formula):
         FormulaTestCase.value(params={"n": 30.0}, x=0.307, c=0.0, expected=0.9221610693024823),
         FormulaTestCase.interval_bounds(params={"n": 20.0}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case45Presentation(FormulaPresentation, formula=RootsFortran2025Case45):
+    """This class declares what a reader sees of `RootsFortran2025Case45`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "root_tests.f90, case 45"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{\param{n} \tmp{u} - 1}{\left(\param{n} - 1\right) \tmp{u}}"
+    interval = "[0.01, 1]"
+    summary = (
+        r"A hyperbola with 1 root close to the lower bound, steep there because of a pole $1/\param{n}$ below that "
+        r"root, and nearly flat over the upper half."
+    )
+    notes = (
+        (
+            "The source takes this function from problem 11 of G. E. Alefeld, F. A. Potra and Yixun Shi, "
+            '"Algorithm 748: Enclosing Zeros of Continuous Functions", ACM Transactions on Mathematical Software '
+            r"21(3), 327–344 (1995), https://doi.org/10.1145/210089.210111. The article gives the function at "
+            r"$\param{n} = 20$ among other values; the value $\param{n} = 30$ is the source's own choice."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 A change of formula f1.4.3.14 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedMoler2004Exercise43(Formula):
@@ -37,22 +32,7 @@ class ModifiedMoler2004Exercise43(Formula):
 
     number = (1, 99, 4, 3, 14)
     name = "Exercise 4.3"
-    params = ()
-    location_in_publication = "Exercise 4.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(17 \tmp{u} - 25\right) \left(16 \tmp{u} - 25\right) \left(3 \tmp{u} - 5\right)",
-        interval="[1, 2]",
-        summary="A cubic with 3 simple roots about 0.1 apart, between which the cubic stays within 0.33 of 0.",
-        notes=(
-            (
-                r"The expression equals the published function, $$816 \tmp{u}^{3} - 3835 \tmp{u}^{2} + "
-                r"6000 \tmp{u} - 3125,$$ without the cancellation that makes the published function "
-                "exactly 0 at many x-values next to each of its 3 roots."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -75,3 +55,25 @@ class ModifiedMoler2004Exercise43(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-108.46549999999998),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Exercise43Presentation(FormulaPresentation, formula=ModifiedMoler2004Exercise43):
+    """This class declares what a reader sees of `ModifiedMoler2004Exercise43`."""
+
+    params = ()
+    location_in_publication = "Exercise 4.3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(17 \tmp{u} - 25\right) \left(16 \tmp{u} - 25\right) \left(3 \tmp{u} - 5\right)"
+    interval = "[1, 2]"
+    summary = "A cubic with 3 simple roots about 0.1 apart, between which the cubic stays within 0.33 of 0."
+    notes = (
+        (
+            r"The expression equals the published function, $$816 \tmp{u}^{3} - 3835 \tmp{u}^{2} + "
+            r"6000 \tmp{u} - 3125,$$ without the cancellation that makes the published function "
+            "exactly 0 at many x-values next to each of its 3 roots."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

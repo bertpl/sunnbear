@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Table 7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class DowellJarratt1971Table7(Formula):
@@ -25,18 +18,7 @@ class DowellJarratt1971Table7(Formula):
 
     number = (1, 1, 1, 7)
     name = "Table 7"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{\param{n} \tmp{u} - 1}{\left(\param{n} - 1\right) \tmp{u}}",
-        interval="[0.01, 1]",
-        summary=(
-            r"A hyperbola, steepest at the lower bound because of a pole below that bound, with 1 root that nears the "
-            r"pole as $\param{n}$ grows."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -64,3 +46,21 @@ class DowellJarratt1971Table7(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.307, c=0.0, expected=0.8811932110406309),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1971Table7Presentation(FormulaPresentation, formula=DowellJarratt1971Table7):
+    """This class declares what a reader sees of `DowellJarratt1971Table7`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{\param{n} \tmp{u} - 1}{\left(\param{n} - 1\right) \tmp{u}}"
+    interval = "[0.01, 1]"
+    summary = (
+        r"A hyperbola, steepest at the lower bound because of a pole below that bound, with 1 root that nears the "
+        r"pole as $\param{n}$ grows."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

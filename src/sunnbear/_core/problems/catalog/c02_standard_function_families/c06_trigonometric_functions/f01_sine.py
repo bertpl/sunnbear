@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Sine(Formula):
@@ -36,14 +34,7 @@ class Sine(Formula):
 
     number = (2, 6, 1)
     name = "Sine"
-    params = (FormulaParam("b", latex_symbol="b"),)
-    presentation = FormulaPresentation(
-        expression=r"\sin\left(\frac{\pi}{2} \x - \c\right)",
-        interval=r"[-\param{b}, \param{b}]",
-        summary="The sine, from nearly a line on a narrow interval to many roots at equal distances on a wide one.",
-        param_conditions=(r"$\param{b} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)
+    param_names = ("b",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -89,3 +80,17 @@ class Sine(Formula):
         FormulaTestCase.invalid(params={"b": -1.0}),
         FormulaTestCase.interval_bounds(params={"b": 3.0}, expected=(-3.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SinePresentation(FormulaPresentation, formula=Sine):
+    """This class declares what a reader sees of `Sine`."""
+
+    params = (ParamPresentation("b", latex_symbol="b"),)
+    expression = r"\sin\left(\frac{\pi}{2} \x - \c\right)"
+    interval = r"[-\param{b}, \param{b}]"
+    summary = "The sine, from nearly a line on a narrow interval to many roots at equal distances on a wide one."
+    param_conditions = (r"$\param{b} > 0$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)

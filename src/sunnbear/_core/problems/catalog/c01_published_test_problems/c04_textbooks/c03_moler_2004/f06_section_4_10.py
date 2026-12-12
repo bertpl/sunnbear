@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§4.7, §4.10`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Moler2004Section410(Formula):
@@ -25,20 +20,7 @@ class Moler2004Section410(Formula):
 
     number = (1, 4, 3, 6)
     name = "Section 4.10"
-    params = ()
-    location_in_publication = "§4.7, §4.10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - 0.9\right)^{2} " r"+ 0.04} - 6"
-        ),
-        interval="[-1, 2]",
-        summary=(
-            "A function, negative at both bounds, with 2 steep peaks and 1 simple root on each side of the peaks, "
-            'referred to in the source as "humps".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +41,23 @@ class Moler2004Section410(Formula):
         FormulaTestCase.value(params={}, x=-0.1, c=0.75, expected=-4.92721024774247),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section410Presentation(FormulaPresentation, formula=Moler2004Section410):
+    """This class declares what a reader sees of `Moler2004Section410`."""
+
+    params = ()
+    location_in_publication = "§4.7, §4.10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\frac{1}{\left(\tmp{u} - 0.3\right)^{2} + 0.01} + \frac{1}{\left(\tmp{u} - 0.9\right)^{2} " r"+ 0.04} - 6"
+    )
+    interval = "[-1, 2]"
+    summary = (
+        "A function, negative at both bounds, with 2 steep peaks and 1 simple root on each side of the peaks, "
+        'referred to in the source as "humps".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

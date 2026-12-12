@@ -1,15 +1,7 @@
 """This formula is Wilkinson's second polynomial of degree ``n``, with ``c`` moving its zeros by a common factor."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ScalesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree, value_range_limit_latex
 
@@ -48,18 +40,7 @@ class SecondWilkinsonPolynomial(Formula):
 
     number = (2, 2, 10)
     name = "Second Wilkinson polynomial"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        expression=r"\prod_{k=1}^{\param{n}} \left(\x - 2^{-(k + \c)}\right)",
-        interval=interval_by_parity_latex(r"[2^{-(\param{n} + 1)}, 1]", r"[2^{-(\param{n} - 0.5)}, 1]"),
-        summary=(
-            "Wilkinson's second polynomial, with roots that lie closer together toward the lower bound, each half as "
-            "far from 0 as the one above it."
-        ),
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(r"$\param{n}$ is an integer from 2 to 40",),
-    )
-    effect_of_c = ScalesX()
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -118,3 +99,21 @@ class SecondWilkinsonPolynomial(Formula):
         FormulaTestCase.invalid(params={"n": 41.0}),  # degree above the highest one
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(2.0**-1.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SecondWilkinsonPolynomialPresentation(FormulaPresentation, formula=SecondWilkinsonPolynomial):
+    """This class declares what a reader sees of `SecondWilkinsonPolynomial`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    expression = r"\prod_{k=1}^{\param{n}} \left(\x - 2^{-(k + \c)}\right)"
+    interval = interval_by_parity_latex(r"[2^{-(\param{n} + 1)}, 1]", r"[2^{-(\param{n} - 0.5)}, 1]")
+    summary = (
+        "Wilkinson's second polynomial, with roots that lie closer together toward the lower bound, each half as "
+        "far from 0 as the one above it."
+    )
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (r"$\param{n}$ is an integer from 2 to 40",)
+    effect_of_c = ScalesX()

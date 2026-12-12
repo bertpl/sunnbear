@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ScalesX,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 
 class Cosine(Formula):
@@ -39,28 +37,7 @@ class Cosine(Formula):
 
     number = (2, 6, 2)
     name = "Cosine"
-    params = (
-        FormulaParam("d", latex_symbol="d", meaning=r"The distance from the maximum at 0 to the root, at $\c = 0$."),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\frac{\pi}{2} \x e^{-\c}"),
-            (r"\tmp{v}", r"\frac{\pi}{2} \param{d}"),
-        ),
-        expression=r"-2 \sin\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sin\left(\frac{\tmp{u} - \tmp{v}}{2}\right)",
-        interval="[0, 2]",
-        summary=(
-            r"The cosine minus a level, with 1 root on the interval; for a small $\param{d}$ the root lies close to "
-            r"a maximum of the cosine, where the root and its mirror image across the maximum come close to a double "
-            r"root."
-        ),
-        notes=(
-            r"The expression equals $$\cos(\tmp{u}) - \cos(\tmp{v}),$$ in a form that loses no precision to "
-            "cancellation next to the root.",
-        ),
-        param_conditions=(r"$0 < \param{d} \le 1$",),
-    )
-    effect_of_c = ScalesX()
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -108,3 +85,33 @@ class Cosine(Formula):
         FormulaTestCase.invalid(params={"d": 1.5}),
         FormulaTestCase.interval_bounds(params={"d": 0.25}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class CosinePresentation(FormulaPresentation, formula=Cosine):
+    """This class declares what a reader sees of `Cosine`."""
+
+    params = (
+        ParamPresentation(
+            "d", latex_symbol="d", meaning=r"The distance from the maximum at 0 to the root, at $\c = 0$."
+        ),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\frac{\pi}{2} \x e^{-\c}"),
+        (r"\tmp{v}", r"\frac{\pi}{2} \param{d}"),
+    )
+    expression = r"-2 \sin\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sin\left(\frac{\tmp{u} - \tmp{v}}{2}\right)"
+    interval = "[0, 2]"
+    summary = (
+        r"The cosine minus a level, with 1 root on the interval; for a small $\param{d}$ the root lies close to "
+        r"a maximum of the cosine, where the root and its mirror image across the maximum come close to a double "
+        r"root."
+    )
+    notes = (
+        r"The expression equals $$\cos(\tmp{u}) - \cos(\tmp{v}),$$ in a form that loses no precision to "
+        "cancellation next to the root.",
+    )
+    param_conditions = (r"$0 < \param{d} \le 1$",)
+    effect_of_c = ScalesX()

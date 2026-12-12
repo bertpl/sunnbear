@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.9`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Stage2013Section39(Formula):
@@ -21,23 +16,7 @@ class Stage2013Section39(Formula):
 
     number = (1, 2, 12, 6)
     name = "Section 3.9"
-    params = ()
-    location_in_publication = "§3.9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"|\tmp{u} - 2/3|^{0.2} & \text{if } \tmp{u} \le 2/3 \\ "
-            r"-|\tmp{u} - 2/3|^{0.2} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-10, 10]",
-        summary=(
-            r"The signed 5th root of $2/3 - \tmp{u}$, with an infinite slope at its root and a magnitude of 0.1 only "
-            r"$10^{-5}$ from that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -62,3 +41,26 @@ class Stage2013Section39(Formula):
         FormulaTestCase.value(params={}, x=5.0, c=0.0, expected=-1.3408012912084573),
         FormulaTestCase.interval_bounds(params={}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Stage2013Section39Presentation(FormulaPresentation, formula=Stage2013Section39):
+    """This class declares what a reader sees of `Stage2013Section39`."""
+
+    params = ()
+    location_in_publication = "§3.9"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"|\tmp{u} - 2/3|^{0.2} & \text{if } \tmp{u} \le 2/3 \\ "
+        r"-|\tmp{u} - 2/3|^{0.2} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-10, 10]"
+    summary = (
+        r"The signed 5th root of $2/3 - \tmp{u}$, with an infinite slope at its root and a magnitude of 0.1 only "
+        r"$10^{-5}$ from that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

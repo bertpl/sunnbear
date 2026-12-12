@@ -5,15 +5,8 @@ The formula comes from the row with the key ``11`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function11(Formula):
@@ -27,21 +20,7 @@ class Suhadolnik2012Function11(Formula):
 
     number = (1, 2, 11, 8)
     name = "Function 11"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\arctan{\left(\tmp{u} \right)} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "An arctangent with 1 root and a slope that falls from 0.29 at that root to below 0.02 at 5.5 above it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -72,3 +51,22 @@ class Suhadolnik2012Function11(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1.0, "b": 8.0, "c_scale": 10.0}, expected=(1.0, 8.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 9.0, "c_scale": 10.0}, expected=(0.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function11Presentation(FormulaPresentation, formula=Suhadolnik2012Function11):
+    """This class declares what a reader sees of `Suhadolnik2012Function11`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 11"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\arctan{\left(\tmp{u} \right)} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "An arctangent with 1 root and a slope that falls from 0.29 at that root to below 0.02 at 5.5 above it."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

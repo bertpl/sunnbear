@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DENSITY_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
@@ -18,16 +19,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import inverse_gamma_log_density, inverse_gamma_log_density_ratio
 
 from .helpers import half_line_recipes
@@ -42,47 +35,7 @@ class InverseGammaDensity(Formula):
 
     number = (2, 10, 2, 7)
     name = "Inverse gamma density"
-    params = (
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The shape: the power tail $\x^{-\param{alpha} - 1}$; the mode lies at $1 / (\param{alpha} + 1)$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\x^{-\param{alpha} - 1} e^{-1/\x}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"-(\param{alpha} + 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) + "
-                r"\frac{\tmp{u}}{\param{r} \tmp{y}}",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The inverse gamma density, a skewed bell that is flat at the support's end and has a power tail, shifted "
-            r"down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the inverse gamma distribution without its normalizing constant "
-            r"$1 / \Gamma(\param{alpha})$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"$\fn{p}$ is flat to all orders at the support's end: its value and all its derivatives tend to 0.",
-            r"Named case on the axis of $\param{alpha}$: the Lévy density at $\param{alpha} = 1/2$, up to a scale of "
-            r"$\x$.",
-        ),
-        param_conditions=(r"$\param{alpha} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -150,3 +103,50 @@ class InverseGammaDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": 0.001, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class InverseGammaDensityPresentation(FormulaPresentation, formula=InverseGammaDensity):
+    """This class declares what a reader sees of `InverseGammaDensity`."""
+
+    params = (
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The shape: the power tail $\x^{-\param{alpha} - 1}$; the mode lies at $1 / (\param{alpha} + 1)$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\x^{-\param{alpha} - 1} e^{-1/\x}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"-(\param{alpha} + 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) + "
+            r"\frac{\tmp{u}}{\param{r} \tmp{y}}",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The inverse gamma density, a skewed bell that is flat at the support's end and has a power tail, shifted "
+        r"down by its value at the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the inverse gamma distribution without its normalizing constant "
+        r"$1 / \Gamma(\param{alpha})$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"$\fn{p}$ is flat to all orders at the support's end: its value and all its derivatives tend to 0.",
+        r"Named case on the axis of $\param{alpha}$: the Lévy density at $\param{alpha} = 1/2$, up to a scale of "
+        r"$\x$.",
+    )
+    param_conditions = (r"$\param{alpha} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

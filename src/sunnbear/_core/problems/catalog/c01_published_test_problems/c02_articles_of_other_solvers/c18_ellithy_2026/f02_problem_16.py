@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``16`` and ``37`` in the survey of
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem16(Formula):
@@ -28,24 +21,7 @@ class Ellithy2026Problem16(Formula):
 
     number = (1, 2, 18, 2)
     name = "Problem 16"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("m", latex_symbol="m"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "dataset.json, problems 16 and 37"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\sin{\left(\param{k} \tmp{u} \right)} - \param{m} \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function that falls through 1 simple root with a slope of about $-\param{k}$, close to the steepest "
-            r"slope that the function reaches anywhere."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "m", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, m: float, a: float, b: float, c_scale: float) -> float:
@@ -90,3 +66,27 @@ class Ellithy2026Problem16(Formula):
             params={"k": 20.0, "m": 0.3, "a": 0.05, "b": 0.25, "c_scale": 0.1}, expected=(0.05, 0.25)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem16Presentation(FormulaPresentation, formula=Ellithy2026Problem16):
+    """This class declares what a reader sees of `Ellithy2026Problem16`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("m", latex_symbol="m"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "dataset.json, problems 16 and 37"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\sin{\left(\param{k} \tmp{u} \right)} - \param{m} \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function that falls through 1 simple root with a slope of about $-\param{k}$, close to the steepest "
+        r"slope that the function reaches anywhere."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -10,7 +10,7 @@ from .curve_shifts_per_unit_of_c import CurveShiftsPerUnitOfC
 #  EffectOfC
 # ==================================================================================================
 class EffectOfC(ABC):
-    """`EffectOfC` is a way in which a formula applies ``c``, as each formula declares in `Formula.effect_of_c`.
+    """`EffectOfC` is a way in which a formula applies ``c``, as `FormulaPresentation.effect_of_c` declares.
 
     The declaration states what the formula's code does; each subclass is 1 way. A formula that declares `ScalesX` or
     `ShiftsOrStretchesX` may also multiply the function's values by a positive factor ``g(c)``, which moves no root, as
@@ -39,7 +39,7 @@ class EffectOfC(ABC):
     def validate_against_param_names(self, param_names: tuple[str, ...]) -> None:
         """Check that the declaration names only parameters of the formula.
 
-        `Formula` calls this method when a concrete formula class is defined.
+        `FormulaPresentation` calls this method when a presentation class is defined.
 
         Raises:
             ValueError: In a subclass, if the declaration names a parameter that is not in `param_names`.

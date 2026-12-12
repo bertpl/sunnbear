@@ -3,13 +3,8 @@
 A change of formula f1.1.13.11 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGanchovskiEtAl2026FunctionF40(Formula):
@@ -27,24 +22,7 @@ class ModifiedGanchovskiEtAl2026FunctionF40(Formula):
 
     number = (1, 99, 1, 13, 11)
     name = "Function f40"
-    params = ()
-    location_in_publication = "Table 2, f40"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} 0 & \text{if } \tmp{u} = 0 \text{ or } \tmp{u} = \frac{2}{3} \\ "
-            r"\frac{1}{\tmp{u} - \frac{2}{3}} & \text{otherwise} \end{cases}"
-        ),
-        interval="[-11, 9]",
-        summary=r"A hyperbola that changes sign only at its pole, with the function's value set to 0 at $\x = 10 \c$.",
-        notes=(
-            (
-                r"The expression is 0 at the pole, $\tmp{u} = 2/3$ in float64, where the published "
-                "function divides by 0."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -69,3 +47,29 @@ class ModifiedGanchovskiEtAl2026FunctionF40(Formula):
         FormulaTestCase.value(params={}, x=0.6666666666666666, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGanchovskiEtAl2026FunctionF40Presentation(
+    FormulaPresentation, formula=ModifiedGanchovskiEtAl2026FunctionF40
+):
+    """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF40`."""
+
+    params = ()
+    location_in_publication = "Table 2, f40"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} 0 & \text{if } \tmp{u} = 0 \text{ or } \tmp{u} = \frac{2}{3} \\ "
+        r"\frac{1}{\tmp{u} - \frac{2}{3}} & \text{otherwise} \end{cases}"
+    )
+    interval = "[-11, 9]"
+    summary = r"A hyperbola that changes sign only at its pole, with the function's value set to 0 at $\x = 10 \c$."
+    notes = (
+        (
+            r"The expression is 0 at the pole, $\tmp{u} = 2/3$ in float64, where the published "
+            "function divides by 0."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

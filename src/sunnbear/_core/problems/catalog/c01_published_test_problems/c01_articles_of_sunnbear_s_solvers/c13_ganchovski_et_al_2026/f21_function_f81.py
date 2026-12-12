@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f81`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF81(Formula):
@@ -29,21 +24,7 @@ class GanchovskiEtAl2026FunctionF81(Formula):
 
     number = (1, 1, 13, 21)
     name = "Function f81"
-    params = ()
-    location_in_publication = "Table 2, f81"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
-            r"\\-1 & \text{otherwise} \end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A function negative only up to $\x = \c - 1$ and, above that point, oscillating ever faster toward it "
-            r'and touching 0 infinitely often, referred to in the source as "Warsaw".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -68,3 +49,24 @@ class GanchovskiEtAl2026FunctionF81(Formula):
         FormulaTestCase.value(params={}, x=-1.0, c=0.0, expected=-1.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF81Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF81):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF81`."""
+
+    params = ()
+    location_in_publication = "Table 2, f81"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
+        r"\\-1 & \text{otherwise} \end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A function negative only up to $\x = \c - 1$ and, above that point, oscillating ever faster toward it "
+        r'and touching 0 infinitely often, referred to in the source as "Warsaw".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

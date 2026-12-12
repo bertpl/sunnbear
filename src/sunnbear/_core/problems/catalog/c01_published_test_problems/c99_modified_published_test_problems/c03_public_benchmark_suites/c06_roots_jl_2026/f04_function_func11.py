@@ -5,13 +5,8 @@ A change of formula f1.3.6.4 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRootsJl2026FunctionFunc11(Formula):
@@ -34,29 +29,7 @@ class ModifiedRootsJl2026FunctionFunc11(Formula):
 
     number = (1, 99, 3, 6, 4)
     name = "Function func11"
-    params = ()
-    location_in_publication = "test_derivative_free.jl, func11"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{- \tmp{u}} - \cos{\left(\tmp{u} \right)}",
-        interval="[-2, 1]",
-        summary=(
-            "An exponential minus a cosine, steep toward the lower bound, with 1 root and a shallow minimum 0.59 above "
-            "that root."
-        ),
-        notes=(
-            (
-                "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-            (
-                "This changes what the test problem tests: the source finds every root in $[-2, 2]$, and "
-                "a solver on the modified interval finds only 1."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -76,3 +49,32 @@ class ModifiedRootsJl2026FunctionFunc11(Formula):
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=6.635409769426345),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRootsJl2026FunctionFunc11Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc11):
+    """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc11`."""
+
+    params = ()
+    location_in_publication = "test_derivative_free.jl, func11"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{- \tmp{u}} - \cos{\left(\tmp{u} \right)}"
+    interval = "[-2, 1]"
+    summary = (
+        "An exponential minus a cosine, steep toward the lower bound, with 1 root and a shallow minimum 0.59 above "
+        "that root."
+    )
+    notes = (
+        (
+            "The interval ends at 1, not at the published 2, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+        (
+            "This changes what the test problem tests: the source finds every root in $[-2, 2]$, and "
+            "a solver on the modified interval finds only 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

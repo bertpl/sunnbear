@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``§4.7#3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_j0
 
 
@@ -28,15 +21,7 @@ class Moler2004Section47Function3(Formula):
 
     number = (1, 4, 3, 8)
     name = "Section 4.7, function 3"
-    params = (FormulaParam("y", latex_symbol="y"),)
-    location_in_publication = "§4.7, function 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"J_{0}\left(\tmp{u}\right) - \param{y}",
-        interval="[0, 2]",
-        summary=r"A function with a maximum at $\x = \c$ and 1 simple root on the interval, 1.52 above that maximum.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("y",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, y: float) -> float:
@@ -57,3 +42,18 @@ class Moler2004Section47Function3(Formula):
         FormulaTestCase.value(params={"y": 0.5}, x=0.6, c=0.5, expected=0.49750156206604),
         FormulaTestCase.interval_bounds(params={"y": 0.5}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section47Function3Presentation(FormulaPresentation, formula=Moler2004Section47Function3):
+    """This class declares what a reader sees of `Moler2004Section47Function3`."""
+
+    params = (ParamPresentation("y", latex_symbol="y"),)
+    location_in_publication = "§4.7, function 3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"J_{0}\left(\tmp{u}\right) - \param{y}"
+    interval = "[0, 2]"
+    summary = r"A function with a maximum at $\x = \c$ and 1 simple root on the interval, 1.52 above that maximum."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

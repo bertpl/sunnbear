@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f2`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Galdino2011FunctionF2(Formula):
@@ -24,18 +19,7 @@ class Galdino2011FunctionF2(Formula):
 
     number = (1, 2, 9, 2)
     name = "Function f2"
-    params = ()
-    location_in_publication = "Table IV, f2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 4\right)^{5} \ln{\left(\tmp{u} \right)}",
-        interval="[3.5, 4.5]",
-        summary=(
-            r"A 5th power times a slowly varying logarithm, with a root of multiplicity 5 and values below $1.5 \cdot "
-            r"10^{-5}$ in magnitude within 0.1 of that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Galdino2011FunctionF2(Formula):
         FormulaTestCase.value(params={}, x=3.8, c=0.25, expected=-0.02337874657447599),
         FormulaTestCase.interval_bounds(params={}, expected=(3.5, 4.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Galdino2011FunctionF2Presentation(FormulaPresentation, formula=Galdino2011FunctionF2):
+    """This class declares what a reader sees of `Galdino2011FunctionF2`."""
+
+    params = ()
+    location_in_publication = "Table IV, f2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 4\right)^{5} \ln{\left(\tmp{u} \right)}"
+    interval = "[3.5, 4.5]"
+    summary = (
+        r"A 5th power times a slowly varying logarithm, with a root of multiplicity 5 and values below $1.5 \cdot "
+        r"10^{-5}$ in magnitude within 0.1 of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

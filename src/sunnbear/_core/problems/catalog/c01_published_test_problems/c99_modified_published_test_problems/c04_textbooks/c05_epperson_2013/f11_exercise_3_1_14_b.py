@@ -3,13 +3,8 @@
 A change of formula f1.4.5.11 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Exercise3114B(Formula):
@@ -28,23 +23,7 @@ class ModifiedEpperson2013Exercise3114B(Formula):
 
     number = (1, 99, 4, 5, 11)
     name = "Exercise 3.1-14(b)"
-    params = ()
-    location_in_publication = "Exercise 3.1-14(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} 0 & \text{if } \tmp{u} = 1 \\ \frac{1}{\tmp{u} - 1} & \text{otherwise} " r"\end{cases}"
-        ),
-        interval="[0, 3]",
-        summary=r"A hyperbola that changes sign only at the pole, jumping from $-\infty$ to $+\infty$.",
-        notes=(
-            (
-                r"The expression is 0 at the pole, $\tmp{u} = 1$ in float64, where the published function "
-                "divides by 0."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -68,3 +47,24 @@ class ModifiedEpperson2013Exercise3114B(Formula):
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Exercise3114BPresentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise3114B):
+    """This class declares what a reader sees of `ModifiedEpperson2013Exercise3114B`."""
+
+    params = ()
+    location_in_publication = "Exercise 3.1-14(b)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\begin{cases} 0 & \text{if } \tmp{u} = 1 \\ \frac{1}{\tmp{u} - 1} & \text{otherwise} " r"\end{cases}"
+    interval = "[0, 3]"
+    summary = r"A hyperbola that changes sign only at the pole, jumping from $-\infty$ to $+\infty$."
+    notes = (
+        (
+            r"The expression is 0 at the pole, $\tmp{u} = 1$ in float64, where the published function "
+            "divides by 0."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
     CHEBYSHEV_LEGENDRE_RECIPE,
@@ -43,21 +37,7 @@ class ChebyshevSecondKindPolynomial(Formula):
 
     number = (2, 2, 2)
     name = "Chebyshev polynomial (2nd kind)"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),),
-        expression=r"U_{\param{n}}(\tmp{y})",
-        interval=interval_by_parity_latex(
-            "[-1, 1]", r"\left[-\cos\left(\frac{1.5 \pi}{\param{n} + 1}\right), 1\right]"
-        ),
-        summary=(
-            r"The Chebyshev polynomial of the second kind, whose amplitude grows with the distance from $\x = \c / "
-            r"\param{n}^2$."
-        ),
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(r"$\param{n}$ is an integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -110,3 +90,22 @@ class ChebyshevSecondKindPolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-math.cos(0.3 * math.pi), 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChebyshevSecondKindPolynomialPresentation(FormulaPresentation, formula=ChebyshevSecondKindPolynomial):
+    """This class declares what a reader sees of `ChebyshevSecondKindPolynomial`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = r"U_{\param{n}}(\tmp{y})"
+    interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{1.5 \pi}{\param{n} + 1}\right), 1\right]")
+    summary = (
+        r"The Chebyshev polynomial of the second kind, whose amplitude grows with the distance from $\x = \c / "
+        r"\param{n}^2$."
+    )
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

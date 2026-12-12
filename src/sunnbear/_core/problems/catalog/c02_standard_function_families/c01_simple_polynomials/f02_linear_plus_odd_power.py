@@ -1,13 +1,7 @@
 """This formula is a line plus an odd power, ``m*x + (1 - m)*x^p + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_power, power_axis, slope_recipes
 
@@ -37,17 +31,7 @@ class LinearPlusOddPower(Formula):
 
     number = (2, 1, 2)
     name = "Linear plus odd power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("m", latex_symbol="m", meaning=r"The slope at $\x = 0$."),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\param{m} \x + (1 - \param{m}) \x^{\param{p}} + \c",
-        interval="[-1, 1]",
-        summary=r"A line combined with an odd power, with 1 root or, for a negative $\param{m}$, up to 3.",
-        param_conditions=(r"$\param{p}$ is an odd integer of at least 3",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "m")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, m: float) -> float:
@@ -76,3 +60,20 @@ class LinearPlusOddPower(Formula):
         FormulaTestCase.invalid(params={"p": 1.0, "m": 0.5}),  # power below the lowest one
         FormulaTestCase.interval_bounds(params={"p": 3.0, "m": 0.5}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LinearPlusOddPowerPresentation(FormulaPresentation, formula=LinearPlusOddPower):
+    """This class declares what a reader sees of `LinearPlusOddPower`."""
+
+    params = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("m", latex_symbol="m", meaning=r"The slope at $\x = 0$."),
+    )
+    expression = r"\param{m} \x + (1 - \param{m}) \x^{\param{p}} + \c"
+    interval = "[-1, 1]"
+    summary = r"A line combined with an odd power, with 1 root or, for a negative $\param{m}$, up to 3."
+    param_conditions = (r"$\param{p}$ is an odd integer of at least 3",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

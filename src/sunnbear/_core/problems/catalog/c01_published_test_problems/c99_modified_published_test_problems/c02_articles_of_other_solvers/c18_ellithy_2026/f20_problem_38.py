@@ -3,13 +3,8 @@
 A change of formula f1.2.18.20 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEllithy2026Problem38(Formula):
@@ -29,24 +24,7 @@ class ModifiedEllithy2026Problem38(Formula):
 
     number = (1, 99, 2, 18, 20)
     name = "Problem 38"
-    params = ()
-    location_in_publication = "dataset.json, problem 38"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{4} + 2 \tmp{u}^{3} - 13 \tmp{u}^{2} - 14 \tmp{u} + 24",
-        interval="[-3, 0.96]",
-        summary=(
-            r"The quartic $(\tmp{u} + 4)(\tmp{u} + 2)(\tmp{u} - 1)(\tmp{u} - 3)$ written out as a polynomial, with 1 of"
-            r" its 4 roots on the interval."
-        ),
-        notes=(
-            (
-                "The interval ends at 0.96, not at the published 1, which is a root, so that the function "
-                "is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -66,3 +44,24 @@ class ModifiedEllithy2026Problem38(Formula):
         FormulaTestCase.value(params={}, x=-1.812, c=0.099, expected=-21.194394966384),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 0.96)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEllithy2026Problem38Presentation(FormulaPresentation, formula=ModifiedEllithy2026Problem38):
+    """This class declares what a reader sees of `ModifiedEllithy2026Problem38`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 38"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{4} + 2 \tmp{u}^{3} - 13 \tmp{u}^{2} - 14 \tmp{u} + 24"
+    interval = "[-3, 0.96]"
+    summary = (
+        r"The quartic $(\tmp{u} + 4)(\tmp{u} + 2)(\tmp{u} - 1)(\tmp{u} - 3)$ written out as a polynomial, with 1 of"
+        r" its 4 roots on the interval."
+    )
+    notes = (
+        ("The interval ends at 0.96, not at the published 1, which is a root, so that the function is not 0 there."),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

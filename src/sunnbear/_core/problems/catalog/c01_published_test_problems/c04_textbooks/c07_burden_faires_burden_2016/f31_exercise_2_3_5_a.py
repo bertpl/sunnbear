@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.3-5(a); 2.6-1(a)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise235A(Formula):
@@ -22,15 +17,7 @@ class BurdenFairesBurden2016Exercise235A(Formula):
 
     number = (1, 4, 7, 31)
     name = "Exercise 2.3-5(a)"
-    params = ()
-    location_in_publication = "Exercises 2.3-5(a), 2.6-1(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 2 \tmp{u}^{2} - 5",
-        interval="[1, 4]",
-        summary="A cubic with only 1 real root and a shallow local minimum 1.36 below that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class BurdenFairesBurden2016Exercise235A(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=-6.124125),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise235APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise235A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise235A`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.3-5(a), 2.6-1(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 2 \tmp{u}^{2} - 5"
+    interval = "[1, 4]"
+    summary = "A cubic with only 1 real root and a shallow local minimum 1.36 below that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

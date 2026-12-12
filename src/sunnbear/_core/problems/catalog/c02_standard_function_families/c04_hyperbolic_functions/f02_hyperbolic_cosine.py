@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class HyperbolicCosine(Formula):
@@ -35,25 +33,7 @@ class HyperbolicCosine(Formula):
 
     number = (2, 4, 2)
     name = "Hyperbolic cosine"
-    params = (FormulaParam("b", latex_symbol="b"),)
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{v}", r"\frac{\param{b}}{2}"),
-        ),
-        expression=r"2 \sinh\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sinh\left(\frac{\tmp{u} - \tmp{v}}{2}\right)",
-        interval=r"[0, \param{b}]",
-        summary=(
-            r"The hyperbolic cosine, with its minimum at $\x = \c$ and 1 root on the interval, half the interval's "
-            r"width above that minimum."
-        ),
-        notes=(
-            r"The expression equals $$\cosh(\x - \c) - \cosh\left(\frac{\param{b}}{2}\right),$$ in a form that "
-            "loses no precision to cancellation next to the root.",
-        ),
-        param_conditions=(r"$\param{b} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("b",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -97,3 +77,28 @@ class HyperbolicCosine(Formula):
         FormulaTestCase.invalid(params={"b": -1.0}),
         FormulaTestCase.interval_bounds(params={"b": 2.0}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HyperbolicCosinePresentation(FormulaPresentation, formula=HyperbolicCosine):
+    """This class declares what a reader sees of `HyperbolicCosine`."""
+
+    params = (ParamPresentation("b", latex_symbol="b"),)
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{v}", r"\frac{\param{b}}{2}"),
+    )
+    expression = r"2 \sinh\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sinh\left(\frac{\tmp{u} - \tmp{v}}{2}\right)"
+    interval = r"[0, \param{b}]"
+    summary = (
+        r"The hyperbolic cosine, with its minimum at $\x = \c$ and 1 root on the interval, half the interval's "
+        r"width above that minimum."
+    )
+    notes = (
+        r"The expression equals $$\cosh(\x - \c) - \cosh\left(\frac{\param{b}}{2}\right),$$ in a form that "
+        "loses no precision to cancellation next to the root.",
+    )
+    param_conditions = (r"$\param{b} > 0$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

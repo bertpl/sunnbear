@@ -5,15 +5,8 @@ A change of formula f1.2.18.5 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedEllithy2026Problem20(Formula):
@@ -38,24 +31,7 @@ class ModifiedEllithy2026Problem20(Formula):
 
     number = (1, 99, 2, 18, 5)
     name = "Problem 20"
-    params = (FormulaParam("k", latex_symbol="k"),)
-    location_in_publication = "dataset.json, problems 20 and 39"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}^{2}} - e^{\param{k} \tmp{u}}",
-        interval="[0.02, 2]",
-        summary=(
-            r"A function negative between its roots $\x = \c$ and $\x = \c + \param{k}$, with only the second"
-            r" root on the interval."
-        ),
-        notes=(
-            (
-                "The interval starts at 0.02, not at the published 0, which is a root, so that the "
-                "function is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("k",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float) -> float:
@@ -75,3 +51,24 @@ class ModifiedEllithy2026Problem20(Formula):
         FormulaTestCase.value(params={"k": 1.2}, x=0.614, c=0.495, expected=-0.1392373368444251),
         FormulaTestCase.interval_bounds(params={"k": 1.2}, expected=(0.02, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEllithy2026Problem20Presentation(FormulaPresentation, formula=ModifiedEllithy2026Problem20):
+    """This class declares what a reader sees of `ModifiedEllithy2026Problem20`."""
+
+    params = (ParamPresentation("k", latex_symbol="k"),)
+    location_in_publication = "dataset.json, problems 20 and 39"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}^{2}} - e^{\param{k} \tmp{u}}"
+    interval = "[0.02, 2]"
+    summary = (
+        r"A function negative between its roots $\x = \c$ and $\x = \c + \param{k}$, with only the second"
+        r" root on the interval."
+    )
+    notes = (
+        ("The interval starts at 0.02, not at the published 0, which is a root, so that the function is not 0 there."),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

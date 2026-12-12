@@ -6,18 +6,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import laplace_cdf_difference, laplace_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
@@ -33,33 +29,7 @@ class LaplaceCDF(Formula):
 
     number = (2, 11, 1, 5)
     name = "Laplace CDF"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\begin{cases} e^{\x} / 2 & \x \le 0 \\ 1 - e^{-\x} / 2 & \x > 0 \end{cases}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The Laplace CDF, 2 exponential pieces that rise from 0 to 1 and meet at the median with a kink in their "
-            r"curvature, shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the standard Laplace distribution.",
-            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the difference is computed as "
-            r"$e^{\param{r}} (e^{\tmp{u}} - 1) / 2$, or its mirror image right of 0, which keeps full precision next "
-            r"to the root.",
-            r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
-            r"parts on either side of 0.",
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DISTRIBUTION_NOTE,
-            r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
-            r"with $|\param{r}|$.",
-        ),
-        param_conditions=CDF_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -105,3 +75,36 @@ class LaplaceCDF(Formula):
         FormulaTestCase.invalid(params={"r": -700.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
+    """This class declares what a reader sees of `LaplaceCDF`."""
+
+    params = ROOT_AND_DISTANCE_PARAMS
+    definitions = (
+        (r"\fn{F}(\x)", r"\begin{cases} e^{\x} / 2 & \x \le 0 \\ 1 - e^{-\x} / 2 & \x > 0 \end{cases}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The Laplace CDF, 2 exponential pieces that rise from 0 to 1 and meet at the median with a kink in their "
+        r"curvature, shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the standard Laplace distribution.",
+        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the difference is computed as "
+        r"$e^{\param{r}} (e^{\tmp{u}} - 1) / 2$, or its mirror image right of 0, which keeps full precision next "
+        r"to the root.",
+        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
+        r"parts on either side of 0.",
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DISTRIBUTION_NOTE,
+        r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
+        r"with $|\param{r}|$.",
+    )
+    param_conditions = CDF_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

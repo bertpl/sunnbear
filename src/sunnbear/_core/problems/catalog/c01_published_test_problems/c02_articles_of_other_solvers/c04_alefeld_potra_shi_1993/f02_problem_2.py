@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``T5.1-2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1993Problem2(Formula):
@@ -25,22 +18,7 @@ class AlefeldPotraShi1993Problem2(Formula):
 
     number = (1, 2, 4, 2)
     name = "Problem 2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 5.1, problem 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"- 2 \sum_{i=1}^{20} \frac{\left(2 i - 5\right)^{2}}{\left(\tmp{u} - i^{2}\right)^{3}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A sum of poles of order 3, with 1 simple root on each published interval, which has a pole just outside "
-            "each bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -252,3 +230,25 @@ class AlefeldPotraShi1993Problem2(Formula):
             params={"a": 361.000000001, "b": 399.999999999, "c_scale": 100.0}, expected=(361.000000001, 399.999999999)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1993Problem2Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem2):
+    """This class declares what a reader sees of `AlefeldPotraShi1993Problem2`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 5.1, problem 2"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"- 2 \sum_{i=1}^{20} \frac{\left(2 i - 5\right)^{2}}{\left(\tmp{u} - i^{2}\right)^{3}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A sum of poles of order 3, with 1 simple root on each published interval, which has a pole just outside "
+        "each bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

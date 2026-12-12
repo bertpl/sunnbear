@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``22`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem22(Formula):
@@ -20,18 +15,7 @@ class Ellithy2026Problem22(Formula):
 
     number = (1, 2, 18, 7)
     name = "Problem 22"
-    params = ()
-    location_in_publication = "dataset.json, problem 22"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 3 \tmp{u}^{2} - 4 \tmp{u} + 13",
-        interval="[-3, -2]",
-        summary=(
-            "A cubic with 1 root on the interval and 2 more roots, 0.34 apart, around a local minimum that lies 4.6 "
-            "above the first root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Ellithy2026Problem22(Formula):
         FormulaTestCase.value(params={}, x=-2.7, c=0.25, expected=-26.979875000000007),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, -2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem22Presentation(FormulaPresentation, formula=Ellithy2026Problem22):
+    """This class declares what a reader sees of `Ellithy2026Problem22`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 22"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 3 \tmp{u}^{2} - 4 \tmp{u} + 13"
+    interval = "[-3, -2]"
+    summary = (
+        "A cubic with 1 root on the interval and 2 more roots, 0.34 apart, around a local minimum that lies 4.6 "
+        "above the first root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

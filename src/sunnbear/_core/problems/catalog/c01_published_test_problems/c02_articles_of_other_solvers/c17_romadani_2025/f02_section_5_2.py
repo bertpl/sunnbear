@@ -5,13 +5,8 @@ The formula comes from the row with the key ``5.2`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Romadani2025Section52(Formula):
@@ -27,15 +22,7 @@ class Romadani2025Section52(Formula):
 
     number = (1, 2, 17, 2)
     name = "Section 5.2"
-    params = ()
-    location_in_publication = "Section 5.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)} - \cos^{3}{\left(2 \tmp{u} \right)}",
-        interval="[2.5, 3]",
-        summary="A function with 1 simple root near an inflection point, where the function is steepest.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +43,18 @@ class Romadani2025Section52(Formula):
         FormulaTestCase.value(params={}, x=2.65, c=0.125, expected=0.5419169962034848),
         FormulaTestCase.interval_bounds(params={}, expected=(2.5, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Romadani2025Section52Presentation(FormulaPresentation, formula=Romadani2025Section52):
+    """This class declares what a reader sees of `Romadani2025Section52`."""
+
+    params = ()
+    location_in_publication = "Section 5.2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)} - \cos^{3}{\left(2 \tmp{u} \right)}"
+    interval = "[2.5, 3]"
+    summary = "A function with 1 simple root near an inflection point, where the function is steepest."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

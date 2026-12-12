@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 5.18`` in the survey of publ
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem518(Formula):
@@ -34,35 +27,7 @@ class ChapraCanale2015Problem518(Formula):
 
     number = (1, 4, 6, 23)
     name = "Problem 5.18"
-    params = (
-        FormulaParam(
-            "osf",
-            latex_symbol="o_{sf}",
-            meaning=(
-                r"The saturation concentration of dissolved oxygen, in mg/L; the larger $\param{osf}$, the closer the "
-                "root lies to the lower bound."
-            ),
-        ),
-    )
-    location_in_publication = "Prob. 5.18"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 100 \c"),
-            (r"\tmp{T_a}", r"\tmp{u} + 273.15"),
-        ),
-        expression=(
-            r"\ln(\param{osf}) - \left(-139.34411 + \frac{1.575701 \cdot 10^{5}}{\tmp{T_a}} "
-            r"- \frac{6.642308 \cdot 10^{7}}{\tmp{T_a}^2} + \frac{1.243800 \cdot 10^{10}}{\tmp{T_a}^3} "
-            r"- \frac{8.621949 \cdot 10^{11}}{\tmp{T_a}^4}\right)"
-        ),
-        interval="[0, 40]",
-        summary=(
-            r"An increasing function of the temperature, with 1 simple root, where freshwater's saturation "
-            r"concentration of dissolved oxygen is $\param{osf}$."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $T$, the temperature, in °C.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ("osf",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, osf: float) -> float:
@@ -89,3 +54,38 @@ class ChapraCanale2015Problem518(Formula):
         FormulaTestCase.value(params={"osf": 12.0}, x=28.0, c=0.0, expected=0.42722761470085036),
         FormulaTestCase.interval_bounds(params={"osf": 8.0}, expected=(0.0, 40.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem518Presentation(FormulaPresentation, formula=ChapraCanale2015Problem518):
+    """This class declares what a reader sees of `ChapraCanale2015Problem518`."""
+
+    params = (
+        ParamPresentation(
+            "osf",
+            latex_symbol="o_{sf}",
+            meaning=(
+                r"The saturation concentration of dissolved oxygen, in mg/L; the larger $\param{osf}$, the closer the "
+                "root lies to the lower bound."
+            ),
+        ),
+    )
+    location_in_publication = "Prob. 5.18"
+    definitions = (
+        (r"\tmp{u}", r"\x - 100 \c"),
+        (r"\tmp{T_a}", r"\tmp{u} + 273.15"),
+    )
+    expression = (
+        r"\ln(\param{osf}) - \left(-139.34411 + \frac{1.575701 \cdot 10^{5}}{\tmp{T_a}} "
+        r"- \frac{6.642308 \cdot 10^{7}}{\tmp{T_a}^2} + \frac{1.243800 \cdot 10^{10}}{\tmp{T_a}^3} "
+        r"- \frac{8.621949 \cdot 10^{11}}{\tmp{T_a}^4}\right)"
+    )
+    interval = "[0, 40]"
+    summary = (
+        r"An increasing function of the temperature, with 1 simple root, where freshwater's saturation "
+        r"concentration of dissolved oxygen is $\param{osf}$."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $T$, the temperature, in °C.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

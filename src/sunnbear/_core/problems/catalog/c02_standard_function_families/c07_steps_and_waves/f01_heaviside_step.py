@@ -2,15 +2,13 @@
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class HeavisideStep(Formula):
@@ -36,25 +34,7 @@ class HeavisideStep(Formula):
 
     number = (2, 7, 1)
     name = "Heaviside step"
-    params = (
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=r"The distance of the lower level below 0; the upper level lies at $1 - \param{d}$.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=(
-            r"\begin{cases} "
-            r"1 - \param{d} & \text{if } \x > \c \\ "
-            r"-\param{d} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary="The Heaviside step, which changes sign at the step, where it has no root, between 2 levels.",
-        param_conditions=(r"$0 < \param{d} \le \frac{1}{2}$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -93,3 +73,28 @@ class HeavisideStep(Formula):
         FormulaTestCase.invalid(params={"d": 0.75}),
         FormulaTestCase.interval_bounds(params={"d": 0.25}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HeavisideStepPresentation(FormulaPresentation, formula=HeavisideStep):
+    """This class declares what a reader sees of `HeavisideStep`."""
+
+    params = (
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The distance of the lower level below 0; the upper level lies at $1 - \param{d}$.",
+        ),
+    )
+    expression = (
+        r"\begin{cases} "
+        r"1 - \param{d} & \text{if } \x > \c \\ "
+        r"-\param{d} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = "The Heaviside step, which changes sign at the step, where it has no root, between 2 levels."
+    param_conditions = (r"$0 < \param{d} \le \frac{1}{2}$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

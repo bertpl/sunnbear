@@ -5,13 +5,8 @@ The formula comes from the row with the key ``43`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case43(Formula):
@@ -23,18 +18,7 @@ class RootsFortran2025Case43(Formula):
 
     number = (1, 3, 3, 11)
     name = "Case 43"
-    params = ()
-    location_in_publication = "root_tests.f90, case 43"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"3 \tmp{u} \sin{\left(\tmp{u} \cdot 20 \right)} \cos{\left(\tmp{u} \right)} + \tmp{u} - 2",
-        interval="[0, 0.7]",
-        summary=(
-            "An oscillation of growing amplitude around a rising line, with only negative local extrema below its 1 "
-            "root, which lies close to the upper bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class RootsFortran2025Case43(Formula):
         FormulaTestCase.value(params={}, x=0.21, c=0.175, expected=-1.8973985698607856),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 0.7)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case43Presentation(FormulaPresentation, formula=RootsFortran2025Case43):
+    """This class declares what a reader sees of `RootsFortran2025Case43`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 43"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"3 \tmp{u} \sin{\left(\tmp{u} \cdot 20 \right)} \cos{\left(\tmp{u} \right)} + \tmp{u} - 2"
+    interval = "[0, 0.7]"
+    summary = (
+        "An oscillation of growing amplitude around a rising line, with only negative local extrema below its 1 "
+        "root, which lies close to the upper bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

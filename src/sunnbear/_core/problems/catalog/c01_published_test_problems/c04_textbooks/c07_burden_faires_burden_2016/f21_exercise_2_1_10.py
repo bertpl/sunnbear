@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-10`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2110(Formula):
@@ -24,18 +19,7 @@ class BurdenFairesBurden2016Exercise2110(Formula):
 
     number = (1, 4, 7, 21)
     name = "Exercise 2.1-10"
-    params = ()
-    location_in_publication = "Exercise 2.1-10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} - 1 - e^{1 - \tmp{u}^{2}}",
-        interval="[-2, 0]",
-        summary=(
-            r"A function symmetric about its minimum at $\x = \c$ and decreasing through 1 simple root on the "
-            r"interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class BurdenFairesBurden2016Exercise2110(Formula):
         FormulaTestCase.value(params={}, x=-1.4, c=0.5, expected=2.5364654562369426),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2110Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2110):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2110`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.1-10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} - 1 - e^{1 - \tmp{u}^{2}}"
+    interval = "[-2, 0]"
+    summary = (
+        r"A function symmetric about its minimum at $\x = \c$ and decreasing through 1 simple root on the "
+        r"interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

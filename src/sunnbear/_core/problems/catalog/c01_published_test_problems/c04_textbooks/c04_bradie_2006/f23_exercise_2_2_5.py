@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.2-5; 2.4-4; 2.5-6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise225(Formula):
@@ -22,17 +17,7 @@ class Bradie2006Exercise225(Formula):
 
     number = (1, 4, 4, 23)
     name = "Exercise 2.2-5"
-    params = ()
-    location_in_publication = "Exercises 2.2-5, 2.4-4, 2.5-6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{7} - 3",
-        interval="[1, 2]",
-        summary=(
-            "A convex function with 1 simple root on the interval, steep above that root and much flatter below it."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,18 @@ class Bradie2006Exercise225(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-1.5928995773437495),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise225Presentation(FormulaPresentation, formula=Bradie2006Exercise225):
+    """This class declares what a reader sees of `Bradie2006Exercise225`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.2-5, 2.4-4, 2.5-6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{7} - 3"
+    interval = "[1, 2]"
+    summary = "A convex function with 1 simple root on the interval, steep above that root and much flatter below it."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

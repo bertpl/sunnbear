@@ -3,15 +3,8 @@
 A change of formula f1.2.4.2 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedAlefeldPotraShi1993Problem2(Formula):
@@ -38,34 +31,7 @@ class ModifiedAlefeldPotraShi1993Problem2(Formula):
 
     number = (1, 99, 2, 4, 2)
     name = "Problem 2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 5.1, problem 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"- 2 \sum_{i=1}^{20} \frac{\left(2 i - 5\right)^{2}}{\left(\tmp{u} - i^{2}\right)^{3}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A sum of poles of order 3, with 1 simple root on each published interval and a pole just outside each "
-            "bound."
-        ),
-        notes=(
-            (
-                "Each bound lies 1% of the published interval's width from its pole, rounded to 1 "
-                "significant digit, not $10^{-9}$ from it as published: a shift along x by more than "
-                "$10^{-9}$ would move a published bound across its pole."
-            ),
-            (
-                "This changes what the test problem tests: the modified intervals leave out the steepest "
-                r"part of the function next to each pole, as $|f|$ is at least about $2 \cdot 10^{27}$ at "
-                r"the published bounds and at most about $7 \cdot 10^{5}$ at the modified ones."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -206,3 +172,36 @@ class ModifiedAlefeldPotraShi1993Problem2(Formula):
         FormulaTestCase.interval_bounds(params={"a": 324.4, "b": 360.6, "c_scale": 100.0}, expected=(324.4, 360.6)),
         FormulaTestCase.interval_bounds(params={"a": 361.4, "b": 399.6, "c_scale": 100.0}, expected=(361.4, 399.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedAlefeldPotraShi1993Problem2Presentation(FormulaPresentation, formula=ModifiedAlefeldPotraShi1993Problem2):
+    """This class declares what a reader sees of `ModifiedAlefeldPotraShi1993Problem2`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 5.1, problem 2"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"- 2 \sum_{i=1}^{20} \frac{\left(2 i - 5\right)^{2}}{\left(\tmp{u} - i^{2}\right)^{3}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A sum of poles of order 3, with 1 simple root on each published interval and a pole just outside each bound."
+    )
+    notes = (
+        (
+            "Each bound lies 1% of the published interval's width from its pole, rounded to 1 "
+            "significant digit, not $10^{-9}$ from it as published: a shift along x by more than "
+            "$10^{-9}$ would move a published bound across its pole."
+        ),
+        (
+            "This changes what the test problem tests: the modified intervals leave out the steepest "
+            r"part of the function next to each pole, as $|f|$ is at least about $2 \cdot 10^{27}$ at "
+            r"the published bounds and at most about $7 \cdot 10^{5}$ at the modified ones."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

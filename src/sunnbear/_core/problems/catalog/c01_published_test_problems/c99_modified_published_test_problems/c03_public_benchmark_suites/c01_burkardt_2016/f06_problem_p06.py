@@ -5,13 +5,8 @@ A change of formula f1.3.1.6 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurkardt2016ProblemP06(Formula):
@@ -39,35 +34,7 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     number = (1, 99, 3, 1, 6)
     name = "Problem p06"
-    params = ()
-    location_in_publication = "Problem p06"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
-            r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 \tmp{u}\right)^{3}} "
-            r"& \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0.08, 20]",
-        summary=(
-            r"A function with a simple root and, below that root, a narrow dip to about $-3.7 \cdot 10^{4}$, a second "
-            r"root, and a pole of order 3 at $\x = 10 \c$."
-        ),
-        notes=(
-            (
-                "The interval starts at 0.08, not at the published $10^{-5}$, so that it holds 1 of the "
-                "published interval's 2 roots: with an even number of roots, the function has the same "
-                "sign at both published bounds."
-            ),
-            (
-                r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, a band around the pole at $\tmp{u} = 0$ that holds "
-                "every point at which the published function divides by 0 or overflows in float64."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -94,3 +61,38 @@ class ModifiedBurkardt2016ProblemP06(Formula):
         FormulaTestCase.value(params={}, x=1e-105, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.08, 20.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurkardt2016ProblemP06Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP06):
+    """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP06`."""
+
+    params = ()
+    location_in_publication = "Problem p06"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
+        r"e^{\tmp{u}} - 2 - \frac{1}{\left(10 \tmp{u}\right)^{2}} + \frac{2}{\left(100 \tmp{u}\right)^{3}} "
+        r"& \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0.08, 20]"
+    summary = (
+        r"A function with a simple root and, below that root, a narrow dip to about $-3.7 \cdot 10^{4}$, a second "
+        r"root, and a pole of order 3 at $\x = 10 \c$."
+    )
+    notes = (
+        (
+            "The interval starts at 0.08, not at the published $10^{-5}$, so that it holds 1 of the "
+            "published interval's 2 roots: with an even number of roots, the function has the same "
+            "sign at both published bounds."
+        ),
+        (
+            r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, a band around the pole at $\tmp{u} = 0$ that holds "
+            "every point at which the published function divides by 0 or overflows in float64."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

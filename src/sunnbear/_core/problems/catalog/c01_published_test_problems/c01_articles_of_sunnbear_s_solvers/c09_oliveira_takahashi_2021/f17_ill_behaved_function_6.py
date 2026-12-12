@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.6`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021IllBehavedFunction6(Formula):
@@ -25,23 +20,7 @@ class OliveiraTakahashi2021IllBehavedFunction6(Formula):
 
     number = (1, 1, 9, 17)
     name = "Ill-behaved function 6"
-    params = ()
-    location_in_publication = "Table 1, ill-behaved function 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } 21 \tmp{u} - 1 = 0 \\ "
-            r"\frac{1}{21 \tmp{u} - 1} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            "A hyperbola that changes sign only at its pole, where the function is 0 only if the denominator is exactly"
-            " 0 in floating point."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -67,3 +46,28 @@ class OliveiraTakahashi2021IllBehavedFunction6(Formula):
         FormulaTestCase.value(params={}, x=1 / 21, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021IllBehavedFunction6Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021IllBehavedFunction6
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction6`."""
+
+    params = ()
+    location_in_publication = "Table 1, ill-behaved function 6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } 21 \tmp{u} - 1 = 0 \\ "
+        r"\frac{1}{21 \tmp{u} - 1} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        "A hyperbola that changes sign only at its pole, where the function is 0 only if the denominator is exactly"
+        " 0 in floating point."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

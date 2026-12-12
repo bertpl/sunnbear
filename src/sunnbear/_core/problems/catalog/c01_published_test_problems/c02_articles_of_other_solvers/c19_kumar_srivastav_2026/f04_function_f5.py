@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f5`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class KumarSrivastav2026FunctionF5(Formula):
@@ -24,18 +19,7 @@ class KumarSrivastav2026FunctionF5(Formula):
 
     number = (1, 2, 19, 4)
     name = "Function f5"
-    params = ()
-    location_in_publication = "Table 3, f5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(1 + \tmp{u} \right)} - 0.4",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing, concave function with 1 simple root, 1.49 above a logarithmic singularity where the "
-            r"function tends to $-\infty$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class KumarSrivastav2026FunctionF5(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=-0.35120983583056803),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class KumarSrivastav2026FunctionF5Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF5):
+    """This class declares what a reader sees of `KumarSrivastav2026FunctionF5`."""
+
+    params = ()
+    location_in_publication = "Table 3, f5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(1 + \tmp{u} \right)} - 0.4"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing, concave function with 1 simple root, 1.49 above a logarithmic singularity where the "
+        r"function tends to $-\infty$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

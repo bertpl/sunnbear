@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``33`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem33(Formula):
@@ -21,18 +16,7 @@ class Ellithy2026Problem33(Formula):
 
     number = (1, 2, 18, 16)
     name = "Problem 33"
-    params = ()
-    location_in_publication = "dataset.json, problem 33"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} - 10 \tmp{u}^{3} + 35 \tmp{u}^{2} - 50 \tmp{u} + 24",
-        interval="[0, 1.5]",
-        summary=(
-            r"The quartic $(\tmp{u} - 1)(\tmp{u} - 2)(\tmp{u} - 3)(\tmp{u} - 4)$ multiplied out, with 1 root on the "
-            r"interval and, 0.38 above that root, a minimum of $-1$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +37,21 @@ class Ellithy2026Problem33(Formula):
         FormulaTestCase.value(params={}, x=0.45, c=0.375, expected=20.442687890625),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem33Presentation(FormulaPresentation, formula=Ellithy2026Problem33):
+    """This class declares what a reader sees of `Ellithy2026Problem33`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 33"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} - 10 \tmp{u}^{3} + 35 \tmp{u}^{2} - 50 \tmp{u} + 24"
+    interval = "[0, 1.5]"
+    summary = (
+        r"The quartic $(\tmp{u} - 1)(\tmp{u} - 2)(\tmp{u} - 3)(\tmp{u} - 4)$ multiplied out, with 1 root on the "
+        r"interval and, 0.38 above that root, a minimum of $-1$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

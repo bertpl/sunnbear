@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§3.11.4, Fig. 3.12`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Figure312(Formula):
@@ -24,21 +19,7 @@ class Epperson2013Figure312(Formula):
 
     number = (1, 4, 5, 22)
     name = "Figure 3.12"
-    params = ()
-    location_in_publication = "§3.11.4, Fig. 3.12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.1 \c"),),
-        expression=(
-            r"\tmp{u}^{5} - \frac{5 \tmp{u}^{4}}{2} + \frac{5 \tmp{u}^{3}}{2} - \frac{5 \tmp{u}^{2}}{4} "
-            r"+ \frac{5 \tmp{u}}{16} - \frac{1}{32}"
-        ),
-        interval="[0.45, 0.55]",
-        summary=(
-            r"$(\tmp{u} - 1/2)^5$ written out as a polynomial, whose rounding errors decide the polynomial's sign "
-            r"within about $7 \cdot 10^{-4}$ of the root of multiplicity 5."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +40,24 @@ class Epperson2013Figure312(Formula):
         FormulaTestCase.value(params={}, x=0.48, c=0.25, expected=-1.8452812500000082e-07),
         FormulaTestCase.interval_bounds(params={}, expected=(0.45, 0.55)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Figure312Presentation(FormulaPresentation, formula=Epperson2013Figure312):
+    """This class declares what a reader sees of `Epperson2013Figure312`."""
+
+    params = ()
+    location_in_publication = "§3.11.4, Fig. 3.12"
+    definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
+    expression = (
+        r"\tmp{u}^{5} - \frac{5 \tmp{u}^{4}}{2} + \frac{5 \tmp{u}^{3}}{2} - \frac{5 \tmp{u}^{2}}{4} "
+        r"+ \frac{5 \tmp{u}}{16} - \frac{1}{32}"
+    )
+    interval = "[0.45, 0.55]"
+    summary = (
+        r"$(\tmp{u} - 1/2)^5$ written out as a polynomial, whose rounding errors decide the polynomial's sign "
+        r"within about $7 \cdot 10^{-4}$ of the root of multiplicity 5."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

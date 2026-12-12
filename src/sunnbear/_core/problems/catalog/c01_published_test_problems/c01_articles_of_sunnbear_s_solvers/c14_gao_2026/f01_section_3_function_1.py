@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``S3.1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
 
 
@@ -23,15 +18,7 @@ class Gao2026Section3Function1(Formula):
 
     number = (1, 1, 14, 1)
     name = "Section 3, function 1"
-    params = ()
-    location_in_publication = "Section 3, function 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\sqrt[3]{\tmp{u}}",
-        interval="[-5, 1]",
-        summary="The real cube root, with an infinite slope at its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class Gao2026Section3Function1(Formula):
         FormulaTestCase.value(params={}, x=-3.2, c=0.15, expected=-1.6750686836022342),
         FormulaTestCase.interval_bounds(params={}, expected=(-5.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gao2026Section3Function1Presentation(FormulaPresentation, formula=Gao2026Section3Function1):
+    """This class declares what a reader sees of `Gao2026Section3Function1`."""
+
+    params = ()
+    location_in_publication = "Section 3, function 1"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\sqrt[3]{\tmp{u}}"
+    interval = "[-5, 1]"
+    summary = "The real cube root, with an infinite slope at its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

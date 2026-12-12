@@ -5,15 +5,8 @@ The formula comes from the row with the key ``f6`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF6(Formula):
@@ -28,19 +21,7 @@ class Borchers2026FunctionF6(Formula):
 
     number = (1, 3, 5, 6)
     name = "Function f6"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§5.6, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(\tmp{u} - 1\right) e^{- 9 \tmp{u}} + \tmp{u}^{9}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A function with 1 root on a flat stretch, falling steeply below that stretch.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +56,22 @@ class Borchers2026FunctionF6(Formula):
         FormulaTestCase.interval_bounds(params={"a": -0.8, "b": 1.6, "c_scale": 1.0}, expected=(-0.8, 1.6)),
         FormulaTestCase.interval_bounds(params={"a": -1.4, "b": 1.0, "c_scale": 1.0}, expected=(-1.4, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF6Presentation(FormulaPresentation, formula=Borchers2026FunctionF6):
+    """This class declares what a reader sees of `Borchers2026FunctionF6`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§5.6, f6"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\tmp{u} - 1\right) e^{- 9 \tmp{u}} + \tmp{u}^{9}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A function with 1 root on a flat stretch, falling steeply below that stretch."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -5,13 +5,8 @@ A change of formula f1.4.7.48 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurdenFairesBurden2016Exercise242D(Formula):
@@ -37,25 +32,7 @@ class ModifiedBurdenFairesBurden2016Exercise242D(Formula):
 
     number = (1, 99, 4, 7, 48)
     name = "Exercise 2.4-2(d)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(d)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(e^{\tmp{u}} - 3 \tmp{u}^{2}\right)^{3}",
-        interval="[3, 5]",
-        summary=(
-            "A cube, below 1 in magnitude only on a band 0.1 wide around the triple root, and increasing steeply above "
-            "that root."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$e^{3 \tmp{u}} - 27 \tmp{u}^{6} + 27 "
-                r"\tmp{u}^{4} e^{\tmp{u}} - 9 \tmp{u}^{2} e^{2 \tmp{u}},$$ without the cancellation that "
-                "makes the published function exactly 0 at many x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -78,3 +55,30 @@ class ModifiedBurdenFairesBurden2016Exercise242D(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 5.0)),
         FormulaTestCase.value(params={}, x=3.6, c=0.5, expected=-291.7044964422511),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurdenFairesBurden2016Exercise242DPresentation(
+    FormulaPresentation, formula=ModifiedBurdenFairesBurden2016Exercise242D
+):
+    """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise242D`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.4-2(d)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(e^{\tmp{u}} - 3 \tmp{u}^{2}\right)^{3}"
+    interval = "[3, 5]"
+    summary = (
+        "A cube, below 1 in magnitude only on a band 0.1 wide around the triple root, and increasing steeply above "
+        "that root."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$e^{3 \tmp{u}} - 27 \tmp{u}^{6} + 27 "
+            r"\tmp{u}^{4} e^{\tmp{u}} - 9 \tmp{u}^{2} e^{2 \tmp{u}},$$ without the cancellation that "
+            "makes the published function exactly 0 at many x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

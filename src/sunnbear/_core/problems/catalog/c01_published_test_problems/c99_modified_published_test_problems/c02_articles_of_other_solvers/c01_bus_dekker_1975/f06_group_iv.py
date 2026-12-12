@@ -5,13 +5,8 @@ A change of formula f1.2.1.6 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -42,39 +37,7 @@ class ModifiedBusDekker1975GroupIv(Formula):
 
     number = (1, 99, 2, 1, 6)
     name = "Group IV"
-    params = ()
-    location_in_publication = "Group IV"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 10 \c"),
-            (
-                r"\fn{g}(\x)",
-                (
-                    r"\begin{cases} 0 & \text{if } |\x| < 10^{-100} \\ \x e^{-\x^{-2}} & \text{otherwise} "
-                    r"\end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}",
-        interval="[-1, 4]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            "around that root."
-        ),
-        notes=(
-            (
-                r"$\fn{g}(\x)$ is 0 for $|\x| < 10^{-100}$, where float64 rounds $\x e^{-\x^{-2}}$ to 0 "
-                r"anyway; the published function is 0 only at $\x = 0$."
-            ),
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
-                r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -106,3 +69,42 @@ class ModifiedBusDekker1975GroupIv(Formula):
         FormulaTestCase.value(params={}, x=0.01, c=0.0, expected=4.512985939662074e-279, atol=0.0),
         FormulaTestCase.value(params={}, x=0.0, c=0.0, expected=0.0, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBusDekker1975GroupIvPresentation(FormulaPresentation, formula=ModifiedBusDekker1975GroupIv):
+    """This class declares what a reader sees of `ModifiedBusDekker1975GroupIv`."""
+
+    params = ()
+    location_in_publication = "Group IV"
+    definitions = (
+        (r"\tmp{u}", r"\x - 10 \c"),
+        (
+            r"\fn{g}(\x)",
+            (
+                r"\begin{cases} 0 & \text{if } |\x| < 10^{-100} \\ \x e^{-\x^{-2}} & \text{otherwise} "
+                r"\end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}"
+    interval = "[-1, 4]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        "around that root."
+    )
+    notes = (
+        (
+            r"$\fn{g}(\x)$ is 0 for $|\x| < 10^{-100}$, where float64 rounds $\x e^{-\x^{-2}}$ to 0 "
+            r"anyway; the published function is 0 only at $\x = 0$."
+        ),
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
+            r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

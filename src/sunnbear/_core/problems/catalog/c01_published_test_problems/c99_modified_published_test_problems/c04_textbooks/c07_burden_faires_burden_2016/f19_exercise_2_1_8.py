@@ -5,13 +5,8 @@ A change of formula f1.4.7.19 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurdenFairesBurden2016Exercise218(Formula):
@@ -33,25 +28,7 @@ class ModifiedBurdenFairesBurden2016Exercise218(Formula):
 
     number = (1, 99, 4, 7, 19)
     name = "Exercise 2.1-8"
-    params = ()
-    location_in_publication = "Exercises 2.1-8, 2.2-16"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \tan{\left(\tmp{u} \right)}",
-        interval="[4, 4.6]",
-        summary=(
-            r"A decreasing function with 1 simple root, steep next to the upper bound because of a pole of "
-            r"$\tan(\tmp{u})$ above that bound."
-        ),
-        notes=(
-            (
-                "The interval ends at 4.6, not at the published 5, so that it holds the root and no pole. "
-                r"The bound 4.6 lies left of the pole of $\tan(\tmp{u})$ at $3\pi/2$, which is a second "
-                "sign change, so the function has the same sign at both published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -74,3 +51,30 @@ class ModifiedBurdenFairesBurden2016Exercise218(Formula):
         FormulaTestCase.value(params={}, x=4.18, c=0.15, expected=2.7994128881553113),
         FormulaTestCase.interval_bounds(params={}, expected=(4.0, 4.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurdenFairesBurden2016Exercise218Presentation(
+    FormulaPresentation, formula=ModifiedBurdenFairesBurden2016Exercise218
+):
+    """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise218`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-8, 2.2-16"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \tan{\left(\tmp{u} \right)}"
+    interval = "[4, 4.6]"
+    summary = (
+        r"A decreasing function with 1 simple root, steep next to the upper bound because of a pole of "
+        r"$\tan(\tmp{u})$ above that bound."
+    )
+    notes = (
+        (
+            "The interval ends at 4.6, not at the published 5, so that it holds the root and no pole. "
+            r"The bound 4.6 lies left of the pole of $\tan(\tmp{u})$ at $3\pi/2$, which is a second "
+            "sign change, so the function has the same sign at both published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

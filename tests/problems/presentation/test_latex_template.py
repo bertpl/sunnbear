@@ -1,6 +1,6 @@
 import pytest
 
-from sunnbear._core.problems.core import PLAIN_MARKER_MACROS, LatexTemplate
+from sunnbear._core.problems.presentation import PLAIN_MARKER_MACROS, LatexTemplate
 
 
 # ==================================================================================================

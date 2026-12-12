@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.1-14(a)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise3114A(Formula):
@@ -22,15 +17,7 @@ class Epperson2013Exercise3114A(Formula):
 
     number = (1, 4, 5, 10)
     name = "Exercise 3.1-14(a)"
-    params = ()
-    location_in_publication = "Exercise 3.1-14(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\frac{1}{\tmp{u}^{2} + 1}",
-        interval="[0, 5]",
-        summary=r"A positive, bell-shaped function with no real root and its maximum at $\x = 10 \c$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Epperson2013Exercise3114A(Formula):
         FormulaTestCase.value(params={}, x=1.5, c=0.125, expected=0.9411764705882353),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise3114APresentation(FormulaPresentation, formula=Epperson2013Exercise3114A):
+    """This class declares what a reader sees of `Epperson2013Exercise3114A`."""
+
+    params = ()
+    location_in_publication = "Exercise 3.1-14(a)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\frac{1}{\tmp{u}^{2} + 1}"
+    interval = "[0, 5]"
+    summary = r"A positive, bell-shaped function with no real root and its maximum at $\x = 10 \c$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

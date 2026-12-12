@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``32`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem32(Formula):
@@ -20,15 +15,7 @@ class Ellithy2026Problem32(Formula):
 
     number = (1, 2, 18, 15)
     name = "Problem 32"
-    params = ()
-    location_in_publication = "dataset.json, problem 32"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} + 2 \tmp{u}^{2} - \tmp{u} - 1",
-        interval="[-0.5, 0]",
-        summary="A quartic that decreases over the interval, with 1 root that lies 0.72 below the quartic's minimum.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Ellithy2026Problem32(Formula):
         FormulaTestCase.value(params={}, x=-0.35, c=0.125, expected=-0.022843359375000073),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.5, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem32Presentation(FormulaPresentation, formula=Ellithy2026Problem32):
+    """This class declares what a reader sees of `Ellithy2026Problem32`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 32"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} + 2 \tmp{u}^{2} - \tmp{u} - 1"
+    interval = "[-0.5, 0]"
+    summary = "A quartic that decreases over the interval, with 1 root that lies 0.72 below the quartic's minimum."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,15 +5,8 @@ A change of formula f1.1.7.8 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ScalesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 
 class ModifiedChandrupatla1997Function8(Formula):
@@ -39,32 +32,7 @@ class ModifiedChandrupatla1997Function8(Formula):
 
     number = (1, 99, 1, 7, 8)
     name = "Function 8"
-    params = (
-        FormulaParam("xi", latex_symbol=r"\xi"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    location_in_publication = "Table 1, function 8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x e^{-\c \ln(\param{b}/\param{a})}"),),
-        expression=(
-            r"- \frac{3062 \left(1 - \param{xi}\right) e^{- \tmp{u}}}{\param{xi} + \left(1 - "
-            r"\param{xi}\right) e^{- \tmp{u}}} - 1013 + \frac{1628}{\tmp{u}}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A decreasing function with 1 root and a pole just below the lower bound, leveling off toward $-1013$ far "
-            "above that root."
-        ),
-        notes=(
-            (
-                r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
-                "never reaches 0: the interval spans orders of magnitude next to the pole of "
-                r"$1628/\tmp{u}$ at 0, and a shift along x would move the lower bound across it."
-            ),
-        ),
-    )
-    effect_of_c = ScalesX()
+    param_names = ("xi", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, a: float, b: float) -> float:
@@ -109,3 +77,35 @@ class ModifiedChandrupatla1997Function8(Formula):
             params={"xi": 0.61489, "a": 0.0002, "b": 81.0}, x=0.462917, c=0.25, expected=86539.74096002016
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChandrupatla1997Function8Presentation(FormulaPresentation, formula=ModifiedChandrupatla1997Function8):
+    """This class declares what a reader sees of `ModifiedChandrupatla1997Function8`."""
+
+    params = (
+        ParamPresentation("xi", latex_symbol=r"\xi"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    location_in_publication = "Table 1, function 8"
+    definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(\param{b}/\param{a})}"),)
+    expression = (
+        r"- \frac{3062 \left(1 - \param{xi}\right) e^{- \tmp{u}}}{\param{xi} + \left(1 - "
+        r"\param{xi}\right) e^{- \tmp{u}}} - 1013 + \frac{1628}{\tmp{u}}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A decreasing function with 1 root and a pole just below the lower bound, leveling off toward $-1013$ far "
+        "above that root."
+    )
+    notes = (
+        (
+            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
+            "never reaches 0: the interval spans orders of magnitude next to the pole of "
+            r"$1628/\tmp{u}$ at 0, and a shift along x would move the lower bound across it."
+        ),
+    )
+    effect_of_c = ScalesX()

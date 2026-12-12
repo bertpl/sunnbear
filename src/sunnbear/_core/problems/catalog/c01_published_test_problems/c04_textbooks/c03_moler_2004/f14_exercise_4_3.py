@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Ex. 4.3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Moler2004Exercise43(Formula):
@@ -25,15 +20,7 @@ class Moler2004Exercise43(Formula):
 
     number = (1, 4, 3, 14)
     name = "Exercise 4.3"
-    params = ()
-    location_in_publication = "Exercise 4.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"816 \tmp{u}^{3} - 3835 \tmp{u}^{2} + 6000 \tmp{u} - 3125",
-        interval="[1, 2]",
-        summary="A cubic with 3 simple roots about 0.1 apart, between which the cubic stays within 0.33 of 0.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class Moler2004Exercise43(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-108.46549999999998),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Exercise43Presentation(FormulaPresentation, formula=Moler2004Exercise43):
+    """This class declares what a reader sees of `Moler2004Exercise43`."""
+
+    params = ()
+    location_in_publication = "Exercise 4.3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"816 \tmp{u}^{3} - 3835 \tmp{u}^{2} + 6000 \tmp{u} - 3125"
+    interval = "[1, 2]"
+    summary = "A cubic with 3 simple roots about 0.1 apart, between which the cubic stays within 0.33 of 0."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f34`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF34(Formula):
@@ -22,18 +17,7 @@ class GanchovskiEtAl2026FunctionF34(Formula):
 
     number = (1, 1, 13, 6)
     name = "Function f34"
-    params = ()
-    location_in_publication = "Table 2, f34"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} - \tmp{u}",
-        interval="[-11, 9]",
-        summary=(
-            r"A decreasing function with 1 root, at $10 \c$ plus the fixed point of the cosine, and a slope of 0 at "
-            r"every second inflection, $2 \pi$ apart."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class GanchovskiEtAl2026FunctionF34(Formula):
         FormulaTestCase.value(params={}, x=-5.0, c=0.5, expected=9.160928470923547),
         FormulaTestCase.interval_bounds(params={}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF34Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF34):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF34`."""
+
+    params = ()
+    location_in_publication = "Table 2, f34"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"
+    interval = "[-11, 9]"
+    summary = (
+        r"A decreasing function with 1 root, at $10 \c$ plus the fixed point of the cosine, and a slope of 0 at "
+        r"every second inflection, $2 \pi$ apart."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

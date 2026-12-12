@@ -5,13 +5,8 @@ The formula comes from the row with the key ``func2`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sign
 
 
@@ -26,15 +21,7 @@ class Gsl2024FunctionFunc2(Formula):
 
     number = (1, 3, 2, 2)
     name = "Function func2"
-    params = ()
-    location_in_publication = "test_funcs.c, func2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sqrt{\left|{\tmp{u}}\right|} \operatorname{sign}{\left(\tmp{u} \right)}",
-        interval=r"\left[- \frac{1}{3}, 1\right]",
-        summary="The signed square root, with an infinite slope at its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +42,18 @@ class Gsl2024FunctionFunc2(Formula):
         FormulaTestCase.value(params={}, x=0.0666667, c=0.3325, expected=-0.5155902442831904),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.3333333333333333, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gsl2024FunctionFunc2Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc2):
+    """This class declares what a reader sees of `Gsl2024FunctionFunc2`."""
+
+    params = ()
+    location_in_publication = "test_funcs.c, func2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sqrt{\left|{\tmp{u}}\right|} \operatorname{sign}{\left(\tmp{u} \right)}"
+    interval = r"\left[- \frac{1}{3}, 1\right]"
+    summary = "The signed square root, with an infinite slope at its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f100`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
 
 
@@ -23,18 +18,7 @@ class Ganchovski2026FunctionF100(Formula):
 
     number = (1, 3, 4, 2)
     name = "Function f100"
-    params = ()
-    location_in_publication = "f100"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sqrt[3]{\frac{4 \tmp{u} - 3}{\tmp{u}}}",
-        interval="[0, e]",
-        summary=(
-            r"The cube root of a rational function, with an infinite slope at its root, and tending to $-\infty$ as "
-            r"$\x$ falls to $\c$, where the function is undefined."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class Ganchovski2026FunctionF100(Formula):
         FormulaTestCase.value(params={}, x=0.815485, c=0.68, expected=-2.62764740296579),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.718281828459045)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ganchovski2026FunctionF100Presentation(FormulaPresentation, formula=Ganchovski2026FunctionF100):
+    """This class declares what a reader sees of `Ganchovski2026FunctionF100`."""
+
+    params = ()
+    location_in_publication = "f100"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sqrt[3]{\frac{4 \tmp{u} - 3}{\tmp{u}}}"
+    interval = "[0, e]"
+    summary = (
+        r"The cube root of a rational function, with an infinite slope at its root, and tending to $-\infty$ as "
+        r"$\x$ falls to $\c$, where the function is undefined."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

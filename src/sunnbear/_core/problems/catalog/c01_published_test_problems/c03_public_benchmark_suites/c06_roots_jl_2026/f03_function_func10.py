@@ -5,13 +5,8 @@ The formula comes from the row with the key ``func10`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsJl2026FunctionFunc10(Formula):
@@ -25,18 +20,7 @@ class RootsJl2026FunctionFunc10(Formula):
 
     number = (1, 3, 6, 3)
     name = "Function func10"
-    params = ()
-    location_in_publication = "test_derivative_free.jl, func10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\arcsin{\left(\tmp{u}^{2} - 1 \right)} - \frac{\tmp{u}}{2} + 1",
-        interval="[-0.5, 1]",
-        summary=(
-            "A function with 2 roots and a kink at its minimum, where the argument of the arcsine reaches $-1$, the "
-            "edge of the arcsine's domain."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class RootsJl2026FunctionFunc10(Formula):
         FormulaTestCase.value(params={}, x=-0.05, c=0.375, expected=0.2521800920193261),
         FormulaTestCase.interval_bounds(params={}, expected=(-0.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsJl2026FunctionFunc10Presentation(FormulaPresentation, formula=RootsJl2026FunctionFunc10):
+    """This class declares what a reader sees of `RootsJl2026FunctionFunc10`."""
+
+    params = ()
+    location_in_publication = "test_derivative_free.jl, func10"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\arcsin{\left(\tmp{u}^{2} - 1 \right)} - \frac{\tmp{u}}{2} + 1"
+    interval = "[-0.5, 1]"
+    summary = (
+        "A function with 2 roots and a kink at its minimum, where the argument of the arcsine reaches $-1$, the "
+        "edge of the arcsine's domain."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

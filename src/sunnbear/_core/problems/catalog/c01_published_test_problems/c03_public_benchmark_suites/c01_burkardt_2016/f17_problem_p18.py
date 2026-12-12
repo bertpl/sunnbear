@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``p18`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP18(Formula):
@@ -26,31 +19,7 @@ class Burkardt2016ProblemP18(Formula):
 
     number = (1, 3, 1, 17)
     name = "Problem p18"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p18"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"10^{14} \left(\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} "
-            r"+ 35 \tmp{u}^{3} - 21 \tmp{u}^{2} + 7 \tmp{u} - 1\right)"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"$(\tmp{u} - 1)^7$ written out as a polynomial and scaled by $10^{14}$, whose rounding errors decide its "
-            r"sign within about 0.01 of the root."
-        ),
-        notes=(
-            (
-                "The source takes this polynomial from Cleve B. Moler, Numerical Computing with MATLAB, SIAM (2004), "
-                "ISBN 978-0-898716-60-3."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -97,3 +66,34 @@ class Burkardt2016ProblemP18(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.988, "b": 1.012, "c_scale": 0.01}, expected=(0.988, 1.012)),
         FormulaTestCase.interval_bounds(params={"a": 0.99, "b": 1.013, "c_scale": 0.01}, expected=(0.99, 1.013)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP18Presentation(FormulaPresentation, formula=Burkardt2016ProblemP18):
+    """This class declares what a reader sees of `Burkardt2016ProblemP18`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p18"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"10^{14} \left(\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} "
+        r"+ 35 \tmp{u}^{3} - 21 \tmp{u}^{2} + 7 \tmp{u} - 1\right)"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"$(\tmp{u} - 1)^7$ written out as a polynomial and scaled by $10^{14}$, whose rounding errors decide its "
+        r"sign within about 0.01 of the root."
+    )
+    notes = (
+        (
+            "The source takes this polynomial from Cleve B. Moler, Numerical Computing with MATLAB, SIAM (2004), "
+            "ISBN 978-0-898716-60-3."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

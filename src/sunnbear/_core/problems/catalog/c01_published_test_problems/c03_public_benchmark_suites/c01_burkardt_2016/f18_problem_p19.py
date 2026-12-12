@@ -5,13 +5,8 @@ The formula comes from the row with the key ``p19`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP19(Formula):
@@ -25,18 +20,7 @@ class Burkardt2016ProblemP19(Formula):
 
     number = (1, 3, 1, 18)
     name = "Problem p19"
-    params = ()
-    location_in_publication = "Problem p19"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\cos{\left(100 \tmp{u} \right)} - 4 \operatorname{erf}{\left(30 \tmp{u} - 10 \right)}",
-        interval="[0, 1]",
-        summary=(
-            "A cosine with about 16 periods plus a smooth step from 4 to $-4$, with its 1 root in the step, referred to"
-            ' in the source as "The jumping cosine".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class Burkardt2016ProblemP19(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=4.283662185463225),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP19Presentation(FormulaPresentation, formula=Burkardt2016ProblemP19):
+    """This class declares what a reader sees of `Burkardt2016ProblemP19`."""
+
+    params = ()
+    location_in_publication = "Problem p19"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\cos{\left(100 \tmp{u} \right)} - 4 \operatorname{erf}{\left(30 \tmp{u} - 10 \right)}"
+    interval = "[0, 1]"
+    summary = (
+        "A cosine with about 16 periods plus a smooth step from 4 to $-4$, with its 1 root in the step, referred to"
+        ' in the source as "The jumping cosine".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

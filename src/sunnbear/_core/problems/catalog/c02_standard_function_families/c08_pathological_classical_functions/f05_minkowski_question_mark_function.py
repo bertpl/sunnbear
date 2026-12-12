@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -58,56 +56,7 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     number = (2, 8, 5)
     name = "Minkowski question-mark function"
-    params = (
-        FormulaParam("d", latex_symbol="d", meaning=r"The level, which $\fn{?}$ takes at the root."),
-        FormulaParam(
-            "eps",
-            latex_symbol=r"\varepsilon",
-            meaning=r"The slope of the tiny linear term, 0 or $2^{-918}$.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{?}(\x)",
-                (
-                    r"m_0 + 2 \sum_{k \ge 1} (-1)^{k + 1} 2^{-(m_1 + \cdots + m_k)} "
-                    r"\text{ with } \x = [m_0; m_1, m_2, \ldots]"
-                ),
-            ),
-            (r"\tmp{u}", r"\x - \c"),
-        ),
-        expression=r"\fn{?}(\tmp{u}) - \param{d} + \param{eps} (\tmp{u} - \fn{?}^{-1}(\param{d}))",
-        interval="[0, 1]",
-        summary=(
-            r"Minkowski's question-mark function minus a level: increasing, with a derivative of 0 almost everywhere "
-            r"and flat next to every rational value of $\tmp{u}$, with 1 root."
-        ),
-        notes=(
-            (
-                r"At a dyadic level $\param{d}$, the root is the rational $\fn{?}^{-1}(\param{d})$, where $\fn{?}$ "
-                r"approaches $\param{d}$ faster than any power, so float64 rounds $f$ to 0 near the root; the tiny "
-                r"linear term $\param{eps} (\tmp{u} - \fn{?}^{-1}(\param{d}))$ keeps $f$ from 0 there. At the other "
-                r"levels, $f$ is not 0 near the root at bisection's resolution, and $\param{eps}$ is 0."
-            ),
-            (
-                r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "
-                r"level puts the root where $f$ is extremely flat."
-            ),
-            (
-                r"$\fn{?}$ maps the quadratic irrationals onto the rationals that are not dyadic, such as "
-                r"$\fn{?}\left(\frac{\sqrt{5} - 1}{2}\right) = \frac{2}{3}$."
-            ),
-        ),
-        param_conditions=(
-            (
-                r"$2^{-511} \le \param{d} \le \frac{1}{2}$, so that the root $\fn{?}^{-1}(\param{d})$ is at least "
-                r"$2^{-9}$"
-            ),
-            r"$\param{eps}$ is 0 or $2^{-918}$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("d", "eps")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, eps: float) -> float:
@@ -247,3 +196,59 @@ class MinkowskiQuestionMarkFunction(Formula):
         FormulaTestCase.invalid(params={"d": 0.25, "eps": 1e-3}),
         FormulaTestCase.interval_bounds(params={"d": 0.1, "eps": 0.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=MinkowskiQuestionMarkFunction):
+    """This class declares what a reader sees of `MinkowskiQuestionMarkFunction`."""
+
+    params = (
+        ParamPresentation("d", latex_symbol="d", meaning=r"The level, which $\fn{?}$ takes at the root."),
+        ParamPresentation(
+            "eps",
+            latex_symbol=r"\varepsilon",
+            meaning=r"The slope of the tiny linear term, 0 or $2^{-918}$.",
+        ),
+    )
+    definitions = (
+        (
+            r"\fn{?}(\x)",
+            (
+                r"m_0 + 2 \sum_{k \ge 1} (-1)^{k + 1} 2^{-(m_1 + \cdots + m_k)} "
+                r"\text{ with } \x = [m_0; m_1, m_2, \ldots]"
+            ),
+        ),
+        (r"\tmp{u}", r"\x - \c"),
+    )
+    expression = r"\fn{?}(\tmp{u}) - \param{d} + \param{eps} (\tmp{u} - \fn{?}^{-1}(\param{d}))"
+    interval = "[0, 1]"
+    summary = (
+        r"Minkowski's question-mark function minus a level: increasing, with a derivative of 0 almost everywhere "
+        r"and flat next to every rational value of $\tmp{u}$, with 1 root."
+    )
+    notes = (
+        (
+            r"At a dyadic level $\param{d}$, the root is the rational $\fn{?}^{-1}(\param{d})$, where $\fn{?}$ "
+            r"approaches $\param{d}$ faster than any power, so float64 rounds $f$ to 0 near the root; the tiny "
+            r"linear term $\param{eps} (\tmp{u} - \fn{?}^{-1}(\param{d}))$ keeps $f$ from 0 there. At the other "
+            r"levels, $f$ is not 0 near the root at bisection's resolution, and $\param{eps}$ is 0."
+        ),
+        (
+            r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "
+            r"level puts the root where $f$ is extremely flat."
+        ),
+        (
+            r"$\fn{?}$ maps the quadratic irrationals onto the rationals that are not dyadic, such as "
+            r"$\fn{?}\left(\frac{\sqrt{5} - 1}{2}\right) = \frac{2}{3}$."
+        ),
+    )
+    param_conditions = (
+        (
+            r"$2^{-511} \le \param{d} \le \frac{1}{2}$, so that the root $\fn{?}^{-1}(\param{d})$ is at least "
+            r"$2^{-9}$"
+        ),
+        r"$\param{eps}$ is 0 or $2^{-918}$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

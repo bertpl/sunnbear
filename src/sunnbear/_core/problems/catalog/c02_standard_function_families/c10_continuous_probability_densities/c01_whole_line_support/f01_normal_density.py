@@ -7,19 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_log_density, normal_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
@@ -33,28 +29,7 @@ class NormalDensity(Formula):
 
     number = (2, 10, 1, 1)
     name = "Normal density"
-    params = ROOT_AND_DISTANCE_PARAMS
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"e^{-\x^2/2}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (r"\tmp{D}", r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u})"),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=r"The normal density, a Gaussian bell, shifted down by its value at the root, which lies on a flank.",
-        notes=(
-            r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
-            r"$1 / \sqrt{2 \pi}$.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DENSITY_NOTE,
-            r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
-            r"falls below $2^{-1000}$.",
-        ),
-        param_conditions=DENSITY_PARAM_CONDITIONS,
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -102,3 +77,31 @@ class NormalDensity(Formula):
         FormulaTestCase.invalid(params={"r": -40.0, "d1": 0.025, "d2": 0.025}),  # the level exp(-800), below 2^-1000
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NormalDensityPresentation(FormulaPresentation, formula=NormalDensity):
+    """This class declares what a reader sees of `NormalDensity`."""
+
+    params = ROOT_AND_DISTANCE_PARAMS
+    definitions = (
+        (r"\fn{p}(\x)", r"e^{-\x^2/2}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (r"\tmp{D}", r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u})"),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = r"The normal density, a Gaussian bell, shifted down by its value at the root, which lies on a flank."
+    notes = (
+        r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
+        r"$1 / \sqrt{2 \pi}$.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DENSITY_NOTE,
+        r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
+        r"falls below $2^{-1000}$.",
+    )
+    param_conditions = DENSITY_PARAM_CONDITIONS
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f40`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF40(Formula):
@@ -20,21 +15,7 @@ class GanchovskiEtAl2026FunctionF40(Formula):
 
     number = (1, 1, 13, 11)
     name = "Function f40"
-    params = ()
-    location_in_publication = "Table 2, f40"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\\frac{1}{\tmp{u} - \frac{2}{3}} & "
-            r"\text{otherwise} \end{cases}"
-        ),
-        interval="[-11, 9]",
-        summary=(
-            r"A hyperbola that changes sign only at its pole, where the function is undefined, with the value set to 0 "
-            r"at $\x = 10 \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +40,24 @@ class GanchovskiEtAl2026FunctionF40(Formula):
         FormulaTestCase.value(params={}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF40Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF40):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF40`."""
+
+    params = ()
+    location_in_publication = "Table 2, f40"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\\frac{1}{\tmp{u} - \frac{2}{3}} & "
+        r"\text{otherwise} \end{cases}"
+    )
+    interval = "[-11, 9]"
+    summary = (
+        r"A hyperbola that changes sign only at its pole, where the function is undefined, with the value set to 0 "
+        r"at $\x = 10 \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

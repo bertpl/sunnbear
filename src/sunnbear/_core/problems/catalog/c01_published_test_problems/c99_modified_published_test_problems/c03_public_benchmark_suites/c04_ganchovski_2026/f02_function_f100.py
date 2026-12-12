@@ -3,13 +3,8 @@
 A change of formula f1.3.4.2 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
 
 
@@ -29,19 +24,7 @@ class ModifiedGanchovski2026FunctionF100(Formula):
 
     number = (1, 99, 3, 4, 2)
     name = "Function f100"
-    params = ()
-    location_in_publication = "f100"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\sqrt[3]{\frac{4 \tmp{u} - 3}{\tmp{u}}}",
-        interval="[0.03, e]",
-        summary=(
-            r"The cube root of a rational function, with an infinite slope at the root and a limit of $-\infty$ toward "
-            r"$\x = \c$, below the lower bound."
-        ),
-        notes=("The interval starts at 0.03, not at the published 0, where the function divides by 0.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -61,3 +44,22 @@ class ModifiedGanchovski2026FunctionF100(Formula):
         FormulaTestCase.value(params={}, x=0.836485, c=0.6725, expected=-2.4269166802380413),
         FormulaTestCase.interval_bounds(params={}, expected=(0.03, 2.718281828459045)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGanchovski2026FunctionF100Presentation(FormulaPresentation, formula=ModifiedGanchovski2026FunctionF100):
+    """This class declares what a reader sees of `ModifiedGanchovski2026FunctionF100`."""
+
+    params = ()
+    location_in_publication = "f100"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\sqrt[3]{\frac{4 \tmp{u} - 3}{\tmp{u}}}"
+    interval = "[0.03, e]"
+    summary = (
+        r"The cube root of a rational function, with an infinite slope at the root and a limit of $-\infty$ toward "
+        r"$\x = \c$, below the lower bound."
+    )
+    notes = ("The interval starts at 0.03, not at the published 0, where the function divides by 0.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

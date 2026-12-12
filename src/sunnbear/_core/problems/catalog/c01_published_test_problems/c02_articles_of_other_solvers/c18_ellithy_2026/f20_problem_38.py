@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``38`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem38(Formula):
@@ -21,18 +16,7 @@ class Ellithy2026Problem38(Formula):
 
     number = (1, 2, 18, 20)
     name = "Problem 38"
-    params = ()
-    location_in_publication = "dataset.json, problem 38"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{4} + 2 \tmp{u}^{3} - 13 \tmp{u}^{2} - 14 \tmp{u} + 24",
-        interval="[-3, 1]",
-        summary=(
-            r"The quartic $(\tmp{u} + 4)(\tmp{u} + 2)(\tmp{u} - 1)(\tmp{u} - 3)$ written out as a polynomial, with 1 "
-            r"root inside the interval and another at $\x = 1 + 10 \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +37,21 @@ class Ellithy2026Problem38(Formula):
         FormulaTestCase.value(params={}, x=-1.8, c=0.1, expected=-21.158399999999997),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem38Presentation(FormulaPresentation, formula=Ellithy2026Problem38):
+    """This class declares what a reader sees of `Ellithy2026Problem38`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 38"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{4} + 2 \tmp{u}^{3} - 13 \tmp{u}^{2} - 14 \tmp{u} + 24"
+    interval = "[-3, 1]"
+    summary = (
+        r"The quartic $(\tmp{u} + 4)(\tmp{u} + 2)(\tmp{u} - 1)(\tmp{u} - 3)$ written out as a polynomial, with 1 "
+        r"root inside the interval and another at $\x = 1 + 10 \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

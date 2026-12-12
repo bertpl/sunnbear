@@ -5,13 +5,8 @@ A change of formula f1.1.13.19 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sign
 
 
@@ -35,29 +30,7 @@ class ModifiedGanchovskiEtAl2026FunctionF75(Formula):
 
     number = (1, 99, 1, 13, 19)
     name = "Function f75"
-    params = ()
-    location_in_publication = "Table 2, f75"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\operatorname{sign}{\left(3 \tmp{u} - 1 \right)} \frac{\left(3 \tmp{u} - 1\right)^{2} / "
-            r"81}{1 + \sqrt{1 - \left(3 \tmp{u} - 1\right)^{2} / 81}}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            "A pair of elliptical arcs that cross 0 at the root with a slope of 0, referred to in the source as "
-            '"Circles".'
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$\operatorname{sign}{\left(3 \tmp{u} - 1 "
-                r"\right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u} - 1\right)^{2}}{81}}\right),$$ "
-                "without the cancellation that makes the published function exactly 0 at many x-values "
-                "next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -81,3 +54,33 @@ class ModifiedGanchovskiEtAl2026FunctionF75(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.08841475751250358),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGanchovskiEtAl2026FunctionF75Presentation(
+    FormulaPresentation, formula=ModifiedGanchovskiEtAl2026FunctionF75
+):
+    """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF75`."""
+
+    params = ()
+    location_in_publication = "Table 2, f75"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\operatorname{sign}{\left(3 \tmp{u} - 1 \right)} \frac{\left(3 \tmp{u} - 1\right)^{2} / "
+        r"81}{1 + \sqrt{1 - \left(3 \tmp{u} - 1\right)^{2} / 81}}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        'A pair of elliptical arcs that cross 0 at the root with a slope of 0, referred to in the source as "Circles".'
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$\operatorname{sign}{\left(3 \tmp{u} - 1 "
+            r"\right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u} - 1\right)^{2}}{81}}\right),$$ "
+            "without the cancellation that makes the published function exactly 0 at many x-values "
+            "next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

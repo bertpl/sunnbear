@@ -5,15 +5,8 @@ The formula comes from the row with the key ``5`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ford1997Function5(Formula):
@@ -27,22 +20,7 @@ class Ford1997Function5(Formula):
 
     number = (1, 1, 8, 5)
     name = "Function 5"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section “Numerical Tests”, function 5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\frac{1}{\tmp{u}} - 25} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A decreasing function with 1 root, steep toward the lower bound, and within $10^{-4}$ of $-1$ at every "
-            r"$\x$ more than 0.024 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -81,3 +59,25 @@ class Ford1997Function5(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.03, "b": 0.09, "c_scale": 0.1}, expected=(0.03, 0.09)),
         FormulaTestCase.interval_bounds(params={"a": 0.025, "b": 0.5, "c_scale": 1.0}, expected=(0.025, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ford1997Function5Presentation(FormulaPresentation, formula=Ford1997Function5):
+    """This class declares what a reader sees of `Ford1997Function5`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section “Numerical Tests”, function 5"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\frac{1}{\tmp{u}} - 25} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A decreasing function with 1 root, steep toward the lower bound, and within $10^{-4}$ of $-1$ at every "
+        r"$\x$ more than 0.024 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

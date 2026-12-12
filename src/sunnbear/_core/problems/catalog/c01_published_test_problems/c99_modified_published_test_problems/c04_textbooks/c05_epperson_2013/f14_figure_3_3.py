@@ -5,13 +5,8 @@ A change of formula f1.4.5.14 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEpperson2013Figure33(Formula):
@@ -33,23 +28,7 @@ class ModifiedEpperson2013Figure33(Formula):
 
     number = (1, 99, 4, 5, 14)
     name = "Figure 3.3"
-    params = ()
-    location_in_publication = "§3.2 (p. 99), Fig. 3.3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\frac{4 e^{2 - \frac{\tmp{u}}{2}} \left(1 + \frac{\ln{\left(\tmp{u} " r"\right)}}{\tmp{u}}\right)}{3}"
-        ),
-        interval="[0.08, 8]",
-        summary=(
-            "A function that rises steeply from the lower bound through 1 simple root to a maximum, and then decays "
-            "toward 0."
-        ),
-        notes=(
-            (r"The interval starts at 0.08, not at the published 0, where $\ln(\tmp{u})/\tmp{u}$ is not " "finite."),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +51,24 @@ class ModifiedEpperson2013Figure33(Formula):
         FormulaTestCase.value(params={}, x=2.456, c=0.198, expected=-4.345010769099701),
         FormulaTestCase.interval_bounds(params={}, expected=(0.08, 8.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEpperson2013Figure33Presentation(FormulaPresentation, formula=ModifiedEpperson2013Figure33):
+    """This class declares what a reader sees of `ModifiedEpperson2013Figure33`."""
+
+    params = ()
+    location_in_publication = "§3.2 (p. 99), Fig. 3.3"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\frac{4 e^{2 - \frac{\tmp{u}}{2}} \left(1 + \frac{\ln{\left(\tmp{u} " r"\right)}}{\tmp{u}}\right)}{3}"
+    )
+    interval = "[0.08, 8]"
+    summary = (
+        "A function that rises steeply from the lower bound through 1 simple root to a maximum, and then decays "
+        "toward 0."
+    )
+    notes = ((r"The interval starts at 0.08, not at the published 0, where $\ln(\tmp{u})/\tmp{u}$ is not " "finite."),)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

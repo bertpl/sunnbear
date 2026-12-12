@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class HyperbolicSine(Formula):
@@ -30,17 +28,7 @@ class HyperbolicSine(Formula):
 
     number = (2, 4, 1)
     name = "Hyperbolic sine"
-    params = (FormulaParam("b", latex_symbol="b"),)
-    presentation = FormulaPresentation(
-        expression=r"\sinh(\x - \c)",
-        interval=r"[-\param{b}, \param{b}]",
-        summary=(
-            "The hyperbolic sine, from nearly a line on a narrow interval to exponential growth away from the root on a"
-            " wide one."
-        ),
-        param_conditions=(r"$\param{b} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("b",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -77,3 +65,20 @@ class HyperbolicSine(Formula):
         FormulaTestCase.invalid(params={"b": -1.0}),
         FormulaTestCase.interval_bounds(params={"b": 10.0}, expected=(-10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HyperbolicSinePresentation(FormulaPresentation, formula=HyperbolicSine):
+    """This class declares what a reader sees of `HyperbolicSine`."""
+
+    params = (ParamPresentation("b", latex_symbol="b"),)
+    expression = r"\sinh(\x - \c)"
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "The hyperbolic sine, from nearly a line on a narrow interval to exponential growth away from the root on a"
+        " wide one."
+    )
+    param_conditions = (r"$\param{b} > 0$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

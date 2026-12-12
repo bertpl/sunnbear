@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``26`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem26(Formula):
@@ -20,18 +15,7 @@ class Ellithy2026Problem26(Formula):
 
     number = (1, 2, 18, 11)
     name = "Problem 26"
-    params = ()
-    location_in_publication = "dataset.json, problem 26"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{5} - 3 \tmp{u}^{4} + 25",
-        interval="[-3, -1]",
-        summary=(
-            "A quintic with 1 root and, 1.53 above that root, a local maximum of 25 at which the first 3 derivatives "
-            "vanish."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Ellithy2026Problem26(Formula):
         FormulaTestCase.value(params={}, x=-2.4, c=0.5, expected=-392.29578999999995),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, -1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem26Presentation(FormulaPresentation, formula=Ellithy2026Problem26):
+    """This class declares what a reader sees of `Ellithy2026Problem26`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 26"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{5} - 3 \tmp{u}^{4} + 25"
+    interval = "[-3, -1]"
+    summary = (
+        "A quintic with 1 root and, 1.53 above that root, a local maximum of 25 at which the first 3 derivatives "
+        "vanish."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

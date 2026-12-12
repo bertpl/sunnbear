@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.16`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem516(Formula):
@@ -26,23 +21,7 @@ class ChapraCanale2015Problem516(Formula):
 
     number = (1, 4, 6, 21)
     name = "Problem 5.16"
-    params = ()
-    location_in_publication = "Prob. 5.16"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{B}", r"3 + \tmp{u}"),
-            (r"\tmp{A_c}", r"3 \tmp{u} + \frac{\tmp{u}^2}{2}"),
-        ),
-        expression=r"1 - \frac{20^2}{9.81 \tmp{A_c}^3} \tmp{B}",
-        interval="[0.5, 2.5]",
-        summary=(
-            "The critical-flow condition of a trapezoidal channel in terms of the depth, with 1 simple root and a pole "
-            "below the lower bound that makes the function steep near that bound."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $y$, the depth of the water in the channel, in m.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -65,3 +44,26 @@ class ChapraCanale2015Problem516(Formula):
         FormulaTestCase.value(params={}, x=1.1, c=0.5, expected=-17.910278020703927),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem516Presentation(FormulaPresentation, formula=ChapraCanale2015Problem516):
+    """This class declares what a reader sees of `ChapraCanale2015Problem516`."""
+
+    params = ()
+    location_in_publication = "Prob. 5.16"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{B}", r"3 + \tmp{u}"),
+        (r"\tmp{A_c}", r"3 \tmp{u} + \frac{\tmp{u}^2}{2}"),
+    )
+    expression = r"1 - \frac{20^2}{9.81 \tmp{A_c}^3} \tmp{B}"
+    interval = "[0.5, 2.5]"
+    summary = (
+        "The critical-flow condition of a trapezoidal channel in terms of the depth, with 1 simple root and a pole "
+        "below the lower bound that makes the function steep near that bound."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $y$, the depth of the water in the channel, in m.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

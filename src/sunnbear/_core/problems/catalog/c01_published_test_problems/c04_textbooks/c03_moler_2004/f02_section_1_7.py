@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§1.7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Moler2004Section17(Formula):
@@ -26,21 +21,7 @@ class Moler2004Section17(Formula):
 
     number = (1, 4, 3, 2)
     name = "Section 1.7"
-    params = ()
-    location_in_publication = "§1.7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.01 \c"),),
-        expression=(
-            r"\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 "
-            r"\tmp{u}^{2} + 7 \tmp{u} - 1"
-        ),
-        interval="[0.988, 1.012]",
-        summary=(
-            r"$(\tmp{u} - 1)^7$ written out as a polynomial, whose rounding errors decide the polynomial's sign over a "
-            r"band about 0.02 wide around the root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -63,3 +44,24 @@ class Moler2004Section17(Formula):
         FormulaTestCase.value(params={}, x=0.9952, c=0.6, expected=-1.7138242687795553e-14, atol=4e-13),
         FormulaTestCase.interval_bounds(params={}, expected=(0.988, 1.012)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section17Presentation(FormulaPresentation, formula=Moler2004Section17):
+    """This class declares what a reader sees of `Moler2004Section17`."""
+
+    params = ()
+    location_in_publication = "§1.7"
+    definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
+    expression = (
+        r"\tmp{u}^{7} - 7 \tmp{u}^{6} + 21 \tmp{u}^{5} - 35 \tmp{u}^{4} + 35 \tmp{u}^{3} - 21 "
+        r"\tmp{u}^{2} + 7 \tmp{u} - 1"
+    )
+    interval = "[0.988, 1.012]"
+    summary = (
+        r"$(\tmp{u} - 1)^7$ written out as a polynomial, whose rounding errors decide the polynomial's sign over a "
+        r"band about 0.02 wide around the root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)

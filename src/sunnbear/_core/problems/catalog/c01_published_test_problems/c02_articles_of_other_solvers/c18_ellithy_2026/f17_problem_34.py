@@ -5,13 +5,8 @@ The formula comes from the row with the key ``34`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem34(Formula):
@@ -22,18 +17,7 @@ class Ellithy2026Problem34(Formula):
 
     number = (1, 2, 18, 17)
     name = "Problem 34"
-    params = ()
-    location_in_publication = "dataset.json, problem 34"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"4 \sin{\left(\tmp{u} \right)} - \tmp{u} + 1",
-        interval="[-1, 0]",
-        summary=(
-            r"A function with 1 simple root, at which the slope is 2.8, close to the slope's largest value of 3, "
-            r"reached at $\x = \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Ellithy2026Problem34(Formula):
         FormulaTestCase.value(params={}, x=-0.7, c=0.25, expected=-1.303662019157495),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem34Presentation(FormulaPresentation, formula=Ellithy2026Problem34):
+    """This class declares what a reader sees of `Ellithy2026Problem34`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 34"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"4 \sin{\left(\tmp{u} \right)} - \tmp{u} + 1"
+    interval = "[-1, 0]"
+    summary = (
+        r"A function with 1 simple root, at which the slope is 2.8, close to the slope's largest value of 3, "
+        r"reached at $\x = \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``§8.3, (8.19), (8.20), Fig. 8.4`` 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Figure84(Formula):
@@ -29,25 +24,7 @@ class ChapraCanale2015Figure84(Formula):
 
     number = (1, 4, 6, 7)
     name = "Figure 8.4"
-    params = ()
-    location_in_publication = "§8.3, Eqs. (8.19), (8.20), Fig. 8.4"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 1000 \c"),
-            (r"\tmp{L}", "5"),
-            (r"\tmp{C}", r"10^{-4}"),
-            (r"\tmp{t}", "0.05"),
-            (r"\tmp{\omega}", r"\sqrt{\frac{1}{\tmp{L} \tmp{C}} - \left(\frac{\tmp{u}}{2 \tmp{L}}\right)^2}"),
-        ),
-        expression=r"e^{-\tmp{u} \tmp{t} / (2 \tmp{L})} \cos(\tmp{\omega} \tmp{t}) - 0.01",
-        interval="[0, 400]",
-        summary=(
-            "The relative charge left on an RLC circuit's capacitor after 0.05 s, minus a target of 1%, as an "
-            "increasing function of the resistance with 1 simple root."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $R$, the resistance, in ohms.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -70,3 +47,28 @@ class ChapraCanale2015Figure84(Formula):
         FormulaTestCase.value(params={}, x=120.0, c=0.1, expected=-0.5669375904661977),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 400.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Figure84Presentation(FormulaPresentation, formula=ChapraCanale2015Figure84):
+    """This class declares what a reader sees of `ChapraCanale2015Figure84`."""
+
+    params = ()
+    location_in_publication = "§8.3, Eqs. (8.19), (8.20), Fig. 8.4"
+    definitions = (
+        (r"\tmp{u}", r"\x - 1000 \c"),
+        (r"\tmp{L}", "5"),
+        (r"\tmp{C}", r"10^{-4}"),
+        (r"\tmp{t}", "0.05"),
+        (r"\tmp{\omega}", r"\sqrt{\frac{1}{\tmp{L} \tmp{C}} - \left(\frac{\tmp{u}}{2 \tmp{L}}\right)^2}"),
+    )
+    expression = r"e^{-\tmp{u} \tmp{t} / (2 \tmp{L})} \cos(\tmp{\omega} \tmp{t}) - 0.01"
+    interval = "[0, 400]"
+    summary = (
+        "The relative charge left on an RLC circuit's capacitor after 0.05 s, minus a target of 1%, as an "
+        "increasing function of the resistance with 1 simple root."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $R$, the resistance, in ohms.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)

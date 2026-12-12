@@ -5,13 +5,8 @@ The formula comes from the row with the key ``1`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem1(Formula):
@@ -22,17 +17,7 @@ class Ellithy2026Problem1(Formula):
 
     number = (1, 2, 18, 1)
     name = "Problem 1"
-    params = ()
-    location_in_publication = "dataset.json, problem 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} e^{\tmp{u}} - 7",
-        interval="[1, 2]",
-        summary=(
-            r"An increasing convex function with 1 simple root, at $\c$ plus the value of the Lambert W function at 7."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,20 @@ class Ellithy2026Problem1(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-3.999466326033678),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem1Presentation(FormulaPresentation, formula=Ellithy2026Problem1):
+    """This class declares what a reader sees of `Ellithy2026Problem1`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} e^{\tmp{u}} - 7"
+    interval = "[1, 2]"
+    summary = (
+        r"An increasing convex function with 1 simple root, at $\c$ plus the value of the Lambert W function at 7."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,15 +5,8 @@ A change of formula f1.2.15.1 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedFooTan2025Section42(Formula):
@@ -37,28 +30,7 @@ class ModifiedFooTan2025Section42(Formula):
 
     number = (1, 99, 2, 15, 1)
     name = "Section 4.2"
-    params = (FormulaParam("y", latex_symbol="y"),)
-    location_in_publication = "Section 4.2"
-    presentation = FormulaPresentation(
-        expression=(
-            r"\begin{cases} 0 & \text{for}\: \x = 0 \\- \x \log_{2}{\left(\x \right)} & "
-            r"\text{otherwise} \end{cases} - \left(1 - \x\right) \log_{2}{\left(1 - \x \right)} - "
-            r"\param{y} + \c"
-        ),
-        interval="[0, 0.5]",
-        summary=(
-            r"The binary entropy function minus $\param{y}$, with 1 root and a slope that grows like $-\log_2(\x)$ "
-            r"toward the lower bound."
-        ),
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                r"problems, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
-                "outside its domain."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("y",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, y: float) -> float:
@@ -93,3 +65,31 @@ class ModifiedFooTan2025Section42(Formula):
         FormulaTestCase.value(params={"y": 0.1}, x=0.15, c=0.25, expected=0.7598403047164004),
         FormulaTestCase.value(params={"y": 0.1}, x=0.0, c=-0.25, expected=-0.35),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedFooTan2025Section42Presentation(FormulaPresentation, formula=ModifiedFooTan2025Section42):
+    """This class declares what a reader sees of `ModifiedFooTan2025Section42`."""
+
+    params = (ParamPresentation("y", latex_symbol="y"),)
+    location_in_publication = "Section 4.2"
+    expression = (
+        r"\begin{cases} 0 & \text{for}\: \x = 0 \\- \x \log_{2}{\left(\x \right)} & "
+        r"\text{otherwise} \end{cases} - \left(1 - \x\right) \log_{2}{\left(1 - \x \right)} - "
+        r"\param{y} + \c"
+    )
+    interval = "[0, 0.5]"
+    summary = (
+        r"The binary entropy function minus $\param{y}$, with 1 root and a slope that grows like $-\log_2(\x)$ "
+        r"toward the lower bound."
+    )
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            r"problems, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
+            "outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.7`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021IllBehavedFunction7(Formula):
@@ -22,20 +17,7 @@ class OliveiraTakahashi2021IllBehavedFunction7(Formula):
 
     number = (1, 1, 9, 18)
     name = "Ill-behaved function 7"
-    params = ()
-    location_in_publication = "Table 1, ill-behaved function 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\left(\frac{\tmp{u}}{2}\right)^{2} + \left\lceil{\frac{\tmp{u}}{2}}\right\rceil - " r"\frac{1}{2}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A parabola plus a unit step, with no root: its only sign change is a jump from $-1/2$ to $1/2$ at"
-            r" $\x = \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +38,23 @@ class OliveiraTakahashi2021IllBehavedFunction7(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.2975),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021IllBehavedFunction7Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021IllBehavedFunction7
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction7`."""
+
+    params = ()
+    location_in_publication = "Table 1, ill-behaved function 7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\frac{\tmp{u}}{2}\right)^{2} + \left\lceil{\frac{\tmp{u}}{2}}\right\rceil - " r"\frac{1}{2}"
+    interval = "[-1, 1]"
+    summary = (
+        r"A parabola plus a unit step, with no root: its only sign change is a jump from $-1/2$ to $1/2$ at"
+        r" $\x = \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

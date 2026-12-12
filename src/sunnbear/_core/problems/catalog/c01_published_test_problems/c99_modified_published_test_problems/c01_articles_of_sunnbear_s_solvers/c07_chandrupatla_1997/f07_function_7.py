@@ -5,15 +5,8 @@ A change of formula f1.1.7.7 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -44,39 +37,7 @@ class ModifiedChandrupatla1997Function7(Formula):
 
     number = (1, 99, 1, 7, 7)
     name = "Function 7"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 7"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \param{c_scale} \c"),
-            (
-                r"\fn{g}(\x)",
-                (
-                    r"\begin{cases} 0 & \text{if } |\x| < 3.8 \cdot 10^{-4} \\ \x e^{-\x^{-2}} & "
-                    r"\text{otherwise} \end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            "around that root."
-        ),
-        notes=(
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
-                r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -141,3 +102,42 @@ class ModifiedChandrupatla1997Function7(Formula):
             params={"a": -1.0, "b": 4.0, "c_scale": 10.0}, x=0.0001, c=0.0, expected=4.512985939662074e-281, atol=0.0
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChandrupatla1997Function7Presentation(FormulaPresentation, formula=ModifiedChandrupatla1997Function7):
+    """This class declares what a reader sees of `ModifiedChandrupatla1997Function7`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 7"
+    definitions = (
+        (r"\tmp{u}", r"\x - \param{c_scale} \c"),
+        (
+            r"\fn{g}(\x)",
+            (
+                r"\begin{cases} 0 & \text{if } |\x| < 3.8 \cdot 10^{-4} \\ \x e^{-\x^{-2}} & "
+                r"\text{otherwise} \end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        "around that root."
+    )
+    notes = (
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
+            r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

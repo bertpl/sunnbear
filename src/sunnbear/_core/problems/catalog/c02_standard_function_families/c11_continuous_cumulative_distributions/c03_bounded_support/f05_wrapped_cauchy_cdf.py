@@ -8,21 +8,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import wrapped_cauchy_cdf_difference, wrapped_cauchy_log_normalized_density
 
 from .helpers import CIRCLE_NOTE, circle_recipes
@@ -38,43 +31,7 @@ class WrappedCauchyCDF(Formula):
 
     number = (2, 11, 3, 5)
     name = "Wrapped Cauchy CDF"
-    params = (
-        FormulaParam(
-            "gamma",
-            latex_symbol=r"\gamma",
-            meaning=r"The scale of the wrapped Cauchy distribution: a steep rise when small, a nearly uniform one when "
-            r"large.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{2} + \frac{1}{\pi} \arctan\left(\frac{\tan(\x / 2)}{\tanh(\param{gamma} / 2)}\right)",
-            ),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The wrapped Cauchy CDF on $[-\pi, \pi]$, a rise around its median at 0 with heavy tails, shifted down "
-            r"by its value at the root, which lies left of the median."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, "
-            r"for $-\pi \le \x \le \pi$.",
-            r"The code computes the difference of the 2 values of $\arctan$ as 1 angle, from the identity "
-            r"$\arctan(A) - \arctan(B) = \operatorname{atan2}(A - B, 1 + A B)$, with both arguments multiplied by "
-            r"$\cos((\param{r} + \tmp{u}) / 2) \cos(\param{r} / 2)$; $A - B$ then becomes a multiple of "
-            r"$\sin(\tmp{u} / 2)$, so that $f$ keeps full precision next to the root.",
-            OFFSET_FROM_ROOT_NOTE,
-            CIRCLE_NOTE,
-            CDF_SUPPORT_END_NOTE,
-        ),
-        param_conditions=(r"$\param{gamma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
@@ -137,3 +94,46 @@ class WrappedCauchyCDF(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": -2.0, "d1": 1.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class WrappedCauchyCDFPresentation(FormulaPresentation, formula=WrappedCauchyCDF):
+    """This class declares what a reader sees of `WrappedCauchyCDF`."""
+
+    params = (
+        ParamPresentation(
+            "gamma",
+            latex_symbol=r"\gamma",
+            meaning=r"The scale of the wrapped Cauchy distribution: a steep rise when small, a nearly uniform one when "
+            r"large.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{2} + \frac{1}{\pi} \arctan\left(\frac{\tan(\x / 2)}{\tanh(\param{gamma} / 2)}\right)",
+        ),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The wrapped Cauchy CDF on $[-\pi, \pi]$, a rise around its median at 0 with heavy tails, shifted down "
+        r"by its value at the root, which lies left of the median."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, "
+        r"for $-\pi \le \x \le \pi$.",
+        r"The code computes the difference of the 2 values of $\arctan$ as 1 angle, from the identity "
+        r"$\arctan(A) - \arctan(B) = \operatorname{atan2}(A - B, 1 + A B)$, with both arguments multiplied by "
+        r"$\cos((\param{r} + \tmp{u}) / 2) \cos(\param{r} / 2)$; $A - B$ then becomes a multiple of "
+        r"$\sin(\tmp{u} / 2)$, so that $f$ keeps full precision next to the root.",
+        OFFSET_FROM_ROOT_NOTE,
+        CIRCLE_NOTE,
+        CDF_SUPPORT_END_NOTE,
+    )
+    param_conditions = (r"$\param{gamma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

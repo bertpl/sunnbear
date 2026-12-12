@@ -5,13 +5,8 @@ The formula comes from the row with the key ``154`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case154(Formula):
@@ -23,15 +18,7 @@ class RootsFortran2025Case154(Formula):
 
     number = (1, 3, 3, 43)
     name = "Case 154"
-    params = ()
-    location_in_publication = "root_tests.f90, case 154"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\frac{2 \tmp{u}}{e^{5}} - 2 e^{- 5 \tmp{u}} + 1",
-        interval="[0, 10]",
-        summary="An increasing function that rises quickly through its root to about 1 and is then nearly flat.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class RootsFortran2025Case154(Formula):
         FormulaTestCase.value(params={}, x=3.0, c=0.25, expected=0.8425679497512879),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case154Presentation(FormulaPresentation, formula=RootsFortran2025Case154):
+    """This class declares what a reader sees of `RootsFortran2025Case154`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 154"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\frac{2 \tmp{u}}{e^{5}} - 2 e^{- 5 \tmp{u}} + 1"
+    interval = "[0, 10]"
+    summary = "An increasing function that rises quickly through its root to about 1 and is then nearly flat."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

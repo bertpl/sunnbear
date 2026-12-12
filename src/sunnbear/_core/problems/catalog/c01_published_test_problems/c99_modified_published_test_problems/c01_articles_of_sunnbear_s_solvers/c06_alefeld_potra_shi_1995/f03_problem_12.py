@@ -5,15 +5,8 @@ A change of formula f1.1.6.3 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedAlefeldPotraShi1995Problem12(Formula):
@@ -42,28 +35,7 @@ class ModifiedAlefeldPotraShi1995Problem12(Formula):
 
     number = (1, 99, 1, 6, 3)
     name = "Problem 12"
-    params = (FormulaParam("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
-    location_in_publication = "Table I, problem 12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=(
-            r"\param{n}^{1/\param{n}} " r"\operatorname{expm1}\left(\frac{\ln(\tmp{u}/\param{n})}{\param{n}}\right)"
-        ),
-        interval="[1, 100]",
-        summary=(
-            r"An increasing, concave function with 1 simple root, at which the function is flatter for larger "
-            r"$\param{n}$."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$\tmp{u}^{\frac{1}{\param{n}}} - "
-                r"\param{n}^{\frac{1}{\param{n}}},$$ without the cancellation that makes the published "
-                "function exactly 0 at many x-values next to the root."
-            ),
-            r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -114,3 +86,33 @@ class ModifiedAlefeldPotraShi1995Problem12(Formula):
         FormulaTestCase.interval_bounds(params={"n": 31.0}, expected=(1.0, 100.0)),
         FormulaTestCase.value(params={"n": 31.0}, x=30.7, c=0.2475, expected=-0.05792643762161267),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedAlefeldPotraShi1995Problem12Presentation(
+    FormulaPresentation, formula=ModifiedAlefeldPotraShi1995Problem12
+):
+    """This class declares what a reader sees of `ModifiedAlefeldPotraShi1995Problem12`."""
+
+    params = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
+    location_in_publication = "Table I, problem 12"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = (
+        r"\param{n}^{1/\param{n}} " r"\operatorname{expm1}\left(\frac{\ln(\tmp{u}/\param{n})}{\param{n}}\right)"
+    )
+    interval = "[1, 100]"
+    summary = (
+        r"An increasing, concave function with 1 simple root, at which the function is flatter for larger "
+        r"$\param{n}$."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$\tmp{u}^{\frac{1}{\param{n}}} - "
+            r"\param{n}^{\frac{1}{\param{n}}},$$ without the cancellation that makes the published "
+            "function exactly 0 at many x-values next to the root."
+        ),
+        r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

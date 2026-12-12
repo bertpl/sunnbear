@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f76`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF76(Formula):
@@ -24,21 +19,7 @@ class GanchovskiEtAl2026FunctionF76(Formula):
 
     number = (1, 1, 13, 20)
     name = "Function f76"
-    params = ()
-    location_in_publication = "Table 2, f76"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} \frac{1 + 10^{6}}{10^{6}} & \text{for}\: \tmp{u} > \frac{1 - 10^{6}}{10^{6}}"
-            r" \\-1 & \text{otherwise} \end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A step function with no root: its only sign change is a jump from $-1$ to about 1, at $\x = \c - "
-            r"0.999999$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -63,3 +44,24 @@ class GanchovskiEtAl2026FunctionF76(Formula):
         FormulaTestCase.value(params={}, x=-1.0, c=0.0, expected=-1.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF76Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF76):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF76`."""
+
+    params = ()
+    location_in_publication = "Table 2, f76"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} \frac{1 + 10^{6}}{10^{6}} & \text{for}\: \tmp{u} > \frac{1 - 10^{6}}{10^{6}}"
+        r" \\-1 & \text{otherwise} \end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A step function with no root: its only sign change is a jump from $-1$ to about 1, at $\x = \c - "
+        r"0.999999$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

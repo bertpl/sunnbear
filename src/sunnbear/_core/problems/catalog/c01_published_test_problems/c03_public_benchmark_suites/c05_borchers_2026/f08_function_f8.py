@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f8`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Borchers2026FunctionF8(Formula):
@@ -22,18 +17,7 @@ class Borchers2026FunctionF8(Formula):
 
     number = (1, 3, 5, 8)
     name = "Function f8"
-    params = ()
-    location_in_publication = "§5.6, f8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{9 - \frac{1}{\tmp{u}}}{8}",
-        interval="[0.001, 1.201]",
-        summary=(
-            "A hyperbola with 1 root, steep next to a pole just below the lower bound and nearly flat over the upper "
-            "half."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,20 @@ class Borchers2026FunctionF8(Formula):
         FormulaTestCase.value(params={}, x=0.361, c=0.3, expected=-0.9241803278688525),
         FormulaTestCase.interval_bounds(params={}, expected=(0.001, 1.201)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Borchers2026FunctionF8Presentation(FormulaPresentation, formula=Borchers2026FunctionF8):
+    """This class declares what a reader sees of `Borchers2026FunctionF8`."""
+
+    params = ()
+    location_in_publication = "§5.6, f8"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{9 - \frac{1}{\tmp{u}}}{8}"
+    interval = "[0.001, 1.201]"
+    summary = (
+        "A hyperbola with 1 root, steep next to a pole just below the lower bound and nearly flat over the upper half."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

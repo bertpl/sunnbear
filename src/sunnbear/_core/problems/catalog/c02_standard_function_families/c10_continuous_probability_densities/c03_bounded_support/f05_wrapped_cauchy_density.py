@@ -7,22 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     PERIODIC_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import wrapped_cauchy_density_difference, wrapped_cauchy_log_density
 
 from .helpers import periodic_recipes
@@ -41,43 +34,7 @@ class WrappedCauchyDensity(Formula):
 
     number = (2, 10, 3, 5)
     name = "Wrapped Cauchy density"
-    params = (
-        FormulaParam(
-            "gamma",
-            latex_symbol=r"\gamma",
-            meaning=r"The scale of the wrapped Cauchy density: a narrow peak when small, a flat wave when large.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\frac{1}{\sinh^2(\param{gamma}/2) + \sin^2(\x/2)}"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=(
-            r"-\sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\param{r} + \frac{\tmp{u}}{2}\right) "
-            r"\fn{p}(\param{r} + \tmp{u}) \fn{p}(\param{r})"
-        ),
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The wrapped Cauchy density, the Cauchy density wrapped around a circle, a periodic peak around its mode "
-            r"at 0, shifted down by its value at the root, which lies on the falling flank."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the wrapped Cauchy distribution without its normalizing constant "
-            r"$\sinh(\param{gamma}) / (4 \pi)$.",
-            r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ as 1 product, which keeps full precision "
-            r"next to the root, where $\tmp{u}$ is small.",
-            OFFSET_FROM_ROOT_NOTE,
-            r"A periodic density has no ends: $\c$ only shifts it.",
-            r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
-            r"$\param{d1} \le 1$, or extends past it.",
-            r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; "
-            r"they stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
-        ),
-        param_conditions=(r"$\param{gamma} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
@@ -135,3 +92,46 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 0.5, "d2": 7.0}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauchyDensity):
+    """This class declares what a reader sees of `WrappedCauchyDensity`."""
+
+    params = (
+        ParamPresentation(
+            "gamma",
+            latex_symbol=r"\gamma",
+            meaning=r"The scale of the wrapped Cauchy density: a narrow peak when small, a flat wave when large.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\frac{1}{\sinh^2(\param{gamma}/2) + \sin^2(\x/2)}"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = (
+        r"-\sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\param{r} + \frac{\tmp{u}}{2}\right) "
+        r"\fn{p}(\param{r} + \tmp{u}) \fn{p}(\param{r})"
+    )
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The wrapped Cauchy density, the Cauchy density wrapped around a circle, a periodic peak around its mode "
+        r"at 0, shifted down by its value at the root, which lies on the falling flank."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the wrapped Cauchy distribution without its normalizing constant "
+        r"$\sinh(\param{gamma}) / (4 \pi)$.",
+        r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ as 1 product, which keeps full precision "
+        r"next to the root, where $\tmp{u}$ is small.",
+        OFFSET_FROM_ROOT_NOTE,
+        r"A periodic density has no ends: $\c$ only shifts it.",
+        r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
+        r"$\param{d1} \le 1$, or extends past it.",
+        r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; "
+        r"they stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
+    )
+    param_conditions = (r"$\param{gamma} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

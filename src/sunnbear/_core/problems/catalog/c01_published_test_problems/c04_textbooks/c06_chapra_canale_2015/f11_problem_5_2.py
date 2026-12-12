@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem52(Formula):
@@ -22,15 +17,7 @@ class ChapraCanale2015Problem52(Formula):
 
     number = (1, 4, 6, 11)
     name = "Problem 5.2"
-    params = ()
-    location_in_publication = "Prob. 5.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"5 \tmp{u}^{3} - 5 \tmp{u}^{2} + 6 \tmp{u} - 2",
-        interval="[0, 1]",
-        summary=r"A cubic with a positive slope for every $\x$ and so 1 real root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class ChapraCanale2015Problem52(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=-1.711875),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem52Presentation(FormulaPresentation, formula=ChapraCanale2015Problem52):
+    """This class declares what a reader sees of `ChapraCanale2015Problem52`."""
+
+    params = ()
+    location_in_publication = "Prob. 5.2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"5 \tmp{u}^{3} - 5 \tmp{u}^{2} + 6 \tmp{u} - 2"
+    interval = "[0, 1]"
+    summary = r"A cubic with a positive slope for every $\x$ and so 1 real root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

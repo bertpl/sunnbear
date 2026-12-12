@@ -4,8 +4,6 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
@@ -13,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Smoothstep(Formula):
@@ -42,43 +40,7 @@ class Smoothstep(Formula):
 
     number = (2, 7, 8)
     name = "Smoothstep"
-    params = (
-        FormulaParam(
-            "n",
-            latex_symbol="n",
-            meaning="The order: the number of derivatives that vanish at both ends of the step.",
-        ),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("d", latex_symbol="d", meaning="The level, between the plateaus 0 and 1."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{t}", r"\x - \param{b} \c + \frac{1}{2}"),),
-        expression=(
-            r"\begin{cases} "
-            r"-\param{d} & \text{if } \tmp{t} \le 0 \\ "
-            r"1 - \param{d} & \text{if } \tmp{t} \ge 1 \\ "
-            r"\sum_{j=\param{n}+1}^{2 \param{n}+1} \binom{2 \param{n}+1}{j} \tmp{t}^j (1 - \tmp{t})^{2 \param{n}+1-j} "
-            r"- \param{d} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[-\param{b}, \param{b}]",
-        summary=(
-            "The generalized smoothstep, a polynomial step whose first derivatives vanish at both ends, between "
-            "plateaus that are exactly constant, with the root in the step or next to its lower end."
-        ),
-        notes=(
-            (
-                r"Between 0 and 1, the sum is the polynomial of degree $2 \param{n} + 1$ whose first $\param{n}$ "
-                r"derivatives vanish at $\tmp{t} = 0$ and $\tmp{t} = 1$; at order 1 it is $3 \tmp{t}^2 - 2 \tmp{t}^3$."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 0",
-            r"$\param{b} \ge \frac{1}{2}$",
-            r"$0 < \param{d} \le \frac{1}{2}$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda b: b)
+    param_names = ("n", "b", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, b: float, d: float) -> float:
@@ -187,3 +149,46 @@ class Smoothstep(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "b": 4.0, "d": 0.75}),
         FormulaTestCase.interval_bounds(params={"n": 1.0, "b": 4.0, "d": 0.5}, expected=(-4.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SmoothstepPresentation(FormulaPresentation, formula=Smoothstep):
+    """This class declares what a reader sees of `Smoothstep`."""
+
+    params = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning="The order: the number of derivatives that vanish at both ends of the step.",
+        ),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("d", latex_symbol="d", meaning="The level, between the plateaus 0 and 1."),
+    )
+    definitions = ((r"\tmp{t}", r"\x - \param{b} \c + \frac{1}{2}"),)
+    expression = (
+        r"\begin{cases} "
+        r"-\param{d} & \text{if } \tmp{t} \le 0 \\ "
+        r"1 - \param{d} & \text{if } \tmp{t} \ge 1 \\ "
+        r"\sum_{j=\param{n}+1}^{2 \param{n}+1} \binom{2 \param{n}+1}{j} \tmp{t}^j (1 - \tmp{t})^{2 \param{n}+1-j} "
+        r"- \param{d} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "The generalized smoothstep, a polynomial step whose first derivatives vanish at both ends, between "
+        "plateaus that are exactly constant, with the root in the step or next to its lower end."
+    )
+    notes = (
+        (
+            r"Between 0 and 1, the sum is the polynomial of degree $2 \param{n} + 1$ whose first $\param{n}$ "
+            r"derivatives vanish at $\tmp{t} = 0$ and $\tmp{t} = 1$; at order 1 it is $3 \tmp{t}^2 - 2 \tmp{t}^3$."
+        ),
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 0",
+        r"$\param{b} \ge \frac{1}{2}$",
+        r"$0 < \param{d} \le \frac{1}{2}$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda b: b)

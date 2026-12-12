@@ -5,13 +5,8 @@ The formula comes from the row with the key ``IV`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BusDekker1975GroupIv(Formula):
@@ -25,27 +20,7 @@ class BusDekker1975GroupIv(Formula):
 
     number = (1, 2, 1, 6)
     name = "Group IV"
-    params = ()
-    location_in_publication = "Group IV"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
-            r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 4]",
-        summary=(
-            "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
-            "in floating point on a band 0.073 wide."
-        ),
-        notes=(
-            r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, where float64 rounds $\tmp{u} e^{-\tmp{u}^{-2}}$ to 0 "
-            r"anyway; the published function is 0 only at $\tmp{u} = 0$.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +47,30 @@ class BusDekker1975GroupIv(Formula):
         FormulaTestCase.value(params={}, x=1e-200, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BusDekker1975GroupIvPresentation(FormulaPresentation, formula=BusDekker1975GroupIv):
+    """This class declares what a reader sees of `BusDekker1975GroupIv`."""
+
+    params = ()
+    location_in_publication = "Group IV"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
+        r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 4]"
+    summary = (
+        "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
+        "in floating point on a band 0.073 wide."
+    )
+    notes = (
+        r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, where float64 rounds $\tmp{u} e^{-\tmp{u}^{-2}}$ to 0 "
+        r"anyway; the published function is 0 only at $\tmp{u} = 0$.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

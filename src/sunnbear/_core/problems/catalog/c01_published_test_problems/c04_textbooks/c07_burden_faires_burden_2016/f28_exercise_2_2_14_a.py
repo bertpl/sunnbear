@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.2-14(a); 2.5-12(a)`` in the surv
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise2214A(Formula):
@@ -25,15 +20,7 @@ class BurdenFairesBurden2016Exercise2214A(Formula):
 
     number = (1, 4, 7, 28)
     name = "Exercise 2.2-14(a)"
-    params = ()
-    location_in_publication = "Exercises 2.2-14(a), 2.5-12(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 + \sin{\left(\tmp{u} \right)} - \tmp{u}",
-        interval="[2, 3]",
-        summary=r"A decreasing function with 1 simple root, at $\c$ plus the fixed point of $2 + \sin(\tmp{u})$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class BurdenFairesBurden2016Exercise2214A(Formula):
         FormulaTestCase.value(params={}, x=2.3, c=0.25, expected=0.8373623686333757),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise2214APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise2214A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise2214A`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.2-14(a), 2.5-12(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 + \sin{\left(\tmp{u} \right)} - \tmp{u}"
+    interval = "[2, 3]"
+    summary = r"A decreasing function with 1 simple root, at $\c$ plus the fixed point of $2 + \sin(\tmp{u})$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,15 +5,8 @@ The formula comes from the row with the key ``2.1-6(c); 2.3-12(a)`` in the surve
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise216C(Formula):
@@ -27,22 +20,7 @@ class BurdenFairesBurden2016Exercise216C(Formula):
 
     number = (1, 4, 7, 17)
     name = "Exercise 2.1-6(c)"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercises 2.1-6(c), 2.3-12(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{2} - 4 \tmp{u} + 4 - \ln{\left(\tmp{u} \right)}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A convex function with 1 simple root on each published interval and a minimum of $-0.75$ between those 2 "
-            "roots."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -69,3 +47,25 @@ class BurdenFairesBurden2016Exercise216C(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1.0, "b": 2.0, "c_scale": 1.0}, expected=(1.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 4.0, "c_scale": 1.0}, expected=(2.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise216CPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise216C):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise216C`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercises 2.1-6(c), 2.3-12(a)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{2} - 4 \tmp{u} + 4 - \ln{\left(\tmp{u} \right)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A convex function with 1 simple root on each published interval and a minimum of $-0.75$ between those 2 "
+        "roots."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

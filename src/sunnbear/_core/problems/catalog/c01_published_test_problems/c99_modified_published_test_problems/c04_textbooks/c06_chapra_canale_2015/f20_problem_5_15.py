@@ -5,15 +5,8 @@ A change of formula f1.4.6.20 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ModifiedChapraCanale2015Problem515(Formula):
@@ -34,33 +27,7 @@ class ModifiedChapraCanale2015Problem515(Formula):
 
     number = (1, 99, 4, 6, 20)
     name = "Problem 5.15"
-    params = (
-        FormulaParam("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
-        FormulaParam("L", latex_symbol="L", meaning="The pipe's length, in m."),
-        FormulaParam("t", latex_symbol="t", meaning="The time since the tank started to drain, in s."),
-        FormulaParam("v", latex_symbol="v", meaning="The target outflow velocity, in m/s."),
-    )
-    location_in_publication = "Prob. 5.15"
-    presentation = FormulaPresentation(
-        expression=(
-            r"\param{v} - \sqrt{2 \param{g} \x} \tanh{\left(\frac{\sqrt{2 \param{g} \x}}{2 \param{L}} "
-            r"\param{t} \right)} + \c"
-        ),
-        interval="[0, 2]",
-        summary=(
-            "A target velocity minus the outflow velocity of a tank drained through a long pipe, as a decreasing "
-            "function of the tank's initial head with 1 simple root."
-        ),
-        notes=(
-            r"$\x$ is the source's variable $H$, the tank's initial head, in m.",
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                r"problem, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
-                "of 0, outside its domain."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("g", "L", "t", "v")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, L: float, t: float, v: float) -> float:
@@ -85,3 +52,36 @@ class ModifiedChapraCanale2015Problem515(Formula):
         ),
         FormulaTestCase.value(params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, x=0.0, c=-0.25, expected=4.75),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedChapraCanale2015Problem515Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Problem515):
+    """This class declares what a reader sees of `ModifiedChapraCanale2015Problem515`."""
+
+    params = (
+        ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
+        ParamPresentation("L", latex_symbol="L", meaning="The pipe's length, in m."),
+        ParamPresentation("t", latex_symbol="t", meaning="The time since the tank started to drain, in s."),
+        ParamPresentation("v", latex_symbol="v", meaning="The target outflow velocity, in m/s."),
+    )
+    location_in_publication = "Prob. 5.15"
+    expression = (
+        r"\param{v} - \sqrt{2 \param{g} \x} \tanh{\left(\frac{\sqrt{2 \param{g} \x}}{2 \param{L}} "
+        r"\param{t} \right)} + \c"
+    )
+    interval = "[0, 2]"
+    summary = (
+        "A target velocity minus the outflow velocity of a tank drained through a long pipe, as a decreasing "
+        "function of the tank's initial head with 1 simple root."
+    )
+    notes = (
+        r"$\x$ is the source's variable $H$, the tank's initial head, in m.",
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            r"problem, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
+            "of 0, outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

@@ -1,21 +1,24 @@
 """This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
-from sunnbear._core.problems.core import FormulaParam
+from sunnbear._core.problems.presentation import ParamPresentation
 
-# These are the parameters of a density or CDF formula whose interval is `interval_around_root`; they follow its shape
-# parameters.
+# These are the names of the last 3 parameters of every density and CDF formula: the root and the 2 distances from the
+# root to the bounds. They follow the distribution's shape parameters.
+ROOT_AND_DISTANCE_PARAM_NAMES = ("r", "d1", "d2")
+
+# This is what a reader sees of those parameters, for a density or CDF formula whose interval is `interval_around_root`.
 ROOT_AND_DISTANCE_PARAMS = (
-    FormulaParam(
+    ParamPresentation(
         "r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."
     ),
-    FormulaParam(
+    ParamPresentation(
         "d1",
         latex_symbol="d_1",
         meaning=(
             r"The distance from the root to the lower bound, as a multiple of $|\param{r}|$, the root's distance to 0."
         ),
     ),
-    FormulaParam(
+    ParamPresentation(
         "d2",
         latex_symbol="d_2",
         meaning=(

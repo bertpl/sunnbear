@@ -5,15 +5,8 @@ The formula comes from the row with the key ``A.2`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_noise
 
 
@@ -35,23 +28,7 @@ class KumarSrivastav2026AppendixA2(Formula):
 
     number = (1, 2, 19, 6)
     name = "Appendix A.2"
-    params = (FormulaParam("sigma", latex_symbol=r"\sigma"),)
-    location_in_publication = "Appendix A.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - e^{-\tmp{u}} + \param{sigma} Z(\tmp{u})",
-        interval="[0, 1]",
-        summary=(
-            r"An increasing function plus pseudo-random noise that makes the sum change sign many times close to the "
-            r"function's root, at $\c$ plus the omega constant."
-        ),
-        notes=(
-            r"$Z(\tmp{u})$ is a pseudo-random value that depends only on $\tmp{u}$ and is distributed as a standard "
-            r"normal: evaluations at the same $\tmp{u}$ give the same value, and evaluations at different values of "
-            r"$\tmp{u}$ give independent values.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("sigma",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float) -> float:
@@ -72,3 +49,26 @@ class KumarSrivastav2026AppendixA2(Formula):
         FormulaTestCase.value(params={"sigma": 0.001}, x=0.3, c=0.25, expected=-0.9047881711348748),
         FormulaTestCase.interval_bounds(params={"sigma": 0.001}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class KumarSrivastav2026AppendixA2Presentation(FormulaPresentation, formula=KumarSrivastav2026AppendixA2):
+    """This class declares what a reader sees of `KumarSrivastav2026AppendixA2`."""
+
+    params = (ParamPresentation("sigma", latex_symbol=r"\sigma"),)
+    location_in_publication = "Appendix A.2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - e^{-\tmp{u}} + \param{sigma} Z(\tmp{u})"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function plus pseudo-random noise that makes the sum change sign many times close to the "
+        r"function's root, at $\c$ plus the omega constant."
+    )
+    notes = (
+        r"$Z(\tmp{u})$ is a pseudo-random value that depends only on $\tmp{u}$ and is distributed as a standard "
+        r"normal: evaluations at the same $\tmp{u}$ give the same value, and evaluations at different values of "
+        r"$\tmp{u}$ give independent values.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

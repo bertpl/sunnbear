@@ -5,13 +5,8 @@ The formula comes from the row with the key ``13`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function13(Formula):
@@ -22,17 +17,7 @@ class Suhadolnik2012Function13(Formula):
 
     number = (1, 2, 11, 10)
     name = "Function 13"
-    params = ()
-    location_in_publication = "Table 1, function 13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{- \tmp{u}} - \tmp{u} - \sin{\left(\tmp{u} \right)}",
-        interval="[0, 0.5]",
-        summary=(
-            "A decreasing function with 1 root and a slope whose magnitude falls by less than 25% across the interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,20 @@ class Suhadolnik2012Function13(Formula):
         FormulaTestCase.value(params={}, x=0.15, c=0.125, expected=0.9253125161136203),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function13Presentation(FormulaPresentation, formula=Suhadolnik2012Function13):
+    """This class declares what a reader sees of `Suhadolnik2012Function13`."""
+
+    params = ()
+    location_in_publication = "Table 1, function 13"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{- \tmp{u}} - \tmp{u} - \sin{\left(\tmp{u} \right)}"
+    interval = "[0, 0.5]"
+    summary = (
+        "A decreasing function with 1 root and a slope whose magnitude falls by less than 25% across the interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,21 +7,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import students_t_cdf_difference, students_t_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
@@ -36,41 +29,7 @@ class StudentsTCDF(Formula):
 
     number = (2, 11, 1, 2)
     name = "Student's t CDF"
-    params = (
-        FormulaParam(
-            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{2} + \frac{\operatorname{sgn}(\x)}{2} \left(1 - I_{\param{nu} / (\param{nu} + \x^2)}"
-                r"\left(\frac{\param{nu}}{2}, \frac{1}{2}\right)\right)",
-            ),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The CDF of Student's t distribution, an S-shaped rise from 0 to 1 that approaches both as a power, "
-            r"shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of Student's t distribution, and $I$ the regularized incomplete beta function.",
-            CDF_DIFFERENCE_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            SYMMETRIC_DISTRIBUTION_NOTE,
-            r"Named cases on the axis of $\param{nu}$: the Cauchy CDF at $\param{nu} = 1$, which also has its own "
-            r"formula because a reader looks for it by name; the normal CDF is the limit of a large $\param{nu}$, and "
-            r"has its own formula too.",
-            r"The tail recipe's $|\param{r}|$ ends at $10^{2}$; from about $10^{1}$ on, the test problems' difficulty "
-            r"hardly rises with $|\param{r}|$.",
-        ),
-        param_conditions=(r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -119,3 +78,44 @@ class StudentsTCDF(Formula):
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
+    """This class declares what a reader sees of `StudentsTCDF`."""
+
+    params = (
+        ParamPresentation(
+            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{2} + \frac{\operatorname{sgn}(\x)}{2} \left(1 - I_{\param{nu} / (\param{nu} + \x^2)}"
+            r"\left(\frac{\param{nu}}{2}, \frac{1}{2}\right)\right)",
+        ),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The CDF of Student's t distribution, an S-shaped rise from 0 to 1 that approaches both as a power, "
+        r"shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of Student's t distribution, and $I$ the regularized incomplete beta function.",
+        CDF_DIFFERENCE_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        SYMMETRIC_DISTRIBUTION_NOTE,
+        r"Named cases on the axis of $\param{nu}$: the Cauchy CDF at $\param{nu} = 1$, which also has its own "
+        r"formula because a reader looks for it by name; the normal CDF is the limit of a large $\param{nu}$, and "
+        r"has its own formula too.",
+        r"The tail recipe's $|\param{r}|$ ends at $10^{2}$; from about $10^{1}$ on, the test problems' difficulty "
+        r"hardly rises with $|\param{r}|$.",
+    )
+    param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

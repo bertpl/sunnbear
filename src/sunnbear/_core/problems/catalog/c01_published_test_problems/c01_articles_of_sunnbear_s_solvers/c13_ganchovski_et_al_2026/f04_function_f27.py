@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f27`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sign
 
 
@@ -24,21 +19,7 @@ class GanchovskiEtAl2026FunctionF27(Formula):
 
     number = (1, 1, 13, 4)
     name = "Function f27"
-    params = ()
-    location_in_publication = "Table 2, f27"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{p}", r"\tmp{u} + 1.11111"),
-        ),
-        expression=r"(81 - \tmp{p}(108 - \tmp{p}(54 - \tmp{p}(12 - \tmp{p})))) \operatorname{sgn}(\tmp{p} - 3)",
-        interval="[1, 3]",
-        summary=(
-            r"A 4th power in Horner form times the sign of its base, with rounding errors deciding its sign within "
-            r"about $5 \cdot 10^{-4}$ of its root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +41,24 @@ class GanchovskiEtAl2026FunctionF27(Formula):
         FormulaTestCase.value(params={}, x=1.6, c=0.5, expected=-0.38731632624146395),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF27Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF27):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF27`."""
+
+    params = ()
+    location_in_publication = "Table 2, f27"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{p}", r"\tmp{u} + 1.11111"),
+    )
+    expression = r"(81 - \tmp{p}(108 - \tmp{p}(54 - \tmp{p}(12 - \tmp{p})))) \operatorname{sgn}(\tmp{p} - 3)"
+    interval = "[1, 3]"
+    summary = (
+        r"A 4th power in Horner form times the sign of its base, with rounding errors deciding its sign within "
+        r"about $5 \cdot 10^{-4}$ of its root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

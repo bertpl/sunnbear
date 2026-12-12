@@ -3,13 +3,8 @@
 A change of formula f1.4.7.4 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBurdenFairesBurden2016Section22Example1(Formula):
@@ -29,22 +24,7 @@ class ModifiedBurdenFairesBurden2016Section22Example1(Formula):
 
     number = (1, 99, 4, 7, 4)
     name = "Section 2.2, example 1"
-    params = ()
-    location_in_publication = "§2.2 Example 1; Fig. 2.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u} - \left(\tmp{u}^{2} - 2\right)",
-        interval="[-3, 1]",
-        summary="A concave parabola with 1 simple root on the interval and the vertex 1.5 to the right of that root.",
-        notes=(
-            (
-                "The interval ends at 1, not at the published 3, so that it holds 1 of the published "
-                "interval's 2 roots: with an even number of roots, the function has the same sign at both "
-                "published bounds."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -67,3 +47,27 @@ class ModifiedBurdenFairesBurden2016Section22Example1(Formula):
         FormulaTestCase.value(params={}, x=-1.8, c=0.1, expected=-8.639999999999999),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBurdenFairesBurden2016Section22Example1Presentation(
+    FormulaPresentation, formula=ModifiedBurdenFairesBurden2016Section22Example1
+):
+    """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Section22Example1`."""
+
+    params = ()
+    location_in_publication = "§2.2 Example 1; Fig. 2.2"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u} - \left(\tmp{u}^{2} - 2\right)"
+    interval = "[-3, 1]"
+    summary = "A concave parabola with 1 simple root on the interval and the vertex 1.5 to the right of that root."
+    notes = (
+        (
+            "The interval ends at 1, not at the published 3, so that it holds 1 of the published "
+            "interval's 2 roots: with an even number of roots, the function has the same sign at both "
+            "published bounds."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

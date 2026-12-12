@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``17``, ``28`` and ``44`` in the s
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem17(Formula):
@@ -31,24 +24,7 @@ class Ellithy2026Problem17(Formula):
 
     number = (1, 2, 18, 3)
     name = "Problem 17"
-    params = (
-        FormulaParam("e", latex_symbol="e", meaning="The orbit's eccentricity."),
-        FormulaParam("M", latex_symbol="M", meaning="The mean anomaly, in radians."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "dataset.json, problems 17, 28 and 44"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \param{e} \sin{\left(\tmp{u} \right)} - \param{M}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Kepler's equation for the eccentric anomaly, at eccentricities $\param{e}$ from 0.5 to 0.99, with 1 "
-            r"simple root on each published interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("e", "M", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, e: float, M: float, a: float, b: float, c_scale: float) -> float:
@@ -96,3 +72,27 @@ class Ellithy2026Problem17(Formula):
             params={"e": 0.99, "M": 2.0, "a": 2.0, "b": 3.0, "c_scale": 1.0}, expected=(2.0, 3.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem17Presentation(FormulaPresentation, formula=Ellithy2026Problem17):
+    """This class declares what a reader sees of `Ellithy2026Problem17`."""
+
+    params = (
+        ParamPresentation("e", latex_symbol="e", meaning="The orbit's eccentricity."),
+        ParamPresentation("M", latex_symbol="M", meaning="The mean anomaly, in radians."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "dataset.json, problems 17, 28 and 44"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \param{e} \sin{\left(\tmp{u} \right)} - \param{M}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Kepler's equation for the eccentric anomaly, at eccentricities $\param{e}$ from 0.5 to 0.99, with 1 "
+        r"simple root on each published interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

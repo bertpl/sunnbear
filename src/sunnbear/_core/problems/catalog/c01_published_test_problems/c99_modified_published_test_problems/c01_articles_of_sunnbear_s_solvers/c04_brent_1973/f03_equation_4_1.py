@@ -5,13 +5,8 @@ A change of formula f1.1.4.3 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -48,35 +43,7 @@ class ModifiedBrent1973Equation41(Formula):
 
     number = (1, 99, 1, 4, 3)
     name = "Equation (4.1)"
-    params = ()
-    location_in_publication = "Section 4, Eq. (4.1)"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - 10 \c"),
-            (
-                r"\fn{g}(\x)",
-                (
-                    r"\begin{cases} 0 & \text{if } |\x| < 3.8 \cdot 10^{-4} \\ \x e^{-\x^{-2}} & "
-                    r"\text{otherwise} \end{cases}"
-                ),
-            ),
-        ),
-        expression=r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}",
-        interval="[-1, 4]",
-        summary=(
-            "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
-            "around that root."
-        ),
-        notes=(
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
-                r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-                "float64. This changes what the test problem tests: with the published function, a solver "
-                "may stop at any x-value within about 0.04 of the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -106,3 +73,38 @@ class ModifiedBrent1973Equation41(Formula):
         FormulaTestCase.value(params={}, x=0.5, c=0.125, expected=-0.12675998655454956),
         FormulaTestCase.value(params={}, x=0.0001, c=0.0, expected=4.512985939662074e-281, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBrent1973Equation41Presentation(FormulaPresentation, formula=ModifiedBrent1973Equation41):
+    """This class declares what a reader sees of `ModifiedBrent1973Equation41`."""
+
+    params = ()
+    location_in_publication = "Section 4, Eq. (4.1)"
+    definitions = (
+        (r"\tmp{u}", r"\x - 10 \c"),
+        (
+            r"\fn{g}(\x)",
+            (
+                r"\begin{cases} 0 & \text{if } |\x| < 3.8 \cdot 10^{-4} \\ \x e^{-\x^{-2}} & "
+                r"\text{otherwise} \end{cases}"
+            ),
+        ),
+    )
+    expression = r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}"
+    interval = "[-1, 4]"
+    summary = (
+        "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
+        "around that root."
+    )
+    notes = (
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
+            r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            "float64. This changes what the test problem tests: with the published function, a solver "
+            "may stop at any x-value within about 0.04 of the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

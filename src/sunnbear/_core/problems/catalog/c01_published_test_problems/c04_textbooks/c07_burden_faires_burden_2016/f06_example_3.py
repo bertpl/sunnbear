@@ -4,15 +4,8 @@ The formula comes from the rows with the keys ``§2.2 Ex. 3; Fig. 2.5; 2.5-1(c)`
 the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Example3(Formula):
@@ -38,23 +31,7 @@ class BurdenFairesBurden2016Example3(Formula):
 
     number = (1, 4, 7, 6)
     name = "Example 3"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§2.2 Example 3; Fig. 2.5; Exercises 2.5-1(c), 2.1-5(a), 2.5-8, 2.2-10"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u} - \param{k}^{- \tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"An increasing, concave function with 1 root, at $\param{c_scale} \c$ plus the fixed point of "
-            r"$\param{k}^{-\tmp{u}}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -97,3 +74,26 @@ class BurdenFairesBurden2016Example3(Formula):
             params={"k": 2.0, "a": 0.333333333333, "b": 1.0, "c_scale": 1.0}, expected=(0.333333333333, 1.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Example3Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Example3):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Example3`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§2.2 Example 3; Fig. 2.5; Exercises 2.5-1(c), 2.1-5(a), 2.5-8, 2.2-10"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u} - \param{k}^{- \tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"An increasing, concave function with 1 root, at $\param{c_scale} \c$ plus the fixed point of "
+        r"$\param{k}^{-\tmp{u}}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

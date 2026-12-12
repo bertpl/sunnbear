@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
@@ -49,17 +43,7 @@ class LaguerrePolynomial(Formula):
 
     number = (2, 2, 7)
     name = "Laguerre polynomial"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        expression=r"L_{\param{n}}(\x - \c)",
-        interval=interval_by_parity_latex(
-            r"[0, 4 \param{n} + 2]", r"\left[\frac{(1.25 \pi)^2}{4 \param{n} + 2}, 4 \param{n} + 2\right]"
-        ),
-        summary="The Laguerre polynomial, whose lowest roots lie close together and whose highest roots lie far apart.",
-        notes=(DEGREE_1_NOTE,),
-        param_conditions=(r"$\param{n}$ is an integer from 2 to 256",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -119,3 +103,20 @@ class LaguerrePolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(0.0, 14.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=((1.25 * math.pi) ** 2 / 10.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LaguerrePolynomialPresentation(FormulaPresentation, formula=LaguerrePolynomial):
+    """This class declares what a reader sees of `LaguerrePolynomial`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    expression = r"L_{\param{n}}(\x - \c)"
+    interval = interval_by_parity_latex(
+        r"[0, 4 \param{n} + 2]", r"\left[\frac{(1.25 \pi)^2}{4 \param{n} + 2}, 4 \param{n} + 2\right]"
+    )
+    summary = "The Laguerre polynomial, whose lowest roots lie close together and whose highest roots lie far apart."
+    notes = (DEGREE_1_NOTE,)
+    param_conditions = (r"$\param{n}$ is an integer from 2 to 256",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

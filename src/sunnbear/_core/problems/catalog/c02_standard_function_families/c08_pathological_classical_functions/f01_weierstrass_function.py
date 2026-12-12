@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class WeierstrassFunction(Formula):
@@ -36,42 +34,7 @@ class WeierstrassFunction(Formula):
 
     number = (2, 8, 1)
     name = "Weierstrass function"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The number of terms of the series."),
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The Hölder exponent of the infinite series, which sets how fast the weights "
-                r"$3^{-\param{alpha} k}$ decay."
-            ),
-        ),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\fn{W}(\x)", r"\sum_{k=0}^{\param{n} - 1} 3^{-\param{alpha} k} \cos(3^k \pi \x)"),),
-        expression=r"\fn{W}(\x - \c)",
-        interval="[0, 1]",
-        summary=(
-            r"A partial sum of the Weierstrass function: cosines whose frequency triples from each term to the next, "
-            r"so that for $\param{alpha} \le 1$ the function is rough at every scale down to its highest frequency."
-        ),
-        notes=(
-            (
-                r"The base is 3. It must be odd, so that $\fn{W}(1 - \x) = -\fn{W}(\x)$ and $[0, 1]$ holds an odd "
-                r"number of roots, 1 of them at $\frac{1}{2}$. Other odd bases, such as 5, 7 and 13, make the test "
-                "problem about as hard for a solver; 3, the smallest, fits the most terms before the highest frequency "
-                "exceeds what 40 halvings of the interval resolve. Weierstrass's own proof required an odd base of at "
-                r"least 7; Hardy showed that the series is nowhere differentiable for $\param{alpha} \le 1$ in any "
-                "base."
-            ),
-            (
-                r"At $\param{alpha} = 1$, every term adds the same slope at the root at $\frac{1}{2}$, with "
-                r"alternating signs, so for an even $\param{n}$ the slope there is 0 and the root is triple."
-            ),
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1", r"$\param{alpha} > 0$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "alpha")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
@@ -151,3 +114,45 @@ class WeierstrassFunction(Formula):
         FormulaTestCase.invalid(params={"n": 4.0, "alpha": 0.0}),
         FormulaTestCase.interval_bounds(params={"n": 4.0, "alpha": 0.5}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class WeierstrassFunctionPresentation(FormulaPresentation, formula=WeierstrassFunction):
+    """This class declares what a reader sees of `WeierstrassFunction`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The Hölder exponent of the infinite series, which sets how fast the weights "
+                r"$3^{-\param{alpha} k}$ decay."
+            ),
+        ),
+    )
+    definitions = ((r"\fn{W}(\x)", r"\sum_{k=0}^{\param{n} - 1} 3^{-\param{alpha} k} \cos(3^k \pi \x)"),)
+    expression = r"\fn{W}(\x - \c)"
+    interval = "[0, 1]"
+    summary = (
+        r"A partial sum of the Weierstrass function: cosines whose frequency triples from each term to the next, "
+        r"so that for $\param{alpha} \le 1$ the function is rough at every scale down to its highest frequency."
+    )
+    notes = (
+        (
+            r"The base is 3. It must be odd, so that $\fn{W}(1 - \x) = -\fn{W}(\x)$ and $[0, 1]$ holds an odd "
+            r"number of roots, 1 of them at $\frac{1}{2}$. Other odd bases, such as 5, 7 and 13, make the test "
+            "problem about as hard for a solver; 3, the smallest, fits the most terms before the highest frequency "
+            "exceeds what 40 halvings of the interval resolve. Weierstrass's own proof required an odd base of at "
+            r"least 7; Hardy showed that the series is nowhere differentiable for $\param{alpha} \le 1$ in any "
+            "base."
+        ),
+        (
+            r"At $\param{alpha} = 1$, every term adds the same slope at the root at $\frac{1}{2}$, with "
+            r"alternating signs, so for an even $\param{n}$ the slope there is 0 and the root is triple."
+        ),
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 1", r"$\param{alpha} > 0$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

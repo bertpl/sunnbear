@@ -5,15 +5,8 @@ The formula comes from the row with the key ``5.4`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Romadani2025Section54(Formula):
@@ -27,22 +20,7 @@ class Romadani2025Section54(Formula):
 
     number = (1, 2, 17, 4)
     name = "Section 5.4"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Section 5.4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\cos^{3}{\left(e^{\frac{\tmp{u}}{2}} \right)} - \tmp{u}^{3}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A decreasing function, more than 8 times steeper at $\x = \param{c_scale} \c \pm 1$ than near $\x = "
-            r"\param{c_scale} \c$, with 1 simple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -73,3 +51,25 @@ class Romadani2025Section54(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": -1.0, "b": 1.0, "c_scale": 1.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Romadani2025Section54Presentation(FormulaPresentation, formula=Romadani2025Section54):
+    """This class declares what a reader sees of `Romadani2025Section54`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Section 5.4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\cos^{3}{\left(e^{\frac{\tmp{u}}{2}} \right)} - \tmp{u}^{3}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A decreasing function, more than 8 times steeper at $\x = \param{c_scale} \c \pm 1$ than near $\x = "
+        r"\param{c_scale} \c$, with 1 simple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

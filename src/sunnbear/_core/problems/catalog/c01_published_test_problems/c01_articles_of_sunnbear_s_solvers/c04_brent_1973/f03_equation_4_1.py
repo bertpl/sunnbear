@@ -5,13 +5,8 @@ The formula comes from the row with the key ``(4.1)`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Brent1973Equation41(Formula):
@@ -31,23 +26,7 @@ class Brent1973Equation41(Formula):
 
     number = (1, 1, 4, 3)
     name = "Equation (4.1)"
-    params = ()
-    location_in_publication = "Section 4, Eq. (4.1)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } |\tmp{u}| < 3.8 \cdot 10^{-4} \\ "
-            r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 4]",
-        summary=(
-            "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
-            "in floating point on a band 0.073 wide."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -72,3 +51,26 @@ class Brent1973Equation41(Formula):
         FormulaTestCase.value(params={}, x=0.0001, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Brent1973Equation41Presentation(FormulaPresentation, formula=Brent1973Equation41):
+    """This class declares what a reader sees of `Brent1973Equation41`."""
+
+    params = ()
+    location_in_publication = "Section 4, Eq. (4.1)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } |\tmp{u}| < 3.8 \cdot 10^{-4} \\ "
+        r"\tmp{u} e^{-\tmp{u}^{-2}} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 4]"
+    summary = (
+        "A function odd about its root, where all derivatives are 0, so flat there that the function is exactly 0 "
+        "in floating point on a band 0.073 wide."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

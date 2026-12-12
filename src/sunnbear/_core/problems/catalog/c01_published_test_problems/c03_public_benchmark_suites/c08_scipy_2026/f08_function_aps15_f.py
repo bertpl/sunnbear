@@ -5,15 +5,8 @@ The formula comes from the row with the key ``aps15_f`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Scipy2026FunctionAps15F(Formula):
@@ -30,25 +23,7 @@ class Scipy2026FunctionAps15F(Formula):
 
     number = (1, 3, 8, 8)
     name = "Function aps15_f"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Collection “aps”, aps15_f"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 1000 \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"-0.859 & \text{if } \tmp{u} < 0 \\ "
-            r"\exp\left(\frac{(\param{n} + 1) \tmp{u}}{2} \cdot 1000\right) - 1.859 "
-            r"& \text{if } \tmp{u} \le \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
-            r"e - 1.859 & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[-1000, 10^{-4}]",
-        summary=(
-            r"A continuous function, flat outside a band under $10^{-4}$ wide, across which the function rises "
-            r"exponentially through 1 simple root, more steeply for larger $\param{n}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -144,3 +119,28 @@ class Scipy2026FunctionAps15F(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=9.8e-05, c=0.0, expected=0.8592818284590452),
         FormulaTestCase.interval_bounds(params={"n": 20.0}, expected=(-1000.0, 0.0001)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Scipy2026FunctionAps15FPresentation(FormulaPresentation, formula=Scipy2026FunctionAps15F):
+    """This class declares what a reader sees of `Scipy2026FunctionAps15F`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Collection “aps”, aps15_f"
+    definitions = ((r"\tmp{u}", r"\x - 1000 \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"-0.859 & \text{if } \tmp{u} < 0 \\ "
+        r"\exp\left(\frac{(\param{n} + 1) \tmp{u}}{2} \cdot 1000\right) - 1.859 "
+        r"& \text{if } \tmp{u} \le \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
+        r"e - 1.859 & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[-1000, 10^{-4}]"
+    summary = (
+        r"A continuous function, flat outside a band under $10^{-4}$ wide, across which the function rises "
+        r"exponentially through 1 simple root, more steeply for larger $\param{n}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)

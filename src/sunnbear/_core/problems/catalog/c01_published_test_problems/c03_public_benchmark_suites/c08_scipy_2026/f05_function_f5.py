@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f5`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Scipy2026FunctionF5(Formula):
@@ -23,23 +18,7 @@ class Scipy2026FunctionF5(Formula):
 
     number = (1, 3, 8, 5)
     name = "Function f5"
-    params = ()
-    location_in_publication = "Collection “original”, f5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 1 \\ "
-            r"\frac{1}{1 - \tmp{u}} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[0.5, \sqrt{3}]",
-        summary=(
-            "A hyperbola that changes sign only at its pole, from large positive to large negative values, with its "
-            "value at the pole set to 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -64,3 +43,26 @@ class Scipy2026FunctionF5(Formula):
         FormulaTestCase.value(params={}, x=1.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.7320508075688772)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Scipy2026FunctionF5Presentation(FormulaPresentation, formula=Scipy2026FunctionF5):
+    """This class declares what a reader sees of `Scipy2026FunctionF5`."""
+
+    params = ()
+    location_in_publication = "Collection “original”, f5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 1 \\ "
+        r"\frac{1}{1 - \tmp{u}} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[0.5, \sqrt{3}]"
+    summary = (
+        "A hyperbola that changes sign only at its pole, from large positive to large negative values, with its "
+        "value at the pole set to 0."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

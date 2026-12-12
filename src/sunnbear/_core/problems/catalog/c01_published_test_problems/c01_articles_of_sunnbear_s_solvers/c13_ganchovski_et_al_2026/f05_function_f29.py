@@ -5,15 +5,8 @@ The formula comes from the row with the key ``f29`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF29(Formula):
@@ -27,22 +20,7 @@ class GanchovskiEtAl2026FunctionF29(Formula):
 
     number = (1, 1, 13, 5)
     name = "Function f29"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 2, f29"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\left(\tmp{u} - 3\right)^{5}} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function exactly 0 in floating point on a band 0.0012 wide around its root of multiplicity 5, and "
-            "increasingly steep above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +53,25 @@ class GanchovskiEtAl2026FunctionF29(Formula):
         FormulaTestCase.interval_bounds(params={"a": 2.6, "b": 4.6, "c_scale": 1.0}, expected=(2.6, 4.6)),
         FormulaTestCase.interval_bounds(params={"a": 2.6, "b": 3.6, "c_scale": 1.0}, expected=(2.6, 3.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF29Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF29):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF29`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 2, f29"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function exactly 0 in floating point on a band 0.0012 wide around its root of multiplicity 5, and "
+        "increasingly steep above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

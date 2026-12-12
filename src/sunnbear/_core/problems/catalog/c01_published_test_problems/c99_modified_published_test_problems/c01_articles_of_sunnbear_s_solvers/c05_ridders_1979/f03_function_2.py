@@ -5,13 +5,8 @@ A change of formula f1.1.5.3 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRidders1979Function2(Formula):
@@ -33,24 +28,7 @@ class ModifiedRidders1979Function2(Formula):
 
     number = (1, 99, 1, 5, 3)
     name = "Function 2"
-    params = ()
-    location_in_publication = "Section III, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tan^{\tan{\left(\tmp{u} \right)}}{\left(\tmp{u} \right)} - 10^{3}",
-        interval="[0.02, 1.5]",
-        summary=(
-            "A function within 1% of $-1000$ until 0.2 below its 1 root, then rising steeply through that root toward a"
-            " pole 0.22 above the root."
-        ),
-        notes=(
-            (
-                "The interval starts at 0.02, not at the published 0, because a shift along x evaluates "
-                r"the function left of 0, where its base, $\tan(\tmp{u})$, is negative."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -70,3 +48,27 @@ class ModifiedRidders1979Function2(Formula):
         FormulaTestCase.value(params={}, x=0.464, c=0.37, expected=-999.1995954429276),
         FormulaTestCase.interval_bounds(params={}, expected=(0.02, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRidders1979Function2Presentation(FormulaPresentation, formula=ModifiedRidders1979Function2):
+    """This class declares what a reader sees of `ModifiedRidders1979Function2`."""
+
+    params = ()
+    location_in_publication = "Section III, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tan^{\tan{\left(\tmp{u} \right)}}{\left(\tmp{u} \right)} - 10^{3}"
+    interval = "[0.02, 1.5]"
+    summary = (
+        "A function within 1% of $-1000$ until 0.2 below its 1 root, then rising steeply through that root toward a"
+        " pole 0.22 above the root."
+    )
+    notes = (
+        (
+            "The interval starts at 0.02, not at the published 0, because a shift along x evaluates "
+            r"the function left of 0, where its base, $\tan(\tmp{u})$, is negative."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

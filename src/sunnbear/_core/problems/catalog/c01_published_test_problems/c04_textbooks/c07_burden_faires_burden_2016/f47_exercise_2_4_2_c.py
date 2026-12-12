@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-2(c)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise242C(Formula):
@@ -28,21 +23,7 @@ class BurdenFairesBurden2016Exercise242C(Formula):
 
     number = (1, 4, 7, 47)
     name = "Exercise 2.4-2(c)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\sin^{3}{\left(\tmp{u} \right)} + 3 e^{- 2 \tmp{u}} \sin{\left(\tmp{u} \right)} - 3 e^{- "
-            r"\tmp{u}} \sin^{2}{\left(\tmp{u} \right)} - e^{- 3 \tmp{u}}"
-        ),
-        interval="[3, 4]",
-        summary=(
-            r"The cube of $\sin(\tmp{u}) - e^{-\tmp{u}}$ written out, below $10^{-3}$ in magnitude within 0.1 of the "
-            r"triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -68,3 +49,24 @@ class BurdenFairesBurden2016Exercise242C(Formula):
         FormulaTestCase.value(params={}, x=3.3, c=0.25, expected=8.579948567035882e-05),
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise242CPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise242C):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise242C`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.4-2(c)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\sin^{3}{\left(\tmp{u} \right)} + 3 e^{- 2 \tmp{u}} \sin{\left(\tmp{u} \right)} - 3 e^{- "
+        r"\tmp{u}} \sin^{2}{\left(\tmp{u} \right)} - e^{- 3 \tmp{u}}"
+    )
+    interval = "[3, 4]"
+    summary = (
+        r"The cube of $\sin(\tmp{u}) - e^{-\tmp{u}}$ written out, below $10^{-3}$ in magnitude within 0.1 of the "
+        r"triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

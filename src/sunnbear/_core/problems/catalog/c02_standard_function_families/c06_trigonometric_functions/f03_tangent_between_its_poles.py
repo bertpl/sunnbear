@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class TangentBetweenPoles(Formula):
@@ -37,22 +35,7 @@ class TangentBetweenPoles(Formula):
 
     number = (2, 6, 3)
     name = "Tangent between its poles"
-    params = (
-        FormulaParam(
-            "d",
-            latex_symbol="d",
-            meaning=r"The distance from each pole of the tangent, at $-1$ and $1$, to the nearest bound.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\frac{\tan\left(\frac{\pi}{2} \x\right)}{\tan\left(\frac{\pi}{2} (1 - \param{d})\right)} + \c",
-        interval=r"[-(1 - \param{d}), 1 - \param{d}]",
-        summary=(
-            r"The tangent between 2 poles just outside the interval, steep next to both bounds for a small $\param{d}$."
-        ),
-        param_conditions=(r"$0 < \param{d} < 1$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -94,3 +77,25 @@ class TangentBetweenPoles(Formula):
         FormulaTestCase.invalid(params={"d": 1.0}),
         FormulaTestCase.interval_bounds(params={"d": 0.25}, expected=(-0.75, 0.75)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class TangentBetweenPolesPresentation(FormulaPresentation, formula=TangentBetweenPoles):
+    """This class declares what a reader sees of `TangentBetweenPoles`."""
+
+    params = (
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The distance from each pole of the tangent, at $-1$ and $1$, to the nearest bound.",
+        ),
+    )
+    expression = r"\frac{\tan\left(\frac{\pi}{2} \x\right)}{\tan\left(\frac{\pi}{2} (1 - \param{d})\right)} + \c"
+    interval = r"[-(1 - \param{d}), 1 - \param{d}]"
+    summary = (
+        r"The tangent between 2 poles just outside the interval, steep next to both bounds for a small $\param{d}$."
+    )
+    param_conditions = (r"$0 < \param{d} < 1$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

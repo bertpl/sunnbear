@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_difference
 
 from .helpers import activation_recipes
@@ -41,45 +35,7 @@ class GaussianErrorLinearUnit(Formula):
 
     number = (2, 9, 1)
     name = "Gaussian error linear unit"
-    params = (
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of GELU, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-        ),
-        expression=(
-            r"\tmp{u} \fn{\Phi}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} \left(\fn{\Phi}(\tmp{y_r} + \tmp{u}) - "
-            r"\fn{\Phi}(\tmp{y_r})\right)"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"The Gaussian error linear unit, a line on the right and a Gaussian tail with a shallow minimum on the "
-            r"left, with the root on the line, in the tail or at the origin."
-        ),
-        notes=(
-            r"The expression equals $$\operatorname{GELU}(\tmp{u} - \param{x0}) - \operatorname{GELU}(-\param{x0}),"
-            r"$$ with $\operatorname{GELU}(\x) = \x \fn{\Phi}(\x)$ and $\fn{\Phi}$ the cumulative distribution "
-            r"function of the standard normal distribution.",
-            r"Next to the root, $\fn{\Phi}(\tmp{y_r} + \tmp{u})$ and $\fn{\Phi}(\tmp{y_r})$ are nearly equal, and "
-            r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
-            r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
-            r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
-            r"Elsewhere, it is the difference of 2 values of the tail on the side of $\tmp{y_r}$: $\fn{\Phi}$ for a "
-            r"negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a positive one. Those 2 values then differ enough that "
-            r"little precision is lost.",
-        ),
-        param_conditions=(
-            r"$\param{a} < 0 < \param{b}$",
-            r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-            r"root that the function has for $\param{x0} > 0$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -129,3 +85,50 @@ class GaussianErrorLinearUnit(Formula):
         FormulaTestCase.invalid(params={"x0": 1.0, "a": -1.0, "b": 2.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianErrorLinearUnit):
+    """This class declares what a reader sees of `GaussianErrorLinearUnit`."""
+
+    params = (
+        ParamPresentation(
+            "x0", latex_symbol="x_0", meaning="The location of the origin of GELU, relative to the root."
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+    )
+    expression = (
+        r"\tmp{u} \fn{\Phi}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} \left(\fn{\Phi}(\tmp{y_r} + \tmp{u}) - "
+        r"\fn{\Phi}(\tmp{y_r})\right)"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"The Gaussian error linear unit, a line on the right and a Gaussian tail with a shallow minimum on the "
+        r"left, with the root on the line, in the tail or at the origin."
+    )
+    notes = (
+        r"The expression equals $$\operatorname{GELU}(\tmp{u} - \param{x0}) - \operatorname{GELU}(-\param{x0}),"
+        r"$$ with $\operatorname{GELU}(\x) = \x \fn{\Phi}(\x)$ and $\fn{\Phi}$ the cumulative distribution "
+        r"function of the standard normal distribution.",
+        r"Next to the root, $\fn{\Phi}(\tmp{y_r} + \tmp{u})$ and $\fn{\Phi}(\tmp{y_r})$ are nearly equal, and "
+        r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
+        r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
+        r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
+        r"Elsewhere, it is the difference of 2 values of the tail on the side of $\tmp{y_r}$: $\fn{\Phi}$ for a "
+        r"negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a positive one. Those 2 values then differ enough that "
+        r"little precision is lost.",
+    )
+    param_conditions = (
+        r"$\param{a} < 0 < \param{b}$",
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

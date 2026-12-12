@@ -9,21 +9,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import von_mises_cdf_difference, von_mises_log_normalized_density
 
 from .helpers import CIRCLE_NOTE, circle_recipes
@@ -38,40 +31,7 @@ class VonMisesCDF(Formula):
 
     number = (2, 11, 3, 2)
     name = "Von Mises CDF"
-    params = (
-        FormulaParam(
-            "kappa",
-            latex_symbol=r"\kappa",
-            meaning=r"The concentration: a nearly uniform rise when small, a steep rise around the median when large.",
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{2 \pi I_0(\param{kappa})} \int_{-\pi}^{\x} e^{\param{kappa} \cos(t)} \, dt",
-            ),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The von Mises CDF on $[-\pi, \pi]$, an S-shaped rise around its median at 0, shifted down by its value "
-            r"at the root, which lies left of the median."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the von Mises distribution, for $-\pi \le \x \le \pi$, with $I_0$ the modified "
-            r"Bessel function of order 0. The code integrates the density by Gauss-Legendre quadrature, whose terms "
-            r"are all positive, and takes $e^{-\param{kappa}} I_0(\param{kappa})$ from a Chebyshev series.",
-            CDF_DIFFERENCE_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            CIRCLE_NOTE,
-            CDF_SUPPORT_END_NOTE,
-        ),
-        param_conditions=(r"$\param{kappa} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, r: float, d1: float, d2: float) -> float:
@@ -136,3 +96,43 @@ class VonMisesCDF(Formula):
         FormulaTestCase.invalid(params={"kappa": 1e4, "r": -3.0, "d1": 0.01, "d2": 0.01}),
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class VonMisesCDFPresentation(FormulaPresentation, formula=VonMisesCDF):
+    """This class declares what a reader sees of `VonMisesCDF`."""
+
+    params = (
+        ParamPresentation(
+            "kappa",
+            latex_symbol=r"\kappa",
+            meaning=r"The concentration: a nearly uniform rise when small, a steep rise around the median when large.",
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{2 \pi I_0(\param{kappa})} \int_{-\pi}^{\x} e^{\param{kappa} \cos(t)} \, dt",
+        ),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The von Mises CDF on $[-\pi, \pi]$, an S-shaped rise around its median at 0, shifted down by its value "
+        r"at the root, which lies left of the median."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the von Mises distribution, for $-\pi \le \x \le \pi$, with $I_0$ the modified "
+        r"Bessel function of order 0. The code integrates the density by Gauss-Legendre quadrature, whose terms "
+        r"are all positive, and takes $e^{-\param{kappa}} I_0(\param{kappa})$ from a Chebyshev series.",
+        CDF_DIFFERENCE_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        CIRCLE_NOTE,
+        CDF_SUPPORT_END_NOTE,
+    )
+    param_conditions = (r"$\param{kappa} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

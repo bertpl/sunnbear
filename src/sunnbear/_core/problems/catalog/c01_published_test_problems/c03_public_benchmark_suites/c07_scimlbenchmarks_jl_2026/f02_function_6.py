@@ -5,15 +5,8 @@ The formula comes from the row with the key ``6`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ScimlbenchmarksJl2026Function6(Formula):
@@ -27,15 +20,7 @@ class ScimlbenchmarksJl2026Function6(Formula):
 
     number = (1, 3, 7, 2)
     name = "Function 6"
-    params = (FormulaParam("p", latex_symbol="p"),)
-    location_in_publication = "Section “Extended Test Suite with Challenging Functions”, Function 6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\sin{\left(20 \tmp{u} \right)} + \sin{\left(\tmp{u} \right)} + \tmp{u} - \param{p}",
-        interval="[-5, 5]",
-        summary="A fast oscillation around an increasing trend, with 11 simple roots, the upper 2 only 0.023 apart.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("p",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -56,3 +41,18 @@ class ScimlbenchmarksJl2026Function6(Formula):
         FormulaTestCase.value(params={"p": 2.0}, x=-2.0, c=0.25, expected=-6.416466545935461),
         FormulaTestCase.interval_bounds(params={"p": 2.0}, expected=(-5.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ScimlbenchmarksJl2026Function6Presentation(FormulaPresentation, formula=ScimlbenchmarksJl2026Function6):
+    """This class declares what a reader sees of `ScimlbenchmarksJl2026Function6`."""
+
+    params = (ParamPresentation("p", latex_symbol="p"),)
+    location_in_publication = "Section “Extended Test Suite with Challenging Functions”, Function 6"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\sin{\left(20 \tmp{u} \right)} + \sin{\left(\tmp{u} \right)} + \tmp{u} - \param{p}"
+    interval = "[-5, 5]"
+    summary = "A fast oscillation around an increasing trend, with 11 simple roots, the upper 2 only 0.023 apart."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

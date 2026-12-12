@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DENSITY_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
@@ -19,17 +20,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     power_limit_at_end,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ParamRounding,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe, ParamRounding
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import chi_log_density, chi_log_density_ratio
 
 from .helpers import half_line_recipes
@@ -44,51 +36,7 @@ class ChiDensity(Formula):
 
     number = (2, 10, 2, 9)
     name = "Chi density"
-    params = (
-        FormulaParam(
-            "k",
-            latex_symbol="k",
-            meaning=(
-                r"The degrees of freedom: next to the support's end $\fn{p}$ behaves as $\x^{\param{k} - 1}$; the "
-                r"mode lies at $\sqrt{\param{k} - 1}$ for $\param{k} \ge 1$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^2/2}"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
-                r"\frac{\tmp{u} (2 \param{r} + \tmp{u})}{2}",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The chi density, the half-normal curve or a bell with a Gaussian tail by its degrees of freedom, shifted "
-            r"down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{p}$ is the density of the chi distribution without its normalizing constant "
-            r"$1 / \left(2^{\param{k}/2 - 1} \Gamma(\param{k}/2)\right)$.",
-            SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            SUPPORT_END_NOTE,
-            r"Named cases on the axis of $\param{k}$, in both recipes: the half-normal density at $\param{k} = 1$, the "
-            r"Rayleigh density at 2, and the Maxwell density at 3.",
-            r"$\param{k}$ takes no values below 1: a number of degrees of freedom is at least 1, and the gamma density "
-            r"already covers the pole that such a value would give at the support's end.",
-            r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: further out, the level "
-            r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
-        ),
-        param_conditions=(r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -157,3 +105,54 @@ class ChiDensity(Formula):
         FormulaTestCase.invalid(params={"k": 3.0, "r": 100.0, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.interval_bounds(params={"k": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
+    """This class declares what a reader sees of `ChiDensity`."""
+
+    params = (
+        ParamPresentation(
+            "k",
+            latex_symbol="k",
+            meaning=(
+                r"The degrees of freedom: next to the support's end $\fn{p}$ behaves as $\x^{\param{k} - 1}$; the "
+                r"mode lies at $\sqrt{\param{k} - 1}$ for $\param{k} \ge 1$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^2/2}"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
+            r"\frac{\tmp{u} (2 \param{r} + \tmp{u})}{2}",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The chi density, the half-normal curve or a bell with a Gaussian tail by its degrees of freedom, shifted "
+        r"down by its value at the root."
+    )
+    notes = (
+        r"$\fn{p}$ is the density of the chi distribution without its normalizing constant "
+        r"$1 / \left(2^{\param{k}/2 - 1} \Gamma(\param{k}/2)\right)$.",
+        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        SUPPORT_END_NOTE,
+        r"Named cases on the axis of $\param{k}$, in both recipes: the half-normal density at $\param{k} = 1$, the "
+        r"Rayleigh density at 2, and the Maxwell density at 3.",
+        r"$\param{k}$ takes no values below 1: a number of degrees of freedom is at least 1, and the gamma density "
+        r"already covers the pole that such a value would give at the support's end.",
+        r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: further out, the level "
+        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
+    )
+    param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

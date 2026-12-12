@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``func1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Gsl2024FunctionFunc1(Formula):
@@ -22,18 +17,7 @@ class Gsl2024FunctionFunc1(Formula):
 
     number = (1, 3, 2, 1)
     name = "Function func1"
-    params = ()
-    location_in_publication = "test_funcs.c, func1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{20} - 1",
-        interval="[0.1, 2]",
-        summary=(
-            "A polynomial of degree 20, nearly constant at $-1$ from 0.5 to 1.5 below its upper root and rising to "
-            "about $10^6$ at 1 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Gsl2024FunctionFunc1(Formula):
         FormulaTestCase.value(params={}, x=1.43, c=0.475, expected=-0.6018310116739696),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Gsl2024FunctionFunc1Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc1):
+    """This class declares what a reader sees of `Gsl2024FunctionFunc1`."""
+
+    params = ()
+    location_in_publication = "test_funcs.c, func1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{20} - 1"
+    interval = "[0.1, 2]"
+    summary = (
+        "A polynomial of degree 20, nearly constant at $-1$ from 0.5 to 1.5 below its upper root and rising to "
+        "about $10^6$ at 1 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

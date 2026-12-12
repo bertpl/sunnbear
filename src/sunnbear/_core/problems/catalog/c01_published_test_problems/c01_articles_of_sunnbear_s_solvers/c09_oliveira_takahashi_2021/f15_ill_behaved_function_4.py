@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sign
 
 
@@ -24,21 +19,7 @@ class OliveiraTakahashi2021IllBehavedFunction4(Formula):
 
     number = (1, 1, 9, 15)
     name = "Ill-behaved function 4"
-    params = ()
-    location_in_publication = "Table 1, ill-behaved function 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\operatorname{sign}{\left(3 \tmp{u} + 1 \right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u}"
-            r" + 1\right)^{2}}{9^{2}}}\right)"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            r"A pair of elliptical arcs that cross 0 at the root with a slope of 0, exactly 0 in floating point on a "
-            r'band $4.5 \cdot 10^{-8}$ wide, referred to in the source as "Circles".'
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +40,26 @@ class OliveiraTakahashi2021IllBehavedFunction4(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.018001533782093432),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021IllBehavedFunction4Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021IllBehavedFunction4
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction4`."""
+
+    params = ()
+    location_in_publication = "Table 1, ill-behaved function 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\operatorname{sign}{\left(3 \tmp{u} + 1 \right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u}"
+        r" + 1\right)^{2}}{9^{2}}}\right)"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        r"A pair of elliptical arcs that cross 0 at the root with a slope of 0, exactly 0 in floating point on a "
+        r'band $4.5 \cdot 10^{-8}$ wide, referred to in the source as "Circles".'
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

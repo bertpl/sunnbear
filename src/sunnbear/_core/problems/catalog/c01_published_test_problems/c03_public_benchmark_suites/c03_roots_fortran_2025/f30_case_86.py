@@ -5,15 +5,8 @@ The formula comes from the row with the key ``86–88`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case86(Formula):
@@ -27,22 +20,7 @@ class RootsFortran2025Case86(Formula):
 
     number = (1, 3, 3, 30)
     name = "Case 86"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 86–88"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(\left(\tmp{u} - 13\right) \tmp{u} + 47\right) \tmp{u} - 36 - \sqrt{\tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A cubic minus $\sqrt{\tmp{u}}$, with 1 root on each published interval and an infinite slope where the "
-            r"function's domain starts."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -73,3 +51,25 @@ class RootsFortran2025Case86(Formula):
         FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 6.0, "c_scale": 10.0}, expected=(2.0, 6.0)),
         FormulaTestCase.interval_bounds(params={"a": 6.0, "b": 8.0, "c_scale": 1.0}, expected=(6.0, 8.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case86Presentation(FormulaPresentation, formula=RootsFortran2025Case86):
+    """This class declares what a reader sees of `RootsFortran2025Case86`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 86–88"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\left(\tmp{u} - 13\right) \tmp{u} + 47\right) \tmp{u} - 36 - \sqrt{\tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A cubic minus $\sqrt{\tmp{u}}$, with 1 root on each published interval and an infinite slope where the "
+        r"function's domain starts."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

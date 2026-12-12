@@ -7,22 +7,15 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     exponentially_modified_gaussian_log_density,
     exponentially_modified_gaussian_log_density_ratio,
@@ -43,51 +36,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
 
     number = (2, 10, 1, 9)
     name = "Exponentially modified Gaussian density"
-    params = (
-        FormulaParam(
-            "lambda_",
-            latex_symbol=r"\lambda",
-            meaning=(
-                "The rate of the exponential variable added to a standard normal one: a long right tail for a small "
-                "value, the normal density as it grows."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-            (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})"),
-            (r"\tmp{u}", r"\x - \c - \param{r}"),
-            (
-                r"\tmp{D}",
-                r"-\param{lambda_} \tmp{u} + "
-                r"\ln\left(\frac{\fn{\Phi}(\param{r} + \tmp{u} - \param{lambda_})}"
-                r"{\fn{\Phi}(\param{r} - \param{lambda_})}\right)",
-            ),
-        ),
-        expression=r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The exponentially modified Gaussian density, a bell with a long exponential tail on the right, shifted "
-            r"down by its value at the root, which lies on either flank."
-        ),
-        notes=(
-            r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
-            r"$\fn{p}$ the density of the sum of a standard normal and an exponential variable of rate "
-            r"$\param{lambda_}$, without its factor $\param{lambda_}$.",
-            LOG_DENSITY_RATIO_NOTE,
-            OFFSET_FROM_ROOT_NOTE,
-            r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
-            r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
-            r"terms of $\ln(\fn{p})$ that cancel are left out.",
-            r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
-            r"$\tau = 1 / \param{lambda_}$.",
-            r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
-        ),
-        param_conditions=(r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -140,3 +89,56 @@ class ExponentiallyModifiedGaussianDensity(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 6.0}),  # the 2nd root, inside
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ExponentiallyModifiedGaussianDensityPresentation(
+    FormulaPresentation, formula=ExponentiallyModifiedGaussianDensity
+):
+    """This class declares what a reader sees of `ExponentiallyModifiedGaussianDensity`."""
+
+    params = (
+        ParamPresentation(
+            "lambda_",
+            latex_symbol=r"\lambda",
+            meaning=(
+                "The rate of the exponential variable added to a standard normal one: a long right tail for a small "
+                "value, the normal density as it grows."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})"),
+        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (
+            r"\tmp{D}",
+            r"-\param{lambda_} \tmp{u} + "
+            r"\ln\left(\frac{\fn{\Phi}(\param{r} + \tmp{u} - \param{lambda_})}"
+            r"{\fn{\Phi}(\param{r} - \param{lambda_})}\right)",
+        ),
+    )
+    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The exponentially modified Gaussian density, a bell with a long exponential tail on the right, shifted "
+        r"down by its value at the root, which lies on either flank."
+    )
+    notes = (
+        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
+        r"$\fn{p}$ the density of the sum of a standard normal and an exponential variable of rate "
+        r"$\param{lambda_}$, without its factor $\param{lambda_}$.",
+        LOG_DENSITY_RATIO_NOTE,
+        OFFSET_FROM_ROOT_NOTE,
+        r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
+        r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
+        r"terms of $\ln(\fn{p})$ that cancel are left out.",
+        r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
+        r"$\tau = 1 / \param{lambda_}$.",
+        r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
+    )
+    param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

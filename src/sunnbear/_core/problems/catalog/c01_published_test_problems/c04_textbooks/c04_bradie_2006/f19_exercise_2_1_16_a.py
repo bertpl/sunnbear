@@ -6,13 +6,8 @@ published test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2116A(Formula):
@@ -27,15 +22,7 @@ class Bradie2006Exercise2116A(Formula):
 
     number = (1, 4, 4, 19)
     name = "Exercise 2.1-16(a)"
-    params = ()
-    location_in_publication = "Exercises 2.1-16(a), 2.2-11(a), 2.3-14, 2.4-14(a), 2.5-18(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} + \tmp{u}^{2} - \tmp{u} - 4",
-        interval="[1, 2]",
-        summary="A convex function with 2 real roots, of which only the upper one lies on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +43,18 @@ class Bradie2006Exercise2116A(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-1.089848881936836),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2116APresentation(FormulaPresentation, formula=Bradie2006Exercise2116A):
+    """This class declares what a reader sees of `Bradie2006Exercise2116A`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-16(a), 2.2-11(a), 2.3-14, 2.4-14(a), 2.5-18(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} + \tmp{u}^{2} - \tmp{u} - 4"
+    interval = "[1, 2]"
+    summary = "A convex function with 2 real roots, of which only the upper one lies on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

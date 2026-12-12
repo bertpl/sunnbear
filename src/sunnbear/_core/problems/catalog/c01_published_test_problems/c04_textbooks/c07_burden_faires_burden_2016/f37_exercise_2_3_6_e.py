@@ -5,15 +5,8 @@ The formula comes from the row with the key ``2.3-6(e)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise236E(Formula):
@@ -26,21 +19,7 @@ class BurdenFairesBurden2016Exercise236E(Formula):
 
     number = (1, 4, 7, 37)
     name = "Exercise 2.3-6(e)"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.3-6(e)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\tmp{u}} - 3 \tmp{u}^{2}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function with 3 real roots, 1 on each published interval, and exponential growth above the largest root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -67,3 +46,24 @@ class BurdenFairesBurden2016Exercise236E(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.0, "c_scale": 1.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": 3.0, "b": 5.0, "c_scale": 1.0}, expected=(3.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise236EPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise236E):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise236E`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.3-6(e)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\tmp{u}} - 3 \tmp{u}^{2}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A function with 3 real roots, 1 on each published interval, and exponential growth above the largest root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

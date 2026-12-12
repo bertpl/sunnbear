@@ -5,15 +5,8 @@ The formula comes from the row with the key ``95–98`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case95(Formula):
@@ -27,19 +20,7 @@ class RootsFortran2025Case95(Formula):
 
     number = (1, 3, 3, 34)
     name = "Case 95"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, case 95–98"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(0.04 \tmp{u} - 0.4\right) \tmp{u} + 0.5 - \sin{\left(\tmp{u} \right)}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A shallow parabola minus a sine, with 4 real roots in all, 1 on each of 4 adjacent intervals.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -72,3 +53,22 @@ class RootsFortran2025Case95(Formula):
         FormulaTestCase.interval_bounds(params={"a": 5.0, "b": 7.0, "c_scale": 1.0}, expected=(5.0, 7.0)),
         FormulaTestCase.interval_bounds(params={"a": 7.0, "b": 10.0, "c_scale": 1.0}, expected=(7.0, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case95Presentation(FormulaPresentation, formula=RootsFortran2025Case95):
+    """This class declares what a reader sees of `RootsFortran2025Case95`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, case 95–98"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(0.04 \tmp{u} - 0.4\right) \tmp{u} + 0.5 - \sin{\left(\tmp{u} \right)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A shallow parabola minus a sine, with 4 real roots in all, 1 on each of 4 adjacent intervals."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

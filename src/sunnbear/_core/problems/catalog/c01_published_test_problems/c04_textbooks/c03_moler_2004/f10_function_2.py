@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Ex. 4.1#2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Moler2004Function2(Formula):
@@ -20,15 +15,7 @@ class Moler2004Function2(Formula):
 
     number = (1, 4, 3, 10)
     name = "Function 2"
-    params = ()
-    location_in_publication = "Exercise 4.1, function 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{3} - 0.001",
-        interval="[-1, 1]",
-        summary=r"A cubic with a slope of 0 at $\x = \c$ and 1 simple root close above that point.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class Moler2004Function2(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.7300000000000001),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Function2Presentation(FormulaPresentation, formula=Moler2004Function2):
+    """This class declares what a reader sees of `Moler2004Function2`."""
+
+    params = ()
+    location_in_publication = "Exercise 4.1, function 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{3} - 0.001"
+    interval = "[-1, 1]"
+    summary = r"A cubic with a slope of 0 at $\x = \c$ and 1 simple root close above that point."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Ex. 3 (7.2)`` in the survey of pub
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class LiEtAl2026Example3(Formula):
@@ -33,36 +26,7 @@ class LiEtAl2026Example3(Formula):
 
     number = (1, 2, 20, 2)
     name = "Example 3"
-    params = (
-        FormulaParam(
-            "p",
-            latex_symbol="p",
-            meaning=(
-                r"The probability level of the root, which is the $\param{p}$-quantile of the normal distribution with "
-                r"mean $\param{mu}$ and standard deviation $\param{sigma}$."
-            ),
-        ),
-        FormulaParam("mu", latex_symbol=r"\mu"),
-        FormulaParam("sigma", latex_symbol=r"\sigma"),
-    )
-    location_in_publication = "Example 3; Section 7.2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\param{p} - \frac{1}{2} "
-            r"\operatorname{erfc}\left(-\frac{\tmp{u} - \param{mu}}{\param{sigma} \sqrt{2}}\right)"
-        ),
-        interval="[-2.5, -0.5]",
-        summary=(
-            r"A decreasing function, flattening below its only root, which is the 5% quantile of a normal distribution "
-            r"shifted by $\c$."
-        ),
-        notes=(
-            r"The expression equals $$\param{p} - \Phi\left(\frac{\tmp{u} - \param{mu}}{\param{sigma}}\right),$$ with "
-            r"$\Phi$ the cumulative distribution function of the standard normal distribution.",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("p", "mu", "sigma")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, mu: float, sigma: float) -> float:
@@ -97,3 +61,39 @@ class LiEtAl2026Example3(Formula):
         FormulaTestCase.value(params={"p": 0.05, "mu": 1.0, "sigma": 1.0}, x=-1.9, c=0.5, expected=0.04966307073432312),
         FormulaTestCase.interval_bounds(params={"p": 0.05, "mu": 1.0, "sigma": 1.0}, expected=(-2.5, -0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LiEtAl2026Example3Presentation(FormulaPresentation, formula=LiEtAl2026Example3):
+    """This class declares what a reader sees of `LiEtAl2026Example3`."""
+
+    params = (
+        ParamPresentation(
+            "p",
+            latex_symbol="p",
+            meaning=(
+                r"The probability level of the root, which is the $\param{p}$-quantile of the normal distribution with "
+                r"mean $\param{mu}$ and standard deviation $\param{sigma}$."
+            ),
+        ),
+        ParamPresentation("mu", latex_symbol=r"\mu"),
+        ParamPresentation("sigma", latex_symbol=r"\sigma"),
+    )
+    location_in_publication = "Example 3; Section 7.2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\param{p} - \frac{1}{2} "
+        r"\operatorname{erfc}\left(-\frac{\tmp{u} - \param{mu}}{\param{sigma} \sqrt{2}}\right)"
+    )
+    interval = "[-2.5, -0.5]"
+    summary = (
+        r"A decreasing function, flattening below its only root, which is the 5% quantile of a normal distribution "
+        r"shifted by $\c$."
+    )
+    notes = (
+        r"The expression equals $$\param{p} - \Phi\left(\frac{\tmp{u} - \param{mu}}{\param{sigma}}\right),$$ with "
+        r"$\Phi$ the cumulative distribution function of the standard normal distribution.",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

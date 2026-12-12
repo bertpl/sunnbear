@@ -2,15 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import distance_axis, power_axis
 
@@ -36,23 +29,7 @@ class FarRootPower(Formula):
 
     number = (2, 3, 6)
     name = "Far-root power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("d", latex_symbol="d"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\left(\frac{\sqrt{\param{d}}}{\x}\right)^{\param{p}} - 1 + \c",
-        interval=r"[\param{d}, 1]",
-        summary=(
-            r"A reciprocal power on an interval that starts near its pole, $\x = 0$, scaled to 1 at the interval's "
-            r"geometric middle, $\x = \sqrt{\param{d}}$, minus 1."
-        ),
-        param_conditions=(
-            r"$\param{p} > 0$",
-            r"$0 < \param{d} < 1$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -96,3 +73,26 @@ class FarRootPower(Formula):
         FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0}),  # an interval of width 0
         FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.01}, expected=(0.01, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class FarRootPowerPresentation(FormulaPresentation, formula=FarRootPower):
+    """This class declares what a reader sees of `FarRootPower`."""
+
+    params = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("d", latex_symbol="d"),
+    )
+    expression = r"\left(\frac{\sqrt{\param{d}}}{\x}\right)^{\param{p}} - 1 + \c"
+    interval = r"[\param{d}, 1]"
+    summary = (
+        r"A reciprocal power on an interval that starts near its pole, $\x = 0$, scaled to 1 at the interval's "
+        r"geometric middle, $\x = \sqrt{\param{d}}$, minus 1."
+    )
+    param_conditions = (
+        r"$\param{p} > 0$",
+        r"$0 < \param{d} < 1$",
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

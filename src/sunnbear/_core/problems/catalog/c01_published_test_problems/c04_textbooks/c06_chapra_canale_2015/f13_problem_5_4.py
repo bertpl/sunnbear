@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem54(Formula):
@@ -23,15 +18,7 @@ class ChapraCanale2015Problem54(Formula):
 
     number = (1, 4, 6, 13)
     name = "Problem 5.4"
-    params = ()
-    location_in_publication = "Prob. 5.4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"-12 - 21 \tmp{u} + 18 \tmp{u}^{2} - 2.75 \tmp{u}^{3}",
-        interval="[-1, 0]",
-        summary="A cubic with 3 real roots, decreasing and convex on the interval, which holds only the lowest root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class ChapraCanale2015Problem54(Formula):
         FormulaTestCase.value(params={}, x=-0.7, c=0.25, expected=26.55278125),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem54Presentation(FormulaPresentation, formula=ChapraCanale2015Problem54):
+    """This class declares what a reader sees of `ChapraCanale2015Problem54`."""
+
+    params = ()
+    location_in_publication = "Prob. 5.4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"-12 - 21 \tmp{u} + 18 \tmp{u}^{2} - 2.75 \tmp{u}^{3}"
+    interval = "[-1, 0]"
+    summary = "A cubic with 3 real roots, decreasing and convex on the interval, which holds only the lowest root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

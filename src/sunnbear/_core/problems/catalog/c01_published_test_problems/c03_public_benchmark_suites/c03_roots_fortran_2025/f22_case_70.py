@@ -5,13 +5,8 @@ The formula comes from the row with the key ``70`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case70(Formula):
@@ -25,18 +20,7 @@ class RootsFortran2025Case70(Formula):
 
     number = (1, 3, 3, 22)
     name = "Case 70"
-    params = ()
-    location_in_publication = "root_tests.f90, case 70"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{2} - 1.0038273894 + \sin{\left(\frac{\tmp{u}}{10000} \right)}",
-        interval="[0.0001, 10.0001]",
-        summary=(
-            r"A parabola plus a nearly linear sine term of at most about $10^{-3}$, flat at $\x = 10 \c$, with 1 root "
-            r"on the interval, 1 above that point."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class RootsFortran2025Case70(Formula):
         FormulaTestCase.value(params={}, x=3.0001, c=0.25, expected=-0.7536773694000206),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0001, 10.0001)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case70Presentation(FormulaPresentation, formula=RootsFortran2025Case70):
+    """This class declares what a reader sees of `RootsFortran2025Case70`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 70"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{2} - 1.0038273894 + \sin{\left(\frac{\tmp{u}}{10000} \right)}"
+    interval = "[0.0001, 10.0001]"
+    summary = (
+        r"A parabola plus a nearly linear sine term of at most about $10^{-3}$, flat at $\x = 10 \c$, with 1 root "
+        r"on the interval, 1 above that point."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

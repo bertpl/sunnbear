@@ -2,14 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
@@ -51,25 +45,7 @@ class HermitePolynomial(Formula):
 
     number = (2, 2, 6)
     name = "Hermite polynomial"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    presentation = FormulaPresentation(
-        expression=r"\frac{H_{\param{n}}(\x - \c)}{\sqrt{2^{\param{n}} \, \param{n}! \, \sqrt{\pi}}}",
-        interval=interval_by_parity_latex(
-            r"\left[-\sqrt{2 \param{n} + 1}, \sqrt{2 \param{n} + 1}\right]",
-            r"\left[-\left(\sqrt{2 \param{n} + 1} - 2.55 \, (2 \param{n} + 1)^{-1/6}\right), "
-            r"\sqrt{2 \param{n} + 1}\right]",
-        ),
-        summary=(
-            r"The Hermite polynomial, whose amplitude grows about as $e^{(\x - \c)^2/2}$ with the distance from $\x = "
-            r"\c$."
-        ),
-        notes=(
-            DEGREE_1_NOTE,
-            r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",
-        ),
-        param_conditions=(r"$\param{n}$ is an integer from 2 to 512",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -130,3 +106,28 @@ class HermitePolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-math.sqrt(7.0), math.sqrt(7.0))),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-(3.0 - 2.55 * 9.0 ** (-1.0 / 6.0)), 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HermitePolynomialPresentation(FormulaPresentation, formula=HermitePolynomial):
+    """This class declares what a reader sees of `HermitePolynomial`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    expression = r"\frac{H_{\param{n}}(\x - \c)}{\sqrt{2^{\param{n}} \, \param{n}! \, \sqrt{\pi}}}"
+    interval = interval_by_parity_latex(
+        r"\left[-\sqrt{2 \param{n} + 1}, \sqrt{2 \param{n} + 1}\right]",
+        r"\left[-\left(\sqrt{2 \param{n} + 1} - 2.55 \, (2 \param{n} + 1)^{-1/6}\right), "
+        r"\sqrt{2 \param{n} + 1}\right]",
+    )
+    summary = (
+        r"The Hermite polynomial, whose amplitude grows about as $e^{(\x - \c)^2/2}$ with the distance from $\x = "
+        r"\c$."
+    )
+    notes = (
+        DEGREE_1_NOTE,
+        r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",
+    )
+    param_conditions = (r"$\param{n}$ is an integer from 2 to 512",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

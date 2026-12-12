@@ -4,15 +4,8 @@ The formula comes from the rows with the keys ``3.1-1, 3.1-3(a), 3.1-10; 3.2-2, 
 ``3.1-2(c)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise311(Formula):
@@ -34,22 +27,7 @@ class Epperson2013Exercise311(Formula):
 
     number = (1, 4, 5, 2)
     name = "Exercise 3.1-1"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercises 3.1-1, 3.1-3(a), 3.1-10, 3.2-2, 3.2-5(h), 3.3-3(h), 3.8-1, 3.8-2, 3.1-2(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{3} - \param{k}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A cubic with 1 simple root and an inflection point at $\x = \param{c_scale} \c$, where the slope is 0."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -78,3 +56,23 @@ class Epperson2013Exercise311(Formula):
         FormulaTestCase.interval_bounds(params={"k": 2.0, "a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"k": 3.0, "a": 0.0, "b": 3.0, "c_scale": 1.0}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise311Presentation(FormulaPresentation, formula=Epperson2013Exercise311):
+    """This class declares what a reader sees of `Epperson2013Exercise311`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercises 3.1-1, 3.1-3(a), 3.1-10, 3.2-2, 3.2-5(h), 3.3-3(h), 3.8-1, 3.8-2, 3.1-2(c)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{3} - \param{k}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"A cubic with 1 simple root and an inflection point at $\x = \param{c_scale} \c$, where the slope is 0."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

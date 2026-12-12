@@ -5,13 +5,8 @@ The formula comes from the row with the key ``§2 (pp. 47–48); 2.3-22`` in the
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Section2Pages4748(Formula):
@@ -32,25 +27,7 @@ class BurdenFairesBurden2016Section2Pages4748(Formula):
 
     number = (1, 4, 7, 1)
     name = "Section 2 (pages 47–48)"
-    params = ()
-    location_in_publication = "§2 (pp. 47–48); Exercise 2.3-22"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"1564000 - (1000000 + 435000) & \text{if } \tmp{u} = 0 \\ "
-            r"1564000 - \left(1000000 e^{\tmp{u}} + \frac{435000}{\tmp{u}} (e^{\tmp{u}} - 1)\right) "
-            r"& \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"A decreasing function with 1 root, and with rounding in $e^{\tmp{u}} - 1$ making the function negative at"
-            r" some floats within $3.5 \cdot 10^{-16}$ of $\x = \c$."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $\lambda$, the birthrate of the population.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -76,3 +53,30 @@ class BurdenFairesBurden2016Section2Pages4748(Formula):
         FormulaTestCase.value(params={}, x=0.0, c=0.0, expected=129000.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Section2Pages4748Presentation(
+    FormulaPresentation, formula=BurdenFairesBurden2016Section2Pages4748
+):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Section2Pages4748`."""
+
+    params = ()
+    location_in_publication = "§2 (pp. 47–48); Exercise 2.3-22"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"1564000 - (1000000 + 435000) & \text{if } \tmp{u} = 0 \\ "
+        r"1564000 - \left(1000000 e^{\tmp{u}} + \frac{435000}{\tmp{u}} (e^{\tmp{u}} - 1)\right) "
+        r"& \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 1]"
+    summary = (
+        r"A decreasing function with 1 root, and with rounding in $e^{\tmp{u}} - 1$ making the function negative at"
+        r" some floats within $3.5 \cdot 10^{-16}$ of $\x = \c$."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $\lambda$, the birthrate of the population.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``69`` and ``105`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case69(Formula):
@@ -28,23 +21,7 @@ class RootsFortran2025Case69(Formula):
 
     number = (1, 3, 3, 21)
     name = "Case 69"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, cases 69 and 105"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{2} - \param{k}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A parabola on 2 intervals, a wide one and a narrow one, each holding only the upper of the parabola's 2 "
-            "roots."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -81,3 +58,25 @@ class RootsFortran2025Case69(Formula):
         ),
         FormulaTestCase.interval_bounds(params={"k": 10.0, "a": 3.0, "b": 7.0, "c_scale": 10.0}, expected=(3.0, 7.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case69Presentation(FormulaPresentation, formula=RootsFortran2025Case69):
+    """This class declares what a reader sees of `RootsFortran2025Case69`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, cases 69 and 105"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{2} - \param{k}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A parabola on 2 intervals, a wide one and a narrow one, each holding only the upper of the parabola's 2 roots."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

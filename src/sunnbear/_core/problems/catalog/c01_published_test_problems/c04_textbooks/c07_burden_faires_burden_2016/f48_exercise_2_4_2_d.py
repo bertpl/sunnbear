@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.4-2(d)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise242D(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise242D(Formula):
 
     number = (1, 4, 7, 48)
     name = "Exercise 2.4-2(d)"
-    params = ()
-    location_in_publication = "Exercise 2.4-2(d)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{3 \tmp{u}} - 27 \tmp{u}^{6} + 27 \tmp{u}^{4} e^{\tmp{u}} - 9 \tmp{u}^{2} e^{2 \tmp{u}}",
-        interval="[3, 5]",
-        summary=(
-            r"The cube of $e^{\tmp{u}} - 3 \tmp{u}^2$ written out as 4 terms, whose rounding errors decide the cube's "
-            r"sign within $3 \cdot 10^{-5}$ of the triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise242D(Formula):
         FormulaTestCase.value(params={}, x=3.6, c=0.5, expected=-291.7044964422511),
         FormulaTestCase.interval_bounds(params={}, expected=(3.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise242DPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise242D):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise242D`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.4-2(d)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{3 \tmp{u}} - 27 \tmp{u}^{6} + 27 \tmp{u}^{4} e^{\tmp{u}} - 9 \tmp{u}^{2} e^{2 \tmp{u}}"
+    interval = "[3, 5]"
+    summary = (
+        r"The cube of $e^{\tmp{u}} - 3 \tmp{u}^2$ written out as 4 terms, whose rounding errors decide the cube's "
+        r"sign within $3 \cdot 10^{-5}$ of the triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

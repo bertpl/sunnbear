@@ -3,13 +3,8 @@
 A change of formula f1.2.9.4 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGaldino2011FunctionF4(Formula):
@@ -35,25 +30,7 @@ class ModifiedGaldino2011FunctionF4(Formula):
 
     number = (1, 99, 2, 9, 4)
     name = "Function f4"
-    params = ()
-    location_in_publication = "Table IV, f4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 1.88889\right)^{3} \left|\tmp{u} - 1.88889\right|",
-        interval="[1, 2]",
-        summary=(
-            "A function that changes sign at a root of multiplicity 4 and is still only about $10^{-4}$ in magnitude at"
-            " 0.1 from that root."
-        ),
-        notes=(
-            (
-                "The expression equals the published function, $$(81 - p(108 - p(54 - p(12 - p)))) "
-                r"\operatorname{sgn}(p - 3), \quad p = \tmp{u} + 1.11111,$$ without the cancellation that "
-                "makes the published function exactly 0 at many x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -76,3 +53,28 @@ class ModifiedGaldino2011FunctionF4(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-0.4952449658648378),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGaldino2011FunctionF4Presentation(FormulaPresentation, formula=ModifiedGaldino2011FunctionF4):
+    """This class declares what a reader sees of `ModifiedGaldino2011FunctionF4`."""
+
+    params = ()
+    location_in_publication = "Table IV, f4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1.88889\right)^{3} \left|\tmp{u} - 1.88889\right|"
+    interval = "[1, 2]"
+    summary = (
+        "A function that changes sign at a root of multiplicity 4 and is still only about $10^{-4}$ in magnitude at"
+        " 0.1 from that root."
+    )
+    notes = (
+        (
+            "The expression equals the published function, $$(81 - p(108 - p(54 - p(12 - p)))) "
+            r"\operatorname{sgn}(p - 3), \quad p = \tmp{u} + 1.11111,$$ without the cancellation that "
+            "makes the published function exactly 0 at many x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

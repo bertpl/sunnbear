@@ -1,13 +1,7 @@
 """This formula is a line plus an even power, ``x + w*(x^p - 1) + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_power, power_axis, weight_recipes
 
@@ -32,17 +26,7 @@ class LinearPlusEvenPower(Formula):
 
     number = (2, 1, 1)
     name = "Linear plus even power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("w", latex_symbol="w"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\x + \param{w} (\x^{\param{p}} - 1) + \c",
-        interval="[-1, 1]",
-        summary="A line bent by an even power, with 1 root.",
-        param_conditions=(r"$\param{p}$ is an even integer of at least 2",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "w")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, w: float) -> float:
@@ -70,3 +54,20 @@ class LinearPlusEvenPower(Formula):
         FormulaTestCase.invalid(params={"p": 0.0, "w": 0.5}),  # power below the lowest one
         FormulaTestCase.interval_bounds(params={"p": 2.0, "w": 0.5}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LinearPlusEvenPowerPresentation(FormulaPresentation, formula=LinearPlusEvenPower):
+    """This class declares what a reader sees of `LinearPlusEvenPower`."""
+
+    params = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("w", latex_symbol="w"),
+    )
+    expression = r"\x + \param{w} (\x^{\param{p}} - 1) + \c"
+    interval = "[-1, 1]"
+    summary = "A line bent by an even power, with 1 root."
+    param_conditions = (r"$\param{p}$ is an even integer of at least 2",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

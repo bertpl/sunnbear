@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class AlefeldPotra1992Problem3(Formula):
@@ -20,18 +15,7 @@ class AlefeldPotra1992Problem3(Formula):
 
     number = (1, 2, 3, 3)
     name = "Problem 3"
-    params = ()
-    location_in_publication = "Table 1, problem 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"11 \tmp{u}^{11} - 1",
-        interval="[0.1, 1]",
-        summary=(
-            "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ at every point of"
-            " the interval that lies more than 0.28 below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class AlefeldPotra1992Problem3(Formula):
         FormulaTestCase.value(params={}, x=0.37, c=0.225, expected=-0.9999999934469919),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotra1992Problem3Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem3):
+    """This class declares what a reader sees of `AlefeldPotra1992Problem3`."""
+
+    params = ()
+    location_in_publication = "Table 1, problem 3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"11 \tmp{u}^{11} - 1"
+    interval = "[0.1, 1]"
+    summary = (
+        "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ at every point of"
+        " the interval that lies more than 0.28 below that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

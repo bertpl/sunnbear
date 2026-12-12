@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``Table 3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class DowellJarratt1971Table3(Formula):
@@ -25,20 +18,7 @@ class DowellJarratt1971Table3(Formula):
 
     number = (1, 1, 1, 3)
     name = "Table 3"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"A concave parabola whose maximum grows about as $\param{n}^2/4$, and whose lower root, the only one on "
-            r"the interval, approaches $\x = \c$ as $\param{n}$ grows."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,3 +46,21 @@ class DowellJarratt1971Table3(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=0.3, c=0.0, expected=83.6),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DowellJarratt1971Table3Presentation(FormulaPresentation, formula=DowellJarratt1971Table3):
+    """This class declares what a reader sees of `DowellJarratt1971Table3`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"
+    interval = "[0, 1]"
+    summary = (
+        r"A concave parabola whose maximum grows about as $\param{n}^2/4$, and whose lower root, the only one on "
+        r"the interval, approaches $\x = \c$ as $\param{n}$ grows."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

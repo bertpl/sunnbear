@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamCoupledGrid,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Exponential(Formula):
@@ -34,20 +32,7 @@ class Exponential(Formula):
 
     number = (2, 5, 1)
     name = "Exponential"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"e^{\x - \c} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "The exponential function, nearly flat far below its root and steep far above it, on an interval that "
-            "reaches far into either part or both."
-        ),
-        param_conditions=(r"$\param{a} < 0 < \param{b}$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float) -> float:
@@ -102,3 +87,23 @@ class Exponential(Formula):
         FormulaTestCase.invalid(params={"a": -1.0, "b": 0.0}),
         FormulaTestCase.interval_bounds(params={"a": -0.5, "b": 10.0}, expected=(-0.5, 10.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ExponentialPresentation(FormulaPresentation, formula=Exponential):
+    """This class declares what a reader sees of `Exponential`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    expression = r"e^{\x - \c} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "The exponential function, nearly flat far below its root and steep far above it, on an interval that "
+        "reaches far into either part or both."
+    )
+    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

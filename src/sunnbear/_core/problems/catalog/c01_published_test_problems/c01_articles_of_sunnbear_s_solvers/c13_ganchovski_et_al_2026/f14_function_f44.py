@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f44`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF44(Formula):
@@ -20,15 +15,7 @@ class GanchovskiEtAl2026FunctionF44(Formula):
 
     number = (1, 1, 13, 14)
     name = "Function f44"
-    params = ()
-    location_in_publication = "Table 2, f44"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{5}",
-        interval="[-1, 1.5]",
-        summary="A 5th power, below $10^{-4}$ in magnitude within 0.15 of its root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -49,3 +36,18 @@ class GanchovskiEtAl2026FunctionF44(Formula):
         FormulaTestCase.value(params={}, x=-0.25, c=0.625, expected=-0.512908935546875),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF44Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF44):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF44`."""
+
+    params = ()
+    location_in_publication = "Table 2, f44"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{5}"
+    interval = "[-1, 1.5]"
+    summary = "A 5th power, below $10^{-4}$ in magnitude within 0.15 of its root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

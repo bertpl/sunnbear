@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-8; 2.2-16`` in the survey of p
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise218(Formula):
@@ -25,18 +20,7 @@ class BurdenFairesBurden2016Exercise218(Formula):
 
     number = (1, 4, 7, 19)
     name = "Exercise 2.1-8"
-    params = ()
-    location_in_publication = "Exercises 2.1-8, 2.2-16"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \tan{\left(\tmp{u} \right)}",
-        interval="[4, 5]",
-        summary=(
-            r"A function positive at both bounds, with 1 simple root and, above that root, a pole at $\x = 3\pi/2 + \c$"
-            r" where the function jumps from $-\infty$ to $+\infty$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class BurdenFairesBurden2016Exercise218(Formula):
         FormulaTestCase.value(params={}, x=4.3, c=0.25, expected=2.7678500693266757),
         FormulaTestCase.interval_bounds(params={}, expected=(4.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise218Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise218):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise218`."""
+
+    params = ()
+    location_in_publication = "Exercises 2.1-8, 2.2-16"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \tan{\left(\tmp{u} \right)}"
+    interval = "[4, 5]"
+    summary = (
+        r"A function positive at both bounds, with 1 simple root and, above that root, a pole at $\x = 3\pi/2 + \c$"
+        r" where the function jumps from $-\infty$ to $+\infty$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

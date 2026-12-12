@@ -2,15 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import power_axis
 
@@ -35,17 +28,7 @@ class SignedPower2(Formula):
 
     number = (2, 3, 2)
     name = "Signed power 2"
-    params = (FormulaParam("p", latex_symbol="p"),)
-    presentation = FormulaPresentation(
-        expression=r"\operatorname{sgn}(\x) \, |\x|^{\param{p}} + \c",
-        interval="[-1, 1]",
-        summary=(
-            r"A signed power whose root lies $|\c|^{1/\param{p}}$ from $\x = 0$, where the slope is infinite for "
-            r"$\param{p} < 1$ and zero for $\param{p} > 1$."
-        ),
-        param_conditions=(r"$\param{p} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -81,3 +64,20 @@ class SignedPower2(Formula):
         FormulaTestCase.invalid(params={"p": -2.0}),
         FormulaTestCase.interval_bounds(params={"p": 2.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SignedPower2Presentation(FormulaPresentation, formula=SignedPower2):
+    """This class declares what a reader sees of `SignedPower2`."""
+
+    params = (ParamPresentation("p", latex_symbol="p"),)
+    expression = r"\operatorname{sgn}(\x) \, |\x|^{\param{p}} + \c"
+    interval = "[-1, 1]"
+    summary = (
+        r"A signed power whose root lies $|\c|^{1/\param{p}}$ from $\x = 0$, where the slope is infinite for "
+        r"$\param{p} < 1$ and zero for $\param{p} > 1$."
+    )
+    param_conditions = (r"$\param{p} > 0$",)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

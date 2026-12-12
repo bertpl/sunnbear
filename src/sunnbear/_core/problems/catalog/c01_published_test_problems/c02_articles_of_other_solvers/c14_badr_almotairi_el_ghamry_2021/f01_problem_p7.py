@@ -5,13 +5,8 @@ The formula comes from the row with the key ``P7`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BadrAlmotairiElGhamry2021ProblemP7(Formula):
@@ -22,18 +17,7 @@ class BadrAlmotairiElGhamry2021ProblemP7(Formula):
 
     number = (1, 2, 14, 1)
     name = "Problem P7"
-    params = ()
-    location_in_publication = "Table 1, P7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} e^{\tmp{u}} - 7",
-        interval="[0, 2]",
-        summary=(
-            r"An increasing convex function with 1 simple root, at $\c$ plus the value of the Lambert W function at "
-            r"7."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class BadrAlmotairiElGhamry2021ProblemP7(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=-6.889482908192435),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BadrAlmotairiElGhamry2021ProblemP7Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP7):
+    """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP7`."""
+
+    params = ()
+    location_in_publication = "Table 1, P7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} e^{\tmp{u}} - 7"
+    interval = "[0, 2]"
+    summary = (
+        r"An increasing convex function with 1 simple root, at $\c$ plus the value of the Lambert W function at "
+        r"7."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

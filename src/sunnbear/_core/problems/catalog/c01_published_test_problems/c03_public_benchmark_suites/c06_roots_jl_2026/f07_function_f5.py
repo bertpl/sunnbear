@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``f5`` and ``f6`` in the survey of
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsJl2026FunctionF5(Formula):
@@ -31,19 +24,7 @@ class RootsJl2026FunctionF5(Formula):
 
     number = (1, 3, 6, 7)
     name = "Function f5"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "runbenchmarks.jl, f5; runbenchmarks.jl, f6"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{2} - e^{\tmp{u}} - 3 \tmp{u} + 2",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A quadratic minus an exponential, decreasing everywhere, with 1 root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -72,3 +53,22 @@ class RootsJl2026FunctionF5(Formula):
         FormulaTestCase.interval_bounds(params={"a": -1.0, "b": 1.0, "c_scale": 1.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 3.0, "c_scale": 1.0}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsJl2026FunctionF5Presentation(FormulaPresentation, formula=RootsJl2026FunctionF5):
+    """This class declares what a reader sees of `RootsJl2026FunctionF5`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "runbenchmarks.jl, f5; runbenchmarks.jl, f6"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{2} - e^{\tmp{u}} - 3 \tmp{u} + 2"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A quadratic minus an exponential, decreasing everywhere, with 1 root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

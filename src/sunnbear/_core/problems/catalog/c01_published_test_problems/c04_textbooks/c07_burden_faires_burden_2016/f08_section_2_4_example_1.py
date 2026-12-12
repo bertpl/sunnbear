@@ -6,13 +6,8 @@ test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Section24Example1(Formula):
@@ -27,18 +22,7 @@ class BurdenFairesBurden2016Section24Example1(Formula):
 
     number = (1, 4, 7, 8)
     name = "Section 2.4, example 1"
-    params = ()
-    location_in_publication = "§2.4 Examples 1, 2; Fig. 2.11; Tables 2.8, 2.9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} - \tmp{u} - 1",
-        interval="[-1, 1]",
-        summary=(
-            "A function with a double root, never negative in exact arithmetic but negative at many floats within "
-            r"$1.1 \cdot 10^{-8}$ of that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -59,3 +43,23 @@ class BurdenFairesBurden2016Section24Example1(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=0.30656965974059913),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Section24Example1Presentation(
+    FormulaPresentation, formula=BurdenFairesBurden2016Section24Example1
+):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Section24Example1`."""
+
+    params = ()
+    location_in_publication = "§2.4 Examples 1, 2; Fig. 2.11; Tables 2.8, 2.9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} - \tmp{u} - 1"
+    interval = "[-1, 1]"
+    summary = (
+        "A function with a double root, never negative in exact arithmetic but negative at many floats within "
+        r"$1.1 \cdot 10^{-8}$ of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

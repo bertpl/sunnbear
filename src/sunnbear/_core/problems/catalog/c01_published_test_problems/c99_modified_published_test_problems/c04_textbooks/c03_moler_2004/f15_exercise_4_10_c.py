@@ -3,13 +3,8 @@
 A change of formula f1.4.3.15 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_j0, bessel_y0
 
 
@@ -34,26 +29,7 @@ class ModifiedMoler2004Exercise410C(Formula):
 
     number = (1, 99, 4, 3, 15)
     name = "Exercise 4.10(c)"
-    params = ()
-    location_in_publication = "Exercise 4.10(c)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"J_{0}\left(\tmp{u}\right) - Y_{0}\left(\tmp{u}\right)",
-        interval=r"[2, 10 \pi]",
-        summary="A function with 9 simple roots and an oscillation of decaying amplitude.",
-        notes=(
-            (
-                "The interval starts at 2, not at the published 0, where $Y_0$ is not finite, so that it "
-                "holds 9 of the published interval's 10 roots: with an even number of roots, the function "
-                "has the same sign at both published bounds."
-            ),
-            (
-                "This changes what the test problem tests: the source asks for all the solutions between "
-                r"0 and $10\pi$, and a solver on the modified interval finds 1 of them."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -73,3 +49,29 @@ class ModifiedMoler2004Exercise410C(Formula):
         FormulaTestCase.value(params={}, x=10.8248, c=0.735, expected=-0.575867514061962),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 31.41592653589793)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedMoler2004Exercise410CPresentation(FormulaPresentation, formula=ModifiedMoler2004Exercise410C):
+    """This class declares what a reader sees of `ModifiedMoler2004Exercise410C`."""
+
+    params = ()
+    location_in_publication = "Exercise 4.10(c)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"J_{0}\left(\tmp{u}\right) - Y_{0}\left(\tmp{u}\right)"
+    interval = r"[2, 10 \pi]"
+    summary = "A function with 9 simple roots and an oscillation of decaying amplitude."
+    notes = (
+        (
+            "The interval starts at 2, not at the published 0, where $Y_0$ is not finite, so that it "
+            "holds 9 of the published interval's 10 roots: with an even number of roots, the function "
+            "has the same sign at both published bounds."
+        ),
+        (
+            "This changes what the test problem tests: the source asks for all the solutions between "
+            r"0 and $10\pi$, and a solver on the modified interval finds 1 of them."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

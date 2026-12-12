@@ -5,13 +5,8 @@ A change of formula f1.4.4.6 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBradie2006Example22(Formula):
@@ -40,28 +35,7 @@ class ModifiedBradie2006Example22(Formula):
 
     number = (1, 99, 4, 4, 6)
     name = "Example 2.2"
-    params = ()
-    location_in_publication = (
-        "Example 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100); §2.5 (p. 109);"
-        " Exercises 2.1-13, 2.5-15, 2.6-3"
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tan{\left(\pi \tmp{u} \right)} - \tmp{u} - 6",
-        interval="[0, 0.495]",
-        summary=(
-            r"A function increasing through 1 simple root, and steep toward the upper bound, which lies just below a "
-            r"pole of $\tan(\pi \tmp{u})$."
-        ),
-        notes=(
-            (
-                r"The interval ends at 0.495, not at the published 0.5, which is the pole of $\tan(\pi "
-                r"\tmp{u})$: the function is about $1.6 \cdot 10^{16}$ there in float64, and a shift along "
-                r"x by any $\c < 0$ would cross the pole."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -81,3 +55,31 @@ class ModifiedBradie2006Example22(Formula):
         FormulaTestCase.value(params={}, x=0.1485, c=0.12375, expected=-5.946838507380154),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 0.495)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBradie2006Example22Presentation(FormulaPresentation, formula=ModifiedBradie2006Example22):
+    """This class declares what a reader sees of `ModifiedBradie2006Example22`."""
+
+    params = ()
+    location_in_publication = (
+        "Example 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100); §2.5 (p. 109);"
+        " Exercises 2.1-13, 2.5-15, 2.6-3"
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tan{\left(\pi \tmp{u} \right)} - \tmp{u} - 6"
+    interval = "[0, 0.495]"
+    summary = (
+        r"A function increasing through 1 simple root, and steep toward the upper bound, which lies just below a "
+        r"pole of $\tan(\pi \tmp{u})$."
+    )
+    notes = (
+        (
+            r"The interval ends at 0.495, not at the published 0.5, which is the pole of $\tan(\pi "
+            r"\tmp{u})$: the function is about $1.6 \cdot 10^{16}$ there in float64, and a shift along "
+            r"x by any $\c < 0$ would cross the pole."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

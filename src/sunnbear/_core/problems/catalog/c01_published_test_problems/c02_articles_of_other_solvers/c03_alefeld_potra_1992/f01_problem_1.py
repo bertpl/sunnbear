@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``1`` and ``4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotra1992Problem1(Formula):
@@ -26,23 +19,7 @@ class AlefeldPotra1992Problem1(Formula):
 
     number = (1, 2, 3, 1)
     name = "Problem 1"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, problems 1 and 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{3} - \param{k}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A cubic with 1 simple root on each published interval, and a slope that falls to 0 at $\x = "
-            r"\param{c_scale} \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +52,26 @@ class AlefeldPotra1992Problem1(Formula):
         FormulaTestCase.interval_bounds(params={"k": 1.0, "a": 0.5, "b": 1.5, "c_scale": 1.0}, expected=(0.5, 1.5)),
         FormulaTestCase.interval_bounds(params={"k": -1.0, "a": -1.8, "b": 0.0, "c_scale": 1.0}, expected=(-1.8, 0.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotra1992Problem1Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem1):
+    """This class declares what a reader sees of `AlefeldPotra1992Problem1`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, problems 1 and 4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{3} - \param{k}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A cubic with 1 simple root on each published interval, and a slope that falls to 0 at $\x = "
+        r"\param{c_scale} \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

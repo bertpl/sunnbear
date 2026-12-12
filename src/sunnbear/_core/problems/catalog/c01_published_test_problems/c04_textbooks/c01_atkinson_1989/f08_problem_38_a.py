@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``P38(a)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Problem38A(Formula):
@@ -24,15 +19,7 @@ class Atkinson1989Problem38A(Formula):
 
     number = (1, 4, 1, 8)
     name = "Problem 38(a)"
-    params = ()
-    location_in_publication = "Problem 38(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{4} - 5.7 \tmp{u}^{3} - 0.47 \tmp{u}^{2} + 29.865 \tmp{u} - 26.1602",
-        interval="[-3, 5]",
-        summary="A quartic, positive at both bounds, with 4 simple roots on the interval.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Atkinson1989Problem38A(Formula):
         FormulaTestCase.value(params={}, x=-0.6, c=0.2, expected=38.89440000000001),
         FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Problem38APresentation(FormulaPresentation, formula=Atkinson1989Problem38A):
+    """This class declares what a reader sees of `Atkinson1989Problem38A`."""
+
+    params = ()
+    location_in_publication = "Problem 38(a)"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{4} - 5.7 \tmp{u}^{3} - 0.47 \tmp{u}^{2} + 29.865 \tmp{u} - 26.1602"
+    interval = "[-3, 5]"
+    summary = "A quartic, positive at both bounds, with 4 simple roots on the interval."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

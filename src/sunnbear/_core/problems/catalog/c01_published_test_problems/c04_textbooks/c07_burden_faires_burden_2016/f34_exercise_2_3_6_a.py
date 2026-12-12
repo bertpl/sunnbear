@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.3-6(a)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise236A(Formula):
@@ -24,15 +19,7 @@ class BurdenFairesBurden2016Exercise236A(Formula):
 
     number = (1, 4, 7, 34)
     name = "Exercise 2.3-6(a)"
-    params = ()
-    location_in_publication = "Exercise 2.3-6(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{\tmp{u}} + 2^{- \tmp{u}} + 2 \cos{\left(\tmp{u} \right)} - 6",
-        interval="[1, 2]",
-        summary="A convex, increasing function with 1 simple root, steep above that root and much flatter below it.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class BurdenFairesBurden2016Exercise236A(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-1.6642386216909595),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise236APresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise236A):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise236A`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.3-6(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{\tmp{u}} + 2^{- \tmp{u}} + 2 \cos{\left(\tmp{u} \right)} - 6"
+    interval = "[1, 2]"
+    summary = "A convex, increasing function with 1 simple root, steep above that root and much flatter below it."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

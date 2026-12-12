@@ -5,13 +5,8 @@ The formula comes from the row with the key ``§3`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiTraykov2023Section3(Formula):
@@ -25,18 +20,7 @@ class GanchovskiTraykov2023Section3(Formula):
 
     number = (1, 1, 10, 1)
     name = "Section 3"
-    params = ()
-    location_in_publication = "§3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"4 - \tan{\left(\tmp{u} \right)}",
-        interval="[0, 1.5]",
-        summary=(
-            "A decreasing function with 1 root, steep there because of the tangent's pole, which lies above the upper "
-            "bound and 0.245 above that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -57,3 +41,21 @@ class GanchovskiTraykov2023Section3(Formula):
         FormulaTestCase.value(params={}, x=0.45, c=0.375, expected=3.924859057871715),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiTraykov2023Section3Presentation(FormulaPresentation, formula=GanchovskiTraykov2023Section3):
+    """This class declares what a reader sees of `GanchovskiTraykov2023Section3`."""
+
+    params = ()
+    location_in_publication = "§3"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"4 - \tan{\left(\tmp{u} \right)}"
+    interval = "[0, 1.5]"
+    summary = (
+        "A decreasing function with 1 root, steep there because of the tangent's pole, which lies above the upper "
+        "bound and 0.245 above that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

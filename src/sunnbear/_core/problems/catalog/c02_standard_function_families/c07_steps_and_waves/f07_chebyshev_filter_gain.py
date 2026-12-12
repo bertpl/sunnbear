@@ -4,8 +4,6 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
@@ -13,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChebyshevFilterGain(Formula):
@@ -47,43 +45,7 @@ class ChebyshevFilterGain(Formula):
 
     number = (2, 7, 7)
     name = "Chebyshev filter gain"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The order of the filter."),
-        FormulaParam("d", latex_symbol="d", meaning="The level, between the gain's maximum 1 and its tail at 0."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"|\x - \c|"),),
-        expression=(
-            r"\begin{cases} "
-            r"\frac{1}{\sqrt{1 + \cos(\param{n} \arccos(\tmp{u}))^2}} - \param{d} & \text{if } \tmp{u} \le 1 \\ "
-            r"\frac{2 e^{-\param{n} \operatorname{arcosh}(\tmp{u})}}"
-            r"{\sqrt{1 + 6 e^{-2 \param{n} \operatorname{arcosh}(\tmp{u})} "
-            r"+ e^{-4 \param{n} \operatorname{arcosh}(\tmp{u})}}}"
-            r" - \param{d} & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 2]",
-        summary=(
-            "The gain of the Chebyshev filter, which ripples with equal heights and then falls in a steep step; the "
-            "root lies in the step or its tail, or, at a level within the ripples, many roots lie among the ripples."
-        ),
-        notes=(
-            (
-                r"Both cases equal $$\frac{1}{\sqrt{1 + T_{\param{n}}(\tmp{u})^2}} - \param{d},$$ with the Chebyshev "
-                r"polynomial of the first kind $T_{\param{n}}$, which is "
-                r"$\cosh(\param{n} \operatorname{arcosh}(\tmp{u}))$ for $\tmp{u} > 1$; the second case keeps every "
-                r"exponential at or below 1, so that no value overflows at a high order."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            (
-                r"$\param{d}$ lies between the function's values at $\x - \c = 2$ and at $\x - \c = 0$, before "
-                r"$\param{d}$ is subtracted, so that the function changes sign on the interval"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -173,3 +135,46 @@ class ChebyshevFilterGain(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.25}),  # G_1(2) is 1/sqrt(5), above the level
         FormulaTestCase.interval_bounds(params={"n": 3.0, "d": 0.5}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilterGain):
+    """This class declares what a reader sees of `ChebyshevFilterGain`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
+        ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's maximum 1 and its tail at 0."),
+    )
+    definitions = ((r"\tmp{u}", r"|\x - \c|"),)
+    expression = (
+        r"\begin{cases} "
+        r"\frac{1}{\sqrt{1 + \cos(\param{n} \arccos(\tmp{u}))^2}} - \param{d} & \text{if } \tmp{u} \le 1 \\ "
+        r"\frac{2 e^{-\param{n} \operatorname{arcosh}(\tmp{u})}}"
+        r"{\sqrt{1 + 6 e^{-2 \param{n} \operatorname{arcosh}(\tmp{u})} "
+        r"+ e^{-4 \param{n} \operatorname{arcosh}(\tmp{u})}}}"
+        r" - \param{d} & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 2]"
+    summary = (
+        "The gain of the Chebyshev filter, which ripples with equal heights and then falls in a steep step; the "
+        "root lies in the step or its tail, or, at a level within the ripples, many roots lie among the ripples."
+    )
+    notes = (
+        (
+            r"Both cases equal $$\frac{1}{\sqrt{1 + T_{\param{n}}(\tmp{u})^2}} - \param{d},$$ with the Chebyshev "
+            r"polynomial of the first kind $T_{\param{n}}$, which is "
+            r"$\cosh(\param{n} \operatorname{arcosh}(\tmp{u}))$ for $\tmp{u} > 1$; the second case keeps every "
+            r"exponential at or below 1, so that no value overflows at a high order."
+        ),
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        (
+            r"$\param{d}$ lies between the function's values at $\x - \c = 2$ and at $\x - \c = 0$, before "
+            r"$\param{d}$ is subtracted, so that the function changes sign on the interval"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

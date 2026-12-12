@@ -5,15 +5,8 @@ The formula comes from the row with the key ``9`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Chandrupatla1997Function9(Formula):
@@ -27,22 +20,7 @@ class Chandrupatla1997Function9(Formula):
 
     number = (1, 1, 7, 9)
     name = "Function 9"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, function 9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\tmp{u}} - 2 - \frac{0.01}{\tmp{u}^{2}} + \frac{2 \cdot 10^{-6}}{\tmp{u}^{3}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with 1 simple root on the interval and, just above a pole below the lower bound, a second root"
-            r" and a narrow dip to about $-3.7 \cdot 10^{4}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -95,3 +73,25 @@ class Chandrupatla1997Function9(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 27.0, "c_scale": 10.0}, expected=(0.0002, 27.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 81.0, "c_scale": 100.0}, expected=(0.0002, 81.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Chandrupatla1997Function9Presentation(FormulaPresentation, formula=Chandrupatla1997Function9):
+    """This class declares what a reader sees of `Chandrupatla1997Function9`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, function 9"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\tmp{u}} - 2 - \frac{0.01}{\tmp{u}^{2}} + \frac{2 \cdot 10^{-6}}{\tmp{u}^{3}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with 1 simple root on the interval and, just above a pole below the lower bound, a second root"
+        r" and a narrow dip to about $-3.7 \cdot 10^{4}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

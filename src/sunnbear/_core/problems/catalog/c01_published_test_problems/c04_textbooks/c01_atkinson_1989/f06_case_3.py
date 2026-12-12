@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``§2.8 case (3); P34(iii)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Atkinson1989Case3(Formula):
@@ -22,18 +17,7 @@ class Atkinson1989Case3(Formula):
 
     number = (1, 4, 1, 6)
     name = "Case (3)"
-    params = ()
-    location_in_publication = "§2.8 case (3); Problem 34(iii)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"-1 + \tmp{u} \left(3 + \tmp{u} \left(-3 + \tmp{u}\right)\right)",
-        interval="[0, 3]",
-        summary=(
-            r"$(\tmp{u} - 1)^3$ evaluated in Horner form, with computed values of 0 or of either sign within about $7 "
-            r"\cdot 10^{-6}$ of the triple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Atkinson1989Case3(Formula):
         FormulaTestCase.value(params={}, x=0.9, c=0.75, expected=-0.6141249999999999),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Atkinson1989Case3Presentation(FormulaPresentation, formula=Atkinson1989Case3):
+    """This class declares what a reader sees of `Atkinson1989Case3`."""
+
+    params = ()
+    location_in_publication = "§2.8 case (3); Problem 34(iii)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"-1 + \tmp{u} \left(3 + \tmp{u} \left(-3 + \tmp{u}\right)\right)"
+    interval = "[0, 3]"
+    summary = (
+        r"$(\tmp{u} - 1)^3$ evaluated in Horner form, with computed values of 0 or of either sign within about $7 "
+        r"\cdot 10^{-6}$ of the triple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

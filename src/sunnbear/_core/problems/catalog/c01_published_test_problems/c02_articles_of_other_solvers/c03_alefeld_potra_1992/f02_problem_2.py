@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class AlefeldPotra1992Problem2(Formula):
@@ -23,21 +18,7 @@ class AlefeldPotra1992Problem2(Formula):
 
     number = (1, 2, 3, 2)
     name = "Problem 2"
-    params = ()
-    location_in_publication = "Table 1, problem 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\tmp{u}^{2} \left(\frac{\tmp{u}^{2}}{3} + \sqrt{2} \sin{\left(\tmp{u} \right)}\right) - "
-            r"\frac{\sqrt{3}}{18}"
-        ),
-        interval="[0.1, 1]",
-        summary=(
-            r"A function with 1 simple root, 0.4 above a stationary inflection at $\x = \c$, around which the "
-            r"function is nearly flat."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +39,24 @@ class AlefeldPotra1992Problem2(Formula):
         FormulaTestCase.value(params={}, x=0.37, c=0.225, expected=-0.09178137984886615),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotra1992Problem2Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem2):
+    """This class declares what a reader sees of `AlefeldPotra1992Problem2`."""
+
+    params = ()
+    location_in_publication = "Table 1, problem 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\tmp{u}^{2} \left(\frac{\tmp{u}^{2}}{3} + \sqrt{2} \sin{\left(\tmp{u} \right)}\right) - "
+        r"\frac{\sqrt{3}}{18}"
+    )
+    interval = "[0.1, 1]"
+    summary = (
+        r"A function with 1 simple root, 0.4 above a stationary inflection at $\x = \c$, around which the "
+        r"function is nearly flat."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

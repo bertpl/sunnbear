@@ -4,8 +4,6 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
@@ -13,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamSubsetGrid,
     ParamTable,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class TakagiLandsbergFunction(Formula):
@@ -66,62 +64,7 @@ class TakagiLandsbergFunction(Formula):
 
     number = (2, 8, 3)
     name = "Takagi-Landsberg function"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The number of terms of the series."),
-        FormulaParam(
-            "r",
-            latex_symbol="r",
-            meaning="The base: the factor by which the frequency grows from each term to the next.",
-        ),
-        FormulaParam(
-            "alpha",
-            latex_symbol=r"\alpha",
-            meaning=(
-                r"The exponent that sets how fast the weights $\param{r}^{-\param{alpha} k}$ decay; in base 2 and for "
-                r"$\param{alpha} < 1$, it is the Hölder exponent of the infinite series."
-            ),
-        ),
-        FormulaParam("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{s}(\x)", r"\left|\x - \left\lfloor \x + \frac{1}{2} \right\rfloor\right|"),
-            (r"\fn{T}(\x)", r"\sum_{k=0}^{\param{n} - 1} \param{r}^{-\param{alpha} k} \fn{s}(\param{r}^k \x)"),
-        ),
-        expression=r"\fn{T}(\x - \c) - \param{d}",
-        interval=r"\left[0, \frac{1}{2}\right]",
-        summary=(
-            "A partial sum of the Takagi-Landsberg function: triangle waves whose frequency grows by the factor "
-            r"$\param{r}$ from each term to the next, so that for $\param{alpha} \le 1$ the function is rough at every "
-            "scale down to its highest frequency."
-        ),
-        notes=(
-            (
-                r"At $\param{r} = 2$, $\param{alpha} = 1$ the series is the blancmange curve, at $\param{r} = 10$, "
-                r"$\param{alpha} = 1$ van der Waerden's function, and at $\param{r} = 2$, $\param{alpha} = 2$ the "
-                r"parabola $2 \x (1 - \x)$ on $[0, 1]$."
-            ),
-            (
-                r"At $\param{r} = 2$, $\param{alpha} = 1$, the series reaches its maximum, $\frac{2}{3}$, on a Cantor "
-                r"set, and the set of x-values at which it takes a given lower value can be finite, countably infinite "
-                r"or uncountable, so a level $\param{d}$ can meet the function at many x-values of the interval."
-            ),
-            (
-                r"The sweep of $\param{r}$ fixes the level at $\param{d} = 10^{-0.5}$, an irrational value, so that no "
-                r"root lies at an x-value where every term after some index is 0, such as 0.3 in base 10."
-            ),
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            r"$\param{r}$ is an integer of at least 2",
-            r"$\param{alpha} > 0$",
-            (
-                r"$0 < \param{d} < \frac{1}{2}$, so that $f$ changes sign across the interval at $\c = 0$, since "
-                r"$\fn{T}(0) = 0$ and $\fn{T}(\frac{1}{2}) \ge \frac{1}{2}$"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "r", "alpha", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, alpha: float, d: float) -> float:
@@ -240,3 +183,65 @@ class TakagiLandsbergFunction(Formula):
         FormulaTestCase.invalid(params={"n": 4.0, "r": 2.0, "alpha": 1.0, "d": 0.5}),
         FormulaTestCase.interval_bounds(params={"n": 4.0, "r": 2.0, "alpha": 1.0, "d": 0.25}, expected=(0.0, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class TakagiLandsbergFunctionPresentation(FormulaPresentation, formula=TakagiLandsbergFunction):
+    """This class declares what a reader sees of `TakagiLandsbergFunction`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
+        ParamPresentation(
+            "r",
+            latex_symbol="r",
+            meaning="The base: the factor by which the frequency grows from each term to the next.",
+        ),
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                r"The exponent that sets how fast the weights $\param{r}^{-\param{alpha} k}$ decay; in base 2 and for "
+                r"$\param{alpha} < 1$, it is the Hölder exponent of the infinite series."
+            ),
+        ),
+        ParamPresentation("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
+    )
+    definitions = (
+        (r"\fn{s}(\x)", r"\left|\x - \left\lfloor \x + \frac{1}{2} \right\rfloor\right|"),
+        (r"\fn{T}(\x)", r"\sum_{k=0}^{\param{n} - 1} \param{r}^{-\param{alpha} k} \fn{s}(\param{r}^k \x)"),
+    )
+    expression = r"\fn{T}(\x - \c) - \param{d}"
+    interval = r"\left[0, \frac{1}{2}\right]"
+    summary = (
+        "A partial sum of the Takagi-Landsberg function: triangle waves whose frequency grows by the factor "
+        r"$\param{r}$ from each term to the next, so that for $\param{alpha} \le 1$ the function is rough at every "
+        "scale down to its highest frequency."
+    )
+    notes = (
+        (
+            r"At $\param{r} = 2$, $\param{alpha} = 1$ the series is the blancmange curve, at $\param{r} = 10$, "
+            r"$\param{alpha} = 1$ van der Waerden's function, and at $\param{r} = 2$, $\param{alpha} = 2$ the "
+            r"parabola $2 \x (1 - \x)$ on $[0, 1]$."
+        ),
+        (
+            r"At $\param{r} = 2$, $\param{alpha} = 1$, the series reaches its maximum, $\frac{2}{3}$, on a Cantor "
+            r"set, and the set of x-values at which it takes a given lower value can be finite, countably infinite "
+            r"or uncountable, so a level $\param{d}$ can meet the function at many x-values of the interval."
+        ),
+        (
+            r"The sweep of $\param{r}$ fixes the level at $\param{d} = 10^{-0.5}$, an irrational value, so that no "
+            r"root lies at an x-value where every term after some index is 0, such as 0.3 in base 10."
+        ),
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        r"$\param{r}$ is an integer of at least 2",
+        r"$\param{alpha} > 0$",
+        (
+            r"$0 < \param{d} < \frac{1}{2}$, so that $f$ changes sign across the interval at $\c = 0$, since "
+            r"$\fn{T}(0) = 0$ and $\fn{T}(\frac{1}{2}) \ge \frac{1}{2}$"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

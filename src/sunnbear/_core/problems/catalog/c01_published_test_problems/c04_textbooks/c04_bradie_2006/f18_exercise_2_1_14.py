@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``2.1-14`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2114(Formula):
@@ -25,22 +18,7 @@ class Bradie2006Exercise2114(Formula):
 
     number = (1, 4, 4, 18)
     name = "Exercise 2.1-14"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.1-14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\left(\tmp{u} - 0.5\right) \left(\tmp{u} + 1\right)^{3} \left(\tmp{u} - 2\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A quintic, flat around its triple root, with 2 further simple roots and all 3 distinct roots inside each "
-            "interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -88,3 +66,25 @@ class Bradie2006Exercise2114(Formula):
         FormulaTestCase.interval_bounds(params={"a": -1.5, "b": 2.2, "c_scale": 10.0}, expected=(-1.5, 2.2)),
         FormulaTestCase.interval_bounds(params={"a": -7.0, "b": 3.0, "c_scale": 10.0}, expected=(-7.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2114Presentation(FormulaPresentation, formula=Bradie2006Exercise2114):
+    """This class declares what a reader sees of `Bradie2006Exercise2114`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.1-14"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\left(\tmp{u} - 0.5\right) \left(\tmp{u} + 1\right)^{3} \left(\tmp{u} - 2\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A quintic, flat around its triple root, with 2 further simple roots and all 3 distinct roots inside each "
+        "interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

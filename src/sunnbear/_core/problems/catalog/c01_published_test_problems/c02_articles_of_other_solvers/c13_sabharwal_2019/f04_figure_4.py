@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Fig. 4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Sabharwal2019Figure4(Formula):
@@ -22,18 +17,7 @@ class Sabharwal2019Figure4(Formula):
 
     number = (1, 2, 13, 4)
     name = "Figure 4"
-    params = ()
-    location_in_publication = "Fig. 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(1.5 - \tmp{u}\right)^{9} - 8",
-        interval="[0, 1.5]",
-        summary=(
-            r"A function falling steeply through its 1 simple root, then nearly constant at $-8$ around"
-            r" $\x = 1.5 + \c$, which lies 1.26 to the right of that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class Sabharwal2019Figure4(Formula):
         FormulaTestCase.value(params={}, x=0.45, c=0.375, expected=16.228904553924778),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Sabharwal2019Figure4Presentation(FormulaPresentation, formula=Sabharwal2019Figure4):
+    """This class declares what a reader sees of `Sabharwal2019Figure4`."""
+
+    params = ()
+    location_in_publication = "Fig. 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(1.5 - \tmp{u}\right)^{9} - 8"
+    interval = "[0, 1.5]"
+    summary = (
+        r"A function falling steeply through its 1 simple root, then nearly constant at $-8$ around"
+        r" $\x = 1.5 + \c$, which lies 1.26 to the right of that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

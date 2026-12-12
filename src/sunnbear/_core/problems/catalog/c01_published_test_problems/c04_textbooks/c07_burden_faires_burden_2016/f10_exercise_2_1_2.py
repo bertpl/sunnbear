@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``2.1-2`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise212(Formula):
@@ -25,22 +18,7 @@ class BurdenFairesBurden2016Exercise212(Formula):
 
     number = (1, 4, 7, 10)
     name = "Exercise 2.1-2"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.1-2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"3 \left(\tmp{u} + 1\right) \left(\tmp{u} - \frac{1}{2}\right) \left(\tmp{u} - 1\right)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A cubic with all 3 of its roots on both intervals, the upper 2 roots on either side of a shallow minimum "
-            "of only $-0.33$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -73,3 +51,25 @@ class BurdenFairesBurden2016Exercise212(Formula):
         FormulaTestCase.interval_bounds(params={"a": -2.0, "b": 1.5, "c_scale": 10.0}, expected=(-2.0, 1.5)),
         FormulaTestCase.interval_bounds(params={"a": -1.25, "b": 2.5, "c_scale": 10.0}, expected=(-1.25, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise212Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise212):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise212`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.1-2"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"3 \left(\tmp{u} + 1\right) \left(\tmp{u} - \frac{1}{2}\right) \left(\tmp{u} - 1\right)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "A cubic with all 3 of its roots on both intervals, the upper 2 roots on either side of a shallow minimum "
+        "of only $-0.33$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

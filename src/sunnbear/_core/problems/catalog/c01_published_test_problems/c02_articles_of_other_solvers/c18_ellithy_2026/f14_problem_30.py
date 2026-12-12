@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``30`` and ``31`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem30(Formula):
@@ -30,22 +23,7 @@ class Ellithy2026Problem30(Formula):
 
     number = (1, 2, 18, 14)
     name = "Problem 30"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "dataset.json, problems 30 and 31"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\prod_{i=1}^{20} (\tmp{u} - i)",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Wilkinson's polynomial, above $10^{15}$ in magnitude over most of each interval, with 1 root inside each "
-            r"interval and another at $\x = 19 + \c$ for the upper interval."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -84,3 +62,25 @@ class Ellithy2026Problem30(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 1.5, "c_scale": 1.0}, expected=(0.0, 1.5)),
         FormulaTestCase.interval_bounds(params={"a": 19.0, "b": 21.0, "c_scale": 1.0}, expected=(19.0, 21.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem30Presentation(FormulaPresentation, formula=Ellithy2026Problem30):
+    """This class declares what a reader sees of `Ellithy2026Problem30`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "dataset.json, problems 30 and 31"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\prod_{i=1}^{20} (\tmp{u} - i)"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Wilkinson's polynomial, above $10^{15}$ in magnitude over most of each interval, with 1 root inside each "
+        r"interval and another at $\x = 19 + \c$ for the upper interval."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

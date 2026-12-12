@@ -5,13 +5,8 @@ The formula comes from the row with the key ``3.1-3(f); 3.2-5(c); 3.3-3(a)`` in 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise313F(Formula):
@@ -24,15 +19,7 @@ class Epperson2013Exercise313F(Formula):
 
     number = (1, 4, 5, 6)
     name = "Exercise 3.1-3(f)"
-    params = ()
-    location_in_publication = "Exercises 3.1-3(f), 3.2-5(c), 3.3-3(a)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"1 - 2 \tmp{u} e^{- \frac{\tmp{u}}{2}}",
-        interval="[0, 2]",
-        summary="A function that decreases through 1 simple root to a minimum 1.3 above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Epperson2013Exercise313F(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=0.8097541150998573),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise313FPresentation(FormulaPresentation, formula=Epperson2013Exercise313F):
+    """This class declares what a reader sees of `Epperson2013Exercise313F`."""
+
+    params = ()
+    location_in_publication = "Exercises 3.1-3(f), 3.2-5(c), 3.3-3(a)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"1 - 2 \tmp{u} e^{- \frac{\tmp{u}}{2}}"
+    interval = "[0, 2]"
+    summary = "A function that decreases through 1 simple root to a minimum 1.3 above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

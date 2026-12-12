@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.1-3(g); 3.2-5(d); 3.3-3(b)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise313G(Formula):
@@ -22,15 +17,7 @@ class Epperson2013Exercise313G(Formula):
 
     number = (1, 4, 5, 7)
     name = "Exercise 3.1-3(g)"
-    params = ()
-    location_in_publication = "Exercises 3.1-3(g), 3.2-5(d), 3.3-3(b)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 0.1 \c"),),
-        expression=r"5 - \frac{1}{\tmp{u}}",
-        interval="[0.1, 0.25]",
-        summary="A hyperbola with 1 simple root, steepest at the lower bound because of a pole below that bound.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Epperson2013Exercise313G(Formula):
         FormulaTestCase.value(params={}, x=0.145, c=0.375, expected=-4.30232558139535),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 0.25)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise313GPresentation(FormulaPresentation, formula=Epperson2013Exercise313G):
+    """This class declares what a reader sees of `Epperson2013Exercise313G`."""
+
+    params = ()
+    location_in_publication = "Exercises 3.1-3(g), 3.2-5(d), 3.3-3(b)"
+    definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
+    expression = r"5 - \frac{1}{\tmp{u}}"
+    interval = "[0.1, 0.25]"
+    summary = "A hyperbola with 1 simple root, steepest at the lower bound because of a pole below that bound."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

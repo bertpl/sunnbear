@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f25`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF25(Formula):
@@ -22,15 +17,7 @@ class GanchovskiEtAl2026FunctionF25(Formula):
 
     number = (1, 1, 13, 2)
     name = "Function f25"
-    params = ()
-    location_in_publication = "Table 2, f25"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\left(\tmp{u} - 4\right)^{5} \ln{\left(\tmp{u} \right)}",
-        interval="[3.6, 5.6]",
-        summary="A 5th power times a slowly varying logarithm, with a root of multiplicity 5.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class GanchovskiEtAl2026FunctionF25(Formula):
         FormulaTestCase.value(params={}, x=4.2, c=0.5, expected=-0.0031792487517499253),
         FormulaTestCase.interval_bounds(params={}, expected=(3.6, 5.6)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF25Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF25):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF25`."""
+
+    params = ()
+    location_in_publication = "Table 2, f25"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 4\right)^{5} \ln{\left(\tmp{u} \right)}"
+    interval = "[3.6, 5.6]"
+    summary = "A 5th power times a slowly varying logarithm, with a root of multiplicity 5."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

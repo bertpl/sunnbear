@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function4(Formula):
@@ -20,18 +15,7 @@ class Suhadolnik2012Function4(Formula):
 
     number = (1, 2, 11, 2)
     name = "Function 4"
-    params = ()
-    location_in_publication = "Table 1, function 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"11 \tmp{u}^{11} - 1",
-        interval="[0.5, 1]",
-        summary=(
-            r"An 11th power minus 1, with 1 root, nearly flat at $-1$ around $\x = \c$ and steep toward the upper "
-            r"bound."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Suhadolnik2012Function4(Formula):
         FormulaTestCase.value(params={}, x=0.65, c=0.125, expected=-0.9908136069632425),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function4Presentation(FormulaPresentation, formula=Suhadolnik2012Function4):
+    """This class declares what a reader sees of `Suhadolnik2012Function4`."""
+
+    params = ()
+    location_in_publication = "Table 1, function 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"11 \tmp{u}^{11} - 1"
+    interval = "[0.5, 1]"
+    summary = (
+        r"An 11th power minus 1, with 1 root, nearly flat at $-1$ around $\x = \c$ and steep toward the upper "
+        r"bound."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

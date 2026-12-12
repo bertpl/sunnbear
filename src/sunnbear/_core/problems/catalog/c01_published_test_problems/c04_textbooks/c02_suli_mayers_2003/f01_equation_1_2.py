@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``(1.2)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Equation12(Formula):
@@ -29,20 +22,7 @@ class SuliMayers2003Equation12(Formula):
 
     number = (1, 4, 2, 1)
     name = "Equation (1.2)"
-    params = (
-        FormulaParam("M", latex_symbol="M"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Eq. (1.2)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\frac{1}{2} - \frac{1}{1 + \param{M} \left|{\tmp{u} - 1.05}\right|}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=r"A function with 2 simple roots only $2/\param{M}$ apart and a kink midway between them.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("M", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, M: float, a: float, b: float, c_scale: float) -> float:
@@ -116,3 +96,23 @@ class SuliMayers2003Equation12(Formula):
             params={"M": 2000000.0, "a": 1.04999, "b": 1.05001, "c_scale": 1e-05}, expected=(1.04999, 1.05001)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Equation12Presentation(FormulaPresentation, formula=SuliMayers2003Equation12):
+    """This class declares what a reader sees of `SuliMayers2003Equation12`."""
+
+    params = (
+        ParamPresentation("M", latex_symbol="M"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Eq. (1.2)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\frac{1}{2} - \frac{1}{1 + \param{M} \left|{\tmp{u} - 1.05}\right|}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"A function with 2 simple roots only $2/\param{M}$ apart and a kink midway between them."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``T2.1``, ``T2.2`` and ``T2.3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Sabharwal2019Function1(Formula):
@@ -27,20 +20,7 @@ class Sabharwal2019Function1(Formula):
 
     number = (1, 2, 13, 5)
     name = "Function 1"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 2, functions 1, 2 and 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}^{2} - \param{k}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="A parabola with 1 simple root on each of the 3 intervals, and the parabola's other root below all 3.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -75,3 +55,23 @@ class Sabharwal2019Function1(Formula):
         FormulaTestCase.interval_bounds(params={"k": 5.0, "a": 2.0, "b": 7.0, "c_scale": 10.0}, expected=(2.0, 7.0)),
         FormulaTestCase.interval_bounds(params={"k": 10.0, "a": 3.0, "b": 4.0, "c_scale": 1.0}, expected=(3.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Sabharwal2019Function1Presentation(FormulaPresentation, formula=Sabharwal2019Function1):
+    """This class declares what a reader sees of `Sabharwal2019Function1`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 2, functions 1, 2 and 3"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}^{2} - \param{k}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A parabola with 1 simple root on each of the 3 intervals, and the parabola's other root below all 3."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

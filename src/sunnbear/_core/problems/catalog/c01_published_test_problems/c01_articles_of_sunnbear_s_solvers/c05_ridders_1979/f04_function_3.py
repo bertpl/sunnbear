@@ -5,13 +5,8 @@ The formula comes from the row with the key ``III.3`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ridders1979Function3(Formula):
@@ -26,18 +21,7 @@ class Ridders1979Function3(Formula):
 
     number = (1, 1, 5, 4)
     name = "Function 3"
-    params = ()
-    location_in_publication = "Section III, function 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"\sin{\left(\frac{\pi \tmp{u}}{180} \right)}",
-        interval="[10, 280]",
-        summary=(
-            "The sine of an angle given in degrees, with 1 simple root, which lies 90 above a maximum and 90 below a "
-            "minimum."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +42,21 @@ class Ridders1979Function3(Formula):
         FormulaTestCase.value(params={}, x=91.0, c=0.675, expected=0.3987490689252462),
         FormulaTestCase.interval_bounds(params={}, expected=(10.0, 280.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ridders1979Function3Presentation(FormulaPresentation, formula=Ridders1979Function3):
+    """This class declares what a reader sees of `Ridders1979Function3`."""
+
+    params = ()
+    location_in_publication = "Section III, function 3"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"\sin{\left(\frac{\pi \tmp{u}}{180} \right)}"
+    interval = "[10, 280]"
+    summary = (
+        "The sine of an angle given in degrees, with 1 simple root, which lies 90 above a maximum and 90 below a "
+        "minimum."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

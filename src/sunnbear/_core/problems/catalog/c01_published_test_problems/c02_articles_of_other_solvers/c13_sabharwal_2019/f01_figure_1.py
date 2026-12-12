@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Fig. 1`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Sabharwal2019Figure1(Formula):
@@ -22,15 +17,7 @@ class Sabharwal2019Figure1(Formula):
 
     number = (1, 2, 13, 1)
     name = "Figure 1"
-    params = ()
-    location_in_publication = "Fig. 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"4 - \left(\tmp{u} - 1\right)^{3}",
-        interval="[1, 4]",
-        summary="A decreasing cubic with 1 simple root and a stationary inflection point 1.59 below that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -51,3 +38,18 @@ class Sabharwal2019Figure1(Formula):
         FormulaTestCase.value(params={}, x=1.9, c=0.75, expected=3.996625),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 4.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Sabharwal2019Figure1Presentation(FormulaPresentation, formula=Sabharwal2019Figure1):
+    """This class declares what a reader sees of `Sabharwal2019Figure1`."""
+
+    params = ()
+    location_in_publication = "Fig. 1"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"4 - \left(\tmp{u} - 1\right)^{3}"
+    interval = "[1, 4]"
+    summary = "A decreasing cubic with 1 simple root and a stationary inflection point 1.59 below that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

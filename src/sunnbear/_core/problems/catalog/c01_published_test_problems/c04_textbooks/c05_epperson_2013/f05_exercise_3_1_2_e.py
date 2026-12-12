@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``3.1-2(e)`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise312E(Formula):
@@ -22,18 +17,7 @@ class Epperson2013Exercise312E(Formula):
 
     number = (1, 4, 5, 5)
     name = "Exercise 3.1-2(e)"
-    params = ()
-    location_in_publication = "Exercise 3.1-2(e)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"3 - 2^{\tmp{u}}",
-        interval="[0, 2]",
-        summary=(
-            "A decreasing exponential with 1 simple root on the interval, across which the slope grows 4-fold in "
-            "magnitude."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,20 @@ class Epperson2013Exercise312E(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.5, expected=1.9282265374637069),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise312EPresentation(FormulaPresentation, formula=Epperson2013Exercise312E):
+    """This class declares what a reader sees of `Epperson2013Exercise312E`."""
+
+    params = ()
+    location_in_publication = "Exercise 3.1-2(e)"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"3 - 2^{\tmp{u}}"
+    interval = "[0, 2]"
+    summary = (
+        "A decreasing exponential with 1 simple root on the interval, across which the slope grows 4-fold in magnitude."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``Prob. 5.7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem57(Formula):
@@ -23,18 +18,7 @@ class ChapraCanale2015Problem57(Formula):
 
     number = (1, 4, 6, 16)
     name = "Problem 5.7"
-    params = ()
-    location_in_publication = "Prob. 5.7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{0.8 - 0.3 \tmp{u}}{\tmp{u}}",
-        interval="[1, 3]",
-        summary=(
-            "A decreasing, convex hyperbola that stays below 0.034 in magnitude on a band 0.6 wide around the "
-            "hyperbola's 1 simple root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -55,3 +39,21 @@ class ChapraCanale2015Problem57(Formula):
         FormulaTestCase.value(params={}, x=1.6, c=0.5, expected=0.4272727272727272),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem57Presentation(FormulaPresentation, formula=ChapraCanale2015Problem57):
+    """This class declares what a reader sees of `ChapraCanale2015Problem57`."""
+
+    params = ()
+    location_in_publication = "Prob. 5.7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{0.8 - 0.3 \tmp{u}}{\tmp{u}}"
+    interval = "[1, 3]"
+    summary = (
+        "A decreasing, convex hyperbola that stays below 0.034 in magnitude on a band 0.6 wide around the "
+        "hyperbola's 1 simple root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

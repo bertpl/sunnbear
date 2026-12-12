@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``12`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1995Problem12(Formula):
@@ -25,18 +18,7 @@ class AlefeldPotraShi1995Problem12(Formula):
 
     number = (1, 1, 6, 3)
     name = "Problem 12"
-    params = (FormulaParam("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
-    location_in_publication = "Table I, problem 12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 100 \c"),),
-        expression=r"\tmp{u}^{\frac{1}{\param{n}}} - \param{n}^{\frac{1}{\param{n}}}",
-        interval="[1, 100]",
-        summary=(
-            r"An increasing, concave function with 1 simple root, flatter for larger $\param{n}$, down to a slope of "
-            r"$10^{-3}$ at that root for $\param{n} = 33$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -101,3 +83,21 @@ class AlefeldPotraShi1995Problem12(Formula):
         FormulaTestCase.value(params={"n": 33.0}, x=30.7, c=0.0, expected=-0.002431272114851467),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(1.0, 100.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1995Problem12Presentation(FormulaPresentation, formula=AlefeldPotraShi1995Problem12):
+    """This class declares what a reader sees of `AlefeldPotraShi1995Problem12`."""
+
+    params = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
+    location_in_publication = "Table I, problem 12"
+    definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
+    expression = r"\tmp{u}^{\frac{1}{\param{n}}} - \param{n}^{\frac{1}{\param{n}}}"
+    interval = "[1, 100]"
+    summary = (
+        r"An increasing, concave function with 1 simple root, flatter for larger $\param{n}$, down to a slope of "
+        r"$10^{-3}$ at that root for $\param{n} = 33$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=100.0)

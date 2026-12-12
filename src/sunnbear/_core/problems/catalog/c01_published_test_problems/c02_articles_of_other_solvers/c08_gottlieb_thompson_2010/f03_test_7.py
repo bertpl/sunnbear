@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GottliebThompson2010Test7(Formula):
@@ -22,18 +17,7 @@ class GottliebThompson2010Test7(Formula):
 
     number = (1, 2, 8, 3)
     name = "Test 7"
-    params = ()
-    location_in_publication = "Table 1, test 7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{1}{\tmp{u}} - 1",
-        interval="[0.5, 2]",
-        summary=(
-            "A hyperbola, steepest at the lower bound, with a pole below that bound and the hyperbola's root 1 above "
-            "the pole."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class GottliebThompson2010Test7(Formula):
         FormulaTestCase.value(params={}, x=0.95, c=0.375, expected=0.7391304347826089),
         FormulaTestCase.interval_bounds(params={}, expected=(0.5, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GottliebThompson2010Test7Presentation(FormulaPresentation, formula=GottliebThompson2010Test7):
+    """This class declares what a reader sees of `GottliebThompson2010Test7`."""
+
+    params = ()
+    location_in_publication = "Table 1, test 7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{1}{\tmp{u}} - 1"
+    interval = "[0.5, 2]"
+    summary = (
+        "A hyperbola, steepest at the lower bound, with a pole below that bound and the hyperbola's root 1 above "
+        "the pole."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

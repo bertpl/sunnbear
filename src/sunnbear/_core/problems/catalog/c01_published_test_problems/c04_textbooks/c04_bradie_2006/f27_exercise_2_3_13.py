@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.3-13`` in the survey of publishe
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise2313(Formula):
@@ -24,18 +19,7 @@ class Bradie2006Exercise2313(Formula):
 
     number = (1, 4, 4, 27)
     name = "Exercise 2.3-13"
-    params = ()
-    location_in_publication = "Exercise 2.3-13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \frac{2 - e^{\tmp{u}} + \tmp{u}^{2}}{3}",
-        interval="[0, 1]",
-        summary=(
-            r"A nearly straight function with an inflection point at $\x = \ln(2) + \c$ and 1 simple root 0.44 below "
-            r"that point."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +40,21 @@ class Bradie2006Exercise2313(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=-0.26707630120799203),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise2313Presentation(FormulaPresentation, formula=Bradie2006Exercise2313):
+    """This class declares what a reader sees of `Bradie2006Exercise2313`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.3-13"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \frac{2 - e^{\tmp{u}} + \tmp{u}^{2}}{3}"
+    interval = "[0, 1]"
+    summary = (
+        r"A nearly straight function with an inflection point at $\x = \ln(2) + \c$ and 1 simple root 0.44 below "
+        r"that point."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,15 +5,8 @@ The formula comes from the row with the key ``2.3-6(f)`` in the survey of publis
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise236F(Formula):
@@ -27,22 +20,7 @@ class BurdenFairesBurden2016Exercise236F(Formula):
 
     number = (1, 4, 7, 38)
     name = "Exercise 2.3-6(f)"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Exercise 2.3-6(f)"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\sin{\left(\tmp{u} \right)} - e^{- \tmp{u}}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"A function with 1 simple root on each published interval, among infinitely many roots that approach the "
-            r"roots of $\sin(\tmp{u})$ as $\x$ grows."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -73,3 +51,25 @@ class BurdenFairesBurden2016Exercise236F(Formula):
         FormulaTestCase.interval_bounds(params={"a": 3.0, "b": 4.0, "c_scale": 1.0}, expected=(3.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"a": 6.0, "b": 7.0, "c_scale": 1.0}, expected=(6.0, 7.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise236FPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise236F):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise236F`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Exercise 2.3-6(f)"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\sin{\left(\tmp{u} \right)} - e^{- \tmp{u}}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"A function with 1 simple root on each published interval, among infinitely many roots that approach the "
+        r"roots of $\sin(\tmp{u})$ as $\x$ grows."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

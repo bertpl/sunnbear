@@ -5,13 +5,8 @@ The formula comes from the row with the key ``3.5-8, 3.5-9`` in the survey of pu
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Epperson2013Exercise358(Formula):
@@ -24,15 +19,7 @@ class Epperson2013Exercise358(Formula):
 
     number = (1, 4, 5, 17)
     name = "Exercise 3.5-8"
-    params = ()
-    location_in_publication = "Exercises 3.5-8, 3.5-9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"7 \tmp{u} - \cos{\left(2 \pi \tmp{u} \right)}",
-        interval="[0, 1]",
-        summary="An increasing function whose slope varies between 0.72 and 13.3, with 1 simple root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Epperson2013Exercise358(Formula):
         FormulaTestCase.value(params={}, x=0.3, c=0.25, expected=-0.6010565162951537),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Epperson2013Exercise358Presentation(FormulaPresentation, formula=Epperson2013Exercise358):
+    """This class declares what a reader sees of `Epperson2013Exercise358`."""
+
+    params = ()
+    location_in_publication = "Exercises 3.5-8, 3.5-9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"7 \tmp{u} - \cos{\left(2 \pi \tmp{u} \right)}"
+    interval = "[0, 1]"
+    summary = "An increasing function whose slope varies between 0.72 and 13.3, with 1 simple root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

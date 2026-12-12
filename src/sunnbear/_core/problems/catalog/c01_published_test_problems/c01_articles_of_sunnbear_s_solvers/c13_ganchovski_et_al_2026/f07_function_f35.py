@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f35`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF35(Formula):
@@ -23,21 +18,7 @@ class GanchovskiEtAl2026FunctionF35(Formula):
 
     number = (1, 1, 13, 7)
     name = "Function f35"
-    params = ()
-    location_in_publication = "Table 2, f35"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\sqrt{\left|{\tmp{u} - \frac{2}{3}}\right|} \left(\begin{cases} 1 & \text{for}\: \tmp{u} "
-            r"\leq \frac{2}{3} \\-1 & \text{otherwise} \end{cases}\right) - 0.1"
-        ),
-        interval="[-11, 9]",
-        summary=(
-            r"The signed square root of $2/3 - \tmp{u}$, lowered by 0.1, with its root 0.01 below the point of infinite"
-            r" slope at $\x = 10 \c + 2/3$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +39,24 @@ class GanchovskiEtAl2026FunctionF35(Formula):
         FormulaTestCase.value(params={}, x=-5.0, c=0.5, expected=3.165986323710904),
         FormulaTestCase.interval_bounds(params={}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF35Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF35):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF35`."""
+
+    params = ()
+    location_in_publication = "Table 2, f35"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\sqrt{\left|{\tmp{u} - \frac{2}{3}}\right|} \left(\begin{cases} 1 & \text{for}\: \tmp{u} "
+        r"\leq \frac{2}{3} \\-1 & \text{otherwise} \end{cases}\right) - 0.1"
+    )
+    interval = "[-11, 9]"
+    summary = (
+        r"The signed square root of $2/3 - \tmp{u}$, lowered by 0.1, with its root 0.01 below the point of infinite"
+        r" slope at $\x = 10 \c + 2/3$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

@@ -5,15 +5,8 @@ The formula comes from the row with the key ``T5.1-14`` in the survey of publish
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class AlefeldPotraShi1993Problem14(Formula):
@@ -30,25 +23,7 @@ class AlefeldPotraShi1993Problem14(Formula):
 
     number = (1, 2, 4, 6)
     name = "Problem 14"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Table 5.1, problem 14"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10^{4} \c"),),
-        expression=(
-            r"\begin{cases} "
-            r"e - 1.859 & \text{if } \tmp{u} > \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
-            r"\exp\left(\frac{(\param{n} + 1) \tmp{u}}{2} \cdot 10^{3}\right) - 1.859 "
-            r"& \text{if } 0 \le \tmp{u} \le \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
-            r"-0.859 & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[-10^{4}, 10^{-4}]",
-        summary=(
-            r"A continuous function that is flat outside a band narrower than $10^{-4}$ and rises exponentially across "
-            r"that band through 1 simple root, more steeply for larger $\param{n}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10000.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -144,3 +119,28 @@ class AlefeldPotraShi1993Problem14(Formula):
         FormulaTestCase.value(params={"n": 20.0}, x=5e-05, c=0.0, expected=-0.1685411516209086),
         FormulaTestCase.interval_bounds(params={"n": 20.0}, expected=(-10000.0, 0.0001)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class AlefeldPotraShi1993Problem14Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem14):
+    """This class declares what a reader sees of `AlefeldPotraShi1993Problem14`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Table 5.1, problem 14"
+    definitions = ((r"\tmp{u}", r"\x - 10^{4} \c"),)
+    expression = (
+        r"\begin{cases} "
+        r"e - 1.859 & \text{if } \tmp{u} > \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
+        r"\exp\left(\frac{(\param{n} + 1) \tmp{u}}{2} \cdot 10^{3}\right) - 1.859 "
+        r"& \text{if } 0 \le \tmp{u} \le \frac{2 \cdot 10^{-3}}{1 + \param{n}} \\ "
+        r"-0.859 & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[-10^{4}, 10^{-4}]"
+    summary = (
+        r"A continuous function that is flat outside a band narrower than $10^{-4}$ and rises exponentially across "
+        r"that band through 1 simple root, more steeply for larger $\param{n}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10000.0)

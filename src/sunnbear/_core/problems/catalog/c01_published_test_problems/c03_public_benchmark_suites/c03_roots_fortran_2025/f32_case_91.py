@@ -5,15 +5,8 @@ The formula comes from the rows with the keys ``91`` and ``92`` in the survey of
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case91(Formula):
@@ -30,20 +23,7 @@ class RootsFortran2025Case91(Formula):
 
     number = (1, 3, 3, 32)
     name = "Case 91"
-    params = (
-        FormulaParam("k", latex_symbol="k"),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, cases 91 and 92"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\tmp{u}} + \tmp{u} - \param{k}",
-        interval=r"[\param{a}, \param{b}]",
-        summary="An increasing, convex function with 1 simple root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("k", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:
@@ -78,3 +58,23 @@ class RootsFortran2025Case91(Formula):
         FormulaTestCase.interval_bounds(params={"k": 20.0, "a": 2.0, "b": 3.0, "c_scale": 1.0}, expected=(2.0, 3.0)),
         FormulaTestCase.interval_bounds(params={"k": 5.0, "a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case91Presentation(FormulaPresentation, formula=RootsFortran2025Case91):
+    """This class declares what a reader sees of `RootsFortran2025Case91`."""
+
+    params = (
+        ParamPresentation("k", latex_symbol="k"),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, cases 91 and 92"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\tmp{u}} + \tmp{u} - \param{k}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "An increasing, convex function with 1 simple root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

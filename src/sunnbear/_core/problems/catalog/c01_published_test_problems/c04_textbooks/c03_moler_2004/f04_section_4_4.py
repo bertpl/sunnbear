@@ -5,15 +5,8 @@ The formula comes from the row with the key ``§4.3, §4.4; Ex. 4.1, 4.8`` in th
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sign
 
 
@@ -30,24 +23,7 @@ class Moler2004Section44(Formula):
 
     number = (1, 4, 3, 4)
     name = "Section 4.4"
-    params = (
-        FormulaParam("x_star", latex_symbol="x^*", meaning=r"The value of $\tmp{u}$ at the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "§4.3, §4.4; Exercises 4.1, 4.8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=(
-            r"\operatorname{sign}{\left(\tmp{u} - \param{x_star} \right)} \sqrt{\left|{\tmp{u} - "
-            r"\param{x_star}}\right|}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary="The signed square root, with an infinite slope at its root.",
-        notes=(r"$\param{x_star}$ is the source's parameter $a$.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("x_star", "a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x_star: float, a: float, b: float, c_scale: float) -> float:
@@ -86,3 +62,27 @@ class Moler2004Section44(Formula):
             params={"x_star": 2.0, "a": 1.0, "b": 4.0, "c_scale": 1.0}, expected=(1.0, 4.0)
         ),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Moler2004Section44Presentation(FormulaPresentation, formula=Moler2004Section44):
+    """This class declares what a reader sees of `Moler2004Section44`."""
+
+    params = (
+        ParamPresentation("x_star", latex_symbol="x^*", meaning=r"The value of $\tmp{u}$ at the root."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "§4.3, §4.4; Exercises 4.1, 4.8"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = (
+        r"\operatorname{sign}{\left(\tmp{u} - \param{x_star} \right)} \sqrt{\left|{\tmp{u} - "
+        r"\param{x_star}}\right|}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = "The signed square root, with an infinite slope at its root."
+    notes = (r"$\param{x_star}$ is the source's parameter $a$.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

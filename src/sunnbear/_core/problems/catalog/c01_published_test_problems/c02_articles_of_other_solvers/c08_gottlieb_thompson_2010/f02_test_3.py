@@ -3,15 +3,8 @@
 The formula comes from the row with the key ``3`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class GottliebThompson2010Test3(Formula):
@@ -25,22 +18,7 @@ class GottliebThompson2010Test3(Formula):
 
     number = (1, 2, 8, 2)
     name = "Test 3"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Table 1, test 3"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"11 \tmp{u}^{11} - 1",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ on the interval "
-            "more than 0.28 below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -67,3 +45,25 @@ class GottliebThompson2010Test3(Formula):
         FormulaTestCase.interval_bounds(params={"a": 0.1, "b": 0.9, "c_scale": 1.0}, expected=(0.1, 0.9)),
         FormulaTestCase.interval_bounds(params={"a": 0.4, "b": 1.0, "c_scale": 1.0}, expected=(0.4, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GottliebThompson2010Test3Presentation(FormulaPresentation, formula=GottliebThompson2010Test3):
+    """This class declares what a reader sees of `GottliebThompson2010Test3`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Table 1, test 3"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"11 \tmp{u}^{11} - 1"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "An 11th power minus 1, with 1 root, steep toward the upper bound and within 0.01 of $-1$ on the interval "
+        "more than 0.28 below that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

@@ -5,13 +5,8 @@ A change of formula f1.3.3.30 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedRootsFortran2025Case86(Formula):
@@ -31,21 +26,7 @@ class ModifiedRootsFortran2025Case86(Formula):
 
     number = (1, 99, 3, 3, 30)
     name = "Case 86"
-    params = ()
-    location_in_publication = "root_tests.f90, case 86–88"
-    presentation = FormulaPresentation(
-        expression=r"\left(\left(\x - 13\right) \x + 47\right) \x - 36 - \sqrt{\x} + \c",
-        interval="[0, 2]",
-        summary=r"A cubic minus $\sqrt{\x}$, with 1 root and an infinite slope at the lower bound.",
-        notes=(
-            (
-                r"$\c$ shifts the function along the y-axis, not along x as for the published test "
-                r"problem, because a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
-                "outside its domain."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -64,3 +45,24 @@ class ModifiedRootsFortran2025Case86(Formula):
         FormulaTestCase.value(params={}, x=0.6, c=0.25, expected=-12.788596669241484),
         FormulaTestCase.value(params={}, x=0.0, c=-0.25, expected=-36.25),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedRootsFortran2025Case86Presentation(FormulaPresentation, formula=ModifiedRootsFortran2025Case86):
+    """This class declares what a reader sees of `ModifiedRootsFortran2025Case86`."""
+
+    params = ()
+    location_in_publication = "root_tests.f90, case 86–88"
+    expression = r"\left(\left(\x - 13\right) \x + 47\right) \x - 36 - \sqrt{\x} + \c"
+    interval = "[0, 2]"
+    summary = r"A cubic minus $\sqrt{\x}$, with 1 root and an infinite slope at the lower bound."
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for the published test "
+            r"problem, because a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
+            "outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

@@ -2,15 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
@@ -42,20 +35,7 @@ class SignedReciprocalPower(Formula):
 
     number = (2, 3, 5)
     name = "Signed reciprocal power"
-    params = (FormulaParam("p", latex_symbol="p"),)
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{z}", r"\x - \frac{\c}{1 + \param{p}}"),),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{z} = 0 \\ "
-            r"\operatorname{sgn}(\tmp{z}) \min\left(|\tmp{z}|^{-\param{p}}, 10^{100}\right) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[-1, 1]",
-        summary="A signed reciprocal power, whose sign change is a pole, not a root.",
-        param_conditions=(r"$\param{p} > 0$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))
+    param_names = ("p",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -109,3 +89,23 @@ class SignedReciprocalPower(Formula):
         FormulaTestCase.invalid(params={"p": -2.0}),
         FormulaTestCase.interval_bounds(params={"p": 2.0}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SignedReciprocalPowerPresentation(FormulaPresentation, formula=SignedReciprocalPower):
+    """This class declares what a reader sees of `SignedReciprocalPower`."""
+
+    params = (ParamPresentation("p", latex_symbol="p"),)
+    definitions = ((r"\tmp{z}", r"\x - \frac{\c}{1 + \param{p}}"),)
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{z} = 0 \\ "
+        r"\operatorname{sgn}(\tmp{z}) \min\left(|\tmp{z}|^{-\param{p}}, 10^{100}\right) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[-1, 1]"
+    summary = "A signed reciprocal power, whose sign change is a pole, not a root."
+    param_conditions = (r"$\param{p} > 0$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))

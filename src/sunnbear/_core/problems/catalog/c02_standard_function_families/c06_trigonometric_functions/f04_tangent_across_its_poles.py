@@ -4,16 +4,14 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class TangentAcrossPoles(Formula):
@@ -41,23 +39,7 @@ class TangentAcrossPoles(Formula):
 
     number = (2, 6, 4)
     name = "Tangent across its poles"
-    params = (
-        FormulaParam(
-            "n",
-            latex_symbol="n",
-            meaning=r"The number of roots and poles on each side of the root at $\x = 0$, at $\c = 0$.",
-        ),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\tan\left(\frac{\pi}{2} \x - \c\right)",
-        interval=r"\left[-\left(\param{n} + \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]",
-        summary=(
-            "The tangent across its poles, whose sign changes alternate between roots and poles; a sign change at a "
-            "pole holds no root."
-        ),
-        param_conditions=(r"$\param{n}$ is an integer of at least 1",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -94,3 +76,26 @@ class TangentAcrossPoles(Formula):
         FormulaTestCase.invalid(params={"n": 1.5}),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(-2.5, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class TangentAcrossPolesPresentation(FormulaPresentation, formula=TangentAcrossPoles):
+    """This class declares what a reader sees of `TangentAcrossPoles`."""
+
+    params = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning=r"The number of roots and poles on each side of the root at $\x = 0$, at $\c = 0$.",
+        ),
+    )
+    expression = r"\tan\left(\frac{\pi}{2} \x - \c\right)"
+    interval = r"\left[-\left(\param{n} + \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]"
+    summary = (
+        "The tangent across its poles, whose sign changes alternate between roots and poles; a sign change at a "
+        "pole holds no root."
+    )
+    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)

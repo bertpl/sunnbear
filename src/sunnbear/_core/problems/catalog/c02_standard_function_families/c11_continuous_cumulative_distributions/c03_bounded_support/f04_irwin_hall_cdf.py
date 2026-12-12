@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
     CDF_SUPPORT_END_PARAM_CONDITIONS,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -15,16 +16,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import irwin_hall_cdf_difference, irwin_hall_log_density
 
 from .helpers import TwoEndedRecipeKind
@@ -41,58 +34,7 @@ class IrwinHallCDF(Formula):
 
     number = (2, 11, 3, 4)
     name = "Irwin-Hall CDF"
-    params = (
-        FormulaParam(
-            "n",
-            latex_symbol="n",
-            meaning=(
-                r"The number of uniform random variables summed, an integer: $\fn{F}$ is a polynomial of degree "
-                r"$\param{n}$ between each 2 consecutive integers, the knots of $\fn{F}$."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (
-                r"\fn{F}(\x)",
-                r"\frac{1}{\param{n}!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
-                r"(\x - k)^{\param{n}}",
-            ),
-            (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=interval_in_two_ended_support_latex(r"\param{n}"),
-        summary=(
-            r"The Irwin-Hall CDF on $[0, \param{n}]$, a polynomial between each 2 consecutive integers, shifted down "
-            r"by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the Irwin-Hall distribution, of the sum of $\param{n}$ independent random "
-            r"variables uniform on $[0, 1]$.",
-            r"The sum that defines $\fn{F}$ cancels badly as $\param{n}$ grows. The code evaluates $\fn{F}$ as "
-            r"$\sum_{k \ge 0} M_{\param{n} + 1}(\x - k)$, with $M_m$ the cardinal B-spline of order $m$, by the "
-            r"recursion $M_m(\x) = (\x M_{m - 1}(\x) + (m - \x) M_{m - 1}(\x - 1)) / (m - 1)$, whose terms are all "
-            r"positive.",
-            r"Where $|\tmp{u}| \le 1$, the code computes $f$ by a recursion of the differences of $M_m$, whose terms "
-            r"are all multiples of $\tmp{u}$, so that $f$ keeps full precision next to the root; further out, the code "
-            r"subtracts the 2 values of $\fn{F}$.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-            r"The root lies in the lower half of the support, $\param{r} \le \param{n} / 2$: a root in the upper half "
-            r"gives the mirror images of the same test problems.",
-            r"The uniform CDF, at $\param{n} = 1$, is left out, because it is a straight line.",
-        ),
-        param_conditions=(
-            r"$\param{n} \ge 2$ is an integer",
-            r"$0 < \param{r} \le \param{n} / 2$",
-            *CDF_PARAM_CONDITIONS,
-            *CDF_SUPPORT_END_PARAM_CONDITIONS,
-        ),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("n", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
@@ -163,3 +105,61 @@ class IrwinHallCDF(Formula):
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-9, "d1": 0.5, "d2": 0.5}),  # the density, below 2^-1000
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class IrwinHallCDFPresentation(FormulaPresentation, formula=IrwinHallCDF):
+    """This class declares what a reader sees of `IrwinHallCDF`."""
+
+    params = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning=(
+                r"The number of uniform random variables summed, an integer: $\fn{F}$ is a polynomial of degree "
+                r"$\param{n}$ between each 2 consecutive integers, the knots of $\fn{F}$."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS_IN_TWO_ENDED_SUPPORT,
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\frac{1}{\param{n}!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
+            r"(\x - k)^{\param{n}}",
+        ),
+        (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = interval_in_two_ended_support_latex(r"\param{n}")
+    summary = (
+        r"The Irwin-Hall CDF on $[0, \param{n}]$, a polynomial between each 2 consecutive integers, shifted down "
+        r"by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the Irwin-Hall distribution, of the sum of $\param{n}$ independent random "
+        r"variables uniform on $[0, 1]$.",
+        r"The sum that defines $\fn{F}$ cancels badly as $\param{n}$ grows. The code evaluates $\fn{F}$ as "
+        r"$\sum_{k \ge 0} M_{\param{n} + 1}(\x - k)$, with $M_m$ the cardinal B-spline of order $m$, by the "
+        r"recursion $M_m(\x) = (\x M_{m - 1}(\x) + (m - \x) M_{m - 1}(\x - 1)) / (m - 1)$, whose terms are all "
+        r"positive.",
+        r"Where $|\tmp{u}| \le 1$, the code computes $f$ by a recursion of the differences of $M_m$, whose terms "
+        r"are all multiples of $\tmp{u}$, so that $f$ keeps full precision next to the root; further out, the code "
+        r"subtracts the 2 values of $\fn{F}$.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+        r"The root lies in the lower half of the support, $\param{r} \le \param{n} / 2$: a root in the upper half "
+        r"gives the mirror images of the same test problems.",
+        r"The uniform CDF, at $\param{n} = 1$, is left out, because it is a straight line.",
+    )
+    param_conditions = (
+        r"$\param{n} \ge 2$ is an integer",
+        r"$0 < \param{r} \le \param{n} / 2$",
+        *CDF_PARAM_CONDITIONS,
+        *CDF_SUPPORT_END_PARAM_CONDITIONS,
+    )
+    effect_of_c = ShiftsOrStretchesX()

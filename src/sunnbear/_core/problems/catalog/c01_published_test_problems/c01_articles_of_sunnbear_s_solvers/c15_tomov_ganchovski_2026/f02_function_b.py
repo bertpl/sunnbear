@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``7.6-b`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class TomovGanchovski2026FunctionB(Formula):
@@ -23,15 +18,7 @@ class TomovGanchovski2026FunctionB(Formula):
 
     number = (1, 1, 15, 2)
     name = "Function b"
-    params = ()
-    location_in_publication = "Section 7.6, function b"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u} - \frac{1}{4}",
-        interval="[0.25, 1]",
-        summary=r"A line, shifted so that its root lies at $\x = \c + 1/4$.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +39,18 @@ class TomovGanchovski2026FunctionB(Formula):
         FormulaTestCase.value(params={}, x=0.475, c=0.1875, expected=0.03749999999999998),
         FormulaTestCase.interval_bounds(params={}, expected=(0.25, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class TomovGanchovski2026FunctionBPresentation(FormulaPresentation, formula=TomovGanchovski2026FunctionB):
+    """This class declares what a reader sees of `TomovGanchovski2026FunctionB`."""
+
+    params = ()
+    location_in_publication = "Section 7.6, function b"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} - \frac{1}{4}"
+    interval = "[0.25, 1]"
+    summary = r"A line, shifted so that its root lies at $\x = \c + 1/4$."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

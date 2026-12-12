@@ -1,15 +1,7 @@
 """This formula is a power on an interval that starts at or near the edge of the power's domain, ``x^p - 0.5 + c``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamProductGrid,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, distance_axis, power_axis
 
@@ -35,21 +27,7 @@ class NearEdgePower(Formula):
 
     number = (2, 3, 3)
     name = "Near-edge power"
-    params = (
-        FormulaParam("p", latex_symbol="p"),
-        FormulaParam("d", latex_symbol="d"),
-    )
-    presentation = FormulaPresentation(
-        expression=r"\x^{\param{p}} - 0.5 + \c",
-        interval=r"[\param{d}, 1]",
-        summary=r"A power on an interval that starts at or near the edge of its domain, $\x = 0$.",
-        param_conditions=(
-            r"$\param{p} > 0$",
-            r"$\param{d} \ge 0$",
-            r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
+    param_names = ("p", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -108,3 +86,24 @@ class NearEdgePower(Formula):
         FormulaTestCase.interval_bounds(params={"p": 2.0, "d": 0.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.1}, expected=(0.1, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class NearEdgePowerPresentation(FormulaPresentation, formula=NearEdgePower):
+    """This class declares what a reader sees of `NearEdgePower`."""
+
+    params = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("d", latex_symbol="d"),
+    )
+    expression = r"\x^{\param{p}} - 0.5 + \c"
+    interval = r"[\param{d}, 1]"
+    summary = r"A power on an interval that starts at or near the edge of its domain, $\x = 0$."
+    param_conditions = (
+        r"$\param{p} > 0$",
+        r"$\param{d} \ge 0$",
+        r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

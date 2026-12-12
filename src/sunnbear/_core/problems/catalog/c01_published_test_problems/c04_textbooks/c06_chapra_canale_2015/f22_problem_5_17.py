@@ -5,15 +5,8 @@ The formula comes from the row with the key ``Prob. 5.17, 5.19, 6.19, 8.9`` in t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class ChapraCanale2015Problem517(Formula):
@@ -33,22 +26,7 @@ class ChapraCanale2015Problem517(Formula):
 
     number = (1, 4, 6, 22)
     name = "Problem 5.17"
-    params = (
-        FormulaParam("R", latex_symbol="R", meaning="The tank's radius, in m."),
-        FormulaParam("V", latex_symbol="V", meaning=r"The volume of water in the tank, in $\mathrm{m^3}$."),
-    )
-    location_in_publication = "Prob. 5.17, 5.19, 6.19, 8.9"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\param{V} - \frac{\pi \tmp{u}^{2} \left(3 \param{R} - \tmp{u}\right)}{3}",
-        interval="[0, 3]",
-        summary=(
-            "A cubic in the depth of water in a spherical tank, with a local maximum 2.03 below 1 simple root, where "
-            "the tank holds a given volume."
-        ),
-        notes=(r"$\tmp{u}$ is the source's variable $h$, the depth of the water in the tank, in m.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("R", "V")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, R: float, V: float) -> float:
@@ -69,3 +47,25 @@ class ChapraCanale2015Problem517(Formula):
         FormulaTestCase.value(params={"R": 3.0, "V": 30.0}, x=0.9, c=0.75, expected=29.791476787617977),
         FormulaTestCase.interval_bounds(params={"R": 3.0, "V": 30.0}, expected=(0.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ChapraCanale2015Problem517Presentation(FormulaPresentation, formula=ChapraCanale2015Problem517):
+    """This class declares what a reader sees of `ChapraCanale2015Problem517`."""
+
+    params = (
+        ParamPresentation("R", latex_symbol="R", meaning="The tank's radius, in m."),
+        ParamPresentation("V", latex_symbol="V", meaning=r"The volume of water in the tank, in $\mathrm{m^3}$."),
+    )
+    location_in_publication = "Prob. 5.17, 5.19, 6.19, 8.9"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\param{V} - \frac{\pi \tmp{u}^{2} \left(3 \param{R} - \tmp{u}\right)}{3}"
+    interval = "[0, 3]"
+    summary = (
+        "A cubic in the depth of water in a spherical tank, with a local maximum 2.03 below 1 simple root, where "
+        "the tank holds a given volume."
+    )
+    notes = (r"$\tmp{u}$ is the source's variable $h$, the depth of the water in the tank, in m.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``35`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Ellithy2026Problem35(Formula):
@@ -20,18 +15,7 @@ class Ellithy2026Problem35(Formula):
 
     number = (1, 2, 18, 18)
     name = "Problem 35"
-    params = ()
-    location_in_publication = "dataset.json, problem 35"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{25} - 1",
-        interval="[0, 2]",
-        summary=(
-            "A function within 0.004 of $-1$ from 1.8 to 0.2 below the function's 1 root, and above 90 from 0.2 above "
-            "that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,21 @@ class Ellithy2026Problem35(Formula):
         FormulaTestCase.value(params={}, x=1.4, c=0.5, expected=-0.9282102012308149),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ellithy2026Problem35Presentation(FormulaPresentation, formula=Ellithy2026Problem35):
+    """This class declares what a reader sees of `Ellithy2026Problem35`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problem 35"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{25} - 1"
+    interval = "[0, 2]"
+    summary = (
+        "A function within 0.004 of $-1$ from 1.8 to 0.2 below the function's 1 root, and above 90 from 0.2 above "
+        "that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

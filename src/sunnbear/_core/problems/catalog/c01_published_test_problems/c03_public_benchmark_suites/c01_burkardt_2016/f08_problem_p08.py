@@ -5,15 +5,8 @@ The formula comes from the row with the key ``p08`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class Burkardt2016ProblemP08(Formula):
@@ -27,19 +20,7 @@ class Burkardt2016ProblemP08(Formula):
 
     number = (1, 3, 1, 8)
     name = "Problem p08"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Problem p08"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\cos{\left(\tmp{u} \right)} - \tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=r"A decreasing function with 1 root, at $\param{c_scale} \c$ plus the fixed point of the cosine.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -72,3 +53,22 @@ class Burkardt2016ProblemP08(Formula):
         FormulaTestCase.interval_bounds(params={"a": -10.0, "b": 10.0, "c_scale": 10.0}, expected=(-10.0, 10.0)),
         FormulaTestCase.interval_bounds(params={"a": 0.5, "b": 1.0, "c_scale": 1.0}, expected=(0.5, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Burkardt2016ProblemP08Presentation(FormulaPresentation, formula=Burkardt2016ProblemP08):
+    """This class declares what a reader sees of `Burkardt2016ProblemP08`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Problem p08"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = r"A decreasing function with 1 root, at $\param{c_scale} \c$ plus the fixed point of the cosine."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

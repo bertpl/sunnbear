@@ -5,13 +5,8 @@ A change of formula f1.1.12.2 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGorgeyEtAl2025Equation2(Formula):
@@ -31,16 +26,7 @@ class ModifiedGorgeyEtAl2025Equation2(Formula):
 
     number = (1, 99, 1, 12, 2)
     name = "Equation 2"
-    params = ()
-    location_in_publication = "Equation 2"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\ln{\left(\tmp{u} \right)}",
-        interval="[0.02, 2]",
-        summary="The natural logarithm, steepest at the lower bound.",
-        notes=(r"The interval starts at 0.02, not at the published 0, where $\ln(\tmp{u})$ is not finite.",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -60,3 +46,19 @@ class ModifiedGorgeyEtAl2025Equation2(Formula):
         FormulaTestCase.value(params={}, x=0.614, c=0.495, expected=-2.1286317858706076),
         FormulaTestCase.interval_bounds(params={}, expected=(0.02, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGorgeyEtAl2025Equation2Presentation(FormulaPresentation, formula=ModifiedGorgeyEtAl2025Equation2):
+    """This class declares what a reader sees of `ModifiedGorgeyEtAl2025Equation2`."""
+
+    params = ()
+    location_in_publication = "Equation 2"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\ln{\left(\tmp{u} \right)}"
+    interval = "[0.02, 2]"
+    summary = "The natural logarithm, steepest at the lower bound."
+    notes = (r"The interval starts at 0.02, not at the published 0, where $\ln(\tmp{u})$ is not finite.",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

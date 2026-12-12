@@ -5,13 +5,8 @@ The formula comes from the row with the key ``5`` in the survey of published tes
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Suhadolnik2012Function5(Formula):
@@ -22,17 +17,7 @@ class Suhadolnik2012Function5(Formula):
 
     number = (1, 2, 11, 3)
     name = "Function 5"
-    params = ()
-    location_in_publication = "Table 1, function 5"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \sin{\left(\tmp{u} \right)} - 1",
-        interval=r"\left[0.1, \frac{\pi}{3}\right]",
-        summary=(
-            r"A sine, increasing on the interval, with 1 simple root and an inflection point $\pi/6$ below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +38,18 @@ class Suhadolnik2012Function5(Formula):
         FormulaTestCase.value(params={}, x=0.384159, c=0.23675, expected=-0.7062485442653509),
         FormulaTestCase.interval_bounds(params={}, expected=(0.1, 1.0471975511965979)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Suhadolnik2012Function5Presentation(FormulaPresentation, formula=Suhadolnik2012Function5):
+    """This class declares what a reader sees of `Suhadolnik2012Function5`."""
+
+    params = ()
+    location_in_publication = "Table 1, function 5"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \sin{\left(\tmp{u} \right)} - 1"
+    interval = r"\left[0.1, \frac{\pi}{3}\right]"
+    summary = r"A sine, increasing on the interval, with 1 simple root and an inflection point $\pi/6$ below that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

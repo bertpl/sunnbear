@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``71–72`` and ``132`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class RootsFortran2025Case71(Formula):
@@ -27,22 +20,7 @@ class RootsFortran2025Case71(Formula):
 
     number = (1, 3, 3, 23)
     name = "Case 71"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "root_tests.f90, cases 71–72 and 132"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"\tmp{u}",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"The identity function, shifted so that its root lies at $\x = \param{c_scale} \c$, on each of its 3 "
-            r"intervals, from about 1 to 1001 wide."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -74,3 +52,25 @@ class RootsFortran2025Case71(Formula):
         FormulaTestCase.interval_bounds(params={"a": -0.0001, "b": 1.0001, "c_scale": 1.0}, expected=(-0.0001, 1.0001)),
         FormulaTestCase.interval_bounds(params={"a": -1000.0, "b": 1.0, "c_scale": 1000.0}, expected=(-1000.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsFortran2025Case71Presentation(FormulaPresentation, formula=RootsFortran2025Case71):
+    """This class declares what a reader sees of `RootsFortran2025Case71`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "root_tests.f90, cases 71–72 and 132"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"\tmp{u}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"The identity function, shifted so that its root lies at $\x = \param{c_scale} \c$, on each of its 3 "
+        r"intervals, from about 1 to 1001 wide."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

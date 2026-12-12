@@ -5,13 +5,8 @@ The formula comes from the row with the key ``P12`` in the survey of published t
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BadrAlmotairiElGhamry2021ProblemP12(Formula):
@@ -22,18 +17,7 @@ class BadrAlmotairiElGhamry2021ProblemP12(Formula):
 
     number = (1, 2, 14, 3)
     name = "Problem P12"
-    params = ()
-    location_in_publication = "Table 1, P12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{2} + e^{\frac{\tmp{u}}{2}} - 5",
-        interval="[1, 2]",
-        summary=(
-            "A convex function with 2 simple roots 3.8 apart, increasing on the interval, which holds only the upper "
-            "root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,20 @@ class BadrAlmotairiElGhamry2021ProblemP12(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-2.2070411516209085),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BadrAlmotairiElGhamry2021ProblemP12Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP12):
+    """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP12`."""
+
+    params = ()
+    location_in_publication = "Table 1, P12"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{2} + e^{\frac{\tmp{u}}{2}} - 5"
+    interval = "[1, 2]"
+    summary = (
+        "A convex function with 2 simple roots 3.8 apart, increasing on the interval, which holds only the upper root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

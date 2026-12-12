@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
+    ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAMS,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
@@ -15,16 +16,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsOrStretchesX,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     log_normal_cdf,
     log_normal_cdf_complement,
@@ -45,43 +38,7 @@ class LogNormalCDF(Formula):
 
     number = (2, 11, 2, 3)
     name = "Log-normal CDF"
-    params = (
-        FormulaParam(
-            "sigma",
-            latex_symbol=r"\sigma",
-            meaning=(
-                r"The standard deviation of $\ln(\x)$: a narrow rise around the median 1 when small, a rise over "
-                r"several decades of $\x$ when large."
-            ),
-        ),
-        *ROOT_AND_DISTANCE_PARAMS,
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x)}{\param{sigma} \sqrt{2}}\right)"),
-            (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-            (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        ),
-        expression=r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})",
-        interval=INTERVAL_AROUND_ROOT_LATEX,
-        summary=(
-            r"The log-normal CDF, the normal CDF of $\ln(\x)$, a rise from 0 to 1 that is flat at the support's end, "
-            r"shifted down by its value at the root."
-        ),
-        notes=(
-            r"$\fn{F}$ is the CDF of the log-normal distribution with median 1, written with the complementary error "
-            r"function.",
-            r"The expression is the difference of the standard normal CDF between $\ln(\param{r}) / \param{sigma}$ "
-            r"and $\ln(\param{r} + \tmp{u}) / \param{sigma}$. Like the normal CDF's formula, this formula "
-            r"computes the difference from the distance $\ln(1 + \tmp{u} / \param{r}) / \param{sigma}$ between the 2 "
-            r"arguments, which keeps full precision next to the root.",
-            SHIFTS_OR_STRETCHES_X_NOTE,
-            SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-            CDF_SUPPORT_END_NOTE,
-        ),
-        param_conditions=(r"$\param{sigma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS),
-    )
-    effect_of_c = ShiftsOrStretchesX()
+    param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -150,3 +107,46 @@ class LogNormalCDF(Formula):
         ),  # the density at the root below 2^-1000
         FormulaTestCase.interval_bounds(params={"sigma": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
+    """This class declares what a reader sees of `LogNormalCDF`."""
+
+    params = (
+        ParamPresentation(
+            "sigma",
+            latex_symbol=r"\sigma",
+            meaning=(
+                r"The standard deviation of $\ln(\x)$: a narrow rise around the median 1 when small, a rise over "
+                r"several decades of $\x$ when large."
+            ),
+        ),
+        *ROOT_AND_DISTANCE_PARAMS,
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x)}{\param{sigma} \sqrt{2}}\right)"),
+        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
+        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+    )
+    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    interval = INTERVAL_AROUND_ROOT_LATEX
+    summary = (
+        r"The log-normal CDF, the normal CDF of $\ln(\x)$, a rise from 0 to 1 that is flat at the support's end, "
+        r"shifted down by its value at the root."
+    )
+    notes = (
+        r"$\fn{F}$ is the CDF of the log-normal distribution with median 1, written with the complementary error "
+        r"function.",
+        r"The expression is the difference of the standard normal CDF between $\ln(\param{r}) / \param{sigma}$ "
+        r"and $\ln(\param{r} + \tmp{u}) / \param{sigma}$. Like the normal CDF's formula, this formula "
+        r"computes the difference from the distance $\ln(1 + \tmp{u} / \param{r}) / \param{sigma}$ between the 2 "
+        r"arguments, which keeps full precision next to the root.",
+        SHIFTS_OR_STRETCHES_X_NOTE,
+        SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        CDF_SUPPORT_END_NOTE,
+    )
+    param_conditions = (r"$\param{sigma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
+    effect_of_c = ShiftsOrStretchesX()

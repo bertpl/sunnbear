@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``2.2-7`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class BurdenFairesBurden2016Exercise227(Formula):
@@ -22,18 +17,7 @@ class BurdenFairesBurden2016Exercise227(Formula):
 
     number = (1, 4, 7, 26)
     name = "Exercise 2.2-7"
-    params = ()
-    location_in_publication = "Exercise 2.2-7"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\tmp{u}^{4} - 3 \tmp{u}^{2} - 3",
-        interval="[1, 2]",
-        summary=(
-            "A quartic with 1 simple root on the interval, a slope of 18 at that root, and a minimum of $-5.25$ only "
-            "0.72 below that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +38,21 @@ class BurdenFairesBurden2016Exercise227(Formula):
         FormulaTestCase.value(params={}, x=1.3, c=0.25, expected=-5.09199375),
         FormulaTestCase.interval_bounds(params={}, expected=(1.0, 2.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class BurdenFairesBurden2016Exercise227Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise227):
+    """This class declares what a reader sees of `BurdenFairesBurden2016Exercise227`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.2-7"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u}^{4} - 3 \tmp{u}^{2} - 3"
+    interval = "[1, 2]"
+    summary = (
+        "A quartic with 1 simple root on the interval, a slope of 18 at that root, and a minimum of $-5.25$ only "
+        "0.72 below that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

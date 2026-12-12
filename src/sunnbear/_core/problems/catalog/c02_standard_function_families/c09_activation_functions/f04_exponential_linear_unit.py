@@ -2,16 +2,8 @@
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamAxis,
-    ParamNotation,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import LOG10_STEP, activation_recipes
 
@@ -48,45 +40,7 @@ class ExponentialLinearUnit(Formula):
 
     number = (2, 9, 4)
     name = "Exponential linear unit"
-    params = (
-        FormulaParam("alpha", latex_symbol=r"\alpha", meaning="The ratio of the slopes at the kink, left over right."),
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the kink, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-        ),
-        expression=(
-            r"\begin{cases} "
-            r"\tmp{u} & \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} > 0 \\ "
-            r"\param{alpha} (e^{\tmp{y_r} + \tmp{u}} - 1) - \tmp{y_r} "
-            r"& \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
-            r"\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1) "
-            r"& \text{if } \tmp{y_r} \le 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
-            r"\tmp{y_r} + \tmp{u} - \param{alpha} (e^{\tmp{y_r}} - 1) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"The exponential linear unit, an exponential on the left and a line on the right that meet at a kink, "
-            r"with the root on the line, on the exponential or at the kink."
-        ),
-        notes=(
-            r"All cases equal $$\operatorname{ELU}(\tmp{u} - \param{x0}) - \operatorname{ELU}(-\param{x0}),$$ with "
-            r"$\operatorname{ELU}(\x) = \x$ for $\x > 0$ and $\param{alpha} (e^{\x} - 1)$ otherwise.",
-            r"Subtracting the 2 values of ELU would lose every digit next to the root. Where $\x$ lies on the same "
-            r"piece as the root, the expression avoids that subtraction: on the line it is $\tmp{u}$ itself, and on "
-            r"the exponential it is $\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1)$, with $e^{\tmp{u}} - 1$ computed "
-            r"by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
-            r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a "
-            r"factor of 1.0507.",
-        ),
-        param_conditions=(r"$\param{alpha} > 0$", r"$\param{a} < 0 < \param{b}$"),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("alpha", "x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, x0: float, a: float, b: float) -> float:
@@ -152,3 +106,50 @@ class ExponentialLinearUnit(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "x0": 0.0, "a": 0.0, "b": 1.0}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ExponentialLinearUnitPresentation(FormulaPresentation, formula=ExponentialLinearUnit):
+    """This class declares what a reader sees of `ExponentialLinearUnit`."""
+
+    params = (
+        ParamPresentation(
+            "alpha", latex_symbol=r"\alpha", meaning="The ratio of the slopes at the kink, left over right."
+        ),
+        ParamPresentation("x0", latex_symbol="x_0", meaning="The location of the kink, relative to the root."),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+    )
+    expression = (
+        r"\begin{cases} "
+        r"\tmp{u} & \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} > 0 \\ "
+        r"\param{alpha} (e^{\tmp{y_r} + \tmp{u}} - 1) - \tmp{y_r} "
+        r"& \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
+        r"\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1) "
+        r"& \text{if } \tmp{y_r} \le 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
+        r"\tmp{y_r} + \tmp{u} - \param{alpha} (e^{\tmp{y_r}} - 1) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"The exponential linear unit, an exponential on the left and a line on the right that meet at a kink, "
+        r"with the root on the line, on the exponential or at the kink."
+    )
+    notes = (
+        r"All cases equal $$\operatorname{ELU}(\tmp{u} - \param{x0}) - \operatorname{ELU}(-\param{x0}),$$ with "
+        r"$\operatorname{ELU}(\x) = \x$ for $\x > 0$ and $\param{alpha} (e^{\x} - 1)$ otherwise.",
+        r"Subtracting the 2 values of ELU would lose every digit next to the root. Where $\x$ lies on the same "
+        r"piece as the root, the expression avoids that subtraction: on the line it is $\tmp{u}$ itself, and on "
+        r"the exponential it is $\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1)$, with $e^{\tmp{u}} - 1$ computed "
+        r"by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
+        r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a "
+        r"factor of 1.0507.",
+    )
+    param_conditions = (r"$\param{alpha} > 0$", r"$\param{a} < 0 < \param{b}$")
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -5,13 +5,8 @@ The formula comes from the row with the key ``f8`` in the survey of published te
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class RootsJl2026FunctionF8(Formula):
@@ -25,15 +20,7 @@ class RootsJl2026FunctionF8(Formula):
 
     number = (1, 3, 6, 8)
     name = "Function f8"
-    params = ()
-    location_in_publication = "runbenchmarks.jl, f8"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"e^{- \tmp{u}^{2} + \tmp{u} + 2} - \cos{\left(\tmp{u} \right)} + \tmp{u}^{3} + 1",
-        interval="[-2, 1]",
-        summary="A Gaussian peak plus a cubic, minus a cosine, with 1 root and a local maximum 1.7 above that root.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -54,3 +41,18 @@ class RootsJl2026FunctionF8(Formula):
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=-5.01812322349683),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class RootsJl2026FunctionF8Presentation(FormulaPresentation, formula=RootsJl2026FunctionF8):
+    """This class declares what a reader sees of `RootsJl2026FunctionF8`."""
+
+    params = ()
+    location_in_publication = "runbenchmarks.jl, f8"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"e^{- \tmp{u}^{2} + \tmp{u} + 2} - \cos{\left(\tmp{u} \right)} + \tmp{u}^{3} + 1"
+    interval = "[-2, 1]"
+    summary = "A Gaussian peak plus a cubic, minus a cosine, with 1 root and a local maximum 1.7 above that root."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

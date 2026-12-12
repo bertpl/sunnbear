@@ -4,8 +4,6 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
@@ -13,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SquareWaveFourierPartialSum(Formula):
@@ -40,27 +38,7 @@ class SquareWaveFourierPartialSum(Formula):
 
     number = (2, 7, 5)
     name = "Fourier partial sum of the square wave"
-    params = (
-        FormulaParam("n", latex_symbol="n", meaning="The number of terms of the Fourier series."),
-        FormulaParam("d", latex_symbol="d", meaning=r"The level, between the square wave's plateaus $-1$ and 1."),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{\sin((2 k + 1) \pi \tmp{u})}{2 k + 1} - \param{d}",
-        interval=r"\left[-\frac{1}{2}, \frac{1}{2}\right]",
-        summary=(
-            "A Fourier partial sum of the square wave, a smooth step that overshoots its upper plateau and ripples "
-            "beside it, with 1 root in the steep part or, for a level close to 1, several next to the overshoot."
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 1",
-            (
-                r"$0 \le \param{d} < \frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{(-1)^k}{2 k + 1}$, the sum at "
-                r"$\x - \c = \frac{1}{2}$, so that the root lies inside the interval"
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("n", "d")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -139,3 +117,30 @@ class SquareWaveFourierPartialSum(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "d": 0.9}),  # the sum at 1/2 is (4/pi)*(2/3), about 0.85
         FormulaTestCase.interval_bounds(params={"n": 4.0, "d": 0.0}, expected=(-0.5, 0.5)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SquareWaveFourierPartialSumPresentation(FormulaPresentation, formula=SquareWaveFourierPartialSum):
+    """This class declares what a reader sees of `SquareWaveFourierPartialSum`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the Fourier series."),
+        ParamPresentation("d", latex_symbol="d", meaning=r"The level, between the square wave's plateaus $-1$ and 1."),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{\sin((2 k + 1) \pi \tmp{u})}{2 k + 1} - \param{d}"
+    interval = r"\left[-\frac{1}{2}, \frac{1}{2}\right]"
+    summary = (
+        "A Fourier partial sum of the square wave, a smooth step that overshoots its upper plateau and ripples "
+        "beside it, with 1 root in the steep part or, for a level close to 1, several next to the overshoot."
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        (
+            r"$0 \le \param{d} < \frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{(-1)^k}{2 k + 1}$, the sum at "
+            r"$\x - \c = \frac{1}{2}$, so that the root lies inside the interval"
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

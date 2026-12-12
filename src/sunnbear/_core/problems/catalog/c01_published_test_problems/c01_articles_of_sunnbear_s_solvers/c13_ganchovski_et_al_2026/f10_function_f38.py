@@ -3,15 +3,8 @@
 The formula comes from the rows with the keys ``f38`` and ``f39`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF38(Formula):
@@ -26,21 +19,7 @@ class GanchovskiEtAl2026FunctionF38(Formula):
 
     number = (1, 1, 13, 10)
     name = "Function f38"
-    params = (FormulaParam("d", latex_symbol="d"),)
-    location_in_publication = "Table 2, f38 and f39"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\begin{cases} - \param{d} & \text{for}\: \tmp{u} \leq \frac{1}{3} \\1 - \param{d} & "
-            r"\text{otherwise} \end{cases}"
-        ),
-        interval="[-11, 9]",
-        summary=(
-            r"A step of height 1 with no root, whose value left of the step is only $10^{-3}$ below 0 at $\param{d} = "
-            r"10^{-3}$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("d",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -66,3 +45,24 @@ class GanchovskiEtAl2026FunctionF38(Formula):
         FormulaTestCase.value(params={"d": 0.001}, x=-5.0, c=0.0, expected=-0.001),
         FormulaTestCase.interval_bounds(params={"d": 0.5}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF38Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF38):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF38`."""
+
+    params = (ParamPresentation("d", latex_symbol="d"),)
+    location_in_publication = "Table 2, f38 and f39"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\begin{cases} - \param{d} & \text{for}\: \tmp{u} \leq \frac{1}{3} \\1 - \param{d} & "
+        r"\text{otherwise} \end{cases}"
+    )
+    interval = "[-11, 9]"
+    summary = (
+        r"A step of height 1 with no root, whose value left of the step is only $10^{-3}$ below 0 at $\param{d} = "
+        r"10^{-3}$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

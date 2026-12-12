@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``1.4`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021WellBehavedFunction4(Formula):
@@ -20,18 +15,7 @@ class OliveiraTakahashi2021WellBehavedFunction4(Formula):
 
     number = (1, 1, 9, 3)
     name = "Well-behaved function 4"
-    params = ()
-    location_in_publication = "Table 1, well-behaved function 4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"4 \tmp{u}^{5} + \tmp{u}^{2} + 1",
-        interval="[-1, 1]",
-        summary=(
-            "A quintic, nearly flat between a local maximum and a local minimum above 0, with 1 simple root 0.38 below "
-            "that maximum."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -52,3 +36,23 @@ class OliveiraTakahashi2021WellBehavedFunction4(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.5519600000000002),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021WellBehavedFunction4Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021WellBehavedFunction4
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021WellBehavedFunction4`."""
+
+    params = ()
+    location_in_publication = "Table 1, well-behaved function 4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"4 \tmp{u}^{5} + \tmp{u}^{2} + 1"
+    interval = "[-1, 1]"
+    summary = (
+        "A quintic, nearly flat between a local maximum and a local minimum above 0, with 1 simple root 0.38 below "
+        "that maximum."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

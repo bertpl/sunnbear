@@ -3,13 +3,8 @@
 The formula comes from the row with the key ``f36`` in the survey of published test problems.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class GanchovskiEtAl2026FunctionF36(Formula):
@@ -21,21 +16,7 @@ class GanchovskiEtAl2026FunctionF36(Formula):
 
     number = (1, 1, 13, 8)
     name = "Function f36"
-    params = ()
-    location_in_publication = "Table 2, f36"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=(
-            r"\left|{\tmp{u} - \frac{2}{3}}\right|^{0.2} \left(\begin{cases} 1 & \text{for}\: \tmp{u} "
-            r"\leq \frac{2}{3} \\-1 & \text{otherwise} \end{cases}\right)"
-        ),
-        interval="[-11, 9]",
-        summary=(
-            r"The signed 5th root of $2/3 - \tmp{u}$, with an infinite slope at its root and a magnitude of 0.1 only "
-            r"$10^{-5}$ from that root."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -56,3 +37,24 @@ class GanchovskiEtAl2026FunctionF36(Formula):
         FormulaTestCase.value(params={}, x=-5.0, c=0.5, expected=1.6054831235204614),
         FormulaTestCase.interval_bounds(params={}, expected=(-11.0, 9.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GanchovskiEtAl2026FunctionF36Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF36):
+    """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF36`."""
+
+    params = ()
+    location_in_publication = "Table 2, f36"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = (
+        r"\left|{\tmp{u} - \frac{2}{3}}\right|^{0.2} \left(\begin{cases} 1 & \text{for}\: \tmp{u} "
+        r"\leq \frac{2}{3} \\-1 & \text{otherwise} \end{cases}\right)"
+    )
+    interval = "[-11, 9]"
+    summary = (
+        r"The signed 5th root of $2/3 - \tmp{u}$, with an infinite slope at its root and a magnitude of 0.1 only "
+        r"$10^{-5}$ from that root."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

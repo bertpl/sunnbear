@@ -3,13 +3,8 @@
 A change of formula f1.1.12.1 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedGorgeyEtAl2025Equation1(Formula):
@@ -32,21 +27,7 @@ class ModifiedGorgeyEtAl2025Equation1(Formula):
 
     number = (1, 99, 1, 12, 1)
     name = "Equation 1"
-    params = ()
-    location_in_publication = "Equation 1"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}",
-        interval="[-2.5, 3.06]",
-        summary="A quintic with 2 simple roots and, above them, a triple root, around which the quintic is flat.",
-        notes=(
-            (
-                "The interval ends at 3.06, not at the published 3, which is the triple root, so that the "
-                "function is not 0 there; the interval still holds all 3 roots, $-2$, $-1$ and 3."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -66,3 +47,24 @@ class ModifiedGorgeyEtAl2025Equation1(Formula):
         FormulaTestCase.value(params={}, x=-0.832, c=0.139, expected=-38.63089614110562),
         FormulaTestCase.interval_bounds(params={}, expected=(-2.5, 3.06)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedGorgeyEtAl2025Equation1Presentation(FormulaPresentation, formula=ModifiedGorgeyEtAl2025Equation1):
+    """This class declares what a reader sees of `ModifiedGorgeyEtAl2025Equation1`."""
+
+    params = ()
+    location_in_publication = "Equation 1"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\left(\tmp{u} + 2\right) \left(\tmp{u} + 1\right) \left(\tmp{u} - 3\right)^{3}"
+    interval = "[-2.5, 3.06]"
+    summary = "A quintic with 2 simple roots and, above them, a triple root, around which the quintic is flat."
+    notes = (
+        (
+            "The interval ends at 3.06, not at the published 3, which is the triple root, so that the "
+            "function is not 0 there; the interval still holds all 3 roots, $-2$, $-1$ and 3."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

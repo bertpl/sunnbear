@@ -3,13 +3,8 @@
 A change of formula f1.2.18.14 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedEllithy2026Problem30(Formula):
@@ -37,24 +32,7 @@ class ModifiedEllithy2026Problem30(Formula):
 
     number = (1, 99, 2, 18, 14)
     name = "Problem 30"
-    params = ()
-    location_in_publication = "dataset.json, problems 30 and 31"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"\prod_{i=1}^{20} (\tmp{u} - i)",
-        interval="[19.02, 21]",
-        summary=(
-            "Wilkinson's polynomial, above $10^{15}$ in magnitude over most of the interval, with 1 of its 20 roots on "
-            "the interval."
-        ),
-        notes=(
-            (
-                "The interval starts at 19.02, not at the published 19, which is a root, so that the "
-                "function is not 0 there."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -78,3 +56,27 @@ class ModifiedEllithy2026Problem30(Formula):
         FormulaTestCase.value(params={}, x=19.6, c=0.495, expected=-861217411598204.5),
         FormulaTestCase.interval_bounds(params={}, expected=(19.02, 21.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedEllithy2026Problem30Presentation(FormulaPresentation, formula=ModifiedEllithy2026Problem30):
+    """This class declares what a reader sees of `ModifiedEllithy2026Problem30`."""
+
+    params = ()
+    location_in_publication = "dataset.json, problems 30 and 31"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\prod_{i=1}^{20} (\tmp{u} - i)"
+    interval = "[19.02, 21]"
+    summary = (
+        "Wilkinson's polynomial, above $10^{15}$ in magnitude over most of the interval, with 1 of its 20 roots on "
+        "the interval."
+    )
+    notes = (
+        (
+            "The interval starts at 19.02, not at the published 19, which is a root, so that the "
+            "function is not 0 there."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

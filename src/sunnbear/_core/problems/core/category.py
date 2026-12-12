@@ -33,7 +33,8 @@ class FormulaCategory(FormulaTaxonomyNode):
     Class attributes:
         number: The category's place in the taxonomy; its parent category is ``number[:-1]``.
         name: Display name.
-        description: A text for a reader on what the category holds, in sunnbear's LaTeX notation (`presentation`),
+        description: A text for a reader on what the category holds, in sunnbear's LaTeX notation
+            (`sunnbear._core.problems.presentation`),
             with its math as ``$…$`` inline and ``$$…$$`` for display. None by default; the catalog's tests require it
             of every shipped category.
         is_builtin_only: Whether this category and every node below it are reserved for classes

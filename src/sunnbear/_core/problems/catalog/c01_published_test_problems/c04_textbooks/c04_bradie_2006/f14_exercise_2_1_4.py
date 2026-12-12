@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.1-4`` in the survey of published
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class Bradie2006Exercise214(Formula):
@@ -24,15 +19,7 @@ class Bradie2006Exercise214(Formula):
 
     number = (1, 4, 4, 14)
     name = "Exercise 2.1-4"
-    params = ()
-    location_in_publication = "Exercise 2.1-4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"1 - \ln{\left(\tmp{u} \right)}",
-        interval="[2, 3]",
-        summary=r"A decreasing, convex function with 1 root, at $\c$ plus Euler's number.",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -53,3 +40,18 @@ class Bradie2006Exercise214(Formula):
         FormulaTestCase.value(params={}, x=2.3, c=0.25, expected=0.2821602068496833),
         FormulaTestCase.interval_bounds(params={}, expected=(2.0, 3.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Bradie2006Exercise214Presentation(FormulaPresentation, formula=Bradie2006Exercise214):
+    """This class declares what a reader sees of `Bradie2006Exercise214`."""
+
+    params = ()
+    location_in_publication = "Exercise 2.1-4"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"1 - \ln{\left(\tmp{u} \right)}"
+    interval = "[2, 3]"
+    summary = r"A decreasing, convex function with 1 root, at $\c$ plus Euler's number."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

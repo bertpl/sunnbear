@@ -5,13 +5,8 @@ A change of formula f1.4.4.28 may need a matching change of this module.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class ModifiedBradie2006Example210(Formula):
@@ -37,25 +32,7 @@ class ModifiedBradie2006Example210(Formula):
 
     number = (1, 99, 4, 4, 28)
     name = "Example 2.10"
-    params = ()
-    location_in_publication = "Example 2.10; Exercises 2.5-11(a), 2.6-4, 2.6-12, 2.6-13"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=r"2 \tmp{u} \sin^{2}{\left(\frac{\tmp{u}}{2} \right)}",
-        interval="[-2, 1]",
-        summary=(
-            "A function that is odd about its triple root and below $10^{-3}$ in magnitude on a band 0.25 wide around "
-            "that root."
-        ),
-        notes=(
-            (
-                r"The expression equals the published function, $$\tmp{u} \left(1 - \cos{\left(\tmp{u} "
-                r"\right)}\right),$$ without the cancellation that makes the published function exactly 0 "
-                "at many x-values next to the root."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -78,3 +55,28 @@ class ModifiedBradie2006Example210(Formula):
         FormulaTestCase.interval_bounds(params={}, expected=(-2.0, 1.0)),
         FormulaTestCase.value(params={}, x=-1.1, c=0.75, expected=-2.359841956625349),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBradie2006Example210Presentation(FormulaPresentation, formula=ModifiedBradie2006Example210):
+    """This class declares what a reader sees of `ModifiedBradie2006Example210`."""
+
+    params = ()
+    location_in_publication = "Example 2.10; Exercises 2.5-11(a), 2.6-4, 2.6-12, 2.6-13"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"2 \tmp{u} \sin^{2}{\left(\frac{\tmp{u}}{2} \right)}"
+    interval = "[-2, 1]"
+    summary = (
+        "A function that is odd about its triple root and below $10^{-3}$ in magnitude on a band 0.25 wide around "
+        "that root."
+    )
+    notes = (
+        (
+            r"The expression equals the published function, $$\tmp{u} \left(1 - \cos{\left(\tmp{u} "
+            r"\right)}\right),$$ without the cancellation that makes the published function exactly 0 "
+            "at many x-values next to the root."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

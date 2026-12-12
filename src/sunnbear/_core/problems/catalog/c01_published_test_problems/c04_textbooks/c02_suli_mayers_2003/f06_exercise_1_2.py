@@ -5,13 +5,8 @@ The formula comes from the row with the key ``Exercise 1.2`` in the survey of pu
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Exercise12(Formula):
@@ -28,26 +23,7 @@ class SuliMayers2003Exercise12(Formula):
 
     number = (1, 4, 2, 6)
     name = "Exercise 1.2"
-    params = ()
-    location_in_publication = "Exercise 1.2"
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\fn{g}(\x)", r"-\x \sin^2\left(\frac{1}{\x}\right)"),
-        ),
-        expression=(
-            r"\begin{cases} "
-            r"0 & \text{if } \tmp{u} = 0 \\ "
-            r"\tmp{u} - \fn{g}(\tmp{u}) & \text{otherwise} "
-            r"\end{cases}"
-        ),
-        interval="[0, 1]",
-        summary=(
-            r"A function between the lines $\tmp{u}$ and $2 \tmp{u}$, with infinitely many local extrema near the "
-            r"function's only root, at $\x = \c$."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -73,3 +49,29 @@ class SuliMayers2003Exercise12(Formula):
         FormulaTestCase.value(params={}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Exercise12Presentation(FormulaPresentation, formula=SuliMayers2003Exercise12):
+    """This class declares what a reader sees of `SuliMayers2003Exercise12`."""
+
+    params = ()
+    location_in_publication = "Exercise 1.2"
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\fn{g}(\x)", r"-\x \sin^2\left(\frac{1}{\x}\right)"),
+    )
+    expression = (
+        r"\begin{cases} "
+        r"0 & \text{if } \tmp{u} = 0 \\ "
+        r"\tmp{u} - \fn{g}(\tmp{u}) & \text{otherwise} "
+        r"\end{cases}"
+    )
+    interval = "[0, 1]"
+    summary = (
+        r"A function between the lines $\tmp{u}$ and $2 \tmp{u}$, with infinitely many local extrema near the "
+        r"function's only root, at $\x = \c$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

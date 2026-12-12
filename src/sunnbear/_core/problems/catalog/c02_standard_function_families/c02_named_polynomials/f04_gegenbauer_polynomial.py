@@ -4,15 +4,13 @@ import math
 
 from sunnbear._core.problems.core import (
     Formula,
-    FormulaParam,
-    FormulaPresentation,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
-    ShiftsXOrY,
 )
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
     DEGREE_1_NOTE,
@@ -71,33 +69,7 @@ class GegenbauerPolynomial(Formula):
 
     number = (2, 2, 4)
     name = "Gegenbauer polynomial"
-    params = (
-        FormulaParam("n", latex_symbol="n"),
-        FormulaParam("alpha", latex_symbol=r"\alpha"),
-    )
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),),
-        expression=(r"\frac{C^{(\param{alpha})}_{\param{n}}(\tmp{y})}{C^{(\param{alpha})}_{\param{n}}(1)}"),
-        interval=interval_by_parity_latex(
-            "[-1, 1]", r"\left[-\cos\left(\frac{(1 + \param{alpha}/2) \pi}{\param{n} + \param{alpha}}\right), 1\right]"
-        ),
-        summary=(
-            r"The Gegenbauer polynomial, whose amplitude between the outermost roots, with the distance from $\x = \c /"
-            r" \param{n}^2$, shrinks for $\param{alpha} < 0$, stays the same for $\param{alpha} = 0$ and grows for "
-            r"$\param{alpha} > 0$."
-        ),
-        notes=(
-            DEGREE_1_NOTE,
-            r"At $\param{alpha} = 0$, where $C^{(0)}_{\param{n}}$ is 0 everywhere, the function is the limit of the "
-            r"expression as $\param{alpha} \to 0$: the Chebyshev polynomial of the first kind, "
-            r"$T_{\param{n}}(\tmp{y})$.",
-        ),
-        param_conditions=(
-            r"$\param{n}$ is an integer of at least 2",
-            r"$-0.5 < \param{alpha} \le 7$",
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))
+    param_names = ("n", "alpha")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
@@ -160,3 +132,36 @@ class GegenbauerPolynomial(Formula):
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0}, expected=(-1.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"n": 4.0, "alpha": 1.0}, expected=(-math.cos(0.3 * math.pi), 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GegenbauerPolynomialPresentation(FormulaPresentation, formula=GegenbauerPolynomial):
+    """This class declares what a reader sees of `GegenbauerPolynomial`."""
+
+    params = (
+        ParamPresentation("n", latex_symbol="n"),
+        ParamPresentation("alpha", latex_symbol=r"\alpha"),
+    )
+    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = r"\frac{C^{(\param{alpha})}_{\param{n}}(\tmp{y})}{C^{(\param{alpha})}_{\param{n}}(1)}"
+    interval = interval_by_parity_latex(
+        "[-1, 1]", r"\left[-\cos\left(\frac{(1 + \param{alpha}/2) \pi}{\param{n} + \param{alpha}}\right), 1\right]"
+    )
+    summary = (
+        r"The Gegenbauer polynomial, whose amplitude between the outermost roots, with the distance from $\x = \c /"
+        r" \param{n}^2$, shrinks for $\param{alpha} < 0$, stays the same for $\param{alpha} = 0$ and grows for "
+        r"$\param{alpha} > 0$."
+    )
+    notes = (
+        DEGREE_1_NOTE,
+        r"At $\param{alpha} = 0$, where $C^{(0)}_{\param{n}}$ is 0 everywhere, the function is the limit of the "
+        r"expression as $\param{alpha} \to 0$: the Chebyshev polynomial of the first kind, "
+        r"$T_{\param{n}}(\tmp{y})$.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 2",
+        r"$-0.5 < \param{alpha} \le 7$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

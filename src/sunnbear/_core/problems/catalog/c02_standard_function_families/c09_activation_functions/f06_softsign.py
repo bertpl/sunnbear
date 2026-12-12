@@ -1,13 +1,7 @@
 """This formula is softsign minus its value at the root, ``softsign(x - c - x0) - softsign(-x0)``."""
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import activation_recipes
 
@@ -42,35 +36,7 @@ class Softsign(Formula):
 
     number = (2, 9, 6)
     name = "Softsign"
-    params = (
-        FormulaParam("x0", latex_symbol="x_0", meaning="The location of the origin of softsign, relative to the root."),
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-    )
-    presentation = FormulaPresentation(
-        definitions=(
-            (r"\tmp{u}", r"\x - \c"),
-            (r"\tmp{y_r}", r"-\param{x0}"),
-            (r"\tmp{y}", r"\tmp{y_r} + \tmp{u}"),
-        ),
-        expression=(r"\frac{\tmp{u} + (\tmp{y} |\tmp{y_r}| - \tmp{y_r} |\tmp{y}|)}{(1 + |\tmp{y}|) (1 + |\tmp{y_r}|)}"),
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            r"Softsign, a smooth step from $-1$ to 1 whose 2 sides approach their limits slowly, as $1/|\tmp{y}|$, "
-            r"with the root in the step or on either side of it."
-        ),
-        notes=(
-            r"The expression equals $$\operatorname{softsign}(\tmp{y}) - \operatorname{softsign}(\tmp{y_r}),$$ with "
-            r"$\operatorname{softsign}(\x) = \x/(1 + |\x|)$.",
-            r"Subtracting the 2 values of softsign would lose every digit next to the root. The expression puts both "
-            r"over 1 denominator instead. Where $\tmp{y}$ and $\tmp{y_r}$ share a sign, as next to the root, the 2 "
-            r"products in the numerator are equal and cancel exactly, so the numerator is $\tmp{u}$ itself; where the "
-            r"signs differ, $\tmp{y} |\tmp{y_r}|$ and $-\tmp{y_r} |\tmp{y}|$ both have the sign of $\tmp{u}$, and the "
-            r"numerator loses no precision.",
-        ),
-        param_conditions=(r"$\param{a} < 0 < \param{b}$",),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ("x0", "a", "b")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -106,3 +72,40 @@ class Softsign(Formula):
         FormulaTestCase.invalid(params={"x0": 0.0, "a": -1.0, "b": 0.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SoftsignPresentation(FormulaPresentation, formula=Softsign):
+    """This class declares what a reader sees of `Softsign`."""
+
+    params = (
+        ParamPresentation(
+            "x0", latex_symbol="x_0", meaning="The location of the origin of softsign, relative to the root."
+        ),
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x - \c"),
+        (r"\tmp{y_r}", r"-\param{x0}"),
+        (r"\tmp{y}", r"\tmp{y_r} + \tmp{u}"),
+    )
+    expression = r"\frac{\tmp{u} + (\tmp{y} |\tmp{y_r}| - \tmp{y_r} |\tmp{y}|)}{(1 + |\tmp{y}|) (1 + |\tmp{y_r}|)}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        r"Softsign, a smooth step from $-1$ to 1 whose 2 sides approach their limits slowly, as $1/|\tmp{y}|$, "
+        r"with the root in the step or on either side of it."
+    )
+    notes = (
+        r"The expression equals $$\operatorname{softsign}(\tmp{y}) - \operatorname{softsign}(\tmp{y_r}),$$ with "
+        r"$\operatorname{softsign}(\x) = \x/(1 + |\x|)$.",
+        r"Subtracting the 2 values of softsign would lose every digit next to the root. The expression puts both "
+        r"over 1 denominator instead. Where $\tmp{y}$ and $\tmp{y_r}$ share a sign, as next to the root, the 2 "
+        r"products in the numerator are equal and cancel exactly, so the numerator is $\tmp{u}$ itself; where the "
+        r"signs differ, $\tmp{y} |\tmp{y_r}|$ and $-\tmp{y_r} |\tmp{y}|$ both have the sign of $\tmp{u}$, and the "
+        r"numerator loses no precision.",
+    )
+    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,15 +6,8 @@ test problems.
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
 class SuliMayers2003Example17(Formula):
@@ -30,21 +23,7 @@ class SuliMayers2003Example17(Formula):
 
     number = (1, 4, 2, 4)
     name = "Example 1.7"
-    params = (
-        FormulaParam("a", latex_symbol="a"),
-        FormulaParam("b", latex_symbol="b"),
-        FormulaParam("c_scale", latex_symbol="s"),
-    )
-    location_in_publication = "Example 1.7; Table 1.3; Exercises 1.3, 1.4"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \param{c_scale} \c"),),
-        expression=r"e^{\tmp{u}} - \tmp{u} - 2",
-        interval=r"[\param{a}, \param{b}]",
-        summary=(
-            "A function decreasing on the lower interval and increasing on the upper one, with 1 simple root on each."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    param_names = ("a", "b", "c_scale")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
@@ -77,3 +56,22 @@ class SuliMayers2003Example17(Formula):
         FormulaTestCase.interval_bounds(params={"a": 1.0, "b": 2.0, "c_scale": 1.0}, expected=(1.0, 2.0)),
         FormulaTestCase.interval_bounds(params={"a": -2.0, "b": -1.0, "c_scale": 1.0}, expected=(-2.0, -1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SuliMayers2003Example17Presentation(FormulaPresentation, formula=SuliMayers2003Example17):
+    """This class declares what a reader sees of `SuliMayers2003Example17`."""
+
+    params = (
+        ParamPresentation("a", latex_symbol="a"),
+        ParamPresentation("b", latex_symbol="b"),
+        ParamPresentation("c_scale", latex_symbol="s"),
+    )
+    location_in_publication = "Example 1.7; Table 1.3; Exercises 1.3, 1.4"
+    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    expression = r"e^{\tmp{u}} - \tmp{u} - 2"
+    interval = r"[\param{a}, \param{b}]"
+    summary = "A function decreasing on the lower interval and increasing on the upper one, with 1 simple root on each."
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

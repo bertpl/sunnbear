@@ -5,13 +5,8 @@ The formula comes from the row with the key ``2.12`` in the survey of published 
 
 import math
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 
 class OliveiraTakahashi2021IllBehavedFunction12(Formula):
@@ -23,21 +18,7 @@ class OliveiraTakahashi2021IllBehavedFunction12(Formula):
 
     number = (1, 1, 9, 23)
     name = "Ill-behaved function 12"
-    params = ()
-    location_in_publication = "Table 1, ill-behaved function 12"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - \c"),),
-        expression=(
-            r"\left(202 \tmp{u} - 2 \left\lfloor{\frac{2 \tmp{u} + \frac{1}{10^{2}}}{2 "
-            r"\frac{1}{10^{2}}}}\right\rfloor - \frac{1}{10}\right)^{3}"
-        ),
-        interval="[-1, 1]",
-        summary=(
-            "The cube of a sawtooth on a rising line, with 101 triple roots and 100 jumps across 0 on a band about 1 "
-            "wide."
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    param_names = ()
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
@@ -58,3 +39,25 @@ class OliveiraTakahashi2021IllBehavedFunction12(Formula):
         FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-6.859000000000049),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class OliveiraTakahashi2021IllBehavedFunction12Presentation(
+    FormulaPresentation, formula=OliveiraTakahashi2021IllBehavedFunction12
+):
+    """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction12`."""
+
+    params = ()
+    location_in_publication = "Table 1, ill-behaved function 12"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = (
+        r"\left(202 \tmp{u} - 2 \left\lfloor{\frac{2 \tmp{u} + \frac{1}{10^{2}}}{2 "
+        r"\frac{1}{10^{2}}}}\right\rfloor - \frac{1}{10}\right)^{3}"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        "The cube of a sawtooth on a rising line, with 101 triple roots and 100 jumps across 0 on a band about 1 wide."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

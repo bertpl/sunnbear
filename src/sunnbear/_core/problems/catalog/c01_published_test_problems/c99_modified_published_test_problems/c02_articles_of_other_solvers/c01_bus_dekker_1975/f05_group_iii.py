@@ -3,15 +3,8 @@
 A change of formula f1.2.1.5 may need a matching change of this module.
 """
 
-from sunnbear._core.problems.core import (
-    Formula,
-    FormulaParam,
-    FormulaPresentation,
-    FormulaTestCase,
-    ParamRecipe,
-    ParamTable,
-    ShiftsXOrY,
-)
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
@@ -42,22 +35,7 @@ class ModifiedBusDekker1975GroupIii(Formula):
 
     number = (1, 99, 2, 1, 5)
     name = "Group III"
-    params = (FormulaParam("n", latex_symbol="n"),)
-    location_in_publication = "Group III"
-    presentation = FormulaPresentation(
-        definitions=((r"\tmp{u}", r"\x - 10 \c"),),
-        expression=r"\tmp{u}^{\param{n}} + 2^{-918} \, \tmp{u}",
-        interval="[-1, 10]",
-        summary="A function antisymmetric about its root, below 0.01 in magnitude within 0.83 of that root.",
-        notes=(
-            (
-                r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about "
-                r"$10^{-13}$ of its root, where $\tmp{u}^{\param{n}}$ underflows to 0 in float64 at "
-                r"$\param{n} = 25$."
-            ),
-        ),
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    param_names = ("n",)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -84,3 +62,25 @@ class ModifiedBusDekker1975GroupIii(Formula):
         FormulaTestCase.value(params={"n": 25.0}, x=2.3, c=0.275, expected=-2.1395027270670523e-09),
         FormulaTestCase.value(params={"n": 25.0}, x=1e-14, c=0.0, expected=4.512985939662074e-291, atol=0.0),
     )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ModifiedBusDekker1975GroupIiiPresentation(FormulaPresentation, formula=ModifiedBusDekker1975GroupIii):
+    """This class declares what a reader sees of `ModifiedBusDekker1975GroupIii`."""
+
+    params = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Group III"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{\param{n}} + 2^{-918} \, \tmp{u}"
+    interval = "[-1, 10]"
+    summary = "A function antisymmetric about its root, below 0.01 in magnitude within 0.83 of that root."
+    notes = (
+        (
+            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about "
+            r"$10^{-13}$ of its root, where $\tmp{u}^{\param{n}}$ underflows to 0 in float64 at "
+            r"$\param{n} = 25$."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
