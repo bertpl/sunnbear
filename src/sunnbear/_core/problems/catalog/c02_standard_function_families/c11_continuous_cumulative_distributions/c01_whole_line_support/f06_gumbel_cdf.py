@@ -91,7 +91,7 @@ class GumbelCDF(Formula):
 class GumbelCDFPresentation(FormulaPresentation, formula=GumbelCDF):
     """This class declares what a reader sees of `GumbelCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"e^{-e^{-\x}}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

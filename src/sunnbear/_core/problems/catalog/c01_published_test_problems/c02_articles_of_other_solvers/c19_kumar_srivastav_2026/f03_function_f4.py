@@ -47,7 +47,7 @@ class KumarSrivastav2026FunctionF4(Formula):
 class KumarSrivastav2026FunctionF4Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF4):
     """This class declares what a reader sees of `KumarSrivastav2026FunctionF4`."""
 
-    params = (ParamPresentation("x_star", latex_symbol="x^*"),)
+    param_presentations = (ParamPresentation("x_star", latex_symbol="x^*"),)
     location_in_publication = "Table 3, f4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"(\tmp{u} - \param{x_star})^3 + 0.05 (\tmp{u} - \param{x_star})"

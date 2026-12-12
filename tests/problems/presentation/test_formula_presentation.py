@@ -76,13 +76,23 @@ def test_a_formula_has_1_presentation(line_cls):
 #  Required declarations and parameters
 # ==================================================================================================
 def test_a_presentation_declares_each_required_text(line_cls):
-    """A presentation that leaves out a declaration of a complete presentation is rejected."""
+    """A presentation that leaves out `expression`, `interval`, `summary` or `effect_of_c` is rejected."""
     # --- arrange ----------------------
     class_attributes = {"expression": _LINE_EXPRESSION, "interval": _LINE_INTERVAL}
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"does not declare \['summary', 'effect_of_c'\]"):
         type("LinePresentation", (FormulaPresentation,), class_attributes, formula=line_cls)
+
+
+def test_required_declarations_are_the_class_attributes_without_a_default():
+    """`_REQUIRED_DECLARATIONS` names each class attribute of `FormulaPresentation` without a default, except
+    `formula_cls`."""
+    # --- arrange / act ----------------
+    without_default = {name for name in FormulaPresentation.__annotations__ if not hasattr(FormulaPresentation, name)}
+
+    # --- assert -----------------------
+    assert set(FormulaPresentation._REQUIRED_DECLARATIONS) == without_default - {"formula_cls"}
 
 
 @pytest.mark.parametrize(
@@ -94,9 +104,10 @@ def test_a_presentation_declares_each_required_text(line_cls):
     ],
 )
 def test_a_presentation_presents_each_parameter_in_order(line_cls, params):
-    """A presentation whose `params` are not its formula's parameters, in order, is rejected."""
+    """A presentation whose `param_presentations` are not its formula's parameters, in order, is rejected."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"presents the parameters .* declares \['m', 'b'\]"):
-        define_presentation(line_cls, params=params, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL)
+        define_presentation(line_cls, param_presentations=params, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL)
 
 
 @pytest.mark.parametrize(
@@ -114,7 +125,7 @@ def test_presentation_must_name_exactly_the_parameters(line_cls, expression, int
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
-        define_presentation(line_cls, params=params, expression=expression, interval=interval)
+        define_presentation(line_cls, param_presentations=params, expression=expression, interval=interval)
 
 
 # ==================================================================================================
@@ -134,6 +145,7 @@ def test_presentation_must_name_exactly_the_parameters(line_cls, expression, int
 )
 def test_invalid_definitions_are_rejected(line_cls, definitions, expression, message):
     """A presentation whose definitions do not define each name once, before its use, is rejected when it is defined."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         define_presentation(line_cls, definitions=definitions, expression=expression, interval=_LINE_INTERVAL)
 
@@ -148,6 +160,7 @@ def test_invalid_definitions_are_rejected(line_cls, definitions, expression, mes
 )
 def test_invalid_text_is_rejected(line_cls, texts, message):
     """A text for a reader that names an undefined name, or breaks sunnbear's LaTeX notation, is rejected."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         define_presentation(line_cls, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL, **texts)
 
@@ -160,7 +173,7 @@ def test_latex_with_symbols_and_with_values(line_cls):
     # --- arrange ----------------------
     presentation_cls = define_presentation(
         line_cls,
-        params=(ParamPresentation("m", latex_symbol=r"\mu"), ParamPresentation("b", latex_symbol="b")),
+        param_presentations=(ParamPresentation("m", latex_symbol=r"\mu"), ParamPresentation("b", latex_symbol="b")),
         definitions=((r"\tmp{u}", r"(1 - \param{m}) \x"),),
         expression=r"\tmp{u} - \c",
         interval=_LINE_INTERVAL,
@@ -230,7 +243,7 @@ def test_display_without_definitions():
     assert presentation.latex_with_values((0.4,)).display == r"f(\x, \c) = \x^3 - \prm{p1}{0.4} \x - \c"
 
 
-def test_render_with_symbols_renders_a_text_that_the_presentation_does_not_hold():
+def test_render_text_with_symbols_renders_a_text_that_the_presentation_does_not_hold():
     """A text for a reader, such as a recipe's summary, renders with the symbols of the formula's parameters."""
     # --- arrange ----------------------
     presentation = FormulaPresentationRegistry.presentation_of(ExampleCubic())
@@ -246,7 +259,9 @@ def test_param_descriptions_hold_the_rendered_meanings(line_cls):
         ParamPresentation("m", latex_symbol=r"\mu", meaning=r"The slope, at most $\param{b}$."),
         ParamPresentation("b", latex_symbol="b"),
     )
-    presentation = define_presentation(line_cls, params=params, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL)()
+    presentation = define_presentation(
+        line_cls, param_presentations=params, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL
+    )()
 
     # --- act / assert -----------------
     assert presentation.param_descriptions == (
@@ -263,7 +278,7 @@ def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condit
     # --- arrange ----------------------
     presentation = define_presentation(
         line_cls,
-        params=(
+        param_presentations=(
             ParamPresentation("m", latex_symbol="m", meaning="The slope."),
             ParamPresentation("b", latex_symbol="b"),
         ),

@@ -87,7 +87,7 @@ class InverseSine(Formula):
 class InverseSinePresentation(FormulaPresentation, formula=InverseSine):
     """This class declares what a reader sees of `InverseSine`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d",
             latex_symbol="d",

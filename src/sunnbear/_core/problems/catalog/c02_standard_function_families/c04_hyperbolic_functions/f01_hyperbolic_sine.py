@@ -73,7 +73,7 @@ class HyperbolicSine(Formula):
 class HyperbolicSinePresentation(FormulaPresentation, formula=HyperbolicSine):
     """This class declares what a reader sees of `HyperbolicSine`."""
 
-    params = (ParamPresentation("b", latex_symbol="b"),)
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
     expression = r"\sinh(\x - \c)"
     interval = r"[-\param{b}, \param{b}]"
     summary = (

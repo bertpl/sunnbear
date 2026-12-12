@@ -48,7 +48,7 @@ class GottliebThompson2010Test1(Formula):
 class GottliebThompson2010Test1Presentation(FormulaPresentation, formula=GottliebThompson2010Test1):
     """This class declares what a reader sees of `GottliebThompson2010Test1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, test 1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"3 \sin{\left(\tmp{u} \right)} - 2"

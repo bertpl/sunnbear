@@ -48,7 +48,7 @@ class LiEtAl2026AppendixD(Formula):
 class LiEtAl2026AppendixDPresentation(FormulaPresentation, formula=LiEtAl2026AppendixD):
     """This class declares what a reader sees of `LiEtAl2026AppendixD`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Appendix D"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{3} - 3 \tmp{u}^{2} + \tmp{u} + 1"

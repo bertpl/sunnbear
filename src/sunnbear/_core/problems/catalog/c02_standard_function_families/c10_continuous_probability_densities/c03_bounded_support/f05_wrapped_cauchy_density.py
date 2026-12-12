@@ -100,7 +100,7 @@ class WrappedCauchyDensity(Formula):
 class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauchyDensity):
     """This class declares what a reader sees of `WrappedCauchyDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "gamma",
             latex_symbol=r"\gamma",

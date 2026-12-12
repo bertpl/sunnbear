@@ -49,7 +49,7 @@ class RootsJl2026FunctionF8(Formula):
 class RootsJl2026FunctionF8Presentation(FormulaPresentation, formula=RootsJl2026FunctionF8):
     """This class declares what a reader sees of `RootsJl2026FunctionF8`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "runbenchmarks.jl, f8"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{- \tmp{u}^{2} + \tmp{u} + 2} - \cos{\left(\tmp{u} \right)} + \tmp{u}^{3} + 1"

@@ -50,7 +50,7 @@ class Gsl2024FunctionFunc2(Formula):
 class Gsl2024FunctionFunc2Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc2):
     """This class declares what a reader sees of `Gsl2024FunctionFunc2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "test_funcs.c, func2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sqrt{\left|{\tmp{u}}\right|} \operatorname{sign}{\left(\tmp{u} \right)}"

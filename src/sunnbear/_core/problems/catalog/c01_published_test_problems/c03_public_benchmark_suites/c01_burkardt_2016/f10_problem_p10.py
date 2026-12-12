@@ -61,7 +61,7 @@ class Burkardt2016ProblemP10(Formula):
 class Burkardt2016ProblemP10Presentation(FormulaPresentation, formula=Burkardt2016ProblemP10):
     """This class declares what a reader sees of `Burkardt2016ProblemP10`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

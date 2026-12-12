@@ -59,7 +59,7 @@ class TomovGanchovski2026Equation25(Formula):
 class TomovGanchovski2026Equation25Presentation(FormulaPresentation, formula=TomovGanchovski2026Equation25):
     """This class declares what a reader sees of `TomovGanchovski2026Equation25`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

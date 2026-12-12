@@ -46,7 +46,7 @@ class BadrAlmotairiElGhamry2021ProblemP7(Formula):
 class BadrAlmotairiElGhamry2021ProblemP7Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP7):
     """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP7`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, P7"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} e^{\tmp{u}} - 7"

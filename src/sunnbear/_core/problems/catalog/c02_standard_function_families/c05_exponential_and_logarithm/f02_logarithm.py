@@ -81,7 +81,7 @@ class Logarithm(Formula):
 class LogarithmPresentation(FormulaPresentation, formula=Logarithm):
     """This class declares what a reader sees of `Logarithm`."""
 
-    params = (ParamPresentation("d", latex_symbol="d"),)
+    param_presentations = (ParamPresentation("d", latex_symbol="d"),)
     expression = r"\frac{2 \ln(\x)}{\ln(1 / \param{d})} + 1 + \c"
     interval = r"[\param{d}, 1]"
     summary = (

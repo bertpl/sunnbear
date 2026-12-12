@@ -54,7 +54,7 @@ class Norton1985Function5(Formula):
 class Norton1985Function5Presentation(FormulaPresentation, formula=Norton1985Function5):
     """This class declares what a reader sees of `Norton1985Function5`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Section 4, function 5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(1 + \left(1 - \param{n}\right)^{4}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{4}"

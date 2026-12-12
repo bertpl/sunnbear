@@ -50,7 +50,7 @@ class Ganchovski2026FunctionF101(Formula):
 class Ganchovski2026FunctionF101Presentation(FormulaPresentation, formula=Ganchovski2026FunctionF101):
     """This class declares what a reader sees of `Ganchovski2026FunctionF101`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "f101"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

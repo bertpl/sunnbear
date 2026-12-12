@@ -49,7 +49,7 @@ class BusDekker1975Function4(Formula):
 class BusDekker1975Function4Presentation(FormulaPresentation, formula=BusDekker1975Function4):
     """This class declares what a reader sees of `BusDekker1975Function4`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Group I, function 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} - \left(1 - \tmp{u}\right)^{\param{n}}"

@@ -46,7 +46,7 @@ class RootsJl2026FunctionF2(Formula):
 class RootsJl2026FunctionF2Presentation(FormulaPresentation, formula=RootsJl2026FunctionF2):
     """This class declares what a reader sees of `RootsJl2026FunctionF2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "runbenchmarks.jl, f2"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{5} - \tmp{u} - 1"

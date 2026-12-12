@@ -59,7 +59,7 @@ class ModifiedEpperson2013Figure33(Formula):
 class ModifiedEpperson2013Figure33Presentation(FormulaPresentation, formula=ModifiedEpperson2013Figure33):
     """This class declares what a reader sees of `ModifiedEpperson2013Figure33`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3.2 (p. 99), Fig. 3.3"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

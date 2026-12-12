@@ -72,7 +72,7 @@ class InverseHyperbolicSine(Formula):
 class InverseHyperbolicSinePresentation(FormulaPresentation, formula=InverseHyperbolicSine):
     """This class declares what a reader sees of `InverseHyperbolicSine`."""
 
-    params = (ParamPresentation("b", latex_symbol="b"),)
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
     expression = r"\frac{\operatorname{arsinh}(\x)}{\operatorname{arsinh}(\param{b})} + \c"
     interval = r"[-\param{b}, \param{b}]"
     summary = "The inverse hyperbolic sine, close to a signed logarithm on a wide interval."

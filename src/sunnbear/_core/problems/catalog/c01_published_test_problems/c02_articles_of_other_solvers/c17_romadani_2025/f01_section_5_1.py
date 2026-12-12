@@ -46,7 +46,7 @@ class Romadani2025Section51(Formula):
 class Romadani2025Section51Presentation(FormulaPresentation, formula=Romadani2025Section51):
     """This class declares what a reader sees of `Romadani2025Section51`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 5.1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{7} - 2 \tmp{u}^{6} + 4 \tmp{u}^{5} - 1"

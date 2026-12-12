@@ -55,7 +55,7 @@ class Ridders1979Function2(Formula):
 class Ridders1979Function2Presentation(FormulaPresentation, formula=Ridders1979Function2):
     """This class declares what a reader sees of `Ridders1979Function2`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

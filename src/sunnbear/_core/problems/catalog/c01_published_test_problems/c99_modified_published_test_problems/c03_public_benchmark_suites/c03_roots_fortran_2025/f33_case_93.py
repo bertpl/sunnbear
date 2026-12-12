@@ -51,7 +51,7 @@ class ModifiedRootsFortran2025Case93(Formula):
 class ModifiedRootsFortran2025Case93Presentation(FormulaPresentation, formula=ModifiedRootsFortran2025Case93):
     """This class declares what a reader sees of `ModifiedRootsFortran2025Case93`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "root_tests.f90, case 93–94"
     expression = r"\left(\x - 10\right) \x + 23 - \x^{0.4} + \c"
     interval = "[0, 6]"

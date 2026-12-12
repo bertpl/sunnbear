@@ -69,7 +69,7 @@ class LiEtAl2026Example3(Formula):
 class LiEtAl2026Example3Presentation(FormulaPresentation, formula=LiEtAl2026Example3):
     """This class declares what a reader sees of `LiEtAl2026Example3`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "p",
             latex_symbol="p",

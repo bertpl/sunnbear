@@ -117,7 +117,7 @@ class ModifiedBradie2006Section21Page67(Formula):
 class ModifiedBradie2006Section21Page67Presentation(FormulaPresentation, formula=ModifiedBradie2006Section21Page67):
     """This class declares what a reader sees of `ModifiedBradie2006Section21Page67`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("P", latex_symbol="P", meaning="The initial investment."),
         ParamPresentation("d", latex_symbol="d", meaning="The deposit at the end of each month."),
         ParamPresentation("A", latex_symbol="A", meaning="The target balance after 3 years."),

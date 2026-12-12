@@ -57,7 +57,7 @@ class SuliMayers2003Exercise12(Formula):
 class SuliMayers2003Exercise12Presentation(FormulaPresentation, formula=SuliMayers2003Exercise12):
     """This class declares what a reader sees of `SuliMayers2003Exercise12`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 1.2"
     definitions = (
         (r"\tmp{u}", r"\x - \c"),

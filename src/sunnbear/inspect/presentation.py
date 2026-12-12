@@ -1,7 +1,7 @@
 r"""This module re-exports the classes that declare what a reader sees of a formula.
 
-A formula needs no presentation to build test problems and to be benchmarked. A consumer that shows formulas to a
-reader, such as a website, reads a formula's presentation.
+A formula needs no presentation to build test problems and to be benchmarked. Only a consumer that shows formulas to
+a reader, such as a website, needs a formula's presentation.
 
 - `FormulaPresentation` is the base class of a formula's presentation: a subclass names its formula, as in
   ``class OddPowerPresentation(FormulaPresentation, formula=OddPower)``, and declares the formula's math in LaTeX, its

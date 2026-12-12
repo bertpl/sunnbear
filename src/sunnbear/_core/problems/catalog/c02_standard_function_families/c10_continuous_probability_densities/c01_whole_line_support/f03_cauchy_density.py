@@ -70,7 +70,7 @@ class CauchyDensity(Formula):
 class CauchyDensityPresentation(FormulaPresentation, formula=CauchyDensity):
     """This class declares what a reader sees of `CauchyDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"\frac{1}{1 + \x^2}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

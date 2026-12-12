@@ -50,7 +50,7 @@ class Epperson2013Exercise312D(Formula):
 class Epperson2013Exercise312DPresentation(FormulaPresentation, formula=Epperson2013Exercise312D):
     """This class declares what a reader sees of `Epperson2013Exercise312D`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = (
         "Exercises 3.1-2(d), 3.1-3(d), 3.2-5(a), 3.3-3(f); Examples 3.10, 3.12, 3.20; Exercises 4.4-3, 4.4-4"
     )

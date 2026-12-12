@@ -76,7 +76,7 @@ class CauchyCDF(Formula):
 class CauchyCDFPresentation(FormulaPresentation, formula=CauchyCDF):
     """This class declares what a reader sees of `CauchyCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"\frac{1}{2} + \frac{1}{\pi} \arctan(\x)"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

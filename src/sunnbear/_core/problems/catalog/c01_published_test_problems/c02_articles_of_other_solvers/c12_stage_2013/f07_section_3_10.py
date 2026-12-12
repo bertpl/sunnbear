@@ -47,7 +47,7 @@ class Stage2013Section310(Formula):
 class Stage2013Section310Presentation(FormulaPresentation, formula=Stage2013Section310):
     """This class declares what a reader sees of `Stage2013Section310`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3.10"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\left(\tmp{u} - \frac{7}{9}\right)^{3} + 0.001 \left(\tmp{u} - \frac{7}{9}\right)"

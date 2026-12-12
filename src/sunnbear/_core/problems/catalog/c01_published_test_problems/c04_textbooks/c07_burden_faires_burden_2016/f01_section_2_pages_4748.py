@@ -63,7 +63,7 @@ class BurdenFairesBurden2016Section2Pages4748Presentation(
 ):
     """This class declares what a reader sees of `BurdenFairesBurden2016Section2Pages4748`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§2 (pp. 47–48); Exercise 2.3-22"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

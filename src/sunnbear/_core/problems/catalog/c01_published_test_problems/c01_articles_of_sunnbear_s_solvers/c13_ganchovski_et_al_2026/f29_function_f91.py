@@ -46,7 +46,7 @@ class GanchovskiEtAl2026FunctionF91(Formula):
 class GanchovskiEtAl2026FunctionF91Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF91):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF91`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f91"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} \sin{\left(\frac{1}{\tmp{u}} \right)} - 0.1 - 0.01"

@@ -62,7 +62,7 @@ class IsmuniyartoPinheiroSokhna2025Section3Presentation(
 ):
     """This class declares what a reader sees of `IsmuniyartoPinheiroSokhna2025Section3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

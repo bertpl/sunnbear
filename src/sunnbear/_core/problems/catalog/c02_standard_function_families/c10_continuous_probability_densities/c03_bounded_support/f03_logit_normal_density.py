@@ -135,7 +135,7 @@ class LogitNormalDensity(Formula):
 class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDensity):
     """This class declares what a reader sees of `LogitNormalDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "mu",
             latex_symbol=r"\mu",

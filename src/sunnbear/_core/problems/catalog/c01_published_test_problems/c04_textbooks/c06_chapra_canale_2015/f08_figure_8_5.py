@@ -64,7 +64,9 @@ class ChapraCanale2015Figure85(Formula):
 class ChapraCanale2015Figure85Presentation(FormulaPresentation, formula=ChapraCanale2015Figure85):
     """This class declares what a reader sees of `ChapraCanale2015Figure85`."""
 
-    params = (ParamPresentation("eps", latex_symbol=r"\varepsilon", meaning="The roughness of the pipe's wall, in m."),)
+    param_presentations = (
+        ParamPresentation("eps", latex_symbol=r"\varepsilon", meaning="The roughness of the pipe's wall, in m."),
+    )
     location_in_publication = "§8.4, Eq. (8.21), Fig. 8.5; Prob. 8.13"
     definitions = (
         (r"\tmp{u}", r"\x - 0.1 \c"),

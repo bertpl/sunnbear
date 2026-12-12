@@ -121,7 +121,7 @@ class ChiSquaredCDF(Formula):
 class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
     """This class declares what a reader sees of `ChiSquaredCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu",
             latex_symbol=r"\nu",

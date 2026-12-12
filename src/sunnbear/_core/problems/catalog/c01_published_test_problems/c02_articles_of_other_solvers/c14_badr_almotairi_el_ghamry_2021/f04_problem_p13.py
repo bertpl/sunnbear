@@ -46,7 +46,7 @@ class BadrAlmotairiElGhamry2021ProblemP13(Formula):
 class BadrAlmotairiElGhamry2021ProblemP13Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP13):
     """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP13`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, P13"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\tmp{u} \right)} \sinh{\left(\tmp{u} \right)} + 1"

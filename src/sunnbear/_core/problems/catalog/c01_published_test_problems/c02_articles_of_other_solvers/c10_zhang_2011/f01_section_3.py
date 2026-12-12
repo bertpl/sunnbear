@@ -48,7 +48,7 @@ class Zhang2011Section3(Formula):
 class Zhang2011Section3Presentation(FormulaPresentation, formula=Zhang2011Section3):
     """This class declares what a reader sees of `Zhang2011Section3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 3"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}^{3}"

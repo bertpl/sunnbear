@@ -87,7 +87,7 @@ class Gao2026Function7(Formula):
 class Gao2026Function7Presentation(FormulaPresentation, formula=Gao2026Function7):
     """This class declares what a reader sees of `Gao2026Function7`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

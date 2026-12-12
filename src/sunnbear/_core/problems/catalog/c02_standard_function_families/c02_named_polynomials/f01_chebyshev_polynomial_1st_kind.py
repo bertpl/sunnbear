@@ -82,7 +82,7 @@ class ChebyshevFirstKindPolynomial(Formula):
 class ChebyshevFirstKindPolynomialPresentation(FormulaPresentation, formula=ChebyshevFirstKindPolynomial):
     """This class declares what a reader sees of `ChebyshevFirstKindPolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     expression = r"\cos(\param{n} \arccos(\x)) + \c"
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{\pi}{\param{n}}\right), 1\right]")
     summary = (

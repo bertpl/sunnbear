@@ -97,7 +97,7 @@ class SignedReciprocalPower(Formula):
 class SignedReciprocalPowerPresentation(FormulaPresentation, formula=SignedReciprocalPower):
     """This class declares what a reader sees of `SignedReciprocalPower`."""
 
-    params = (ParamPresentation("p", latex_symbol="p"),)
+    param_presentations = (ParamPresentation("p", latex_symbol="p"),)
     definitions = ((r"\tmp{z}", r"\x - \frac{\c}{1 + \param{p}}"),)
     expression = (
         r"\begin{cases} "

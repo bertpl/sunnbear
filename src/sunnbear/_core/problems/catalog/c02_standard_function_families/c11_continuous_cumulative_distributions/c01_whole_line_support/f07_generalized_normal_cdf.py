@@ -104,7 +104,7 @@ class GeneralizedNormalCDF(Formula):
 class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedNormalCDF):
     """This class declares what a reader sees of `GeneralizedNormalCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "beta",
             latex_symbol=r"\beta",

@@ -85,7 +85,7 @@ class HyperbolicCosine(Formula):
 class HyperbolicCosinePresentation(FormulaPresentation, formula=HyperbolicCosine):
     """This class declares what a reader sees of `HyperbolicCosine`."""
 
-    params = (ParamPresentation("b", latex_symbol="b"),)
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
     definitions = (
         (r"\tmp{u}", r"\x - \c"),
         (r"\tmp{v}", r"\frac{\param{b}}{2}"),

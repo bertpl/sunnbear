@@ -59,7 +59,7 @@ class Brent1973Equation41(Formula):
 class Brent1973Equation41Presentation(FormulaPresentation, formula=Brent1973Equation41):
     """This class declares what a reader sees of `Brent1973Equation41`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 4, Eq. (4.1)"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

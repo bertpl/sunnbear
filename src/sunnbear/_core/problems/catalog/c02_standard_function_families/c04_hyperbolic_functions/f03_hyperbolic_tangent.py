@@ -127,7 +127,7 @@ class HyperbolicTangent(Formula):
 class HyperbolicTangentPresentation(FormulaPresentation, formula=HyperbolicTangent):
     """This class declares what a reader sees of `HyperbolicTangent`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation(
             "d", latex_symbol="d", meaning=r"The height of $\tanh$ above its lower asymptote, $-1$, at the root."

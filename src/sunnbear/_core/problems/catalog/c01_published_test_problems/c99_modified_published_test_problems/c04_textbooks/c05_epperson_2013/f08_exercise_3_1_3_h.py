@@ -58,7 +58,7 @@ class ModifiedEpperson2013Exercise313H(Formula):
 class ModifiedEpperson2013Exercise313HPresentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise313H):
     """This class declares what a reader sees of `ModifiedEpperson2013Exercise313H`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercises 3.1-3(h), 3.2-5(e), 3.3-3(g)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} - \sin{\left(\tmp{u} \right)}"

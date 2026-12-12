@@ -48,7 +48,7 @@ class GorgeyEtAl2025Equation4(Formula):
 class GorgeyEtAl2025Equation4Presentation(FormulaPresentation, formula=GorgeyEtAl2025Equation4):
     """This class declares what a reader sees of `GorgeyEtAl2025Equation4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Equation 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - 1"

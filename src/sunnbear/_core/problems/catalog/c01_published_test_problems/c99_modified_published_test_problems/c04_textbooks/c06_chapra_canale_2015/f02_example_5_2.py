@@ -83,7 +83,7 @@ class ModifiedChapraCanale2015Example52(Formula):
 class ModifiedChapraCanale2015Example52Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Example52):
     """This class declares what a reader sees of `ModifiedChapraCanale2015Example52`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

@@ -66,7 +66,7 @@ class ModifiedGanchovskiEtAl2026FunctionF81Presentation(
 ):
     """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF81`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f81"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

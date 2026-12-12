@@ -72,7 +72,7 @@ class SignedPower2(Formula):
 class SignedPower2Presentation(FormulaPresentation, formula=SignedPower2):
     """This class declares what a reader sees of `SignedPower2`."""
 
-    params = (ParamPresentation("p", latex_symbol="p"),)
+    param_presentations = (ParamPresentation("p", latex_symbol="p"),)
     expression = r"\operatorname{sgn}(\x) \, |\x|^{\param{p}} + \c"
     interval = "[-1, 1]"
     summary = (

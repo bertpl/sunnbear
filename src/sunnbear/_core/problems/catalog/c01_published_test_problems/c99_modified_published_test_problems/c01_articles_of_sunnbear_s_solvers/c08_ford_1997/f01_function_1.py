@@ -58,7 +58,7 @@ class ModifiedFord1997Function1(Formula):
 class ModifiedFord1997Function1Presentation(FormulaPresentation, formula=ModifiedFord1997Function1):
     """This class declares what a reader sees of `ModifiedFord1997Function1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section “Numerical Tests”, function 1"
     definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(200/0.004)}"),)
     expression = r"\sin{\left(\frac{0.01}{\tmp{u}} \right)} - 0.01"

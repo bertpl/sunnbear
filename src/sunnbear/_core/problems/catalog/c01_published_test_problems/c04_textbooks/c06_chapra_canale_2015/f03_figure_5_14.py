@@ -66,7 +66,7 @@ class ChapraCanale2015Figure514(Formula):
 class ChapraCanale2015Figure514Presentation(FormulaPresentation, formula=ChapraCanale2015Figure514):
     """This class declares what a reader sees of `ChapraCanale2015Figure514`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

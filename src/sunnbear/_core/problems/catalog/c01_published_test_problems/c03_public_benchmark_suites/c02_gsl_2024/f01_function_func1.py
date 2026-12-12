@@ -46,7 +46,7 @@ class Gsl2024FunctionFunc1(Formula):
 class Gsl2024FunctionFunc1Presentation(FormulaPresentation, formula=Gsl2024FunctionFunc1):
     """This class declares what a reader sees of `Gsl2024FunctionFunc1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "test_funcs.c, func1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{20} - 1"

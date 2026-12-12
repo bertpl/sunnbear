@@ -130,7 +130,7 @@ class ButterworthFilterGain(Formula):
 class ButterworthFilterGainPresentation(FormulaPresentation, formula=ButterworthFilterGain):
     """This class declares what a reader sees of `ButterworthFilterGain`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
         ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's plateaus 1 and 0."),
     )

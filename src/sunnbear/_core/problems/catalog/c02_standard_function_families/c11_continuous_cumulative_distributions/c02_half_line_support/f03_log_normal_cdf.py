@@ -115,7 +115,7 @@ class LogNormalCDF(Formula):
 class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
     """This class declares what a reader sees of `LogNormalCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "sigma",
             latex_symbol=r"\sigma",

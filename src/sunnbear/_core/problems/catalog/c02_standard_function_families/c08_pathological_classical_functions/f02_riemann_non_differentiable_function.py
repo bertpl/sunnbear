@@ -117,7 +117,7 @@ class RiemannNonDifferentiableFunction(Formula):
 class RiemannNonDifferentiableFunctionPresentation(FormulaPresentation, formula=RiemannNonDifferentiableFunction):
     """This class declares what a reader sees of `RiemannNonDifferentiableFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
         ParamPresentation("d", latex_symbol="d", meaning="The level that the function subtracts from the sum."),
     )

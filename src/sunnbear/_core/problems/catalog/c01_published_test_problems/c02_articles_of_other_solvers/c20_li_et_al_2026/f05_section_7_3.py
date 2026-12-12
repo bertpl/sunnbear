@@ -51,7 +51,7 @@ class LiEtAl2026Section73(Formula):
 class LiEtAl2026Section73Presentation(FormulaPresentation, formula=LiEtAl2026Section73):
     """This class declares what a reader sees of `LiEtAl2026Section73`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 7.3"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"- 0.5 \tmp{u} - 2 \sin{\left(\tmp{u} \right)} + 1"

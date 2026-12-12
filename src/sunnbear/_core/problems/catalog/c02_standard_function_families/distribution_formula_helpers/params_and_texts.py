@@ -2,12 +2,12 @@
 
 from sunnbear._core.problems.presentation import ParamPresentation
 
-# These are the names of the last 3 parameters of every density and CDF formula: the root and the 2 distances from the
-# root to the bounds. They follow the distribution's shape parameters.
+# `ROOT_AND_DISTANCE_PARAM_NAMES` names the last 3 parameters of every density and CDF formula: the root and the 2
+# distances from the root to the bounds. In the parameter tuple, they come after the distribution's shape parameters.
 ROOT_AND_DISTANCE_PARAM_NAMES = ("r", "d1", "d2")
 
-# This is what a reader sees of the parameters `ROOT_AND_DISTANCE_PARAM_NAMES`, for a density or CDF formula whose
-# interval is `interval_around_root`.
+# `ROOT_AND_DISTANCE_PARAM_PRESENTATIONS` presents the parameters `ROOT_AND_DISTANCE_PARAM_NAMES` to a reader, for a
+# density or CDF formula whose interval is `interval_around_root`.
 ROOT_AND_DISTANCE_PARAM_PRESENTATIONS = (
     ParamPresentation(
         "r", latex_symbol="r", meaning=r"The location of the root on the distribution's own x-axis, at $\c = 0$."

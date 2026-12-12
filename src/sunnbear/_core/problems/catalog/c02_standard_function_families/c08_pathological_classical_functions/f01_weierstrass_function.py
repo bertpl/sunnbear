@@ -122,7 +122,7 @@ class WeierstrassFunction(Formula):
 class WeierstrassFunctionPresentation(FormulaPresentation, formula=WeierstrassFunction):
     """This class declares what a reader sees of `WeierstrassFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
         ParamPresentation(
             "alpha",

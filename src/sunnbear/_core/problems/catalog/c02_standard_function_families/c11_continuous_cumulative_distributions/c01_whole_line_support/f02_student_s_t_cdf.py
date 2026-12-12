@@ -86,7 +86,7 @@ class StudentsTCDF(Formula):
 class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
     """This class declares what a reader sees of `StudentsTCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
         ),

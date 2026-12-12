@@ -180,7 +180,7 @@ class ModifiedAlefeldPotraShi1993Problem2(Formula):
 class ModifiedAlefeldPotraShi1993Problem2Presentation(FormulaPresentation, formula=ModifiedAlefeldPotraShi1993Problem2):
     """This class declares what a reader sees of `ModifiedAlefeldPotraShi1993Problem2`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

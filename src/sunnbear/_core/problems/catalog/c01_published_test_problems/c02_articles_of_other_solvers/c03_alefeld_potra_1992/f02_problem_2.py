@@ -47,7 +47,7 @@ class AlefeldPotra1992Problem2(Formula):
 class AlefeldPotra1992Problem2Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem2):
     """This class declares what a reader sees of `AlefeldPotra1992Problem2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, problem 2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

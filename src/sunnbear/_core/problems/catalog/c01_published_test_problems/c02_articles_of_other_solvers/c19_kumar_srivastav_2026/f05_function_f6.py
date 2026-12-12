@@ -48,7 +48,7 @@ class KumarSrivastav2026FunctionF6(Formula):
 class KumarSrivastav2026FunctionF6Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF6):
     """This class declares what a reader sees of `KumarSrivastav2026FunctionF6`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 3, f6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\tmp{u} \right)} - 0.3"

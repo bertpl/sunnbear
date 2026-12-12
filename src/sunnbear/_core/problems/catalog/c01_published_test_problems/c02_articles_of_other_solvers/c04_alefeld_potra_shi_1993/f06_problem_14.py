@@ -127,7 +127,7 @@ class AlefeldPotraShi1993Problem14(Formula):
 class AlefeldPotraShi1993Problem14Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem14):
     """This class declares what a reader sees of `AlefeldPotraShi1993Problem14`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Table 5.1, problem 14"
     definitions = ((r"\tmp{u}", r"\x - 10^{4} \c"),)
     expression = (

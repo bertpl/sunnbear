@@ -59,7 +59,7 @@ class ModifiedEllithy2026Problem20(Formula):
 class ModifiedEllithy2026Problem20Presentation(FormulaPresentation, formula=ModifiedEllithy2026Problem20):
     """This class declares what a reader sees of `ModifiedEllithy2026Problem20`."""
 
-    params = (ParamPresentation("k", latex_symbol="k"),)
+    param_presentations = (ParamPresentation("k", latex_symbol="k"),)
     location_in_publication = "dataset.json, problems 20 and 39"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{\tmp{u}^{2}} - e^{\param{k} \tmp{u}}"

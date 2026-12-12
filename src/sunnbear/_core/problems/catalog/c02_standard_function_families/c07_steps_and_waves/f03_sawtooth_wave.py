@@ -81,7 +81,7 @@ class SawtoothWave(Formula):
 class SawtoothWavePresentation(FormulaPresentation, formula=SawtoothWave):
     """This class declares what a reader sees of `SawtoothWave`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning=r"The number of teeth on each side of the root at $\x = \c$."),
     )
     definitions = ((r"\tmp{u}", r"\x - \c"),)

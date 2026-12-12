@@ -46,7 +46,7 @@ class GottliebThompson2010Test7(Formula):
 class GottliebThompson2010Test7Presentation(FormulaPresentation, formula=GottliebThompson2010Test7):
     """This class declares what a reader sees of `GottliebThompson2010Test7`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, test 7"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\frac{1}{\tmp{u}} - 1"

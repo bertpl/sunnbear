@@ -113,7 +113,7 @@ class IrwinHallCDF(Formula):
 class IrwinHallCDFPresentation(FormulaPresentation, formula=IrwinHallCDF):
     """This class declares what a reader sees of `IrwinHallCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n",
             latex_symbol="n",

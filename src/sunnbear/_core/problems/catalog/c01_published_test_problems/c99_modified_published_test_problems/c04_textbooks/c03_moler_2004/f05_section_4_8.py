@@ -59,7 +59,7 @@ class ModifiedMoler2004Section48(Formula):
 class ModifiedMoler2004Section48Presentation(FormulaPresentation, formula=ModifiedMoler2004Section48):
     """This class declares what a reader sees of `ModifiedMoler2004Section48`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§4.7, §4.8; Exercises 4.7, 4.10(a)"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"J_{0}\left(\tmp{u}\right)"

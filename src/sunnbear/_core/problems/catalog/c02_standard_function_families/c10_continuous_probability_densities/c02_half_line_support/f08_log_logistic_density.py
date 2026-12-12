@@ -118,7 +118,7 @@ class LogLogisticDensity(Formula):
 class LogLogisticDensityPresentation(FormulaPresentation, formula=LogLogisticDensity):
     """This class declares what a reader sees of `LogLogisticDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "beta",
             latex_symbol=r"\beta",

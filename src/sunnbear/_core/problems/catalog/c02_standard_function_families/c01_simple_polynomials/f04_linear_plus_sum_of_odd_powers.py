@@ -66,7 +66,7 @@ class LinearPlusSumOfOddPowers(Formula):
 class LinearPlusSumOfOddPowersPresentation(FormulaPresentation, formula=LinearPlusSumOfOddPowers):
     """This class declares what a reader sees of `LinearPlusSumOfOddPowers`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("m", latex_symbol="m", meaning=r"The slope at $\x = 0$."),
     )

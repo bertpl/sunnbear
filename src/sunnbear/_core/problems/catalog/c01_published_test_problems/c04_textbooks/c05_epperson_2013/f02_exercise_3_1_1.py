@@ -64,7 +64,7 @@ class Epperson2013Exercise311(Formula):
 class Epperson2013Exercise311Presentation(FormulaPresentation, formula=Epperson2013Exercise311):
     """This class declares what a reader sees of `Epperson2013Exercise311`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("k", latex_symbol="k"),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

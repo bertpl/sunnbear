@@ -48,7 +48,7 @@ class Borchers2026FunctionF9(Formula):
 class Borchers2026FunctionF9Presentation(FormulaPresentation, formula=Borchers2026FunctionF9):
     """This class declares what a reader sees of `Borchers2026FunctionF9`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§5.6, f9"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tan{\left(\tmp{u} \right)} - \tmp{u} - 0.0463025"

@@ -56,7 +56,7 @@ class Norton1985Function6(Formula):
 class Norton1985Function6Presentation(FormulaPresentation, formula=Norton1985Function6):
     """This class declares what a reader sees of `Norton1985Function6`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Section 4, function 6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 1\right) e^{- \param{n} \tmp{u}} + \tmp{u}^{\param{n}}"

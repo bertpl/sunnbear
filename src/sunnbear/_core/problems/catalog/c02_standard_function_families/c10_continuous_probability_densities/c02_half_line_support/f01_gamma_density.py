@@ -110,7 +110,7 @@ class GammaDensity(Formula):
 class GammaDensityPresentation(FormulaPresentation, formula=GammaDensity):
     """This class declares what a reader sees of `GammaDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "k",
             latex_symbol="k",

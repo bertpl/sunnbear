@@ -48,7 +48,7 @@ class ChenLi2007Example1(Formula):
 class ChenLi2007Example1Presentation(FormulaPresentation, formula=ChenLi2007Example1):
     """This class declares what a reader sees of `ChenLi2007Example1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Example 1"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\ln{\left(\tmp{u} \right)}"

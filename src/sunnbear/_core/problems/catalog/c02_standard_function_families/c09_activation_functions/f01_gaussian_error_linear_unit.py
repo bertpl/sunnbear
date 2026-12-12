@@ -93,7 +93,7 @@ class GaussianErrorLinearUnit(Formula):
 class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianErrorLinearUnit):
     """This class declares what a reader sees of `GaussianErrorLinearUnit`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "x0", latex_symbol="x_0", meaning="The location of the origin of GELU, relative to the root."
         ),

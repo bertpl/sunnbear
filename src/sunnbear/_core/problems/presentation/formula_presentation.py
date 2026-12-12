@@ -19,18 +19,24 @@ from .registry import FormulaPresentationRegistry
 class FormulaPresentation:
     r"""`FormulaPresentation` declares what a reader sees of 1 formula, and renders it.
 
-    A subclass declares the presentation of the formula that it names. Defining the subclass registers an instance of
+    A subclass names its formula with the class keyword ``formula``, and declares that formula's presentation.
+    Defining the subclass registers an instance of
     it with `FormulaPresentationRegistry`, whose `presentation_of` returns that instance for the formula::
 
         class OddPowerPresentation(FormulaPresentation, formula=OddPower):
-            params = (ParamPresentation("p", latex_symbol="p"),)
+            param_presentations = (ParamPresentation("p", latex_symbol="p"),)
             expression = r"\x^{\param{p}} - \c"
             interval = "[-2, 2]"
             summary = "An odd power, with 1 root."
             effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
 
-    A presentation is complete: a subclass declares `params`, for a formula with parameters, and `expression`,
-    `interval`, `summary` and `effect_of_c`. The other class attributes are optional.
+    A subclass must declare each of these class attributes, and the others are optional:
+
+    - `param_presentations`, for a formula with parameters;
+    - `expression`;
+    - `interval`;
+    - `summary`;
+    - `effect_of_c`.
 
     An expression that uses temporary variables or intermediate functions lists them in `definitions`.
     `FormulaLatex.display` joins the definitions and the expression into 1 aligned display, so no text contains the
@@ -45,7 +51,8 @@ class FormulaPresentation:
 
     Class attributes:
         formula_cls: The class of the presented formula, taken from the class keyword ``formula``.
-        params: What a reader sees of each parameter (`ParamPresentation`), 1 per parameter of the formula, in the
+        param_presentations: What a reader sees of each parameter (`ParamPresentation`), 1 per parameter of the
+            formula, in the
             order of `Formula.param_names`. Empty for a formula without parameters.
         expression: The right side of ``f(x, c) = …``, as the formula's code computes it, including the conditions
             under which the code returns a fixed value. It may span several lines, such as a ``cases`` environment.
@@ -77,8 +84,7 @@ class FormulaPresentation:
               - no value at a bound;
               - no position inside or outside the interval for a feature other than an odd-order root or pole, such
                 as an extremum, because ``c`` can move that feature across a bound.
-        effect_of_c: How the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`. The catalog's
-            tests check it by evaluating the formula, which they cannot do for an `OtherEffectOfC`.
+        effect_of_c: How the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`.
         definitions: The temporary variables and intermediate functions that the expression uses, in order, each as a
             pair of its left side and its right side, such as ``(r"\tmp{u}", r"\x - \c")`` or
             ``(r"\fn{g}(\x)", r"\sinh \x")``. A left side defines exactly 1 name, with 1 ``\tmp{…}`` or ``\fn{…}``
@@ -95,7 +101,7 @@ class FormulaPresentation:
     """
 
     formula_cls: ClassVar[type[Formula]]
-    params: ClassVar[tuple[ParamPresentation, ...]] = ()
+    param_presentations: ClassVar[tuple[ParamPresentation, ...]] = ()
     expression: ClassVar[str]
     interval: ClassVar[str]
     summary: ClassVar[str]
@@ -112,13 +118,13 @@ class FormulaPresentation:
 
         Args:
             formula: The class of the formula that the subclass presents.
-            **kwargs: The other class keywords, which go to the next class in line.
+            **kwargs: The other class keywords, which are passed on to `super().__init_subclass__`.
 
         Raises:
             ValueError: If any of these holds:
 
                 - the subclass leaves out a required declaration;
-                - `params` does not hold 1 `ParamPresentation` per parameter of the formula, in order;
+                - `param_presentations` does not hold 1 `ParamPresentation` per parameter of the formula, in order;
                 - a text breaks sunnbear's LaTeX notation (`LatexTemplate`);
                 - a left side of `definitions` does not define exactly 1 name, or a name is defined twice, used before
                   its definition, or defined and never used;
@@ -181,13 +187,13 @@ class FormulaPresentation:
             ValueError: If `text` breaks sunnbear's LaTeX notation (`LatexTemplate`), or names a parameter that the
                 formula does not declare.
         """
-        return LatexTemplate(text).substitute({param.name: param.latex_symbol for param in self.params})
+        return LatexTemplate(text).substitute({param.name: param.latex_symbol for param in self.param_presentations})
 
     @property
     def param_descriptions(self) -> tuple[ParamDescription, ...]:
-        """Return what a reader sees of each parameter, in the order of `params`, with each meaning rendered."""
+        """Return what a reader sees of each parameter, in the formula's order, with each meaning rendered."""
         descriptions = []
-        for param in self.params:
+        for param in self.param_presentations:
             if param.meaning is None:
                 meaning = None
             else:
@@ -197,8 +203,11 @@ class FormulaPresentation:
 
     @classmethod
     def texts_for_a_reader(cls) -> tuple[str, ...]:
-        """Return the presentation's unrendered texts for a reader: its meanings, summary, notes and conditions."""
-        meanings = [param.meaning for param in cls.params if param.meaning is not None]
+        """Return the presentation's unrendered texts for a reader.
+
+        The texts are its parameters' meanings, its summary, its notes and its parameter conditions.
+        """
+        meanings = [param.meaning for param in cls.param_presentations if param.meaning is not None]
         return (*meanings, cls.summary, *cls.notes, *cls.param_conditions)
 
     # --------------------------------------------------------------------------
@@ -226,15 +235,15 @@ class FormulaPresentation:
 
     @classmethod
     def _validate_required_declarations(cls) -> None:
-        """Raise `ValueError` if the subclass leaves out a declaration that a complete presentation needs."""
+        """Raise `ValueError` if the subclass leaves out a declaration that `_REQUIRED_DECLARATIONS` names."""
         missing = [name for name in cls._REQUIRED_DECLARATIONS if not hasattr(cls, name)]
         if missing:
             raise ValueError(f"{cls.__name__} does not declare {missing}; a presentation declares each of them.")
 
     @classmethod
     def _validate_params(cls) -> None:
-        """Raise `ValueError` if `params` does not hold 1 `ParamPresentation` per parameter of the formula, in order."""
-        presented_names = tuple(param.name for param in cls.params)
+        """Raise `ValueError` if `param_presentations` does not hold 1 item per parameter of the formula, in order."""
+        presented_names = tuple(param.name for param in cls.param_presentations)
         if presented_names != cls.formula_cls.param_names:
             raise ValueError(
                 f"{cls.__name__} presents the parameters {list(presented_names)}, but its formula declares "
@@ -295,12 +304,14 @@ class FormulaPresentation:
         """
         param_names = cls.formula_cls.param_names
         math_texts = (*(side for definition in cls.definitions for side in definition), cls.expression, cls.interval)
-        math_names = {name for text in math_texts for name in LatexTemplate(text).placeholder_names}
-        reader_names = {name for text in cls.texts_for_a_reader() for name in LatexTemplate(text).placeholder_names}
-        undeclared = sorted((math_names | reader_names) - set(param_names))
+        math_placeholder_names = {name for text in math_texts for name in LatexTemplate(text).placeholder_names}
+        reader_text_placeholder_names = {
+            name for text in cls.texts_for_a_reader() for name in LatexTemplate(text).placeholder_names
+        }
+        undeclared = sorted((math_placeholder_names | reader_text_placeholder_names) - set(param_names))
         if undeclared:
             raise ValueError(f"{cls.__name__} names the undeclared parameters {undeclared}.")
-        absent = [name for name in param_names if name not in math_names]
+        absent = [name for name in param_names if name not in math_placeholder_names]
         if absent:
             raise ValueError(
                 f"{cls.__name__} leaves the parameters {absent} out of its definitions, expression and interval."

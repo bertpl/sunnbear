@@ -61,7 +61,7 @@ class ModifiedGaldino2011FunctionF4(Formula):
 class ModifiedGaldino2011FunctionF4Presentation(FormulaPresentation, formula=ModifiedGaldino2011FunctionF4):
     """This class declares what a reader sees of `ModifiedGaldino2011FunctionF4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 1.88889\right)^{3} \left|\tmp{u} - 1.88889\right|"

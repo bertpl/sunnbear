@@ -64,7 +64,7 @@ class ModifiedRootsJl2026FunctionFunc9(Formula):
 class ModifiedRootsJl2026FunctionFunc9Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc9):
     """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc9`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "test_derivative_free.jl, func9; runbenchmarks.jl, f7"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tanh{\left(\tmp{u} \right)} - \tan{\left(\tmp{u} \right)}"

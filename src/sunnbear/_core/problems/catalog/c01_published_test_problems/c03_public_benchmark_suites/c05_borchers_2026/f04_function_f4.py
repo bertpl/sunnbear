@@ -49,7 +49,7 @@ class Borchers2026FunctionF4(Formula):
 class Borchers2026FunctionF4Presentation(FormulaPresentation, formula=Borchers2026FunctionF4):
     """This class declares what a reader sees of `Borchers2026FunctionF4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§5.6, f4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"2 \left(\frac{\tmp{u}}{e^{9}} - e^{- 9 \tmp{u}}\right) + 1"

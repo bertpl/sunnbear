@@ -84,7 +84,7 @@ class LogisticCDF(Formula):
 class LogisticCDFPresentation(FormulaPresentation, formula=LogisticCDF):
     """This class declares what a reader sees of `LogisticCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"\frac{1}{1 + e^{-\x}}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

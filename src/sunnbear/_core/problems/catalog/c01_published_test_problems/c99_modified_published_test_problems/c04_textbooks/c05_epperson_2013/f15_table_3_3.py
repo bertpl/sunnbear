@@ -59,7 +59,7 @@ class ModifiedEpperson2013Table33(Formula):
 class ModifiedEpperson2013Table33Presentation(FormulaPresentation, formula=ModifiedEpperson2013Table33):
     """This class declares what a reader sees of `ModifiedEpperson2013Table33`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3.2 (p. 100), Fig. 3.4, Table 3.3; Example 3.19, Table 3.16"
     definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
     expression = r"\frac{20 \tmp{u} - 1}{19 \tmp{u}}"

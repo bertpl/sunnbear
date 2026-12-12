@@ -85,7 +85,7 @@ class StudentsTDensity(Formula):
 class StudentsTDensityPresentation(FormulaPresentation, formula=StudentsTDensity):
     """This class declares what a reader sees of `StudentsTDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
         ),

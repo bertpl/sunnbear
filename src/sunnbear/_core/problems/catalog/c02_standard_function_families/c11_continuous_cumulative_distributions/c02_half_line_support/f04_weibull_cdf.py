@@ -123,7 +123,7 @@ class WeibullCDF(Formula):
 class WeibullCDFPresentation(FormulaPresentation, formula=WeibullCDF):
     """This class declares what a reader sees of `WeibullCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "k",
             latex_symbol="k",

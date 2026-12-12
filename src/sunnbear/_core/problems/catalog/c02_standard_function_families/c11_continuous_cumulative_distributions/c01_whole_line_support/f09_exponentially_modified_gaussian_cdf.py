@@ -92,7 +92,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
 class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=ExponentiallyModifiedGaussianCDF):
     """This class declares what a reader sees of `ExponentiallyModifiedGaussianCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "lambda_",
             latex_symbol=r"\lambda",

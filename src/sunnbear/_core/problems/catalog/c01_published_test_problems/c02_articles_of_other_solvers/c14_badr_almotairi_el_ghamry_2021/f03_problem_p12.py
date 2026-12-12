@@ -46,7 +46,7 @@ class BadrAlmotairiElGhamry2021ProblemP12(Formula):
 class BadrAlmotairiElGhamry2021ProblemP12Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP12):
     """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP12`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, P12"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} + e^{\frac{\tmp{u}}{2}} - 5"

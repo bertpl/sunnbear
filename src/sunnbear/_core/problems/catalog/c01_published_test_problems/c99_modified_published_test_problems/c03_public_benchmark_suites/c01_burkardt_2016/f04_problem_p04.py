@@ -58,7 +58,7 @@ class ModifiedBurkardt2016ProblemP04(Formula):
 class ModifiedBurkardt2016ProblemP04Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP04):
     """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP04`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem p04"
     definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(20/10^{-5})}"),)
     expression = r"e^{\tmp{u}} - \frac{1}{100 \tmp{u} \tmp{u}}"

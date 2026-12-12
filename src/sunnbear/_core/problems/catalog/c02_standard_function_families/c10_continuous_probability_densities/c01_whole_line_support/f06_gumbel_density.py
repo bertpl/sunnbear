@@ -91,7 +91,7 @@ class GumbelDensity(Formula):
 class GumbelDensityPresentation(FormulaPresentation, formula=GumbelDensity):
     """This class declares what a reader sees of `GumbelDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"e^{-\x - e^{-\x}}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

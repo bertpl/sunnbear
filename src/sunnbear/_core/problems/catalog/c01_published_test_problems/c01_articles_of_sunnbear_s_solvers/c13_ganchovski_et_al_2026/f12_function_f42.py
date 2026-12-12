@@ -63,7 +63,7 @@ class GanchovskiEtAl2026FunctionF42(Formula):
 class GanchovskiEtAl2026FunctionF42Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF42):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF42`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

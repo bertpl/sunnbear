@@ -49,7 +49,7 @@ class BurdenFairesBurden2016Exercise242D(Formula):
 class BurdenFairesBurden2016Exercise242DPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise242D):
     """This class declares what a reader sees of `BurdenFairesBurden2016Exercise242D`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 2.4-2(d)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{3 \tmp{u}} - 27 \tmp{u}^{6} + 27 \tmp{u}^{4} e^{\tmp{u}} - 9 \tmp{u}^{2} e^{2 \tmp{u}}"

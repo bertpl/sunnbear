@@ -56,7 +56,7 @@ class Moler2004Section47(Formula):
 class Moler2004Section47Presentation(FormulaPresentation, formula=Moler2004Section47):
     """This class declares what a reader sees of `Moler2004Section47`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

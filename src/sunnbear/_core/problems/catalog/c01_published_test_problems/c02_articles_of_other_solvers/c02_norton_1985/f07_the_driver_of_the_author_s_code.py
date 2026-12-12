@@ -46,7 +46,7 @@ class Norton1985TheDriverOfTheAuthorSCode(Formula):
 class Norton1985TheDriverOfTheAuthorSCodePresentation(FormulaPresentation, formula=Norton1985TheDriverOfTheAuthorSCode):
     """This class declares what a reader sees of `Norton1985TheDriverOfTheAuthorSCode`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "the driver of the author's code"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{7} + 28 \tmp{u}^{4} - 480"

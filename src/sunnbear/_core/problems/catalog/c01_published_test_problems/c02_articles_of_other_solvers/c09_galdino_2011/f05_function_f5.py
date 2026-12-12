@@ -48,7 +48,7 @@ class Galdino2011FunctionF5(Formula):
 class Galdino2011FunctionF5Presentation(FormulaPresentation, formula=Galdino2011FunctionF5):
     """This class declares what a reader sees of `Galdino2011FunctionF5`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\left(\tmp{u} - 7.143\right)^{3} \right)}"

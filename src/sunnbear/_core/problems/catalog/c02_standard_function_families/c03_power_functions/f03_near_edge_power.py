@@ -94,7 +94,7 @@ class NearEdgePower(Formula):
 class NearEdgePowerPresentation(FormulaPresentation, formula=NearEdgePower):
     """This class declares what a reader sees of `NearEdgePower`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("p", latex_symbol="p"),
         ParamPresentation("d", latex_symbol="d"),
     )

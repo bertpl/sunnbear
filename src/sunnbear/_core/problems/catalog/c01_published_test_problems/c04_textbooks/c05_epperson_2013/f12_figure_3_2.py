@@ -56,7 +56,7 @@ class Epperson2013Figure32(Formula):
 class Epperson2013Figure32Presentation(FormulaPresentation, formula=Epperson2013Figure32):
     """This class declares what a reader sees of `Epperson2013Figure32`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

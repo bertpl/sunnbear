@@ -131,7 +131,7 @@ class IrwinHallDensity(Formula):
 class IrwinHallDensityPresentation(FormulaPresentation, formula=IrwinHallDensity):
     """This class declares what a reader sees of `IrwinHallDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n",
             latex_symbol="n",

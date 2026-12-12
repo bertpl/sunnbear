@@ -69,7 +69,7 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 class ModifiedBurkardt2016ProblemP06Presentation(FormulaPresentation, formula=ModifiedBurkardt2016ProblemP06):
     """This class declares what a reader sees of `ModifiedBurkardt2016ProblemP06`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem p06"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

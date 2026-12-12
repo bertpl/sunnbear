@@ -47,7 +47,7 @@ class Bradie2006Figure22(Formula):
 class Bradie2006Figure22Presentation(FormulaPresentation, formula=Bradie2006Figure22):
     """This class declares what a reader sees of `Bradie2006Figure22`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Fig. 2.2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 1\right)^{7}"

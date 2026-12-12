@@ -58,7 +58,7 @@ class BusDekker1975GroupIii(Formula):
 class BusDekker1975GroupIiiPresentation(FormulaPresentation, formula=BusDekker1975GroupIii):
     """This class declares what a reader sees of `BusDekker1975GroupIii`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Group III"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{\param{n}}"

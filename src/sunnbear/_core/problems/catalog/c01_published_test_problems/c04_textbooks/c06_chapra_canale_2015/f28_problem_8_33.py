@@ -58,7 +58,7 @@ class ChapraCanale2015Problem833(Formula):
 class ChapraCanale2015Problem833Presentation(FormulaPresentation, formula=ChapraCanale2015Problem833):
     """This class declares what a reader sees of `ChapraCanale2015Problem833`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("R", latex_symbol="R", meaning="The resistance, in ohms."),
         ParamPresentation("C", latex_symbol="C", meaning="The capacitance, in farads."),
         ParamPresentation("L", latex_symbol="L", meaning="The inductance, in henries."),

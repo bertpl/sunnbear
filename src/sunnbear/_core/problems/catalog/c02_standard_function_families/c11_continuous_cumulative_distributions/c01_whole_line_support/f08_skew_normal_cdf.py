@@ -91,7 +91,7 @@ class SkewNormalCDF(Formula):
 class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
     """This class declares what a reader sees of `SkewNormalCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha",
             latex_symbol=r"\alpha",

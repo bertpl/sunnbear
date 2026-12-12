@@ -46,7 +46,7 @@ class Gao2026Table2Function2(Formula):
 class Gao2026Table2Function2Presentation(FormulaPresentation, formula=Gao2026Table2Function2):
     """This class declares what a reader sees of `Gao2026Table2Function2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, function 2"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{7}"

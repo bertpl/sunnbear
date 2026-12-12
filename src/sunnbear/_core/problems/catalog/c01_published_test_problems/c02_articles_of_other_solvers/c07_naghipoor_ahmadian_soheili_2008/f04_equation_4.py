@@ -50,7 +50,7 @@ class NaghipoorAhmadianSoheili2008Equation4Presentation(
 ):
     """This class declares what a reader sees of `NaghipoorAhmadianSoheili2008Equation4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, equation 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\frac{1}{\tmp{u}} - \sin{\left(\tmp{u} \right)} + 1"

@@ -49,7 +49,7 @@ class AlefeldPotra1992Problem10(Formula):
 class AlefeldPotra1992Problem10Presentation(FormulaPresentation, formula=AlefeldPotra1992Problem10):
     """This class declares what a reader sees of `AlefeldPotra1992Problem10`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Table 1, problem 10"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} + \sin{\left(\frac{\tmp{u}}{\param{n}} \right)} - \frac{1}{4}"

@@ -54,7 +54,7 @@ class ModifiedBurdenFairesBurden2016Exercise211Presentation(
 ):
     """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise211`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 2.1-1"
     expression = r"\sqrt{\x} - \cos{\left(\x \right)} + \c"
     interval = "[0, 1]"

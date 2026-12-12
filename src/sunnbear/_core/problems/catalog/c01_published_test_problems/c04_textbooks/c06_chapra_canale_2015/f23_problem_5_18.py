@@ -62,7 +62,7 @@ class ChapraCanale2015Problem518(Formula):
 class ChapraCanale2015Problem518Presentation(FormulaPresentation, formula=ChapraCanale2015Problem518):
     """This class declares what a reader sees of `ChapraCanale2015Problem518`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "osf",
             latex_symbol="o_{sf}",

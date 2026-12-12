@@ -48,7 +48,7 @@ class OliveiraTakahashi2021IllBehavedFunction8Presentation(
 ):
     """This class declares what a reader sees of `OliveiraTakahashi2021IllBehavedFunction8`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, ill-behaved function 8"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left\lceil{10 \tmp{u} - 1}\right\rceil + \frac{1}{2}"

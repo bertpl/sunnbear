@@ -69,7 +69,7 @@ class ModifiedChandrupatla1997Function9(Formula):
 class ModifiedChandrupatla1997Function9Presentation(FormulaPresentation, formula=ModifiedChandrupatla1997Function9):
     """This class declares what a reader sees of `ModifiedChandrupatla1997Function9`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )

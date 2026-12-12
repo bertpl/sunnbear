@@ -49,7 +49,7 @@ class ExampleCubic(Formula):
 class ExampleCubicPresentation(FormulaPresentation, formula=ExampleCubic):
     """This class declares what a reader sees of `ExampleCubic`."""
 
-    params = (ParamPresentation("p1", latex_symbol="p_1"),)
+    param_presentations = (ParamPresentation("p1", latex_symbol="p_1"),)
     expression = r"\x^3 - \param{p1} \x - \c"
     interval = "[-2, 2]"
     summary = r"An example cubic, with 1 root for $\param{p1} \le 0$ and up to 3 roots for a larger $\param{p1}$."
@@ -99,7 +99,7 @@ class ExampleOddPower(Formula):
 class ExampleOddPowerPresentation(FormulaPresentation, formula=ExampleOddPower):
     """This class declares what a reader sees of `ExampleOddPower`."""
 
-    params = (ParamPresentation("p1", latex_symbol="p_1"),)
+    param_presentations = (ParamPresentation("p1", latex_symbol="p_1"),)
     expression = r"\x^{\param{p1}} - \c"
     interval = "[-2, 2]"
     summary = "An example odd power, with 1 root of multiplicity 1 or more."

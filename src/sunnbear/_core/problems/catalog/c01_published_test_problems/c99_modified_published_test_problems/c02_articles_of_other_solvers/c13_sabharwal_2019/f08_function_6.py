@@ -52,7 +52,7 @@ class ModifiedSabharwal2019Function6(Formula):
 class ModifiedSabharwal2019Function6Presentation(FormulaPresentation, formula=ModifiedSabharwal2019Function6):
     """This class declares what a reader sees of `ModifiedSabharwal2019Function6`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, function 6"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{2} + 5 \tmp{u} + 2"

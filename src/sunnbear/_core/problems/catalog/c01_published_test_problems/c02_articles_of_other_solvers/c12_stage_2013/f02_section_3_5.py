@@ -46,7 +46,7 @@ class Stage2013Section35(Formula):
 class Stage2013Section35Presentation(FormulaPresentation, formula=Stage2013Section35):
     """This class declares what a reader sees of `Stage2013Section35`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3.5"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"

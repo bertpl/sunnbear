@@ -129,7 +129,7 @@ class FCDF(Formula):
 class FCDFPresentation(FormulaPresentation, formula=FCDF):
     """This class declares what a reader sees of `FCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu1",
             latex_symbol=r"\nu_1",

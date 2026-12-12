@@ -54,7 +54,7 @@ class ModifiedMoler2004Section11(Formula):
 class ModifiedMoler2004Section11Presentation(FormulaPresentation, formula=ModifiedMoler2004Section11):
     """This class declares what a reader sees of `ModifiedMoler2004Section11`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§1.1"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\frac{1}{\tmp{u}} - \left(\tmp{u} - 1\right)"

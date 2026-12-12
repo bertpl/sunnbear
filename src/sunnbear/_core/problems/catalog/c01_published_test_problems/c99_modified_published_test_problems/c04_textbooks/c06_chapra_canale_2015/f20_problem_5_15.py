@@ -60,7 +60,7 @@ class ModifiedChapraCanale2015Problem515(Formula):
 class ModifiedChapraCanale2015Problem515Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Problem515):
     """This class declares what a reader sees of `ModifiedChapraCanale2015Problem515`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
         ParamPresentation("L", latex_symbol="L", meaning="The pipe's length, in m."),
         ParamPresentation("t", latex_symbol="t", meaning="The time since the tank started to drain, in s."),

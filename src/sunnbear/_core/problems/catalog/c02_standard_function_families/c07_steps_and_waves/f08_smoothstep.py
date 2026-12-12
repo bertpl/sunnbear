@@ -157,7 +157,7 @@ class Smoothstep(Formula):
 class SmoothstepPresentation(FormulaPresentation, formula=Smoothstep):
     """This class declares what a reader sees of `Smoothstep`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n",
             latex_symbol="n",

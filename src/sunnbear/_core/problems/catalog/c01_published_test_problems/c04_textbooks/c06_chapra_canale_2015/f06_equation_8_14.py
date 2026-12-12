@@ -59,7 +59,7 @@ class ChapraCanale2015Equation814(Formula):
 class ChapraCanale2015Equation814Presentation(FormulaPresentation, formula=ChapraCanale2015Equation814):
     """This class declares what a reader sees of `ChapraCanale2015Equation814`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "pCO2",
             latex_symbol=r"p_{\mathrm{CO_2}}",

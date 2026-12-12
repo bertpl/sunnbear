@@ -49,7 +49,7 @@ class Burkardt2016ProblemP19(Formula):
 class Burkardt2016ProblemP19Presentation(FormulaPresentation, formula=Burkardt2016ProblemP19):
     """This class declares what a reader sees of `Burkardt2016ProblemP19`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem p19"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\cos{\left(100 \tmp{u} \right)} - 4 \operatorname{erf}{\left(30 \tmp{u} - 10 \right)}"

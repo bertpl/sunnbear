@@ -67,7 +67,7 @@ class FooTan2025Section42(Formula):
 class FooTan2025Section42Presentation(FormulaPresentation, formula=FooTan2025Section42):
     """This class declares what a reader sees of `FooTan2025Section42`."""
 
-    params = (ParamPresentation("y", latex_symbol="y"),)
+    param_presentations = (ParamPresentation("y", latex_symbol="y"),)
     location_in_publication = "Section 4.2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

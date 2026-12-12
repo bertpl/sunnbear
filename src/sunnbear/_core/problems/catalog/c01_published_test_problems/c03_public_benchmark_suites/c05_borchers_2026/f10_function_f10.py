@@ -49,7 +49,7 @@ class Borchers2026FunctionF10(Formula):
 class Borchers2026FunctionF10Presentation(FormulaPresentation, formula=Borchers2026FunctionF10):
     """This class declares what a reader sees of `Borchers2026FunctionF10`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§5.6, f10"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} + \tmp{u} \sin{\left(\sqrt{75} \tmp{u} \right)} - 0.2"

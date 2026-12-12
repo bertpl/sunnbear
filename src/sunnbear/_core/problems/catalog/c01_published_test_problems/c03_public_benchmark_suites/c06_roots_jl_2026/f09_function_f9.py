@@ -48,7 +48,7 @@ class RootsJl2026FunctionF9(Formula):
 class RootsJl2026FunctionF9Presentation(FormulaPresentation, formula=RootsJl2026FunctionF9):
     """This class declares what a reader sees of `RootsJl2026FunctionF9`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "runbenchmarks.jl, f9"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\ln{\left(\tmp{u} \right)} + \sqrt{\tmp{u}} - 5"

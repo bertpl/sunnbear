@@ -50,7 +50,7 @@ class Bradie2006Exercise2117(Formula):
 class Bradie2006Exercise2117Presentation(FormulaPresentation, formula=Bradie2006Exercise2117):
     """This class declares what a reader sees of `Bradie2006Exercise2117`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 2.1-17"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

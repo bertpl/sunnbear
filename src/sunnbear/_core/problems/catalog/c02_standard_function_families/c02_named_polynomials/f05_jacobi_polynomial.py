@@ -157,7 +157,7 @@ class JacobiPolynomial(Formula):
 class JacobiPolynomialPresentation(FormulaPresentation, formula=JacobiPolynomial):
     """This class declares what a reader sees of `JacobiPolynomial`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("alpha", latex_symbol=r"\alpha"),
         ParamPresentation("beta", latex_symbol=r"\beta"),

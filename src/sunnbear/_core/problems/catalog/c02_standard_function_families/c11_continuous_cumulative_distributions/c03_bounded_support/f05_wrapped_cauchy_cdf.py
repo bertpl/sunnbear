@@ -102,7 +102,7 @@ class WrappedCauchyCDF(Formula):
 class WrappedCauchyCDFPresentation(FormulaPresentation, formula=WrappedCauchyCDF):
     """This class declares what a reader sees of `WrappedCauchyCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "gamma",
             latex_symbol=r"\gamma",

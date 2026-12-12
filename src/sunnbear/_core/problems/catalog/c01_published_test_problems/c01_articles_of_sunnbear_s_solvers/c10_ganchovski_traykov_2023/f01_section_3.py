@@ -49,7 +49,7 @@ class GanchovskiTraykov2023Section3(Formula):
 class GanchovskiTraykov2023Section3Presentation(FormulaPresentation, formula=GanchovskiTraykov2023Section3):
     """This class declares what a reader sees of `GanchovskiTraykov2023Section3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"4 - \tan{\left(\tmp{u} \right)}"

@@ -112,7 +112,7 @@ class ChiSquaredDensity(Formula):
 class ChiSquaredDensityPresentation(FormulaPresentation, formula=ChiSquaredDensity):
     """This class declares what a reader sees of `ChiSquaredDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu",
             latex_symbol=r"\nu",

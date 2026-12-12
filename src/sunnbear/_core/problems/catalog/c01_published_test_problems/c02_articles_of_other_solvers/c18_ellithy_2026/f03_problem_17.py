@@ -80,7 +80,7 @@ class Ellithy2026Problem17(Formula):
 class Ellithy2026Problem17Presentation(FormulaPresentation, formula=Ellithy2026Problem17):
     """This class declares what a reader sees of `Ellithy2026Problem17`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("e", latex_symbol="e", meaning="The orbit's eccentricity."),
         ParamPresentation("M", latex_symbol="M", meaning="The mean anomaly, in radians."),
         ParamPresentation("a", latex_symbol="a"),

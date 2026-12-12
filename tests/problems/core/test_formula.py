@@ -33,19 +33,23 @@ def _define_formula(declared_param_names: object):
 
 def test_param_names_are_the_declared_names():
     """A formula's `param_names` are the names that its class declares, in order."""
+    # --- act / assert -----------------
     assert ExampleCubic().param_names == ("p1",)
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
-def test_param_names_must_be_a_tuple():
-    """`param_names` given as 1 string, as when the parentheses around 1 name lack the comma, is rejected."""
-    with pytest.raises(TypeError, match="must be a tuple of names"):
-        _define_formula("p1")
-
-
-@pytest.mark.usefixtures("isolated_formula_registry")
-@pytest.mark.parametrize("name", ["", "1x", "a-b", "a b"])
-def test_param_name_must_be_an_identifier(name):
-    """A name that is no Python identifier, which a hook's signature cannot hold, is rejected."""
-    with pytest.raises(ValueError, match="Python identifier"):
-        _define_formula((name,))
+@pytest.mark.parametrize(
+    "declared_param_names, error, match",
+    [
+        ("p1", TypeError, "must be a tuple of names"),  # the parentheses around 1 name lack the comma
+        (("",), ValueError, "Python identifier"),
+        (("1x",), ValueError, "Python identifier"),
+        (("a-b",), ValueError, "Python identifier"),
+        (("a b",), ValueError, "Python identifier"),
+    ],
+)
+def test_invalid_param_names_are_rejected(declared_param_names, error, match):
+    """`param_names` that is not a tuple, or that holds a name that is no Python identifier, is rejected."""
+    # --- act / assert -----------------
+    with pytest.raises(error, match=match):
+        _define_formula(declared_param_names)

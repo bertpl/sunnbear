@@ -46,7 +46,7 @@ class BadrAlmotairiElGhamry2021ProblemP10(Formula):
 class BadrAlmotairiElGhamry2021ProblemP10Presentation(FormulaPresentation, formula=BadrAlmotairiElGhamry2021ProblemP10):
     """This class declares what a reader sees of `BadrAlmotairiElGhamry2021ProblemP10`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, P10"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u} \cos{\left(\tmp{u} \right)} + 1"

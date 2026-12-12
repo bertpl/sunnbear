@@ -103,7 +103,7 @@ class VonMisesDensity(Formula):
 class VonMisesDensityPresentation(FormulaPresentation, formula=VonMisesDensity):
     """This class declares what a reader sees of `VonMisesDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "kappa",
             latex_symbol=r"\kappa",

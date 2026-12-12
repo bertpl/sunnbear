@@ -51,7 +51,7 @@ class DowellJarratt1972Problem2(Formula):
 class DowellJarratt1972Problem2Presentation(FormulaPresentation, formula=DowellJarratt1972Problem2):
     """This class declares what a reader sees of `DowellJarratt1972Problem2`."""
 
-    params = (ParamPresentation("K", latex_symbol="K"),)
+    param_presentations = (ParamPresentation("K", latex_symbol="K"),)
     location_in_publication = "Problem 2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

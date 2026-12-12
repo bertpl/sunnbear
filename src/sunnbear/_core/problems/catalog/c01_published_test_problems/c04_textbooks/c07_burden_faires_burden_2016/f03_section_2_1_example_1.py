@@ -56,7 +56,7 @@ class BurdenFairesBurden2016Section21Example1Presentation(
 ):
     """This class declares what a reader sees of `BurdenFairesBurden2016Section21Example1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = (
         "§2.1 Examples 1, 2; Table 2.1; §2.2 Ill. (pp. 60, 62–63), Table 2.2; §2.4 Ill. (p. 84); §2.5 Ill."
         " (p. 89), Table 2.11"

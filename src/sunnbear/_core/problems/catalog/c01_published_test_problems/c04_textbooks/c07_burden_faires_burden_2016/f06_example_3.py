@@ -82,7 +82,7 @@ class BurdenFairesBurden2016Example3(Formula):
 class BurdenFairesBurden2016Example3Presentation(FormulaPresentation, formula=BurdenFairesBurden2016Example3):
     """This class declares what a reader sees of `BurdenFairesBurden2016Example3`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("k", latex_symbol="k"),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

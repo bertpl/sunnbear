@@ -57,7 +57,7 @@ class ModifiedRootsJl2026FunctionFunc11(Formula):
 class ModifiedRootsJl2026FunctionFunc11Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc11):
     """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc11`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "test_derivative_free.jl, func11"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{- \tmp{u}} - \cos{\left(\tmp{u} \right)}"

@@ -67,7 +67,7 @@ class Gsl2024FunctionSinF(Formula):
 class Gsl2024FunctionSinFPresentation(FormulaPresentation, formula=Gsl2024FunctionSinF):
     """This class declares what a reader sees of `Gsl2024FunctionSinF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

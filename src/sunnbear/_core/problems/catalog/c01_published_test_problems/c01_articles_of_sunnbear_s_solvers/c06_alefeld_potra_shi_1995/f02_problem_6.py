@@ -64,7 +64,7 @@ class AlefeldPotraShi1995Problem6(Formula):
 class AlefeldPotraShi1995Problem6Presentation(FormulaPresentation, formula=AlefeldPotraShi1995Problem6):
     """This class declares what a reader sees of `AlefeldPotraShi1995Problem6`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Table I, problem 6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"2 \tmp{u} e^{- \param{n}} - 2 e^{- \param{n} \tmp{u}} + 1"

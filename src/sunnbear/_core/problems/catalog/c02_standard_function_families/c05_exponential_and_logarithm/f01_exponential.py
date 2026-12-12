@@ -95,7 +95,7 @@ class Exponential(Formula):
 class ExponentialPresentation(FormulaPresentation, formula=Exponential):
     """This class declares what a reader sees of `Exponential`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )

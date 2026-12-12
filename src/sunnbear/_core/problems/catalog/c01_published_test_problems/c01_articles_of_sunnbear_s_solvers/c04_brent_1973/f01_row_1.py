@@ -60,7 +60,7 @@ class Brent1973Row1(Formula):
 class Brent1973Row1Presentation(FormulaPresentation, formula=Brent1973Row1):
     """This class declares what a reader sees of `Brent1973Row1`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

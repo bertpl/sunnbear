@@ -118,7 +118,7 @@ class SteffenEtAl2025Equation8(Formula):
 class SteffenEtAl2025Equation8Presentation(FormulaPresentation, formula=SteffenEtAl2025Equation8):
     """This class declares what a reader sees of `SteffenEtAl2025Equation8`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "lambda_",
             latex_symbol=r"\lambda",

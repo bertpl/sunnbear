@@ -65,7 +65,7 @@ class ModifiedGanchovskiEtAl2026FunctionF27Presentation(
 ):
     """This class declares what a reader sees of `ModifiedGanchovskiEtAl2026FunctionF27`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f27"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 1.88889\right)^{3} \left|\tmp{u} - 1.88889\right|"

@@ -57,7 +57,7 @@ class ModifiedMoler2004Function5(Formula):
 class ModifiedMoler2004Function5Presentation(FormulaPresentation, formula=ModifiedMoler2004Function5):
     """This class declares what a reader sees of `ModifiedMoler2004Function5`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.1, function 5"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = (

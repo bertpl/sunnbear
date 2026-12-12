@@ -55,7 +55,7 @@ class RootsFortran2025Case89(Formula):
 class RootsFortran2025Case89Presentation(FormulaPresentation, formula=RootsFortran2025Case89):
     """This class declares what a reader sees of `RootsFortran2025Case89`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

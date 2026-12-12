@@ -49,7 +49,7 @@ class Bradie2006Exercise213(Formula):
 class Bradie2006Exercise213Presentation(FormulaPresentation, formula=Bradie2006Exercise213):
     """This class declares what a reader sees of `Bradie2006Exercise213`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercises 2.1-3, 2.2-8, 2.4-9, 2.5-9"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\tmp{u} \right)}"

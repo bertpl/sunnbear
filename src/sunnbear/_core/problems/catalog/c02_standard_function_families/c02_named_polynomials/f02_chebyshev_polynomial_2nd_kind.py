@@ -98,7 +98,7 @@ class ChebyshevSecondKindPolynomial(Formula):
 class ChebyshevSecondKindPolynomialPresentation(FormulaPresentation, formula=ChebyshevSecondKindPolynomial):
     """This class declares what a reader sees of `ChebyshevSecondKindPolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
     expression = r"U_{\param{n}}(\tmp{y})"
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{1.5 \pi}{\param{n} + 1}\right), 1\right]")

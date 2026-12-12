@@ -76,7 +76,7 @@ class Softplus(Formula):
 class SoftplusPresentation(FormulaPresentation, formula=Softplus):
     """This class declares what a reader sees of `Softplus`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "x0", latex_symbol="x_0", meaning="The location of the origin of softplus, relative to the root."
         ),

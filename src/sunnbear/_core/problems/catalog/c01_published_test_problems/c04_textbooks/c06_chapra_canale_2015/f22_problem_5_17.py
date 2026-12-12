@@ -55,7 +55,7 @@ class ChapraCanale2015Problem517(Formula):
 class ChapraCanale2015Problem517Presentation(FormulaPresentation, formula=ChapraCanale2015Problem517):
     """This class declares what a reader sees of `ChapraCanale2015Problem517`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("R", latex_symbol="R", meaning="The tank's radius, in m."),
         ParamPresentation("V", latex_symbol="V", meaning=r"The volume of water in the tank, in $\mathrm{m^3}$."),
     )

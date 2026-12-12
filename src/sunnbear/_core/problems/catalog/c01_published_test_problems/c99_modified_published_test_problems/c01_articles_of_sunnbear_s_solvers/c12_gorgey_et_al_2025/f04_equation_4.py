@@ -60,7 +60,7 @@ class ModifiedGorgeyEtAl2025Equation4(Formula):
 class ModifiedGorgeyEtAl2025Equation4Presentation(FormulaPresentation, formula=ModifiedGorgeyEtAl2025Equation4):
     """This class declares what a reader sees of `ModifiedGorgeyEtAl2025Equation4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Equation 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)"

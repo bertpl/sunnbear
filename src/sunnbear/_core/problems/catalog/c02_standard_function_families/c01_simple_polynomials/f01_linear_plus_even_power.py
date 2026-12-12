@@ -62,7 +62,7 @@ class LinearPlusEvenPower(Formula):
 class LinearPlusEvenPowerPresentation(FormulaPresentation, formula=LinearPlusEvenPower):
     """This class declares what a reader sees of `LinearPlusEvenPower`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("p", latex_symbol="p"),
         ParamPresentation("w", latex_symbol="w"),
     )

@@ -49,7 +49,7 @@ class Bradie2006Exercise211D(Formula):
 class Bradie2006Exercise211DPresentation(FormulaPresentation, formula=Bradie2006Exercise211D):
     """This class declares what a reader sees of `Bradie2006Exercise211D`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercises 2.1-1(d), 2.2-1(d), 2.4-1(d), 2.5-1(d)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"

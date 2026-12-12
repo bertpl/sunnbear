@@ -116,7 +116,7 @@ class LogLogisticCDF(Formula):
 class LogLogisticCDFPresentation(FormulaPresentation, formula=LogLogisticCDF):
     """This class declares what a reader sees of `LogLogisticCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "beta",
             latex_symbol=r"\beta",

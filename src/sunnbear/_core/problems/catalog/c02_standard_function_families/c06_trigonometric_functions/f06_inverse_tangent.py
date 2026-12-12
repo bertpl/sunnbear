@@ -132,7 +132,7 @@ class InverseTangent(Formula):
 class InverseTangentPresentation(FormulaPresentation, formula=InverseTangent):
     """This class declares what a reader sees of `InverseTangent`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation(
             "d",

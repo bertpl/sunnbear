@@ -53,7 +53,7 @@ class GottliebThompson2010Test3(Formula):
 class GottliebThompson2010Test3Presentation(FormulaPresentation, formula=GottliebThompson2010Test3):
     """This class declares what a reader sees of `GottliebThompson2010Test3`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

@@ -54,7 +54,7 @@ class ModifiedGorgeyEtAl2025Equation2(Formula):
 class ModifiedGorgeyEtAl2025Equation2Presentation(FormulaPresentation, formula=ModifiedGorgeyEtAl2025Equation2):
     """This class declares what a reader sees of `ModifiedGorgeyEtAl2025Equation2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Equation 2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\ln{\left(\tmp{u} \right)}"

@@ -82,7 +82,7 @@ class NormalCDF(Formula):
 class NormalCDFPresentation(FormulaPresentation, formula=NormalCDF):
     """This class declares what a reader sees of `NormalCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

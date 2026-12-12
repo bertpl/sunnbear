@@ -58,7 +58,7 @@ class Gsl2024FunctionCosF(Formula):
 class Gsl2024FunctionCosFPresentation(FormulaPresentation, formula=Gsl2024FunctionCosF):
     """This class declares what a reader sees of `Gsl2024FunctionCosF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

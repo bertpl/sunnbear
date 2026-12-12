@@ -87,7 +87,7 @@ class Chandrupatla1997Function2(Formula):
 class Chandrupatla1997Function2Presentation(FormulaPresentation, formula=Chandrupatla1997Function2):
     """This class declares what a reader sees of `Chandrupatla1997Function2`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

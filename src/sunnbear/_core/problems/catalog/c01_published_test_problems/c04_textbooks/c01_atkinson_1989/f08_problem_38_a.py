@@ -48,7 +48,7 @@ class Atkinson1989Problem38A(Formula):
 class Atkinson1989Problem38APresentation(FormulaPresentation, formula=Atkinson1989Problem38A):
     """This class declares what a reader sees of `Atkinson1989Problem38A`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem 38(a)"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{4} - 5.7 \tmp{u}^{3} - 0.47 \tmp{u}^{2} + 29.865 \tmp{u} - 26.1602"

@@ -67,7 +67,7 @@ class ModifiedBurdenFairesBurden2016Exercise213Presentation(
 ):
     """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Exercise213`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercises 2.1-3, 2.6-2(h)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 3\right) \left(\left(\tmp{u} - 2\right)^{2} - 2\right)"

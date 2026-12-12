@@ -47,7 +47,7 @@ class ParidaGupta2006Example1(Formula):
 class ParidaGupta2006Example1Presentation(FormulaPresentation, formula=ParidaGupta2006Example1):
     """This class declares what a reader sees of `ParidaGupta2006Example1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Example 1"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"\tmp{u}^{5} - 300 \tmp{u}^{2} - 126 \tmp{u} + 5005"

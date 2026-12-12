@@ -50,7 +50,7 @@ class ChapraCanale2015Problem815(Formula):
 class ChapraCanale2015Problem815Presentation(FormulaPresentation, formula=ChapraCanale2015Problem815):
     """This class declares what a reader sees of `ChapraCanale2015Problem815`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "Ct", latex_symbol=r"C_{\mathrm{t}}", meaning="The target concentration of dissolved oxygen, in mg/L."
         ),

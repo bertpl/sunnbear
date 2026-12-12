@@ -46,7 +46,7 @@ class TomovGanchovski2026FunctionC(Formula):
 class TomovGanchovski2026FunctionCPresentation(FormulaPresentation, formula=TomovGanchovski2026FunctionC):
     """This class declares what a reader sees of `TomovGanchovski2026FunctionC`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 7.6, function c"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}"

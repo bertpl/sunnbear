@@ -49,7 +49,7 @@ class SuliMayers2003Example11(Formula):
 class SuliMayers2003Example11Presentation(FormulaPresentation, formula=SuliMayers2003Example11):
     """This class declares what a reader sees of `SuliMayers2003Example11`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Examples 1.1–1.3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{\tmp{u}} - 2 \tmp{u} - 1"

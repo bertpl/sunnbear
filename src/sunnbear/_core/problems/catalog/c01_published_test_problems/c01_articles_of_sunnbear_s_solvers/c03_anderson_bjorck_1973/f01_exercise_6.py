@@ -57,7 +57,7 @@ class AndersonBjorck1973Exercise6(Formula):
 class AndersonBjorck1973Exercise6Presentation(FormulaPresentation, formula=AndersonBjorck1973Exercise6):
     """This class declares what a reader sees of `AndersonBjorck1973Exercise6`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Ex. 6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{- \param{n} \tmp{u}} \left(\tmp{u} - 1\right) + \tmp{u}^{\param{n}}"

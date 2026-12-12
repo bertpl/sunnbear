@@ -99,7 +99,7 @@ class ExponentiallyModifiedGaussianDensityPresentation(
 ):
     """This class declares what a reader sees of `ExponentiallyModifiedGaussianDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "lambda_",
             latex_symbol=r"\lambda",

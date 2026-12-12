@@ -52,7 +52,7 @@ class ModifiedGanchovski2026FunctionF100(Formula):
 class ModifiedGanchovski2026FunctionF100Presentation(FormulaPresentation, formula=ModifiedGanchovski2026FunctionF100):
     """This class declares what a reader sees of `ModifiedGanchovski2026FunctionF100`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "f100"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sqrt[3]{\frac{4 \tmp{u} - 3}{\tmp{u}}}"

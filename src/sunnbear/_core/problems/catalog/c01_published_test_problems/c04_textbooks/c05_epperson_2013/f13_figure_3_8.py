@@ -46,7 +46,7 @@ class Epperson2013Figure38(Formula):
 class Epperson2013Figure38Presentation(FormulaPresentation, formula=Epperson2013Figure38):
     """This class declares what a reader sees of `Epperson2013Figure38`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Fig. 3.8"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\frac{\tmp{u}^{2}}{2} - \frac{1}{2}"

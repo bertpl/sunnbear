@@ -49,7 +49,7 @@ class GorgeyEtAl2025Equation5(Formula):
 class GorgeyEtAl2025Equation5Presentation(FormulaPresentation, formula=GorgeyEtAl2025Equation5):
     """This class declares what a reader sees of `GorgeyEtAl2025Equation5`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Equation 5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

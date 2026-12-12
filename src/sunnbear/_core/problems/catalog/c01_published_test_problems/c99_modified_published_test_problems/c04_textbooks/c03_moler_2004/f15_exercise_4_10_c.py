@@ -57,7 +57,7 @@ class ModifiedMoler2004Exercise410C(Formula):
 class ModifiedMoler2004Exercise410CPresentation(FormulaPresentation, formula=ModifiedMoler2004Exercise410C):
     """This class declares what a reader sees of `ModifiedMoler2004Exercise410C`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.10(c)"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"J_{0}\left(\tmp{u}\right) - Y_{0}\left(\tmp{u}\right)"

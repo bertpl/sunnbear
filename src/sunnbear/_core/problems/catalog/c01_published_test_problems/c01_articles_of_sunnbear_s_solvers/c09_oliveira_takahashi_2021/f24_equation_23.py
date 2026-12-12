@@ -50,7 +50,7 @@ class OliveiraTakahashi2021Equation23(Formula):
 class OliveiraTakahashi2021Equation23Presentation(FormulaPresentation, formula=OliveiraTakahashi2021Equation23):
     """This class declares what a reader sees of `OliveiraTakahashi2021Equation23`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Appendix C, Eq. (23)"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"\left(\tmp{u} - \left(100 + 10 \pi\right)\right) \left(\tmp{u} - 10 \pi\right)"

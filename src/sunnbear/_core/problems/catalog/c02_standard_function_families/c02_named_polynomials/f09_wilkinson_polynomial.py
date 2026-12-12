@@ -91,7 +91,7 @@ class WilkinsonPolynomial(Formula):
 class WilkinsonPolynomialPresentation(FormulaPresentation, formula=WilkinsonPolynomial):
     """This class declares what a reader sees of `WilkinsonPolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     expression = r"\prod_{k=1}^{\param{n}} \frac{\x - \c - k}{k}"
     interval = interval_by_parity_latex(r"[0, \param{n} + 1]", r"[1.5, \param{n} + 1]")
     summary = (

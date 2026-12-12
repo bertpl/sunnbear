@@ -54,7 +54,7 @@ class DowellJarratt1971Table3(Formula):
 class DowellJarratt1971Table3Presentation(FormulaPresentation, formula=DowellJarratt1971Table3):
     """This class declares what a reader sees of `DowellJarratt1971Table3`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Table 3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(1 + \left(1 - \param{n}\right)^{2}\right) \tmp{u} - \left(1 - \param{n} " r"\tmp{u}\right)^{2}"

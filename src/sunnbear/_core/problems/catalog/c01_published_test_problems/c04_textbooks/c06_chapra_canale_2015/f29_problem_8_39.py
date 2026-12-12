@@ -68,7 +68,7 @@ class ChapraCanale2015Problem839(Formula):
 class ChapraCanale2015Problem839Presentation(FormulaPresentation, formula=ChapraCanale2015Problem839):
     """This class declares what a reader sees of `ChapraCanale2015Problem839`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "uex", latex_symbol=r"u_{\mathrm{ex}}", meaning="The exhaust velocity relative to the rocket, in m/s."
         ),

@@ -96,7 +96,7 @@ class Mish(Formula):
 class MishPresentation(FormulaPresentation, formula=Mish):
     """This class declares what a reader sees of `Mish`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "x0", latex_symbol="x_0", meaning="The location of the origin of Mish, relative to the root."
         ),

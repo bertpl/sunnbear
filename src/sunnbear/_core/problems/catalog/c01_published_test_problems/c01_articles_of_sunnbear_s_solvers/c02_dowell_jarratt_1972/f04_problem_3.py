@@ -68,7 +68,7 @@ class DowellJarratt1972Problem3(Formula):
 class DowellJarratt1972Problem3Presentation(FormulaPresentation, formula=DowellJarratt1972Problem3):
     """This class declares what a reader sees of `DowellJarratt1972Problem3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem 3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sum_{n=-\infty}^{\infty} (-1)^n \tmp{u}^{(3n^2 + n)/2} - 1"

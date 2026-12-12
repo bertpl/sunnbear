@@ -51,7 +51,7 @@ class GanchovskiEtAl2026FunctionF47(Formula):
 class GanchovskiEtAl2026FunctionF47Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF47):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF47`."""
 
-    params = (ParamPresentation("k", latex_symbol="k"),)
+    param_presentations = (ParamPresentation("k", latex_symbol="k"),)
     location_in_publication = "Table 2, f47 and f48"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\frac{1}{\sqrt{\tmp{u}}} - 2 \ln{\left(5 \cdot 10^{\param{k}} \sqrt{\tmp{u}} \right)} + " r"0.8"

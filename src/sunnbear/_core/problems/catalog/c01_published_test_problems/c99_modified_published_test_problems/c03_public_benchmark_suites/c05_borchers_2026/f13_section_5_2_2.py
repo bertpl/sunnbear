@@ -59,7 +59,7 @@ class ModifiedBorchers2026Section522(Formula):
 class ModifiedBorchers2026Section522Presentation(FormulaPresentation, formula=ModifiedBorchers2026Section522):
     """This class declares what a reader sees of `ModifiedBorchers2026Section522`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§5.2.2"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u} \sin{\left(\pi \tmp{u} \right)}"

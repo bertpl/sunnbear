@@ -80,7 +80,7 @@ class Softsign(Formula):
 class SoftsignPresentation(FormulaPresentation, formula=Softsign):
     """This class declares what a reader sees of `Softsign`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "x0", latex_symbol="x_0", meaning="The location of the origin of softsign, relative to the root."
         ),

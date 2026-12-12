@@ -46,7 +46,7 @@ class RootsFortran2025Case64(Formula):
 class RootsFortran2025Case64Presentation(FormulaPresentation, formula=RootsFortran2025Case64):
     """This class declares what a reader sees of `RootsFortran2025Case64`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "root_tests.f90, case 64"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin^{2}{\left(\tmp{u} \right)} - \tmp{u}^{2} + 1"

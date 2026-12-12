@@ -86,7 +86,7 @@ class LogisticDensity(Formula):
 class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
     """This class declares what a reader sees of `LogisticDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"\frac{e^{-\x}}{(1 + e^{-\x})^2}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

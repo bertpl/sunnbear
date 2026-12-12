@@ -74,7 +74,7 @@ class ModifiedDowellJarratt1972Problem3(Formula):
 class ModifiedDowellJarratt1972Problem3Presentation(FormulaPresentation, formula=ModifiedDowellJarratt1972Problem3):
     """This class declares what a reader sees of `ModifiedDowellJarratt1972Problem3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Problem 3"
     expression = r"\sum_{n=-\infty}^{\infty} (-1)^n \x^{(3n^2 + n)/2} - 1 + \c"
     interval = "[-0.9999, -0.0001]"

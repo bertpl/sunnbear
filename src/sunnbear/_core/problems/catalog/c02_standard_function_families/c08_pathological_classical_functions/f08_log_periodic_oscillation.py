@@ -107,7 +107,7 @@ class LogPeriodicOscillation(Formula):
 class LogPeriodicOscillationPresentation(FormulaPresentation, formula=LogPeriodicOscillation):
     """This class declares what a reader sees of `LogPeriodicOscillation`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha",
             latex_symbol=r"\alpha",

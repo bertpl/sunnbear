@@ -44,7 +44,7 @@ class GanchovskiEtAl2026FunctionF45(Formula):
 class GanchovskiEtAl2026FunctionF45Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF45):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF45`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f45"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{7}"

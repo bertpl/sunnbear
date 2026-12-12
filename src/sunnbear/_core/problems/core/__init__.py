@@ -36,8 +36,8 @@ Ownership summary:
 - a concrete `Formula` contributes its mathematics and its declared parameter
   interface: `param_names`, `parametrized_fun`, `interval_bounds`, `recipes`, optionally
   `is_param_tuple_valid` — one class, one module, in `catalog`; defining the
-  class registers it. What a reader sees of the formula is declared apart from it, in the package
-  `sunnbear._core.problems.presentation`, which depends on `core`.
+  class registers it. What a reader sees of the formula is declared in a separate class, a subclass of
+  `FormulaPresentation` in the package `sunnbear._core.problems.presentation`, which depends on `core`.
   The category that holds the formulas of 1 publication declares the `Publication`, which
   `FormulaRegistry.publication_of` finds for each formula.
 - the framework owns everything mechanical: numba compilation — once per

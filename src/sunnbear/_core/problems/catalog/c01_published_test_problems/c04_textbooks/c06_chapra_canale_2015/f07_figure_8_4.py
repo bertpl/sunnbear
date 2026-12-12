@@ -55,7 +55,7 @@ class ChapraCanale2015Figure84(Formula):
 class ChapraCanale2015Figure84Presentation(FormulaPresentation, formula=ChapraCanale2015Figure84):
     """This class declares what a reader sees of `ChapraCanale2015Figure84`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§8.3, Eqs. (8.19), (8.20), Fig. 8.4"
     definitions = (
         (r"\tmp{u}", r"\x - 1000 \c"),

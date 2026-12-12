@@ -51,7 +51,7 @@ class Scipy2026FunctionF5(Formula):
 class Scipy2026FunctionF5Presentation(FormulaPresentation, formula=Scipy2026FunctionF5):
     """This class declares what a reader sees of `Scipy2026FunctionF5`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Collection “original”, f5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (

@@ -75,7 +75,7 @@ class ModifiedSuliMayers2003Equation133(Formula):
 class ModifiedSuliMayers2003Equation133Presentation(FormulaPresentation, formula=ModifiedSuliMayers2003Equation133):
     """This class declares what a reader sees of `ModifiedSuliMayers2003Equation133`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "mu",
             latex_symbol=r"\mu",

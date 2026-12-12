@@ -93,7 +93,7 @@ class Cosine(Formula):
 class CosinePresentation(FormulaPresentation, formula=Cosine):
     """This class declares what a reader sees of `Cosine`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d", latex_symbol="d", meaning=r"The distance from the maximum at 0 to the root, at $\c = 0$."
         ),

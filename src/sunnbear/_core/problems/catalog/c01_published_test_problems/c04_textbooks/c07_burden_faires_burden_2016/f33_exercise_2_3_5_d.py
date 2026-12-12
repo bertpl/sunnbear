@@ -48,7 +48,7 @@ class BurdenFairesBurden2016Exercise235D(Formula):
 class BurdenFairesBurden2016Exercise235DPresentation(FormulaPresentation, formula=BurdenFairesBurden2016Exercise235D):
     """This class declares what a reader sees of `BurdenFairesBurden2016Exercise235D`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 2.3-5(d)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} - 0.8 - 0.2 \sin{\left(\tmp{u} \right)}"

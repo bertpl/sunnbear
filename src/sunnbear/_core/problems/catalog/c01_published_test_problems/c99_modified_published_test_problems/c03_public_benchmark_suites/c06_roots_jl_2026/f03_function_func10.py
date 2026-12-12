@@ -58,7 +58,7 @@ class ModifiedRootsJl2026FunctionFunc10(Formula):
 class ModifiedRootsJl2026FunctionFunc10Presentation(FormulaPresentation, formula=ModifiedRootsJl2026FunctionFunc10):
     """This class declares what a reader sees of `ModifiedRootsJl2026FunctionFunc10`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "test_derivative_free.jl, func10"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\arcsin{\left(\tmp{u}^{2} - 1 \right)} - \frac{\tmp{u}}{2} + 1"

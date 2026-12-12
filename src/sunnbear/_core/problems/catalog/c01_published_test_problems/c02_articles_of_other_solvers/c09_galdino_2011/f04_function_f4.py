@@ -47,7 +47,7 @@ class Galdino2011FunctionF4(Formula):
 class Galdino2011FunctionF4Presentation(FormulaPresentation, formula=Galdino2011FunctionF4):
     """This class declares what a reader sees of `Galdino2011FunctionF4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f4"
     definitions = (
         (r"\tmp{u}", r"\x - \c"),

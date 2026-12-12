@@ -46,7 +46,7 @@ class Sabharwal2019Function10(Formula):
 class Sabharwal2019Function10Presentation(FormulaPresentation, formula=Sabharwal2019Function10):
     """This class declares what a reader sees of `Sabharwal2019Function10`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, function 10"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} \sin{\left(\tmp{u} \right)} - 1"

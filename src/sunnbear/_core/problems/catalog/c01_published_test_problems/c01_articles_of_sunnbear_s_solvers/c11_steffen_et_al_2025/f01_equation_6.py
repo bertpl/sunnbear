@@ -49,7 +49,7 @@ class SteffenEtAl2025Equation6(Formula):
 class SteffenEtAl2025Equation6Presentation(FormulaPresentation, formula=SteffenEtAl2025Equation6):
     """This class declares what a reader sees of `SteffenEtAl2025Equation6`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Eq. (6)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{- \frac{\tmp{u}^{2}}{4}} - 2 \cos{\left(\tmp{u} \right)} + \frac{\tmp{u}}{2} - " r"\frac{5}{2}"

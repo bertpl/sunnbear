@@ -92,7 +92,7 @@ class Swish(Formula):
 class SwishPresentation(FormulaPresentation, formula=Swish):
     """This class declares what a reader sees of `Swish`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "x0", latex_symbol="x_0", meaning="The location of the origin of swish, relative to the root."
         ),

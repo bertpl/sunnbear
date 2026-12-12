@@ -112,7 +112,7 @@ class InverseGaussianDensity(Formula):
 class InverseGaussianDensityPresentation(FormulaPresentation, formula=InverseGaussianDensity):
     """This class declares what a reader sees of `InverseGaussianDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "lambda_",
             latex_symbol=r"\lambda",

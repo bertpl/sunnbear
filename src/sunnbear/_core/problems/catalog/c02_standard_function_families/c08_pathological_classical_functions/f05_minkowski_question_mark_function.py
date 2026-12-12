@@ -204,7 +204,7 @@ class MinkowskiQuestionMarkFunction(Formula):
 class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=MinkowskiQuestionMarkFunction):
     """This class declares what a reader sees of `MinkowskiQuestionMarkFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("d", latex_symbol="d", meaning=r"The level, which $\fn{?}$ takes at the root."),
         ParamPresentation(
             "eps",

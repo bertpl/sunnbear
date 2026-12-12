@@ -51,7 +51,7 @@ class ScimlbenchmarksJl2026FunctionG(Formula):
 class ScimlbenchmarksJl2026FunctionGPresentation(FormulaPresentation, formula=ScimlbenchmarksJl2026FunctionG):
     """This class declares what a reader sees of `ScimlbenchmarksJl2026FunctionG`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section “A different function”, g"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"e^{\tmp{u}} - 10^{-15}"

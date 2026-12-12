@@ -74,7 +74,7 @@ class Ellithy2026Problem16(Formula):
 class Ellithy2026Problem16Presentation(FormulaPresentation, formula=Ellithy2026Problem16):
     """This class declares what a reader sees of `Ellithy2026Problem16`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("k", latex_symbol="k"),
         ParamPresentation("m", latex_symbol="m"),
         ParamPresentation("a", latex_symbol="a"),

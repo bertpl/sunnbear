@@ -58,7 +58,7 @@ class Bradie2006Section2Page55(Formula):
 class Bradie2006Section2Page55Presentation(FormulaPresentation, formula=Bradie2006Section2Page55):
     """This class declares what a reader sees of `Bradie2006Section2Page55`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("R", latex_symbol="R", meaning="The sphere's radius, in cm."),
         ParamPresentation("rho_o", latex_symbol=r"\rho_{o}", meaning=r"The sphere's density, in $\mathrm{g/cm^3}$."),
         ParamPresentation("rho_f", latex_symbol=r"\rho_{f}", meaning=r"The fluid's density, in $\mathrm{g/cm^3}$."),

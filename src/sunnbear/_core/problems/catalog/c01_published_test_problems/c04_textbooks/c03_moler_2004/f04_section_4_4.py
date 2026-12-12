@@ -70,7 +70,7 @@ class Moler2004Section44(Formula):
 class Moler2004Section44Presentation(FormulaPresentation, formula=Moler2004Section44):
     """This class declares what a reader sees of `Moler2004Section44`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("x_star", latex_symbol="x^*", meaning=r"The value of $\tmp{u}$ at the root."),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

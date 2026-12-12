@@ -84,7 +84,7 @@ class TangentAcrossPoles(Formula):
 class TangentAcrossPolesPresentation(FormulaPresentation, formula=TangentAcrossPoles):
     """This class declares what a reader sees of `TangentAcrossPoles`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n",
             latex_symbol="n",

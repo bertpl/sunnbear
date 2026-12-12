@@ -48,7 +48,7 @@ class Bradie2006Function2(Formula):
 class Bradie2006Function2Presentation(FormulaPresentation, formula=Bradie2006Function2):
     """This class declares what a reader sees of `Bradie2006Function2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Fig. 2.2, function 2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sqrt[7]{\tmp{u} - 1}"

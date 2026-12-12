@@ -56,7 +56,7 @@ class DowellJarratt1971Table6(Formula):
 class DowellJarratt1971Table6Presentation(FormulaPresentation, formula=DowellJarratt1971Table6):
     """This class declares what a reader sees of `DowellJarratt1971Table6`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Table 6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{- \param{n} \tmp{u}} \left(\tmp{u} - 1\right) + \tmp{u}^{\param{n}}"

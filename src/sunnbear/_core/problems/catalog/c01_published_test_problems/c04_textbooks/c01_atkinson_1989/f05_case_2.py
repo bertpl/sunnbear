@@ -46,7 +46,7 @@ class Atkinson1989Case2(Formula):
 class Atkinson1989Case2Presentation(FormulaPresentation, formula=Atkinson1989Case2):
     """This class declares what a reader sees of `Atkinson1989Case2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§2.8 case (2); Problem 34(ii); Problem 14"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} - 1"

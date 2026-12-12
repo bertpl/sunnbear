@@ -111,7 +111,7 @@ class LogNormalDensity(Formula):
 class LogNormalDensityPresentation(FormulaPresentation, formula=LogNormalDensity):
     """This class declares what a reader sees of `LogNormalDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "sigma",
             latex_symbol=r"\sigma",

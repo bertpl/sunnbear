@@ -57,7 +57,7 @@ class KumarSrivastav2026AppendixA2(Formula):
 class KumarSrivastav2026AppendixA2Presentation(FormulaPresentation, formula=KumarSrivastav2026AppendixA2):
     """This class declares what a reader sees of `KumarSrivastav2026AppendixA2`."""
 
-    params = (ParamPresentation("sigma", latex_symbol=r"\sigma"),)
+    param_presentations = (ParamPresentation("sigma", latex_symbol=r"\sigma"),)
     location_in_publication = "Appendix A.2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} - e^{-\tmp{u}} + \param{sigma} Z(\tmp{u})"

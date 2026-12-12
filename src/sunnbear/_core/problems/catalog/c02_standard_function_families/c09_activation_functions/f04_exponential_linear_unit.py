@@ -114,7 +114,7 @@ class ExponentialLinearUnit(Formula):
 class ExponentialLinearUnitPresentation(FormulaPresentation, formula=ExponentialLinearUnit):
     """This class declares what a reader sees of `ExponentialLinearUnit`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha", latex_symbol=r"\alpha", meaning="The ratio of the slopes at the kink, left over right."
         ),

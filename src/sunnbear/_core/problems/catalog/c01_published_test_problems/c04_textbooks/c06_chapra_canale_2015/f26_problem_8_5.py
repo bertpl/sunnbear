@@ -60,7 +60,7 @@ class ChapraCanale2015Problem85(Formula):
 class ChapraCanale2015Problem85Presentation(FormulaPresentation, formula=ChapraCanale2015Problem85):
     """This class declares what a reader sees of `ChapraCanale2015Problem85`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "K",
             latex_symbol="K",

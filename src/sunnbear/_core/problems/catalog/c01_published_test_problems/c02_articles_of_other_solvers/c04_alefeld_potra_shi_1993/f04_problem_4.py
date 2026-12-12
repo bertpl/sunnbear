@@ -130,7 +130,7 @@ class AlefeldPotraShi1993Problem4(Formula):
 class AlefeldPotraShi1993Problem4Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem4):
     """This class declares what a reader sees of `AlefeldPotraShi1993Problem4`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("q", latex_symbol="q", meaning=r"The value of $\tmp{u}^{\param{n}}$ at the root."),
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("a", latex_symbol="a"),

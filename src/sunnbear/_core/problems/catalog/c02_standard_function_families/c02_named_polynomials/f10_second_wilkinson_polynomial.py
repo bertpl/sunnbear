@@ -107,7 +107,7 @@ class SecondWilkinsonPolynomial(Formula):
 class SecondWilkinsonPolynomialPresentation(FormulaPresentation, formula=SecondWilkinsonPolynomial):
     """This class declares what a reader sees of `SecondWilkinsonPolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     expression = r"\prod_{k=1}^{\param{n}} \left(\x - 2^{-(k + \c)}\right)"
     interval = interval_by_parity_latex(r"[2^{-(\param{n} + 1)}, 1]", r"[2^{-(\param{n} - 0.5)}, 1]")
     summary = (

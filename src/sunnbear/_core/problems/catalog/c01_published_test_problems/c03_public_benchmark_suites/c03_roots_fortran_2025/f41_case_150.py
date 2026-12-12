@@ -46,7 +46,7 @@ class RootsFortran2025Case150(Formula):
 class RootsFortran2025Case150Presentation(FormulaPresentation, formula=RootsFortran2025Case150):
     """This class declares what a reader sees of `RootsFortran2025Case150`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "root_tests.f90, case 150"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - 1"

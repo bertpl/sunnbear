@@ -48,7 +48,7 @@ class Galdino2011FunctionF6(Formula):
 class Galdino2011FunctionF6Presentation(FormulaPresentation, formula=Galdino2011FunctionF6):
     """This class declares what a reader sees of `Galdino2011FunctionF6`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{\left(\tmp{u} - 3\right)^{5}} - 1"

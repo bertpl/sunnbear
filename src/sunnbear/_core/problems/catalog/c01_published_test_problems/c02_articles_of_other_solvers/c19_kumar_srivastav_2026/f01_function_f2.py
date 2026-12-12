@@ -46,7 +46,7 @@ class KumarSrivastav2026FunctionF2(Formula):
 class KumarSrivastav2026FunctionF2Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF2):
     """This class declares what a reader sees of `KumarSrivastav2026FunctionF2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 3, f2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{3} + \tmp{u} - 1"

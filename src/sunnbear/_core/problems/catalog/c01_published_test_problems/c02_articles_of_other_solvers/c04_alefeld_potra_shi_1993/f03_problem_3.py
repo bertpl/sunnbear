@@ -56,7 +56,7 @@ class AlefeldPotraShi1993Problem3(Formula):
 class AlefeldPotraShi1993Problem3Presentation(FormulaPresentation, formula=AlefeldPotraShi1993Problem3):
     """This class declares what a reader sees of `AlefeldPotraShi1993Problem3`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "w", latex_symbol="w", meaning=r"The factor that multiplies $\tmp{u} e^{\param{k} \tmp{u}}$."
         ),

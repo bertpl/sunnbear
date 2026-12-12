@@ -84,7 +84,7 @@ class ModifiedFooTan2025Section431(Formula):
 class ModifiedFooTan2025Section431Presentation(FormulaPresentation, formula=ModifiedFooTan2025Section431):
     """This class declares what a reader sees of `ModifiedFooTan2025Section431`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("q", latex_symbol="q", meaning=r"The alphabet size of the $\param{q}$-ary entropy."),
         ParamPresentation("y", latex_symbol="y"),
     )

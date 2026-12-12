@@ -110,7 +110,7 @@ class WeibullDensity(Formula):
 class WeibullDensityPresentation(FormulaPresentation, formula=WeibullDensity):
     """This class declares what a reader sees of `WeibullDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "k",
             latex_symbol="k",

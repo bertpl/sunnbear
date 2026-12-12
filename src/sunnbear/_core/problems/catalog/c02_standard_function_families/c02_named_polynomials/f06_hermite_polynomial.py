@@ -114,7 +114,7 @@ class HermitePolynomial(Formula):
 class HermitePolynomialPresentation(FormulaPresentation, formula=HermitePolynomial):
     """This class declares what a reader sees of `HermitePolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     expression = r"\frac{H_{\param{n}}(\x - \c)}{\sqrt{2^{\param{n}} \, \param{n}! \, \sqrt{\pi}}}"
     interval = interval_by_parity_latex(
         r"\left[-\sqrt{2 \param{n} + 1}, \sqrt{2 \param{n} + 1}\right]",

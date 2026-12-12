@@ -111,7 +111,7 @@ class InverseGammaDensity(Formula):
 class InverseGammaDensityPresentation(FormulaPresentation, formula=InverseGammaDensity):
     """This class declares what a reader sees of `InverseGammaDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha",
             latex_symbol=r"\alpha",

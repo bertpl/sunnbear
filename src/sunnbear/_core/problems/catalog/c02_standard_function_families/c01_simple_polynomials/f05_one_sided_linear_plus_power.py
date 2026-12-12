@@ -85,7 +85,7 @@ class OneSidedLinearPlusPower(Formula):
 class OneSidedLinearPlusPowerPresentation(FormulaPresentation, formula=OneSidedLinearPlusPower):
     """This class declares what a reader sees of `OneSidedLinearPlusPower`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("p", latex_symbol="p"),
         ParamPresentation("w", latex_symbol="w"),
     )

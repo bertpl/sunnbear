@@ -124,7 +124,7 @@ class PompeiuFunction(Formula):
 class PompeiuFunctionPresentation(FormulaPresentation, formula=PompeiuFunction):
     """This class declares what a reader sees of `PompeiuFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "p",
             latex_symbol="p",

@@ -59,7 +59,7 @@ class Stage2013Section34(Formula):
 class Stage2013Section34Presentation(FormulaPresentation, formula=Stage2013Section34):
     """This class declares what a reader sees of `Stage2013Section34`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

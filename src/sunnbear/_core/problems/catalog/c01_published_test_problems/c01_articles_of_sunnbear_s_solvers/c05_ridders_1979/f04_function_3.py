@@ -50,7 +50,7 @@ class Ridders1979Function3(Formula):
 class Ridders1979Function3Presentation(FormulaPresentation, formula=Ridders1979Function3):
     """This class declares what a reader sees of `Ridders1979Function3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section III, function 3"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"\sin{\left(\frac{\pi \tmp{u}}{180} \right)}"

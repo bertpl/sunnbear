@@ -17,7 +17,8 @@ def compute_curve_shifts_per_unit_of_c(problem: CandidateTestProblem | TestProbl
     largest ``b - x_shift_per_unit_of_c*c`` over those values of ``c``, which `describe_function_curve`'s `x_start` and
     `x_end` set. The test problem's interval ``[a, b]`` alone, the default, leaves out a stretch next to 1 bound.
 
-    The result follows from that `effect_of_c` and the parameter values alone, without an evaluation of f.
+    The result follows from the presentation's `effect_of_c` and the parameter values alone, without an evaluation of
+    f.
     """
     presentation = FormulaPresentationRegistry.presentation_of(problem.formula)
     if presentation is None:

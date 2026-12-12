@@ -59,7 +59,7 @@ class Romadani2025Section54(Formula):
 class Romadani2025Section54Presentation(FormulaPresentation, formula=Romadani2025Section54):
     """This class declares what a reader sees of `Romadani2025Section54`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

@@ -121,7 +121,7 @@ class InverseGammaCDF(Formula):
 class InverseGammaCDFPresentation(FormulaPresentation, formula=InverseGammaCDF):
     """This class declares what a reader sees of `InverseGammaCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha",
             latex_symbol=r"\alpha",

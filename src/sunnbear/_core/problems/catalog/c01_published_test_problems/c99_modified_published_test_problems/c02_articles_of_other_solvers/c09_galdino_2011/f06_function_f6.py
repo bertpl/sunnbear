@@ -60,7 +60,7 @@ class ModifiedGaldino2011FunctionF6(Formula):
 class ModifiedGaldino2011FunctionF6Presentation(FormulaPresentation, formula=ModifiedGaldino2011FunctionF6):
     """This class declares what a reader sees of `ModifiedGaldino2011FunctionF6`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f6"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)"

@@ -83,7 +83,7 @@ class LaplaceCDF(Formula):
 class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
     """This class declares what a reader sees of `LaplaceCDF`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{F}(\x)", r"\begin{cases} e^{\x} / 2 & \x \le 0 \\ 1 - e^{-\x} / 2 & \x > 0 \end{cases}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

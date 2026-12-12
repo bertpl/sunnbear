@@ -47,7 +47,7 @@ class Bradie2006Exercise211B(Formula):
 class Bradie2006Exercise211BPresentation(FormulaPresentation, formula=Bradie2006Exercise211B):
     """This class declares what a reader sees of `Bradie2006Exercise211B`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercises 2.1-1(b), 2.2-1(b), 2.4-1(b), 2.5-1(b)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{5} + 2 \tmp{u} - 1"

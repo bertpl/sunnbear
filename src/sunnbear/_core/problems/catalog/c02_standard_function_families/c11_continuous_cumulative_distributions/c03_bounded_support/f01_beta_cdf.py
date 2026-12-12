@@ -130,7 +130,7 @@ class BetaCDF(Formula):
 class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
     """This class declares what a reader sees of `BetaCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "alpha",
             latex_symbol=r"\alpha",

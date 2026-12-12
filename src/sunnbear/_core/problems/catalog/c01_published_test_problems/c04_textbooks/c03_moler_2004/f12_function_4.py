@@ -46,7 +46,7 @@ class Moler2004Function4(Formula):
 class Moler2004Function4Presentation(FormulaPresentation, formula=Moler2004Function4):
     """This class declares what a reader sees of `Moler2004Function4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.1, function 4"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\arctan{\left(\tmp{u} \right)} - \frac{\pi}{3}"

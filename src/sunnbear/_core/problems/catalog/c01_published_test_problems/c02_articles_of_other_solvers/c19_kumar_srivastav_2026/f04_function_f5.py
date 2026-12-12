@@ -48,7 +48,7 @@ class KumarSrivastav2026FunctionF5(Formula):
 class KumarSrivastav2026FunctionF5Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF5):
     """This class declares what a reader sees of `KumarSrivastav2026FunctionF5`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 3, f5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\ln{\left(1 + \tmp{u} \right)} - 0.4"

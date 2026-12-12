@@ -46,7 +46,7 @@ class GanchovskiEtAl2026FunctionF34(Formula):
 class GanchovskiEtAl2026FunctionF34Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF34):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF34`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f34"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\cos{\left(\tmp{u} \right)} - \tmp{u}"

@@ -57,7 +57,7 @@ class Norton1985Function8(Formula):
 class Norton1985Function8Presentation(FormulaPresentation, formula=Norton1985Function8):
     """This class declares what a reader sees of `Norton1985Function8`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("w1", latex_symbol="w_1", meaning=r"The coefficient of $\tmp{u}$."),
         ParamPresentation("w2", latex_symbol="w_2", meaning="The constant term."),
         ParamPresentation("n", latex_symbol="n"),

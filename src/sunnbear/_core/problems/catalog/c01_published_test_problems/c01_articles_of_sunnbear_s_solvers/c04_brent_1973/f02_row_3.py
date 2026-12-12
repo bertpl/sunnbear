@@ -45,7 +45,7 @@ class Brent1973Row3(Formula):
 class Brent1973Row3Presentation(FormulaPresentation, formula=Brent1973Row3):
     """This class declares what a reader sees of `Brent1973Row3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 4.1, row 3"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{19}"

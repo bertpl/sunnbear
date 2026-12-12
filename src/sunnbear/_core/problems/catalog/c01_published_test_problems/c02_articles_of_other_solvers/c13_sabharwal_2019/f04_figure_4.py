@@ -46,7 +46,7 @@ class Sabharwal2019Figure4(Formula):
 class Sabharwal2019Figure4Presentation(FormulaPresentation, formula=Sabharwal2019Figure4):
     """This class declares what a reader sees of `Sabharwal2019Figure4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Fig. 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(1.5 - \tmp{u}\right)^{9} - 8"

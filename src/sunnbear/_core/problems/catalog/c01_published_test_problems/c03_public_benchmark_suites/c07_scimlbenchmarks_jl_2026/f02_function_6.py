@@ -49,7 +49,7 @@ class ScimlbenchmarksJl2026Function6(Formula):
 class ScimlbenchmarksJl2026Function6Presentation(FormulaPresentation, formula=ScimlbenchmarksJl2026Function6):
     """This class declares what a reader sees of `ScimlbenchmarksJl2026Function6`."""
 
-    params = (ParamPresentation("p", latex_symbol="p"),)
+    param_presentations = (ParamPresentation("p", latex_symbol="p"),)
     location_in_publication = "Section “Extended Test Suite with Challenging Functions”, Function 6"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\sin{\left(20 \tmp{u} \right)} + \sin{\left(\tmp{u} \right)} + \tmp{u} - \param{p}"

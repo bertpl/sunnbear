@@ -170,7 +170,7 @@ class SalemSingularFunction(Formula):
 class SalemSingularFunctionPresentation(FormulaPresentation, formula=SalemSingularFunction):
     """This class declares what a reader sees of `SalemSingularFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "q",
             latex_symbol="q",

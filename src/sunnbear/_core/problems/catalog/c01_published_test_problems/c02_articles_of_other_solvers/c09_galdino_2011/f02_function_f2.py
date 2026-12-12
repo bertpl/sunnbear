@@ -48,7 +48,7 @@ class Galdino2011FunctionF2(Formula):
 class Galdino2011FunctionF2Presentation(FormulaPresentation, formula=Galdino2011FunctionF2):
     """This class declares what a reader sees of `Galdino2011FunctionF2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\tmp{u} - 4\right)^{5} \ln{\left(\tmp{u} \right)}"

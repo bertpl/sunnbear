@@ -77,7 +77,7 @@ class ModifiedBusDekker1975GroupIv(Formula):
 class ModifiedBusDekker1975GroupIvPresentation(FormulaPresentation, formula=ModifiedBusDekker1975GroupIv):
     """This class declares what a reader sees of `ModifiedBusDekker1975GroupIv`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Group IV"
     definitions = (
         (r"\tmp{u}", r"\x - 10 \c"),

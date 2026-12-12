@@ -102,7 +102,7 @@ class PulseWave(Formula):
 class PulseWavePresentation(FormulaPresentation, formula=PulseWave):
     """This class declares what a reader sees of `PulseWave`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n", latex_symbol="n", meaning=r"The number of periods between the first and the last up-jump."
         ),

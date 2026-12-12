@@ -46,7 +46,7 @@ class Ridders1979SectionI(Formula):
 class Ridders1979SectionIPresentation(FormulaPresentation, formula=Ridders1979SectionI):
     """This class declares what a reader sees of `Ridders1979SectionI`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section I"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{3} - \tmp{u} - 5"

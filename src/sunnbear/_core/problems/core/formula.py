@@ -13,8 +13,8 @@ base class, so a formula class contains nothing but the mathematics. Subclasses
 register themselves on definition (``__init_subclass__``), which also lets
 downstream users implement formulas for their own use cases without touching the package.
 
-What a reader sees of a formula, such as its LaTeX, is declared apart from the formula's class, in a
-`FormulaPresentation` of the package `sunnbear._core.problems.presentation`; a formula needs none to build and solve
+What a reader sees of a formula, such as its LaTeX, is declared in a separate class, a subclass of
+`FormulaPresentation` in the package `sunnbear._core.problems.presentation`; a formula needs none to build and solve
 test problems.
 """
 

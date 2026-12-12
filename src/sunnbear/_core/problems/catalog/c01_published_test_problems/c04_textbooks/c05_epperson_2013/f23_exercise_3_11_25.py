@@ -49,7 +49,7 @@ class Epperson2013Exercise31125(Formula):
 class Epperson2013Exercise31125Presentation(FormulaPresentation, formula=Epperson2013Exercise31125):
     """This class declares what a reader sees of `Epperson2013Exercise31125`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 3.11-25"
     definitions = ((r"\tmp{u}", r"\x - 0.01 \c"),)
     expression = r"\left(\tmp{u} - 1\right)^{5}"

@@ -74,7 +74,7 @@ class BurdenFairesBurden2016Section23Example1Presentation(
 ):
     """This class declares what a reader sees of `BurdenFairesBurden2016Section23Example1`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

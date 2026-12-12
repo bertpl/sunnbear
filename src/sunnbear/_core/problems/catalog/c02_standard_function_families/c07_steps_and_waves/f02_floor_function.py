@@ -84,7 +84,7 @@ class FloorFunction(Formula):
 class FloorFunctionPresentation(FormulaPresentation, formula=FloorFunction):
     """This class declares what a reader sees of `FloorFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "n",
             latex_symbol="n",

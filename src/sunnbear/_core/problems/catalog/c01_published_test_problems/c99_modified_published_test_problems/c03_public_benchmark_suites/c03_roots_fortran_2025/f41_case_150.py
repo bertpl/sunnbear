@@ -58,7 +58,7 @@ class ModifiedRootsFortran2025Case150(Formula):
 class ModifiedRootsFortran2025Case150Presentation(FormulaPresentation, formula=ModifiedRootsFortran2025Case150):
     """This class declares what a reader sees of `ModifiedRootsFortran2025Case150`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "root_tests.f90, case 150"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\operatorname{expm1}\left(\left(\tmp{u} - 3\right)^{5}\right)"

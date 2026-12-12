@@ -162,7 +162,7 @@ BERNOULLI_NUMBERS = _compute_bernoulli_numbers(HIGHEST_VALID_DEGREE)
 class BernoulliPolynomialPresentation(FormulaPresentation, formula=BernoulliPolynomial):
     """This class declares what a reader sees of `BernoulliPolynomial`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

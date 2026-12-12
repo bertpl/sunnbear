@@ -64,7 +64,7 @@ class SuliMayers2003Example17(Formula):
 class SuliMayers2003Example17Presentation(FormulaPresentation, formula=SuliMayers2003Example17):
     """This class declares what a reader sees of `SuliMayers2003Example17`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

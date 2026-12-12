@@ -47,7 +47,7 @@ class GanchovskiEtAl2026FunctionF86(Formula):
 class GanchovskiEtAl2026FunctionF86Presentation(FormulaPresentation, formula=GanchovskiEtAl2026FunctionF86):
     """This class declares what a reader sees of `GanchovskiEtAl2026FunctionF86`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 2, f86"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"e^{\tmp{u}} - 1 - \tmp{u} - \frac{\tmp{u}^{2}}{2} - 0.005"

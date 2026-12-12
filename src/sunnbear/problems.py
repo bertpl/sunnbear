@@ -18,7 +18,7 @@ How test problems are built from formulas is described in the docstring of the i
 `sunnbear._core.problems.core`. Importing this module registers the shipped formulas with `FormulaRegistry`.
 
 A user's own formula needs only the names of this module. What a reader sees of a formula, such as its LaTeX, is
-declared apart from the formula, with the classes of `sunnbear.inspect.presentation`.
+declared in a separate class, with the classes of `sunnbear.inspect.presentation`.
 """
 
 from ._core.problems import (

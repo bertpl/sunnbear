@@ -81,7 +81,7 @@ class HeavisideStep(Formula):
 class HeavisideStepPresentation(FormulaPresentation, formula=HeavisideStep):
     """This class declares what a reader sees of `HeavisideStep`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d",
             latex_symbol="d",

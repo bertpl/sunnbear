@@ -25,14 +25,16 @@ class EffectOfC(ABC):
         The sentence names the way and gives no amount, such as how far ``c`` shifts the function.
         """
 
-    def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC | None:
+    def compute_curve_shifts_per_unit_of_c(
+        self, param_values_by_name: Mapping[str, float]
+    ) -> CurveShiftsPerUnitOfC | None:
         """Return how far a test problem's curve moves per unit of ``c``, or None if the declaration does not state it.
 
         Only `ShiftsXOrY` gives the shifts, because it is the only way of applying ``c`` that moves the curve by an
         amount linear in ``c``, with no factor on the function's values.
 
         Args:
-            params: The test problem's parameter values, keyed by the formula's parameter names.
+            param_values_by_name: The test problem's parameter values, keyed by the formula's parameter names.
         """
         return None
 

@@ -79,7 +79,7 @@ class InverseHyperbolicTangent(Formula):
 class InverseHyperbolicTangentPresentation(FormulaPresentation, formula=InverseHyperbolicTangent):
     """This class declares what a reader sees of `InverseHyperbolicTangent`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d",
             latex_symbol="d",

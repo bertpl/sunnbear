@@ -141,7 +141,7 @@ class Scipy2026FunctionAps14F(Formula):
 class Scipy2026FunctionAps14FPresentation(FormulaPresentation, formula=Scipy2026FunctionAps14F):
     """This class declares what a reader sees of `Scipy2026FunctionAps14F`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Collection “aps”, aps14_f"
     definitions = ((r"\tmp{u}", r"\x - 1000 \c"),)
     expression = (

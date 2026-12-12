@@ -66,7 +66,7 @@ class Ganchovski2026FunctionF93(Formula):
 class Ganchovski2026FunctionF93Presentation(FormulaPresentation, formula=Ganchovski2026FunctionF93):
     """This class declares what a reader sees of `Ganchovski2026FunctionF93`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "f93, f94, f95, f96, f97, f98 and f99"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u}^{\param{n}} - 0.001"

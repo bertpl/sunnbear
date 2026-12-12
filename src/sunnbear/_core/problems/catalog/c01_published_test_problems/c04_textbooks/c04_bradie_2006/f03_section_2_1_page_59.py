@@ -66,7 +66,7 @@ class Bradie2006Section21Page59(Formula):
 class Bradie2006Section21Page59Presentation(FormulaPresentation, formula=Bradie2006Section21Page59):
     """This class declares what a reader sees of `Bradie2006Section21Page59`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

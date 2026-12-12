@@ -129,7 +129,7 @@ class FDensity(Formula):
 class FDensityPresentation(FormulaPresentation, formula=FDensity):
     """This class declares what a reader sees of `FDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "nu1",
             latex_symbol=r"\nu_1",

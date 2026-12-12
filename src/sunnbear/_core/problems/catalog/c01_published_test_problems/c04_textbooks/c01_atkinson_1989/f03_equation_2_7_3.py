@@ -49,7 +49,7 @@ class Atkinson1989Equation273(Formula):
 class Atkinson1989Equation273Presentation(FormulaPresentation, formula=Atkinson1989Equation273):
     """This class declares what a reader sees of `Atkinson1989Equation273`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Eq. (2.7.3); Problem 38(b)"
     definitions = ((r"\tmp{u}", r"\x - 0.1 \c"),)
     expression = r"\tmp{u}^{4} - 5.4 \tmp{u}^{3} + 10.56 \tmp{u}^{2} - 8.954 \tmp{u} + 2.7951"

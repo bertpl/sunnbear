@@ -55,7 +55,7 @@ class ModifiedEpperson2013Exercise3114B(Formula):
 class ModifiedEpperson2013Exercise3114BPresentation(FormulaPresentation, formula=ModifiedEpperson2013Exercise3114B):
     """This class declares what a reader sees of `ModifiedEpperson2013Exercise3114B`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 3.1-14(b)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\begin{cases} 0 & \text{if } \tmp{u} = 1 \\ \frac{1}{\tmp{u} - 1} & \text{otherwise} " r"\end{cases}"

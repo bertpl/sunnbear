@@ -50,7 +50,7 @@ class Moler2004Section45(Formula):
 class Moler2004Section45Presentation(FormulaPresentation, formula=Moler2004Section45):
     """This class declares what a reader sees of `Moler2004Section45`."""
 
-    params = (ParamPresentation("M", latex_symbol="M"),)
+    param_presentations = (ParamPresentation("M", latex_symbol="M"),)
     location_in_publication = "§4.1, §4.2, §4.4, §4.5"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{2} - \param{M}"

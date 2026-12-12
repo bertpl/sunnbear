@@ -49,7 +49,7 @@ class DowellJarratt1972Problem1(Formula):
 class DowellJarratt1972Problem1Presentation(FormulaPresentation, formula=DowellJarratt1972Problem1):
     """This class declares what a reader sees of `DowellJarratt1972Problem1`."""
 
-    params = (ParamPresentation("N", latex_symbol="N"),)
+    param_presentations = (ParamPresentation("N", latex_symbol="N"),)
     location_in_publication = "Problem 1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\frac{\param{N} \tmp{u} - 1}{\left(\param{N} - 1\right) \tmp{u}}"

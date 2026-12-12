@@ -47,7 +47,7 @@ class Gao2026Section3Function1(Formula):
 class Gao2026Section3Function1Presentation(FormulaPresentation, formula=Gao2026Section3Function1):
     """This class declares what a reader sees of `Gao2026Section3Function1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 3, function 1"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\sqrt[3]{\tmp{u}}"

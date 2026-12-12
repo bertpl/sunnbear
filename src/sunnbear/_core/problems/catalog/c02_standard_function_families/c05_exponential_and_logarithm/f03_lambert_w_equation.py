@@ -97,7 +97,7 @@ class LambertWEquation(Formula):
 class LambertWEquationPresentation(FormulaPresentation, formula=LambertWEquation):
     """This class declares what a reader sees of `LambertWEquation`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d", latex_symbol="d", meaning=r"The distance from the minimum of $\tmp{u} e^{\tmp{u}}$ to the root."
         ),

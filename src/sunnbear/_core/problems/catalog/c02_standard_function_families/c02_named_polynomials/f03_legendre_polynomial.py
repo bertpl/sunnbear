@@ -85,7 +85,7 @@ class LegendrePolynomial(Formula):
 class LegendrePolynomialPresentation(FormulaPresentation, formula=LegendrePolynomial):
     """This class declares what a reader sees of `LegendrePolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
     expression = r"P_{\param{n}}(\tmp{y})"
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{2.5 \pi}{2 \param{n} + 1}\right), 1\right]")

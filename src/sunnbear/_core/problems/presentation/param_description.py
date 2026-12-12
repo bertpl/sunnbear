@@ -6,7 +6,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 #  ParamDescription
 # ==================================================================================================
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ParamDescription:
     r"""`ParamDescription` holds what a reader sees of 1 parameter, as `FormulaPresentation.param_descriptions` gives.
 

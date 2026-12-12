@@ -120,7 +120,7 @@ class InverseGaussianCDF(Formula):
 class InverseGaussianCDFPresentation(FormulaPresentation, formula=InverseGaussianCDF):
     """This class declares what a reader sees of `InverseGaussianCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "lambda_",
             latex_symbol=r"\lambda",

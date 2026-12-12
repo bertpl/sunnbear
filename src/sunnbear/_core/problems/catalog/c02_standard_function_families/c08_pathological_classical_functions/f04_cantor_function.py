@@ -205,7 +205,7 @@ class CantorFunction(Formula):
 class CantorFunctionPresentation(FormulaPresentation, formula=CantorFunction):
     """This class declares what a reader sees of `CantorFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of steps of the construction."),
         ParamPresentation(
             "y0",

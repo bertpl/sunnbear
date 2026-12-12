@@ -85,7 +85,7 @@ class ModifiedChapraCanale2015EquationPt23Presentation(
 ):
     """This class declares what a reader sees of `ModifiedChapraCanale2015EquationPt23`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("g", latex_symbol="g", meaning=r"The gravitational acceleration, in $\mathrm{m/s^2}$."),
         ParamPresentation("m", latex_symbol="m", meaning="The parachutist's mass, in kg."),
         ParamPresentation("v", latex_symbol="v", meaning="The target velocity, in m/s."),

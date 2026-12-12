@@ -44,7 +44,7 @@ class Suhadolnik2012Function14(Formula):
 class Suhadolnik2012Function14Presentation(FormulaPresentation, formula=Suhadolnik2012Function14):
     """This class declares what a reader sees of `Suhadolnik2012Function14`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 1, function 14"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u}^{3} - 1"

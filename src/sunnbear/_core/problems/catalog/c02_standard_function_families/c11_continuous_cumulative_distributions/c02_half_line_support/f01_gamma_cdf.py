@@ -129,7 +129,7 @@ class GammaCDF(Formula):
 class GammaCDFPresentation(FormulaPresentation, formula=GammaCDF):
     """This class declares what a reader sees of `GammaCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "k",
             latex_symbol="k",

@@ -63,7 +63,7 @@ class ModifiedBradie2006Example22(Formula):
 class ModifiedBradie2006Example22Presentation(FormulaPresentation, formula=ModifiedBradie2006Example22):
     """This class declares what a reader sees of `ModifiedBradie2006Example22`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = (
         "Example 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100); §2.5 (p. 109);"
         " Exercises 2.1-13, 2.5-15, 2.6-3"

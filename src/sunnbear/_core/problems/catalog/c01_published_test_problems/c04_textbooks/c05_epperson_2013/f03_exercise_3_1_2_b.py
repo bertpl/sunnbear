@@ -48,7 +48,7 @@ class Epperson2013Exercise312B(Formula):
 class Epperson2013Exercise312BPresentation(FormulaPresentation, formula=Epperson2013Exercise312B):
     """This class declares what a reader sees of `Epperson2013Exercise312B`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 3.1-2(b)"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\ln{\left(\tmp{u} \right)} + \tmp{u}"

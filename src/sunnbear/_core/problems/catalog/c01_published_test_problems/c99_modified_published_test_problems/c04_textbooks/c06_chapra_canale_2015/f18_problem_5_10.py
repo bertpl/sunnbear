@@ -81,7 +81,7 @@ class ModifiedChapraCanale2015Problem510(Formula):
 class ModifiedChapraCanale2015Problem510Presentation(FormulaPresentation, formula=ModifiedChapraCanale2015Problem510):
     """This class declares what a reader sees of `ModifiedChapraCanale2015Problem510`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Prob. 5.10"
     definitions = (
         (r"\tmp{u}", r"\x - \c"),

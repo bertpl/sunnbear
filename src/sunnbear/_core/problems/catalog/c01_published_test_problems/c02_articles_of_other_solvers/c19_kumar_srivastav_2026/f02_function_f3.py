@@ -48,7 +48,7 @@ class KumarSrivastav2026FunctionF3(Formula):
 class KumarSrivastav2026FunctionF3Presentation(FormulaPresentation, formula=KumarSrivastav2026FunctionF3):
     """This class declares what a reader sees of `KumarSrivastav2026FunctionF3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table 3, f3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\arctan{\left(\tmp{u} \right)} - 0.3"

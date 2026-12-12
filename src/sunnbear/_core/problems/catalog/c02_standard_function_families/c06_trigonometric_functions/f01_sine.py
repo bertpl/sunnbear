@@ -88,7 +88,7 @@ class Sine(Formula):
 class SinePresentation(FormulaPresentation, formula=Sine):
     """This class declares what a reader sees of `Sine`."""
 
-    params = (ParamPresentation("b", latex_symbol="b"),)
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
     expression = r"\sin\left(\frac{\pi}{2} \x - \c\right)"
     interval = r"[-\param{b}, \param{b}]"
     summary = "The sine, from nearly a line on a narrow interval to many roots at equal distances on a wide one."

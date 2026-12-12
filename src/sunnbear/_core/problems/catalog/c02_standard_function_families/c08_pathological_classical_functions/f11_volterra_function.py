@@ -153,7 +153,7 @@ class VolterraFunction(Formula):
 class VolterraFunctionPresentation(FormulaPresentation, formula=VolterraFunction):
     """This class declares what a reader sees of `VolterraFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "d", latex_symbol="d", meaning="The level, the value of the function on the Smith-Volterra-Cantor set."
         ),

@@ -63,7 +63,7 @@ class ModifiedMoler2004Exercise43(Formula):
 class ModifiedMoler2004Exercise43Presentation(FormulaPresentation, formula=ModifiedMoler2004Exercise43):
     """This class declares what a reader sees of `ModifiedMoler2004Exercise43`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(17 \tmp{u} - 25\right) \left(16 \tmp{u} - 25\right) \left(3 \tmp{u} - 5\right)"

@@ -91,7 +91,7 @@ class AlefeldPotraShi1995Problem12(Formula):
 class AlefeldPotraShi1995Problem12Presentation(FormulaPresentation, formula=AlefeldPotraShi1995Problem12):
     """This class declares what a reader sees of `AlefeldPotraShi1995Problem12`."""
 
-    params = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
     location_in_publication = "Table I, problem 12"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"\tmp{u}^{\frac{1}{\param{n}}} - \param{n}^{\frac{1}{\param{n}}}"

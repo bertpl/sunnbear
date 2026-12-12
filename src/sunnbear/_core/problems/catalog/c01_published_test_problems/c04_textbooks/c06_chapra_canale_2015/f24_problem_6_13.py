@@ -50,7 +50,7 @@ class ChapraCanale2015Problem613(Formula):
 class ChapraCanale2015Problem613Presentation(FormulaPresentation, formula=ChapraCanale2015Problem613):
     """This class declares what a reader sees of `ChapraCanale2015Problem613`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Prob. 6.13"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"e^{0.5 \tmp{u}} - \left(5 - 5 \tmp{u}\right)"

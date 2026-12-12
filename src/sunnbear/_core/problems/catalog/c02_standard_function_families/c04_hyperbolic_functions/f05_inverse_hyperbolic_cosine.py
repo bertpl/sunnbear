@@ -78,7 +78,7 @@ class InverseHyperbolicCosine(Formula):
 class InverseHyperbolicCosinePresentation(FormulaPresentation, formula=InverseHyperbolicCosine):
     """This class declares what a reader sees of `InverseHyperbolicCosine`."""
 
-    params = (ParamPresentation("b", latex_symbol="b"),)
+    param_presentations = (ParamPresentation("b", latex_symbol="b"),)
     expression = r"\frac{\operatorname{arcosh}(\x)}{\operatorname{arcosh}(\param{b})} - 0.5 + \c"
     interval = r"[1, \param{b}]"
     summary = "The inverse hyperbolic cosine, with an infinite slope at the lower bound, the edge of its domain."

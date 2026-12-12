@@ -104,7 +104,7 @@ class VonMisesCDF(Formula):
 class VonMisesCDFPresentation(FormulaPresentation, formula=VonMisesCDF):
     """This class declares what a reader sees of `VonMisesCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "kappa",
             latex_symbol=r"\kappa",

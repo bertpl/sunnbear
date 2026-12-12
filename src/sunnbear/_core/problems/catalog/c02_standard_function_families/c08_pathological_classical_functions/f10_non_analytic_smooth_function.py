@@ -153,7 +153,7 @@ class NonAnalyticSmoothFunction(Formula):
 class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnalyticSmoothFunction):
     """This class declares what a reader sees of `NonAnalyticSmoothFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("p", latex_symbol="p", meaning="The power in the exponent."),
         ParamPresentation(
             "d",

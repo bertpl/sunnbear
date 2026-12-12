@@ -106,7 +106,7 @@ class ModifiedBorchers2026FunctionF12(Formula):
 class ModifiedBorchers2026FunctionF12Presentation(FormulaPresentation, formula=ModifiedBorchers2026FunctionF12):
     """This class declares what a reader sees of `ModifiedBorchers2026FunctionF12`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

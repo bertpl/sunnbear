@@ -83,7 +83,7 @@ class LaplaceDensity(Formula):
 class LaplaceDensityPresentation(FormulaPresentation, formula=LaplaceDensity):
     """This class declares what a reader sees of `LaplaceDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"e^{-|\x|}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

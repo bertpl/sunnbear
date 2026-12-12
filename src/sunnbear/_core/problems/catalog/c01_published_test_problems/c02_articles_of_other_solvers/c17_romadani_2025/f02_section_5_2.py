@@ -51,7 +51,7 @@ class Romadani2025Section52(Formula):
 class Romadani2025Section52Presentation(FormulaPresentation, formula=Romadani2025Section52):
     """This class declares what a reader sees of `Romadani2025Section52`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section 5.2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\tmp{u} \right)} - \cos^{3}{\left(2 \tmp{u} \right)}"

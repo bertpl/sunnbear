@@ -140,7 +140,7 @@ class GegenbauerPolynomial(Formula):
 class GegenbauerPolynomialPresentation(FormulaPresentation, formula=GegenbauerPolynomial):
     """This class declares what a reader sees of `GegenbauerPolynomial`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("alpha", latex_symbol=r"\alpha"),
     )

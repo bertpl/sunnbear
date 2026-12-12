@@ -86,7 +86,7 @@ class ModifiedAtkinson1989Equation136(Formula):
 class ModifiedAtkinson1989Equation136Presentation(FormulaPresentation, formula=ModifiedAtkinson1989Equation136):
     """This class declares what a reader sees of `ModifiedAtkinson1989Equation136`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

@@ -1,6 +1,6 @@
 """`ParamPresentation` declares what a reader sees of 1 parameter of a formula: its symbol, and its meaning."""
 
-from dataclasses import dataclass
+from dataclasses import KW_ONLY, dataclass
 
 
 # ==================================================================================================
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamPresentation:
-    r"""`ParamPresentation` declares what a reader sees of 1 parameter, as a `FormulaPresentation` lists it in `params`.
+    r"""`ParamPresentation` declares what a reader sees of 1 parameter, which a `FormulaPresentation` lists.
 
     Attributes:
         name: The parameter's name, as its formula declares it in `Formula.param_names`, such as ``"alpha"``.
@@ -20,5 +20,6 @@ class ParamPresentation:
     """
 
     name: str
+    _: KW_ONLY
     latex_symbol: str
     meaning: str | None = None

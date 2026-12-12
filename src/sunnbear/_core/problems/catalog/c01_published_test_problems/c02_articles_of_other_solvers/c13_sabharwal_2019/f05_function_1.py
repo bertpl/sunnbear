@@ -63,7 +63,7 @@ class Sabharwal2019Function1(Formula):
 class Sabharwal2019Function1Presentation(FormulaPresentation, formula=Sabharwal2019Function1):
     """This class declares what a reader sees of `Sabharwal2019Function1`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("k", latex_symbol="k"),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

@@ -46,7 +46,7 @@ class Moler2004Exercise41Function3(Formula):
 class Moler2004Exercise41Function3Presentation(FormulaPresentation, formula=Moler2004Exercise41Function3):
     """This class declares what a reader sees of `Moler2004Exercise41Function3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.1, function 3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\ln{\left(\tmp{u} + \frac{2}{3} \right)}"

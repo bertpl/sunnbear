@@ -80,7 +80,7 @@ class NearPolePower(Formula):
 class NearPolePowerPresentation(FormulaPresentation, formula=NearPolePower):
     """This class declares what a reader sees of `NearPolePower`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("p", latex_symbol="p"),
         ParamPresentation("d", latex_symbol="d"),
     )

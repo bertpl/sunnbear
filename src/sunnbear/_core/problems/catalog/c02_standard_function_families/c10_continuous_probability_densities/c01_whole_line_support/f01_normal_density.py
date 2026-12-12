@@ -85,7 +85,7 @@ class NormalDensity(Formula):
 class NormalDensityPresentation(FormulaPresentation, formula=NormalDensity):
     """This class declares what a reader sees of `NormalDensity`."""
 
-    params = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
+    param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
         (r"\fn{p}(\x)", r"e^{-\x^2/2}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),

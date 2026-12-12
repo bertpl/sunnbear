@@ -56,7 +56,7 @@ class ModifiedRidders1979Function2(Formula):
 class ModifiedRidders1979Function2Presentation(FormulaPresentation, formula=ModifiedRidders1979Function2):
     """This class declares what a reader sees of `ModifiedRidders1979Function2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Section III, function 2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tan^{\tan{\left(\tmp{u} \right)}}{\left(\tmp{u} \right)} - 10^{3}"

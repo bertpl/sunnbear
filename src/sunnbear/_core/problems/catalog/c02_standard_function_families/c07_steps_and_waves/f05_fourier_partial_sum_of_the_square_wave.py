@@ -125,7 +125,7 @@ class SquareWaveFourierPartialSum(Formula):
 class SquareWaveFourierPartialSumPresentation(FormulaPresentation, formula=SquareWaveFourierPartialSum):
     """This class declares what a reader sees of `SquareWaveFourierPartialSum`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the Fourier series."),
         ParamPresentation("d", latex_symbol="d", meaning=r"The level, between the square wave's plateaus $-1$ and 1."),
     )

@@ -46,7 +46,7 @@ class ParidaGupta2006Example2(Formula):
 class ParidaGupta2006Example2Presentation(FormulaPresentation, formula=ParidaGupta2006Example2):
     """This class declares what a reader sees of `ParidaGupta2006Example2`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Example 2"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = r"3 \tmp{u}^{2} - 11.12 \tmp{u} + 9.1389"

@@ -82,7 +82,7 @@ class Burkardt2016ProblemP16(Formula):
 class Burkardt2016ProblemP16Presentation(FormulaPresentation, formula=Burkardt2016ProblemP16):
     """This class declares what a reader sees of `Burkardt2016ProblemP16`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("e", latex_symbol="e", meaning="The orbit's eccentricity."),
         ParamPresentation("m", latex_symbol="m", meaning="The mean anomaly, in degrees."),
         ParamPresentation("a", latex_symbol="a"),

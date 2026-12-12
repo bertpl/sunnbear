@@ -101,7 +101,7 @@ class GeneralizedNormalDensity(Formula):
 class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=GeneralizedNormalDensity):
     """This class declares what a reader sees of `GeneralizedNormalDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "beta",
             latex_symbol=r"\beta",

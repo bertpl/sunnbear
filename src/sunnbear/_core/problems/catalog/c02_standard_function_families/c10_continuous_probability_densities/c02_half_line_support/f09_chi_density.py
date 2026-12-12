@@ -113,7 +113,7 @@ class ChiDensity(Formula):
 class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
     """This class declares what a reader sees of `ChiDensity`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "k",
             latex_symbol="k",

@@ -191,7 +191,7 @@ class TakagiLandsbergFunction(Formula):
 class TakagiLandsbergFunctionPresentation(FormulaPresentation, formula=TakagiLandsbergFunction):
     """This class declares what a reader sees of `TakagiLandsbergFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of terms of the series."),
         ParamPresentation(
             "r",

@@ -48,7 +48,7 @@ class RootsJl2026FunctionF4(Formula):
 class RootsJl2026FunctionF4Presentation(FormulaPresentation, formula=RootsJl2026FunctionF4):
     """This class declares what a reader sees of `RootsJl2026FunctionF4`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "runbenchmarks.jl, f4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\cos{\left(\tmp{u} \right)} - \frac{\tmp{u}}{2}"

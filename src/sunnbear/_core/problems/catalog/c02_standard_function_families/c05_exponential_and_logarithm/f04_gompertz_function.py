@@ -124,7 +124,7 @@ class GompertzFunction(Formula):
 class GompertzFunctionPresentation(FormulaPresentation, formula=GompertzFunction):
     """This class declares what a reader sees of `GompertzFunction`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("x0", latex_symbol="x_0", meaning="The location of the inflection, relative to the root."),
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),

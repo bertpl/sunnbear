@@ -57,7 +57,7 @@ class ModifiedBurdenFairesBurden2016Section22Example1Presentation(
 ):
     """This class declares what a reader sees of `ModifiedBurdenFairesBurden2016Section22Example1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "§2.2 Example 1; Fig. 2.2"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\tmp{u} - \left(\tmp{u}^{2} - 2\right)"

@@ -143,7 +143,7 @@ class ChebyshevFilterGain(Formula):
 class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilterGain):
     """This class declares what a reader sees of `ChebyshevFilterGain`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
         ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's maximum 1 and its tail at 0."),
     )

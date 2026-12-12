@@ -64,7 +64,7 @@ class Bradie2006Exercise211C(Formula):
 class Bradie2006Exercise211CPresentation(FormulaPresentation, formula=Bradie2006Exercise211C):
     """This class declares what a reader sees of `Bradie2006Exercise211C`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

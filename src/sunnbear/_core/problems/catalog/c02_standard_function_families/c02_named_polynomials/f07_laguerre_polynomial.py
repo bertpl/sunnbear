@@ -111,7 +111,7 @@ class LaguerrePolynomial(Formula):
 class LaguerrePolynomialPresentation(FormulaPresentation, formula=LaguerrePolynomial):
     """This class declares what a reader sees of `LaguerrePolynomial`."""
 
-    params = (ParamPresentation("n", latex_symbol="n"),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     expression = r"L_{\param{n}}(\x - \c)"
     interval = interval_by_parity_latex(
         r"[0, 4 \param{n} + 2]", r"\left[\frac{(1.25 \pi)^2}{4 \param{n} + 2}, 4 \param{n} + 2\right]"

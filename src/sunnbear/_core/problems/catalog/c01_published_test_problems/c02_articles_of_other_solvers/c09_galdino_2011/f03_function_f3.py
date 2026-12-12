@@ -46,7 +46,7 @@ class Galdino2011FunctionF3(Formula):
 class Galdino2011FunctionF3Presentation(FormulaPresentation, formula=Galdino2011FunctionF3):
     """This class declares what a reader sees of `Galdino2011FunctionF3`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Table IV, f3"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(\sin{\left(\tmp{u} \right)} - \frac{\tmp{u}}{4}\right)^{3}"

@@ -47,7 +47,7 @@ class Ellithy2026Problem45(Formula):
 class Ellithy2026Problem45Presentation(FormulaPresentation, formula=Ellithy2026Problem45):
     """This class declares what a reader sees of `Ellithy2026Problem45`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "dataset.json, problem 45"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\left(10 + \frac{3.592}{\tmp{u}^{2}}\right) \left(\tmp{u} - 0.04267\right) - 0.08206 " r"\cdot 300"

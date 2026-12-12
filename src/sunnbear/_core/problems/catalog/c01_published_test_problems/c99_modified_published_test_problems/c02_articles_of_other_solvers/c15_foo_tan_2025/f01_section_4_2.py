@@ -73,7 +73,7 @@ class ModifiedFooTan2025Section42(Formula):
 class ModifiedFooTan2025Section42Presentation(FormulaPresentation, formula=ModifiedFooTan2025Section42):
     """This class declares what a reader sees of `ModifiedFooTan2025Section42`."""
 
-    params = (ParamPresentation("y", latex_symbol="y"),)
+    param_presentations = (ParamPresentation("y", latex_symbol="y"),)
     location_in_publication = "Section 4.2"
     expression = (
         r"\begin{cases} 0 & \text{for}\: \x = 0 \\- \x \log_{2}{\left(\x \right)} & "

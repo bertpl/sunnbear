@@ -124,7 +124,7 @@ class LogitNormalCDF(Formula):
 class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
     """This class declares what a reader sees of `LogitNormalCDF`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation(
             "mu",
             latex_symbol=r"\mu",

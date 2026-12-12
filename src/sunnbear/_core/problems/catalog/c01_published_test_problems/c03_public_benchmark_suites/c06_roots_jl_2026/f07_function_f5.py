@@ -61,7 +61,7 @@ class RootsJl2026FunctionF5(Formula):
 class RootsJl2026FunctionF5Presentation(FormulaPresentation, formula=RootsJl2026FunctionF5):
     """This class declares what a reader sees of `RootsJl2026FunctionF5`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
         ParamPresentation("c_scale", latex_symbol="s"),

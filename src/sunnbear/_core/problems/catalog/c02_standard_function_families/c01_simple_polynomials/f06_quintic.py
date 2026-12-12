@@ -94,7 +94,7 @@ class Quintic(Formula):
 class QuinticPresentation(FormulaPresentation, formula=Quintic):
     """This class declares what a reader sees of `Quintic`."""
 
-    params = (
+    param_presentations = (
         ParamPresentation("w2", latex_symbol="w_2", meaning=r"The weight of $\x^2 - 1$."),
         ParamPresentation("w3", latex_symbol="w_3", meaning=r"The weight of $\x^3 - \x$."),
         ParamPresentation("w4", latex_symbol="w_4", meaning=r"The weight of $\x^4 - \x^2$."),

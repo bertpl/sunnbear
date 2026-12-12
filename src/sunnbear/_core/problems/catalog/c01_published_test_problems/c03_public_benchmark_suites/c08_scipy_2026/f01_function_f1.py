@@ -46,7 +46,7 @@ class Scipy2026FunctionF1(Formula):
 class Scipy2026FunctionF1Presentation(FormulaPresentation, formula=Scipy2026FunctionF1):
     """This class declares what a reader sees of `Scipy2026FunctionF1`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Collection “original”, f1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} \left(\tmp{u} - 1\right)"

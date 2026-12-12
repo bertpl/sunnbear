@@ -46,7 +46,7 @@ class Moler2004Exercise41(Formula):
 class Moler2004Exercise41Presentation(FormulaPresentation, formula=Moler2004Exercise41):
     """This class declares what a reader sees of `Moler2004Exercise41`."""
 
-    params = ()
+    param_presentations = ()
     location_in_publication = "Exercise 4.1"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\sin{\left(\tmp{u} \right)}"

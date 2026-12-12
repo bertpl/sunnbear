@@ -96,7 +96,7 @@ class ModifiedAlefeldPotraShi1995Problem12Presentation(
 ):
     """This class declares what a reader sees of `ModifiedAlefeldPotraShi1995Problem12`."""
 
-    params = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
+    param_presentations = (ParamPresentation("n", latex_symbol="n", meaning=r"The root lies at $\x = \param{n}$."),)
     location_in_publication = "Table I, problem 12"
     definitions = ((r"\tmp{u}", r"\x - 100 \c"),)
     expression = (
