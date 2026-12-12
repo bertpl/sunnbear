@@ -61,7 +61,8 @@ def test_a_recipe_of_an_unknown_class_has_no_kind():
     ],
 )
 def test_description_holds_the_recipe_s_kind_summary_and_axes(recipe, kind, n_axes, has_subset_summary):
-    """A description holds its recipe, the recipe's kind, its rendered summary, and its axes where it is a grid."""
+    """A description holds its recipe, and the recipe's kind, rendered summary, axes where the recipe is a grid, and
+    subset summary only for a `ParamSubsetGrid`."""
     # --- act --------------------------
     description = RecipeDescription.from_recipe(recipe, render_text=lambda text: text.replace(r"\param{m}", "M"))
 
@@ -74,7 +75,7 @@ def test_description_holds_the_recipe_s_kind_summary_and_axes(recipe, kind, n_ax
 
 
 def test_axis_description_holds_the_axis_s_values_and_texts():
-    """An axis's description holds its parameter name, its values, its scale, and the texts that the axis generates."""
+    """An axis's description holds its parameter name, its values, its scale, and the axis's texts."""
     # --- arrange ----------------------
     axis = _AXES[1]
 

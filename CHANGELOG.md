@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Remove `describe_function_curve`, `compute_curve_shifts_per_unit_of_c` and `compute_c_values_of_mc_tuples` from `sunnbear.inspect.problems`, whose results `FormulaInspection` and `TestProblemInspection` give
+- Remove `describe_function_curve`, `compute_curve_shifts_per_unit_of_c` and `compute_c_values_of_mc_tuples` from `sunnbear.inspect.problems`; `TestProblemInspection` gives their results
 
 ### Fixed
 

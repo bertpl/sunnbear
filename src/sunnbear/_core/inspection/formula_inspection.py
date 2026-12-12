@@ -17,15 +17,14 @@ from .recipe_description import RecipeDescription
 class FormulaInspection:
     """`FormulaInspection` gathers what a reader sees of 1 formula, for a consumer such as a website.
 
-    The inspection computes nothing itself. Each fact comes from the class that owns its data: the formula's
-    presentation renders the LaTeX and the texts, the recipe classes generate their axes' texts, the presentation's
-    `EffectOfC` gives the curve shifts, and the registry finds the category and the publication.
+    The inspection computes nothing itself: each fact comes from the class that owns its data.
 
-    Every text arrives rendered: each placeholder of a parameter is replaced by the parameter's symbol, in sunnbear's
-    LaTeX notation, which the docstring of `sunnbear._core.problems.presentation` describes.
+    Every text that names a parameter is returned rendered: each placeholder of a parameter is replaced by the
+    parameter's symbol, in sunnbear's LaTeX notation, which the docstring of `sunnbear._core.problems.presentation`
+    describes.
 
-    2 members take parameter values, `latex_with_values` and `compute_curve_shifts_per_unit_of_c`: their results
-    depend on the formula and the parameter values alone, so they need no test problem.
+    The members that take parameter values, `latex_with_values` and `compute_curve_shifts_per_unit_of_c`, need no test
+    problem: their results depend on the formula and the parameter values alone.
     """
 
     def __init__(self, formula: Formula) -> None:
@@ -55,7 +54,7 @@ class FormulaInspection:
 
     @property
     def publication(self) -> Publication | None:
-        """Return the publication that the formula comes from, or None for a formula that no publication gives."""
+        """Return the formula's publication, or None for a formula that no publication gives."""
         return FormulaRegistry.publication_of(self._formula)
 
     @property
@@ -67,7 +66,7 @@ class FormulaInspection:
     #  LaTeX and texts
     # --------------------------------------------------------------------------
     @property
-    def params(self) -> tuple[ParamDescription, ...]:
+    def param_descriptions(self) -> tuple[ParamDescription, ...]:
         """Return what a reader sees of each parameter, in the formula's order."""
         return self._presentation.param_descriptions
 
@@ -83,29 +82,28 @@ class FormulaInspection:
             param_values: The parameter values, in the order of `Formula.param_names`.
 
         Raises:
-            ValueError: If `param_values` does not hold 1 value per parameter, or if a value has no spelling.
+            ValueError: If `param_values` does not hold 1 value per parameter, or if a value has no spelling in LaTeX
+                (`ParamNotation.spell_value_in_latex`).
         """
         return self._presentation.latex_with_values(param_values)
 
     @property
     def summary(self) -> str:
         """Return the formula's summary."""
-        return self._presentation.render_text_with_symbols(self._presentation.summary)
+        return self._presentation.rendered_summary
 
     @property
     def notes(self) -> tuple[str, ...]:
         """Return the formula's notes, each a paragraph for a reader."""
-        return tuple(self._presentation.render_text_with_symbols(note) for note in self._presentation.notes)
+        return self._presentation.rendered_notes
 
     @property
     def param_conditions(self) -> tuple[str, ...]:
         """Return the conditions on the formula's parameters, 1 text per independent condition."""
-        return tuple(
-            self._presentation.render_text_with_symbols(condition) for condition in self._presentation.param_conditions
-        )
+        return self._presentation.rendered_param_conditions
 
     @property
-    def recipes(self) -> tuple[RecipeDescription, ...]:
+    def recipe_descriptions(self) -> tuple[RecipeDescription, ...]:
         """Return what a reader sees of each recipe of the formula, in the order of `Formula.recipes`."""
         return tuple(
             RecipeDescription.from_recipe(recipe, render_text=self._presentation.render_text_with_symbols)

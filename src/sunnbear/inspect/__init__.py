@@ -7,9 +7,9 @@ A user who benchmarks a solver needs none of this package. Its modules are:
 - `presentation` holds the classes that declare what a reader sees of a formula: `FormulaPresentation`, which
   declares a formula's math in LaTeX and its texts for a reader, and the classes of its class attributes, such as
   `ParamPresentation` and `EffectOfC`;
-- `problems` holds `FormulaInspection` and `TestProblemInspection`, which give what a reader sees of a formula and of
-  a test problem, such as the formula's math in LaTeX and the description of the test problem's curve, and the types
-  of their results.
+- `problems` holds `FormulaInspection` and `TestProblemInspection` and the types of their results; the 2 classes give
+  what a reader sees of a formula and of a test problem, such as the formula's math in LaTeX and the description of
+  the test problem's curve.
 """
 
 __all__: list[str] = []

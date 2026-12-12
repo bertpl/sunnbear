@@ -328,10 +328,12 @@ def test_modified_category_has_the_name_of_its_published_category(category):
 def test_published_formula_shifts_x_by_c(formula, c):
     """A published formula shifts x by ``c_scale*c``, by category 1's rule, and declares that shift along
     x and no shift along y."""
+    # --- arrange ----------------------
+    presentation = presentation_of_shipped_formula(formula)
+
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
         ways = _c_ways_followed(candidate, c)
-        presentation = presentation_of_shipped_formula(formula)
         shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
 
         # --- assert -------------------

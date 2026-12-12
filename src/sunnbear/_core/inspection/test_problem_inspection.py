@@ -16,17 +16,17 @@ from .formula_inspection import FormulaInspection
 class TestProblemInspection:
     """`TestProblemInspection` gathers what a reader sees of 1 calibrated test problem.
 
-    The inspection computes nothing itself: its formula's inspection gives the LaTeX and the curve shifts for the test
-    problem's parameter values, the benchmark protocol gives the values of ``c`` of the Monte Carlo tuples, and
-    `describe_function_curve` describes the curve.
+    The inspection computes nothing itself: each fact comes from the class or function that owns its data.
 
-    A candidate without a c-range has no inspection of its own: the `FormulaInspection` of its formula gives its LaTeX
-    with values and its curve shifts, for the candidate's parameter values.
+    A `CandidateTestProblem` has no c-range, so it has no inspection of its own: `FormulaInspection(candidate.formula)`
+    gives the LaTeX with values and the curve shifts for `candidate.id.param_values`.
 
-    With the curve shifts, the curve at each value of ``c`` in `c_values_of_mc_tuples` is the curve at ``c = 0`` moved
-    by ``c`` times the shifts. So 1 description of the curve at ``c = 0`` is enough to draw the curve at every one of
-    those values of ``c``, if its `x_start` and `x_end` widen the interval ``[a, b]`` to span from the smallest
-    ``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of ``c``.
+    Where `curve_shifts_per_unit_of_c` is not None, the curve at each value of ``c`` in `c_values_of_mc_tuples` is the
+    curve at ``c = 0``, moved by ``c`` times the shifts, as `CurveShiftsPerUnitOfC` describes.
+
+    So 1 description of the curve at ``c = 0`` is enough to draw the curve at every one of those values of ``c``, if
+    the `x_start` and `x_end` passed to `describe_function_curve` widen the interval ``[a, b]`` to span from the
+    smallest ``a - x_shift_per_unit_of_c*c`` to the largest ``b - x_shift_per_unit_of_c*c`` over those values of ``c``.
     """
 
     __test__ = False  # the class name starts with "Test", and pytest must not collect it
@@ -97,7 +97,7 @@ class TestProblemInspection:
             ValueError: If any of these holds:
 
                 - both or neither of `c` and `mc_tuple_index` are given;
-                - `mc_tuple_index` is negative or not below the largest size of the shipped tuple set;
+                - `mc_tuple_index` is negative or not below the length of `c_values_of_mc_tuples`;
                 - `x_start` or `x_end` is not finite, or ``x_start >= x_end``;
                 - `x_resolution` does not lie in (0, 1].
         """

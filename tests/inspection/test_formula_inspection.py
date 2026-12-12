@@ -53,7 +53,8 @@ def test_a_formula_without_a_presentation_cannot_be_inspected(line_cls):
 
 
 def test_inspection_gives_the_formula_and_its_category():
-    """The inspection gives its formula, and the category that the registry finds for it."""
+    """The inspection gives its formula and the registry's category for it, and no publication or location for a
+    formula that no publication gives."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(ExampleCubic.number)
 
@@ -100,7 +101,7 @@ def test_inspection_gives_the_rendered_latex_and_texts(line_cls):
     inspection = FormulaInspection(line_cls())
 
     # --- assert -----------------------
-    assert inspection.params == (
+    assert inspection.param_descriptions == (
         ParamDescription(name="n", latex_symbol=r"\nu", meaning=r"The divisor, $\prm{n}{\nu}$."),
     )
     assert inspection.latex_with_symbols == FormulaLatex(
@@ -115,7 +116,7 @@ def test_inspection_gives_the_rendered_latex_and_texts(line_cls):
 def test_inspection_describes_each_recipe():
     """The inspection gives each recipe with its kind, its rendered summary and its axes' texts."""
     # --- act --------------------------
-    (recipe_description,) = FormulaInspection(ExampleCubic()).recipes
+    (recipe_description,) = FormulaInspection(ExampleCubic()).recipe_descriptions
 
     # --- assert -----------------------
     assert recipe_description.kind is RecipeKind.PRODUCT_GRID
@@ -132,7 +133,7 @@ def test_inspection_describes_a_recipe_without_a_summary(line_cls):
     define_presentation(line_cls)
 
     # --- act --------------------------
-    (recipe_description,) = FormulaInspection(line_cls()).recipes
+    (recipe_description,) = FormulaInspection(line_cls()).recipe_descriptions
 
     # --- assert -----------------------
     assert recipe_description.summary is None
@@ -158,8 +159,8 @@ def test_inspection_gives_the_sentence_on_c():
     ],
 )
 def test_the_curve_shifts_take_the_given_parameter_values(line_cls, effect_of_c, expected):
-    """The inspection evaluates a declared amount at the given parameter values, and returns None where the
-    presentation declares no shifts."""
+    """The inspection evaluates the shift that the presentation's `effect_of_c` declares at the given parameter values,
+    and returns None where the presentation declares no shifts."""
     # --- arrange ----------------------
     define_presentation(line_cls, effect_of_c=effect_of_c)
 

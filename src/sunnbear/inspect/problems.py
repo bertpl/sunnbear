@@ -9,8 +9,9 @@ A caller builds an inspection from the object that it inspects, as in ``FormulaI
   description of its curve at 1 value of c.
 
 A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
-every shipped formula has one. A candidate without a c-range has no inspection of its own: the `FormulaInspection` of
-its formula gives its LaTeX with values and its curve shifts, for the candidate's parameter values.
+every shipped formula has one. A `CandidateTestProblem` has no c-range, so it has no inspection of its own:
+`FormulaInspection(candidate.formula)` gives the LaTeX with values and the curve shifts for
+`candidate.id.param_values`.
 
 The other names are the types of the inspections' results:
 

@@ -26,6 +26,9 @@ class RecipeKind(StrEnum):
     SUBSET_GRID = "subset_grid"
     TABLE = "table"
 
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
     @classmethod
     def of(cls, recipe: ParamRecipe) -> "RecipeKind":
         """Return the kind of `recipe`, by its class.
@@ -40,7 +43,7 @@ class RecipeKind(StrEnum):
             return kind
 
 
-# `RecipeKind.of` reads this mapping; a test keeps its classes equal to the concrete recipe classes.
+# `RecipeKind.of` reads this mapping; a test checks that its keys are exactly the concrete recipe classes.
 _KIND_BY_RECIPE_CLS: dict[type[ParamRecipe], RecipeKind] = {
     ParamProductGrid: RecipeKind.PRODUCT_GRID,
     ParamCoupledGrid: RecipeKind.COUPLED_GRID,
@@ -71,9 +74,12 @@ class ParamAxisDescription:
     values_label: str
     values_summary: str
 
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
     @classmethod
     def from_axis(cls, axis: ParamAxis) -> "ParamAxisDescription":
-        """Return the description of `axis`, with the texts that the axis generates."""
+        """Return the description of `axis`, with the axis's texts."""
         return cls(
             param_name=axis.param_name,
             values=axis.values(),
@@ -106,14 +112,17 @@ class RecipeDescription:
     axes: tuple[ParamAxisDescription, ...]
     subset_summary: str | None
 
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
     @classmethod
     def from_recipe(cls, recipe: ParamRecipe, *, render_text: Callable[[str], str]) -> "RecipeDescription":
         """Return the description of `recipe`.
 
         Args:
             recipe: The recipe to describe.
-            render_text: The function that renders the recipe's summary, which names the formula's parameters; the
-                formula's presentation gives it.
+            render_text: The function that replaces each parameter placeholder in the recipe's summary with the
+                parameter's symbol, such as `FormulaPresentation.render_text_with_symbols`.
 
         Raises:
             ValueError: If the class of `recipe` is not a recipe class of sunnbear.
