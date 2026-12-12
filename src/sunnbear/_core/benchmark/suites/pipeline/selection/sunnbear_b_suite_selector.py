@@ -84,8 +84,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # The searches run about as many iterations per second in total with 16 workers as with 32, so with 16 workers a
-    # search runs about as many iterations in total in the same hours.
+    # The workers compete for the memory bandwidth of the full distance matrices of the objective's 2 terms, so the
+    # searches run about as many iterations per second in total with 16 workers as with 32, and with 16 workers a search
+    # runs about as many iterations in total in the same hours.
     #
     # The estimator's constants were measured at this `n_search_workers` and with max-div 0.23.0, so a change to either
     # needs new constants.
