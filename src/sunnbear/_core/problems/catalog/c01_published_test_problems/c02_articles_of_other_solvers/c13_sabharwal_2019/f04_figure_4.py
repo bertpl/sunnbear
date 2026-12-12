@@ -30,7 +30,7 @@ class Sabharwal2019Figure4(Formula):
         interval="[0, 1.5]",
         summary=(
             r"A function falling steeply through its 1 simple root, then nearly constant at $-8$ around"
-            r" $\x = 1.5 + \c$, 1.26 above that root."
+            r" $\x = 1.5 + \c$, 1.26 to the right of that root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
