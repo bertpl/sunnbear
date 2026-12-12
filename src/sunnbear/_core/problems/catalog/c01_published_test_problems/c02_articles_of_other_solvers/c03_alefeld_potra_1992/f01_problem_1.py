@@ -4,13 +4,14 @@ The formula comes from the rows with the keys ``1`` and ``4`` in the survey of p
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -42,7 +43,7 @@ class AlefeldPotra1992Problem1(Formula):
             r"\param{c_scale} \c$."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, a: float, b: float, c_scale: float) -> float:

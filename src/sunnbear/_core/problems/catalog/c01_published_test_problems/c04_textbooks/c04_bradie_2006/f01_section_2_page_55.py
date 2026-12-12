@@ -5,13 +5,14 @@ problems.
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -49,7 +50,7 @@ class Bradie2006Section2Page55(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $h$, the depth to which the sphere sinks, in cm.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, R: float, rho_o: float, rho_f: float) -> float:

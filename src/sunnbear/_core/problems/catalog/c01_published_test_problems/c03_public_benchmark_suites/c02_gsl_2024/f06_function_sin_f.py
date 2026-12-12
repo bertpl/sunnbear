@@ -6,13 +6,14 @@ The formula comes from the row with the key ``sin_f`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -41,7 +42,7 @@ class Gsl2024FunctionSinF(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="The sine on 3 intervals, monotonic on each, with 1 simple root on each.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

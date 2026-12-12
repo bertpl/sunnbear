@@ -6,13 +6,14 @@ The formula comes from the row with the key ``8`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -47,7 +48,7 @@ class Chandrupatla1997Function8(Formula):
             r"as $\x$ grows."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, a: float, b: float, c_scale: float) -> float:

@@ -4,11 +4,12 @@ A change of formula f1.4.6.18 may need a matching change of this module.
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 # ROOT is the float64 nearest to the published polynomial's root near 5.61.
@@ -80,7 +81,7 @@ class ModifiedChapraCanale2015Problem510(Formula):
             ),
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

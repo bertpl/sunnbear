@@ -4,11 +4,12 @@ The formula comes from the row with the key ``2.1-18`` in the survey of publishe
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class BurdenFairesBurden2016Exercise2118(Formula):
         interval="[1, 4]",
         summary="An increasing cubic with 1 real root and a slope of at least 1 everywhere.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

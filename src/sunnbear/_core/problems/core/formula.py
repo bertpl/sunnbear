@@ -11,7 +11,7 @@ compilation (once per formula, see `Formula._compiled_formula`), identity
 construction, candidate assembly and enumeration, registration — lives on the
 base class, so a formula module contains nothing but the mathematics. Subclasses
 register themselves on definition (``__init_subclass__``), which also lets
-downstream users contribute formulas without touching this package.
+downstream users implement formulas for their own use cases without touching the package.
 """
 
 import functools
@@ -59,8 +59,9 @@ class Formula(FormulaTaxonomyNode, ABC):
             itself.
         presentation: What a reader sees of the formula (`FormulaPresentation`), or None (default). The catalog's
             tests require it of every shipped formula.
-        effect_of_c: How the formula's code applies ``c`` (`EffectOfC`), or None (default). The catalog's tests
-            require it of every shipped formula, and check it by evaluating the formula.
+        effect_of_c: How the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`, or None
+            (default). The catalog's tests require it of every shipped formula, and check it by evaluating the
+            formula.
     """
 
     params: ClassVar[tuple[FormulaParam, ...]] = ()
@@ -83,7 +84,8 @@ class Formula(FormulaTaxonomyNode, ABC):
             TypeError: If the subclass declares ``param_names``: `Formula` derives it from `params`, and a class
                 attribute of that name would hide the derived property.
             ValueError: If a concrete subclass's presentation names a parameter that it does not declare, or leaves a
-                declared parameter out of its definitions, expression and interval (`_validate_presentation`).
+                declared parameter out of its definitions, expression and interval (`_validate_presentation`), or if
+                its `effect_of_c` names a parameter that it does not declare (`EffectOfC.check_param_names`).
         """
         super().__init_subclass__(**kwargs)
         if "param_names" in cls.__dict__:
@@ -94,6 +96,8 @@ class Formula(FormulaTaxonomyNode, ABC):
         if is_concrete:
             cls._validate_number_and_name(min_number_length=2)
             cls._validate_presentation()
+            if cls.effect_of_c is not None:
+                cls.effect_of_c.check_param_names(tuple(param.name for param in cls.params))
             FormulaRegistry.register_formula(cls)
 
     @property

@@ -3,7 +3,7 @@
 The docstring of the `helpers` module describes the kinds of each formula's recipes.
 
 ``c`` shifts the CDF along x. For ``c > 0``, a shift would move the support's end toward the interval's lower bound, so
-the formulas instead stretch x about the support's end (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), as the densities of
+the formulas instead stretch x about the support's end (`ShiftsOrStretchesX`), as the densities of
 category 2.10.2 do.
 """
 

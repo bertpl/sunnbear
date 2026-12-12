@@ -4,11 +4,12 @@ The formula comes from the row with the key ``2.1-12; 2.2-7; 2.4-6; 2.5-8`` in t
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class Bradie2006Exercise2112(Formula):
             r"A hyperbola with 1 simple root on the interval and a pole at $\x = 0.1 \c$, just below the lower bound."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

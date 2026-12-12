@@ -6,13 +6,14 @@ A change of formula f1.1.7.7 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
@@ -76,7 +77,7 @@ class ModifiedChandrupatla1997Function7(Formula):
             ),
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

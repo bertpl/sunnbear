@@ -4,11 +4,12 @@ The formula comes from the row with the key ``f2`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class KumarSrivastav2026FunctionF2(Formula):
         interval="[0, 1]",
         summary="A cubic that increases everywhere, with 1 simple root and an inflection 0.68 below that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

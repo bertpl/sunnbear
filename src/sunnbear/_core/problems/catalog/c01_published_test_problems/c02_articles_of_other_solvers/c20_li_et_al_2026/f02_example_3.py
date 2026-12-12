@@ -6,13 +6,14 @@ The formula comes from the row with the key ``Ex. 3 (7.2)`` in the survey of pub
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -62,7 +63,7 @@ class LiEtAl2026Example3(Formula):
             r"$\Phi$ the cumulative distribution function of the standard normal distribution.",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, mu: float, sigma: float) -> float:

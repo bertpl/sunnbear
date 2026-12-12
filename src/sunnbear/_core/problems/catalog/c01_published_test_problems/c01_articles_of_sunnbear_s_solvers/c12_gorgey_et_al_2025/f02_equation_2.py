@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Equation 2`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class GorgeyEtAl2025Equation2(Formula):
         interval="[0, 2]",
         summary=r"The natural logarithm, which tends to $-\infty$ at $\x = \c$ and is steep next to that point.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

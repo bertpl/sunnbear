@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Ex. 4.1#4`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Moler2004Function4(Formula):
             r"An arctangent with 1 simple root, at $\x = \sqrt{3} + 10 \c$, and a slope that decreases above that root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

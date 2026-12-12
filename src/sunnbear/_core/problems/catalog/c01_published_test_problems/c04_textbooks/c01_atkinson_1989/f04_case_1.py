@@ -4,11 +4,12 @@ The formula comes from the row with the key ``§2.8 case (1); P34(i)`` in the su
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class Atkinson1989Case1(Formula):
             "An increasing cubic whose 1 real root is also the cubic's inflection point, where the slope is smallest."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

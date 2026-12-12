@@ -4,13 +4,14 @@ The formula comes from the row with the key ``Fig. 3.2, 3.6, 3.7`` in the survey
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -38,7 +39,7 @@ class Epperson2013Figure32(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A parabola whose vertex lies 0.71 below its 1 simple root on each published interval.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

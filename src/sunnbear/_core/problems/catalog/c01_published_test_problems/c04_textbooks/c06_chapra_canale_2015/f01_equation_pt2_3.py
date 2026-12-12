@@ -7,13 +7,14 @@ The formula comes from the row with the key ``(PT2.3), (PT2.4); Ex. 5.1, 5.3–5
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -60,7 +61,7 @@ class ChapraCanale2015EquationPt23(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $c$, the drag coefficient, in kg/s.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(

@@ -4,11 +4,12 @@ The formula comes from the row with the key ``42`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Ellithy2026Problem42(Formula):
             r"negative at many floats within $5 \cdot 10^{-4}$ of the 4-fold root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

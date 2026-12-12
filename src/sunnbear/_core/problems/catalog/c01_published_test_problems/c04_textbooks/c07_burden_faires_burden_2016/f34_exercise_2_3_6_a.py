@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2.3-6(a)`` in the survey of publis
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class BurdenFairesBurden2016Exercise236A(Formula):
         interval="[1, 2]",
         summary="A convex, increasing function with 1 simple root, steep above that root and much flatter below it.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

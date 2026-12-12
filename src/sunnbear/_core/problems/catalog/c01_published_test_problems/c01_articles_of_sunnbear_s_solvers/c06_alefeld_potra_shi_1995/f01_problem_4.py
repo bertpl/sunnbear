@@ -4,13 +4,14 @@ The formula comes from the row with the key ``4`` in the survey of published tes
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -44,7 +45,7 @@ class AlefeldPotraShi1995Problem4(Formula):
         ),
         notes=(r"$\param{q}$ is the source's parameter $a$.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, n: float, a: float, b: float, c_scale: float) -> float:

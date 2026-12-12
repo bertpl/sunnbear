@@ -7,13 +7,14 @@ import math
 import sys
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 # MAX_EXP_ARGUMENT is the largest argument for which float64 exp does not overflow.
@@ -55,7 +56,7 @@ class RootsFortran2025Case26(Formula):
             r"$e^{709.78}$.",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

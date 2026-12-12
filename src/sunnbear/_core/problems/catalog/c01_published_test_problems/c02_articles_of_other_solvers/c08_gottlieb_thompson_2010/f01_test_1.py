@@ -6,11 +6,12 @@ The formula comes from the row with the key ``1`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class GottliebThompson2010Test1(Formula):
         interval="[0, 1]",
         summary="A sine with 1 simple root 0.84 below a maximum at which the function reaches only 1.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

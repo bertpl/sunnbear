@@ -6,13 +6,14 @@ The formula comes from the row with the key ``2.1-6(d); 2.3-12(b)`` in the surve
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -41,7 +42,7 @@ class BurdenFairesBurden2016Exercise216D(Formula):
             "A function with 1 simple root per interval and a minimum of $-0.53$ about midway between those 2 roots."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

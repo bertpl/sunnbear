@@ -3,27 +3,125 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import (
+    UNDECLARED_SHIFT,
+    CurveShiftsPerUnitOfC,
     EffectOfC,
     Formula,
     FormulaParam,
     FormulaTestCase,
+    OtherEffectOfC,
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
+    ScalesX,
+    ShiftsOrStretchesX,
+    ShiftsXOrY,
 )
+from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 
 
-def test_every_member_has_a_sentence():
+# ==================================================================================================
+#  The ways of applying c
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "effect_of_c, expected",
+    [
+        (ShiftsXOrY(x_shift_per_unit_of_c=1.0), "Shifts the function along the x-axis."),
+        (ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT), "Shifts the function along the y-axis."),
+        (
+            ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=2.0),
+            "Shifts the function along the x-axis and the y-axis.",
+        ),
+        (ScalesX(), "Scales the function along the x-axis."),
+        (
+            ShiftsOrStretchesX(),
+            "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift would "
+            "move that end toward the nearer bound of the interval.",
+        ),
+        (OtherEffectOfC(sentence="Rotates the function."), "Rotates the function."),
+    ],
+)
+def test_every_way_has_a_sentence(effect_of_c, expected):
     """Each way of applying ``c`` gives its sentence for a reader."""
-    assert [effect.sentence for effect in EffectOfC] == [
-        "Shifts the function along the x-axis.",
-        "Shifts the function along the y-axis.",
-        "Scales the function along the x-axis.",
-        "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift would move "
-        "that end toward the nearer bound of the interval.",
-    ]
+    assert effect_of_c.sentence == expected
+
+
+def test_a_shift_along_neither_axis_is_rejected():
+    """`ShiftsXOrY` without an amount along either axis raises `ValueError`."""
+    with pytest.raises(ValueError, match="ShiftsXOrY needs a shift"):
+        ShiftsXOrY()
+
+
+@pytest.mark.parametrize(
+    "effect_of_c, expected",
+    [
+        (ShiftsXOrY(x_shift_per_unit_of_c=10.0), CurveShiftsPerUnitOfC(10.0, 0.0)),
+        (ShiftsXOrY(y_shift_per_unit_of_c=-1.0), CurveShiftsPerUnitOfC(0.0, -1.0)),
+        (ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1 / (n * n)), CurveShiftsPerUnitOfC(0.25, 0.0)),
+        (
+            ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale, y_shift_per_unit_of_c=lambda n, c_scale: n),
+            CurveShiftsPerUnitOfC(100.0, 2.0),
+        ),
+        (ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT), None),
+        (ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=UNDECLARED_SHIFT), None),
+        (ScalesX(), None),
+        (ShiftsOrStretchesX(), None),
+        (OtherEffectOfC(sentence="Rotates the function."), None),
+    ],
+)
+def test_curve_shifts_follow_the_declared_amounts(effect_of_c, expected):
+    """A `ShiftsXOrY` gives its amounts at the parameter values, 0 along an axis that it does not shift; an undeclared
+    amount and every other way give no shifts."""
+    # --- act --------------------------
+    shifts = effect_of_c.compute_curve_shifts_per_unit_of_c({"n": 2.0, "c_scale": 100.0})
+
+    # --- assert -----------------------
+    assert shifts == expected
+
+
+def test_an_amount_that_names_parameters_of_the_formula_passes_the_check():
+    """`ShiftsXOrY.check_param_names` accepts amounts whose functions name only parameters of the formula."""
+    # --- arrange ----------------------
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1 / n, y_shift_per_unit_of_c=lambda c_scale, n: c_scale)
+
+    # --- act / assert -----------------
+    effect_of_c.check_param_names(("n", "c_scale"))
+
+
+@pytest.mark.parametrize(
+    "amount, match",
+    [
+        (lambda m: m, r"names the parameters \['m'\]"),
+        (lambda *params: params[0], r"\*args or \*\*kwargs"),
+    ],
+)
+def test_an_amount_must_name_parameters_of_the_formula(isolated_formula_registry, amount, match):
+    """Defining a formula whose shift's amount names a parameter that it does not declare, or takes ``*args``, raises
+    `ValueError`."""
+    with pytest.raises(ValueError, match=match):
+
+        class _BadShift(Formula):
+            """A formula whose shift's amount names parameters wrongly."""
+
+            number = (99, 902)
+            name = "Bad shift"
+            params = (FormulaParam("n"),)
+            effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=amount)
+
+            @staticmethod
+            def parametrized_fun(x: float, c: float, n: float) -> float:
+                """Return ``x - c/n``."""
+                return x - c / n
+
+            def interval_bounds(self, n: float) -> tuple[float, float]:
+                """Return the interval ``[-1, 1]``."""
+                return (-1.0, 1.0)
+
+            def recipes(self) -> tuple[ParamRecipe, ...]:
+                """Return the single value ``n = 1``."""
+                return (ParamProductGrid(axes=(ParamAxis("n", 1.0, 1.0, 1.0),)),)
 
 
 # ==================================================================================================
@@ -53,11 +151,18 @@ def _stretch_about_0_or_1(x: float, c: float, r: float) -> float:
 # - shift x on a half-line domain;
 # - stretch x about the upper end 1 of a bounded domain [0, 1].
 _BUMP_MAPS = {
-    "shift": (EffectOfC.SHIFTS_X, lambda x, c, r: x - c),
-    "stretch about 0": (EffectOfC.SCALES_X, lambda x, c, r: x * r / (r + c)),
-    "domain-aware shift on a half-line domain": (EffectOfC.SHIFTS_X_DOMAIN_AWARE, _stretch_about_0_or_shift),
-    "domain-aware shift on a bounded domain": (EffectOfC.SHIFTS_X_DOMAIN_AWARE, _stretch_about_0_or_1),
+    "shift": (ShiftsXOrY(x_shift_per_unit_of_c=1.0), lambda x, c, r: x - c),
+    "stretch about 0": (ScalesX(), lambda x, c, r: x * r / (r + c)),
+    "domain-aware shift on a half-line domain": (ShiftsOrStretchesX(), _stretch_about_0_or_shift),
+    "domain-aware shift on a bounded domain": (ShiftsOrStretchesX(), _stretch_about_0_or_1),
 }
+# _JUDGED_WAYS holds 1 declaration of each way that follows_effect_of_c judges; the check ignores the amounts
+_JUDGED_WAYS = (
+    ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT),
+    ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT),
+    ScalesX(),
+    ShiftsOrStretchesX(),
+)
 
 
 @pytest.fixture(params=[ExampleCubic, ExampleOddPower, *_BUMP_MAPS])
@@ -94,7 +199,7 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
 
                 The root lies off the middle of ``[0, 1]``: at ``r = 1/2``, a central difference in c combines the
                 stretch about 0 for ``c > 0`` with the stretch about 1 for ``c < 0`` into the difference of a shift,
-                which the checks of `EffectOfC.SHIFTS_X` and `EffectOfC.SCALES_X` cannot tell from a real shift.
+                which the checks of a shift along x and of `ScalesX` cannot tell from a real shift.
                 """
                 return (ParamProductGrid(axes=(ParamAxis("r", 0.3, 0.3, 1.0),)),)
 
@@ -103,11 +208,129 @@ def formula_cls(request: pytest.FixtureRequest) -> type[Formula]:
         return MovedBump
 
 
-@pytest.mark.parametrize("effect_of_c", list(EffectOfC))
+def _is_same_way(effect_of_c: EffectOfC, other: EffectOfC) -> bool:
+    """Return whether 2 declarations are the same way of applying ``c``, along the same axes, whatever their
+    amounts."""
+    if isinstance(effect_of_c, ShiftsXOrY) and isinstance(other, ShiftsXOrY):
+        return (effect_of_c.x_shift_per_unit_of_c is None) == (other.x_shift_per_unit_of_c is None) and (
+            effect_of_c.y_shift_per_unit_of_c is None
+        ) == (other.y_shift_per_unit_of_c is None)
+    else:
+        return type(effect_of_c) is type(other)
+
+
+@pytest.mark.parametrize("effect_of_c", _JUDGED_WAYS)
 def test_check_accepts_only_the_declared_way(formula_cls, effect_of_c):
     """`follows_effect_of_c` accepts the formula's way of applying ``c``, and rejects the other ways."""
     # --- arrange ----------------------
     candidate = formula_cls().build_all_candidates()[-1]
 
     # --- act / assert -----------------
-    assert follows_effect_of_c(candidate, effect_of_c) == (effect_of_c is formula_cls.effect_of_c)
+    assert follows_effect_of_c(candidate, effect_of_c) == _is_same_way(effect_of_c, formula_cls.effect_of_c)
+
+
+@pytest.mark.parametrize(
+    "effect_of_c",
+    [
+        ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=1.0),
+        OtherEffectOfC(sentence="Rotates the function."),
+    ],
+)
+def test_check_rejects_a_way_that_it_does_not_judge(effect_of_c):
+    """`follows_effect_of_c` raises `ValueError` for a shift along both axes and for `OtherEffectOfC`."""
+    # --- arrange ----------------------
+    candidate = ExampleCubic().build_all_candidates()[-1]
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="does not judge"):
+        follows_effect_of_c(candidate, effect_of_c)
+
+
+# ==================================================================================================
+#  The check of a formula's declared shifts
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "formula_cls, shifts, expected",
+    [
+        (ExampleCubic, CurveShiftsPerUnitOfC(0.0, -1.0), True),
+        (ExampleCubic, CurveShiftsPerUnitOfC(0.0, 1.0), False),
+        (ExampleCubic, CurveShiftsPerUnitOfC(0.1, -1.0), False),
+        (ExampleOddPower, CurveShiftsPerUnitOfC(0.0, -1.0), True),
+        (ExampleOddPower, CurveShiftsPerUnitOfC(0.0, 0.0), None),
+    ],
+)
+def test_check_of_shifts_accepts_only_the_formula_s_shifts(formula_cls, shifts, expected):
+    """`follows_curve_shifts` accepts the shifts by which the formula's curve moves, rejects others, and cannot
+    judge shifts of 0."""
+    # --- arrange ----------------------
+    candidate = formula_cls().build_all_candidates()[-1]
+
+    # --- act / assert -----------------
+    assert follows_curve_shifts(candidate, shifts) is expected
+
+
+@pytest.mark.parametrize("x_shift_per_unit_of_c, expected", [(1.0, True), (1.01, False)])
+def test_check_of_shifts_judges_a_shift_along_x(isolated_formula_registry, x_shift_per_unit_of_c, expected):
+    """`follows_curve_shifts` accepts the shift along x of a formula that shifts x by ``c``, and rejects 1 that is 1 %
+    larger."""
+    # --- arrange ----------------------
+    to_y = _BUMP_MAPS["shift"][1]
+
+    class ShiftedBump(Formula):
+        """The bump ``y*exp(-y) - 0.3*exp(-0.3)``, with ``y = x - c``."""
+
+        number = (99, 903)
+        name = "Shifted bump"
+        jit = False
+        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+
+        @staticmethod
+        def parametrized_fun(x: float, c: float) -> float:
+            """Return ``y*exp(-y) - 0.3*exp(-0.3)``, with ``y = x - c``."""
+            y = to_y(x, c, 0.3)
+            return y * math.exp(-y) - 0.3 * math.exp(-0.3)
+
+        def interval_bounds(self) -> tuple[float, float]:
+            """Return the interval ``[0.15, 0.45]``."""
+            return (0.15, 0.45)
+
+        def recipes(self) -> tuple[ParamRecipe, ...]:
+            """Return no recipe, since the formula has no parameters."""
+            return ()
+
+    candidate = ShiftedBump().build_all_candidates()[0]
+
+    # --- act / assert -----------------
+    assert follows_curve_shifts(candidate, CurveShiftsPerUnitOfC(x_shift_per_unit_of_c, 0.0)) is expected
+
+
+def test_check_of_shifts_accepts_a_step_whose_shifted_x_rounds_differently(isolated_formula_registry):
+    """`follows_curve_shifts` accepts a step function whose code computes its shifted x in another order than
+    ``x - s*c``, so that the 2 sides can fall on different sides of the step at an x-value next to it."""
+
+    # --- arrange ----------------------
+    class ShiftedStep(Formula):
+        """The step ``floor(x - c/3) + 0.5``."""
+
+        number = (99, 904)
+        name = "Shifted step"
+        jit = False
+        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1 / 3)
+
+        @staticmethod
+        def parametrized_fun(x: float, c: float) -> float:
+            """Return ``floor(x - c/3) + 0.5``."""
+            return math.floor(x - c / 3) + 0.5
+
+        def interval_bounds(self) -> tuple[float, float]:
+            """Return the interval ``[-1.5, 1.5]``."""
+            return (-1.5, 1.5)
+
+        def recipes(self) -> tuple[ParamRecipe, ...]:
+            """Return no recipe, since the formula has no parameters."""
+            return ()
+
+    candidate = ShiftedStep().build_all_candidates()[0]
+
+    # --- act / assert -----------------
+    assert follows_curve_shifts(candidate, CurveShiftsPerUnitOfC(1 / 3, 0.0)) is True

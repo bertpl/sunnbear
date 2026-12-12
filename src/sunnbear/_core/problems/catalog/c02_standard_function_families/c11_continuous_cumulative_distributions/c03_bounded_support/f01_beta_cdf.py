@@ -15,7 +15,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -23,6 +22,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import beta_cdf_difference, beta_log_normalized_density
 
@@ -92,7 +92,7 @@ class BetaCDF(Formula):
             *CDF_SUPPORT_END_PARAM_CONDITIONS,
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:

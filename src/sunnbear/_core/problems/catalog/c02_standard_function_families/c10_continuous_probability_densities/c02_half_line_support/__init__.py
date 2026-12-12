@@ -4,7 +4,7 @@ Each formula takes the root at ``r > 0``, and its recipes split on where the low
 ``d1 = 1``, or inside the support, ``d1 < 1``. A bound on the end is valid only where the density has no pole there.
 
 ``c`` shifts the density, but where the shift would move the support's end toward the lower bound, for ``c > 0``, the
-formulas stretch x about the end instead (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`), so the end never comes closer to the
+formulas stretch x about the end instead (`ShiftsOrStretchesX`), so the end never comes closer to the
 lower bound than at ``c = 0``.
 """
 

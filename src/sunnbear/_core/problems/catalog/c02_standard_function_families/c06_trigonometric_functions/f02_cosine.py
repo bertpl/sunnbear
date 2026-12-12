@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -12,6 +11,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ScalesX,
 )
 
 
@@ -60,7 +60,7 @@ class Cosine(Formula):
         ),
         param_conditions=(r"$0 < \param{d} \le 1$",),
     )
-    effect_of_c = EffectOfC.SCALES_X
+    effect_of_c = ScalesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:

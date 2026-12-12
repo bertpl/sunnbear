@@ -6,11 +6,12 @@ The formula comes from the row with the key ``7`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Suhadolnik2012Function7(Formula):
         interval="[0, 1.5]",
         summary="A function with 1 simple root, steepest at the lower bound and below 0.14 above that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

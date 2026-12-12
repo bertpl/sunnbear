@@ -12,7 +12,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
     offset_from_root,
 )
-from sunnbear._core.problems.core import EffectOfC, Formula, FormulaPresentation, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import (
+    UNDECLARED_SHIFT,
+    Formula,
+    FormulaPresentation,
+    FormulaTestCase,
+    ParamRecipe,
+    ShiftsXOrY,
+)
 from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_normalized_density
 
 from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
@@ -45,7 +52,7 @@ class NormalCDF(Formula):
         ),
         param_conditions=CDF_PARAM_CONDITIONS,
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:

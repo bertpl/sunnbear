@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Ex. 4.3`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class Moler2004Exercise43(Formula):
         interval="[1, 2]",
         summary="A cubic with 3 simple roots about 0.1 apart, between which the cubic stays within 0.33 of 0.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

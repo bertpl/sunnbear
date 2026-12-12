@@ -3,13 +3,14 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
@@ -66,7 +67,7 @@ class SignedPower1(Formula):
         ),
         param_conditions=(r"$\param{p} > 0$",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:

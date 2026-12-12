@@ -3,13 +3,14 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 from .helpers import distance_axis, power_axis
@@ -52,7 +53,7 @@ class FarRootPower(Formula):
             r"$0 < \param{d} < 1$",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:

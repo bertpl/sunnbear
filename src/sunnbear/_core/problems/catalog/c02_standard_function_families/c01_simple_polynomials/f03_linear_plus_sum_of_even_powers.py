@@ -1,12 +1,13 @@
 """This formula is a line plus the mean ``E_n(x)`` of ``n`` even powers from 2, ``x + w*(E_n(x) - 1) + c``."""
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 from .helpers import is_valid_term_count, term_count_axis, weight_recipes
@@ -39,7 +40,7 @@ class LinearPlusSumOfEvenPowers(Formula):
         summary="A line bent by a sum of even powers, with 1 root.",
         param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float) -> float:

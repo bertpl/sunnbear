@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Prob. 5.8`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class ChapraCanale2015Problem58(Formula):
         interval="[4, 5]",
         summary="A parabola, increasing and close to a line on the interval, with 1 simple root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

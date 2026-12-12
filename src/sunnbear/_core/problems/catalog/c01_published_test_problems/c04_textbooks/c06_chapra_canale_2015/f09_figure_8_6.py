@@ -6,11 +6,12 @@ The formula comes from the row with the key ``§8.4, (8.23), Fig. 8.6`` in the s
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -49,7 +50,7 @@ class ChapraCanale2015Figure86(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $f$, the friction factor.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

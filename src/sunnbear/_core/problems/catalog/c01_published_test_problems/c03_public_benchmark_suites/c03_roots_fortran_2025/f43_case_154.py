@@ -6,11 +6,12 @@ The formula comes from the row with the key ``154`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -31,7 +32,7 @@ class RootsFortran2025Case154(Formula):
         interval="[0, 10]",
         summary="An increasing function that rises quickly through its root to about 1 and is then nearly flat.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

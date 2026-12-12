@@ -4,13 +4,14 @@ The formula comes from the row with the key ``§8.2, (8.14)`` in the survey of p
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -62,7 +63,7 @@ class ChapraCanale2015Equation814(Formula):
         ),
         notes=(r"$\tmp{u}$ is the pH of the rainwater.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, pCO2: float) -> float:

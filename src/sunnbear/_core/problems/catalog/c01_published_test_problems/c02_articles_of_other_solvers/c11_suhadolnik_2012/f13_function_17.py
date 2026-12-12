@@ -4,11 +4,12 @@ The formula comes from the row with the key ``17`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Suhadolnik2012Function17(Formula):
         interval=r"\left[-0.5, \frac{1}{3}\right]",
         summary="A cube with a triple root, below 0.02 in magnitude within 0.25 of that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

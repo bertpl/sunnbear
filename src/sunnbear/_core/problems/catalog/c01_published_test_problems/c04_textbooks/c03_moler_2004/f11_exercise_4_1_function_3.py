@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Ex. 4.1#3`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Moler2004Exercise41Function3(Formula):
         interval="[0, 1]",
         summary="A logarithm, steepest at the lower bound, with 1 simple root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

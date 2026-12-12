@@ -17,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -26,6 +25,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
     ParamRounding,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import (
     f_distribution_cdf,
@@ -94,7 +94,7 @@ class FCDF(Formula):
             *CDF_SUPPORT_END_PARAM_CONDITIONS,
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:

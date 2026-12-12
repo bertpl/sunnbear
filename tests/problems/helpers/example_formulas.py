@@ -9,7 +9,6 @@ fixture leaves both formulas out of its copy of the registry.
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -17,6 +16,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -34,7 +34,7 @@ class ExampleCubic(Formula):
         interval="[-2, 2]",
         summary=r"An example cubic, with 1 root for $\param{p1} \le 0$ and up to 3 roots for a larger $\param{p1}$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p1: float) -> float:
@@ -72,7 +72,7 @@ class ExampleOddPower(Formula):
         interval="[-2, 2]",
         summary="An example odd power, with 1 root of multiplicity 1 or more.",
     )
-    effect_of_c = EffectOfC.SHIFTS_Y
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p1: float) -> float:

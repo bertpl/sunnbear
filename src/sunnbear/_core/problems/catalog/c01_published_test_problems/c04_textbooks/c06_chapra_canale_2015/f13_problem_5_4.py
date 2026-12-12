@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Prob. 5.4`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -31,7 +32,7 @@ class ChapraCanale2015Problem54(Formula):
         interval="[-1, 0]",
         summary="A cubic with 3 real roots, decreasing and convex on the interval, which holds only the lowest root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

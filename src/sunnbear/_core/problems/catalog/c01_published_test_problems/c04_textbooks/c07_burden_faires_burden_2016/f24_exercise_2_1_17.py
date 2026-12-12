@@ -4,11 +4,12 @@ The formula comes from the row with the key ``2.1-17; 2.2-8; 2.5-7; 2.6-1(c)`` i
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -31,7 +32,7 @@ class BurdenFairesBurden2016Exercise2117(Formula):
         interval="[1, 2]",
         summary=r"A cubic whose only real root lies at $\c$ plus the plastic number.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

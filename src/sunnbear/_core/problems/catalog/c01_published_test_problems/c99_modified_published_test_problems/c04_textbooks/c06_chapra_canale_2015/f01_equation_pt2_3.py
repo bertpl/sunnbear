@@ -6,13 +6,14 @@ A change of formula f1.4.6.1 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -83,7 +84,7 @@ class ModifiedChapraCanale2015EquationPt23(Formula):
             r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation for a small $z$.",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, m: float, v: float, t: float) -> float:

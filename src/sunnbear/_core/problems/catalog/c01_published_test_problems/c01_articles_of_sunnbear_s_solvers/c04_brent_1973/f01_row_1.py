@@ -4,13 +4,14 @@ The formula comes from the row with the key ``T4.1 r1-2`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -40,7 +41,7 @@ class Brent1973Row1(Formula):
             "A 9th power, flat at its root of multiplicity 9 and below $10^{-4}$ in magnitude within 0.35 of that root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

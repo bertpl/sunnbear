@@ -6,11 +6,12 @@ The formula comes from the row with the key ``2`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -31,7 +32,7 @@ class Suhadolnik2012Function2(Formula):
         interval="[0.5, 8]",
         summary=r"A decreasing function with 1 root only $4 \cdot 10^{-5}$ above $\x = 1 + 10 \c$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

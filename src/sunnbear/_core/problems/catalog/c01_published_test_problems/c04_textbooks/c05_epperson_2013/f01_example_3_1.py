@@ -7,13 +7,14 @@ The formula comes from the row with the key ``Ex. 3.1, 3.2, 3.7, 3.17; Tables 3.
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -48,7 +49,7 @@ class Epperson2013Example31(Formula):
             "A decreasing exponential whose slope grows in magnitude by a factor $e^{10}$ across the wide interval."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

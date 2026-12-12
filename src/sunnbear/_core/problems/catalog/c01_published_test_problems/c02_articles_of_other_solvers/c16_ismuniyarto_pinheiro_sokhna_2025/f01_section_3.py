@@ -4,11 +4,12 @@ The formula comes from the row with the key ``§3`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -47,7 +48,7 @@ class IsmuniyartoPinheiroSokhna2025Section3(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $n$, the year.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Ex. 4.1#2`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -28,7 +29,7 @@ class Moler2004Function2(Formula):
         interval="[-1, 1]",
         summary=r"A cubic with a slope of 0 at $\x = \c$ and 1 simple root close above that point.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

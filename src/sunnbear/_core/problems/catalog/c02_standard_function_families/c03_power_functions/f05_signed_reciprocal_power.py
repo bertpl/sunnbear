@@ -3,13 +3,14 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamProductGrid,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
@@ -55,7 +56,7 @@ class SignedReciprocalPower(Formula):
         summary="A signed reciprocal power, whose sign change is a pole, not a root.",
         param_conditions=(r"$\param{p} > 0$",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:

@@ -8,9 +8,9 @@ A density with 2 support ends, on ``[0, upper end]``:
 - admits a bound on an end only where the density has no pole at that end.
 
 ``c`` shifts the density, but where the shift would move an end of the support toward the nearer bound of the
-interval, the formulas stretch x about that end instead (`EffectOfC.SHIFTS_X_DOMAIN_AWARE`).
+interval, the formulas stretch x about that end instead (`ShiftsOrStretchesX`).
 
-A periodic density has no ends, and ``c`` shifts it (`EffectOfC.SHIFTS_X`). Its mode lies at 0 and its root on the
+A periodic density has no ends, and ``c`` shifts it (`ShiftsXOrY`). Its mode lies at 0 and its root on the
 falling flank, at ``0 < r < pi``. Its interval is ``[r - d1*r, r + d2*r]``, as for a density on the whole line, and
 spans less than 1 period.
 """

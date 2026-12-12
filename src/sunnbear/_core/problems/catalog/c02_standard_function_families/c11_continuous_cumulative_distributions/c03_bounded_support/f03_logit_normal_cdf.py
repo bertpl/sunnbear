@@ -16,7 +16,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     position_in_two_ended_support_latex,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -24,6 +23,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import logit_normal_cdf_difference, logit_normal_log_normalized_density
 
@@ -93,7 +93,7 @@ class LogitNormalCDF(Formula):
             *CDF_SUPPORT_END_PARAM_CONDITIONS,
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:

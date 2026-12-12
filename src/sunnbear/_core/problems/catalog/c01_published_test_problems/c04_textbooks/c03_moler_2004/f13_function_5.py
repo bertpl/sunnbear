@@ -6,11 +6,12 @@ The formula comes from the row with the key ``Ex. 4.1#5`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Moler2004Function5(Formula):
         interval="[0, 5]",
         summary="A hyperbola that has no root and changes sign only at its pole, where the function is undefined.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

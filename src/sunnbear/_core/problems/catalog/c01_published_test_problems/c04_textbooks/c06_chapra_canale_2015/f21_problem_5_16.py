@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Prob. 5.16`` in the survey of publ
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -42,7 +43,7 @@ class ChapraCanale2015Problem516(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $y$, the depth of the water in the channel, in m.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

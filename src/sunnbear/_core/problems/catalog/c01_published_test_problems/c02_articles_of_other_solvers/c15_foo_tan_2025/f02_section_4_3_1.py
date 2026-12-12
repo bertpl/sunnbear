@@ -6,13 +6,14 @@ The formula comes from the row with the key ``4.3.1`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -56,7 +57,7 @@ class FooTan2025Section431(Formula):
             r"\param{y}$, with 1 root just below that line's root."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, y: float) -> float:

@@ -6,11 +6,12 @@ The formula comes from the row with the key ``§2 (pp. 47–48); 2.3-22`` in the
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -50,7 +51,7 @@ class BurdenFairesBurden2016Section2Pages4748(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $\lambda$, the birthrate of the population.",),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

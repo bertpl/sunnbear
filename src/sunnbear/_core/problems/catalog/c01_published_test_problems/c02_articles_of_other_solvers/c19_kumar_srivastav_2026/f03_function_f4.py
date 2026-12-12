@@ -4,13 +4,14 @@ The formula comes from the row with the key ``f4`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -33,7 +34,7 @@ class KumarSrivastav2026FunctionF4(Formula):
         interval="[0, 1]",
         summary="An increasing cubic, flattest at its simple root, where the slope is only 0.05.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x_star: float) -> float:

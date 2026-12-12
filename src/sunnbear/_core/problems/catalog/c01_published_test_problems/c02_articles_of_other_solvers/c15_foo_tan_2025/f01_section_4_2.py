@@ -6,13 +6,14 @@ The formula comes from the row with the key ``4.2`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -46,7 +47,7 @@ class FooTan2025Section42(Formula):
             r"domain for $\param{y} = 0.1$, and a slope that grows like $-\log_2(\tmp{u})$ toward that end."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, y: float) -> float:

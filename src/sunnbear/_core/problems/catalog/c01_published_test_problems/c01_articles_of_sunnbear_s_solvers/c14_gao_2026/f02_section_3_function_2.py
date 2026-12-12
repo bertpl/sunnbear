@@ -4,11 +4,12 @@ The formula comes from the row with the key ``S3.2`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 from sunnbear._core.utils.math_functions import real_root
 
@@ -31,7 +32,7 @@ class Gao2026Section3Function2(Formula):
         interval="[-5, 10]",
         summary="A function with an infinite slope at its root, nearly flat farther than 1 from that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

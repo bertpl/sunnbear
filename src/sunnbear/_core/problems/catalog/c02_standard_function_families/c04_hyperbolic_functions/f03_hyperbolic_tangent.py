@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ShiftsXOrY,
 )
 
 # Up to this ``d``, `HyperbolicTangent.parametrized_fun` computes ``1 + tanh(x - c)`` from ``exp(2*(x - c))``
@@ -74,7 +75,7 @@ class HyperbolicTangent(Formula):
             r"$|\param{d} - 1| < \tanh(\param{b})$, so that the root lies inside the interval",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float, d: float) -> float:

@@ -1,7 +1,7 @@
 """This formula is the Jacobi polynomial, divided by its value at 1, with ``x`` shifted by ``c``."""
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -10,6 +10,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ShiftsXOrY,
 )
 
 from .helpers import (
@@ -92,7 +93,7 @@ class JacobiPolynomial(Formula):
             r"$-1 < \param{beta} \le 3$",
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, beta: float) -> float:

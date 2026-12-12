@@ -9,7 +9,7 @@ lies at ``x = r + c``, unless the shift would move an end of the support toward 
 - for ``c < 0`` on a half-line, and for ``c = 0``, x is shifted.
 
 Each stretch keeps its end in place and moves the root to ``r + c``, as the shift would; no end comes closer to its
-bound than at ``c = 0``. This way of applying ``c`` is `EffectOfC.SHIFTS_X_DOMAIN_AWARE`.
+bound than at ``c = 0``. This way of applying ``c`` is `ShiftsOrStretchesX`.
 """
 
 import math

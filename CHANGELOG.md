@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `compute_c_values_of_mc_tuples` to `sunnbear.inspect.problems`, for a test problem's values of c for the shipped MC tuples
+
 ### Changed
+
+- Change `EffectOfC` from an enum into a class per way of applying c, and rename its kind that shifts or stretches x
 
 ### Deprecated
 

@@ -11,7 +11,14 @@ import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
-from sunnbear._core.problems.core import Formula, FormulaRegistry
+from sunnbear._core.problems.core import (
+    UNDECLARED_SHIFT,
+    CandidateTestProblem,
+    Formula,
+    FormulaRegistry,
+    ShiftsXOrY,
+)
+from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
@@ -27,12 +34,37 @@ _SHIPPED_CATEGORIES = [
 # _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values across its interval, at c = 0.
 _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA = 8
 _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
+
+
+def _picked_candidates(formula: Formula) -> tuple[CandidateTestProblem, ...]:
+    """Return a formula's first, middle and last candidates, at which the tests of how it applies ``c`` evaluate it."""
+    candidates = formula.build_all_candidates()
+    return (candidates[0], candidates[len(candidates) // 2], candidates[-1])
+
+
+def _declares_curve_shifts(formula: Formula) -> bool:
+    """Return whether a formula's `effect_of_c` gives the shifts of its curve: a `ShiftsXOrY` with no undeclared
+    amount.
+
+    The test reads the declaration's type and amounts, so that collecting the tests builds no candidates.
+    """
+    effect_of_c = formula.effect_of_c
+    return isinstance(effect_of_c, ShiftsXOrY) and UNDECLARED_SHIFT not in (
+        effect_of_c.x_shift_per_unit_of_c,
+        effect_of_c.y_shift_per_unit_of_c,
+    )
+
+
+_FORMULAS_WITH_CURVE_SHIFTS = [formula for formula in _SHIPPED_FORMULAS if _declares_curve_shifts(formula)]
+# the formulas whose way of applying c follows_effect_of_c checks; a formula with curve shifts gets the stricter check
+# of follows_curve_shifts instead
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
     if formula.number[0] != 1
     and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
+    and formula not in _FORMULAS_WITH_CURVE_SHIFTS
 ]
 _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
@@ -176,12 +208,30 @@ def test_formula_applies_c_as_declared(formula):
     `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere, so it
     must judge at least 1, and each candidate that it judges must follow the declared way.
     """
-    # --- arrange ----------------------
-    candidates = formula.build_all_candidates()
-    picked = (candidates[0], candidates[len(candidates) // 2], candidates[-1])
-
     # --- act --------------------------
-    results = [follows_effect_of_c(candidate, formula.effect_of_c) for candidate in picked]
+    results = [follows_effect_of_c(candidate, formula.effect_of_c) for candidate in _picked_candidates(formula)]
+
+    # --- assert -----------------------
+    judged = [result for result in results if result is not None]
+    assert judged
+    assert all(judged)
+
+
+@pytest.mark.parametrize(
+    "formula", _FORMULAS_WITH_CURVE_SHIFTS, ids=[formula.label for formula in _FORMULAS_WITH_CURVE_SHIFTS]
+)
+def test_formula_moves_its_curve_by_its_declared_shifts(formula):
+    """Evaluated at its first, middle and last candidate, a formula's curve moves by the shifts that its `effect_of_c`
+    gives, at several values of ``c`` across the interval.
+
+    `follows_curve_shifts` must judge at least 1 candidate, and each candidate that it judges must follow its shifts.
+    """
+    # --- act --------------------------
+    results = []
+    for candidate in _picked_candidates(formula):
+        params = dict(zip(candidate.id.param_names, candidate.id.param_values, strict=True))
+        shifts = formula.effect_of_c.compute_curve_shifts_per_unit_of_c(params)
+        results.append(follows_curve_shifts(candidate, shifts))
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]
@@ -194,12 +244,8 @@ def test_the_check_of_c_does_not_confirm_a_rough_formula(formula):
     """`follows_effect_of_c` does not confirm a rough formula: it rejects at least 1 of the formula's first, middle and
     last candidates, or can judge none of them, so that `ROUGH_FORMULA_NUMBERS` holds no formula that
     `test_formula_applies_c_as_declared` could check."""
-    # --- arrange ----------------------
-    candidates = formula.build_all_candidates()
-    picked = (candidates[0], candidates[len(candidates) // 2], candidates[-1])
-
     # --- act --------------------------
-    results = [follows_effect_of_c(candidate, formula.effect_of_c) for candidate in picked]
+    results = [follows_effect_of_c(candidate, formula.effect_of_c) for candidate in _picked_candidates(formula)]
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]

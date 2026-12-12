@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -14,6 +14,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamSubsetGrid,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -121,7 +122,7 @@ class TakagiLandsbergFunction(Formula):
             ),
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, alpha: float, d: float) -> float:

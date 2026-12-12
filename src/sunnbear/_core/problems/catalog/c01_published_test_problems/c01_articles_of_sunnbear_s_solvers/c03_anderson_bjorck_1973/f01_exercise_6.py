@@ -6,13 +6,14 @@ The formula comes from the row with the key ``Ex. 6`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -36,7 +37,7 @@ class AndersonBjorck1973Exercise6(Formula):
             r"magnitude on a band 0.38 wide around that root at $\param{n} = 20$."
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

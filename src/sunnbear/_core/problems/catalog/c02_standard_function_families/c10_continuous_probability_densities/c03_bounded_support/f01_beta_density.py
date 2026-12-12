@@ -20,7 +20,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     power_limit_at_end,
 )
 from sunnbear._core.problems.core import (
-    EffectOfC,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -28,6 +27,7 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ShiftsOrStretchesX,
 )
 from sunnbear._core.utils.math_functions import beta_log_density, beta_log_density_ratio
 
@@ -98,7 +98,7 @@ class BetaDensity(Formula):
             *SUPPORT_END_PARAM_CONDITIONS,
         ),
     )
-    effect_of_c = EffectOfC.SHIFTS_X_DOMAIN_AWARE
+    effect_of_c = ShiftsOrStretchesX()
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:

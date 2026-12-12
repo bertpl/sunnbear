@@ -6,11 +6,12 @@ The formula comes from the row with the key ``3.1-3(f); 3.2-5(c); 3.3-3(a)`` in 
 import math
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -32,7 +33,7 @@ class Epperson2013Exercise313F(Formula):
         interval="[0, 2]",
         summary="A function that decreases through 1 simple root to a minimum 1.3 above that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

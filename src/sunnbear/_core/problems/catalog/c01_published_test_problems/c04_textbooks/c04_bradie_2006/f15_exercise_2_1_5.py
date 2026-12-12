@@ -4,11 +4,12 @@ The formula comes from the row with the key ``2.1-5`` in the survey of published
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Bradie2006Exercise215(Formula):
         interval="[1, 2]",
         summary="A convex, increasing function, steepest at the upper bound, with 1 simple root on the interval.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

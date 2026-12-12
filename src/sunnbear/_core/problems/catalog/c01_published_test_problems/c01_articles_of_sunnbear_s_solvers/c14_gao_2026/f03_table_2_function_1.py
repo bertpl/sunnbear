@@ -4,11 +4,12 @@ The formula comes from the row with the key ``T2.1`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Gao2026Table2Function1(Formula):
         interval="[-1, 3]",
         summary="A 5th power, below $10^{-4}$ in magnitude within 0.15 of its root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,13 +4,14 @@ The formula comes from the row with the key ``§2.1 (p. 50)`` in the survey of p
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -37,7 +38,7 @@ class BurdenFairesBurden2016Section21Page50(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="An increasing cubic with 1 real root, flattest 0.57 below that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

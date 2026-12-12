@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Fig. 1`` in the survey of publishe
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -30,7 +31,7 @@ class Sabharwal2019Figure1(Formula):
         interval="[1, 4]",
         summary="A decreasing cubic with 1 simple root and a stationary inflection point 1.59 below that root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

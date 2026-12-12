@@ -177,7 +177,7 @@ def test_describe_refuses_an_x_resolution_outside_its_range(cubic, x_resolution)
 def test_describe_at_an_mc_tuple_index_uses_the_c_of_that_tuple(cubic):
     """Given `mc_tuple_index`, the curve is described at the c of that tuple, and the result's `c` equals that c."""
     # --- arrange ----------------------
-    c = compute_c_of_mc_tuple(c_range=cubic.c_range, mc_tuple_index=517)
+    c = compute_c_of_mc_tuple(cubic, mc_tuple_index=517)
 
     # --- act --------------------------
     description = describe_function_curve(cubic, mc_tuple_index=517, x_resolution=0.01)

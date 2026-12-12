@@ -4,11 +4,12 @@ The formula comes from the row with the key ``T2.5`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -28,7 +29,7 @@ class Sabharwal2019Function5(Formula):
         interval="[1, 3]",
         summary=r"A quadratic whose only root on the interval lies at $\x = 2\sqrt{2} - 1 + \c$.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

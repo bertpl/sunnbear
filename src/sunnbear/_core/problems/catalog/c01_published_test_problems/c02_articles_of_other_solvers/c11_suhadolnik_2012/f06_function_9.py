@@ -4,11 +4,12 @@ The formula comes from the row with the key ``9`` in the survey of published tes
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -28,7 +29,7 @@ class Suhadolnik2012Function9(Formula):
         interval="[1.5, 3]",
         summary="A cubic whose 1 simple root lies 1 above the cubic's inflection point, where the slope is 0.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,11 +4,12 @@ The formula comes from the row with the key ``Prob. 5.11, 6.8, 7.10`` in the sur
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
+    ShiftsXOrY,
 )
 
 
@@ -31,7 +32,7 @@ class ChapraCanale2015Problem511(Formula):
         interval="[2, 5]",
         summary="An increasing power function, convex and so steepest at the upper bound, with 1 simple root.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

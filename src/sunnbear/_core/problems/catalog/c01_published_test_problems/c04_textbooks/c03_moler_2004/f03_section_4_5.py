@@ -4,13 +4,14 @@ The formula comes from the row with the key ``§4.1, §4.2, §4.4, §4.5`` in th
 """
 
 from sunnbear._core.problems.core import (
-    EffectOfC,
+    UNDECLARED_SHIFT,
     Formula,
     FormulaParam,
     FormulaPresentation,
     FormulaTestCase,
     ParamRecipe,
     ParamTable,
+    ShiftsXOrY,
 )
 
 
@@ -36,7 +37,7 @@ class Moler2004Section45(Formula):
         interval="[1, 2]",
         summary="A parabola with 1 simple root on the interval.",
     )
-    effect_of_c = EffectOfC.SHIFTS_X
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, M: float) -> float:
