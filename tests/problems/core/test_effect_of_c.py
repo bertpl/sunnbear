@@ -376,3 +376,45 @@ def test_check_of_shifts_accepts_a_step_whose_shifted_x_rounds_differently(isola
         follows_curve_shifts(candidate, CurveShiftsPerUnitOfC(x_shift_per_unit_of_c=1 / 3, y_shift_per_unit_of_c=0.0))
         is True
     )
+
+
+@pytest.mark.parametrize("x_shift_per_unit_of_c, expected", [(1.0, True), (-1.0, False)])
+def test_check_of_shifts_rejects_a_wrong_shift_of_a_periodic_function(
+    isolated_formula_registry, x_shift_per_unit_of_c, expected
+):
+    """`follows_curve_shifts` rejects the opposite shift of a sawtooth with period 1 on an interval 2.5 periods wide;
+    values of ``c`` that move the curve by multiples of 0.2 of the interval would not reject it, because there the
+    wrong shift moves the curve by a whole number of periods."""
+
+    # --- arrange ----------------------
+    class ShiftedSawtooth(Formula):
+        """This formula is the sawtooth ``u - floor(u + 0.5)``, with ``u = x - c``."""
+
+        number = (99, 907)
+        name = "Shifted sawtooth"
+        jit = False
+        effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+
+        @staticmethod
+        def parametrized_fun(x: float, c: float) -> float:
+            """Return ``u - floor(u + 0.5)``, with ``u = x - c``."""
+            u = x - c
+            return u - math.floor(u + 0.5)
+
+        def interval_bounds(self) -> tuple[float, float]:
+            """Return the interval ``[-1.25, 1.25]``."""
+            return (-1.25, 1.25)
+
+        def recipes(self) -> tuple[ParamRecipe, ...]:
+            """Return no recipe, since the formula has no parameters."""
+            return ()
+
+    candidate = ShiftedSawtooth().build_all_candidates()[0]
+
+    # --- act / assert -----------------
+    assert (
+        follows_curve_shifts(
+            candidate, CurveShiftsPerUnitOfC(x_shift_per_unit_of_c=x_shift_per_unit_of_c, y_shift_per_unit_of_c=0.0)
+        )
+        is expected
+    )

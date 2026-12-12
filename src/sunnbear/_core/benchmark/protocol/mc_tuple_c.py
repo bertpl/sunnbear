@@ -1,4 +1,4 @@
-"""This module returns a benchmark run's ``c`` for the tuples of the shipped Monte Carlo tuple set.
+"""This module computes a benchmark run's ``c`` for the tuples of the shipped Monte Carlo tuple set.
 
 `compute_c_values_of_mc_tuples` returns the ``c`` of every tuple, and `compute_c_of_mc_tuple` the ``c`` of 1 tuple.
 

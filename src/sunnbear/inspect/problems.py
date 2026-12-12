@@ -1,7 +1,5 @@
 """This module re-exports the functions that describe a test problem's curve and give a benchmark run's values of c.
 
-`describe_function_curve` describes the curve at 1 value of c:
-
 - `describe_function_curve` returns a `FunctionCurveDescription`: the curve's pieces, the breaks between them, and
   its roots;
 - a piece is a `FiniteFunctionCurvePiece`, which holds points, or a `NonFiniteFunctionCurvePiece`, which holds a

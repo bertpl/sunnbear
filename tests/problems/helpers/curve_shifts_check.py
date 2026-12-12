@@ -6,7 +6,10 @@ each side of 0.
 
 The values of ``c`` move the curve by a fraction of the interval's width along x, or, for a shift along y alone, by a
 fraction of the range of ``f`` over the interval at ``c = 0``. A benchmark's c-range moves a curve by a similar amount.
-The shift grows linearly with ``c``, so these values of ``c`` test the declared shifts as well as any others would.
+The shift grows linearly with ``c``, so these values of ``c`` test the declared shifts as well as any others would,
+with 1 exception: for a periodic function, a wrong shift passes the check where it moves the curve by a whole number of
+periods at every value of ``c``. No 2 values of ``c`` are in a ratio of small whole numbers, so only a shift that is
+wrong by many periods can do that.
 
 The 2 sides need not agree to the last bit: the formula computes its shifted x in its own order of operations, which
 can round differently from ``x - s_x*c``, as happens where a formula keeps full precision next to its root.
@@ -32,8 +35,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, CurveShiftsPerUni
 # _N_X_VALUES is the number of x-values, evenly spaced across the interval, bounds included.
 _N_X_VALUES = 101
 # _C_FRACTIONS are the distances by which the check's values of c move the curve, as fractions of the interval's width
-# along x or of f's range along y.
-_C_FRACTIONS = (-0.6, -0.2, 0.2, 0.6)
+# along x or of f's range along y; no 2 of them are in a ratio of small whole numbers.
+_C_FRACTIONS = (-0.57, -0.23, 0.19, 0.61)
 # _RTOL is the largest difference between the 2 sides, relative to the range of f(x, c) over the interval, that still
 # counts as agreement; the plots on sunnbear's website need about 1e-3.
 _RTOL = 1e-6

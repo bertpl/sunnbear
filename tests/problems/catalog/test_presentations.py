@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, OtherEffectOfC
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
@@ -44,7 +44,8 @@ _FORMULAS_WITH_CURVE_SHIFTS = [
     if formula.effect_of_c is not None and formula.effect_of_c.has_declared_curve_shifts
 ]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
-# declares the shifts of its curve gets the stricter check of follows_curve_shifts instead
+# declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
+# test cases check an OtherEffectOfC
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
@@ -52,6 +53,7 @@ _FORMULAS_TO_CHECK_FOR_C = [
     and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
+    and not isinstance(formula.effect_of_c, OtherEffectOfC)
 ]
 _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
