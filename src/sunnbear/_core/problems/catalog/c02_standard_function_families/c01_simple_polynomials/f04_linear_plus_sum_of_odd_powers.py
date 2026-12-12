@@ -1,7 +1,6 @@
 """This formula is a line plus the mean ``O_n(x)`` of ``n`` odd powers from 3, ``m*x + (1 - m)*O_n(x) + c``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +39,7 @@ class LinearPlusSumOfOddPowers(Formula):
         summary=r"A line combined with a sum of odd powers, with 1 root or, for a negative $\param{m}$, up to 3.",
         param_conditions=(r"$\param{n}$ is an integer of at least 2",),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``f92`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +33,7 @@ class GanchovskiEtAl2026FunctionF92(Formula):
         interval="[-10, 10]",
         summary=r"A cube minus 0.001, nearly flat on a band around $\x = 10 \c$ that ends at the root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

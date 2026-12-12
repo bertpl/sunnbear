@@ -6,7 +6,6 @@ The formula comes from the row with the key ``5.2`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -36,7 +35,7 @@ class Romadani2025Section52(Formula):
         interval="[2.5, 3]",
         summary="A function with 1 simple root near an inflection point, where the function is steepest.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

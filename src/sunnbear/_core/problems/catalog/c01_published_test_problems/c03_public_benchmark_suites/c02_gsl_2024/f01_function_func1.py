@@ -4,7 +4,6 @@ The formula comes from the row with the key ``func1`` in the survey of published
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +33,7 @@ class Gsl2024FunctionFunc1(Formula):
             "about $10^6$ at 1 above that root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -6,7 +6,6 @@ The formula comes from the row with the key ``f89`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class GanchovskiEtAl2026FunctionF89(Formula):
         interval="[-4, 5]",
         summary="A sine with about 29 periods on a slowly rising line, with 57 simple roots.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

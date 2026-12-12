@@ -6,7 +6,6 @@ The formula comes from the row with the key ``8`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class Suhadolnik2012Function8(Formula):
         interval="[0, 1.7]",
         summary=r"A decreasing function with 1 root, at $\c$ plus the fixed point of the cosine.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

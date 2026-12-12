@@ -6,7 +6,6 @@ The formula comes from the row with the key ``§8.3, (8.19), (8.20), Fig. 8.4`` 
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -48,7 +47,7 @@ class ChapraCanale2015Figure84(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $R$, the resistance, in ohms.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1000.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

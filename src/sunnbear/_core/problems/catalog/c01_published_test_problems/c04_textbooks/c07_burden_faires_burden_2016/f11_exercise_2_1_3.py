@@ -4,7 +4,6 @@ The formula comes from the row with the key ``2.1-3; 2.6-2(h)`` in the survey of
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -41,7 +40,7 @@ class BurdenFairesBurden2016Exercise213(Formula):
             "$-0.11$ that lies 0.2 below the uppermost root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

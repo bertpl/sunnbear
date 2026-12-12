@@ -7,7 +7,6 @@ The formula comes from the rows with the keys ``2.1-1(c); 2.2-1(c); 2.4-1(c); 2.
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -49,7 +48,7 @@ class Bradie2006Exercise211C(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary=r"A convex function with 1 root on both intervals, at $\param{c_scale} \c$ plus the omega constant.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

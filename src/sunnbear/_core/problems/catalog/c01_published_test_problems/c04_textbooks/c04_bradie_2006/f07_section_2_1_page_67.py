@@ -4,7 +4,6 @@ The formula comes from the row with the key ``§2.1 (p. 67); 2.1-19; 2.5-20`` in
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -60,7 +59,7 @@ class Bradie2006Section21Page67(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $r$, the annual interest rate.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, P: float, d: float, A: float) -> float:

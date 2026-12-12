@@ -4,7 +4,6 @@ The formula comes from the row with the key ``155–157`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +39,7 @@ class RootsFortran2025Case155(Formula):
             "A quartic with 4 simple roots, the upper 3 of them 1 apart, and 1 of those 3 on each published interval."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

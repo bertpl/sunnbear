@@ -6,7 +6,6 @@ The formula comes from the row with the key ``2.4-1(d); 2.5-2`` in the survey of
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -41,7 +40,7 @@ class BurdenFairesBurden2016Exercise241D(Formula):
             r"around the triple root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,6 @@ The formula comes from the row with the key ``3.1-14(b)`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Epperson2013Exercise3114B(Formula):
             r"A hyperbola that changes sign only at the pole, jumping from $-\infty$ to $+\infty$, and has no root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

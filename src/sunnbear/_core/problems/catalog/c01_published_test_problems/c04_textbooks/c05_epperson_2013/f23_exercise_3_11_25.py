@@ -4,7 +4,6 @@ The formula comes from the row with the key ``3.11-25`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +34,7 @@ class Epperson2013Exercise31125(Formula):
             r"correct computed sign everywhere."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.01)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

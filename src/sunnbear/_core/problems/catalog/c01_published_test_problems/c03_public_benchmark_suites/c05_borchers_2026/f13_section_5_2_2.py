@@ -6,7 +6,6 @@ The formula comes from the row with the key ``5.2.2`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +34,7 @@ class Borchers2026Section522(Formula):
             r"A function symmetric about a double root at $\x = 10 \c$, with simple roots 1 and 2 away on each side."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

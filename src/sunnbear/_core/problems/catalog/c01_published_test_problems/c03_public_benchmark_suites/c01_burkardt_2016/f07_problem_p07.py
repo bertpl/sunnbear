@@ -4,7 +4,6 @@ The formula comes from the row with the key ``p07`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -38,7 +37,7 @@ class Burkardt2016ProblemP07(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A cube, flat at its triple root and steep far from that root, on intervals about 1000 and 2000 wide.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

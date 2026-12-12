@@ -4,7 +4,6 @@ The formula comes from the row with the key ``63`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +28,7 @@ class RootsFortran2025Case63(Formula):
         interval="[0, 1.5]",
         summary=r"A cubic with a local minimum at $\x = \c$ and 1 root 1.37 above that minimum.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

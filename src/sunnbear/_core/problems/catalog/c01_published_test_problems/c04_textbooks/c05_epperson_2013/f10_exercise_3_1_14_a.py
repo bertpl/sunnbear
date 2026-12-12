@@ -4,7 +4,6 @@ The formula comes from the row with the key ``3.1-14(a)`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class Epperson2013Exercise3114A(Formula):
         interval="[0, 5]",
         summary=r"A positive, bell-shaped function with no real root and its maximum at $\x = 10 \c$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

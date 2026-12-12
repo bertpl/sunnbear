@@ -4,7 +4,6 @@ The formula comes from the row with the key ``19`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +28,7 @@ class Ellithy2026Problem19(Formula):
         interval="[0, 3]",
         summary="A cubic with a local minimum of $-10$ and 1 root that lies 1.37 above that minimum.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

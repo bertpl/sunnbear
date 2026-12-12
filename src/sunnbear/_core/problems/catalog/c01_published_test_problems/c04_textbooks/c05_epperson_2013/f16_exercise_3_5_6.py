@@ -6,7 +6,6 @@ The formula comes from the row with the key ``3.5-6, 3.5-7; 3.11-15, 3.11-16`` i
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +32,7 @@ class Epperson2013Exercise356(Formula):
         interval="[-2, 2]",
         summary="A function close to a line, with a slope between 3 and 5 everywhere and 1 simple root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -6,7 +6,6 @@ The formula comes from the rows with the keys ``17``, ``28`` and ``44`` in the s
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -49,7 +48,7 @@ class Ellithy2026Problem17(Formula):
             r"simple root on each published interval."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, e: float, M: float, a: float, b: float, c_scale: float) -> float:

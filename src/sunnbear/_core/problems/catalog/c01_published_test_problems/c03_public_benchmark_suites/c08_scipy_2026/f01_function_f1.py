@@ -4,7 +4,6 @@ The formula comes from the row with the key ``f1`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +30,7 @@ class Scipy2026FunctionF1(Formula):
         interval=r"[0.5, \sqrt{3}]",
         summary=r"A quadratic with its minimum at $\x = 0.5 + \c$ and 1 simple root on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

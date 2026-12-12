@@ -6,7 +6,6 @@ The formula comes from the row with the key ``2.3-5(d)`` in the survey of publis
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +34,7 @@ class BurdenFairesBurden2016Exercise235D(Formula):
             "Kepler's equation for an orbit of eccentricity 0.2, nearly linear on the interval, with 1 simple root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

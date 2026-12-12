@@ -4,7 +4,6 @@ The formula comes from the row with the key ``§4.1, §4.2, §4.4, §4.5`` in th
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -37,7 +36,7 @@ class Moler2004Section45(Formula):
         interval="[1, 2]",
         summary="A parabola with 1 simple root on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, M: float) -> float:

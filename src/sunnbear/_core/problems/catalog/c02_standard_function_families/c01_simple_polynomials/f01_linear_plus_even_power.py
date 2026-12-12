@@ -1,7 +1,6 @@
 """This formula is a line plus an even power, ``x + w*(x^p - 1) + c``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -43,7 +42,7 @@ class LinearPlusEvenPower(Formula):
         summary="A line bent by an even power, with 1 root.",
         param_conditions=(r"$\param{p}$ is an even integer of at least 2",),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, w: float) -> float:
