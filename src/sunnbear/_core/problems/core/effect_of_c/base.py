@@ -14,7 +14,7 @@ class EffectOfC(ABC):
 
     The declaration states what the formula's code does; each subclass is 1 way. A formula that declares `ScalesX` or
     `ShiftsOrStretchesX` may also multiply the function's values by a positive factor ``g(c)``, which moves no root, as
-    in ``f(x, c) = g(c)*f(x*k(c), 0)``; a `ShiftsXOrY` may not, because its curve must be an exact shift.
+    in ``f(x, c) = g(c)*f(x*k(c), 0)``.
     """
 
     @property
@@ -28,8 +28,8 @@ class EffectOfC(ABC):
     def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC | None:
         """Return how far a test problem's curve moves per unit of ``c``, or None if the declaration does not state it.
 
-        Only a way of applying ``c`` that moves the curve by an amount linear in ``c``, with no factor on the function's
-        values, can give the shifts: `ShiftsXOrY`.
+        Only `ShiftsXOrY` gives the shifts, because it is the only way of applying ``c`` that moves the curve by an
+        amount linear in ``c``, with no factor on the function's values.
 
         Args:
             params: The test problem's parameter values, keyed by the formula's parameter names.

@@ -19,16 +19,18 @@ So, at each x-value, the check:
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
 - accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance,
   `_RTOL` times the range of ``f(x, c)`` over the interval;
-- otherwise skips the x-value where the right side at ``x - s_x*c`` is non-finite, or where the 3 values of the right
-  side differ by more than the tolerance: a step or a pole of the function then lies within `_X_NEIGHBOR_ULPS` ulps of
-  ``x - s_x*c``, so the left side and the right side can lie on opposite sides of the step or pole;
+- otherwise skips the x-value where the right side at ``x - s_x*c`` is non-finite but a neighbor's value is finite, or
+  where the 3 values of the right side differ by more than the tolerance: a step or a pole of the function then lies
+  within `_X_NEIGHBOR_ULPS` ulps of ``x - s_x*c``, so the left side and the right side can lie on opposite sides of the
+  step or pole;
 - rejects every other x-value.
 
-A function that is rough at the scale of float64 rounding is then accepted or rejected only at the x-values where the
-formula and the check round the shifted x the same way.
+For a function that is rough at the scale of float64 rounding, the 3 values of the right side differ by more than the
+tolerance, so the check skips each x-value where the formula rounds the shifted x differently from ``x - s_x*c``.
 
 The check judges a value of ``c`` only where it accepts at least `_MIN_ACCEPTED_X_VALUES` x-values; an x-value where
-both sides are non-finite is not rejected, but does not count toward `_MIN_ACCEPTED_X_VALUES`.
+the left side is non-finite and at least 1 of the 3 values of the right side is non-finite is not rejected, but does not
+count toward `_MIN_ACCEPTED_X_VALUES`.
 """
 
 import math
@@ -56,8 +58,8 @@ def follows_curve_shifts(candidate: CandidateTestProblem, shifts: CurveShiftsPer
     """Return whether `candidate`'s curve moves by `shifts` per unit of ``c``, judged across its interval.
 
     Returns:
-        True if the 2 sides agree at every judged x-value at every value of ``c`` that the check judges; False if they
-        disagree at some x-value of a judged value of ``c``; None if the check judges no value of ``c``.
+        True if the check rejects no x-value at any value of ``c`` that it judges; False if it rejects an x-value at a
+        judged value of ``c``; None if the check judges no value of ``c``.
     """
     x_values = np.linspace(candidate.a, candidate.b, _N_X_VALUES)
     is_judged = False
@@ -100,7 +102,7 @@ def _c_values(
 def _follows_curve_shifts_at_c(
     candidate: CandidateTestProblem, shifts: CurveShiftsPerUnitOfC, x_values: np.ndarray, c: float
 ) -> bool | None:
-    """Return whether the 2 sides agree at every judged x-value at `c`, or None if it accepts too few x-values."""
+    """Return whether the check rejects no x-value at `c`, or None if it accepts too few x-values."""
     left = _evaluate_f(candidate, x_values, c)
     finite_left = left[np.isfinite(left)]
     if len(finite_left) == 0:
