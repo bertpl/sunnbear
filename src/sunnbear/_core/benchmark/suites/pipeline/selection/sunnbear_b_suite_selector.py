@@ -84,9 +84,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # An iteration of the b-series' objective, which has 2 terms, costs several times an iteration of the a-series'
-    # objective, and more so under many workers, which compete for the memory bandwidth of the 2 terms' full distance
-    # matrices.
+    # An iteration of the b-series' objective, which has 2 terms, costs more than an iteration of the a-series'
+    # objective.
     #
     # The searches run about as many iterations per second in total with 16 workers as with 32, so with 16 workers a
     # search runs about as many iterations in total in the same hours.
@@ -95,8 +94,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     n_search_workers = 16
     search_time_estimator = SearchTimeEstimator(
         fixed_sec_per_search=2.1,
-        sec_per_iteration_at_zero_candidates=2.6e-4,
-        sec_per_iteration_per_pool_candidate=3.4e-7,
+        sec_per_iteration_at_zero_candidates=1.0e-4,
+        sec_per_iteration_per_pool_candidate=1.4e-7,
     )
 
     def __init__(

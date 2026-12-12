@@ -51,8 +51,9 @@ dependencies = [
     # Suite selection and the construction of the Monte Carlo (MC) tuple set run max-div's workers in dynamic groups on an
     # iteration budget; from max-div 0.22.0 on, such a run returns the same selection for the same seed and worker count. The construction
     # also needs DistanceMetric.custom() and the `weights` of HybridDiversityMetric.geomean_of(), which every max-div
-    # version from 0.21.8 on provides.
-    "max-div>=0.22.0",
+    # version from 0.21.8 on provides. The search time estimates of the b-series' suite selection are fitted to max-div
+    # 0.23.0, which no longer lets a swap remove an item that a constraint requires, such as the b-series' stand-ins.
+    "max-div>=0.23.0",
     "mpl-composite>=0.1.2; python_version < '3.15'",
     "mpl-composite>=0.1.4; python_version >= '3.15'",
     # polars holds the benchmark results. Its wheels use the stable CPython ABI, so they install on every Python
