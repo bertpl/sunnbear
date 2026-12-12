@@ -6,7 +6,7 @@ The formula comes from the rows with the keys ``func9`` and ``f7`` in the survey
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -47,7 +47,7 @@ class RootsJl2026FunctionFunc9(Formula):
             "poles on the narrow one."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

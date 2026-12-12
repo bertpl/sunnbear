@@ -4,7 +4,7 @@ The formula comes from the row with the key ``f100`` in the survey of published 
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +35,7 @@ class Ganchovski2026FunctionF100(Formula):
             r"$\x$ falls to $\c$, where the function is undefined."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -4,7 +4,7 @@ The formula comes from the rows with the keys ``f38`` and ``f39`` in the survey 
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -41,7 +41,7 @@ class GanchovskiEtAl2026FunctionF38(Formula):
             r"10^{-3}$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:

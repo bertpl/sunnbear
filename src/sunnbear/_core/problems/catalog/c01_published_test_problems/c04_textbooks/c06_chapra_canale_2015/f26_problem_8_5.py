@@ -4,7 +4,7 @@ The formula comes from the row with the key ``Prob. 8.5`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -50,7 +50,7 @@ class ChapraCanale2015Problem85(Formula):
             "that root toward a double pole 4.9 above it."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, K: float, ca0: float, cb0: float, cc0: float) -> float:

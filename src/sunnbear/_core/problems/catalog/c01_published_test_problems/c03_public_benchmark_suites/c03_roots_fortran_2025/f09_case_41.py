@@ -6,7 +6,7 @@ The formula comes from the row with the key ``41`` in the survey of published te
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +31,7 @@ class RootsFortran2025Case41(Formula):
         interval="[-2, 3]",
         summary="The arctangent, steepest at its 1 root and flattening on both sides of that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

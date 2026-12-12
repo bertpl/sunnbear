@@ -4,7 +4,7 @@ The formula comes from the row with the key ``2.3-5(a); 2.6-1(a)`` in the survey
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +31,7 @@ class BurdenFairesBurden2016Exercise235A(Formula):
         interval="[1, 4]",
         summary="A cubic with only 1 real root and a shallow local minimum 1.36 below that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

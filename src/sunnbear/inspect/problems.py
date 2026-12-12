@@ -1,7 +1,6 @@
-"""This module re-exports the functions that describe a test problem's curve at the values of c of a benchmark run.
+"""This module re-exports the functions that describe a test problem's curve and give a benchmark run's values of c.
 
-`describe_function_curve` describes the curve at 1 value of c, and `compute_c_values_of_mc_tuples` returns a test
-problem's value of c for each tuple of the shipped Monte Carlo tuple set:
+`describe_function_curve` describes the curve at 1 value of c:
 
 - `describe_function_curve` returns a `FunctionCurveDescription`: the curve's pieces, the breaks between them, and
   its roots;

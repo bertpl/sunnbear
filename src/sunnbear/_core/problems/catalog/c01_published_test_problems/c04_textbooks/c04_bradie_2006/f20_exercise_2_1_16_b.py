@@ -5,7 +5,7 @@ published test problems.
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class Bradie2006Exercise2116B(Formula):
         interval="[0, 1]",
         summary="A cubic that decreases across the interval, which holds 1 of the cubic's 3 real roots.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

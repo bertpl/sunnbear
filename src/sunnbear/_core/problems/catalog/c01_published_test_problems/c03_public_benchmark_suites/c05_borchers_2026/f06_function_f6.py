@@ -6,7 +6,7 @@ The formula comes from the row with the key ``f6`` in the survey of published te
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -41,7 +41,7 @@ class Borchers2026FunctionF6(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary="A function with 1 root on a flat stretch, falling steeply below that stretch.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

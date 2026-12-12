@@ -6,7 +6,7 @@ The formula comes from the row with the key ``2.1-6(b); 2.3-11(b)`` in the surve
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +35,7 @@ class BurdenFairesBurden2016Exercise216B(Formula):
         interval="[1, 2]",
         summary="A concave function with 1 simple root, decreasing from a maximum that lies 1 below that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

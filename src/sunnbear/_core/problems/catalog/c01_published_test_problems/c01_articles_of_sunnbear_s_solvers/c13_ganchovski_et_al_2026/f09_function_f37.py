@@ -4,7 +4,7 @@ The formula comes from the row with the key ``f37`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -30,7 +30,7 @@ class GanchovskiEtAl2026FunctionF37(Formula):
         interval="[-11, 9]",
         summary="A cubic plus a small linear term, increasing, with a simple root where its slope is only $10^{-3}$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

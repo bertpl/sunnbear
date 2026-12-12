@@ -6,7 +6,7 @@ The formula comes from the row with the key ``f9`` in the survey of published te
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class RootsJl2026FunctionF9(Formula):
         interval="[7, 10]",
         summary="A logarithm plus a square root, increasing and close to a line on the interval, with 1 root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

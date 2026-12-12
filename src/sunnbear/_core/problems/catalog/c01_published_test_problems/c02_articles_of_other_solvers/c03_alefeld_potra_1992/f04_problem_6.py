@@ -4,7 +4,7 @@ The formula comes from the row with the key ``6`` in the survey of published tes
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -36,7 +36,7 @@ class AlefeldPotra1992Problem6(Formula):
         interval="[0, 1]",
         summary=r"A concave parabola whose 1 root on the interval lies at about $\x = \c + 1/(2 \param{n})$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

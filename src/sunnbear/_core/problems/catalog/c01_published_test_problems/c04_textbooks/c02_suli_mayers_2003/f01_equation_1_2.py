@@ -4,7 +4,7 @@ The formula comes from the row with the key ``(1.2)`` in the survey of published
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -43,7 +43,7 @@ class SuliMayers2003Equation12(Formula):
         interval=r"[\param{a}, \param{b}]",
         summary=r"A function with 2 simple roots only $2/\param{M}$ apart and a kink midway between them.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, M: float, a: float, b: float, c_scale: float) -> float:

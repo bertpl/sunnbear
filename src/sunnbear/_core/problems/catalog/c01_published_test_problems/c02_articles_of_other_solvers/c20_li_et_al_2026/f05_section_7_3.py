@@ -6,7 +6,7 @@ The formula comes from the row with the key ``7.3`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -36,7 +36,7 @@ class LiEtAl2026Section73(Formula):
         interval="[0, 7]",
         summary="A function with 3 simple roots, the upper 2 on either side of a local maximum 0.71 above 0.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

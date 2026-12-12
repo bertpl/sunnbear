@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Equation 2`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +34,7 @@ class GorgeyEtAl2025Equation2(Formula):
         interval="[0, 2]",
         summary=r"The natural logarithm, which tends to $-\infty$ at $\x = \c$ and is steep next to that point.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

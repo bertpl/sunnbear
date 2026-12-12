@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Ex. 4.1#3`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +31,7 @@ class Moler2004Exercise41Function3(Formula):
         interval="[0, 1]",
         summary="A logarithm, steepest at the lower bound, with 1 simple root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -1,7 +1,7 @@
 """This formula is a reciprocal power on an interval that starts near its pole, ``(d/x)^p - 0.5 + c``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -50,7 +50,7 @@ class NearPolePower(Formula):
             r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
         ),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:

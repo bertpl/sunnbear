@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Prob. 5.5`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class ChapraCanale2015Problem55(Formula):
         interval="[0.5, 1]",
         summary="A concave function with 2 roots, a maximum between them, and only the upper root on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

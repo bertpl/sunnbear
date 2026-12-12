@@ -1,4 +1,4 @@
-"""This module holds the map of x onto a density's own axis for a formula that applies ``c`` the domain-aware way.
+"""This module holds the map of x onto a density's own axis for a formula that declares `ShiftsOrStretchesX`.
 
 The density's support runs from 0 to an upper end, ``math.inf`` on a half-line. ``c`` shifts the density, so the root
 lies at ``x = r + c``, unless the shift would move an end of the support toward the nearer bound of the interval:

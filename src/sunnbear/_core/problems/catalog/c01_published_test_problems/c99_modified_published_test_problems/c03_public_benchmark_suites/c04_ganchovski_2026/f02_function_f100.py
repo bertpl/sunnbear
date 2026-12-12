@@ -4,7 +4,7 @@ A change of formula f1.3.4.2 may need a matching change of this module.
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -42,7 +42,7 @@ class ModifiedGanchovski2026FunctionF100(Formula):
         ),
         notes=("The interval starts at 0.03, not at the published 0, where the function divides by 0.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

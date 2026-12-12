@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Prob. 8.39`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -55,7 +55,7 @@ class ChapraCanale2015Problem839(Formula):
             r"$\param{uex}$ is the source's parameter $u$.",
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, uex: float, m0: float, q: float, g: float, v: float) -> float:

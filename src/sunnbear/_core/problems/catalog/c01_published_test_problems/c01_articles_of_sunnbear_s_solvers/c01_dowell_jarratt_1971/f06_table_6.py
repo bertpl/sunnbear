@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Table 6`` in the survey of publish
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -39,7 +39,7 @@ class DowellJarratt1971Table6(Formula):
             r"magnitude on a band 0.21 wide around that root at $\param{n} = 15$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:

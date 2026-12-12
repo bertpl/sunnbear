@@ -4,7 +4,7 @@ The formula comes from the row with the key ``2.3-1, 2.3-3`` in the survey of pu
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -32,7 +32,7 @@ class BurdenFairesBurden2016Exercise231(Formula):
         interval="[2, 3]",
         summary="A parabola with only its positive root on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

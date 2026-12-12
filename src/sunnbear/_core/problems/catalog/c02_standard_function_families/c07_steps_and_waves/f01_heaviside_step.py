@@ -1,7 +1,7 @@
 """This formula is the Heaviside step ``H(x - c) - d``, whose sign changes at the step, where it has no root."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -55,7 +55,7 @@ class HeavisideStep(Formula):
         summary="The Heaviside step, which changes sign at the step, where it has no root, between 2 levels.",
         param_conditions=(r"$0 < \param{d} \le \frac{1}{2}$",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:

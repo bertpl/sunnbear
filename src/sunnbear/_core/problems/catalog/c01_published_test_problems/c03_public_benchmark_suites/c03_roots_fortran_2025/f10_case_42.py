@@ -6,7 +6,7 @@ The formula comes from the row with the key ``42`` in the survey of published te
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -35,7 +35,7 @@ class RootsFortran2025Case42(Formula):
             r"A convex function with 2 roots 1.26 apart, of which only the lower one, $\x = \c$, lies on the interval."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

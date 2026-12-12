@@ -4,7 +4,7 @@ The formula comes from the row with the key ``Table 1`` in the survey of publish
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class DowellJarratt1972Table1(Formula):
         interval="[-2, 0]",
         summary=r"A cubic whose slope falls to 0 at $\x = \c$, a distance of 1 above the cubic's 1 simple root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

@@ -6,7 +6,7 @@ The formula comes from the row with the key ``(6)`` in the survey of published t
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -36,7 +36,7 @@ class SteffenEtAl2025Equation6(Formula):
         interval="[1, 3]",
         summary="A function with 3 roots, of which only the lowest lies on the interval, 1.2 below a local maximum.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

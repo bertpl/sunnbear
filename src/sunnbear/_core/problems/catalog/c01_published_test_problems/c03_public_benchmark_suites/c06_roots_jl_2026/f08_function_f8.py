@@ -6,7 +6,7 @@ The formula comes from the row with the key ``f8`` in the survey of published te
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +34,7 @@ class RootsJl2026FunctionF8(Formula):
         interval="[-2, 1]",
         summary="A Gaussian peak plus a cubic, minus a cosine, with 1 root and a local maximum 1.7 above that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

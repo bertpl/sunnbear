@@ -6,7 +6,7 @@ The formula comes from the row with the key ``§2.8 case (4); P34(iv)`` in the s
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -41,7 +41,7 @@ class Atkinson1989Case4(Formula):
         interval="[0, 3]",
         summary="A function with all derivatives 0 at its root, and exactly 0 in floating point on a band 0.073 wide.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

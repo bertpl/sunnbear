@@ -58,8 +58,8 @@ _LOG_DENSITY_RATIO_FORM = (
 # This is the note of every formula that shifts x and computes f from the logarithm of the ratio of the 2 values of p.
 LOG_DENSITY_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
 
-# This is the note of every formula that applies c the domain-aware way and computes f from the logarithm of the ratio
-# of the 2 values of p.
+# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares and computes f from the logarithm
+# of the ratio of the 2 values of p.
 DOMAIN_AWARE_LOG_DENSITY_RATIO_NOTE = (
     r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
 )
@@ -76,14 +76,14 @@ SUPPORT_END_PARAM_CONDITIONS = (
     r"no bound lies on an end of the support where $\fn{p}$ has a pole",
 )
 
-# This is the note of every formula that applies c the domain-aware way, on how c moves the density.
+# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares, on how c moves the density.
 DOMAIN_AWARE_NOTE = (
     r"Where a shift by $\c$ would move an end of the support toward the nearer bound of the interval, $\x$ is "
     r"stretched about that end instead, so no end comes closer to its bound than at $\c = 0$; either way, the root "
     r"lies at $\x = \param{r} + \c$."
 )
 
-# This is the note of every formula that applies c the domain-aware way, on how it computes y and u.
+# This is the note of every formula that applies c as `ShiftsOrStretchesX` declares, on how it computes y and u.
 DOMAIN_AWARE_OFFSET_NOTE = (
     r"$\tmp{u}$ is $\x - \c - \param{r}$ times the factor by which $\tmp{y}$ stretches $\x$; that factor is 1 where "
     r"$\c$ shifts $\x$. $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that "

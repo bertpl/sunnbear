@@ -4,7 +4,7 @@ The formula comes from the row with the key ``133`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -43,7 +43,7 @@ class RootsFortran2025Case133(Formula):
         interval="[0, 157.08]",
         summary="A decreasing line in 2-point form, with 1 root on the interval and a slope of about $-13.5$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x1: float, x2: float, y1: float, y2: float) -> float:

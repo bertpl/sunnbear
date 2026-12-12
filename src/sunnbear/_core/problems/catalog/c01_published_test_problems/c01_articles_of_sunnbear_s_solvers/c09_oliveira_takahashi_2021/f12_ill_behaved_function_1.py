@@ -4,7 +4,7 @@ The formula comes from the row with the key ``2.1`` in the survey of published t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +29,7 @@ class OliveiraTakahashi2021IllBehavedFunction1(Formula):
         interval="[-1, 1]",
         summary="A cube with a triple root and a magnitude of $10^{18}$ at a distance of 1 from that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

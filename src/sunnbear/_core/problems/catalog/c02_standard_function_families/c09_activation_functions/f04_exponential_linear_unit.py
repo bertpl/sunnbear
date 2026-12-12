@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -87,7 +87,7 @@ class ExponentialLinearUnit(Formula):
         ),
         param_conditions=(r"$\param{alpha} > 0$", r"$\param{a} < 0 < \param{b}$"),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, x0: float, a: float, b: float) -> float:

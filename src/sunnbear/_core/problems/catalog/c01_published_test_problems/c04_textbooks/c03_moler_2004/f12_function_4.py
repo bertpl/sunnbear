@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Ex. 4.1#4`` in the survey of publi
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class Moler2004Function4(Formula):
             r"An arctangent with 1 simple root, at $\x = \sqrt{3} + 10 \c$, and a slope that decreases above that root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

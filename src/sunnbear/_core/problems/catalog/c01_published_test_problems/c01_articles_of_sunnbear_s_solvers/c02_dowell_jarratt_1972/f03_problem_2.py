@@ -4,7 +4,7 @@ The formula comes from the row with the key ``Problem 2`` in the survey of publi
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +40,7 @@ class DowellJarratt1972Problem2(Formula):
         interval="[0.1, 1]",
         summary="A difference of 2 products of Bessel functions, with 1 root and a shallow minimum above that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, K: float) -> float:

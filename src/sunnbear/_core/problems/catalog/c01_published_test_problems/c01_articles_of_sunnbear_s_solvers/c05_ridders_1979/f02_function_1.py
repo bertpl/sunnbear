@@ -6,7 +6,7 @@ The formula comes from the row with the key ``III.1`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -42,7 +42,7 @@ class Ridders1979Function1(Formula):
             r"A function nearly flat at $-10$ for $\x < \param{c_scale} \c$ and growing exponentially above its 1 root."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:

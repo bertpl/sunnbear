@@ -6,7 +6,7 @@ The formula comes from the rows with the keys ``f47`` and ``f48`` in the survey 
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -40,7 +40,7 @@ class GanchovskiEtAl2026FunctionF47(Formula):
             r" above $\x = \c$, or 0.0013 for $\param{k} = 7$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float) -> float:

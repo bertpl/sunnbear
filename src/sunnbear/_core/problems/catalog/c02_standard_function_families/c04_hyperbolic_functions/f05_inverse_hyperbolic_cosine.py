@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -43,7 +43,7 @@ class InverseHyperbolicCosine(Formula):
         summary="The inverse hyperbolic cosine, with an infinite slope at the lower bound, the edge of its domain.",
         param_conditions=(r"$\param{b} > 1$",),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:

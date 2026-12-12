@@ -4,7 +4,7 @@ The formula comes from the row with the key ``Ex. 4.10(c)`` in the survey of pub
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +34,7 @@ class Moler2004Exercise410C(Formula):
             r"A function, $+\infty$ at $\x = 10 \c$, with 10 simple roots and an oscillation of decaying amplitude."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

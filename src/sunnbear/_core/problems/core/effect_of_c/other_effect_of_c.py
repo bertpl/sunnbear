@@ -14,7 +14,10 @@ class OtherEffectOfC(EffectOfC):
     """
 
     def __init__(self, *, sentence: str) -> None:
-        """Hold the sentence for a reader that describes the way of applying ``c``."""
+        """Hold the sentence for a reader that describes the way of applying ``c``.
+
+        The sentence names the way and gives no amount, as in "Rotates the function.".
+        """
         self._sentence = sentence
 
     @property

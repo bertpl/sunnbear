@@ -6,7 +6,7 @@ The formula comes from the row with the key ``Prob. 5.15`` in the survey of publ
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -49,7 +49,7 @@ class ChapraCanale2015Problem515(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $H$, the tank's initial head, in m.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, L: float, t: float, v: float) -> float:

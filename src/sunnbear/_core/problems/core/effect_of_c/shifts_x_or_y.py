@@ -3,26 +3,10 @@
 import inspect
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from enum import Enum
 
 from .base import EffectOfC
 from .curve_shifts_per_unit_of_c import CurveShiftsPerUnitOfC
-
-
-# ==================================================================================================
-#  UndeclaredShift
-# ==================================================================================================
-class UndeclaredShift(Enum):
-    """`UndeclaredShift` marks a shift along an axis whose amount per unit of ``c`` a formula does not declare."""
-
-    UNDECLARED = "undeclared"
-
-
-UNDECLARED_SHIFT = UndeclaredShift.UNDECLARED
-
-# ShiftAmount is the amount of a shift per unit of c, as a formula declares it: a number, a function of parameters of
-# the formula, or UNDECLARED_SHIFT
-type ShiftAmount = float | Callable[..., float] | UndeclaredShift
+from .shift_amount import ShiftAmount, UndeclaredShiftAmount
 
 
 # ==================================================================================================
@@ -42,9 +26,9 @@ class ShiftsXOrY(EffectOfC):
     - a number;
     - a function of parameters of the formula, whose arguments are named as the formula names its parameters, such as
       ``lambda n: 1 / (n * n)``;
-    - `UNDECLARED_SHIFT`, where ``c`` shifts the function along that axis by an amount that the formula does not
+    - `UNDECLARED_SHIFT_AMOUNT`, where ``c`` shifts the function along that axis by an amount that the formula does not
       declare; then the declaration gives no shifts of the curve. A formula whose ``c`` also multiplies the function's
-      values by a factor ``g(c)`` declares this, because its curve does not follow the form above.
+      values by a factor ``g(c)`` declares `UNDECLARED_SHIFT_AMOUNT`, because its curve does not follow the form above.
 
     Raises:
         ValueError: At construction, if neither amount is given.
@@ -68,16 +52,19 @@ class ShiftsXOrY(EffectOfC):
         else:
             return "Shifts the function along the x-axis and the y-axis."
 
+    @property
+    def has_declared_curve_shifts(self) -> bool:
+        """Return whether neither amount is `UNDECLARED_SHIFT_AMOUNT`, so that the declaration gives the shifts."""
+        amounts = (self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c)
+        return not any(isinstance(amount, UndeclaredShiftAmount) for amount in amounts)
+
     def compute_curve_shifts_per_unit_of_c(self, params: Mapping[str, float]) -> CurveShiftsPerUnitOfC | None:
         """Return the declared shifts at the test problem's parameter values, or None if an amount is undeclared.
 
         An axis that ``c`` does not shift along has a shift of 0.
-
-        Args:
-            params: The test problem's parameter values, keyed by the formula's parameter names.
         """
         x_amount, y_amount = self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c
-        if isinstance(x_amount, UndeclaredShift) or isinstance(y_amount, UndeclaredShift):
+        if isinstance(x_amount, UndeclaredShiftAmount) or isinstance(y_amount, UndeclaredShiftAmount):
             return None
         else:
             return CurveShiftsPerUnitOfC(
@@ -85,7 +72,7 @@ class ShiftsXOrY(EffectOfC):
                 y_shift_per_unit_of_c=self._evaluate_amount(y_amount, params),
             )
 
-    def check_param_names(self, param_names: tuple[str, ...]) -> None:
+    def validate_against_param_names(self, param_names: tuple[str, ...]) -> None:
         """Check that each amount that is a function names only parameters of the formula.
 
         Raises:
@@ -93,7 +80,7 @@ class ShiftsXOrY(EffectOfC):
                 ``**kwargs``.
         """
         for amount in (self.x_shift_per_unit_of_c, self.y_shift_per_unit_of_c):
-            if not (amount is None or isinstance(amount, int | float | UndeclaredShift)):
+            if not (amount is None or isinstance(amount, int | float | UndeclaredShiftAmount)):
                 unknown_names = [name for name in self._amount_param_names(amount) if name not in param_names]
                 if unknown_names:
                     raise ValueError(
@@ -106,11 +93,7 @@ class ShiftsXOrY(EffectOfC):
     # --------------------------------------------------------------------------
     @staticmethod
     def _evaluate_amount(amount: float | Callable[..., float] | None, params: Mapping[str, float]) -> float:
-        """Return a declared amount at the parameter values `params`.
-
-        The amount is 0 for None, the number itself for a number, and the function's value at the parameters that it
-        names for a function.
-        """
+        """Return a declared amount at the parameter values `params`."""
         if amount is None:
             return 0.0
         elif isinstance(amount, int | float):

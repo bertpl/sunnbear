@@ -6,7 +6,7 @@ The formula comes from the row with the key ``3.1-13; 3.11-24`` in the survey of
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -33,7 +33,7 @@ class Epperson2013Exercise3113(Formula):
         interval="[0, 5]",
         summary="An exponential with 1 simple root, above which the function levels off at $-0.1$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

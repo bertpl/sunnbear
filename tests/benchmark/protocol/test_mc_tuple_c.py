@@ -20,7 +20,7 @@ def _test_problem() -> _TestProblem:
     return ExampleCubic().build_all_candidates()[0].calibrated(_C_RANGE)
 
 
-def _cs_of_benchmark_run() -> np.ndarray:
+def _c_values_of_benchmark_run() -> np.ndarray:
     """Return the c of each tuple of the largest size, as `MCSolveSettings` gives them to a benchmark run's solves."""
     mc_solve_settings = MCSolveSettings(
         a=-1.0, b=2.0, n_bisection_fevals=40, c_range=_C_RANGE, mc_tuples=load_mc_tuples(max(MCTuplesSize))
@@ -28,14 +28,14 @@ def _cs_of_benchmark_run() -> np.ndarray:
     return np.asarray(mc_solve_settings.cs)
 
 
-def test_the_c_values_of_the_tuples_are_the_cs_of_their_solves_in_a_benchmark_run():
+def test_the_c_values_of_the_tuples_are_the_c_values_of_their_solves_in_a_benchmark_run():
     """The c of every tuple is exactly the c that `MCSolveSettings` gives that tuple, in the same order."""
     # --- act --------------------------
     c_values = compute_c_values_of_mc_tuples(_test_problem())
 
     # --- assert -----------------------
     assert len(c_values) == max(MCTuplesSize)
-    assert np.array_equal(c_values, _cs_of_benchmark_run())
+    assert np.array_equal(c_values, _c_values_of_benchmark_run())
 
 
 @pytest.mark.parametrize("mc_tuple_index", [0, 1, 517, 1023])
@@ -45,7 +45,7 @@ def test_the_c_of_a_tuple_is_the_c_of_its_solve_in_a_benchmark_run(mc_tuple_inde
     c = compute_c_of_mc_tuple(_test_problem(), mc_tuple_index=mc_tuple_index)
 
     # --- assert -----------------------
-    assert c == _cs_of_benchmark_run()[mc_tuple_index]
+    assert c == _c_values_of_benchmark_run()[mc_tuple_index]
 
 
 @pytest.mark.parametrize("mc_tuple_index", [-1, 1024])

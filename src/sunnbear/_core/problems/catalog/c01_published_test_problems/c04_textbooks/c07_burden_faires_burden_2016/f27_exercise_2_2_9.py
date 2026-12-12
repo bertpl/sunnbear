@@ -6,7 +6,7 @@ The formula comes from the row with the key ``2.2-9`` in the survey of published
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -34,7 +34,7 @@ class BurdenFairesBurden2016Exercise229(Formula):
         interval=r"[0, 2 \pi]",
         summary="An increasing function with a slope between 0.75 and 1.25 on the whole interval and 1 simple root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

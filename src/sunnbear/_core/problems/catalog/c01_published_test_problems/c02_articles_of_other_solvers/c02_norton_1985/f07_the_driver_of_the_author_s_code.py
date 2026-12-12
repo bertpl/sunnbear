@@ -4,7 +4,7 @@ The formula comes from the row with the key ``driver`` in the survey of publishe
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +31,7 @@ class Norton1985TheDriverOfTheAuthorSCode(Formula):
         interval="[1, 2]",
         summary="A polynomial with 1 simple root, where the slope is about 10 times the slope at 0.92 below that root.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

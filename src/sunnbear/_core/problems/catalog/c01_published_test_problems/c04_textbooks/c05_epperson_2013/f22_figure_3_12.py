@@ -4,7 +4,7 @@ The formula comes from the row with the key ``§3.11.4, Fig. 3.12`` in the surve
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -39,7 +39,7 @@ class Epperson2013Figure312(Formula):
             r"within about $7 \cdot 10^{-4}$ of the root of multiplicity 5."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

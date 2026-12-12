@@ -4,7 +4,7 @@ The formula comes from the row with the key ``2.1-11; 2.2-6; 2.4-5; 2.5-7`` in t
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -31,7 +31,7 @@ class Bradie2006Exercise2111(Formula):
         interval="[2, 3]",
         summary="A convex, increasing cubic whose only real root lies on the interval.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

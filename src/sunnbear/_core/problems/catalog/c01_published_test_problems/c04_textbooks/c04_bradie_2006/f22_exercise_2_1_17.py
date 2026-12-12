@@ -6,7 +6,7 @@ The formula comes from the row with the key ``2.1-17`` in the survey of publishe
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -42,7 +42,7 @@ class Bradie2006Exercise2117(Formula):
         ),
         notes=(r"$\tmp{u}$ is the source's variable $\zeta$, the nondimensional damping coefficient.",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

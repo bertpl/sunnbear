@@ -6,7 +6,7 @@ The formula comes from the row with the key ``3.9-4, 3.9-5(d); 3.11-1`` in the s
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -36,7 +36,7 @@ class Epperson2013Exercise394(Formula):
             "An increasing function with 1 simple root and a slope above 1 that falls slowly toward the upper bound."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

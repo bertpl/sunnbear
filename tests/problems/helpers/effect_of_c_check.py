@@ -103,7 +103,7 @@ def _follows_effect_of_c_at_step_scale(
 ) -> bool | None:
     """Return the check's verdict with its steps in x and c multiplied by `step_scale`, or None if it cannot decide."""
     # --- differences at each x-value ------------
-    # the domain-aware way has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
+    # `ShiftsOrStretchesX` has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
     if isinstance(effect_of_c, ShiftsOrStretchesX):
         sides = (1, -1)
     else:

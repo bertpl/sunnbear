@@ -61,7 +61,7 @@ class Formula(FormulaTaxonomyNode, ABC):
             tests require it of every shipped formula.
         effect_of_c: How the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`, or None
             (default). The catalog's tests require it of every shipped formula, and check it by evaluating the
-            formula.
+            formula, which they cannot do for an `OtherEffectOfC`.
     """
 
     params: ClassVar[tuple[FormulaParam, ...]] = ()
@@ -85,7 +85,8 @@ class Formula(FormulaTaxonomyNode, ABC):
                 attribute of that name would hide the derived property.
             ValueError: If a concrete subclass's presentation names a parameter that it does not declare, or leaves a
                 declared parameter out of its definitions, expression and interval (`_validate_presentation`), or if
-                its `effect_of_c` names a parameter that it does not declare (`EffectOfC.check_param_names`).
+                its `effect_of_c` names a parameter that the subclass does not declare
+                (`EffectOfC.validate_against_param_names`).
         """
         super().__init_subclass__(**kwargs)
         if "param_names" in cls.__dict__:
@@ -97,7 +98,7 @@ class Formula(FormulaTaxonomyNode, ABC):
             cls._validate_number_and_name(min_number_length=2)
             cls._validate_presentation()
             if cls.effect_of_c is not None:
-                cls.effect_of_c.check_param_names(tuple(param.name for param in cls.params))
+                cls.effect_of_c.validate_against_param_names(tuple(param.name for param in cls.params))
             FormulaRegistry.register_formula(cls)
 
     @property

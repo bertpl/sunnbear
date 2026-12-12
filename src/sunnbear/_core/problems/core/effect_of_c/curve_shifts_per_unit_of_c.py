@@ -6,7 +6,7 @@ from dataclasses import dataclass
 # ==================================================================================================
 #  CurveShiftsPerUnitOfC
 # ==================================================================================================
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CurveShiftsPerUnitOfC:
     """`CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of ``c`` along each axis.
 

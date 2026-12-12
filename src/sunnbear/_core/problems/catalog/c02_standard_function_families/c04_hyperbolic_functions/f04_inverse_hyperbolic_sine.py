@@ -3,7 +3,7 @@
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -41,7 +41,7 @@ class InverseHyperbolicSine(Formula):
         summary="The inverse hyperbolic sine, close to a signed logarithm on a wide interval.",
         param_conditions=(r"$\param{b} > 0$",),
     )
-    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:

@@ -4,7 +4,7 @@ The formula comes from the row with the key ``40`` in the survey of published te
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -29,7 +29,7 @@ class RootsFortran2025Case40(Formula):
         interval="[0, 10]",
         summary="A 5th power that stays below $10^{-4}$ in magnitude within 0.15 of its root of multiplicity 5.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

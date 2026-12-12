@@ -1,7 +1,7 @@
 """This formula is softsign minus its value at the root, ``softsign(x - c - x0) - softsign(-x0)``."""
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -71,7 +71,7 @@ class Softsign(Formula):
         ),
         param_conditions=(r"$\param{a} < 0 < \param{b}$",),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:

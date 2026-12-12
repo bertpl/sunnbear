@@ -4,7 +4,7 @@ The formula comes from the row with the key ``7.6-b`` in the survey of published
 """
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -32,7 +32,7 @@ class TomovGanchovski2026FunctionB(Formula):
         interval="[0.25, 1]",
         summary=r"A line, shifted so that its root lies at $\x = \c + 1/4$.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:

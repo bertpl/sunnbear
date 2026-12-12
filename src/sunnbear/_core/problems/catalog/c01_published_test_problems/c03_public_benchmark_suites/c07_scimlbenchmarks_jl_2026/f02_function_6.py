@@ -6,7 +6,7 @@ The formula comes from the row with the key ``6`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaParam,
     FormulaPresentation,
@@ -36,7 +36,7 @@ class ScimlbenchmarksJl2026Function6(Formula):
         interval="[-5, 5]",
         summary="A fast oscillation around an increasing trend, with 11 simple roots, the upper 2 only 0.023 apart.",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:

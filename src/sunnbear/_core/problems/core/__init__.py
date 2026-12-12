@@ -53,7 +53,7 @@ Ownership summary:
 from .c_range import CRange
 from .category import USER_DEFINED_FORMULA_CATEGORY_NUMBER, FormulaCategory
 from .effect_of_c import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     CurveShiftsPerUnitOfC,
     EffectOfC,
     OtherEffectOfC,
@@ -61,7 +61,7 @@ from .effect_of_c import (
     ShiftAmount,
     ShiftsOrStretchesX,
     ShiftsXOrY,
-    UndeclaredShift,
+    UndeclaredShiftAmount,
 )
 from .formula import Formula
 from .identity import ProblemId

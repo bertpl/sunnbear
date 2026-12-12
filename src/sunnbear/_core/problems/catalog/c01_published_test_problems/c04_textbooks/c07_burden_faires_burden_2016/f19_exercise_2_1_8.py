@@ -6,7 +6,7 @@ The formula comes from the row with the key ``2.1-8; 2.2-16`` in the survey of p
 import math
 
 from sunnbear._core.problems.core import (
-    UNDECLARED_SHIFT,
+    UNDECLARED_SHIFT_AMOUNT,
     Formula,
     FormulaPresentation,
     FormulaTestCase,
@@ -37,7 +37,7 @@ class BurdenFairesBurden2016Exercise218(Formula):
             r" where the function jumps from $-\infty$ to $+\infty$."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=UNDECLARED_SHIFT_AMOUNT)
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
