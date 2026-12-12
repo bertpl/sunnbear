@@ -17,10 +17,14 @@ can round differently from ``x - s_x*c``, as happens where a formula keeps full 
 So, at each x-value, the check:
 
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
-- accepts the x-value where the left side lies between the smallest and largest of these 3 values, widened by `_RTOL`
-  times the range of ``f(x, c)`` over the interval.
+- accepts the x-value where the left side lies within the tolerance, `_RTOL` times the range of ``f(x, c)`` over the
+  interval, of the right side at ``x - s_x*c``;
+- elsewhere does not judge the x-value where the 3 values of the right side differ by more than the tolerance: a step
+  or a pole of the function lies within rounding distance of the x-value, so the 2 sides can fall on either side of it;
+- rejects every other x-value.
 
-Then, at an x-value next to a step of the function, a difference in rounding cannot make the check fail.
+A function that is rough at the scale of float64 rounding passes the first test where the formula and the check round
+the shifted x the same way.
 
 The check judges a value of ``c`` only where at least `_MIN_FINITE_X_VALUES` x-values give finite values on both sides;
 an x-value where both sides are non-finite agrees.
@@ -119,10 +123,13 @@ def _follows_curve_shifts_at_c(
                     return False
             elif len(finite_right) == 0:
                 return False
-            else:
+            elif abs(left_value - right[1]) <= tolerance:
                 n_finite_on_both_sides += 1
-                if not np.min(finite_right) - tolerance <= left_value <= np.max(finite_right) + tolerance:
-                    return False
+            elif not math.isfinite(right[1]) or np.max(finite_right) - np.min(finite_right) > tolerance:
+                # a step or a pole lies within rounding distance of the shifted x-value, so the x-value is not judged
+                continue
+            else:
+                return False
         if n_finite_on_both_sides >= _MIN_FINITE_X_VALUES:
             return True
         else:
