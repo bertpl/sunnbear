@@ -56,12 +56,12 @@ class Quintic(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("w2", 0.0, 10.0, 0.1),
-                    ParamAxis("w3", -10.0, 10.0, 0.1),
-                    ParamAxis("w4", -10.0, 10.0, 0.1),
-                    ParamAxis("w5", -10.0, 10.0, 0.1),
+                    ParamAxis("w2", 0.0, 10.0, 0.2),
+                    ParamAxis("w3", -10.0, 10.0, 0.2),
+                    ParamAxis("w4", -10.0, 10.0, 0.2),
+                    ParamAxis("w5", -10.0, 10.0, 0.2),
                 ),
-                n_tuples=500,
+                n_tuples=150,
                 summary=(
                     r"The quadruples of $\param{w2}$ from 0 to 10, and of $\param{w3}$, $\param{w4}$ and "
                     r"$\param{w5}$ from $-10$ to 10."

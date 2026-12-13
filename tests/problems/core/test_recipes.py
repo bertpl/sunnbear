@@ -93,6 +93,20 @@ def test_axis_decimal_values_are_grid_rounded():
     assert axis.values() == (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
 
 
+@pytest.mark.parametrize("step", [0.05, 0.1])
+def test_axis_crossing_0_holds_0_exactly(step):
+    """A decimal grid from -1.2 to 1.2 holds 0 exactly; ``-1.2 + 24*0.05`` alone is 2.2e-16 in float64."""
+    # --- arrange ----------------------
+    axis = ParamAxis("d", -1.2, 1.2, step=step)
+
+    # --- act --------------------------
+    values = axis.values()
+
+    # --- assert -----------------------
+    assert 0.0 in values
+    assert all(value == 0.0 or abs(value) >= step / 2 for value in values)
+
+
 @pytest.mark.parametrize(
     "notation, start, stop, values, spellings",
     [

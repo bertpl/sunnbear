@@ -101,16 +101,16 @@ class SalemSingularFunction(Formula):
         """Return 3 recipes: the sweep of ``q`` at ``d = q``, and 2 spread subsets of the pairs of ``q`` and ``d``.
 
         - The sweep of ``q`` at ``d = q``, which puts the root at the dyadic 1/2 for each ``q``: from 0.01 to 0.49, all
-          of ``q``'s range on a grid of 0.01. At a given ``q``, every dyadic root gives about the same evaluation
+          of ``q``'s range on a grid of 0.005. At a given ``q``, every dyadic root gives about the same evaluation
           counts, so the recipe uses only the root 1/2.
-        - The subsets pair ``q`` on the grid of the sweep with levels on 2 grids, 1 logarithmic and 1 linear; 1 axis of
-          ``d`` cannot hold both, so each grid has its own subset:
+        - The subsets pair ``q`` from 0.01 to 0.49 on a grid of 0.01 with levels on 2 grids, 1 logarithmic and 1
+          linear; 1 axis of ``d`` cannot hold both, so each grid has its own subset:
 
-          - small levels: 250 pairs with ``d`` from 10^-12 to 10^-1, in steps of 0.2 in log10. A small level puts the
+          - small levels: 500 pairs with ``d`` from 10^-12 to 10^-1, in steps of 0.2 in log10. A small level puts the
             root near 0, where ``L_q(u)`` rises as ``u^log2(1/q)``, so at ``q = 1/4`` the root of ``d = 10^-12`` lies
             about 10^-6 above the lower bound;
-          - levels across ``(0, 1)``: 200 pairs with ``d`` from 0.05 to 0.95, in steps of 0.05.
-        - Where the root lies within about 2^-32 of a bound, calibration finds no c-range, for 14 of the subsets' 450
+          - levels across ``(0, 1)``: 400 pairs with ``d`` from 0.05 to 0.95, in steps of 0.025.
+        - Where the root lies within about 2^-32 of a bound, calibration finds no c-range, for a few of the subsets'
           pairs:
 
           - at a large ``q`` with a tiny level, where ``d`` lies below about ``L_q(2^-32) = q^32``;
@@ -118,7 +118,7 @@ class SalemSingularFunction(Formula):
         """
         return (
             ParamCoupledGrid(
-                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.01, 0.49, 0.01)),
+                axes=(ParamAxis("q", 0.01, 0.49, 0.005), ParamAxis("d", 0.01, 0.49, 0.005)),
                 summary=(
                     r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \param{q}$, which puts the root at "
                     r"$\x = \c + \frac{1}{2}$."
@@ -126,15 +126,15 @@ class SalemSingularFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", -12.0, -1.0, 0.2, ParamNotation.POW10)),
-                n_tuples=250,
+                n_tuples=500,
                 summary=(
                     r"The pairs of $\param{q}$ from 0.01 to 0.49 and $\param{d}$ from $10^{-12}$ to $10^{-1}$, small "
                     "levels."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.05, 0.95, 0.05)),
-                n_tuples=200,
+                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.05, 0.95, 0.025)),
+                n_tuples=400,
                 summary=(
                     r"The pairs of $\param{q}$ from 0.01 to 0.49 and $\param{d}$ from 0.05 to 0.95, levels across "
                     r"$(0, 1)$."

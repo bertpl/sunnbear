@@ -12,12 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Reduce the number of test problems of each formula of the continuous cumulative distributions
+- Change the number of test problems of 32 other formulas of the standard function families
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- Fix a decimal `ParamAxis` that crosses 0 giving a value such as 2.2e-16 where 0 belongs
 
 ### Security
 

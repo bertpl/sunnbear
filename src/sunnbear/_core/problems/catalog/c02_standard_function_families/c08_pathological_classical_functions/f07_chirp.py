@@ -88,17 +88,18 @@ class Chirp(Formula):
           2^6.
         - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 1``, the rate of the 3 classical
           examples, which the sweep passes at ``alpha`` = 0, 1 and 2.
-        - The subset: 500 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
+        - The subset: 650 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
           the core solver configs spend about as many evaluations at every ``beta``.
         - The range of ``alpha``: at a small ``beta``, Illinois, Brent and TOMS 748 spend the most evaluations from
           about ``alpha = 1.5`` on; at a large ``beta``, their counts at ``alpha = 4`` are back to about those at
           ``alpha = 0``, so the range ends at 4.
         - Steps of 0.1, in ``alpha`` and in the exponent of ``beta``, resolve the changes of difficulty within a
-          doubling of ``beta``.
+          doubling of ``beta``. The sweep of ``beta`` takes steps of 0.05 in the exponent, because the benchmark suites
+          pick its candidates far more often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.1, ParamNotation.POW2)),
+                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.05, ParamNotation.POW2)),
                 summary=(
                     r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the power of the "
                     r"amplitude of the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at "
@@ -115,7 +116,7 @@ class Chirp(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", -6.0, 5.0, 0.1, ParamNotation.POW2)),
-                n_tuples=500,
+                n_tuples=650,
                 summary=r"The pairs of $\param{alpha}$ from 0 to 4 and $\param{beta}$ from $2^{-6}$ to $2^{5}$.",
             ),
         )

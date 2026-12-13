@@ -60,13 +60,13 @@ class SquareWaveFourierPartialSum(Formula):
         - The sweep of ``n``: from 1 to 2^12, at ``d = 0``, where f is the partial sum itself and the root lies at its
           inflection point, the center of the step. Each evaluation sums ``n`` terms, so the sweep ends where an
           evaluation costs 2^12 sines.
-        - The subset: 500 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
+        - The subset: 165 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
           subset holds roots up the steep part, next to the overshoot and among the ripples at every number of terms.
 
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
             the largest value that any ``S_n`` takes at the upper bound 1/2.
           - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
-            has no root, so `is_param_tuple_valid` drops about 18 % of the subset's pairs.
+            has no root, so `is_param_tuple_valid` drops about 17 % of the subset's pairs.
         """
         return (
             ParamProductGrid(
@@ -85,7 +85,7 @@ class SquareWaveFourierPartialSum(Formula):
                     ParamAxis("n", 0.0, 12.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.01, 1.2, 0.01),
                 ),
-                n_tuples=500,
+                n_tuples=165,
                 summary=(
                     r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
                     "0.01 to 1.2."

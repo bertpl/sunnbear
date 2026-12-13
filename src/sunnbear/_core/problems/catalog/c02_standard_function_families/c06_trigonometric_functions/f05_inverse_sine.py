@@ -48,21 +48,21 @@ class InverseSine(Formula):
         return (-(1.0 - d), 1.0 - d)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: ``d = 0``, the whole domain, and a sweep of ``d`` from 2^-30 to 2^-0.1.
+        """Return 2 recipes: ``d = 0``, the whole domain, and a sweep of ``d`` from 2^-30 to 2^-0.3.
 
         A sweep in powers of 2 cannot reach ``d = 0``, so ``d = 0`` has a recipe of its own. The sweep's low end does
         not replace it: for a small ``d`` the function differs from the one at ``d = 0`` by about ``sqrt(2*d)``, still
         about 4e-5 at ``d = 2^-30``.
 
-        At ``d = 2^-0.1`` the interval is about ``[-0.067, 0.067]``, where ``asin`` is close to a line.
+        At ``d = 2^-0.3`` the interval is about ``[-0.19, 0.19]``, where ``asin`` is close to a line.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0),), summary=r"$\param{d} = 0$, the whole domain of $\arcsin$."
             ),
             ParamProductGrid(
-                axes=(ParamAxis("d", -30.0, -0.1, 0.1, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.1}$.",
+                axes=(ParamAxis("d", -30.0, -0.3, 0.3, ParamNotation.POW2),),
+                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.3}$.",
             ),
         )
 

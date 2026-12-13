@@ -1,21 +1,20 @@
 """This module holds what the power function formulas share: the axes of their recipes.
 
-Every formula of the category sweeps its power ``p`` on a logarithmic scale (`power_axis`), with 1 of 2 steps of
-``log10(p)``:
+Every formula of the category sweeps its power ``p`` on a logarithmic scale (`power_axis`), with ``log10(p)`` in steps
+of `LOG10_POWER_STEP` by default; a recipe that needs more or fewer values of ``p`` sets its own step, such as
+`FINE_LOG10_POWER_STEP`.
 
-- `LOG10_POWER_STEP` by default;
-- `FINE_LOG10_POWER_STEP` for the formulas in which the number of evaluations that the solvers need changes most per
-  step of ``p``.
-
-The formulas on ``[d, 1]`` share the sweep of the distances ``d`` (`distance_axis`).
+The formulas on ``[d, 1]`` share the axis of the distances ``d`` (`distance_axis`); a recipe may set a coarser step
+for it.
 """
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
 
-# A recipe of the category sweeps ``log10(p)`` in steps of this size, unless it takes `FINE_LOG10_POWER_STEP`.
+# A recipe of the category sweeps ``log10(p)`` in steps of this size, unless it sets its own step.
 LOG10_POWER_STEP = 0.1
 
-# The formulas whose behavior changes most per step of ``p`` sweep ``log10(p)`` in steps of this finer size.
+# A recipe that needs more values of ``p``, such as one whose formula's behavior changes most per step of ``p``, sweeps
+# ``log10(p)`` in steps of this finer size.
 FINE_LOG10_POWER_STEP = 0.05
 
 
@@ -26,6 +25,6 @@ def power_axis(
     return ParamAxis("p", lowest_log10_power, highest_log10_power, log10_power_step, ParamNotation.POW10)
 
 
-def distance_axis() -> ParamAxis:
-    """Return the axis of the distances ``d`` from 10^-9 to 10^-1, with ``log10(d)`` in steps of 0.5."""
-    return ParamAxis("d", -9.0, -1.0, 0.5, ParamNotation.POW10)
+def distance_axis(*, log10_distance_step: float = 0.5) -> ParamAxis:
+    """Return the axis of the distances ``d`` from 10^-9 to 10^-1, with ``log10(d)`` in `log10_distance_step` steps."""
+    return ParamAxis("d", -9.0, -1.0, log10_distance_step, ParamNotation.POW10)

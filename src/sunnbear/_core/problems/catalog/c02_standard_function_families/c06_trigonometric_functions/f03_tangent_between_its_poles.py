@@ -47,15 +47,15 @@ class TangentBetweenPoles(Formula):
         return (-(1.0 - d), 1.0 - d)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that sweeps ``d`` from 2^-30 to 2^-0.1.
+        """Return the recipe that sweeps ``d`` from 2^-30 to 2^-0.2.
 
-        At ``d = 2^-0.1`` the interval is about ``[-0.067, 0.067]``, where the tangent is close to a line; at ``d = 1``
+        At ``d = 2^-0.2`` the interval is about ``[-0.13, 0.13]``, where the tangent is close to a line; at ``d = 1``
         the interval would be empty.
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", -30.0, -0.1, 0.1, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.1}$.",
+                axes=(ParamAxis("d", -30.0, -0.2, 0.2, ParamNotation.POW2),),
+                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.2}$.",
             ),
         )
 

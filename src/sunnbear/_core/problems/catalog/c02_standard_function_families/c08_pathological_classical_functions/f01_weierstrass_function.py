@@ -65,7 +65,7 @@ class WeierstrassFunction(Formula):
           frequency, ``3^25``, is about ``2^39.6``, the highest that bisection's 40 halvings of the interval resolve, so
           ``n = 26`` is the series as far as those halvings resolve it; more terms leave a solver's evaluations as they
           are.
-        - The subset: 250 pairs of ``n`` from 1 to 26 and ``alpha`` from 0.025 to 1.5, the ranges of the 2 sweeps, so
+        - The subset: 375 pairs of ``n`` from 1 to 26 and ``alpha`` from 0.025 to 1.5, the ranges of the 2 sweeps, so
           that the subset holds every number of terms at every rate of decay. Where the weights barely decay, at
           ``alpha = 0.025`` with ``n`` from 16 on, calibration finds too narrow a c-range.
         """
@@ -86,7 +86,7 @@ class WeierstrassFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
-                n_tuples=250,
+                n_tuples=375,
                 summary=r"The pairs of $\param{n}$ from 1 to 26 and $\param{alpha}$ from 0.025 to 1.5.",
             ),
         )

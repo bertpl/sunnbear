@@ -58,7 +58,7 @@ class GeneralizedNormalDensity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
-            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),), n_tuples_left=(300, 600)
+            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),), n_tuples_left=(300, 900)
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:

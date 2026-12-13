@@ -99,7 +99,7 @@ class TakagiLandsbergFunction(Formula):
           ``d = 10^-0.5``. Each base takes the largest ``n`` whose highest frequency, ``r^(n - 1)``, is at most 2^40. A
           grid cannot tie ``n`` to ``r``, so the recipe is a table. Its level is an irrational value, so that no root
           lies at an x-value where every term after some index is 0, such as 0.3 in base 10.
-        - The subset: 500 triples of ``n`` from 1 to 41, ``alpha`` from 1/2 to 2 in steps of 0.025, and ``d`` on the
+        - The subset: 875 triples of ``n`` from 1 to 41, ``alpha`` from 1/2 to 2 in steps of 0.025, and ``d`` on the
           grid of the sweep of ``d``, in base 2, so that the subset holds every number of terms at every rate of decay
           and level.
 
@@ -149,7 +149,7 @@ class TakagiLandsbergFunction(Formula):
                     ParamAxis("alpha", 0.5, 2.0, 0.025),
                     ParamAxis("d", -2.0, -0.35, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=500,
+                n_tuples=875,
                 summary=(
                     r"The triples of $\param{n}$ from 1 to 41, $\param{alpha}$ from $\frac{1}{2}$ to 2 and "
                     r"$\param{d}$ from $10^{-2}$ to $10^{-0.35}$, at $\param{r} = 2$."

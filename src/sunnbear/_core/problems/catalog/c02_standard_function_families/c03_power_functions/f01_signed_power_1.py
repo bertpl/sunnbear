@@ -6,7 +6,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductG
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
-from .helpers import power_axis
+from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 
 class SignedPower1(Formula):
@@ -61,10 +61,14 @@ class SignedPower1(Formula):
 
         At the low end the function is close to the step ``sign(z)``. At the high end the power exceeds the linear
         term only in a narrow strip at each bound.
+
+        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
+        candidates far more often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(
-                axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."
+                axes=(power_axis(-6.0, 6.0, log10_power_step=FINE_LOG10_POWER_STEP),),
+                summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$.",
             ),
         )
 

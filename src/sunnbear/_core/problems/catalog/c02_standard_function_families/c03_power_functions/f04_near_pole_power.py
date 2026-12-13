@@ -45,10 +45,13 @@ class NearPolePower(Formula):
         The recipe does not leave out the candidates that fail the benchmark suite inclusion conditions. For a large
         ``p`` at a small ``d``, the root lies too close to the lower bound to satisfy the conditions, so no benchmark
         suite holds such a candidate.
+
+        ``log10(p)`` runs in steps of 0.25, coarser than `LOG10_POWER_STEP`, because the benchmark suites pick this
+        formula's candidates far less often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(
-                axes=(power_axis(-2.0, 6.0), distance_axis()),
+                axes=(power_axis(-2.0, 6.0, log10_power_step=0.25), distance_axis()),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$, combined with $\param{d}$ from $10^{-9}$ to "
                     r"$10^{-1}$."

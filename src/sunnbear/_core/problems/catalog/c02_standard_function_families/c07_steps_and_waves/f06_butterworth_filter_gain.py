@@ -69,7 +69,7 @@ class ButterworthFilterGain(Formula):
         - The sweep of ``n``: from 1 to 2^40, at ``d = 1/2``, the level halfway between the gain's values 1 and 0.
           From about 2^40 on, the step, about ``1/n`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
-        - The subset: 600 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
+        - The subset: 270 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
           the step's tail at every order. Beyond ``n = 2^30``, at each ``d``, the core solver configs spend about as
           many evaluations at every ``n``; at a small ``n``, their evaluation counts still change down to
           ``d = 2^-29``, so ``d`` reaches 2^-30. About 9 % of the pairs are invalid: a small ``n`` with a small ``d``,
@@ -91,7 +91,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("n", 0.0, 30.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
-                n_tuples=600,
+                n_tuples=270,
                 summary=(
                     r"The pairs of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
                     r"$2^{-30}$ to $\frac{1}{2}$."

@@ -43,8 +43,12 @@ class Softplus(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`."""
-        return activation_recipes()
+        """Return the 3 recipes of `activation_recipes`.
+
+        The recipes with the root left of the origin and at it hold fewer tuples, because the benchmark suites pick
+        those candidates far less often than a random draw within each difficulty bin would.
+        """
+        return activation_recipes(n_tuples_left_of_origin=150, n_tuples_at_origin=63)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
