@@ -1,8 +1,8 @@
-"""This category holds functions that change sign at a jump, where they approach 0 from 1 side only.
+"""This category holds functions that change sign at a jump, with a limit of 0 on 1 side of the jump only.
 
 Its formula is a line that jumps up where it crosses 0: the line continues on 1 side of the jump, and lies higher on
-the other. Unlike the Heaviside step (2.7.1), which is constant on both sides of its jump, the formula keeps the
-line's slope on both sides.
+the other. Unlike `HeavisideStep`, which is constant on both sides of its jump, the formula keeps the line's slope
+on both sides.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -11,7 +11,7 @@ from . import f01_one_sided_discontinuity
 
 
 class AsymmetricDiscontinuousRoot(FormulaCategory):
-    """`AsymmetricDiscontinuousRoot` is the category of functions that change sign at a jump, from 1 side of 0 only."""
+    """`AsymmetricDiscontinuousRoot` is the category of functions that change sign at a jump with 0 as 1 side's limit."""
 
     number = (3, 1, 3)
     name = "Asymmetric discontinuous root"

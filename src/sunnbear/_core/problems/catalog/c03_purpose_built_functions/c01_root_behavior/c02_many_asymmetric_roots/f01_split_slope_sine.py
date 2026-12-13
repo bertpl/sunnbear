@@ -13,6 +13,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
+from .helpers import is_valid_root_count
+
 
 class SplitSlopeSine(Formula):
     """`SplitSlopeSine` is ``(1 + w)*g`` for a positive ``g`` and ``g`` otherwise, on ``[-1, 1]``.
@@ -48,9 +50,9 @@ class SplitSlopeSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that combines odd values of ``n`` with ``w`` from 10^-8 to 10^8.
 
-        ``n`` takes only the odd integers next above 2^1 to 2^7, because it changes the core solver configs'
-        evaluation counts little. Below ``w = 10^-4`` the counts no longer change, but the sweep goes on to 10^-8, so
-        that it reaches as many decades below 1 as above it.
+        ``n`` takes only the odd integer just above each power of 2 from 2^1 to 2^7, because ``n`` changes the core
+        solver configs' evaluation counts little. Below ``w = 10^-4`` the counts no longer change, but the sweep goes on
+        to 10^-8, so that it reaches as many decades below 1 as above it.
         """
         return (
             ParamProductGrid(
@@ -67,7 +69,7 @@ class SplitSlopeSine(Formula):
 
     def is_param_tuple_valid(self, n: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n == int(n) and n >= 3.0 and int(n) % 2 == 1 and w > 0.0
+        return is_valid_root_count(n) and w > 0.0
 
     test_cases = (
         FormulaTestCase.value(params={"n": 3.0, "w": 1.0}, x=1.0 / 3.0, c=0.0, expected=2.0),  # a positive maximum

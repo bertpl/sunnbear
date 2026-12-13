@@ -27,9 +27,9 @@ class SplitPowerLinear(Formula):
 
     ``c`` shifts x, so the root lies at ``x = c/(2 + q_pos)``.
 
-    The shift follows `SignedPower1`, which shifts x by ``c/(1 + p)`` for its power ``p``. With ``p = 1 + q_pos``, the
-    function's value at the upper bound ``x = 1`` is ``(1 - c/(2 + q_pos))^(1 + q_pos)``, about ``exp(-c)`` for a large
-    ``q_pos``. The calibrated range of ``c`` therefore does not shrink as the larger power grows.
+    The shift keeps the calibrated range of ``c`` from shrinking as the larger power grows. It follows `SignedPower1`,
+    which shifts x by ``c/(1 + p)`` for its power ``p``: with ``p = 1 + q_pos``, the function's value at the upper
+    bound ``x = 1`` is ``(1 - c/(2 + q_pos))^(1 + q_pos)``, about ``exp(-c)`` for a large ``q_pos``.
     """
 
     number = (3, 1, 1, 2)
@@ -46,13 +46,14 @@ class SplitPowerLinear(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 1 flat side, 1 steep side, 2 flat sides, and a flat side with a steep side.
+        """Return 4 recipes, 2 with a single nonzero departure and 2 with 2 nonzero departures.
 
         - The 2 recipes with a single nonzero departure start at 10^-9.5: below it, the function is linear, within
-          float64's precision, at more than 10 % of the values of ``c`` that candidate validation tests, so validation
-          rejects it.
+          float64's precision, at more than `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the values of ``c`` that candidate
+          validation tests, so validation rejects it.
         - The 2 recipes with 2 nonzero departures combine large powers right of the root with powers left of it that are
-          close to 1 or below it. A flat side with a steep side gives the highest evaluation counts of these formulas.
+          close to 1 or smaller than 1. A flat side with a steep side gives the highest evaluation counts of the 4
+          recipes.
         """
         return (
             ParamProductGrid(

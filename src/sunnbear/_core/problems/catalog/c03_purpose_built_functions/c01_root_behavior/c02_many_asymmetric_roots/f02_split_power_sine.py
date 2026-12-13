@@ -14,6 +14,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
+from .helpers import is_valid_root_count
+
 
 class SplitPowerSine(Formula):
     """`SplitPowerSine` is `split_power` of ``g = sin(0.5*pi*n*x - c)``, on ``[-1, 1]``.
@@ -21,11 +23,11 @@ class SplitPowerSine(Formula):
     The function is ``g^(1 + q_pos)`` on the positive half-waves and ``-abs(g)^(1 + q_neg)`` on the negative ones, plus
     a tiny linear term that `split_power` explains. ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1:
 
-    - a positive departure flattens its half-waves next to the roots;
-    - a negative departure makes them steep there, with an infinite slope at each root.
+    - a positive departure flattens the half-waves of its power next to the roots;
+    - a negative departure makes those half-waves steep there, with an infinite slope at each root.
 
     ``n`` is the number of roots in the interval, an odd whole number of at least 3. ``q_neg`` lies above -1, so that
-    both powers are positive, and below ``q_pos``.
+    both powers are positive, and below ``q_pos``, so that the larger power lies on the positive half-waves.
 
     ``c`` is the phase, so it shifts x by ``2/(pi*n)`` per unit of ``c``.
     """
@@ -46,7 +48,7 @@ class SplitPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes, 1 flat side and a flat side with a steep side, each at 4 values of ``n``.
 
-        ``n`` takes only the odd integers next above 2^1, 2^3, 2^5 and 2^7, because it changes the core solver
+        ``n`` takes only the odd integer just above each of 2^1, 2^3, 2^5 and 2^7, because ``n`` changes the core solver
         configs' evaluation counts little. The recipe of 1 flat side starts at ``q_pos = 10^-8``, where the function is
         nearly the plain sine.
         """
@@ -78,7 +80,7 @@ class SplitPowerSine(Formula):
 
     def is_param_tuple_valid(self, n: float, q_pos: float, q_neg: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n == int(n) and n >= 3.0 and int(n) % 2 == 1 and -1.0 < q_neg < q_pos
+        return is_valid_root_count(n) and -1.0 < q_neg < q_pos
 
     test_cases = (
         # a positive maximum, where g = 1

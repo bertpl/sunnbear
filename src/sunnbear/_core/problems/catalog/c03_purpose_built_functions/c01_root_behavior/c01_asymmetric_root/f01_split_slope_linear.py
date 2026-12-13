@@ -45,16 +45,19 @@ class SplitSlopeLinear(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of ``w`` from 10^-10 to 10^10.
 
-        Below 10^-10, the function is linear, within float64's precision, at more than 10 % of the values of ``c`` that
-        candidate validation tests, so validation rejects it. Above 10^8, the core solver configs' evaluation counts
-        barely change; the sweep goes on to 10^10, so that it reaches as far above 1 as it reaches below.
+        Below 10^-10, the function is linear, within float64's precision, at more than
+        `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the values of ``c`` that candidate validation tests, so validation
+        rejects it.
+
+        Above 10^8, the core solver configs' evaluation counts barely change; the sweep goes on to 10^10, so that it
+        reaches as many decades above 1 as below it.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, 10.0, 0.1, ParamNotation.POW10),),
                 summary=(
                     r"The sweep of $\param{w}$ from $10^{-10}$, the smallest excess slope at which the function is not "
-                    r"too close to a straight line, to $10^{10}$, as far above 1 as the start lies below it."
+                    r"too close to a straight line, to $10^{10}$, as many decades above 1 as the start lies below it."
                 ),
             ),
         )

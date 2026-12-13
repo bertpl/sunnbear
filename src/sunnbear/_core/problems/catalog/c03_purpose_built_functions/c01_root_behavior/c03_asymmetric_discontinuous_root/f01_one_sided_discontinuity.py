@@ -47,9 +47,9 @@ class OneSidedDiscontinuity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of ``d`` from 10^-10 to 10.
 
-        Below 10^-10, the function is linear, within float64's precision, at more than 10 % of the values of ``c`` that
-        candidate validation tests, so validation rejects it. At 10, the jump is 5 times the line's rise of 2 over the
-        interval.
+        Below 10^-10, the function is linear, within float64's precision, at more than
+        `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the values of ``c`` that candidate validation tests, so validation
+        rejects it. At 10, the jump is 5 times the line's rise of 2 over the interval.
         """
         return (
             ParamProductGrid(

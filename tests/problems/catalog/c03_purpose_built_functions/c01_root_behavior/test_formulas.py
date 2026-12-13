@@ -3,7 +3,7 @@
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term of `split_power`, which keeps `SplitPowerLinear` nonzero next to its root;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
-- the jump of `OneSidedDiscontinuity`, where ``c`` moves it and where the function takes no value 0.
+- the jump of `OneSidedDiscontinuity`: ``c`` moves it, and the function takes no value 0 next to it.
 """
 
 import math
