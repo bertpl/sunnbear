@@ -1,11 +1,11 @@
 """`is_straight_line` is true only when f deviates from the line through its values at the bounds by less than
-`MAX_RELATIVE_STRAIGHT_LINE_DEVIATION` times ``abs(f(b, c) - f(a, c))`` at every tuple."""
+`MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times ``abs(f(b, c) - f(a, c))`` at every tuple."""
 
 import math
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check3_straight_line import (
+from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check3_linearity import (
     is_straight_line,
 )
 from sunnbear._core.problems.core import CRange, FormulaRegistry
@@ -17,7 +17,7 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
     [
         pytest.param(lambda x, c: x - c - 1 / 3, True, id="line"),
         pytest.param(lambda x, c: 3.0 * (x - c) + 0.1, True, id="line_with_another_slope"),
-        # a quadratic term 1e-14 * x * x deviates from the line by less than `MAX_RELATIVE_STRAIGHT_LINE_DEVIATION`,
+        # a quadratic term 1e-14 * x * x deviates from the line by less than `MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR`,
         # about 9.1e-13, times the rise of 2 between the bounds
         pytest.param(lambda x, c: x - c + 1e-14 * x * x, True, id="curvature_below_the_threshold"),
         # a quadratic term 1e-11 * x * x deviates by more

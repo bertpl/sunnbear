@@ -3,7 +3,7 @@
 These checks run in this order:
 
 - c-range calibration;
-- the straight line check, which needs the c-range;
+- the linearity check, which needs the c-range;
 - the bisection count check, which needs the c-range too;
 - the snuffled diagnostics check, which needs the c-range too.
 
@@ -17,7 +17,7 @@ from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesSize, load_mc_t
 from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry, ProblemId
 
 from .check2_c_range_calibration import calibrate_c_range
-from .check3_straight_line import is_straight_line
+from .check3_linearity import is_straight_line
 from .check4_bisection_count import is_bisection_count_exact
 from .check5_snuffled_diagnostics import find_snuffled_rejection_reason
 

@@ -1,4 +1,4 @@
-"""The straight line check rejects a candidate whose function is a straight line in float64.
+"""The linearity check rejects a candidate whose function is a straight line in float64.
 
 On a straight line, a solver's first interpolation step lands within ``xtol`` of the root at every ``xtol`` of the
 benchmark, so no solver can tell f from a line.
@@ -15,7 +15,7 @@ tuple of the largest Monte Carlo tuple set that sunnbear ships. Each tuple is a 
   fraction of the interval, where float64 computes many functions without rounding.
 
 A candidate is a straight line when, at every tuple, f deviates from the line through its values at ``a`` and ``b`` by
-less than `MAX_RELATIVE_STRAIGHT_LINE_DEVIATION` times ``abs(f(b, c) - f(a, c))``. The check rejects such a candidate
+less than `MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times ``abs(f(b, c) - f(a, c))``. The check rejects such a candidate
 with the reason ``function_linear``.
 """
 
@@ -29,7 +29,7 @@ from sunnbear._core.problems.core import TestProblem
 # The smallest ``xtol`` of a solve is about ``(b - a) * 2^(1 - DEFAULT_N_BISECTION_FEVALS)``, so when that distance lies
 # below half of the smallest ``xtol``, the step lands within ``xtol`` of the root at every ``xtol``, with a factor 2 to
 # spare.
-MAX_RELATIVE_STRAIGHT_LINE_DEVIATION = 2.0**-DEFAULT_N_BISECTION_FEVALS
+MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR = 2.0**-DEFAULT_N_BISECTION_FEVALS
 
 
 def is_straight_line(problem: TestProblem) -> bool:
@@ -39,7 +39,7 @@ def is_straight_line(problem: TestProblem) -> bool:
     at which f deviates from the line. A NaN value of f counts as a deviation.
 
     The candidate must have passed the bound-to-width ratio check: that check keeps the rounding of each x-value to a
-    float far below `MAX_RELATIVE_STRAIGHT_LINE_DEVIATION` times the interval's width.
+    float far below `MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times the interval's width.
     """
     mc_tuples = load_mc_tuples(max(MCTuplesSize))
     cs = MCSolveSettings.map_v_onto_c_range(mc_tuples.v, problem.c_range)
@@ -51,6 +51,6 @@ def is_straight_line(problem: TestProblem) -> bool:
         # lies at most a few ulps of the larger bound from the exact x-value
         line_value = f_a + float(u) * (f_b - f_a)
         deviation = abs(f(a + float(u) * (b - a)) - line_value)
-        if not deviation < MAX_RELATIVE_STRAIGHT_LINE_DEVIATION * abs(f_b - f_a):
+        if not deviation < MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR * abs(f_b - f_a):
             return False
     return True
