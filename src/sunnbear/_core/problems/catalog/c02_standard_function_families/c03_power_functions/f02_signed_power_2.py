@@ -44,6 +44,9 @@ class SignedPower2(Formula):
 
         At the low end the function is close to the step ``sign(x) + c``, and its root lies next to 0. At the high end
         the function equals ``c`` on nearly all of the interval, and its root lies next to a bound.
+
+        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
+        candidates far more often than their share.
         """
         return (
             ParamProductGrid(

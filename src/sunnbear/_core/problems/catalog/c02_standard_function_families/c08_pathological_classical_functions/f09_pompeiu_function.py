@@ -73,8 +73,9 @@ class PompeiuFunction(Formula):
           1/2 dominates.
         - The sweep of ``d``: from -1.2 to 1.2, just inside ``P(0)`` and ``P(1)``, about -1.27 and 1.31, so that the
           root moves among the vertical tangents across most of the interval.
-        - Both sweeps take steps of 0.02. At that step, the sweep of ``d`` holds several levels at which the root lies
-          next to a large vertical tangent, where the test problem is harder, such as ``d`` from 0.08 to 0.14.
+        - The sweep of ``p`` takes steps of 0.05, and the sweep of ``d`` steps of 0.06. The sweep of ``d`` holds levels
+          at which the root lies next to a large vertical tangent, where the test problem is harder, such as
+          ``d = 0.12``.
         """
         return (
             ParamProductGrid(

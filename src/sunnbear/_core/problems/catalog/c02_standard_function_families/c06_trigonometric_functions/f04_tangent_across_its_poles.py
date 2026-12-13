@@ -51,7 +51,7 @@ class TangentAcrossPoles(Formula):
         return (-(n + 0.5), n + 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of the integers ``n`` nearest to 2^(0.02*i), for i from 0 to 500.
+        """Return the recipe of the integers ``n`` nearest to 2^(0.04*i), for i from 0 to 250.
 
         The recipe holds every ``n`` up to 43, then values that lie further apart as ``n`` grows.
         """

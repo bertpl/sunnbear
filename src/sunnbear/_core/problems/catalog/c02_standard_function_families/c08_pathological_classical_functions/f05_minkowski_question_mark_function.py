@@ -139,10 +139,10 @@ class MinkowskiQuestionMarkFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 2 that sweep ``d`` at ``eps = 0``, and 1 that sweeps the dyadic levels at ``eps = 2^-918``.
 
-        - The sweep of ``d`` from 10^-20 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.2 in log10.
+        - The sweep of ``d`` from 10^-20 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.1 in log10.
           A small level puts the root near 0, where ``?(u)`` is close to ``2^(1 - 1/u)``, a function as flat as
           ``exp(-1/u)``.
-        - The sweep of ``d`` from 10^-150 to 10^-25 in steps of 5 in log10: below 10^-20, the core solver configs'
+        - The sweep of ``d`` from 10^-150 to 10^-25 in steps of 2.5 in log10: below 10^-20, the core solver configs'
           evaluation counts change little from 1 decade of ``d`` to the next, so the step is coarser. The sweep starts
           at 10^-150, which keeps the root above ``2^-9``.
         - The sweep of the dyadic levels ``2^-k``, for ``k`` from 1 to 60, whose roots are the rationals ``1/(k + 1)``,

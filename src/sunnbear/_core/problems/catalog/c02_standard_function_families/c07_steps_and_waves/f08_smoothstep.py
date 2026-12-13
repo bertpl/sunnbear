@@ -79,10 +79,10 @@ class Smoothstep(Formula):
           coarser than the subset's grids of ``n`` and ``d``, and the subset shares it. Over ``b`` the core solver
           configs spend their evaluations in about the same pattern as on `ButterworthFilterGain` over its order, so a
           finer grid would add candidates that behave like those of `ButterworthFilterGain`.
-        - The sweep of ``b`` of the clamped line: the same values of ``b``, at ``n = 0`` and ``d = 1/2``. ``S_0`` is
-          linear inside the step, and at ``b = 1/2`` the step is the whole interval, so the solvers that interpolate
-          a line find the root there almost at once; for a larger ``b``, the interval reaches past both ends of the
-          step, where ``S_0`` has a kink.
+        - The sweep of ``b`` of the clamped line: from 1/2 to 2^40 by factors of 2^0.25, at ``n = 0`` and ``d = 1/2``.
+          ``S_0`` is linear inside the step, and at ``b = 1/2`` the step is the whole interval, so the solvers that
+          interpolate a line find the root there almost at once; for a larger ``b``, the interval reaches past both ends
+          of the step, where ``S_0`` has a kink.
         - The subset: 800 triples of ``n`` from 1 to 2^10, ``b`` from 1/2 to 2^30 and ``d`` from 2^-40 to 1/2, so that
           the subset holds a root in the step's tail at every steepness of the step and every order. Each evaluation
           sums ``n + 1`` terms, so ``n`` ends at 2^10 to keep an evaluation at 1025 terms at most. Beyond

@@ -43,7 +43,8 @@ class NearEdgePower(Formula):
 
         - At the edge: ``d = 0``, with ``p`` up to 10^6.
         - Near the edge: the distances of `distance_axis` at whole decades, with ``p`` up to 1. Above ``p = 1`` the
-          function is flat near the edge, so a small ``d`` barely changes it.
+          function is flat near the edge, so a small ``d`` barely changes it. The distances step by whole decades,
+          because the benchmark suites pick these candidates far less often than their share.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more

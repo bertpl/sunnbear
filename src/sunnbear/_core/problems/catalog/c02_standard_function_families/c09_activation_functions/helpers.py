@@ -33,6 +33,9 @@ def activation_recipes(
 ) -> tuple[ParamRecipe, ...]:
     """Return the 3 recipes of an activation function formula, with ``a`` and ``b`` from 10^-1 to 10^2 in magnitude.
 
+    A formula sets its own tuple count for a recipe whose candidates the benchmark suites pick far more or far less
+    often than their share.
+
     Args:
         highest_log10_x0_left_of_origin: The exponent of the largest ``x0`` of the recipe with the root left of the
             origin; a formula whose level ``A(-x0)`` underflows sooner ends the recipe earlier.

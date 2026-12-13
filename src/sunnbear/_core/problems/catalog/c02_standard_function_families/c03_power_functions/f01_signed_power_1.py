@@ -61,6 +61,9 @@ class SignedPower1(Formula):
 
         At the low end the function is close to the step ``sign(z)``. At the high end the power exceeds the linear
         term only in a narrow strip at each bound.
+
+        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
+        candidates far more often than their share.
         """
         return (
             ParamProductGrid(

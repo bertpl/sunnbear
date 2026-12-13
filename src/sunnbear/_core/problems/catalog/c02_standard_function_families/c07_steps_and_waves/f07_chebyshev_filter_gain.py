@@ -73,7 +73,7 @@ class ChebyshevFilterGain(Formula):
         - The sweep of ``n``: from 1 to 2^20, at ``d = 1/2``, the level halfway between the gain's values 1 and 0. From
           about 2^20 on, the step, about ``1/n^2`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
-        - The subset: 600 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
+        - The subset: 270 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
           the step's tail at every order. Beyond ``n = 2^16``, at each ``d``, the core solver configs' evaluation
           counts barely change with ``n``; at a small ``n``, they still change down to ``d = 2^-25``, so ``d`` reaches
           2^-30, as in `ButterworthFilterGain`. About 6 % of the pairs are invalid: a small ``n`` with a small ``d``,

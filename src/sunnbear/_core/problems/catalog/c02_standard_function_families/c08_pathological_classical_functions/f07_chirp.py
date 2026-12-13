@@ -88,13 +88,13 @@ class Chirp(Formula):
           2^6.
         - The sweep of ``alpha``: from 0, a constant amplitude, to 4, at ``beta = 1``, the rate of the 3 classical
           examples, which the sweep passes at ``alpha`` = 0, 1 and 2.
-        - The subset: 500 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
+        - The subset: 650 pairs of ``alpha`` on the grid of its sweep and ``beta`` from 2^-6 to 2^5, because from 2^5 on
           the core solver configs spend about as many evaluations at every ``beta``.
         - The range of ``alpha``: at a small ``beta``, Illinois, Brent and TOMS 748 spend the most evaluations from
           about ``alpha = 1.5`` on; at a large ``beta``, their counts at ``alpha = 4`` are back to about those at
           ``alpha = 0``, so the range ends at 4.
-        - Steps of 0.1, in ``alpha`` and in the exponent of ``beta``, resolve the changes of difficulty within a
-          doubling of ``beta``.
+        - Steps of 0.1 in ``alpha`` and in the subset's exponent of ``beta``, and of 0.05 in the sweep's exponent of
+          ``beta``, resolve the changes of difficulty within a doubling of ``beta``.
         """
         return (
             ParamProductGrid(

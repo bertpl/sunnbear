@@ -1,21 +1,18 @@
 """This module holds what the power function formulas share: the axes of their recipes.
 
-Every formula of the category sweeps its power ``p`` on a logarithmic scale (`power_axis`), with 1 of 2 steps of
-``log10(p)``:
+Every formula of the category sweeps its power ``p`` on a logarithmic scale (`power_axis`), with ``log10(p)`` in steps
+of `LOG10_POWER_STEP` by default; a recipe that needs more or fewer values of ``p`` sets its own step, such as
+`FINE_LOG10_POWER_STEP`.
 
-- `LOG10_POWER_STEP` by default;
-- `FINE_LOG10_POWER_STEP` for the formulas in which the number of evaluations that the solvers need changes most per
-  step of ``p``.
-
-The formulas on ``[d, 1]`` share the sweep of the distances ``d`` (`distance_axis`).
+The formulas on ``[d, 1]`` sweep the distances ``d`` on 1 axis (`distance_axis`), whose step a recipe may coarsen.
 """
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
 
-# A recipe of the category sweeps ``log10(p)`` in steps of this size, unless it takes `FINE_LOG10_POWER_STEP`.
+# A recipe of the category sweeps ``log10(p)`` in steps of this size, unless it sets its own step.
 LOG10_POWER_STEP = 0.1
 
-# A recipe that needs more values of ``p``, such as one whose formula changes most per step of ``p``, sweeps
+# A recipe that needs more values of ``p``, such as one whose formula's behavior changes most per step of ``p``, sweeps
 # ``log10(p)`` in steps of this finer size.
 FINE_LOG10_POWER_STEP = 0.05
 

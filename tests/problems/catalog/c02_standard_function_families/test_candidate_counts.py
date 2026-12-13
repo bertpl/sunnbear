@@ -43,15 +43,18 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   - `CantorFunction` (2.8.4): 113 and 65 from the sweeps of ``d`` at ``y0`` = 0 and 1/4, and 500 and 192 from their
 #     subsets, 20 and 8 of them on the sweep at the same ``y0``;
 #   - `SalemSingularFunction` (2.8.6): 97 from the recipe at ``d = q``, and 500 and 400 from the subsets of small levels
-#     and of levels across ``(0, 1)``; the last shares 1 tuple with the first and 4 with the second;
+#     and of levels across ``(0, 1)``; the subset of levels across ``(0, 1)`` shares 1 tuple with the recipe at
+#     ``d = q`` and 4 with the subset of small levels;
 #   - `Chirp` (2.8.7): 241 from the sweep of ``beta`` and 41 from the sweep of ``alpha``, which meet at 1 tuple, and 650
 #     from the subset, 16 of them on the sweep of ``beta`` and 6 on the sweep of ``alpha``;
 #   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 116 from the sweep of ``d``, and 1000 from the
 #     subset, none on the sweep of ``d``.
-# - A formula of 2.9 has 3 subsets, which share no tuple: with the root right of the activation's origin, left of it,
-#   and at it, of 250, 250 and 100 tuples unless the formula sets its own counts. `GaussianErrorLinearUnit` (2.9.1),
-#   `Swish` (2.9.2) and `Mish` (2.9.5) keep only the tuples whose interval leaves out their 2nd root at ``c = 0``: 116,
-#   142 and 141 of the subset left of the origin.
+# - A formula of 2.9 has 3 subsets, which share no tuple. Unless the formula sets its own counts, they hold:
+#   - 250 tuples with the root right of the activation's origin;
+#   - 250 with it left of the origin;
+#   - 100 with it at the origin.
+#   `GaussianErrorLinearUnit` (2.9.1), `Swish` (2.9.2) and `Mish` (2.9.5) keep only the tuples whose interval leaves
+#   out their 2nd root at ``c = 0``: 116, 142 and 141 of the subset left of the origin.
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
 # - A formula of 2.10.1 has 2 subsets with the root on the left flank, and the skewed ones 2 more on the right flank;
