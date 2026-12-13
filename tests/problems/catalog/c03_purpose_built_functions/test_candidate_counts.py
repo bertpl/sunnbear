@@ -1,0 +1,41 @@
+"""Every formula of category 3 gives its expected number of candidates, each changing sign in its interval."""
+
+import pytest
+
+from sunnbear._core.problems.core import FormulaRegistry
+
+# Each entry holds a formula's number and its number of candidates. A formula's recipes share no tuple, so its count is
+# the sum over its recipes of the product of their axes' lengths.
+CANDIDATE_COUNTS = [
+    pytest.param((3, 1, 1, 1), 201, id="split_slope_linear"),
+    pytest.param((3, 1, 1, 2), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),
+    pytest.param((3, 1, 2, 1), 7 * 33, id="split_slope_sine"),
+    pytest.param((3, 1, 2, 2), 4 * 48 + 4 * 4 * 4, id="split_power_sine"),
+    pytest.param((3, 1, 3, 1), 111, id="one_sided_discontinuity"),
+]
+
+
+def test_the_parametrization_names_every_formula_of_category_3():
+    """`CANDIDATE_COUNTS` names exactly the formulas of category 3."""
+    # --- act --------------------------
+    formula_numbers_in_category = {formula.number for formula in FormulaRegistry.formulas() if formula.number[0] == 3}
+
+    # --- assert -----------------------
+    assert {param.values[0] for param in CANDIDATE_COUNTS} == formula_numbers_in_category
+
+
+@pytest.mark.parametrize("formula_number, n_candidates", CANDIDATE_COUNTS)
+def test_every_formula_gives_its_number_of_candidates_with_opposite_signs_at_the_bounds(formula_number, n_candidates):
+    """A formula gives its expected number of candidates, and at ``c = 0`` each candidate is negative at one bound of
+    its interval and positive at the other."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+
+    # --- act --------------------------
+    candidates = formula.build_all_candidates()
+
+    # --- assert -----------------------
+    assert len(candidates) == n_candidates
+    for candidate in candidates:
+        value_at_a, value_at_b = candidate.xc_fun(candidate.a, 0.0), candidate.xc_fun(candidate.b, 0.0)
+        assert min(value_at_a, value_at_b) < 0.0 < max(value_at_a, value_at_b), candidate.id
