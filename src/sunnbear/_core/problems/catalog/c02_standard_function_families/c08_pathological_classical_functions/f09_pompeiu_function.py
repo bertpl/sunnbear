@@ -73,8 +73,8 @@ class PompeiuFunction(Formula):
           1/2 dominates.
         - The sweep of ``d``: from -1.2 to 1.2, just inside ``P(0)`` and ``P(1)``, about -1.27 and 1.31, so that the
           root moves among the vertical tangents across most of the interval.
-        - The sweep of ``p`` takes steps of 0.05, and the sweep of ``d`` steps of 0.06, a step that divides the range
-          from -1.2 to 1.2 evenly, so that the sweep keeps both ends. The sweep of ``d`` holds levels
+        - The sweep of ``p`` takes steps of 0.05, and the sweep of ``d`` steps of 0.06: at a step of 0.05, the grid
+          point at ``d = 0`` comes out as 2.2e-16. The sweep of ``d`` holds levels
           at which the root lies next to a large vertical tangent, where the test problem is harder, such as
           ``d = 0.12``.
         """
