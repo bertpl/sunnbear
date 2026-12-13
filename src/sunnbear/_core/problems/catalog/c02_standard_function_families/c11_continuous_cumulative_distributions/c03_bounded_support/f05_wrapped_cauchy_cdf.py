@@ -18,7 +18,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import wrapped_cauchy_cdf_difference, wrapped_cauchy_log_normalized_density
 
-from .helpers import CIRCLE_NOTE, CircleRecipeTupleCounts, circle_recipes
+from .helpers import CIRCLE_NOTE, circle_recipes
 
 
 class WrappedCauchyCDF(Formula):
@@ -47,7 +47,10 @@ class WrappedCauchyCDF(Formula):
         return circle_recipes(
             shape_axis=ParamAxis("gamma", -2.0, 0.0, 0.05, ParamNotation.POW10),
             concentrated_shape_axis=ParamAxis("gamma", -5.0, -2.05, 0.05, ParamNotation.POW10),
-            tuple_counts=CircleRecipeTupleCounts(near_linear=150, body=75, tail=150, step=150),
+            n_tuples_near_linear=150,
+            n_tuples_body=75,
+            n_tuples_tail=150,
+            n_tuples_step=150,
         )
 
     def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:

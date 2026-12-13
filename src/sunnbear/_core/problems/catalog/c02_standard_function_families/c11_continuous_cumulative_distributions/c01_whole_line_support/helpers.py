@@ -31,7 +31,8 @@ SYMMETRIC_DISTRIBUTION_NOTE = (
 )
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of every axis, so no axis
-# may hold more values than its recipe's tuples: the axes that span 3 decades or more step by `LOG10_STEP_OF_WIDE_AXES`.
+# may hold more values than its recipe has tuples: the axes that span 3 decades or more step by
+# `LOG10_STEP_OF_WIDE_AXES`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1
 
@@ -94,7 +95,7 @@ def whole_line_recipes(
         sides.append(("right", ParamNotation.POW10, "d2", "d1", "1", tuple_counts_right, highest_log10_r_of_tail_right))
     near_linear_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR)
     body_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_BODY)
-    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, step=LOG10_STEP_OF_WIDE_AXES)
+    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, log10_step=LOG10_STEP_OF_WIDE_AXES)
     recipes: list[ParamRecipe] = []
     for side, r_notation, away_name, toward_name, tail_cdf_value, tuple_counts, highest_log10_r_of_tail in sides:
         tail_distance_axes = {
@@ -151,10 +152,10 @@ def whole_line_recipes(
 #  Helpers
 # ==================================================================================================
 def _distance_axes(
-    lowest_log10: float, highest_log10: float, *, step: float = LOG10_STEP
+    lowest_log10: float, highest_log10: float, *, log10_step: float = LOG10_STEP
 ) -> tuple[ParamAxis, ParamAxis]:
     """Return the logarithmic axes of ``d1`` and ``d2``, both over the same range of exponents."""
     return (
-        ParamAxis("d1", lowest_log10, highest_log10, step, ParamNotation.POW10),
-        ParamAxis("d2", lowest_log10, highest_log10, step, ParamNotation.POW10),
+        ParamAxis("d1", lowest_log10, highest_log10, log10_step, ParamNotation.POW10),
+        ParamAxis("d2", lowest_log10, highest_log10, log10_step, ParamNotation.POW10),
     )

@@ -70,8 +70,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail recipe, keeps only
 #   part of its tuples.
 # - A formula of 2.11.2 has 4 subsets: body, lower tail, upper tail and step, in that order. They share no tuple. Each
-#   keeps only its valid tuples, with a density of at least 2^-1000 at the root; the step recipes of the log-normal and
-#   Weibull CDFs keep only part of their tuples.
+#   keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step recipes keep
+#   only part of their tuples.
 # - A formula of 2.11.3 with 2 support ends has 3 subsets, body, tail and step, and a formula on the circle 4,
 #   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
 #   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an

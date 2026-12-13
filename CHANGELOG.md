@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Reduce the numbers of test problems of the continuous cumulative distributions
+- Reduce the number of test problems of each formula in the category Continuous cumulative distributions
 
 ### Deprecated
 
