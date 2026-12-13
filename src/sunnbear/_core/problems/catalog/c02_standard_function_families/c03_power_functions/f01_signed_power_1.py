@@ -63,7 +63,7 @@ class SignedPower1(Formula):
         term only in a narrow strip at each bound.
 
         ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
-        candidates far more often than their share.
+        candidates far more often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(

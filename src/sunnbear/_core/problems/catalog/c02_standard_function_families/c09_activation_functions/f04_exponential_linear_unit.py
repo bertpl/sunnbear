@@ -67,6 +67,10 @@ class ExponentialLinearUnit(Formula):
 
         ``alpha`` matters most with the root at the kink, where it sets the jump in slope that the solvers meet there;
         elsewhere it matters only while the kink lies inside the interval.
+
+        The recipe with the root right of the origin holds more tuples and the one left of it fewer, because the
+        benchmark suites pick those candidates far more and far less often than a random draw within each difficulty
+        bin would.
         """
         return activation_recipes(
             alpha_axis=ParamAxis("alpha", -1.0, 1.0, LOG10_STEP, ParamNotation.POW10),

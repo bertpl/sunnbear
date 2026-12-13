@@ -93,8 +93,9 @@ class Chirp(Formula):
         - The range of ``alpha``: at a small ``beta``, Illinois, Brent and TOMS 748 spend the most evaluations from
           about ``alpha = 1.5`` on; at a large ``beta``, their counts at ``alpha = 4`` are back to about those at
           ``alpha = 0``, so the range ends at 4.
-        - Steps of 0.1 in ``alpha`` and in the subset's exponent of ``beta``, and of 0.05 in the sweep's exponent of
-          ``beta``, resolve the changes of difficulty within a doubling of ``beta``.
+        - Steps of 0.1, in ``alpha`` and in the exponent of ``beta``, resolve the changes of difficulty within a
+          doubling of ``beta``. The sweep of ``beta`` takes steps of 0.05 in the exponent, because the benchmark suites
+          pick its candidates far more often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(

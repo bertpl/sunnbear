@@ -47,7 +47,7 @@ class NearPolePower(Formula):
         suite holds such a candidate.
 
         ``log10(p)`` runs in steps of 0.25, coarser than `LOG10_POWER_STEP`, because the benchmark suites pick this
-        formula's candidates far less often than their share.
+        formula's candidates far less often than a random draw within each difficulty bin would.
         """
         return (
             ParamProductGrid(

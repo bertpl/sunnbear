@@ -56,7 +56,11 @@ class Mish(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`."""
+        """Return the 3 recipes of `activation_recipes`.
+
+        The recipe with the root right of the origin holds more tuples, because the benchmark suites pick those
+        candidates far more often than a random draw within each difficulty bin would.
+        """
         return activation_recipes(n_tuples_right_of_origin=325)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:

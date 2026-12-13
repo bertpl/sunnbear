@@ -55,6 +55,9 @@ class InverseSine(Formula):
         about 4e-5 at ``d = 2^-30``.
 
         At ``d = 2^-0.1`` the interval is about ``[-0.067, 0.067]``, where ``asin`` is close to a line.
+
+        ``log2(d)`` runs in steps of 0.23, which divide the range from -30 to -0.1 evenly, so that the sweep keeps both
+        ends.
         """
         return (
             ParamProductGrid(

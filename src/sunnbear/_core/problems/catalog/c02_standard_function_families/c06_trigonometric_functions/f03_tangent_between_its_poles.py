@@ -51,6 +51,9 @@ class TangentBetweenPoles(Formula):
 
         At ``d = 2^-0.1`` the interval is about ``[-0.067, 0.067]``, where the tangent is close to a line; at ``d = 1``
         the interval would be empty.
+
+        ``log2(d)`` runs in steps of 0.23, which divide the range from -30 to -0.1 evenly, so that the sweep keeps both
+        ends.
         """
         return (
             ParamProductGrid(

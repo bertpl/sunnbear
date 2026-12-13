@@ -4,7 +4,8 @@ Every formula of the category sweeps its power ``p`` on a logarithmic scale (`po
 of `LOG10_POWER_STEP` by default; a recipe that needs more or fewer values of ``p`` sets its own step, such as
 `FINE_LOG10_POWER_STEP`.
 
-The formulas on ``[d, 1]`` sweep the distances ``d`` on 1 axis (`distance_axis`), whose step a recipe may coarsen.
+The formulas on ``[d, 1]`` share the axis of the distances ``d`` (`distance_axis`); a recipe may set a coarser step
+for it.
 """
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation

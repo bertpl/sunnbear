@@ -75,7 +75,8 @@ class NonAnalyticSmoothFunction(Formula):
           close to half the interval.
         - The sweep of ``d``: from 2^-128 to 2^-1.5, by factors of 2^1.1, at ``p = 2``, the power of Cauchy's flat
           function, and ``eps = 0``. Below about 2^-120, at each ``p``, the core solver configs spend about as many
-          evaluations at every ``d``. The sweep ends at 2^-1.5, the largest level of its grid below ``exp(-1)``.
+          evaluations at every ``d``. The sweep ends at 2^-1.5, the largest level of its grid below ``exp(-1)``. The
+          factor 2^1.1 divides the range of ``log2(d)`` evenly, so that the sweep keeps both ends.
         - The subset: 1000 pairs of ``p`` on the axis of its sweep and ``d`` from 2^-128 to 2^-1.5 by factors of 2^0.5,
           at ``eps = 0``, so that the subset holds a level at every power.
         """

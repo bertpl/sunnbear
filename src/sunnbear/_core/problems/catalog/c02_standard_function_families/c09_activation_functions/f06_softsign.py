@@ -51,7 +51,11 @@ class Softsign(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`."""
+        """Return the 3 recipes of `activation_recipes`.
+
+        Each recipe holds fewer tuples, because the benchmark suites pick this formula's candidates far less often
+        than a random draw within each difficulty bin would.
+        """
         return activation_recipes(n_tuples_right_of_origin=88, n_tuples_left_of_origin=88, n_tuples_at_origin=63)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
