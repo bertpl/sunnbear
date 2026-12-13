@@ -73,10 +73,9 @@ class NonAnalyticSmoothFunction(Formula):
           least 2^-39, the width that bisection's 40 halvings of the interval resolve, so f is close to the line
           ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root,
           close to half the interval.
-        - The sweep of ``d``: from 2^-128 to 2^-1.5, by factors of 2^1.1, at ``p = 2``, the power of Cauchy's flat
+        - The sweep of ``d``: from 2^-128 to 2^-2, by factors of 2, at ``p = 2``, the power of Cauchy's flat
           function, and ``eps = 0``. Below about 2^-120, at each ``p``, the core solver configs spend about as many
-          evaluations at every ``d``. The sweep ends at 2^-1.5, the largest level of its grid below ``exp(-1)``. The
-          factor 2^1.1 divides the range of ``log2(d)`` evenly, so that the sweep keeps both ends.
+          evaluations at every ``d``. The sweep ends at 2^-2, the largest level of its grid below ``exp(-1)``.
         - The subset: 1000 pairs of ``p`` on the axis of its sweep and ``d`` from 2^-128 to 2^-1.5 by factors of 2^0.5,
           at ``eps = 0``, so that the subset holds a level at every power.
         """
@@ -95,11 +94,11 @@ class NonAnalyticSmoothFunction(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
-                    ParamAxis("d", -128.0, -1.5, 1.1, ParamNotation.POW2),
+                    ParamAxis("d", -128.0, -2.0, 1.0, ParamNotation.POW2),
                     ParamAxis("eps", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $2^{-128}$ to $2^{-1.5}$ at $\param{p} = 2$, the power of Cauchy's "
+                    r"The sweep of $\param{d}$ from $2^{-128}$ to $2^{-2}$ at $\param{p} = 2$, the power of Cauchy's "
                     "flat function, without the slope."
                 ),
             ),

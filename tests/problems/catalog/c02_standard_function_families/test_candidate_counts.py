@@ -18,7 +18,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   pairs have no root inside the interval.
 # - `FarRootPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
 # - `Sine` (2.6.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
-#   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 131 from the sweep of ``d``.
+#   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
 # - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.
 # - `LogPeriodicOscillation` (2.8.8) and `PompeiuFunction` (2.8.9) each have 2 sweeps, which meet at 1 tuple that counts
 #   once. The recipes of the other formulas of 2.8 without a subset grid do not meet.
@@ -47,8 +47,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     ``d = q`` and 4 with the subset of small levels;
 #   - `Chirp` (2.8.7): 241 from the sweep of ``beta`` and 41 from the sweep of ``alpha``, which meet at 1 tuple, and 650
 #     from the subset, 16 of them on the sweep of ``beta`` and 6 on the sweep of ``alpha``;
-#   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 116 from the sweep of ``d``, and 1000 from the
-#     subset, none on the sweep of ``d``.
+#   - `NonAnalyticSmoothFunction` (2.8.10): 111 from the sweep of ``p``, 127 from the sweep of ``d``, and 1000 from the
+#     subset, 3 of them on the sweep of ``d``.
 # - A formula of 2.9 has 3 subsets, which share no tuple. Unless the formula sets its own counts, they hold:
 #   - 250 tuples with the root right of the activation's origin;
 #   - 250 with it left of the origin;
@@ -115,9 +115,9 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 5, 4), 300, id="gompertz_function"),
     pytest.param((2, 6, 1), 110 + 112 - 1, id="sine"),
     pytest.param((2, 6, 2), 151, id="cosine"),
-    pytest.param((2, 6, 3), 131, id="tangent_between_poles"),
+    pytest.param((2, 6, 3), 150, id="tangent_between_poles"),
     pytest.param((2, 6, 4), 157, id="tangent_across_poles"),
-    pytest.param((2, 6, 5), 1 + 131, id="inverse_sine"),
+    pytest.param((2, 6, 5), 1 + 100, id="inverse_sine"),
     pytest.param((2, 6, 6), 241 + 595 - 9, id="inverse_tangent"),
     pytest.param((2, 7, 1), 151, id="heaviside_step"),
     pytest.param((2, 7, 2), 186, id="floor_function"),
@@ -136,7 +136,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 8, 7), 241 + 41 + 650 - 1 - 16 - 6, id="chirp"),
     pytest.param((2, 8, 8), 131 + 41 - 1, id="log_periodic_oscillation"),
     pytest.param((2, 8, 9), 59 + 41 - 1, id="pompeiu_function"),
-    pytest.param((2, 8, 10), 111 + 116 + 1000, id="non_analytic_smooth_function"),
+    pytest.param((2, 8, 10), 111 + 127 + 1000 - 3, id="non_analytic_smooth_function"),
     pytest.param((2, 8, 11), 213, id="volterra_function"),
     pytest.param((2, 9, 1), 375 + 116 + 84, id="gaussian_error_linear_unit"),
     pytest.param((2, 9, 2), 250 + 142 + 100, id="swish"),
