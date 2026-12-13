@@ -43,9 +43,9 @@ class StudentsTCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
-            shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),
-            highest_log10_r_of_tail_left=2.0,
+            shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.1, ParamNotation.POW10),),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+            highest_log10_r_of_tail_left=1.5,
         )
 
     def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
@@ -114,8 +114,8 @@ class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
         r"Named cases on the axis of $\param{nu}$: the Cauchy CDF at $\param{nu} = 1$, which also has its own "
         r"formula because a reader looks for it by name; the normal CDF is the limit of a large $\param{nu}$, and "
         r"has its own formula too.",
-        r"The tail recipe's $|\param{r}|$ ends at $10^{2}$; from about $10^{1}$ on, the test problems' difficulty "
-        r"hardly rises with $|\param{r}|$.",
+        r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$; from about $10^{0.5}$ on, the test problems' "
+        r"difficulty hardly rises with $|\param{r}|$.",
     )
     param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

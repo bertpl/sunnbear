@@ -42,7 +42,7 @@ class NormalCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
             highest_log10_r_of_tail_left=1.5,
         )
 

@@ -45,9 +45,9 @@ class SkewNormalCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes on each side of the origin."""
         return whole_line_recipes(
-            shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),
-            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=200, body=200, tail=200, step=200),
+            shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.1, ParamNotation.POW10),),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
             origin_name="the origin",
         )
 

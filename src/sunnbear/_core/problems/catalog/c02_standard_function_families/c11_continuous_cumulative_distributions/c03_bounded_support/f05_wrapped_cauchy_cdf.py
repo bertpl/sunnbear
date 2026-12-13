@@ -47,7 +47,10 @@ class WrappedCauchyCDF(Formula):
         return circle_recipes(
             shape_axis=ParamAxis("gamma", -2.0, 0.0, 0.05, ParamNotation.POW10),
             concentrated_shape_axis=ParamAxis("gamma", -5.0, -2.05, 0.05, ParamNotation.POW10),
-            n_tuples=150,
+            n_tuples_near_linear=150,
+            n_tuples_body=75,
+            n_tuples_tail=150,
+            n_tuples_step=150,
         )
 
     def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:

@@ -66,11 +66,12 @@ class FCDF(Formula):
         return half_line_recipes(
             body=HalfLineRecipeSpec(
                 shape_axes=(
-                    ParamAxis("nu1", 0.0, 1.75, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("nu2", 0.0, 1.75, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("nu1", 0.0, 1.75, 0.25, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("nu2", 0.0, 1.75, 0.25, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                 ),
                 log10_range_of_r=(-1.5, 1.0),
-                n_tuples=120,
+                n_tuples=41,
+                log10_step_of_r=0.25,
             ),
             lower_tail=HalfLineRecipeSpec(
                 shape_axes=(
@@ -87,7 +88,7 @@ class FCDF(Formula):
                     ParamAxis("nu2", 1.5, 3.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                 ),
                 log10_range_of_r=(-0.3, 0.3),
-                n_tuples=190,
+                n_tuples=127,
             ),
         )
 

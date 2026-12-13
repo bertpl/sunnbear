@@ -63,8 +63,8 @@ class ChiSquaredCDF(Formula):
         return half_line_recipes(
             body=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("nu", 0.0, 1.25, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
-                log10_range_of_r=(-1.5, 1.45),
-                n_tuples=120,
+                log10_range_of_r=(-1.5, 1.5),
+                n_tuples=30,
             ),
             lower_tail=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("nu", 0.5, 2.5, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
@@ -79,7 +79,7 @@ class ChiSquaredCDF(Formula):
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("nu", 1.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
                 log10_range_of_r=(0.9, 2.0),
-                n_tuples=180,
+                n_tuples=125,
             ),
         )
 

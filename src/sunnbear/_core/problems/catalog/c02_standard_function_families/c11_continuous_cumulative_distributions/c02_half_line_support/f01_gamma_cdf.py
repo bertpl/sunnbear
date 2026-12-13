@@ -62,9 +62,9 @@ class GammaCDF(Formula):
         """Return the 4 recipes of the module `helpers`, with ranges of ``r`` that follow the rise as ``k`` moves it."""
         return half_line_recipes(
             body=HalfLineRecipeSpec(
-                shape_axes=(ParamAxis("k", -2.0, 3.0, 0.1, ParamNotation.POW2),),
+                shape_axes=(ParamAxis("k", -2.0, 3.0, 0.5, ParamNotation.POW2),),
                 log10_range_of_r=(-2.0, 1.2),
-                n_tuples=120,
+                n_tuples=31,
             ),
             lower_tail=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("k", 1.0, 6.0, 0.1, ParamNotation.POW2),),
@@ -79,7 +79,7 @@ class GammaCDF(Formula):
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("k", 3.0, 6.0, 0.1, ParamNotation.POW2),),
                 log10_range_of_r=(0.6, 1.85),
-                n_tuples=180,
+                n_tuples=140,
             ),
         )
 

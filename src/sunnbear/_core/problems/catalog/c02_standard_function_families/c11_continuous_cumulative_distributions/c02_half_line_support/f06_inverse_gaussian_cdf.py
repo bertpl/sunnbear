@@ -64,16 +64,17 @@ class InverseGaussianCDF(Formula):
         lambda_axis = ParamAxis("lambda_", -1.5, 2.0, 0.05, ParamNotation.POW10)
         return half_line_recipes(
             body=HalfLineRecipeSpec(
-                shape_axes=(ParamAxis("lambda_", -1.5, 1.0, 0.05, ParamNotation.POW10),),
+                shape_axes=(ParamAxis("lambda_", -1.5, 1.0, 0.25, ParamNotation.POW10),),
                 log10_range_of_r=(-1.5, 0.6),
-                n_tuples=120,
+                n_tuples=30,
+                log10_step_of_r=0.3,
             ),
             lower_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(-3.0, -0.2), n_tuples=100),
             upper_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(0.1, 3.0), n_tuples=100),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("lambda_", 2.0, 4.0, 0.05, ParamNotation.POW10),),
                 log10_range_of_r=(-0.15, 0.1),
-                n_tuples=180,
+                n_tuples=121,
                 log10_step_of_r=0.005,
             ),
         )

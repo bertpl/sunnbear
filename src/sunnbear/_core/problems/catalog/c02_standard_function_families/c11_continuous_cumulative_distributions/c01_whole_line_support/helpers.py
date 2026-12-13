@@ -30,23 +30,20 @@ SYMMETRIC_DISTRIBUTION_NOTE = (
     "the mirror images of the same test problems."
 )
 
-# These are the steps of the recipes' logarithmic axes. ``r`` steps finer than the distances, because in the body, a
-# step of ``r`` as large as `LOG10_STEP` would move the test problems' diversity features by more than the distance
-# between neighboring test problems of the catalog.
-#
-# The near-linear recipe's ``r`` axis is the exception: it spans about 4 decades, over which the EDI changes slowly, so
-# it steps by `LOG10_STEP`.
-LOG10_STEP_OF_R = 0.02
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
+# values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
+# `LOG10_STEP_OF_WIDE_AXES`.
 LOG10_STEP = 0.05
+LOG10_STEP_OF_WIDE_AXES = 0.1
 
 # These are the ranges of the base-10 exponents of |r| and of the distances, per kind of recipe. The near-linear
 # recipe's |r| ends 1 step below the body's start, so that the 2 recipes, whose distance ranges overlap, share no tuple.
-LOG10_RANGE_OF_R_NEAR_LINEAR = (-6.0, -2.05)
+LOG10_RANGE_OF_R_NEAR_LINEAR = (-6.0, -2.1)
 LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR = (-0.5, 0.5)
 LOG10_RANGE_OF_R_BODY_AND_STEP = (-2.0, 0.0)
 LOG10_RANGE_OF_DISTANCES_BODY = (-2.0, 0.0)
-LOG10_RANGE_OF_DISTANCES_STEP = (0.05, 6.0)
-LOWEST_LOG10_R_OF_TAIL = 0.02
+LOG10_RANGE_OF_DISTANCES_STEP = (0.1, 6.0)
+LOWEST_LOG10_R_OF_TAIL = 0.05
 LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL = (-2.0, 2.0)
 LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL = (-2.0, 1.0)
 
@@ -98,20 +95,20 @@ def whole_line_recipes(
         sides.append(("right", ParamNotation.POW10, "d2", "d1", "1", tuple_counts_right, highest_log10_r_of_tail_right))
     near_linear_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR)
     body_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_BODY)
-    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP)
+    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, log10_step=LOG10_STEP_OF_WIDE_AXES)
     recipes: list[ParamRecipe] = []
     for side, r_notation, away_name, toward_name, tail_cdf_value, tuple_counts, highest_log10_r_of_tail in sides:
         tail_distance_axes = {
             away_name: ParamAxis(
-                away_name, *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10
+                away_name, *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP_OF_WIDE_AXES, ParamNotation.POW10
             ),
             toward_name: ParamAxis(
-                toward_name, *LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL, LOG10_STEP, ParamNotation.POW10
+                toward_name, *LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL, LOG10_STEP_OF_WIDE_AXES, ParamNotation.POW10
             ),
         }
-        near_linear_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_NEAR_LINEAR, LOG10_STEP, r_notation)
-        body_and_step_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_BODY_AND_STEP, LOG10_STEP_OF_R, r_notation)
-        tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, highest_log10_r_of_tail, LOG10_STEP_OF_R, r_notation)
+        near_linear_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_NEAR_LINEAR, LOG10_STEP_OF_WIDE_AXES, r_notation)
+        body_and_step_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_BODY_AND_STEP, LOG10_STEP, r_notation)
+        tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, highest_log10_r_of_tail, LOG10_STEP, r_notation)
         recipes += [
             ParamSubsetGrid(
                 axes=(*shape_axes_next_to_origin, near_linear_r_axis, *near_linear_distance_axes),
@@ -154,9 +151,11 @@ def whole_line_recipes(
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-def _distance_axes(lowest_log10: float, highest_log10: float) -> tuple[ParamAxis, ParamAxis]:
+def _distance_axes(
+    lowest_log10: float, highest_log10: float, *, log10_step: float = LOG10_STEP
+) -> tuple[ParamAxis, ParamAxis]:
     """Return the logarithmic axes of ``d1`` and ``d2``, both over the same range of exponents."""
     return (
-        ParamAxis("d1", lowest_log10, highest_log10, LOG10_STEP, ParamNotation.POW10),
-        ParamAxis("d2", lowest_log10, highest_log10, LOG10_STEP, ParamNotation.POW10),
+        ParamAxis("d1", lowest_log10, highest_log10, log10_step, ParamNotation.POW10),
+        ParamAxis("d2", lowest_log10, highest_log10, log10_step, ParamNotation.POW10),
     )

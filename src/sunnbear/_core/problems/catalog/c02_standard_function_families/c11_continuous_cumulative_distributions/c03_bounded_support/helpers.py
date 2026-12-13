@@ -9,8 +9,8 @@ The family holds 2 kinds of distributions, whose recipes differ:
   `TwoEndedRecipeKind.recipe` builds its recipes, of 3 kinds, each aimed at its own range of the empirical difficulty
   index (EDI):
 
-  - **body:** the root in the bulk of the distribution, on an interval narrower than 1/10 of the root's distances to
-    the support's ends;
+  - **body:** ``r`` over the range of the bulk of the distribution, on an interval narrower than 1/10 of the root's
+    distances to the support's ends; the shape moves the bulk, so for some shapes the root lies in a tail;
   - **tail:** the root next to the lower end, where the CDF is close to 0, on intervals that reach up to the support's
     ends: ``f`` is flat on 1 side of the root and curved on the other;
   - **step:** a concentrated distribution, with the interval over much of the support, so that the CDF looks like a
@@ -75,8 +75,8 @@ class TwoEndedRecipeKind(Enum):
         """Return the 1st words of a recipe's summary, which describe its kind."""
         if self is TwoEndedRecipeKind.BODY:
             return (
-                r"Body: the root in the bulk of the distribution, on an interval narrower than 1/10 of the root's "
-                r"distances to the support's ends"
+                r"Body: $\param{r}$ spanning the bulk of the distribution for every shape, with the root in the bulk "
+                r"or in a tail, on an interval narrower than 1/10 of the root's distances to the support's ends"
             )
         elif self is TwoEndedRecipeKind.TAIL:
             return (
@@ -111,7 +111,13 @@ class TwoEndedRecipeKind(Enum):
 #  Distributions on the circle
 # ==================================================================================================
 def circle_recipes(
-    *, shape_axis: ParamAxis, concentrated_shape_axis: ParamAxis, n_tuples: int
+    *,
+    shape_axis: ParamAxis,
+    concentrated_shape_axis: ParamAxis,
+    n_tuples_near_linear: int,
+    n_tuples_body: int,
+    n_tuples_tail: int,
+    n_tuples_step: int,
 ) -> tuple[ParamRecipe, ...]:
     """Return the 4 recipes of a CDF on the circle, as the module docstring describes, with the root left of 0.
 
@@ -119,7 +125,10 @@ def circle_recipes(
         shape_axis: The axis of the shape parameter of the near-linear, body and tail recipes.
         concentrated_shape_axis: The axis of the shape parameter of the step recipe, over shapes that concentrate the
             distribution more than any value of `shape_axis`.
-        n_tuples: The number of tuples of each of the 4 recipes.
+        n_tuples_near_linear: The number of tuples of the near-linear recipe.
+        n_tuples_body: The number of tuples of the body recipe.
+        n_tuples_tail: The number of tuples of the tail recipe.
+        n_tuples_step: The number of tuples of the step recipe.
     """
     near_linear_axes = (
         ParamAxis("r", -6.0, -2.05, LOG10_STEP, ParamNotation.NEG_POW10),
@@ -143,7 +152,7 @@ def circle_recipes(
     return (
         ParamSubsetGrid(
             axes=(shape_axis, *near_linear_axes),
-            n_tuples=n_tuples,
+            n_tuples=n_tuples_near_linear,
             summary=(
                 r"Near-linear: the root left of the median and close to it, $|\param{r}| < 10^{-2}$, on an interval "
                 r"about as wide as $|\param{r}|$; $|\param{r}|$ starts at $10^{-6}$, because closer to the median, "
@@ -153,7 +162,7 @@ def circle_recipes(
         ),
         ParamSubsetGrid(
             axes=(shape_axis, *body_axes),
-            n_tuples=n_tuples,
+            n_tuples=n_tuples_body,
             summary=(
                 r"Body: the root left of the median, within 1 of it, on an interval up to about as wide as "
                 r"$|\param{r}|$: " + _swept_params_latex((shape_axis, *body_axes))
@@ -161,7 +170,7 @@ def circle_recipes(
         ),
         ParamSubsetGrid(
             axes=(shape_axis, *tail_axes),
-            n_tuples=n_tuples,
+            n_tuples=n_tuples_tail,
             summary=(
                 r"Tail: the root in the left tail, $|\param{r}| > 1$, on intervals that reach toward $-\pi$ and past "
                 r"the median: " + _swept_params_latex((shape_axis, *tail_axes))
@@ -169,7 +178,7 @@ def circle_recipes(
         ),
         ParamSubsetGrid(
             axes=(concentrated_shape_axis, *step_axes),
-            n_tuples=n_tuples,
+            n_tuples=n_tuples_step,
             summary=(
                 rf"Step: a concentrated distribution, with {shape_latex} past the range of the other recipes, the root "
                 r"within $10^{-1.5}$ of the median, on an interval up to $10^{3.5}$ times wider than $|\param{r}|$ on "

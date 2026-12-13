@@ -39,7 +39,7 @@ class CauchyCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median."""
         return whole_line_recipes(
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150)
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75)
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

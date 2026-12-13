@@ -55,9 +55,9 @@ class GeneralizedNormalCDF(Formula):
         A presentation note gives why the axis of beta ends lower in the near-linear and body recipes.
         """
         return whole_line_recipes(
-            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
-            shape_axes_next_to_origin=(ParamAxis("beta", -3.0, 2.5, 0.05, ParamNotation.POW2),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=250, body=250, tail=250, step=250),
+            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.1, ParamNotation.POW2),),
+            shape_axes_next_to_origin=(ParamAxis("beta", -3.0, 2.5, 0.1, ParamNotation.POW2),),
+            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=125, body=83, tail=125, step=250),
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:

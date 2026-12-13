@@ -53,7 +53,7 @@ class IrwinHallCDF(Formula):
             TwoEndedRecipeKind.BODY.recipe(
                 shape_axes=(n_axis,),
                 r_axis=ParamAxis("r", -0.48, 1.17, 0.05, ParamNotation.POW10),
-                n_tuples=150,
+                n_tuples=75,
                 reason=r"The exponents of $\param{r}$ are offset from the multiples of 0.05, so that the axis holds "
                 r"neither of the knots 1 and 10.",
             ),
