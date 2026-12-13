@@ -15,18 +15,21 @@ tuple of the largest Monte Carlo tuple set that sunnbear ships. Each tuple is a 
   fraction of the interval, where float64 computes many functions without rounding.
 
 f counts as linear at a value of ``c`` when it deviates from the line through its values at ``a`` and ``b`` by less than
-`MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times ``abs(f(b, c) - f(a, c))``. The check rejects a candidate whose f
-counts as linear for more than `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the values of ``c``, with the reason
-``function_linear``.
+`MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times ``abs(f(b, c) - f(a, c))``.
+
+The check rejects a candidate whose f counts as linear for more than `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the
+values of ``c``, with the reason ``function_linear``.
 
 A benchmark solve maps a tuple's ``v`` onto ``c`` in the same way, so the share of the values of ``c`` at which f counts
-as linear is also the share of the candidate's solves that run on a line. Those are its cheapest solves.
+as linear is also the share of the candidate's solves at a value of ``c`` where f counts as linear. Those solves are its
+cheapest.
 
-The threshold equals the lowest level in `SOLVERS_GPQ_LEVELS`, the quantile levels at which the diversity features take
-the geometric pseudo-quantile of the solves' evaluation counts:
+`MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` equals the lowest level in `SOLVERS_GPQ_LEVELS`, the quantile levels at which the
+diversity features take the geometric pseudo-quantile of the solves' evaluation counts:
 
-- below that share, the solves on a line stay under every quantile of the features;
-- above it, float64 details decide at least 1 feature.
+- below that share, the solves where f counts as linear all lie below the lowest quantile, so no feature takes its value
+  from them;
+- above it, the lowest quantile falls among those solves, so float64 details decide at least 1 feature.
 """
 
 from collections.abc import Callable
@@ -44,9 +47,10 @@ from sunnbear._core.problems.core import TestProblem
 MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR = 2.0**-DEFAULT_N_BISECTION_FEVALS
 
 # A candidate whose f counts as linear for a larger share of the values of ``c`` is rejected. The value equals the
-# lowest quantile level of the diversity features, as the module docstring explains. It is a literal, not imported from
-# the features' module, because validation runs before the stage that computes those features; a test asserts that the
-# literal equals that level.
+# lowest quantile level of the diversity features, as the module docstring explains.
+#
+# The value is a literal, not imported from the features' module, so that a change to the quantile levels cannot
+# silently change which candidates are valid; a test asserts that the literal equals that level.
 MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F = 0.1
 
 
@@ -56,9 +60,11 @@ def exceeds_max_share_of_c_values_with_linear_f(problem: TestProblem) -> bool:
     The values of ``c`` are those of the largest tuple set, and the largest share allowed is
     `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F`.
 
-    The check evaluates f 3 times per value of ``c``, at ``a``, at ``b`` and at the tuple's x-value. It stops once f
-    deviates from the line at so many values of ``c`` that the share of values of ``c`` at which f counts as linear can
-    no longer exceed the threshold. A NaN value of f counts as a deviation.
+    The check evaluates f 3 times per value of ``c``, at ``a``, at ``b`` and at the tuple's x-value. A NaN value of f
+    counts as a deviation.
+
+    The check stops once f deviates from the line at so many values of ``c`` that the share of values of ``c`` at which
+    f counts as linear can no longer exceed `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F`.
 
     The candidate must have passed the bound-to-width ratio check: that check keeps the rounding of each x-value to a
     float far below `MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR` times the interval's width.
@@ -72,7 +78,8 @@ def exceeds_max_share_of_c_values_with_linear_f(problem: TestProblem) -> bool:
             n_c_values_with_nonlinear_f += 1
             if n_c_values - n_c_values_with_nonlinear_f <= MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F * n_c_values:
                 return False
-    # the loop runs to its end only when f counts as linear for more than the threshold's share of the values of ``c``
+    # the loop runs to its end only when f counts as linear for more than `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` of the
+    # values of ``c``
     return True
 
 

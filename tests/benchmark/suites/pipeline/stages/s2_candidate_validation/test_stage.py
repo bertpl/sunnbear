@@ -23,25 +23,31 @@ def _validate(formulas: Sequence[Formula], worker_pool: WorkerPool) -> tuple[Pip
 
 def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(isolated_formula_registry):
     """Of the candidates, 1 is valid and each check rejects 1 other, with its reason, in the order of the checks."""
+
     # --- arrange ----------------------
+    def zero_band_xc_fun(x, c):
+        # f is 0 on a band around its root, where bisection stops early; the cubic term keeps f from being linear
+        if abs(x - c) < 0.01:
+            return 0.0
+        else:
+            return (x - c) * (1.0 + 0.1 * (x - c) ** 2)
+
+    def nan_interval_xc_fun(x, c):
+        # f is NaN only between the lower bound and 1.5 left of its root, an interval where bisection never evaluates
+        # f; the cubic term keeps f from being linear
+        if -1.0 < x < c - 7 / 6:
+            return math.nan
+        else:
+            return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
+
     formulas = [
         # the offset 1 / 3 keeps the root off bisection's midpoints, so no solve ends early at an exact 0; the cubic
         # term keeps f from being a straight line
         define_formula_cls((99, 901), lambda x, c: (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2), -1.0, 1.0)(),
         define_formula_cls((99, 902), lambda x, c: x - 100.5 - c, 100.0, 101.0)(),
         define_formula_cls((99, 903), lambda x, c: x + 2.0, -1.0, 1.0)(),
-        # f is 0 on a band around its root, where bisection stops early; the cubic term keeps f from being linear
-        define_formula_cls(
-            (99, 904), lambda x, c: 0.0 if abs(x - c) < 0.01 else (x - c) * (1.0 + 0.1 * (x - c) ** 2), -1.0, 1.0
-        )(),
-        # f is NaN only between the lower bound and 1.5 left of its root, an interval where bisection never evaluates f;
-        # the cubic term keeps f from being linear
-        define_formula_cls(
-            (99, 905),
-            lambda x, c: math.nan if -1.0 < x < c - 7 / 6 else (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2),
-            -1.0,
-            1.0,
-        )(),
+        define_formula_cls((99, 904), zero_band_xc_fun, -1.0, 1.0)(),
+        define_formula_cls((99, 905), nan_interval_xc_fun, -1.0, 1.0)(),
         define_formula_cls((99, 906), lambda x, c: x - c - 1 / 3, -1.0, 1.0)(),
     ]
 

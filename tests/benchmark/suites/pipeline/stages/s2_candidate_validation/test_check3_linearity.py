@@ -58,11 +58,11 @@ def test_the_check_rejects_a_function_that_is_linear_for_more_than_the_max_share
     isolated_formula_registry, n_c_values_with_linear_f, is_rejected_expected
 ):
     """A function that is linear for 102 of the 1024 values of ``c`` passes, and one that is linear for 103 of them is
-    rejected, because 10 % of 1024 lies between the 2.
+    rejected, because 10 % of 1024, 102.4, lies between 102 and 103.
 
     The largest tuple set holds 1 value of ``v`` in each subinterval of width 1/1024 of ``[0, 1]``, so on the c-range
-    ``[0, 1024]`` exactly `n_c_values_with_linear_f` values of ``c`` lie below `n_c_values_with_linear_f`, where f is a
-    line.
+    ``[0, 1024]`` it holds 1 value of ``c`` in each interval of width 1. f is a line for ``c`` below
+    `n_c_values_with_linear_f`, so it is a line at exactly `n_c_values_with_linear_f` values of ``c``.
     """
 
     # --- arrange ----------------------
@@ -83,6 +83,6 @@ def test_the_check_rejects_a_function_that_is_linear_for_more_than_the_max_share
 
 
 def test_the_max_share_equals_the_lowest_quantile_level_of_the_diversity_features():
-    """The linearity check holds the threshold as a literal, but derives it from the features' lowest quantile level, so
-    a change to those levels fails here."""
+    """The linearity check holds `MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F` as a literal equal to the features' lowest
+    quantile level, so a change to those levels fails here."""
     assert min(SOLVERS_GPQ_LEVELS) == MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F
