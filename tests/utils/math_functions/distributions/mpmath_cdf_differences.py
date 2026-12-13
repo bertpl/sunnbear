@@ -118,9 +118,10 @@ def _skew_normal_cdf_difference(r, y, alpha):
             return 1 - cdf(t)
         else:
             # mpmath's quadrature of the whole integrand over [0, alpha] in 1 piece loses digits as t grows, because
-            # the integral is as small as exp(-t^2/2) and the integrand peaks at 0 in a band about 1/t wide. So the
-            # factor exp(-t^2/2) stays outside the integral, and breakpoints at 1/t, 4/t, 16/t and 64/t split the peak
-            # from the rest.
+            # the integral is of the order of exp(-t^2/2) and the integrand peaks at 0 in a band about 1/t wide.
+            #
+            # The factor exp(-t^2/2) therefore stays outside the integral, and breakpoints at multiples of 1/t split
+            # the peak from the rest.
             breakpoints = [0] + [j / t for j in (1, 4, 16, 64) if t > 0 and j / t < alpha] + [alpha]
             integral = mpmath.quad(lambda x: mpmath.exp(-t * t * x * x / 2) / (1 + x * x), breakpoints)
             return mpmath.ncdf(-t) + mpmath.exp(-t * t / 2) * integral / mpmath.pi

@@ -3,16 +3,14 @@
 The recipes put the root at ``r > 0``, with the bounds ``d1`` and ``d2`` times ``r`` from the root; ``d1`` is at most 1,
 so the lower bound lies at or above the support's end 0. The recipes come in 4 kinds, by where the root lies:
 
-- **body:** ``r`` over the range that the CDF's rise covers as the shape varies, on an interval narrower than ``r``:
-  over so narrow an interval, the CDF is nearly straight, and the empirical difficulty index (EDI) is the lowest of the
-  4 kinds.
+- **body:** ``r`` spanning the CDF's rise of every shape, on an interval narrower than ``r``: over so narrow an
+  interval, the CDF is nearly straight, and the empirical difficulty index (EDI) is the lowest of the 4 kinds.
 - **lower tail:** where the CDF is close to 0, on an interval that reaches up to 10 times ``r`` above the root.
 - **upper tail:** where the CDF is close to 1, on an interval that reaches up to 100 times ``r`` above the root:
   ``F(y) - F(r)`` is flat above the root and curved below it.
-- **step:** ``r`` over the range that the CDF's rise covers as the shape varies, with shapes that concentrate the
-  distribution. The lower bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above
-  the root, so that the CDF looks like a step over the interval: flat on both sides, with a rise much narrower than the
-  interval.
+- **step:** ``r`` spanning the CDF's rise of every shape, with shapes that concentrate the distribution. The lower
+  bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above the root, so that the
+  CDF looks like a step over the interval: flat on both sides, with a rise much narrower than the interval.
 
   An interpolating solver lands on a plateau, and each evaluation shrinks the interval about as much as 1 step of
   bisection, until the interval shrinks to the rise. The EDI therefore grows with the logarithm of the ratio of the
@@ -26,7 +24,8 @@ Each formula gives, per kind, the range of ``r`` that its shapes need. For most 
 moves with the shape, so a range of ``r`` that covers the rise for every shape of a recipe also reaches into a tail for
 some of the shapes.
 
-In the body and step recipes, the root therefore lies near the start or the end of the rise for many of the tuples.
+Because the range of ``r`` covers the rise for every shape, the root of many body and step tuples lies near the start or
+the end of the rise, or in a tail.
 """
 
 from dataclasses import dataclass
@@ -44,9 +43,10 @@ class HalfLineRecipeKind(Enum):
     Each value holds the arguments of `__init__`, in order. The exponents of ``d1`` are at most 0, because at ``d1 = 1``
     the lower bound lies on the support's end.
 
-    A `ParamSubsetGrid` uses every value of every axis, so no axis may hold more values than its recipe has tuples: the
-    body recipe, with few tuples, takes coarse steps of ``r`` and of the distances, and the step recipe's ``d2``, over 8
-    decades, takes a coarser step than the tails' distances.
+    A `ParamSubsetGrid` needs more tuples than its longest axis has values (`ParamSubsetGrid.n_tuples` gives the limit):
+
+    - the body recipe, with few tuples, takes coarse steps of ``r`` and of the distances;
+    - the step recipe's ``d2``, the widest distance axis, takes a coarser step than the tails' distances.
     """
 
     BODY = (
@@ -54,8 +54,8 @@ class HalfLineRecipeKind(Enum):
         (-2.0, -0.5),
         0.25,
         0.2,
-        "Body: $\\param{r}$ over the range that the CDF's rise covers as the shape varies, with the root in the rise "
-        "or near its start or end, on an interval narrower than $\\param{r}$",
+        "Body: $\\param{r}$ spanning the CDF's rise of every shape, with the root in the rise or near its start or "
+        "end, on an interval narrower than $\\param{r}$",
     )
     LOWER_TAIL = (
         (-2.0, 0.0),
@@ -78,10 +78,10 @@ class HalfLineRecipeKind(Enum):
         (0.1, 8.0),
         0.1,
         0.01,
-        "Step: shapes that concentrate the distribution, with $\\param{r}$ over the range that the CDF's rise covers "
-        "as the shape varies and the root in the rise or near its start or end; the lower bound up to the support's "
-        "end and the upper bound up to $10^{8}$ times $\\param{r}$ above the root, over which the CDF looks like a "
-        "step",
+        "Step: shapes that concentrate the distribution, with $\\param{r}$ spanning the CDF's rise of every shape and "
+        "the root in the rise or near its start or end; the lower bound reaches down to the support's end and the "
+        "upper bound up to $10^{8}$ times $\\param{r}$ above the root, so that the CDF looks like a step over the "
+        "interval",
     )
 
     def __init__(
@@ -133,7 +133,7 @@ class HalfLineRecipeSpec:
         log10_step_of_r: The step of the exponents of ``r``, or None for the kind's default. A step recipe whose
             shapes concentrate the distribution needs a finer step, so that the CDF's rise holds several values of
             ``r``; a recipe whose range of ``r`` is not a whole number of the default steps takes a step that divides
-            it, because a `ParamAxis` must span a whole number of steps.
+            that range, because a `ParamAxis` must span a whole number of steps.
     """
 
     shape_axes: tuple[ParamAxis, ...]

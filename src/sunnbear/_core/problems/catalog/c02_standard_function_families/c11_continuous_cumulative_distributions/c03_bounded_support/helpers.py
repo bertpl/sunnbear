@@ -75,9 +75,8 @@ class TwoEndedRecipeKind(Enum):
         """Return the 1st words of a recipe's summary, which describe its kind."""
         if self is TwoEndedRecipeKind.BODY:
             return (
-                r"Body: $\param{r}$ over the range that the bulk of the distribution covers as the shape varies, with "
-                r"the root in the bulk or in a tail, on an interval narrower than 1/10 of the root's distances to the "
-                r"support's ends"
+                r"Body: $\param{r}$ spanning the bulk of the distribution for every shape, with the root in the bulk "
+                r"or in a tail, on an interval narrower than 1/10 of the root's distances to the support's ends"
             )
         elif self is TwoEndedRecipeKind.TAIL:
             return (

@@ -30,8 +30,8 @@ SYMMETRIC_DISTRIBUTION_NOTE = (
     "the mirror images of the same test problems."
 )
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of every axis, so no axis
-# may hold more values than its recipe has tuples: the axes that span 3 decades or more step by
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
+# values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
 # `LOG10_STEP_OF_WIDE_AXES`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1
