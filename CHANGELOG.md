@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix the benchmark suites holding test problems whose function is linear for more than 10 % of the values of `c`
 - Fix a decimal `ParamAxis` that crosses 0 giving a value such as 2.2e-16 where 0 belongs
 
 ### Security
