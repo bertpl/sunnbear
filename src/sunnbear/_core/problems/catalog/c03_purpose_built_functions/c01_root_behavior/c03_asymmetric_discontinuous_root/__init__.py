@@ -11,7 +11,7 @@ from . import f01_one_sided_discontinuity
 
 
 class AsymmetricDiscontinuousRoot(FormulaCategory):
-    """`AsymmetricDiscontinuousRoot` is the category of functions that change sign at a jump with 0 as 1 side's limit."""
+    """`AsymmetricDiscontinuousRoot` is the category of functions that change sign at a jump, a limit of 0 on 1 side."""
 
     number = (3, 1, 3)
     name = "Asymmetric discontinuous root"
