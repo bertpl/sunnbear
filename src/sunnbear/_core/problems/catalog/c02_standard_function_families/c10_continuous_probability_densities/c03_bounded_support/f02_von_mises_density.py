@@ -53,7 +53,7 @@ class VonMisesDensity(Formula):
         return periodic_recipes(
             shape_axis=ParamAxis("kappa", 0.0, 2.5, 0.02, ParamNotation.POW10),
             n_tuples_before_mode=200,
-            n_tuples_past_mode=200,
+            n_tuples_past_mode=350,
         )
 
     def is_param_tuple_valid(self, kappa: float, r: float, d1: float, d2: float) -> bool:

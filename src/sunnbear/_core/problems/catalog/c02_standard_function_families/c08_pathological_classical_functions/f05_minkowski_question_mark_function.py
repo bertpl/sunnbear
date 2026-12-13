@@ -151,11 +151,11 @@ class MinkowskiQuestionMarkFunction(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", -20.0, -0.4, 0.2, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
+                axes=(ParamAxis("d", -20.0, -0.4, 0.1, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{d}$ from $10^{-20}$ to $10^{-0.4}$ at $\param{eps} = 0$.",
             ),
             ParamProductGrid(
-                axes=(ParamAxis("d", -150.0, -25.0, 5.0, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
+                axes=(ParamAxis("d", -150.0, -25.0, 2.5, ParamNotation.POW10), ParamAxis("eps", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{d}$ from $10^{-150}$ to $10^{-25}$ at $\param{eps} = 0$.",
             ),
             ParamProductGrid(

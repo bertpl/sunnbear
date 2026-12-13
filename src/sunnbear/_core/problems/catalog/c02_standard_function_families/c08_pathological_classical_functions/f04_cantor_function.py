@@ -112,7 +112,7 @@ class CantorFunction(Formula):
                 axes=(
                     ParamAxis("n", 25.0, 25.0, 1.0),
                     ParamAxis("y0", 0.0, 0.0, 1.0),
-                    ParamAxis("d", -6.0, -0.4, 0.1, ParamNotation.POW10),
+                    ParamAxis("d", -6.0, -0.4, 0.05, ParamNotation.POW10),
                 ),
                 summary=(
                     r"The sweep of $\param{d}$ from $10^{-6}$ to $10^{-0.4}$ at $\param{y0} = 0$ and "
@@ -124,7 +124,7 @@ class CantorFunction(Formula):
                 axes=(
                     ParamAxis("n", 25.0, 25.0, 1.0),
                     ParamAxis("y0", 0.25, 0.25, 1.0),
-                    ParamAxis("d", -10.0, -2.0, 0.25, ParamNotation.POW10),
+                    ParamAxis("d", -10.0, -2.0, 0.125, ParamNotation.POW10),
                 ),
                 summary=(
                     r"The sweep of $\param{d}$ from $10^{-10}$ to $10^{-2}$, levels close to the plateau of value "
@@ -136,9 +136,9 @@ class CantorFunction(Formula):
                 axes=(
                     ParamAxis("n", 1.0, 25.0, 1.0),
                     ParamAxis("y0", 0.0, 0.0, 1.0),
-                    ParamAxis("d", -6.0, -0.4, 0.1, ParamNotation.POW10),
+                    ParamAxis("d", -6.0, -0.4, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=250,
+                n_tuples=500,
                 summary=(
                     r"The pairs of $\param{n}$ from 1 to 25 and $\param{d}$ from $10^{-6}$ to $10^{-0.4}$, at "
                     r"$\param{y0} = 0$."

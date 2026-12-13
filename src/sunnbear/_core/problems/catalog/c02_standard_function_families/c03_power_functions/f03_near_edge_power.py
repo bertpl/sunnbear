@@ -42,8 +42,8 @@ class NearEdgePower(Formula):
         """Return 2 recipes: one for the interval that starts at the edge, and one for the intervals that start near it.
 
         - At the edge: ``d = 0``, with ``p`` up to 10^6.
-        - Near the edge: every distance of `distance_axis`, with ``p`` up to 1. Above ``p = 1`` the function is flat
-          near the edge, so a small ``d`` barely changes it.
+        - Near the edge: the distances of `distance_axis` at whole decades, with ``p`` up to 1. Above ``p = 1`` the
+          function is flat near the edge, so a small ``d`` barely changes it.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
@@ -60,7 +60,10 @@ class NearEdgePower(Formula):
                 summary=r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$ at $\param{d} = 0$.",
             ),
             ParamProductGrid(
-                axes=(power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP), distance_axis()),
+                axes=(
+                    power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP),
+                    distance_axis(log10_distance_step=1.0),
+                ),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to 1, combined with $\param{d}$ from $10^{-9}$ to "
                     r"$10^{-1}$."

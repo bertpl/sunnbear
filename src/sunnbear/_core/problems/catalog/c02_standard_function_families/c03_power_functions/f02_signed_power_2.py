@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import power_axis
+from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 
 class SignedPower2(Formula):
@@ -47,7 +47,8 @@ class SignedPower2(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(power_axis(-6.0, 6.0),), summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$."
+                axes=(power_axis(-6.0, 6.0, log10_power_step=FINE_LOG10_POWER_STEP),),
+                summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$.",
             ),
         )
 

@@ -38,8 +38,7 @@ def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
 
 
 def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_distance():
-    """At the powers in the sweeps of both formulas, and at the distances above 0, both accept the same pairs
-    ``(p, d)``."""
+    """At the powers and the distances above 0 in the sweeps of both formulas, both accept the same pairs ``(p, d)``."""
     # --- arrange ----------------------
     near_edge_formula = FormulaRegistry.formula_from_number((2, 3, 3))
     near_pole_formula = FormulaRegistry.formula_from_number((2, 3, 4))
@@ -49,15 +48,14 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
     # --- act --------------------------
     near_edge_pairs = {candidate.id.param_values for candidate in near_edge_candidates if candidate.a > 0.0}
     near_pole_pairs = {candidate.id.param_values for candidate in near_pole_candidates}
-    near_edge_powers = {p for p, d in near_edge_pairs}
-    near_pole_powers = {p for p, d in near_pole_pairs}
-    common_powers = near_edge_powers & near_pole_powers
-    near_edge_pairs_at_common_powers = {(p, d) for p, d in near_edge_pairs if p in common_powers}
-    near_pole_pairs_at_common_powers = {(p, d) for p, d in near_pole_pairs if p in common_powers}
+    common_powers = {p for p, d in near_edge_pairs} & {p for p, d in near_pole_pairs}
+    common_distances = {d for p, d in near_edge_pairs} & {d for p, d in near_pole_pairs}
+    near_edge_common_pairs = {(p, d) for p, d in near_edge_pairs if p in common_powers and d in common_distances}
+    near_pole_common_pairs = {(p, d) for p, d in near_pole_pairs if p in common_powers and d in common_distances}
 
     # --- assert -----------------------
-    assert len(near_edge_pairs_at_common_powers) == 203
-    assert near_edge_pairs_at_common_powers == near_pole_pairs_at_common_powers
+    assert len(near_edge_common_pairs) == 45
+    assert near_edge_common_pairs == near_pole_common_pairs
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])

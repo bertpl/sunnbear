@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Reduce the number of test problems of each formula of the continuous cumulative distributions
+- Change the number of test problems of 32 other formulas of the standard function families
 
 ### Deprecated
 

@@ -149,7 +149,7 @@ class TakagiLandsbergFunction(Formula):
                     ParamAxis("alpha", 0.5, 2.0, 0.025),
                     ParamAxis("d", -2.0, -0.35, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=500,
+                n_tuples=875,
                 summary=(
                     r"The triples of $\param{n}$ from 1 to 41, $\param{alpha}$ from $\frac{1}{2}$ to 2 and "
                     r"$\param{d}$ from $10^{-2}$ to $10^{-0.35}$, at $\param{r} = 2$."

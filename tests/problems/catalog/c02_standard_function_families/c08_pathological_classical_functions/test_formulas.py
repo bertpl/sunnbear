@@ -423,7 +423,7 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
 
     # --- act / assert -----------------
     # the sweep of d at y0 = 1/4, and its subset, of which 8 tuples lie on that sweep
-    assert len(candidates) == 33 + 192 - 8
+    assert len(candidates) == 65 + 192 - 8
     for candidate in candidates:
         d = candidate.id.param_values[2]
         assert all(candidate.xc_fun(float(x), 0.0) == -d for x in x_values), candidate.id
@@ -613,7 +613,7 @@ def test_salem_singular_function_is_not_0_next_to_the_root_at_one_half():
     ]
 
     # --- act / assert -----------------
-    assert len(candidates) == 49
+    assert len(candidates) == 97
     for candidate in candidates:
         assert candidate.xc_fun(0.5, 0.0) == 0.0, candidate.id
         for k in range(1, 53):

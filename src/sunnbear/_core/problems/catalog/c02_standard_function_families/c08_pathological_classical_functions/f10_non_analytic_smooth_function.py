@@ -94,7 +94,7 @@ class NonAnalyticSmoothFunction(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
-                    ParamAxis("d", -128.0, -1.5, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -128.0, -1.5, 1.1, ParamNotation.POW2),
                     ParamAxis("eps", 0.0, 0.0, 1.0),
                 ),
                 summary=(

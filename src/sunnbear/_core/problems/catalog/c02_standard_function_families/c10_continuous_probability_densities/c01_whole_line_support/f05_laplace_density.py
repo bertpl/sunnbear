@@ -43,7 +43,7 @@ class LaplaceDensity(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
-        return whole_line_recipes(n_tuples_left=(200, 300))
+        return whole_line_recipes(n_tuples_left=(200, 600))
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

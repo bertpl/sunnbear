@@ -78,11 +78,11 @@ class PompeiuFunction(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("p", 1.1, 4.0, 0.02), ParamAxis("d", 0.0, 0.0, 1.0)),
+                axes=(ParamAxis("p", 1.1, 4.0, 0.05), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary=r"The sweep of $\param{p}$ from 1.1 to 4 at $\param{d} = 0$.",
             ),
             ParamProductGrid(
-                axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.02)),
+                axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.06)),
                 summary=r"The sweep of $\param{d}$ from $-1.2$ to 1.2 at $\param{p} = 2$.",
             ),
         )

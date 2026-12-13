@@ -98,7 +98,7 @@ class Chirp(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.1, ParamNotation.POW2)),
+                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.05, ParamNotation.POW2)),
                 summary=(
                     r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the power of the "
                     r"amplitude of the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at "
@@ -115,7 +115,7 @@ class Chirp(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", -6.0, 5.0, 0.1, ParamNotation.POW2)),
-                n_tuples=500,
+                n_tuples=650,
                 summary=r"The pairs of $\param{alpha}$ from 0 to 4 and $\param{beta}$ from $2^{-6}$ to $2^{5}$.",
             ),
         )

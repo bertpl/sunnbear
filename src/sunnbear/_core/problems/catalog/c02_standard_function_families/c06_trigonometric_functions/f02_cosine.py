@@ -64,7 +64,7 @@ class Cosine(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", -30.0, 0.0, 0.1, ParamNotation.POW2),),
+                axes=(ParamAxis("d", -30.0, 0.0, 0.2, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-30}$ to 1.",
             ),
         )

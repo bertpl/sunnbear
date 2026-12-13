@@ -57,7 +57,7 @@ class Sine(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("b", -10.0, 0.9, 0.05, ParamNotation.POW2),),
+                axes=(ParamAxis("b", -10.0, 0.9, 0.1, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{0.9}$.",
             ),
             ParamProductGrid(

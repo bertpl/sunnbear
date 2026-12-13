@@ -118,9 +118,7 @@ class JacobiPolynomial(Formula):
             rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
         )
         return (
-            ParamSubsetGrid(
-                axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=1000, summary=summary
-            ),
+            ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=500, summary=summary),
         )
 
     def is_param_tuple_valid(self, n: float, alpha: float, beta: float) -> bool:

@@ -48,7 +48,7 @@ class NearPolePower(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(power_axis(-2.0, 6.0), distance_axis()),
+                axes=(power_axis(-2.0, 6.0, log10_power_step=0.25), distance_axis()),
                 summary=(
                     r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$, combined with $\param{d}$ from $10^{-9}$ to "
                     r"$10^{-1}$."

@@ -68,7 +68,11 @@ class ExponentialLinearUnit(Formula):
         ``alpha`` matters most with the root at the kink, where it sets the jump in slope that the solvers meet there;
         elsewhere it matters only while the kink lies inside the interval.
         """
-        return activation_recipes(alpha_axis=ParamAxis("alpha", -1.0, 1.0, LOG10_STEP, ParamNotation.POW10))
+        return activation_recipes(
+            alpha_axis=ParamAxis("alpha", -1.0, 1.0, LOG10_STEP, ParamNotation.POW10),
+            n_tuples_right_of_origin=438,
+            n_tuples_left_of_origin=150,
+        )
 
     def is_param_tuple_valid(self, alpha: float, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

@@ -91,7 +91,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("n", 0.0, 30.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
-                n_tuples=600,
+                n_tuples=270,
                 summary=(
                     r"The pairs of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
                     r"$2^{-30}$ to $\frac{1}{2}$."

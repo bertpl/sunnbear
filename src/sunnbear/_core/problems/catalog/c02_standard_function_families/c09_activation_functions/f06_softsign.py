@@ -52,7 +52,7 @@ class Softsign(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 3 recipes of `activation_recipes`."""
-        return activation_recipes()
+        return activation_recipes(n_tuples_right_of_origin=88, n_tuples_left_of_origin=88, n_tuples_at_origin=63)
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

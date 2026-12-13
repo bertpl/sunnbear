@@ -118,7 +118,7 @@ class SalemSingularFunction(Formula):
         """
         return (
             ParamCoupledGrid(
-                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.01, 0.49, 0.01)),
+                axes=(ParamAxis("q", 0.01, 0.49, 0.005), ParamAxis("d", 0.01, 0.49, 0.005)),
                 summary=(
                     r"The sweep of $\param{q}$ from 0.01 to 0.49 at $\param{d} = \param{q}$, which puts the root at "
                     r"$\x = \c + \frac{1}{2}$."
@@ -126,15 +126,15 @@ class SalemSingularFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", -12.0, -1.0, 0.2, ParamNotation.POW10)),
-                n_tuples=250,
+                n_tuples=500,
                 summary=(
                     r"The pairs of $\param{q}$ from 0.01 to 0.49 and $\param{d}$ from $10^{-12}$ to $10^{-1}$, small "
                     "levels."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.05, 0.95, 0.05)),
-                n_tuples=200,
+                axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.05, 0.95, 0.025)),
+                n_tuples=400,
                 summary=(
                     r"The pairs of $\param{q}$ from 0.01 to 0.49 and $\param{d}$ from 0.05 to 0.95, levels across "
                     r"$(0, 1)$."

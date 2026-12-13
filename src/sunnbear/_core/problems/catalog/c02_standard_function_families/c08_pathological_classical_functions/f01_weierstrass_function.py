@@ -86,7 +86,7 @@ class WeierstrassFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
-                n_tuples=250,
+                n_tuples=375,
                 summary=r"The pairs of $\param{n}$ from 1 to 26 and $\param{alpha}$ from 0.025 to 1.5.",
             ),
         )

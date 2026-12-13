@@ -61,7 +61,7 @@ class InverseSine(Formula):
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0),), summary=r"$\param{d} = 0$, the whole domain of $\arcsin$."
             ),
             ParamProductGrid(
-                axes=(ParamAxis("d", -30.0, -0.1, 0.1, ParamNotation.POW2),),
+                axes=(ParamAxis("d", -30.0, -0.1, 0.23, ParamNotation.POW2),),
                 summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.1}$.",
             ),
         )

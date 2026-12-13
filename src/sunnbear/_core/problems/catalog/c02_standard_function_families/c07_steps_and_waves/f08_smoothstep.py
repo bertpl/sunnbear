@@ -105,7 +105,7 @@ class Smoothstep(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("b", -1.0, 40.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", -1.0, 40.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
