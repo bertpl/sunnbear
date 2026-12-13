@@ -1,6 +1,8 @@
-"""This category holds formulas written for sunnbear, to provoke specific solver behavior."""
+"""This category holds formulas written for sunnbear, for kinds of test problems that the other categories lack."""
 
 from sunnbear._core.problems.core import FormulaCategory
+
+from . import c01_root_behavior
 
 
 class PurposeBuiltFunctions(FormulaCategory):
@@ -9,6 +11,7 @@ class PurposeBuiltFunctions(FormulaCategory):
     number = (3,)
     name = "Purpose-built functions"
     description = (
-        "The test problems are functions written for sunnbear, each to provoke a specific behavior of a solver."
+        "Functions written for sunnbear, for kinds of test problems that the published test problems and the standard "
+        "function families lack or hold few of, such as a root whose 2 sides differ."
     )
     is_builtin_only = True
