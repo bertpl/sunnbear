@@ -50,7 +50,7 @@ class LogitNormalCDF(Formula):
             TwoEndedRecipeKind.BODY.recipe(
                 shape_axes=(ParamAxis("mu", -1.0, 1.0, 0.1), ParamAxis("sigma", -2.0, 1.0, 0.25, ParamNotation.POW2)),
                 r_axis=ParamAxis("r", -1.3, -0.3, 0.05, ParamNotation.POW10),
-                n_tuples=150,
+                n_tuples=75,
             ),
             TwoEndedRecipeKind.TAIL.recipe(
                 shape_axes=(ParamAxis("mu", -3.0, 3.0, 0.1), ParamAxis("sigma", -3.0, 2.0, 0.25, ParamNotation.POW2)),

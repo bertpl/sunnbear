@@ -70,7 +70,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail recipe, keeps only
 #   part of its tuples.
 # - A formula of 2.11.2 has 4 subsets: body, lower tail, upper tail and step, in that order. They share no tuple. Each
-#   keeps only its valid tuples, with a density of at least 2^-1000 at the root.
+#   keeps only its valid tuples, with a density of at least 2^-1000 at the root; the step recipes of the log-normal and
+#   Weibull CDFs keep only part of their tuples.
 # - A formula of 2.11.3 with 2 support ends has 3 subsets, body, tail and step, and a formula on the circle 4,
 #   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
 #   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an
@@ -162,29 +163,29 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 10, 3, 3), 109 + 143, id="logit_normal_density"),
     pytest.param((2, 10, 3, 4), 85 + 84 + 73, id="irwin_hall_density"),
     pytest.param((2, 10, 3, 5), 171 + 171, id="wrapped_cauchy_density"),
-    pytest.param((2, 11, 1, 1), 4 * 150, id="normal_cdf"),
-    pytest.param((2, 11, 1, 2), 4 * 200, id="student_s_t_cdf"),
-    pytest.param((2, 11, 1, 3), 4 * 150, id="cauchy_cdf"),
-    pytest.param((2, 11, 1, 4), 4 * 150, id="logistic_cdf"),
-    pytest.param((2, 11, 1, 5), 4 * 150, id="laplace_cdf"),
-    pytest.param((2, 11, 1, 6), 8 * 150, id="gumbel_cdf"),
-    pytest.param((2, 11, 1, 7), 3 * 250 + 121, id="generalized_normal_cdf"),
-    pytest.param((2, 11, 1, 8), 7 * 200 + 142, id="skew_normal_cdf"),
-    pytest.param((2, 11, 1, 9), 7 * 200 + 195, id="exponentially_modified_gaussian_cdf"),
-    pytest.param((2, 11, 2, 1), 120 + 100 + 100 + 180, id="gamma_cdf"),
-    pytest.param((2, 11, 2, 2), 120 + 95 + 100 + 180, id="chi_squared_cdf"),
-    pytest.param((2, 11, 2, 3), 120 + 86 + 80 + 172, id="log_normal_cdf"),
-    pytest.param((2, 11, 2, 4), 120 + 100 + 63 + 169, id="weibull_cdf"),
-    pytest.param((2, 11, 2, 5), 120 + 120 + 120 + 190, id="f_cdf"),
-    pytest.param((2, 11, 2, 6), 120 + 81 + 80 + 180, id="inverse_gaussian_cdf"),
-    pytest.param((2, 11, 2, 7), 120 + 100 + 100 + 180, id="inverse_gamma_cdf"),
-    pytest.param((2, 11, 2, 8), 120 + 100 + 100 + 180, id="log_logistic_cdf"),
-    pytest.param((2, 11, 2, 9), 120 + 100 + 100 + 180, id="chi_cdf"),
-    pytest.param((2, 11, 3, 1), 150 + 142 + 146, id="beta_cdf"),
-    pytest.param((2, 11, 3, 2), 150 + 150 + 108 + 101, id="von_mises_cdf"),
-    pytest.param((2, 11, 3, 3), 150 + 123 + 108, id="logit_normal_cdf"),
-    pytest.param((2, 11, 3, 4), 123 + 150 + 108, id="irwin_hall_cdf"),
-    pytest.param((2, 11, 3, 5), 150 + 150 + 108 + 101, id="wrapped_cauchy_cdf"),
+    pytest.param((2, 11, 1, 1), 75 + 50 + 75 + 75, id="normal_cdf"),
+    pytest.param((2, 11, 1, 2), 100 + 66 + 100 + 100, id="student_s_t_cdf"),
+    pytest.param((2, 11, 1, 3), 75 + 50 + 75 + 75, id="cauchy_cdf"),
+    pytest.param((2, 11, 1, 4), 75 + 50 + 75 + 75, id="logistic_cdf"),
+    pytest.param((2, 11, 1, 5), 75 + 50 + 75 + 75, id="laplace_cdf"),
+    pytest.param((2, 11, 1, 6), 75 + 50 + 75 + 75 + 150 + 50 + 75 + 75, id="gumbel_cdf"),
+    pytest.param((2, 11, 1, 7), 125 + 83 + 61 + 250, id="generalized_normal_cdf"),
+    pytest.param((2, 11, 1, 8), 100 + 66 + 70 + 100 + 100 + 66 + 100 + 100, id="skew_normal_cdf"),
+    pytest.param((2, 11, 1, 9), 100 + 66 + 100 + 100 + 100 + 66 + 196 + 100, id="exponentially_modified_gaussian_cdf"),
+    pytest.param((2, 11, 2, 1), 31 + 100 + 100 + 140, id="gamma_cdf"),
+    pytest.param((2, 11, 2, 2), 30 + 95 + 100 + 125, id="chi_squared_cdf"),
+    pytest.param((2, 11, 2, 3), 30 + 86 + 80 + 112, id="log_normal_cdf"),
+    pytest.param((2, 11, 2, 4), 31 + 100 + 63 + 118, id="weibull_cdf"),
+    pytest.param((2, 11, 2, 5), 41 + 120 + 120 + 127, id="f_cdf"),
+    pytest.param((2, 11, 2, 6), 30 + 81 + 80 + 121, id="inverse_gaussian_cdf"),
+    pytest.param((2, 11, 2, 7), 31 + 100 + 100 + 125, id="inverse_gamma_cdf"),
+    pytest.param((2, 11, 2, 8), 31 + 100 + 100 + 121, id="log_logistic_cdf"),
+    pytest.param((2, 11, 2, 9), 30 + 100 + 100 + 121, id="chi_cdf"),
+    pytest.param((2, 11, 3, 1), 75 + 142 + 146, id="beta_cdf"),
+    pytest.param((2, 11, 3, 2), 150 + 75 + 108 + 101, id="von_mises_cdf"),
+    pytest.param((2, 11, 3, 3), 75 + 123 + 108, id="logit_normal_cdf"),
+    pytest.param((2, 11, 3, 4), 59 + 150 + 108, id="irwin_hall_cdf"),
+    pytest.param((2, 11, 3, 5), 150 + 75 + 108 + 101, id="wrapped_cauchy_cdf"),
 ]
 
 

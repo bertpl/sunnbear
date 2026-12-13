@@ -63,16 +63,16 @@ class LogNormalCDF(Formula):
         sigma_axis = ParamAxis("sigma", -1.0, 0.5, 0.05, ParamNotation.POW10)
         return half_line_recipes(
             body=HalfLineRecipeSpec(
-                shape_axes=(ParamAxis("sigma", -0.5, 0.5, 0.05, ParamNotation.POW10),),
+                shape_axes=(ParamAxis("sigma", -0.5, 0.5, 0.1, ParamNotation.POW10),),
                 log10_range_of_r=(-1.0, 1.0),
-                n_tuples=120,
+                n_tuples=30,
             ),
             lower_tail=HalfLineRecipeSpec(shape_axes=(sigma_axis,), log10_range_of_r=(-5.0, -0.1), n_tuples=100),
             upper_tail=HalfLineRecipeSpec(shape_axes=(sigma_axis,), log10_range_of_r=(0.1, 6.0), n_tuples=100),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("sigma", -2.0, -0.5, 0.05, ParamNotation.POW10),),
                 log10_range_of_r=(-0.2, 0.2),
-                n_tuples=180,
+                n_tuples=120,
                 log10_step_of_r=0.005,
             ),
         )

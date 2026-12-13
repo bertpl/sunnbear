@@ -52,7 +52,7 @@ class BetaCDF(Formula):
                     ParamAxis("beta", 0.05, 1.0, 0.05, ParamNotation.POW10),
                 ),
                 r_axis=ParamAxis("r", -1.3, -0.3, 0.05, ParamNotation.POW10),
-                n_tuples=150,
+                n_tuples=75,
                 reason=r"$\param{alpha}$ and $\param{beta}$ start above 1, because at "
                 r"$\param{alpha} = \param{beta} = 1$ the CDF is a straight line.",
             ),
