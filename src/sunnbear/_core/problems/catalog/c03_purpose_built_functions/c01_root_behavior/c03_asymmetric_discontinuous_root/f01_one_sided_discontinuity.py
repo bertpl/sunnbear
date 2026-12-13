@@ -18,9 +18,9 @@ class OneSidedDiscontinuity(Formula):
     ``x = c`` and at least ``d`` from there on, so it takes no value 0: its sign changes at the jump, where it has no
     root, and bisection converges to the jump.
 
-    ``d`` is the height of the jump: the distance along y between the 2 values that f approaches at ``x = c``, any value
-    above 0. At a small ``d`` the function is nearly a straight line; at a large ``d`` the jump dominates, and the line
-    beside it is nearly flat by comparison.
+    ``d`` is the height of the jump: the distance along y between the 2 limits of f at ``x = c``, any value above 0.
+    At a small ``d`` the function is nearly a straight line; at a large ``d`` the jump dominates, and the line beside it
+    is nearly flat by comparison.
 
     A jump down gives the mirror image, with x, f and ``c`` negated, so the formula leaves it out.
 

@@ -46,9 +46,9 @@ class SplitPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes, 1 flat side and a flat side with a steep side, each at 4 values of ``n``.
 
-        ``n`` takes the odd integers next above 2^1, 2^3, 2^5 and 2^7, because it changes the core solver configs'
-        evaluation counts little. The recipe of 1 flat side starts at ``q_pos = 10^-8``, where the function is nearly
-        the plain sine.
+        ``n`` takes only the odd integers next above 2^1, 2^3, 2^5 and 2^7, because it changes the core solver
+        configs' evaluation counts little. The recipe of 1 flat side starts at ``q_pos = 10^-8``, where the function is
+        nearly the plain sine.
         """
         n_axis = ParamAxis("n", 1.0, 7.0, 2.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
         return (

@@ -17,9 +17,10 @@ class SplitSlopeLinear(Formula):
     The function is a line that bends at its root ``x = c``: its slope is ``1 + w`` right of the root and 1 left of it.
 
     ``w`` is the excess slope, any value above 0. A line with slopes ``s1`` right and ``s2`` left of its root is ``s2``
-    times this function at ``w = s1/s2 - 1``, so 1 parameter gives every split slope up to a constant factor. At a
-    small ``w`` the function is nearly a straight line; at a large ``w`` its left side is nearly flat compared with its
-    right side.
+    times this function at ``w = s1/s2 - 1``, so 1 parameter gives every split slope up to a constant factor.
+
+    At a small ``w`` the function is nearly a straight line; at a large ``w`` its left side is nearly flat compared with
+    its right side.
 
     ``c`` shifts x, so the root lies at ``x = c``.
     """
@@ -46,15 +47,14 @@ class SplitSlopeLinear(Formula):
 
         Below 10^-10, the function is linear, within float64's precision, at more than 10 % of the values of ``c`` that
         candidate validation tests, so validation rejects it. Above 10^8, the core solver configs' evaluation counts
-        barely change.
+        barely change; the sweep goes on to 10^10, so that it reaches as far above 1 as it reaches below.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, 10.0, 0.1, ParamNotation.POW10),),
                 summary=(
                     r"The sweep of $\param{w}$ from $10^{-10}$, the smallest excess slope at which the function is not "
-                    r"too close to a straight line, to $10^{10}$, beyond which the solvers' evaluation counts barely "
-                    r"change."
+                    r"too close to a straight line, to $10^{10}$, as far above 1 as the start lies below it."
                 ),
             ),
         )

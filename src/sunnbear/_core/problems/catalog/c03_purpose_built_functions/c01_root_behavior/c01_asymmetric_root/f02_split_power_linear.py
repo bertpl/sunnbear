@@ -25,9 +25,11 @@ class SplitPowerLinear(Formula):
     ``q_neg`` lies above -1, so that both powers are positive, and below ``q_pos``, so that the larger power lies right
     of the root.
 
-    ``c`` shifts x, so the root lies at ``x = c/(2 + q_pos)``. The shift follows `SignedPower1`, whose shift is
-    ``c/(1 + p)`` for the power ``p``: with ``1 + q_pos`` in place of ``p``, the value at the upper bound stays about
-    ``exp(-c)`` for a large ``q_pos``, so the calibrated range of ``c`` does not shrink as the larger power grows.
+    ``c`` shifts x, so the root lies at ``x = c/(2 + q_pos)``.
+
+    The shift follows `SignedPower1`, which shifts x by ``c/(1 + p)`` for its power ``p``. With ``p = 1 + q_pos``, the
+    function's value at the upper bound ``x = 1`` is ``(1 - c/(2 + q_pos))^(1 + q_pos)``, about ``exp(-c)`` for a large
+    ``q_pos``. The calibrated range of ``c`` therefore does not shrink as the larger power grows.
     """
 
     number = (3, 1, 1, 2)
@@ -46,9 +48,10 @@ class SplitPowerLinear(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 1 flat side, 1 steep side, 2 flat sides, and a flat side with a steep side.
 
-        - The recipes of 1 departure start at 10^-9.5: below it, the function is linear, within float64's precision,
-          at more than 10 % of the values of ``c`` that candidate validation tests, so validation rejects it.
-        - The recipes of 2 departures combine large powers right of the root with powers left of it that are
+        - The 2 recipes with a single nonzero departure start at 10^-9.5: below it, the function is linear, within
+          float64's precision, at more than 10 % of the values of ``c`` that candidate validation tests, so validation
+          rejects it.
+        - The 2 recipes with 2 nonzero departures combine large powers right of the root with powers left of it that are
           close to 1 or below it. A flat side with a steep side gives the highest evaluation counts of these formulas.
         """
         return (

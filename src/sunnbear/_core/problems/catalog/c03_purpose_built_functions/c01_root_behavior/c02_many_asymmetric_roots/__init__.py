@@ -4,10 +4,10 @@ Both formulas are a function of ``g = sin(0.5*pi*n*x - c)`` on ``[-1, 1]``, with
 
 - with the factor ``0.5*pi``, the interval holds ``n`` roots and both bounds lie on extrema at ``c = 0``, and the
   function has opposite signs at the 2 bounds for every ``c`` between ``-pi/2`` and ``pi/2``;
-- ``n = 1`` gives 1 root, which the leaf of a single asymmetric root covers.
+- ``n = 1`` gives 1 root, which `AsymmetricRoot` (3.1.1) covers.
 
-The interval stays fixed and ``n`` sets the frequency, where `Sine` (2.6.1) sweeps its interval instead: both forms give
-the same test problems, and a whole ``n`` counts the roots directly.
+The interval stays fixed and ``n`` sets the frequency, whereas `Sine` (2.6.1) sweeps its interval. Both forms give the
+same test problems, and a whole ``n`` counts the roots directly.
 
 ``g`` alternates between rising and falling roots, so the larger slope or power lies right of the rising roots and left
 of the falling ones. The other orientation gives the mirror image, with x, f and ``c`` negated, so the formulas leave it
@@ -25,6 +25,6 @@ class ManyAsymmetricRoots(FormulaCategory):
     number = (3, 1, 2)
     name = "Many asymmetric roots"
     description = (
-        "Sines with several roots in the interval, each of whose 2 sides differ: the positive half-waves are "
-        "stretched, or raised to another power than the negative ones."
+        "Sines with several roots in the interval, whose 2 sides differ at each root: the positive half-waves are "
+        "scaled up, or raised to another power than the negative ones."
     )

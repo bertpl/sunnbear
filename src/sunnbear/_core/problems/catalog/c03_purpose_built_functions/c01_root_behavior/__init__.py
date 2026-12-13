@@ -1,13 +1,4 @@
-"""This category holds formulas built around how a function behaves at its roots.
-
-Its leaves:
-
-- `AsymmetricRoot` (3.1.1) holds functions with 1 root whose 2 sides differ, in slope or in power;
-- `ManyAsymmetricRoots` (3.1.2) holds the same on a sine, with several roots in the interval;
-- `AsymmetricDiscontinuousRoot` (3.1.3) holds a line that jumps at its root.
-
-The split power, which the formulas of the first 2 leaves share, is in `helpers`.
-"""
+"""This category holds formulas built around how a function behaves at its roots."""
 
 from sunnbear._core.problems.core import FormulaCategory
 

@@ -1,4 +1,4 @@
-"""This formula is the split slope of ``g = sin(0.5*pi*n*x - c)``: a sine whose positive half-waves are stretched."""
+"""This formula is the split slope of ``g = sin(0.5*pi*n*x - c)``: a sine whose positive half-waves are scaled up."""
 
 import math
 
@@ -46,11 +46,11 @@ class SplitSlopeSine(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that combines 7 values of ``n`` with ``w`` from 10^-8 to 10^8.
+        """Return the recipe that combines odd values of ``n`` with ``w`` from 10^-8 to 10^8.
 
-        ``n`` takes the odd integers next above 2^1 to 2^7, because it changes the core solver configs' evaluation
-        counts little. Below ``w = 10^-4`` the counts no longer change, but the sweep goes on to 10^-8, so that the
-        function comes as close to the plain sine as the other end of the sweep goes from it.
+        ``n`` takes only the odd integers next above 2^1 to 2^7, because it changes the core solver configs'
+        evaluation counts little. Below ``w = 10^-4`` the counts no longer change, but the sweep goes on to 10^-8, so
+        that it reaches as many decades below 1 as above it.
         """
         return (
             ParamProductGrid(
@@ -109,9 +109,9 @@ class SplitSlopeSinePresentation(FormulaPresentation, formula=SplitSlopeSine):
         r"\end{cases}"
     )
     interval = "[-1, 1]"
-    summary = "A sine whose positive half-waves are stretched, so that each root has a steeper side and a flatter side."
+    summary = "A sine whose positive half-waves are scaled up, so that each root has a steeper side and a flatter side."
     notes = (
-        r"Stretching the negative half-waves gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
+        r"Scaling up the negative half-waves gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )
     param_conditions = (r"$\param{n}$ is an odd integer of at least 3", r"$\param{w} > 0$")

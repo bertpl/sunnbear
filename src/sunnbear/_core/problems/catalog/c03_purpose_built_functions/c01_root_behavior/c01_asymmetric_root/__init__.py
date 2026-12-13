@@ -1,9 +1,11 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-Both formulas are a function of ``g``, which is ``x`` shifted by a multiple of ``c``, on ``[-1, 1]``. Each
-formula's parameter that splits the 2 sides is a departure: from a slope ratio of 1, or from a power of 1. A departure
-near 0 gives a function that is nearly a straight line, so the recipes reach down to the smallest departure at which
-candidate validation does not reject the function as linear.
+Both formulas are a function of ``g``, which is ``x`` shifted by a multiple of ``c``, on ``[-1, 1]``. Each formula's
+parameters set how far its 2 sides differ: ``w`` is the slope ratio minus 1, and ``q_pos`` and ``q_neg`` are each
+power minus 1.
+
+A value near 0 gives a function that is nearly a straight line, so the recipes reach down to the smallest value at
+which candidate validation does not reject the function as linear.
 
 The larger slope or power lies where ``g`` is positive. The other orientation gives the mirror image, with x, f and
 ``c`` negated, so the formulas leave it out.

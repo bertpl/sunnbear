@@ -1,4 +1,4 @@
-"""This category holds formulas written for sunnbear, for kinds of test problems that the other categories lack."""
+"""This category holds formulas written for sunnbear, for test problems that other categories lack or hold few of."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
@@ -11,7 +11,7 @@ class PurposeBuiltFunctions(FormulaCategory):
     number = (3,)
     name = "Purpose-built functions"
     description = (
-        "Functions written for sunnbear, for kinds of test problems that the published test problems and the standard "
-        "function families lack or hold few of, such as a root whose 2 sides differ."
+        "Functions written for sunnbear, for kinds of test problems that are missing or rare among the published test "
+        "problems and the standard function families, such as a root whose 2 sides differ."
     )
     is_builtin_only = True

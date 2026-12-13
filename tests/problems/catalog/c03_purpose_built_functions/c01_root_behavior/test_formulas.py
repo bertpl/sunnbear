@@ -19,7 +19,7 @@ from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 # ==================================================================================================
 #  Split slope and split power
 # ==================================================================================================
-def test_the_split_slope_has_the_ratio_1_plus_w_between_its_2_slopes():
+def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
     """At every candidate of `SplitSlopeLinear`, the function rises ``1 + w`` times as fast right of its root as left of
     it."""
     # --- arrange ----------------------
@@ -55,7 +55,7 @@ def test_split_power_raises_each_side_to_its_power_plus_a_tiny_linear_term(g, q_
 
 
 @pytest.mark.parametrize("c", [0.3, -0.7])
-def test_the_split_power_is_0_at_its_root_and_nonzero_next_to_it(c):
+def test_split_power_linear_is_0_at_its_root_and_nonzero_next_to_it(c):
     """At every candidate of `SplitPowerLinear`, the function is 0 at its root and has the sign of ``g`` at the floats
     next to it, also where a power underflows to 0.
 
