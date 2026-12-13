@@ -60,13 +60,17 @@ def test_the_check_rejects_a_function_that_is_linear_for_more_than_the_max_share
     """A function that is linear for 102 of the 1024 values of ``c`` passes, and one that is linear for 103 of them is
     rejected, because 10 % of 1024 lies between the 2.
 
-    The largest tuple set holds 1 value of ``v`` in each 1/1024 of ``[0, 1]``, so on the c-range ``[0, 1024]`` exactly
-    `n_c_values_with_linear_f` values of ``c`` lie below `n_c_values_with_linear_f`, where f is a line.
+    The largest tuple set holds 1 value of ``v`` in each subinterval of width 1/1024 of ``[0, 1]``, so on the c-range
+    ``[0, 1024]`` exactly `n_c_values_with_linear_f` values of ``c`` lie below `n_c_values_with_linear_f`, where f is a
+    line.
     """
 
     # --- arrange ----------------------
     def xc_fun(x, c):
-        return x - 1 / 3 if c < n_c_values_with_linear_f else x - 1 / 3 + 0.1 * x * x
+        if c < n_c_values_with_linear_f:
+            return x - 1 / 3
+        else:
+            return x - 1 / 3 + 0.1 * x * x
 
     define_formula_cls((99, 911), xc_fun, -1.0, 1.0)
     problem = FormulaRegistry.candidate_from_id("f99.911").calibrated(CRange(c_min=0.0, c_max=1024.0))
@@ -79,6 +83,6 @@ def test_the_check_rejects_a_function_that_is_linear_for_more_than_the_max_share
 
 
 def test_the_max_share_equals_the_lowest_quantile_level_of_the_diversity_features():
-    """The threshold is written out in the linearity check, but its reason is the features' lowest quantile level, so
+    """The linearity check holds the threshold as a literal, but derives it from the features' lowest quantile level, so
     a change to those levels fails here."""
     assert min(SOLVERS_GPQ_LEVELS) == MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F
