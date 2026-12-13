@@ -367,15 +367,17 @@ class ParamAxis:
     def _values_per_grid_point(self) -> tuple[float, ...]:
         """Return 1 value per grid point, repeated values included, rounded by the axis's `rounding` if it has one.
 
-        The accumulated float error in ``start + i * step`` is removed by
-        `ParamNotation.build_value_from_argument`, which rounds the argument to
-        `CANONICAL_DIGITS` significant digits — so no separate grid rounding is
-        needed here, and the grid is never empty (``stop >= start`` with
-        ``step > 0`` gives at least one point, which the coupled sweep relies
-        on).
+        Each argument ``start + i * step`` is rounded to the decimal places of `start` and `step`, which removes its
+        accumulated float error also where the grid crosses 0: the rounding to `CANONICAL_DIGITS` significant digits in
+        `ParamNotation.build_value_from_argument` leaves an error such as 2.2e-16 in place of 0. The grid is never
+        empty (``stop >= start`` with ``step > 0`` gives at least one point, which the coupled sweep relies on).
         """
         n_points = round((self.stop - self.start) / self.step) + 1
-        values = [self.notation.build_value_from_argument(self.start + i * self.step) for i in range(n_points)]
+        decimal_places = max(_decimal_places(_round_argument(self.step)), _decimal_places(_round_argument(self.start)))
+        values = [
+            self.notation.build_value_from_argument(round(self.start + i * self.step, decimal_places))
+            for i in range(n_points)
+        ]
         if self.rounding is None:
             return tuple(values)
         else:
