@@ -99,7 +99,7 @@ class CantorFunction(Formula):
           any step that are still wider than what those halvings resolve.
           - At ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.05 in log10.
             Below about 10^-6.2, the root lies so close to the lower bound that calibration finds no c-range.
-          - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.125 in
+          - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.2 in
             log10; f rises steeply from the plateau, so f is close to a step next to the root. The other plateaus give
             about the same evaluation counts, so the recipe uses only the plateau of value 1/4. From 10^-9 on, the core
             solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
@@ -124,7 +124,7 @@ class CantorFunction(Formula):
                 axes=(
                     ParamAxis("n", 25.0, 25.0, 1.0),
                     ParamAxis("y0", 0.25, 0.25, 1.0),
-                    ParamAxis("d", -10.0, -2.0, 0.125, ParamNotation.POW10),
+                    ParamAxis("d", -10.0, -2.0, 0.2, ParamNotation.POW10),
                 ),
                 summary=(
                     r"The sweep of $\param{d}$ from $10^{-10}$ to $10^{-2}$, levels close to the plateau of value "

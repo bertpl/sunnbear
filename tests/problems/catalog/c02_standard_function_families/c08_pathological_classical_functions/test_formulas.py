@@ -422,8 +422,8 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
     x_values = np.linspace(1.0 / 9.0 + 1e-12, 2.0 / 9.0 - 1e-12, 101)
 
     # --- act / assert -----------------
-    # the sweep of d at y0 = 1/4, and its subset, of which 8 tuples lie on that sweep
-    assert len(candidates) == 65 + 192 - 8
+    # the sweep of d at y0 = 1/4, and its subset, of which 3 tuples lie on that sweep
+    assert len(candidates) == 41 + 192 - 3
     for candidate in candidates:
         d = candidate.id.param_values[2]
         assert all(candidate.xc_fun(float(x), 0.0) == -d for x in x_values), candidate.id

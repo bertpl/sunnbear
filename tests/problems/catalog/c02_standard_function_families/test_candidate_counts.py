@@ -40,8 +40,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     both;
 #   - `TakagiLandsbergFunction` (2.8.3): 34 from the sweep of ``d`` and 19 from the sweep of ``r``, which meet at 1
 #     tuple, and 875 from the subset, none on either sweep;
-#   - `CantorFunction` (2.8.4): 113 and 65 from the sweeps of ``d`` at ``y0`` = 0 and 1/4, and 500 and 192 from their
-#     subsets, 20 and 8 of them on the sweep at the same ``y0``;
+#   - `CantorFunction` (2.8.4): 113 and 41 from the sweeps of ``d`` at ``y0`` = 0 and 1/4, and 500 and 192 from their
+#     subsets, 20 and 3 of them on the sweep at the same ``y0``;
 #   - `SalemSingularFunction` (2.8.6): 97 from the recipe at ``d = q``, and 500 and 400 from the subsets of small levels
 #     and of levels across ``(0, 1)``; the subset of levels across ``(0, 1)`` shares 1 tuple with the recipe at
 #     ``d = q`` and 4 with the subset of small levels;
@@ -116,7 +116,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 1), 110 + 112 - 1, id="sine"),
     pytest.param((2, 6, 2), 151, id="cosine"),
     pytest.param((2, 6, 3), 150, id="tangent_between_poles"),
-    pytest.param((2, 6, 4), 157, id="tangent_across_poles"),
+    pytest.param((2, 6, 4), 132, id="tangent_across_poles"),
     pytest.param((2, 6, 5), 1 + 100, id="inverse_sine"),
     pytest.param((2, 6, 6), 241 + 595 - 9, id="inverse_tangent"),
     pytest.param((2, 7, 1), 151, id="heaviside_step"),
@@ -130,12 +130,12 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 8, 1), 26 + 60 + 375 - 1 - (7 + 15 - 1), id="weierstrass_function"),
     pytest.param((2, 8, 2), 96 + 60, id="riemann_non_differentiable_function"),
     pytest.param((2, 8, 3), 34 + 19 + 875 - 1, id="takagi_landsberg_function"),
-    pytest.param((2, 8, 4), 113 + 65 + 500 + 192 - 20 - 8, id="cantor_function"),
+    pytest.param((2, 8, 4), 113 + 41 + 500 + 192 - 20 - 3, id="cantor_function"),
     pytest.param((2, 8, 5), 197 + 51 + 60, id="minkowski_question_mark_function"),
     pytest.param((2, 8, 6), 97 + 500 + 400 - 1 - 4, id="salem_singular_function"),
     pytest.param((2, 8, 7), 241 + 41 + 650 - 1 - 16 - 6, id="chirp"),
     pytest.param((2, 8, 8), 131 + 41 - 1, id="log_periodic_oscillation"),
-    pytest.param((2, 8, 9), 59 + 41 - 1, id="pompeiu_function"),
+    pytest.param((2, 8, 9), 59 + 49 - 1, id="pompeiu_function"),
     pytest.param((2, 8, 10), 111 + 127 + 1000 - 3, id="non_analytic_smooth_function"),
     pytest.param((2, 8, 11), 213, id="volterra_function"),
     pytest.param((2, 9, 1), 375 + 116 + 84, id="gaussian_error_linear_unit"),

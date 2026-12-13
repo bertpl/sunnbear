@@ -73,10 +73,8 @@ class PompeiuFunction(Formula):
           1/2 dominates.
         - The sweep of ``d``: from -1.2 to 1.2, just inside ``P(0)`` and ``P(1)``, about -1.27 and 1.31, so that the
           root moves among the vertical tangents across most of the interval.
-        - The sweep of ``p`` takes steps of 0.05, and the sweep of ``d`` steps of 0.06: at a step of 0.05, the grid
-          point at ``d = 0`` comes out as 2.2e-16. The sweep of ``d`` holds levels
-          at which the root lies next to a large vertical tangent, where the test problem is harder, such as
-          ``d = 0.12``.
+        - Both sweeps take steps of 0.05. The sweep of ``d`` holds levels at which the root lies next to a large
+          vertical tangent, where the test problem is harder, such as ``d = 0.1``.
         """
         return (
             ParamProductGrid(
@@ -84,7 +82,7 @@ class PompeiuFunction(Formula):
                 summary=r"The sweep of $\param{p}$ from 1.1 to 4 at $\param{d} = 0$.",
             ),
             ParamProductGrid(
-                axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.06)),
+                axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.05)),
                 summary=r"The sweep of $\param{d}$ from $-1.2$ to 1.2 at $\param{p} = 2$.",
             ),
         )
