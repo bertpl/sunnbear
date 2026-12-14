@@ -10,7 +10,8 @@ _FORMULA_NUMBER = (2, 12, 2, 1)
 _EXTREMUM_LOCATIONS = (
     c12_special_functions.c02_gamma_function_and_related_functions.f01_gamma_function.EXTREMUM_LOCATIONS
 )
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests look 16 times closer to the root.
+# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
+# distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
@@ -30,8 +31,8 @@ def test_extremum_locations_are_the_zeros_of_the_digamma_function():
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 def test_formula_changes_sign_next_to_its_root(c):
-    """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the sign that
-    it has at the bound on that side.
+    """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
+    at the bound on that side.
 
     Next to a root close to an extremum, the 2 values of ``Gamma`` agree to about ``Gamma''*d^2/2``, so a plain
     difference of the 2 float64 values would be rounding noise on a band around the root.
@@ -44,9 +45,9 @@ def test_formula_changes_sign_next_to_its_root(c):
         n, d, _ = candidate.id.param_values
         root = _EXTREMUM_LOCATIONS[int(n)] + d + c
         distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
-        sign_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
-        assert (candidate.xc_fun(root - distance, c) > 0.0) == sign_at_a, candidate.id
-        assert (candidate.xc_fun(root + distance, c) > 0.0) != sign_at_a, candidate.id
+        is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
+        assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id
+        assert (candidate.xc_fun(root + distance, c) > 0.0) != is_positive_at_a, candidate.id
         assert candidate.xc_fun(root - distance, c) != 0.0, candidate.id
         assert candidate.xc_fun(root + distance, c) != 0.0, candidate.id
 
@@ -56,7 +57,7 @@ def test_formula_agrees_with_mpmath():
     ``Gamma`` at the root, at x-values from the bounds to ``10^-6`` of the interval's width from the root.
 
     The 2nd term is the error of `gamma_function_difference`, which matters only where the root lies close to the
-    extremum, at the bound on the extremum.
+    extremum, at the interval's bound at the extremum.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

@@ -1,4 +1,4 @@
-"""This category holds the gamma function."""
+"""This category holds the gamma function and the functions built from it."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
@@ -12,5 +12,6 @@ class GammaFunctionAndRelatedFunctions(FormulaCategory):
     name = "Gamma function and related functions"
     description = (
         r"The gamma function $\Gamma$, which grows faster than any exponential for a large $\x$, and has a pole at "
-        r"each integer $\x \le 0$, with 1 extremum between each 2 poles that shrinks as fast."
+        r"each integer $\x \le 0$, with 1 extremum between each 2 adjacent poles, whose magnitude shrinks toward "
+        r"$-\infty$ about as fast as $\Gamma$ grows toward $+\infty$."
     )

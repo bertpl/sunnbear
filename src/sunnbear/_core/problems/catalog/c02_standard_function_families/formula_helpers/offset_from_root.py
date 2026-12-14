@@ -1,4 +1,4 @@
-"""This module holds the signed offset of x from a density or CDF formula's root, ``x - c - r``, with full precision."""
+"""This module holds the signed offset of x from a formula's root, ``x - c - r``, with full precision, and its note."""
 
 import numba
 
@@ -18,3 +18,11 @@ def offset_from_root(x: float, c: float, r: float) -> float:
     c_part = s - r
     e = (r - (s - c_part)) + (c - c_part)
     return (x - s) - e
+
+
+def offset_from_root_note(root_latex: str) -> str:
+    """Return the presentation note on how `offset_from_root` computes ``u``, with `root_latex` the root's symbol."""
+    return (
+        rf"$\tmp{{u}}$ is computed from the exact sum of ${root_latex}$ and $\c$, split into its rounded value and its "
+        r"rounding error, so that it is not 0 on several floats of $\x$ around the root."
+    )

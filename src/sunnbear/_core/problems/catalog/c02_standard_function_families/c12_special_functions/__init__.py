@@ -11,10 +11,12 @@ Every formula is ``F(x - c) - F(r)``, with ``F`` the special function at its usu
   locate;
 - ``c`` shifts x, so the root lies at ``x = r + c``.
 
-Next to the root, ``f`` keeps its relative accuracy: the function's module in
-`sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic where its value
-is a sum whose terms cancel, and where ``F(r)`` is close to an extremum or a limit of ``F``, the formula subtracts the
-2 values of ``F`` in a form that does not cancel, which the formula's docstring gives.
+Next to the root, ``f`` keeps its relative accuracy in 2 ways:
+
+- where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
+  `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
+- where ``F(r)`` is close to an extremum or a limit of ``F``, the formula subtracts the 2 values of ``F`` in a form
+  that does not cancel; each formula's docstring gives that form.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.

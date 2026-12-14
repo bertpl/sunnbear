@@ -8,14 +8,17 @@ and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order
 The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
-- the offset of ``x`` from the root, and the map of ``x`` onto the density's axis that stretches ``x`` where a shift
-  would move a support end toward the nearer bound of the interval;
+- the map of ``x`` onto the density's axis that stretches ``x`` where a shift would move a support end toward the
+  nearer bound of the interval, and the offset of ``x`` from the root, which the package re-exports from
+  `formula_helpers`, the code that formulas outside the distributions share too;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the checks of a parameter tuple;
 - the shared parameters and presentation texts.
 
 The mathematics of each distribution lives in `sunnbear._core.utils.math_functions.distributions`.
 """
+
+from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root
 
 from .density_difference import (
     HIGHEST_DENSITY_VALUE,
@@ -25,7 +28,6 @@ from .density_difference import (
 )
 from .half_line_support import HALF_LINE_POSITION_LATEX
 from .interval_around_root import interval_around_root
-from .offset_from_root import offset_from_root
 from .param_tuple_validity import is_distribution_param_tuple_valid
 from .params_and_texts import (
     CDF_DIFFERENCE_NOTE,

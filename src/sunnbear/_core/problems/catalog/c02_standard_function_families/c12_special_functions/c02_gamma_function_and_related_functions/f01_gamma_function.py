@@ -2,8 +2,9 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import (
     offset_from_root,
+    offset_from_root_note,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -43,28 +44,30 @@ _LARGEST_UPPER_BOUND = 171.0
 
 
 class GammaFunction(Formula):
-    """`GammaFunction` is ``Gamma(x - c) - Gamma(e_n + d)``, on an interval with 1 bound on the extremum ``e_n``.
+    """`GammaFunction` is ``Gamma(x - c) - Gamma(e_n + d)``, on an interval that has the extremum ``e_n`` as 1 bound.
 
     The gamma function has a minimum of 0.8856 at ``e_0 = 1.4616`` on ``x > 0``, rises as ``1/x`` toward its pole at 0
-    and faster than any exponential for a large ``x``. On ``x < 0`` it has a pole at each integer, and between the
-    poles at ``-n`` and ``1 - n`` 1 extremum, at ``e_n``, whose magnitude shrinks about as ``1/n!``.
+    and faster than any exponential for a large ``x``. On ``x < 0`` it has a pole at each integer, and 1 extremum
+    ``e_n`` between the poles at ``-n`` and ``1 - n``, whose magnitude shrinks about as ``1/n!``.
 
     - ``n`` picks the extremum ``e_n``, from `EXTREMUM_LOCATIONS`.
     - ``d`` is the root's offset from the extremum, at ``c = 0``, on either side of it. A small ``|d|`` puts the root
       next to the flat extremum, where the root and its mirror image across the extremum come close to a double root.
     - ``width`` is the width of the interval, which runs from the extremum to ``e_n + width`` for ``d > 0``, and to
-      ``e_n - width`` for ``d < 0``. Toward a pole, the function rises as ``1/(x - pole)``; toward a large ``x``, it
-      grows faster than any exponential.
+      ``e_n - width`` for ``d < 0``. A larger ``width`` takes the far bound further toward a pole, where the function
+      rises as ``1/(x - pole)``, or toward a large ``x``, where it grows faster than any exponential.
 
     A tuple is valid only when the interval holds the root and no pole, and its upper bound is at most 171, where
     ``Gamma`` is still finite.
 
     ``c`` shifts x, so the root lies at ``x = e_n + d + c``.
 
-    The formula computes ``Gamma(r + u) - Gamma(r)``, with ``r = e_n + d`` and ``u = x - c - r``, with
-    `gamma_function_difference`, which adds ``r`` and ``u`` and subtracts the 2 values of ``Gamma`` as double-doubles:
-    next to a root close to an extremum, the 2 values nearly cancel. ``u`` comes from `offset_from_root`, so that it is
-    not 0 on several floats of x around the root, as a rounded ``x - c`` would be.
+    The formula computes ``Gamma(r + u) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
+    ``u = x - c - r``; `gamma_function_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``Gamma`` as
+    double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
+
+    ``u`` comes from `offset_from_root`, which keeps ``u`` nonzero on every float of x next to the root; computed as
+    ``(x - c) - r``, ``u`` would be 0 on several of them, because ``x - c`` is rounded first.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2, for the definition, and §5.4(iii) for the minimum on
@@ -94,14 +97,14 @@ class GammaFunction(Formula):
 
         Each recipe sweeps ``|d|`` from 2^-20, where the root lies next to the extremum, up to close to the far bound.
         Below 2^-20, the c-range, about ``±d``, is narrower than validation accepts: a shift by more than ``|d|`` moves
-        the root, or its mirror image across the extremum, onto the bound on the extremum.
+        the root, or its mirror image across the extremum, onto the interval's bound at the extremum.
 
-        - Right of the minimum: ``width`` from 2^-1 to 2^7, so that the interval reaches from close to a parabola to
-          the function's fast growth.
-        - Left of the minimum: ``width`` from 0.2 to 1.4, where the lower bound lies 0.06 from the pole at 0.
+        - Right of the minimum: ``width`` from 2^-1 to 2^7, so that the function on the interval ranges from close to
+          a parabola, at the smallest width, to dominated by its faster-than-exponential growth, at the largest.
+        - Left of the minimum: ``width`` from 0.2 to 1.4; at 1.4, the lower bound lies 0.06 from the pole at 0.
         - The extrema on ``x < 0``: ``n`` at the powers of 2 from 1 to 16, with ``width`` up to 0.5 toward the pole at
-          ``1 - n``, and up to 0.25 toward the pole at ``-n``, which lies closer to the extremum. The function on the
-          interval changes little with ``n`` beyond its scale, about ``1/n!``.
+          ``1 - n``, and up to 0.25 toward the pole at ``-n``, which lies closer to the extremum. Apart from its scale,
+          about ``1/n!``, the function on the interval changes little with ``n``.
         """
         return (
             ParamProductGrid(
@@ -200,7 +203,7 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
             "n",
             latex_symbol="n",
             meaning=(
-                r"The extremum $\xi_{\param{n}}$ of $\Gamma$ on 1 bound of the interval: its minimum on $\x > 0$ for "
+                r"The extremum $\xi_{\param{n}}$ of $\Gamma$ at 1 bound of the interval: its minimum on $\x > 0$ for "
                 r"$\param{n} = 0$, and otherwise its extremum between the poles at $-\param{n}$ and $1 - \param{n}$."
             ),
         ),
@@ -217,16 +220,15 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         r"[\xi_{\param{n}} - \param{width}, \xi_{\param{n}}] & \text{otherwise} \end{cases}"
     )
     summary = (
-        "The gamma function minus a level, with 1 root, on an interval from an extremum of the gamma function toward "
-        "its factorial growth or a pole; next to the flat extremum, the root and its mirror image across it come "
-        "close to a double root."
+        "The gamma function minus a level, with 1 root, on an interval that runs from an extremum of the gamma "
+        "function either toward a large x, where it grows as the factorial, or toward a pole; next to the flat "
+        "extremum, the root and its mirror image across it come close to a double root."
     )
     notes = (
         r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, a zero of the digamma function "
         r"$\psi = \Gamma' / \Gamma$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, "
         r"$\xi_2 = -1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
-        r"$\tmp{u}$ is computed from the exact sum of $\tmp{r}$ and $\c$, split into its rounded value and its "
-        r"rounding error, so that it is not 0 on several floats of $\x$ around the root.",
+        offset_from_root_note(r"\tmp{r}"),
         r"The formula adds $\tmp{r}$ and $\tmp{u}$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
         r"about 75, so that it keeps full precision next to a root close to an extremum.",
     )
