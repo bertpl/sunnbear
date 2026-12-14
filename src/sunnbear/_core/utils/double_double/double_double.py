@@ -5,9 +5,9 @@ from typing import NamedTuple
 
 
 class DoubleDouble(NamedTuple):
-    """A number held as the unevaluated sum ``hi + lo`` of 2 float64 values, with about 106 significant bits.
+    """A `DoubleDouble` is the unevaluated sum ``hi + lo`` of 2 float64 values, with about 106 significant bits.
 
-    Every double-double that a function of this package takes or returns is normalized: ``hi`` is ``hi + lo`` rounded
+    Every double-double argument or result of a function of this package is normalized: ``hi`` is ``hi + lo`` rounded
     to the nearest float64, so ``|lo|`` is at most half an ulp of ``hi``, and ``hi`` alone is the value rounded to
     float64. ``DoubleDouble(x, 0.0)`` is the normalized double-double of a float64 ``x``.
 
@@ -25,7 +25,7 @@ class DoubleDouble(NamedTuple):
     def from_fraction(cls, value: Fraction) -> "DoubleDouble":
         """Return the normalized double-double nearest to `value`, with a relative error of at most about 2^-106.
 
-        This method runs in plain Python only, for constants that a module computes when it is imported.
+        This method runs in plain Python only, for a module's import-time constants.
         """
         hi = float(value)
         return cls(hi, float(value - Fraction(hi)))
