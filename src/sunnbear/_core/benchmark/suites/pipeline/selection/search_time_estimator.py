@@ -67,16 +67,19 @@ class SearchTimeEstimator:
 
         The count is rounded up to `ITERATIONS_SIGNIFICANT_DIGITS` significant digits, and is at least 1, so the
         search's estimated time is at least `target_sec`, and above it by at most 1 % of the time of its iterations,
-        or by less than 1 iteration for a count below 1,000.
+        or by less than the time of 1 iteration for a count below 1,000.
         """
         constants = self._get_constants(suite_size)
         exact_iterations = (target_sec - constants.setup_sec) / constants.sec_per_worker_iteration
         if exact_iterations <= 1:
             return 1
         else:
-            step = 10 ** max(0, math.floor(math.log10(exact_iterations)) + 1 - ITERATIONS_SIGNIFICANT_DIGITS)
-            # The tolerance keeps a count that is whole up to rounding error, such as 499.99999999999994, at its value.
-            return step * math.ceil(exact_iterations / step - 1e-9)
+            # `rounding_step` is the place value of the last kept significant digit, and at least 1, so a count with
+            # fewer digits is rounded up to a whole number.
+            rounding_step = 10 ** max(0, math.floor(math.log10(exact_iterations)) + 1 - ITERATIONS_SIGNIFICANT_DIGITS)
+            # The tolerance keeps a count that is a multiple of `rounding_step` up to rounding error, such as
+            # 499.99999999999994, at that multiple, not 1 step above it.
+            return rounding_step * math.ceil(exact_iterations / rounding_step - 1e-9)
 
     def compute_iterations_per_worker_per_candidate(
         self, n_candidates_by_suite_size: Mapping[int, int], *, target_sec: float

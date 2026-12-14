@@ -299,8 +299,10 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
 
 def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     """Among 20,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
-    their minimum search time, and the search of the largest suite gets the rest, each up to 1 % more, because the
-    iterations are rounded up to 3 significant digits.
+    their minimum search time, and the search of the largest suite gets the rest.
+
+    Each of the 3 searches may take up to 1 % more than its share, because its iterations per worker are rounded up to
+    3 significant digits.
 
     If each search's iterations per worker were proportional to its number of candidates, those 2 searches would get
     less than 1 % each under the example constants, which the test sets so that it does not depend on the measured
