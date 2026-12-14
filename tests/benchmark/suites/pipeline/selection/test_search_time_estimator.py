@@ -14,8 +14,8 @@ _SEARCH_TIME_ESTIMATOR = SearchTimeEstimator(
 
 
 def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterations():
-    """The search of the suite of 128, at 500 iterations per worker, takes its setup time of 0.5 s plus 500 times its
-    0.2 ms per worker iteration."""
+    """The search that selects the suite of 128 test problems, at 500 iterations per worker, takes its setup time of
+    0.5 s plus 500 times its 0.2 ms per worker iteration."""
     # --- act --------------------------
     search_sec = _SEARCH_TIME_ESTIMATOR.estimate_search_sec(128, iterations_per_worker=500)
 
@@ -36,9 +36,9 @@ def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterat
 def test_the_iterations_per_worker_take_what_remains_of_a_target_time_after_the_setup_time(
     target_sec, iterations_per_worker_expected
 ):
-    """For the search of the suite of 128, with a setup time of 0.5 s and 0.2 ms per worker iteration, the iterations
-    per worker take the part of a target time that remains after the setup time, rounded to the nearest whole number,
-    and are at least 1."""
+    """For the search that selects the suite of 128 test problems, with a setup time of 0.5 s and 0.2 ms per worker
+    iteration, the iterations per worker take the part of a target time that remains after the setup time, rounded to
+    the nearest whole number, and are at least 1."""
     # --- act --------------------------
     iterations_per_worker = _SEARCH_TIME_ESTIMATOR.compute_iterations_per_worker(128, target_sec=target_sec)
 

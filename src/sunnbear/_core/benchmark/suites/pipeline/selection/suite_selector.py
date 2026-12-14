@@ -83,7 +83,8 @@ class SuiteSelector(ABC):
             does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
             the a-series' largest searches, although each worker runs slower.
         search_time_estimator: The estimator of the time of the series' searches, with constants measured for each
-            suite size of the series, which hold only for `n_search_workers`.
+            suite size of the series; the constants hold only for `n_search_workers` and the max-div version that
+            they were measured with.
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
     """
@@ -319,14 +320,6 @@ class SuiteSelector(ABC):
             size: search_time_estimator.compute_iterations_per_worker(size, target_sec=target_sec_by_suite_size[size])
             for size in n_candidates_by_suite_size
         }
-
-    @classmethod
-    def estimate_series_sec(cls, *, iterations_per_worker_by_suite_size: Mapping[int, int]) -> float:
-        """Return the estimated seconds of the searches of `iterations_per_worker_by_suite_size`, 1 per suite size."""
-        return sum(
-            cls.search_time_estimator.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
-            for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
-        )
 
     # --------------------------------------------------------------------------
     #  Helpers

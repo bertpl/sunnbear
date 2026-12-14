@@ -292,8 +292,9 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
     )
 
     # --- assert -----------------------
-    modeled_sec = selector_cls.estimate_series_sec(
-        iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size
+    modeled_sec = sum(
+        selector_cls.search_time_estimator.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
+        for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
     )
     assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
 

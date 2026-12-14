@@ -84,8 +84,8 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # The estimator's constants were measured at this `n_search_workers` and with max-div 0.23.0, so a change to either
-    # needs new constants.
+    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, so a
+    # change to either needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
