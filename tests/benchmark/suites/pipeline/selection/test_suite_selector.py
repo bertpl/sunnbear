@@ -292,10 +292,7 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
     )
 
     # --- assert -----------------------
-    modeled_sec = sum(
-        selector_cls.search_time_estimator.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
-        for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
-    )
+    modeled_sec = selector_cls.search_time_estimator.estimate_searches_sec(iterations_per_worker_by_suite_size)
     assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
 
 
@@ -335,7 +332,7 @@ def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():
         assert {"n_search_workers", "search_time_estimator"} <= vars(selector_cls).keys()
 
 
-def test_each_selector_class_s_time_estimator_has_constants_for_exactly_its_series_suite_sizes():
+def test_each_selector_class_s_search_time_estimator_has_constants_for_exactly_its_series_suite_sizes():
     """Each selector class's `SearchTimeEstimator` holds constants for every suite size of its series, and for no
     other size, so that a change to a series' sizes fails this test, not a run."""
     # --- act / assert -----------------

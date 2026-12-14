@@ -19,8 +19,8 @@ A search is reproducible, because:
 A series' budget is a number of hours. `SuiteSelector.compute_iterations_per_worker_by_suite_size` turns it into the
 iterations per worker of each search, with the selector class's `SearchTimeEstimator`.
 
-The estimator's constants are fixed in the code, so the iterations per worker depend only on the hours and on the
-suite size and number of candidates of each search, never on the machine.
+The estimator's constants are fixed in the code, so the iterations per worker depend only on the hours, and on each
+search's suite size and number of candidates, never on the machine.
 
 Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
 number of rows grows only with the logarithm of the search's duration.
@@ -83,8 +83,8 @@ class SuiteSelector(ABC):
             does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
             the a-series' largest searches, although each worker runs slower.
         search_time_estimator: The estimator of the time of the series' searches, with constants measured for each
-            suite size of the series; the constants hold only for `n_search_workers` and the max-div version that
-            they were measured with.
+            suite size of the series; the constants hold only under the conditions that `SearchTimeEstimator` lists,
+            among them this class's `n_search_workers`.
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
     """

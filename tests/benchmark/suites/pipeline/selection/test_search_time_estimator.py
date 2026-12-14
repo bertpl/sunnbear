@@ -47,9 +47,13 @@ def test_the_iterations_per_worker_take_what_remains_of_a_target_time_after_the_
 
 
 def test_the_iterations_per_worker_per_candidate_make_several_searches_take_a_target_time():
-    """The searches of the suites of 128 and 64, among 256 and 128 candidates, take 0.5 s and 0.25 s of setup, plus
-    0.0512 s and 0.0128 s, respectively, for each iteration per worker per candidate, so a target of 1.006 s gives 4
-    iterations per worker per candidate."""
+    """The searches of the suites of 128 and 64 test problems run among 256 and 128 candidates.
+
+    - The search of the suite of 128 takes 0.5 s of setup, plus 0.0512 s for each iteration per worker per candidate.
+    - The search of the suite of 64 takes 0.25 s of setup, plus 0.0128 s for each iteration per worker per candidate.
+
+    A target of 1.006 s therefore gives 4 iterations per worker per candidate.
+    """
     # --- act --------------------------
     iterations_per_worker_per_candidate = _SEARCH_TIME_ESTIMATOR.compute_iterations_per_worker_per_candidate(
         {128: 256, 64: 128}, target_sec=1.006

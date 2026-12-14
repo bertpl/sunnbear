@@ -23,10 +23,11 @@ class SearchTimeEstimator:
 
     - for the selector class's `n_search_workers`;
     - on the maintainer's machine;
-    - with the max-div version that they were measured with;
-    - for the pool on which they were measured. For every search but the largest, that pool is the members of the
-      next larger suite, so its size is fixed; the largest search's pool is the series' candidates, whose number grows
-      with the catalog, so its constants need remeasuring as the catalog grows.
+    - with the max-div version of their measurement;
+    - for the pool of their measurement. For every search but the largest, that pool is the members of the next
+      larger suite, so its size is fixed; the pool of the search that selects the largest suite is the series'
+      candidates, whose number grows with the catalog, so that search's constants need remeasuring as the catalog
+      grows.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
 
@@ -38,12 +39,20 @@ class SearchTimeEstimator:
     constants_by_suite_size: Mapping[int, "SearchTimeConstants"]
 
     def estimate_search_sec(self, suite_size: int, *, iterations_per_worker: float) -> float:
-        """Return the estimated seconds of the search that selects a suite of `suite_size`, at `iterations_per_worker`.
-
-        `suite_size` counts the test problems of the suite that the search selects.
-        """
+        """Estimate the seconds of the search that selects a suite of `suite_size`, at `iterations_per_worker`."""
         constants = self._get_constants(suite_size)
         return constants.setup_sec + iterations_per_worker * constants.sec_per_worker_iteration
+
+    def estimate_searches_sec(self, iterations_per_worker_by_suite_size: Mapping[int, int]) -> float:
+        """Return the estimated seconds of the searches that select the suites of each size, in all.
+
+        `iterations_per_worker_by_suite_size` keys each search's iterations per worker by the size of the suite that it
+        selects.
+        """
+        return sum(
+            self.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
+            for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
+        )
 
     def compute_iterations_per_worker(self, suite_size: int, *, target_sec: float) -> int:
         """Return the iterations per worker that make the search that selects a suite of `suite_size` take `target_sec`.
@@ -65,8 +74,10 @@ class SearchTimeEstimator:
 
         `n_candidates_by_suite_size` keys each search by the size of the suite that it selects. Each search's
         iterations per worker are the returned rate times its number of candidates, and each search also takes its
-        setup time. The rate is not rounded, and it is 0 or negative when `target_sec` does not exceed the setup times
-        of all searches.
+        setup time.
+
+        The rate is not rounded, and it is 0 or negative when `target_sec` does not exceed the setup times of all
+        searches.
         """
         total_setup_sec = sum(self._get_constants(size).setup_sec for size in n_candidates_by_suite_size)
         total_iterations_sec_at_1_iteration_per_worker_per_candidate = sum(
@@ -98,8 +109,8 @@ class SearchTimeConstants:
 
     Attributes:
         setup_sec: The part of the search's time that does not grow with its iterations, in seconds: mostly max-div
-            starting its worker processes and building the distances of the search's pool. It is the intercept of a
-            line through the measured times of 2 searches, not a measured time, because no search runs 0 iterations.
+            starting its worker processes and building the distances of the search's pool. It is the intercept of the
+            fit, not a measured time, because no search runs 0 iterations.
         sec_per_worker_iteration: The wall-clock time of 1 iteration of each worker, in seconds. The workers run in
             parallel, so the search's time grows with the iterations per worker, not with their total over all
             workers.
