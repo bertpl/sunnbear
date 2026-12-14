@@ -1,0 +1,183 @@
+import math
+import random
+from fractions import Fraction
+
+import mpmath
+import pytest
+
+from sunnbear._core.utils.double_double import DoubleDouble, dd_exp, dd_log, dd_sin_pi, dd_sqrt
+
+from .helpers import MPMATH_DIGITS, error_in_ulps, random_double_double, to_mpmath
+
+_N_RANDOM_ARGUMENTS = 1000
+
+
+def _near(rng: random.Random, center: Fraction, largest_power_of_distance: int) -> DoubleDouble:
+    """Return the double-double nearest to `center` plus a random distance from 2^-largest_power_of_distance to 1/2."""
+    distance = Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -rng.randint(1, largest_power_of_distance)
+    return DoubleDouble.from_fraction(center + distance)
+
+
+def _positive_double_double(rng: random.Random, smallest_exponent: int, largest_exponent: int) -> DoubleDouble:
+    """Return a random positive double-double whose ``hi`` has an exponent in the given range."""
+    x = random_double_double(rng, smallest_exponent, largest_exponent)
+    if x.hi < 0.0:
+        return DoubleDouble(-x.hi, -x.lo)
+    else:
+        return x
+
+
+# Each entry draws random arguments from 1 range of a function, where the function keeps a relative error of a few
+# times 2^-106: below about 2^-969, values lose digits in their lo parts.
+_RANDOM_ARGUMENT_DRAWS = {
+    "sqrt over the whole range": lambda rng: _positive_double_double(rng, -960, 1000),
+    "exp over its normal range": lambda rng: DoubleDouble.from_fraction(
+        Fraction(rng.uniform(-670.0, 709.78)) + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -60
+    ),
+    "exp next to 0": lambda rng: random_double_double(rng, -60, -1),
+    "log over the whole range": lambda rng: _positive_double_double(rng, -1000, 1000),
+    "log next to 1": lambda rng: _near(rng, Fraction(1), 100),
+    "sin_pi up to 2^40": lambda rng: random_double_double(rng, -20, 40),
+    "sin_pi next to integers": lambda rng: _near(rng, Fraction(rng.randint(-1000, 1000)), 60),
+    "sin_pi next to half-integers": lambda rng: _near(rng, Fraction(1, 2) + rng.randint(-1000, 1000), 60),
+}
+
+
+@pytest.mark.parametrize(
+    "function, mpmath_function, draw_name, largest_ulps",
+    [
+        (dd_sqrt, mpmath.sqrt, "sqrt over the whole range", 3.0),
+        (dd_exp, mpmath.exp, "exp over its normal range", 3.0),
+        (dd_exp, mpmath.exp, "exp next to 0", 3.0),
+        (dd_log, mpmath.log, "log over the whole range", 4.0),
+        (dd_log, mpmath.log, "log next to 1", 6.0),
+        (dd_sin_pi, mpmath.sinpi, "sin_pi up to 2^40", 5.0),
+        (dd_sin_pi, mpmath.sinpi, "sin_pi next to integers", 5.0),
+        (dd_sin_pi, mpmath.sinpi, "sin_pi next to half-integers", 5.0),
+    ],
+)
+def test_function_agrees_with_mpmath(function, mpmath_function, draw_name, largest_ulps):
+    """Each function is within its bound of mpmath's value, in ulps of a 106-bit significand, on random arguments."""
+    rng = random.Random(draw_name)
+    for _ in range(_N_RANDOM_ARGUMENTS):
+        # --- arrange ----------------------
+        x = _RANDOM_ARGUMENT_DRAWS[draw_name](rng)
+        with mpmath.workdps(MPMATH_DIGITS):
+            exact = mpmath_function(to_mpmath(x))
+
+        # --- act --------------------------
+        result = function(x)
+
+        # --- assert -----------------------
+        assert error_in_ulps(result, exact) <= largest_ulps
+
+
+@pytest.mark.parametrize(
+    "x, expected",
+    [
+        (DoubleDouble(3.0, 0.0), 0.0),
+        (DoubleDouble(-7.0, 0.0), 0.0),
+        (DoubleDouble(2.0**60, 4.0), 0.0),
+        (DoubleDouble(1.5 * 2.0**1000, 2.0**940), 0.0),
+        (DoubleDouble(0.5, 0.0), 1.0),
+        (DoubleDouble(-0.5, 0.0), -1.0),
+        (DoubleDouble(1.5, 0.0), -1.0),
+        (DoubleDouble(2.5, 0.0), 1.0),
+        (DoubleDouble(2.0**60, 3.5), -1.0),
+        (DoubleDouble(2.0**60 + 2.0**8, -1.5), 1.0),
+    ],
+)
+def test_sin_pi_is_exact_at_integers_and_half_integers(x, expected):
+    """`dd_sin_pi` is 0 at every integer and 1 or -1 at every half-integer, also where ``lo`` holds the fraction."""
+    # --- act --------------------------
+    result = dd_sin_pi(x)
+
+    # --- assert -----------------------
+    assert result == DoubleDouble(expected, 0.0)
+
+
+@pytest.mark.parametrize(
+    "x",
+    [
+        DoubleDouble(2.0**60, 0.25),
+        DoubleDouble(2.0**53, -0.75),
+        DoubleDouble(1e17, 0.0001),
+        DoubleDouble(0.49999999999999994, 0.0),
+        DoubleDouble(-0.49999999999999994, -(2.0**-110)),
+        DoubleDouble(1.0 - 2.0**-53, 0.0),
+    ],
+)
+def test_sin_pi_reduces_large_and_borderline_arguments(x):
+    """`dd_sin_pi` stays within 5 ulps where ``lo`` adds a fraction to an integer ``hi``, and next to 1/2."""
+    # --- arrange ----------------------
+    with mpmath.workdps(MPMATH_DIGITS):
+        exact = mpmath.sinpi(to_mpmath(x))
+
+    # --- act --------------------------
+    result = dd_sin_pi(x)
+
+    # --- assert -----------------------
+    assert error_in_ulps(result, exact) <= 5.0
+
+
+@pytest.mark.parametrize("x", [709.78, -669.0, 1e-300, -1e-300, 0.0])
+def test_exp_at_borderline_arguments(x):
+    """`dd_exp` stays within 3 ulps next to the largest float64 result and next to 0."""
+    # --- arrange ----------------------
+    with mpmath.workdps(MPMATH_DIGITS):
+        exact = mpmath.exp(x)
+
+    # --- act --------------------------
+    result = dd_exp(DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
+    assert error_in_ulps(result, exact) <= 3.0
+
+
+@pytest.mark.parametrize("x", [-700.0, -720.0, -740.0, -745.1])
+def test_exp_of_a_subnormal_result(x):
+    """`dd_exp`'s ``hi`` is within 1 ulp of the result where that result is subnormal or close to it."""
+    # --- arrange ----------------------
+    with mpmath.workdps(MPMATH_DIGITS):
+        exact = mpmath.exp(x)
+
+    # --- act --------------------------
+    result = dd_exp(DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
+    with mpmath.workdps(MPMATH_DIGITS):
+        assert abs(mpmath.mpf(result.hi) - exact) <= max(mpmath.mpf(5e-324), abs(exact) * 2.0**-52)
+
+
+@pytest.mark.parametrize(
+    "function, x, expected",
+    [
+        (dd_sqrt, 0.0, 0.0),
+        (dd_sqrt, math.inf, math.inf),
+        (dd_sqrt, -1.0, math.nan),
+        (dd_sqrt, math.nan, math.nan),
+        (dd_exp, 709.8, math.inf),
+        (dd_exp, math.inf, math.inf),
+        (dd_exp, -745.3, 0.0),
+        (dd_exp, -math.inf, 0.0),
+        (dd_exp, math.nan, math.nan),
+        (dd_log, 0.0, -math.inf),
+        (dd_log, math.inf, math.inf),
+        (dd_log, -1.0, math.nan),
+        (dd_log, math.nan, math.nan),
+        (dd_sin_pi, math.inf, math.nan),
+        (dd_sin_pi, -math.inf, math.nan),
+        (dd_sin_pi, math.nan, math.nan),
+    ],
+)
+def test_function_at_the_edges_of_its_domain(function, x, expected):
+    """Each function returns its limit at 0 and at infinity, and NaN outside its domain; ``lo`` is then 0 or NaN."""
+    # --- act --------------------------
+    result = function(DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
+    if math.isnan(expected):
+        assert math.isnan(result.hi)
+        assert math.isnan(result.lo)
+    else:
+        assert result == DoubleDouble(expected, 0.0)
