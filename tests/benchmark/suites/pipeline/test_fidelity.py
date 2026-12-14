@@ -1,5 +1,5 @@
-"""`PipelineFidelity` lists `HIGH`, `MEDIUM` and `LOW`, each with no more work than the member listed before it, in
-each of its settings, and each gives hours to every built-in series."""
+"""`PipelineFidelity` lists `HIGH`, `MEDIUM` and `LOW`; no setting of a member is higher than the same setting of the
+member listed before it, and each member gives hours to every built-in series."""
 
 from itertools import pairwise
 

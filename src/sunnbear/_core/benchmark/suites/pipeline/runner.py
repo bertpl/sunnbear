@@ -29,9 +29,6 @@ from .fidelity import PipelineFidelity
 from .stages import CandidateGenerationStage, CandidateValidationStage, CharacterizationStage, SuiteSelectionStage
 from .state import BenchmarkSuitesBuildDetails, PipelineState
 
-# A run with a draft selection divides the fidelity's hours of suite selection of every series by this factor.
-_DRAFT_SELECTION_HOURS_DIVISOR = 10
-
 
 # ==================================================================================================
 #  run_pipeline
@@ -59,7 +56,8 @@ def run_pipeline(
         fidelity: The `PipelineFidelity`, whose attributes set how much work the stages do.
         use_draft_selection: Whether suite selection gets a tenth of `fidelity`'s hours for each series, for a run
             whose benchmark suites are not used, such as a run that only checks the features and validation results of
-            new formulas. `SearchTimeEstimator` still gives each search at least 1 iteration per worker.
+            new formulas. `SearchTimeEstimator` still gives each of suite selection's max-div searches at least 1
+            iteration per worker.
         on_stage_finished: Called with each stage's manifest as soon as the stage finishes, as `run_stages` describes.
 
     Returns:
@@ -72,10 +70,7 @@ def run_pipeline(
             - `n_workers` is below 1, or above 1 while a formula is defined in an interactive session.
     """
     if use_draft_selection:
-        selection_hours_per_series_id = {
-            series_id: hours / _DRAFT_SELECTION_HOURS_DIVISOR
-            for series_id, hours in fidelity.selection_hours_per_series_id.items()
-        }
+        selection_hours_per_series_id = fidelity.draft_selection_hours_per_series_id
     else:
         selection_hours_per_series_id = fidelity.selection_hours_per_series_id
     stages = [

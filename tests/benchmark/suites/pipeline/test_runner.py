@@ -65,8 +65,8 @@ def test_a_draft_selection_divides_every_series_hours_by_10(
 ):
     """Suite selection gets the fidelity's hours of each series, divided by 10 with a draft selection."""
     # --- arrange ----------------------
-    # The test replaces `run_stages` by one that only records the stages it receives, because the hours are all that it
-    # checks, and a run of the stages takes long.
+    # The test replaces `run_stages` by a function that only records the stages that it receives, because the test
+    # checks only the hours, and a run of the stages takes long.
     received_stages = []
 
     def record_stages(_workspace, stages, **_kwargs) -> PipelineRunResult:
