@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import compute_c_values_of_mc_tuples
+from sunnbear._core.benchmark.protocol import compute_c_values_of_mc_tuples, compute_xtols_of_mc_tuples
 from sunnbear._core.function_curve import describe_function_curve
 from sunnbear._core.inspection import FormulaInspection, TestProblemInspection
 from sunnbear._core.problems.core import CRange
@@ -40,6 +40,12 @@ def test_inspection_gives_the_c_values_of_the_benchmark_protocol(inspection):
     """The values of ``c`` of the Monte Carlo tuples are those that the benchmark protocol computes."""
     # --- act / assert -----------------
     np.testing.assert_array_equal(inspection.c_values_of_mc_tuples, compute_c_values_of_mc_tuples(inspection.problem))
+
+
+def test_inspection_gives_the_xtols_of_the_benchmark_protocol(inspection):
+    """The values of `xtol` of the Monte Carlo tuples are those that the benchmark protocol computes."""
+    # --- act / assert -----------------
+    np.testing.assert_array_equal(inspection.xtols_of_mc_tuples, compute_xtols_of_mc_tuples(inspection.problem))
 
 
 @pytest.mark.parametrize("c_and_mc_tuple_index", [{"c": 0.25}, {"mc_tuple_index": 3}])

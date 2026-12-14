@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `xtols_of_mc_tuples` to `TestProblemInspection`, which returns a benchmark run's `xtol` for each tuple of the shipped Monte Carlo tuple set
+
 ### Changed
 
 ### Deprecated
