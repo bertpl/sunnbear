@@ -31,8 +31,8 @@ class PipelineFidelity(Enum):
     Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
     `SuiteSelector` turns its series' hours into iteration counts.
 
-    A run with a draft selection, which `run_pipeline` takes as `use_draft_selection`, gives each series a tenth of
-    these hours, as `draft_selection_hours_per_series_id`.
+    `run_pipeline` with `use_draft_selection` gives each series fewer hours of suite selection: those of
+    `draft_selection_hours_per_series_id`.
 
     The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first: no
     characterization setting of a member, and no series' hours of suite selection, is higher than the same value of the
@@ -87,7 +87,10 @@ class PipelineFidelity(Enum):
 
     @property
     def draft_selection_hours_per_series_id(self) -> Mapping[str, float]:
-        """Return each series' hours of suite selection for a run with a draft selection: a tenth of its hours."""
+        """Return each series' hours of suite selection for a run with a draft selection.
+
+        Each is a tenth of the series' hours in `selection_hours_per_series_id`.
+        """
         return {
             series_id: hours / _DRAFT_SELECTION_HOURS_DIVISOR
             for series_id, hours in self.selection_hours_per_series_id.items()
@@ -102,8 +105,8 @@ class PipelineFidelity(Enum):
     def add_cli_arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Add the ``--fidelity`` argument and the ``--draft-selection`` flag to `parser`.
 
-        `from_cli_name` turns the value of ``--fidelity`` into a fidelity, and the flag is parsed as
-        ``use_draft_selection``, the argument of `run_pipeline`.
+        `from_cli_name` turns the value of ``--fidelity`` into a fidelity, and the value of ``--draft-selection`` is
+        stored as ``use_draft_selection``, to be passed to the `run_pipeline` argument of that name.
         """
         parser.add_argument(
             "--fidelity",

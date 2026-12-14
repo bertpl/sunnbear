@@ -16,8 +16,8 @@ then commits the artifact's manifest. The script:
   estimated remaining time and, for suite selection, the timing of each finished search;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
-- saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built,
-  including the fidelity and whether the selection was a draft, and from which `mc_tuples` artifact;
+- saves the build details through `ArtifactStore`, which records in the artifact's manifest from which `mc_tuples`
+  artifact and how they were built, including the fidelity and whether the selection was a draft;
 - publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
 
 Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical
