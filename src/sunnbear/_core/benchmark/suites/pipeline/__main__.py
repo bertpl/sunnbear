@@ -12,7 +12,9 @@ The command also takes these optional flags:
 
 - ``--n-workers`` sets the number of worker processes that the stages share;
 - ``--fidelity`` sets the `PipelineFidelity`, by the member's name in lower case; the default is ``low``, the fidelity
-  for a quick rerun.
+  for a quick rerun;
+- ``--draft-selection`` gives suite selection a tenth of the fidelity's hours, for a run whose benchmark suites are not
+  used, as `run_pipeline` describes for `use_draft_selection`.
 
 As each stage finishes, the command prints 1 line for it: the number of candidates that it received and kept, and its
 run time.
@@ -54,6 +56,12 @@ def main() -> None:
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
     PipelineFidelity.add_cli_argument(parser)
+    parser.add_argument(
+        "--draft-selection",
+        action="store_true",
+        dest="use_draft_selection",
+        help="give suite selection a tenth of the fidelity's hours",
+    )
     args = parser.parse_args()
 
     result = run_pipeline(
@@ -61,6 +69,7 @@ def main() -> None:
         formulas=FormulaRegistry.formulas(),
         n_workers=args.n_workers,
         fidelity=PipelineFidelity.from_cli_name(args.fidelity),
+        use_draft_selection=args.use_draft_selection,
         on_stage_finished=print_stage_line,
     )
     print_rejection_summaries(result.build_details)

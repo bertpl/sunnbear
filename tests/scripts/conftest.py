@@ -1,4 +1,5 @@
-"""The fixtures give the tests the modules of `scripts/literature_test_problems/` and `scripts/release.py`."""
+"""The fixtures give the tests the modules of `scripts/literature_test_problems/`, `scripts/release.py` and
+`scripts/generate_benchmark_suites_build_details.py`."""
 
 import importlib
 import importlib.util
@@ -10,6 +11,7 @@ import pytest
 
 _PACKAGE_DIR = Path(__file__).resolve().parents[2] / "scripts" / "literature_test_problems"
 _RELEASE_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "release.py"
+_BUILD_DETAILS_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "generate_benchmark_suites_build_details.py"
 
 
 @pytest.fixture(scope="session")
@@ -42,5 +44,15 @@ def release() -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     # `dataclasses` looks the module up in `sys.modules` while the script's dataclass is defined.
     sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="session")
+def build_details_script() -> ModuleType:
+    """Return `scripts/generate_benchmark_suites_build_details.py`, imported by path: the script is not part of the
+    package."""
+    spec = importlib.util.spec_from_file_location("build_details_script", _BUILD_DETAILS_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

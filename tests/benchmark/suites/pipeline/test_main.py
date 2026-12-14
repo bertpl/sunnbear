@@ -3,6 +3,7 @@
 - it writes into the ``--workspace`` directory with ``--n-workers`` workers, at the fidelity of ``--fidelity``;
 - it prints each stage's counts of candidates, the rejections per formula, and the stage that stops the run;
 - it exits normally when no stage stops it;
+- it passes ``--draft-selection`` on to `run_pipeline`;
 - it refuses to run without a workspace.
 """
 
@@ -94,6 +95,30 @@ def test_the_command_exits_normally_when_no_stage_stops_the_run(tmp_path, monkey
 
     # --- assert -----------------------
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "draft_selection_args, use_draft_selection", [([], False), (["--draft-selection"], True)], ids=["full", "draft"]
+)
+def test_the_command_passes_the_draft_selection_on(
+    tmp_path, monkeypatch, draft_selection_args: list[str], use_draft_selection: bool
+):
+    """The command passes ``use_draft_selection=True`` to `run_pipeline` with ``--draft-selection``, and ``False``
+    without it."""
+    # --- arrange ----------------------
+    received_kwargs = {}
+
+    def record_kwargs(**kwargs) -> PipelineRunResult:
+        received_kwargs.update(kwargs)
+        return PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details())
+
+    monkeypatch.setattr(runner, "run_pipeline", record_kwargs)
+
+    # --- act --------------------------
+    _run_pipeline_command(monkeypatch, ["--workspace", str(tmp_path), *draft_selection_args])
+
+    # --- assert -----------------------
+    assert received_kwargs["use_draft_selection"] is use_draft_selection
 
 
 def test_the_command_requires_a_workspace(monkeypatch, capsys):

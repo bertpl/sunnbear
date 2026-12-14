@@ -6,7 +6,8 @@ then commits the artifact's manifest. The script:
 
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
-  builds are not shipped yet; a run at a higher fidelity takes several times longer;
+  builds are not shipped yet; a run at a higher fidelity takes several times longer. With ``--draft-selection``, suite
+  selection gets a tenth of the fidelity's hours, for a run whose benchmark suites are not used;
 - makes stdout line-buffered, so that a redirected log shows each line as it is printed, including the progress rows
   of suite selection's max-div searches;
 - prints the same lines as `__main__` of the pipeline package: 1 line per stage as the stage finishes and, after the
@@ -14,8 +15,8 @@ then commits the artifact's manifest. The script:
   estimated remaining time and, for suite selection, the timing of each finished search;
 - stops with status 1, without saving, when a stage stops the run, because the build details of a stopped run hold no
   benchmark suites;
-- saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built and
-  from which `mc_tuples` artifact;
+- saves the build details through `ArtifactStore`, which records in the artifact's manifest how they were built, the
+  fidelity and the draft selection among them, and from which `mc_tuples` artifact;
 - publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
 
 Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical
@@ -23,6 +24,7 @@ CPU:
 
     make benchmark-suites-build-details
     make benchmark-suites-build-details FIDELITY=high
+    make benchmark-suites-build-details DRAFT_SELECTION=1
     make benchmark-suites-build-details N_WORKERS=<number of workers>
 """
 
@@ -53,6 +55,12 @@ def main() -> None:
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
     PipelineFidelity.add_cli_argument(parser)
     parser.add_argument(
+        "--draft-selection",
+        action="store_true",
+        dest="use_draft_selection",
+        help="give suite selection a tenth of the fidelity's hours",
+    )
+    parser.add_argument(
         "--no-publish",
         action="store_true",
         dest="is_publish_skipped",
@@ -67,6 +75,7 @@ def main() -> None:
         formulas=FormulaRegistry.formulas(),
         n_workers=args.n_workers,
         fidelity=fidelity,
+        use_draft_selection=args.use_draft_selection,
         on_stage_finished=print_stage_line,
     )
     print_rejection_summaries(result.build_details)
@@ -82,7 +91,11 @@ def main() -> None:
         input_artifact_hashes={MCTuplesDeclaration.name: ArtifactStore.load_manifest(MCTuplesDeclaration).content_hash},
         generated_by={
             "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline",
-            "arguments": {"fidelity": fidelity.name, "n_workers": args.n_workers},
+            "arguments": {
+                "fidelity": fidelity.name,
+                "use_draft_selection": args.use_draft_selection,
+                "n_workers": args.n_workers,
+            },
         },
     )
     print(f"Saved {manifest.short_identity}.")

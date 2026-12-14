@@ -11,13 +11,6 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SER
 from .diversity_features import CharacterizationSettings
 from .snuffled_analysis import SnuffledAnalysisBudget
 
-# `HIGH_DRAFT` characterizes as `HIGH` does, so both members share these settings.
-_HIGH_CHARACTERIZATION_SETTINGS = CharacterizationSettings(
-    solver_mc_size=MCTuplesSize.SIZE_1024,
-    snuffled_mc_size=MCTuplesSize.SIZE_64,
-    snuffled_budget=SnuffledAnalysisBudget.HIGH,
-)
-
 
 # ==================================================================================================
 #  PipelineFidelity
@@ -28,20 +21,18 @@ class PipelineFidelity(Enum):
     Each member serves 1 kind of run:
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
-    - `HIGH_DRAFT` uses `HIGH`'s characterization settings and 1/12 of `HIGH`'s hours of suite selection, so that a run
-      of about half a day gives the same feature vectors as a `HIGH` run, but no final benchmark suites;
     - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves and snuffled analyses per candidate
       and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
     Characterization's settings are calibrated for the time of a run over a catalog of about 100k valid test problems.
     Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
-    `SuiteSelector` turns its series' hours into iteration counts.
+    `SuiteSelector` turns its series' hours into iteration counts. A run with a draft selection, which `run_pipeline`
+    takes as `use_draft_selection`, gives each series a tenth of these hours.
 
-    The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first.
-    Characterization takes most of a run's time, so no characterization setting of a member is higher than the same
-    setting of the member listed before it. Between 2 members with the same characterization settings, the one with
-    more hours of suite selection comes first; otherwise, the hours follow no such order.
+    The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first: no
+    setting of a member is higher than the same setting of the member listed before it, for the characterization
+    settings and the hours of suite selection alike.
 
     Each member sets the work of a whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the
     same name.
@@ -59,12 +50,12 @@ class PipelineFidelity(Enum):
     """
 
     HIGH = (
-        _HIGH_CHARACTERIZATION_SETTINGS,
+        CharacterizationSettings(
+            solver_mc_size=MCTuplesSize.SIZE_1024,
+            snuffled_mc_size=MCTuplesSize.SIZE_64,
+            snuffled_budget=SnuffledAnalysisBudget.HIGH,
+        ),
         MappingProxyType({SB_A_SERIES.series_id: 6.0, SB_B_SERIES.series_id: 6.0, PUB_SERIES.series_id: 0.6}),
-    )
-    HIGH_DRAFT = (
-        _HIGH_CHARACTERIZATION_SETTINGS,
-        MappingProxyType({SB_A_SERIES.series_id: 0.5, SB_B_SERIES.series_id: 0.5, PUB_SERIES.series_id: 0.05}),
     )
     MEDIUM = (
         CharacterizationSettings(

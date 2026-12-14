@@ -29,6 +29,9 @@ from .fidelity import PipelineFidelity
 from .stages import CandidateGenerationStage, CandidateValidationStage, CharacterizationStage, SuiteSelectionStage
 from .state import BenchmarkSuitesBuildDetails, PipelineState
 
+# A run with a draft selection divides the fidelity's hours of suite selection of every series by this factor.
+_DRAFT_SELECTION_HOURS_DIVISOR = 10
+
 
 # ==================================================================================================
 #  run_pipeline
@@ -39,6 +42,7 @@ def run_pipeline(
     formulas: Sequence[Formula],
     n_workers: int | None = None,
     fidelity: PipelineFidelity,
+    use_draft_selection: bool = False,
     on_stage_finished: Callable[[PipelineStageManifest], None] | None = None,
 ) -> "PipelineRunResult":
     """Run every stage of the benchmark suite pipeline on `formulas`, into the workspace directory `workspace_dir`.
@@ -53,6 +57,9 @@ def run_pipeline(
             define `formulas` and `DiversityFeatureFactory.solver_configs`, so with more than 1 worker, no formula may
             be defined in an interactive session.
         fidelity: The `PipelineFidelity`, whose attributes set how much work the stages do.
+        use_draft_selection: Whether suite selection gets a tenth of `fidelity`'s hours for each series, for a run
+            whose benchmark suites are not used, such as a run that only checks the features and validation results of
+            new formulas. `SearchTimeEstimator` still gives each search at least 1 iteration per worker.
         on_stage_finished: Called with each stage's manifest as soon as the stage finishes, as `run_stages` describes.
 
     Returns:
@@ -64,11 +71,18 @@ def run_pipeline(
             - a formula fails the checks of `Formula.build_all_candidates`;
             - `n_workers` is below 1, or above 1 while a formula is defined in an interactive session.
     """
+    if use_draft_selection:
+        selection_hours_per_series_id = {
+            series_id: hours / _DRAFT_SELECTION_HOURS_DIVISOR
+            for series_id, hours in fidelity.selection_hours_per_series_id.items()
+        }
+    else:
+        selection_hours_per_series_id = fidelity.selection_hours_per_series_id
     stages = [
         CandidateGenerationStage(formulas),
         CandidateValidationStage(),
         CharacterizationStage(fidelity.characterization_settings),
-        SuiteSelectionStage(selection_hours_per_series_id=fidelity.selection_hours_per_series_id),
+        SuiteSelectionStage(selection_hours_per_series_id=selection_hours_per_series_id),
     ]
     module_names = {type(formula).__module__ for formula in formulas} | {
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs
