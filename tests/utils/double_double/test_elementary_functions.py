@@ -7,12 +7,12 @@ import pytest
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_exp, dd_log, dd_sin_pi, dd_sqrt
 
-from .helpers import MPMATH_DIGITS, error_in_ulps, random_double_double, to_mpmath
+from .helpers import MPMATH_DIGITS, error_in_106_bit_ulps, random_double_double, to_mpmath
 
 _N_RANDOM_ARGUMENTS = 1000
 
 
-def _random_double_double_near(rng: random.Random, center: Fraction, closest_distance_bits: int) -> DoubleDouble:
+def _random_double_double_near(rng: random.Random, center: Fraction, *, closest_distance_bits: int) -> DoubleDouble:
     """Return the double-double nearest to `center` plus a random distance from 2^-closest_distance_bits to 1/2."""
     distance = Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -rng.randint(1, closest_distance_bits)
     return DoubleDouble.from_fraction(center + distance)
@@ -29,8 +29,8 @@ def _random_positive_double_double(
         return x
 
 
-# Each entry draws random arguments from 1 range of a function, where the function keeps a relative error of a few
-# times 2^-106: below about 2^-969, values lose digits in their lo parts.
+# Each entry draws random arguments from 1 range of a function, where the function keeps a relative error of a few times
+# 2^-106; the ranges stay above about 2^-969, where values lose digits in their lo parts.
 _RANDOM_ARGUMENT_DRAWS = {
     "sqrt over the whole range": lambda rng: _random_positive_double_double(
         rng, smallest_exponent=-960, largest_exponent=1000
@@ -42,17 +42,19 @@ _RANDOM_ARGUMENT_DRAWS = {
     "log over the whole range": lambda rng: _random_positive_double_double(
         rng, smallest_exponent=-1000, largest_exponent=1000
     ),
-    "log next to 1": lambda rng: _random_double_double_near(rng, Fraction(1), 100),
+    "log next to 1": lambda rng: _random_double_double_near(rng, Fraction(1), closest_distance_bits=100),
     "sin_pi up to 2^40": lambda rng: random_double_double(rng, smallest_exponent=-20, largest_exponent=40),
-    "sin_pi next to integers": lambda rng: _random_double_double_near(rng, Fraction(rng.randint(-1000, 1000)), 60),
+    "sin_pi next to integers": lambda rng: _random_double_double_near(
+        rng, Fraction(rng.randint(-1000, 1000)), closest_distance_bits=60
+    ),
     "sin_pi next to half-integers": lambda rng: _random_double_double_near(
-        rng, Fraction(1, 2) + rng.randint(-1000, 1000), 60
+        rng, Fraction(1, 2) + rng.randint(-1000, 1000), closest_distance_bits=60
     ),
 }
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_function, draw_name, largest_ulps",
+    "function, mpmath_function, draw_name, largest_106_bit_ulps",
     [
         (dd_sqrt, mpmath.sqrt, "sqrt over the whole range", 3.0),
         (dd_exp, mpmath.exp, "exp over its normal range", 3.0),
@@ -64,7 +66,7 @@ _RANDOM_ARGUMENT_DRAWS = {
         (dd_sin_pi, mpmath.sinpi, "sin_pi next to half-integers", 5.0),
     ],
 )
-def test_function_agrees_with_mpmath(function, mpmath_function, draw_name, largest_ulps):
+def test_function_agrees_with_mpmath(function, mpmath_function, draw_name, largest_106_bit_ulps):
     """Each function is within its bound of mpmath's value, in ulps of a 106-bit significand, on random arguments."""
     rng = random.Random(draw_name)
     for _ in range(_N_RANDOM_ARGUMENTS):
@@ -77,7 +79,7 @@ def test_function_agrees_with_mpmath(function, mpmath_function, draw_name, large
         result = function(x)
 
         # --- assert -------------------
-        assert error_in_ulps(result, exact) <= largest_ulps
+        assert error_in_106_bit_ulps(result, exact) <= largest_106_bit_ulps
 
 
 @pytest.mark.parametrize(
@@ -105,7 +107,7 @@ def test_sin_pi_is_exact_at_integers_and_half_integers(x, expected):
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_function, x, largest_ulps",
+    "function, mpmath_function, x, largest_106_bit_ulps",
     [
         (dd_sin_pi, mpmath.sinpi, DoubleDouble(2.0**60, 0.25), 5.0),
         (dd_sin_pi, mpmath.sinpi, DoubleDouble(2.0**53, -0.75), 5.0),
@@ -120,8 +122,9 @@ def test_sin_pi_is_exact_at_integers_and_half_integers(x, expected):
         (dd_exp, mpmath.exp, DoubleDouble(0.0, 0.0), 3.0),
     ],
 )
-def test_function_at_borderline_arguments(function, mpmath_function, x, largest_ulps):
-    """Each function stays within its bound where its argument reduction is delicate, such as a fraction in ``lo``."""
+def test_function_at_borderline_arguments(function, mpmath_function, x, largest_106_bit_ulps):
+    """Each function stays within its bound at arguments that are hard to reduce exactly, such as one whose fraction is
+    in ``lo``."""
     # --- arrange ----------------------
     with mpmath.workdps(MPMATH_DIGITS):
         exact = mpmath_function(to_mpmath(x))
@@ -130,12 +133,12 @@ def test_function_at_borderline_arguments(function, mpmath_function, x, largest_
     result = function(x)
 
     # --- assert -----------------------
-    assert error_in_ulps(result, exact) <= largest_ulps
+    assert error_in_106_bit_ulps(result, exact) <= largest_106_bit_ulps
 
 
 @pytest.mark.parametrize("x", [-700.0, -720.0, -740.0, -745.1])
 def test_exp_of_a_subnormal_result(x):
-    """`dd_exp`'s ``hi`` is within 1 ulp of the result where that result is subnormal or close to it."""
+    """`dd_exp`'s ``hi`` is within 2 ulps of the result where that result is subnormal or close to it."""
     # --- arrange ----------------------
     with mpmath.workdps(MPMATH_DIGITS):
         exact = mpmath.exp(x)

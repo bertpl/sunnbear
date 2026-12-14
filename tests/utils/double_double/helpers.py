@@ -1,4 +1,4 @@
-"""This module holds the helpers that the tests of the double-double package share."""
+"""This module holds the shared helpers of the double-double package's tests."""
 
 import random
 from fractions import Fraction
@@ -17,7 +17,7 @@ def to_mpmath(x: DoubleDouble) -> mpmath.mpf:
         return mpmath.mpf(x.hi) + mpmath.mpf(x.lo)
 
 
-def error_in_ulps(x: DoubleDouble, exact: mpmath.mpf) -> float:
+def error_in_106_bit_ulps(x: DoubleDouble, exact: mpmath.mpf) -> float:
     """Return the distance from `x` to `exact` in ulps of a 106-bit significand at the magnitude of `exact`.
 
     For ``exact`` in ``[2^(e-1), 2^e)``, an ulp is ``2^(e-106)``, so a relative error of ``2^-106`` is between 0.5 and

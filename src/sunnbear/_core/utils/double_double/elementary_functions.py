@@ -1,8 +1,7 @@
 """This module holds the square root, the exponential, the natural logarithm and ``sin(pi*x)`` of a double-double.
 
 Each function takes a normalized double-double and returns one, with a relative error of a few times 2^-106 over its
-whole domain. A caller with a float64 ``x`` passes ``DoubleDouble(x, 0.0)``, and a caller that needs a float64 result
-reads ``hi``.
+whole domain.
 
 Where a value comes close to the subnormal range, below about 2^-969, its ``lo`` part loses digits.
 
@@ -24,9 +23,11 @@ from .double_double import DoubleDouble
 from .error_free_transformations import fast_two_sum, two_product, two_sum
 from .power_series import PowerSeries, evaluate_power_series
 
-# `_PI` holds pi to a relative error of about 2^-107. `_LN2_1 + _LN2_2 + _LN2_3` hold ln(2) to a relative error of
-# about 2^-160, each the float64 nearest to what the earlier ones leave of ln(2): `dd_exp` subtracts up to 1075 times
-# ln(2), and a double-double ln(2) would leave an error of about 2^-97 in the reduced argument.
+# `_PI` holds pi to a relative error of about 2^-107.
+#
+# `_LN2_1 + _LN2_2 + _LN2_3` hold ln(2) to a relative error of about 2^-160, each the float64 nearest to ln(2) minus
+# the sum of the earlier ones: `dd_exp` subtracts up to 1075 times ln(2), and a double-double ln(2) would leave an
+# error of about 2^-97 in the reduced argument.
 _PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 _HALF = DoubleDouble(0.5, 0.0)
 _LN2_1 = 0.6931471805599453
@@ -36,12 +37,12 @@ _INVERSE_LN2 = 1.4426950408889634
 _SQRT_HALF = 0.7071067811865476
 
 # exp(x) is infinite above the logarithm of the largest float64, and rounds to 0 below the logarithm of half the
-# smallest subnormal float64, -745.13. `_SMALLEST_EXP_ARGUMENT` lies a little below it; arguments between the 2 values
-# give 0 through the computation.
-_LARGEST_EXP_ARGUMENT = 709.782712893384
-_SMALLEST_EXP_ARGUMENT = -745.2
-# `dd_exp` sums its series at r/2^_N_HALVINGS, where r = x - k*ln(2), and doubles that argument _N_HALVINGS times to
-# get e^r - 1.
+# smallest subnormal float64, -745.13. `_EXP_UNDERFLOW_THRESHOLD` lies a little below -745.13; for arguments between
+# the 2 values, the full computation returns 0.
+_EXP_OVERFLOW_THRESHOLD = 709.782712893384
+_EXP_UNDERFLOW_THRESHOLD = -745.2
+# `dd_exp` sums its series at r/2^_N_HALVINGS, where r = x - k*ln(2) for the integer k nearest to x/ln(2), and
+# doubles that argument _N_HALVINGS times to get e^r - 1.
 _N_HALVINGS = 4
 _TWO_POW_MINUS_N_HALVINGS = 2.0**-_N_HALVINGS
 
@@ -83,19 +84,20 @@ def dd_sqrt(x: DoubleDouble) -> DoubleDouble:
 
 @numba.njit
 def dd_exp(x: DoubleDouble) -> DoubleDouble:
-    """Return ``e^x``: infinite above the logarithm of the largest float64, and 0 below -745.2.
+    """Return ``e^x``: infinite where it overflows float64, and 0 where it is below half the smallest subnormal.
 
     ``x = k*ln(2) + r`` with an integer ``k`` and ``|r| <= ln(2)/2``, so that ``e^x = 2^k * e^r``. The series of
     ``e^s - 1`` at ``s = r/2^_N_HALVINGS`` and `_N_HALVINGS` squarings of the form
-    ``e^(2*s) - 1 = (e^s - 1)*(e^s - 1 + 2)`` give ``e^r - 1`` with the relative error of the series.
+    ``e^(2*s) - 1 = (e^s - 1)*(e^s - 1 + 2)`` give ``e^r - 1`` with about the relative error of the series alone.
 
-    A result below the smallest normal float64 loses digits.
+    A result below about 2^-969 loses digits in its ``lo`` part, and a result below the smallest normal float64 in its
+    ``hi`` part too.
     """
     if math.isnan(x.hi):
         return DoubleDouble(math.nan, math.nan)
-    elif x.hi > _LARGEST_EXP_ARGUMENT:
+    elif x.hi > _EXP_OVERFLOW_THRESHOLD:
         return DoubleDouble(math.inf, 0.0)
-    elif x.hi < _SMALLEST_EXP_ARGUMENT:
+    elif x.hi < _EXP_UNDERFLOW_THRESHOLD:
         return DoubleDouble(0.0, 0.0)
     else:
         # --- r = x - k*ln(2) --------------------
@@ -157,7 +159,7 @@ def dd_sin_pi(x: DoubleDouble) -> DoubleDouble:
         return DoubleDouble(math.nan, math.nan)
     else:
         # --- x = n + r, in 2 steps --------------
-        # The first step takes n from x.hi. The second takes the integer that x.lo adds, which is nonzero where
+        # The first step takes n from x.hi. The second takes x.lo's integer contribution, which is nonzero where
         # |x.lo| is above 1/2, or where (x.hi - n) + x.lo exceeds 1/2 in magnitude.
         n_from_hi = _nearest_integer(x.hi)
         r = two_sum(x.hi - n_from_hi, x.lo)
@@ -188,8 +190,8 @@ def dd_sin_pi(x: DoubleDouble) -> DoubleDouble:
 def _times_power_of_two(x: DoubleDouble, k: int) -> DoubleDouble:
     """Return ``x * 2^k`` for ``k`` in ``[-2044, 2046]``, infinite where it overflows, without raising an error.
 
-    The factor is applied in 2 halves, each a normal float64, so that the result is rounded once, also into the
-    subnormal range; `math.ldexp` would raise `OverflowError` in plain Python where the result overflows.
+    The factor is applied in 2 halves, each a normal float64, so that the result is rounded only once, also
+    where it is subnormal; `math.ldexp` would raise `OverflowError` in plain Python where the result overflows.
     """
     k_first = k // 2
     first_factor = math.ldexp(1.0, k_first)

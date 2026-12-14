@@ -17,7 +17,7 @@ from sunnbear._core.utils.double_double import (
     dd_sub_float,
 )
 
-from .helpers import MPMATH_DIGITS, error_in_ulps, random_double_double, to_mpmath
+from .helpers import MPMATH_DIGITS, error_in_106_bit_ulps, random_double_double, to_mpmath
 
 _N_RANDOM_PAIRS = 1000
 # The exponents of the operands' hi parts span a range wide enough for sums of very different magnitudes, and narrow
@@ -55,7 +55,7 @@ def _cancelling_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_operation, largest_ulps",
+    "function, mpmath_operation, largest_106_bit_ulps",
     [
         (dd_add, operator.add, 2.0),
         (dd_sub, operator.sub, 2.0),
@@ -63,7 +63,7 @@ def _cancelling_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
         (dd_div, operator.truediv, 8.0),
     ],
 )
-def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
+def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_106_bit_ulps):
     """Each operation on 2 double-doubles is within its bound of mpmath's result, in ulps of a 106-bit significand."""
     for a, b in _random_pairs(seed=1):
         # --- arrange ------------------
@@ -74,11 +74,11 @@ def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
         result = function(a, b)
 
         # --- assert -------------------
-        assert error_in_ulps(result, exact) <= largest_ulps
+        assert error_in_106_bit_ulps(result, exact) <= largest_106_bit_ulps
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_operation, largest_ulps",
+    "function, mpmath_operation, largest_106_bit_ulps",
     [
         (dd_add_float, operator.add, 2.0),
         (dd_sub_float, operator.sub, 2.0),
@@ -86,7 +86,7 @@ def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
         (dd_div_float, operator.truediv, 4.0),
     ],
 )
-def test_float_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
+def test_float_operation_agrees_with_mpmath(function, mpmath_operation, largest_106_bit_ulps):
     """Each operation on a double-double and a float64 is within its bound of mpmath's result."""
     for a, b in _random_pairs(seed=2):
         # --- arrange ------------------
@@ -97,7 +97,7 @@ def test_float_operation_agrees_with_mpmath(function, mpmath_operation, largest_
         result = function(a, b.hi)
 
         # --- assert -------------------
-        assert error_in_ulps(result, exact) <= largest_ulps
+        assert error_in_106_bit_ulps(result, exact) <= largest_106_bit_ulps
 
 
 @pytest.mark.parametrize(
@@ -116,7 +116,7 @@ def test_sum_keeps_its_relative_accuracy_where_it_cancels(function, mpmath_opera
         result = function(a, second_operand)
 
         # --- assert -------------------
-        assert error_in_ulps(result, exact) <= 2.0
+        assert error_in_106_bit_ulps(result, exact) <= 2.0
 
 
 @pytest.mark.parametrize(
@@ -144,5 +144,6 @@ def test_float_form_equals_full_form_with_lo_of_0(float_form, full_form):
 )
 def test_division_by_0_raises(function, divisor):
     """A quotient by 0 raises `ZeroDivisionError`, in plain Python and in numba."""
+    # --- act / assert -----------------
     with pytest.raises(ZeroDivisionError):
         function(DoubleDouble(1.0, 0.0), divisor)

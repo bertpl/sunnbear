@@ -1,16 +1,15 @@
 """This module holds the sum, difference, product and quotient of double-doubles.
 
 Each operation takes 2 normalized double-doubles and returns a normalized double-double; its form with the suffix
-`_float` takes a float64 as its second operand. A `_float` form returns exactly what the full form returns for
-``DoubleDouble(b, 0.0)``, with the terms that vanish for ``lo = 0`` left out.
+`_float` takes a float64 as its second operand. A `_float` form returns exactly what the form without the suffix
+returns for a second operand ``DoubleDouble(b, 0.0)``, and leaves out the terms that are 0 for that operand.
 
 The relative error of each result is at most a few times 2^-106, also where a sum or a difference cancels, as long as
 the result stays above about 2^-969 in magnitude; below that, its ``lo`` part loses digits.
 
 The sums and products are algorithms that M. Joldes, J.-M. Muller and V. Popescu analyze in "Tight and rigorous error
 bounds for basic building blocks of double-word arithmetic", ACM Trans. Math. Softw. 44(2), article 15res (2017),
-doi:10.1145/3121432; the quotients are long division. All of them are built on the error-free transformations of
-`error_free_transformations`.
+doi:10.1145/3121432; the quotients are long division.
 
 The operations assume finite operands and a finite result: where a result overflows, its parts are infinite or NaN.
 """
