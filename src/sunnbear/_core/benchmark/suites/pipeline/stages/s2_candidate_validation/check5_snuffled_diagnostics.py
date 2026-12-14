@@ -35,7 +35,7 @@ def find_snuffled_rejection_reason(problem: TestProblem) -> str | None:
     The analyses run at the sampled tuples from `plan_snuffled_analyses`, in order, and stop at the first tuple at
     which `extract_properties_or_rejection_reason` rejects the test problem.
     """
-    mc_solve_settings = MCSolveSettings.from_test_problem_with_defaults(problem)
+    mc_solve_settings = MCSolveSettings.from_test_problem_over_shipped_tuples(problem)
     for mc_sample_idx, budget in plan_snuffled_analyses(mc_solve_settings):
         result = budget.extract_properties_or_rejection_reason(
             problem, (), mc_solve_settings=mc_solve_settings, mc_sample_idx=mc_sample_idx

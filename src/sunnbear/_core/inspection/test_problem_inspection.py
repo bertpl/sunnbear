@@ -74,7 +74,7 @@ class TestProblemInspection:
         The values come in the same order as `c_values_of_mc_tuples`, so the `xtol` and the ``c`` at the same index
         belong to the same solve. They are the values of a run at `run_benchmark`'s default `n_bisection_fevals`.
         """
-        return MCSolveSettings.from_test_problem_with_defaults(self._problem).xtols
+        return MCSolveSettings.from_test_problem_over_shipped_tuples(self._problem).xtols
 
     def describe_function_curve(
         self,

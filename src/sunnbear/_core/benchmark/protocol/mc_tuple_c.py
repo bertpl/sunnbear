@@ -28,7 +28,7 @@ def compute_c_values_of_mc_tuples(problem: TestProblem) -> np.ndarray:
     The result holds 1 value per tuple of the largest size in `MCTuplesSize`, in the order of those tuples, each within
     `problem`'s c-range.
     """
-    return MCSolveSettings.from_test_problem_with_defaults(problem).cs
+    return MCSolveSettings.from_test_problem_over_shipped_tuples(problem).cs
 
 
 # ==================================================================================================

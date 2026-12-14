@@ -51,13 +51,13 @@ def test_the_settings_of_a_test_problem_take_its_interval_and_its_c_range():
 
 
 def test_the_default_settings_of_a_test_problem_take_the_default_bisection_count_and_the_largest_shipped_tuples():
-    """`from_test_problem_with_defaults` sets `DEFAULT_N_BISECTION_FEVALS` and the tuples of the largest shipped
+    """`from_test_problem_over_shipped_tuples` sets `DEFAULT_N_BISECTION_FEVALS` and the tuples of the largest shipped
     size."""
     # --- arrange ----------------------
     problem = FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=0.5))
 
     # --- act --------------------------
-    mc_solve_settings = MCSolveSettings.from_test_problem_with_defaults(problem)
+    mc_solve_settings = MCSolveSettings.from_test_problem_over_shipped_tuples(problem)
 
     # --- assert -----------------------
     assert mc_solve_settings.n_bisection_fevals == DEFAULT_N_BISECTION_FEVALS
