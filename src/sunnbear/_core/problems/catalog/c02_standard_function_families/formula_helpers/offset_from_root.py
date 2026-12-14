@@ -1,4 +1,7 @@
-"""This module holds the signed offset of x from a formula's root, ``x - c - r``, with full precision, and its note."""
+"""This module holds the signed offset of x from a formula's root, ``x - c - r``, with full precision.
+
+It also holds the presentation note that explains how the offset is computed.
+"""
 
 import numba
 

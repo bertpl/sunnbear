@@ -7,11 +7,13 @@ related kernels.
 Every formula is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
-- the interval runs between features of ``F``, such as its zeros, extrema and poles, which the formula's parameters
-  locate;
-- ``c`` shifts x, so the root lies at ``x = r + c``.
+- the interval has a bound at or next to a feature of ``F``, such as a zero, an extremum or a pole, which the formula's
+  parameters locate;
+- ``c`` shifts x, so the root lies at ``x = r + c``;
+- each formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
+  nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``.
 
-Next to the root, ``f`` keeps its relative accuracy in 2 ways:
+Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
 
 - where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
@@ -34,6 +36,6 @@ class SpecialFunctions(FormulaCategory):
     name = "Special functions"
     description = (
         "Special functions of mathematical physics and analysis, as the NIST Digital Library of Mathematical "
-        "Functions defines them, shifted down by their value at the root, with the root next to a zero, an extremum "
-        "or a pole of the function, grouped by the kind of function."
+        "Functions defines them, minus their value at the root, on an interval with a bound at or next to a zero, an "
+        "extremum or a pole of the function, grouped by the kind of function."
     )

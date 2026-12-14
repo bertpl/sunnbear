@@ -32,19 +32,17 @@ class NormalizedSincFunction(Formula):
       otherwise a crossing of the level ``sinc(n + d)``. At ``n = 0``, a small ``d`` puts the root next to the flat
       maximum.
 
-    A pair of ``n`` and ``d`` is valid only when the interval holds 1 root at ``c = 0``. The extremum of each lobe lies
-    a little left of the half-integer at its center, so the upper bound ``n + 1/2`` lies past the extremum of the lobe
-    right of ``n``: a level between ``sinc(n + 1/2)`` and that extremum is crossed twice inside the interval, and such a
-    pair is invalid.
+    A pair of ``n`` and ``d`` is valid only when the interval holds 1 root at ``c = 0``.
+
+    The extremum of each lobe lies a little left of the half-integer at its center, so the upper bound ``n + 1/2`` lies
+    past the extremum of the lobe right of ``n``. A level between ``sinc(n + 1/2)`` and that extremum is therefore
+    crossed twice inside the interval, and such a pair is invalid.
 
     ``c`` shifts x, so the root lies at ``x = n + d + c``.
 
     The formula computes ``sinc(r + u) - sinc(r)`` with `sinc_difference`, where ``r = n + d`` and ``u = x - c - r``;
     `sinc_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``sinc`` as double-doubles: next to a root
     close to the maximum, both values are close to 1, and their difference in float64 would lose its leading digits.
-
-    ``u`` comes from `offset_from_root`, which keeps ``u`` nonzero on every float of x next to the root; computed as
-    ``(x - c) - r``, ``u`` would be 0 on several of them, because ``x - c`` is rounded first.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.14, for the definition of the sine.
@@ -66,14 +64,15 @@ class NormalizedSincFunction(Formula):
         return (max(0.0, n - 0.5), n + 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: the zeros, level crossings across the zeros, and level crossings next to the maximum.
+        """Return 3 recipes: the zeros, and level crossings on both sides of the zeros and next to the maximum.
 
         - The zeros: ``d = 0`` at the integers ``n`` nearest to 2^(0.5*i), for i from 0 to 12, up to 64. The lobes'
           ratio of heights on the 2 sides of the zero, ``(n + 1/2)/(n - 1/2)``, falls from 3 at ``n = 1`` toward 1 at a
           large ``n``, where the function on the interval is close to a sine.
-        - The level crossings across the zeros: ``d`` from -0.4 to 0.3 in steps of 0.05, at the integers ``n`` nearest
-          to 2^(0.5*i), for i from 0 to 8, up to 16; from ``n = 8`` on, the function on the interval hardly changes
-          with ``n``. Up to ``d = 0.3``, the level stays below the lobe's value at ``n + 1/2`` at every ``n``.
+        - The level crossings on both sides of the zeros: ``d`` from -0.4 to 0.3 in steps of 0.05, at the integers
+          ``n`` nearest to 2^(0.5*i), for i from 0 to 8, up to 16; from ``n = 8`` on, the function on the interval
+          hardly changes with ``n``. Up to ``d = 0.3``, the level stays below the lobe's value at ``n + 1/2`` at every
+          ``n``.
         - The level crossings next to the maximum: ``n = 0``, and ``d`` from 2^-20 to 2^-1.5. The c-range is about
           ``±d``, because a shift by more than ``d`` moves the root, or its mirror image across the maximum, onto the
           lower bound; below ``d = 2^-20``, the c-range is narrower than validation accepts.
@@ -92,8 +91,8 @@ class NormalizedSincFunction(Formula):
                     ParamAxis("d", -0.4, 0.3, 0.05),
                 ),
                 summary=(
-                    r"The level crossings across the zeros: $\param{d}$ from $-0.4$ to $0.3$, at the integers "
-                    r"$\param{n}$ from 1 to 16."
+                    r"The level crossings on both sides of the zeros: $\param{d}$ from $-0.4$ to $0.3$, at the "
+                    r"integers $\param{n}$ from 1 to 16."
                 ),
             ),
             ParamProductGrid(
@@ -123,7 +122,8 @@ class NormalizedSincFunction(Formula):
         FormulaTestCase.value(params={"n": 2.0, "d": 0.0}, x=2.25, c=0.25, expected=0.0),  # c moves the root
         # at the zero x = 1, f is -sinc(3/4) = -sqrt(2)/(1.5*pi)
         FormulaTestCase.value(params={"n": 1.0, "d": -0.25}, x=1.0, c=0.0, expected=-math.sqrt(2.0) / (1.5 * math.pi)),
-        FormulaTestCase.value(params={"n": 0.0, "d": 0.25}, x=0.25, c=0.0, expected=0.0),  # the root next to the max
+        # the root next to the maximum
+        FormulaTestCase.value(params={"n": 0.0, "d": 0.25}, x=0.25, c=0.0, expected=0.0),
         # at the maximum, f is 1 - sinc(1/4) = 1 - 2*sqrt(2)/pi
         FormulaTestCase.value(
             params={"n": 0.0, "d": 0.25}, x=0.0, c=0.0, expected=1.0 - 2.0 * math.sqrt(2.0) / math.pi

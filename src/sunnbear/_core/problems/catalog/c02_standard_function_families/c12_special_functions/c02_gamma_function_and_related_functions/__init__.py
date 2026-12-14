@@ -12,6 +12,6 @@ class GammaFunctionAndRelatedFunctions(FormulaCategory):
     name = "Gamma function and related functions"
     description = (
         r"The gamma function $\Gamma$, which grows faster than any exponential for a large $\x$, and has a pole at "
-        r"each integer $\x \le 0$, with 1 extremum between each 2 adjacent poles, whose magnitude shrinks toward "
-        r"$-\infty$ about as fast as $\Gamma$ grows toward $+\infty$."
+        r"each integer $\x \le 0$ and 1 extremum between each 2 adjacent poles; the magnitude of those extrema "
+        r"shrinks toward $-\infty$ about as fast as $\Gamma$ grows toward $+\infty$."
     )

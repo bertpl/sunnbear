@@ -24,9 +24,9 @@ def test_formula_changes_sign_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    Next to a root close to the maximum at 0, the 2 values of ``sinc`` agree to about ``(pi*d)^2/6``, so a plain
-    difference of the 2 float64 values would be 0 on a band around the root wider than ``2^-44`` of the interval's
-    width.
+    Next to a root close to the maximum at 0, the 2 values of ``sinc`` differ by about ``pi^2*d*u/3``, with ``u`` the
+    offset from the root, so a plain difference of the 2 float64 values would be 0 on a band around the root wider than
+    ``2^-44`` of the interval's width.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

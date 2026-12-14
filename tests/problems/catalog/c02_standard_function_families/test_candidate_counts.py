@@ -80,8 +80,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
 #   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an
 #   interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
-# - `NormalizedSincFunction` (2.12.1.1) has 12 candidates at its zeros, 120 from the level crossings across the zeros,
-#   and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they count once.
+# - `NormalizedSincFunction` (2.12.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
+#   the zeros, and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they
+#   count once.
 # - `GammaFunction` (2.12.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 CANDIDATE_COUNTS = [
