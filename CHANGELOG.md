@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.43 (2026-12-14)
 
 ### Added
 
@@ -16,16 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduce the number of test problems of each formula of the continuous cumulative distributions
 - Change the number of test problems of 32 other formulas of the standard function families
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Fix the benchmark suites holding test problems whose function is linear for more than 10 % of the values of `c`
 - Fix a decimal `ParamAxis` that crosses 0 giving a value such as 2.2e-16 where 0 belongs
-
-### Security
 
 ## 0.4.42 (2026-12-12)
 
