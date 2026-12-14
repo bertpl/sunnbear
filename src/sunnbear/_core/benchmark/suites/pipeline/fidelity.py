@@ -28,9 +28,9 @@ class PipelineFidelity(Enum):
     Each member serves 1 kind of run:
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
-    - `HIGH_DRAFT` characterizes as `HIGH` does, with a twelfth of `HIGH`'s hours of suite selection, so that a run of
-      about half a day shows the final feature vectors and the results of `CandidateValidationStage`, without final
-      benchmark suites;
+    - `HIGH_DRAFT` uses `HIGH`'s characterization settings and 1/12 of `HIGH`'s hours of suite selection, so that a run
+      of about half a day gives the same feature vectors and `CandidateValidationStage` results as a `HIGH` run, but no
+      final benchmark suites;
     - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves and snuffled analyses per candidate
       and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
@@ -39,9 +39,9 @@ class PipelineFidelity(Enum):
     Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
     `SuiteSelector` turns its series' hours into iteration counts.
 
-    The members are listed by the time of a run over such a catalog, from the longest to the shortest. Characterization
-    takes most of a run's time, so no characterization setting of a member is higher than that of the member listed
-    before it; the hours of suite selection follow no such order.
+    The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first.
+    Characterization takes most of a run's time, so no characterization setting of a member is higher than the same
+    setting of the member listed before it; the hours of suite selection follow no such order.
 
     Each member sets the work of a whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the
     same name.

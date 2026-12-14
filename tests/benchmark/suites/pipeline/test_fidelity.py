@@ -8,9 +8,8 @@ from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 
 
 def test_no_characterization_setting_increases_along_the_listed_members():
-    """From each member to the next in the order that `PipelineFidelity` lists them, from the longest run to the
-    shortest, no characterization setting increases, with the snuffled budget compared by its number of function
-    samples."""
+    """No characterization setting increases from each member to the next in `PipelineFidelity`'s order, with the
+    snuffled budget compared by its number of function samples."""
     # --- arrange / act ----------------
     characterization_values_per_fidelity = [
         (
