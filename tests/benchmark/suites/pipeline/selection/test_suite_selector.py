@@ -3,8 +3,8 @@
 - `select_diverse_problem_ids` refuses a pool too small for the selection, and reports each finished search with its
   `SearchTiming`;
 - the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for a number of hours make the
-  series' searches take those hours, as estimated by the class's `SearchTimeEstimator`, and give each search at least
-  `min_search_share_of_series_hours` of those hours;
+  series' searches take those hours, up to 1 % more, as estimated by the class's `SearchTimeEstimator`, and give each
+  search at least `min_search_share_of_series_hours` of those hours;
 - each selector class of a series sets its number of workers and its `SearchTimeEstimator` together, and its
   estimator has constants for exactly the suite sizes of its series;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
@@ -281,7 +281,8 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
 )
 def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selector_cls, largest_suite_size):
     """At the iterations per worker that `compute_iterations_per_worker_by_suite_size` gives for half an hour, the
-    estimates of the class's `SearchTimeEstimator` for the series' searches add up to half an hour."""
+    estimates of the class's `SearchTimeEstimator` for the series' searches add up to between half an hour and 1 % more
+    than half an hour, because each search's iterations are rounded up to 3 significant digits."""
     # --- arrange ----------------------
     pool = _example_pool_with_published_candidates(900, 100)
     selection_hours = 0.5
@@ -293,12 +294,15 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
 
     # --- assert -----------------------
     modeled_sec = selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
-    assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
+    assert 3600 * selection_hours <= modeled_sec <= 1.01 * 3600 * selection_hours
 
 
 def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     """Among 20,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
     their minimum search time, and the search of the largest suite gets the rest.
+
+    Each of the 3 searches may take up to 1 % more than its share, because its iterations per worker are rounded up to
+    3 significant digits.
 
     If each search's iterations per worker were proportional to its number of candidates, those 2 searches would get
     less than 1 % each under the example constants, which the test sets so that it does not depend on the measured
@@ -328,9 +332,10 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
         )
         for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
     }
-    assert modeled_sec_by_suite_size[128] == pytest.approx(min_search_sec, rel=1e-3)
-    assert modeled_sec_by_suite_size[64] == pytest.approx(min_search_sec, rel=1e-3)
-    assert modeled_sec_by_suite_size[256] == pytest.approx(3600 * selection_hours - 2 * min_search_sec, rel=1e-3)
+    largest_search_sec = 3600 * selection_hours - 2 * min_search_sec
+    assert min_search_sec <= modeled_sec_by_suite_size[128] <= 1.01 * min_search_sec
+    assert min_search_sec <= modeled_sec_by_suite_size[64] <= 1.01 * min_search_sec
+    assert largest_search_sec <= modeled_sec_by_suite_size[256] <= 1.01 * largest_search_sec
 
 
 def test_each_selector_class_sets_its_workers_and_its_time_estimator_together():

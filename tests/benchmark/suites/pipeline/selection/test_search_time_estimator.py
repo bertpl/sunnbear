@@ -27,8 +27,9 @@ def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterat
     "target_sec, iterations_per_worker_expected",
     [
         pytest.param(0.6, 500, id="exact"),
-        pytest.param(0.60009, 500, id="rounded_down"),
-        pytest.param(0.60011, 501, id="rounded_up"),
+        pytest.param(0.60001, 501, id="rounded_up_to_a_whole_number"),
+        pytest.param(0.5 + 2e-4 * 123_456, 124_000, id="rounded_up_to_3_significant_digits"),
+        pytest.param(0.5 + 2e-4 * 1_032_582, 1_040_000, id="rounded_up_to_3_significant_digits_above_a_million"),
         pytest.param(0.4, 1, id="shorter_than_the_setup_time"),
         pytest.param(0.0, 1, id="at_least_1"),
     ],
@@ -37,8 +38,8 @@ def test_the_iterations_per_worker_take_what_remains_of_a_target_time_after_the_
     target_sec, iterations_per_worker_expected
 ):
     """For the search that selects the suite of 128 test problems, with a setup time of 0.5 s and 0.2 ms per worker
-    iteration, the iterations per worker take the part of a target time that remains after the setup time, rounded to
-    the nearest whole number, and are at least 1."""
+    iteration, the iterations per worker take the part of a target time that remains after the setup time, rounded up
+    to 3 significant digits, and are at least 1."""
     # --- act --------------------------
     iterations_per_worker = _SEARCH_TIME_ESTIMATOR.compute_iterations_per_worker(128, target_sec=target_sec)
 
