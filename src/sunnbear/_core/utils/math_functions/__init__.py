@@ -3,8 +3,8 @@
 They live in these subpackages and module:
 
 - `elementary_functions`: elementary functions that `math` lacks;
-- `special_functions`: Bessel functions, the logarithm of the beta function and the regularized incomplete gamma and
-  beta functions;
+- `special_functions`: Bessel functions, the gamma function, the logarithm of the beta function, the regularized
+  incomplete gamma and beta functions, and the normalized sinc function;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
 - `noise`: pseudo-random noise, a function of x alone.
 
@@ -192,11 +192,15 @@ from .special_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    gamma_function,
+    gamma_function_difference,
     log_beta,
     regularized_incomplete_beta,
     regularized_incomplete_beta_complement,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
+    sinc,
+    sinc_difference,
 )
 
 __all__ = [
@@ -257,6 +261,8 @@ __all__ = [
     "gamma_cdf_complement",
     "gamma_cdf_difference",
     "gamma_density",
+    "gamma_function",
+    "gamma_function_difference",
     "gamma_log_density",
     "gamma_log_density_derivative",
     "gamma_log_density_ratio",
@@ -346,6 +352,8 @@ __all__ = [
     "regularized_incomplete_gamma",
     "regularized_incomplete_gamma_complement",
     "sign",
+    "sinc",
+    "sinc_difference",
     "skew_normal_cdf",
     "skew_normal_cdf_complement",
     "skew_normal_cdf_difference",
