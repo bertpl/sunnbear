@@ -1,7 +1,12 @@
 """`SearchTimeEstimator` models the wall-clock time of the max-div searches of suite selection."""
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
+
+# The iterations per worker of a search are rounded up to this many significant digits: the time model is not precise
+# enough for more, and a round budget such as 1,040,000 reads better than 1,032,582 in a run's log.
+ITERATIONS_SIGNIFICANT_DIGITS = 3
 
 
 # ==================================================================================================
@@ -60,12 +65,18 @@ class SearchTimeEstimator:
         The setup time is subtracted from `target_sec`, and the iterations per worker are computed for the time that
         remains.
 
-        The count is rounded to the nearest whole number, and is at least 1, so the search's estimated time differs
-        from `target_sec` by at most the time of half an iteration, unless `target_sec` is shorter than the setup time
-        plus the time of half an iteration.
+        The count is rounded up to `ITERATIONS_SIGNIFICANT_DIGITS` significant digits, and is at least 1, so the
+        search's estimated time is at least `target_sec`, and above it by at most 1 % of the time of its iterations,
+        or by less than 1 iteration for a count below 1,000.
         """
         constants = self._get_constants(suite_size)
-        return max(1, round((target_sec - constants.setup_sec) / constants.sec_per_worker_iteration))
+        exact_iterations = (target_sec - constants.setup_sec) / constants.sec_per_worker_iteration
+        if exact_iterations <= 1:
+            return 1
+        else:
+            step = 10 ** max(0, math.floor(math.log10(exact_iterations)) + 1 - ITERATIONS_SIGNIFICANT_DIGITS)
+            # The tolerance keeps a count that is whole up to rounding error, such as 499.99999999999994, at its value.
+            return step * math.ceil(exact_iterations / step - 1e-9)
 
     def compute_iterations_per_worker_per_candidate(
         self, n_candidates_by_suite_size: Mapping[int, int], *, target_sec: float

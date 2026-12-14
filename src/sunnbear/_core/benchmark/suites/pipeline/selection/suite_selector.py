@@ -274,7 +274,9 @@ class SuiteSelector(ABC):
           worker are proportional to its number of candidates;
         - a search whose share would fall below its minimum search time, `min_search_share_of_series_hours` times the
           hours, gets that minimum instead, and the other searches share the rest of the hours, so the searches still
-          take `selection_hours` in all.
+          take `selection_hours` in all;
+        - `compute_iterations_per_worker` rounds each search's iterations up to 3 significant digits, so the searches
+          take up to 1 % more than `selection_hours`.
 
         Only the hours, the suite sizes, the candidate counts and the class's constants decide the iterations per
         worker, so a rerun selects the same suites.
