@@ -1,5 +1,5 @@
-"""`compute_c_values_of_mc_tuples` and `compute_c_of_mc_tuple` return the c, and `compute_xtols_of_mc_tuples` the xtol,
-of the tuples of the shipped tuple set, as a benchmark run maps them."""
+"""`compute_c_values_of_mc_tuples` and `compute_c_of_mc_tuple` return the c of the tuples of the shipped tuple set, and
+`compute_xtols_of_mc_tuples` returns their xtol, each as a benchmark run maps the tuples."""
 
 import numpy as np
 import pytest

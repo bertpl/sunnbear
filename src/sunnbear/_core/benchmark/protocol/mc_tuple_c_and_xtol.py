@@ -4,12 +4,12 @@
 - `compute_xtols_of_mc_tuples` returns the `xtol` of every tuple.
 
 The shipped tuple set comes in the sizes of `MCTuplesSize`, and the tuples of each size are the first tuples of the
-next size, so an index names the same tuple at every size. Both functions count the tuples from 0, in the order of the
-tuples of the largest size.
+next size, so an index names the same tuple at every size. All of these functions count the tuples from 0, in the
+order of the tuples of the largest size.
 
-Each returned value is the exact value with which a benchmark run solves for the tuple, because `MCSolveSettings`
-computes it, as it does for the run: the tuple's ``v`` sets its ``c`` within the test problem's c-range, and its ``u``
-sets its `xtol` within the range from `compute_xtol_range`.
+Each returned ``c`` or `xtol` is exactly that of a benchmark run's solve for the tuple, because `MCSolveSettings`
+computes each value as it does for the run: each tuple holds 2 values between 0 and 1, ``u`` and ``v``; its ``v`` sets
+its ``c`` within the test problem's c-range, and its ``u`` sets its `xtol` within the range from `compute_xtol_range`.
 """
 
 import numpy as np
@@ -18,7 +18,6 @@ from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.problems.core import TestProblem
 
 from .mc_solve_settings import MCSolveSettings
-from .tolerances import DEFAULT_N_BISECTION_FEVALS
 
 
 # ==================================================================================================
@@ -64,7 +63,4 @@ def compute_xtols_of_mc_tuples(problem: TestProblem) -> np.ndarray:
     The result holds 1 value per tuple of the largest size in `MCTuplesSize`, in the order of those tuples, each within
     the range that `compute_xtol_range` gives for `problem`'s interval and `DEFAULT_N_BISECTION_FEVALS`.
     """
-    mc_solve_settings = MCSolveSettings.from_test_problem(
-        problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
-    )
-    return mc_solve_settings.xtols
+    return MCSolveSettings.from_test_problem_with_shipped_mc_tuples(problem).xtols

@@ -6,15 +6,15 @@
 - `MCSolveSettings` maps the tuples of a Monte Carlo tuple set onto the `xtol` and the ``c`` of a test problem's
   solves, with ``c`` within the test problem's `CRange`, and gives those solves their evaluation budget;
 - `compute_c_values_of_mc_tuples` returns a benchmark run's ``c`` for each tuple of the shipped tuple set, and
-  `compute_c_of_mc_tuple` for 1 tuple, named by its index; `compute_xtols_of_mc_tuples` returns a benchmark run's
-  `xtol` for each tuple;
+  `compute_c_of_mc_tuple` for 1 tuple, named by its index;
+- `compute_xtols_of_mc_tuples` returns a benchmark run's `xtol` for each tuple of the shipped tuple set;
 - `derive_seed` derives a seed per `SeedPurpose`, test problem and Monte Carlo sample from a root seed;
 - `is_solution_correct` judges whether a solver's answer lies within `xtol` of a root.
 """
 
 from .correctness import CORRECTNESS_CHECK_MAX_FEVALS, is_solution_correct
 from .mc_solve_settings import MCSolveSettings
-from .mc_tuple_solve_settings import compute_c_of_mc_tuple, compute_c_values_of_mc_tuples, compute_xtols_of_mc_tuples
+from .mc_tuple_c_and_xtol import compute_c_of_mc_tuple, compute_c_values_of_mc_tuples, compute_xtols_of_mc_tuples
 from .seeds import SeedPurpose, derive_seed
 from .tolerances import (
     DEFAULT_N_BISECTION_FEVALS,

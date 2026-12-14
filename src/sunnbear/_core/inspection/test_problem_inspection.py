@@ -71,9 +71,9 @@ class TestProblemInspection:
     def xtols_of_mc_tuples(self) -> np.ndarray:
         """Return a benchmark run's `xtol` for each tuple of the shipped Monte Carlo tuple set.
 
-        The values come in the same order as `c_values_of_mc_tuples`, so the `xtol` and the ``c`` at 1 index are those
-        of 1 solve. They are the values of a run at the default number of bisection evaluations, which sets the range of
-        `xtol` for the test problem's interval.
+        The values come in the same order as `c_values_of_mc_tuples`, so the `xtol` and the ``c`` at the same index
+        belong to the same solve. They are the values of a run at the default number of bisection evaluations; that
+        number sets the range of `xtol` for the test problem's interval.
         """
         return compute_xtols_of_mc_tuples(self._problem)
 

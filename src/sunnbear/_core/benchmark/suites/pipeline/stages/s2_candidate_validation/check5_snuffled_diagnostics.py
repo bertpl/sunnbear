@@ -16,8 +16,7 @@ sampled tuple at which the diagnostics reject it, by the rules of `extract_prope
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
+from sunnbear._core.benchmark.protocol import MCSolveSettings
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledAnalysisBudget
 from sunnbear._core.problems.core import TestProblem
 from sunnbear._core.utils.sampling import select_edge_biased_indices
@@ -36,9 +35,7 @@ def find_snuffled_rejection_reason(problem: TestProblem) -> str | None:
     The analyses run at the sampled tuples from `plan_snuffled_analyses`, in order, and stop at the first tuple at
     which `extract_properties_or_rejection_reason` rejects the test problem.
     """
-    mc_solve_settings = MCSolveSettings.from_test_problem(
-        problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
-    )
+    mc_solve_settings = MCSolveSettings.from_test_problem_with_shipped_mc_tuples(problem)
     for mc_sample_idx, budget in plan_snuffled_analyses(mc_solve_settings):
         result = budget.extract_properties_or_rejection_reason(
             problem, (), mc_solve_settings=mc_solve_settings, mc_sample_idx=mc_sample_idx

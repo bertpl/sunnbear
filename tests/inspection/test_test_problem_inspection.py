@@ -36,16 +36,14 @@ def test_inspection_gives_the_latex_and_the_curve_shifts_at_its_parameter_values
     )
 
 
-def test_inspection_gives_the_c_values_of_the_benchmark_protocol(inspection):
-    """The values of ``c`` of the Monte Carlo tuples are those that the benchmark protocol computes."""
+@pytest.mark.parametrize(
+    "attribute_name, compute_values_of_mc_tuples",
+    [("c_values_of_mc_tuples", compute_c_values_of_mc_tuples), ("xtols_of_mc_tuples", compute_xtols_of_mc_tuples)],
+)
+def test_inspection_gives_the_values_of_the_benchmark_protocol(inspection, attribute_name, compute_values_of_mc_tuples):
+    """The values of ``c`` and of `xtol` of the Monte Carlo tuples are those that the benchmark protocol computes."""
     # --- act / assert -----------------
-    np.testing.assert_array_equal(inspection.c_values_of_mc_tuples, compute_c_values_of_mc_tuples(inspection.problem))
-
-
-def test_inspection_gives_the_xtols_of_the_benchmark_protocol(inspection):
-    """The values of `xtol` of the Monte Carlo tuples are those that the benchmark protocol computes."""
-    # --- act / assert -----------------
-    np.testing.assert_array_equal(inspection.xtols_of_mc_tuples, compute_xtols_of_mc_tuples(inspection.problem))
+    np.testing.assert_array_equal(getattr(inspection, attribute_name), compute_values_of_mc_tuples(inspection.problem))
 
 
 @pytest.mark.parametrize("c_and_mc_tuple_index", [{"c": 0.25}, {"mc_tuple_index": 3}])
