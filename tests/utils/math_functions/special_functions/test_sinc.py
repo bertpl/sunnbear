@@ -25,7 +25,7 @@ def _mpmath_sinc(x: float | mpmath.mpf) -> mpmath.mpf:
 
 
 def _random_next_to_integers(rng: random.Random) -> float:
-    """Return a float next to an integer from 1 to 1000, at a random distance from 2^-40 to 1/4 relative to 1."""
+    """Return a float next to an integer from 1 to 1000, at a random distance from 2^-40 to 1/2."""
     k = rng.randint(1, 1000)
     return k + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(2, 40)
 
@@ -71,18 +71,18 @@ def test_sinc_at_its_limits_zeros_and_special_values(x, expected):
     assert sinc(x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
-# Each entry pairs roots ``r`` with offsets ``u`` from 2^-10 to 2^-50 of ``|r|``: next to the maximum at 0, where the 2
+# Each entry pairs offsets ``u`` from 2^-10 to 2^-50 of ``|r|`` with roots ``r``: next to the maximum at 0, where the 2
 # values of sinc agree to about pi^2*r*u/3, and next to the zeros, where sinc(r) is small.
 _SINC_DIFFERENCE_ARGUMENTS = {
     "next to the maximum": [
-        (side_r * 2.0**-k, side_u * 2.0**-k * 2.0**-j)
+        (side_u * 2.0**-k * 2.0**-j, side_r * 2.0**-k)
         for side_r in (-1.0, 1.0)
         for k in (1, 5, 10, 20, 30)
         for side_u in (-1.0, 1.0)
         for j in (10, 30, 50)
     ],
     "next to the zeros": [
-        (n + side_r * 2.0**-k, side_u * n * 2.0**-j)
+        (side_u * n * 2.0**-j, n + side_r * 2.0**-k)
         for n in (1.0, 2.0, 17.0, 1000.0)
         for side_r in (-1.0, 1.0)
         for k in (2, 20, 40)
@@ -98,10 +98,10 @@ def test_sinc_difference_keeps_its_accuracy_where_its_2_values_nearly_cancel(arg
     where the difference is many orders of magnitude below ``sinc(r)``."""
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        for r, u in _SINC_DIFFERENCE_ARGUMENTS[arguments_name]:
+        for u, r in _SINC_DIFFERENCE_ARGUMENTS[arguments_name]:
             exact = _mpmath_sinc(mpmath.mpf(r) + mpmath.mpf(u)) - _mpmath_sinc(mpmath.mpf(r))
             error_bound = math.ulp(float(exact)) + 2.0**-100 * abs(float(_mpmath_sinc(mpmath.mpf(r))))
-            assert abs(mpmath.mpf(sinc_difference(u, r)) - exact) <= error_bound, (r, u)
+            assert abs(mpmath.mpf(sinc_difference(u, r)) - exact) <= error_bound, (u, r)
 
 
 @pytest.mark.parametrize("u, r", [(0.5, 0.0), (-0.5, 0.0), (1.0, 2.0), (0.0, 0.25)])

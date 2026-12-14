@@ -10,7 +10,7 @@ from sunnbear._core.utils.math_functions.special_functions import gamma
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
 # `gamma_function` calls the platform's `math.exp` once, whose error differs between platforms; the bound leaves 1 ulp
-# of margin above the 1.7 ulps measured on macOS.
+# of margin above the 2 ulps that `gamma_function` documents.
 _GAMMA_FUNCTION_ULPS = 3.0
 
 
@@ -22,7 +22,10 @@ def _error_in_ulps(value: float, exact: mpmath.mpf) -> float:
 def _random_next_to_poles(rng: random.Random) -> float:
     """Return a float next to a pole from 0 to -19, at a random distance from 2^-45 to 1/4."""
     k = rng.randint(-19, 0)
-    side = 1.0 if k == 0 else rng.choice([-1.0, 1.0])
+    if k == 0:
+        side = 1.0
+    else:
+        side = rng.choice([-1.0, 1.0])
     return k + side * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 45)
 
 
@@ -75,10 +78,10 @@ def _extremum_locations() -> list[mpmath.mpf]:
     """Return the gamma function's minimum on ``x > 0`` and its extrema between the poles 0 and -20, from mpmath."""
     with mpmath.workdps(_MPMATH_DIGITS):
         minimum = mpmath.findroot(mpmath.digamma, 1.46)
-        on_branches = [
+        between_poles = [
             mpmath.findroot(mpmath.digamma, (-k + 1e-9, -k + 1 - 1e-9), solver="anderson") for k in range(1, 21)
         ]
-    return [minimum, *on_branches]
+    return [minimum, *between_poles]
 
 
 @pytest.mark.parametrize("extremum", _extremum_locations(), ids=lambda extremum: f"{float(extremum):.4f}")
@@ -86,9 +89,8 @@ def test_gamma_function_difference_keeps_its_accuracy_next_to_an_extremum(extrem
     """Next to each extremum of the gamma function, `gamma_function_difference` is within 1 ulp plus 1e-22 times
     ``Gamma(r)`` of mpmath's ``Gamma(r + u) - Gamma(r)``.
 
-    The roots ``r`` lie from 2^-1 to 2^-30 from the extremum, and the offsets ``u`` from 2^-10 to 2^-50 of ``|r|``,
-    where the difference is many orders of magnitude below ``Gamma(r)``; computed as the difference of 2 float64 values
-    of ``Gamma``, it would be rounding noise there.
+    The arguments put the difference many orders of magnitude below ``Gamma(r)``; computed as the difference of 2
+    float64 values of ``Gamma``, it would be rounding noise there.
     """
     # --- arrange ----------------------
     roots = [float(extremum) + side * 2.0**-k for side in (-1.0, 1.0) for k in (1, 10, 20, 30)]
@@ -113,16 +115,16 @@ def test_gamma_function_difference_at_a_pole_or_overflow(u, r):
 
 
 @pytest.mark.parametrize(
-    "constant, mpmath_value",
+    "constant, compute_mpmath_value",
     [(gamma._HALF_LN_TWO_PI, lambda: mpmath.log(2 * mpmath.pi) / 2), (gamma._LN_PI, lambda: mpmath.log(mpmath.pi))],
 )
-def test_double_double_constants_are_mpmath_values(constant, mpmath_value):
+def test_double_double_constants_are_mpmath_values(constant, compute_mpmath_value):
     """Each double-double constant of the module is normalized, and within 2^-106 of mpmath's value, relatively."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        exact = mpmath_value()
+        exact = compute_mpmath_value()
 
-        # --- act --------------------------
+        # --- act ----------------------
         error = abs(mpmath.mpf(constant.hi) + mpmath.mpf(constant.lo) - exact) / exact
 
     # --- assert -----------------------

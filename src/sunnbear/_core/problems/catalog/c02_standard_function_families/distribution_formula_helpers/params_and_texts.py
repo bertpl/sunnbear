@@ -1,5 +1,6 @@
 """This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root_note
 from sunnbear._core.problems.presentation import ParamPresentation
 
 # `ROOT_AND_DISTANCE_PARAM_NAMES` names the last 3 parameters of every density and CDF formula: the root and the 2
@@ -69,10 +70,7 @@ SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE = (
 )
 
 # This is the note of every formula on how it computes u, the signed offset of x from the root.
-OFFSET_FROM_ROOT_NOTE = (
-    r"$\tmp{u}$ is computed from the exact sum of $\param{r}$ and $\c$, split into its rounded value and its rounding "
-    r"error, so that it is not 0 on several floats of $\x$ around the root."
-)
+OFFSET_FROM_ROOT_NOTE = offset_from_root_note(r"\param{r}")
 
 # These are the extra conditions, on top of `DENSITY_PARAM_CONDITIONS`, of a density whose support has an end.
 SUPPORT_END_PARAM_CONDITIONS = (

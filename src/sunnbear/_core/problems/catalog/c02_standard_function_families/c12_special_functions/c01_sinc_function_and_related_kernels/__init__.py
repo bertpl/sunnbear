@@ -1,4 +1,4 @@
-"""This category holds the normalized sinc function, ``sin(pi*x)/(pi*x)``."""
+"""This category holds the sinc function and the kernels built from it."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
@@ -12,5 +12,5 @@ class SincFunctionAndRelatedKernels(FormulaCategory):
     name = "Sinc function and related kernels"
     description = (
         r"The normalized sinc function $\frac{\sin(\pi \x)}{\pi \x}$, whose lobes between its zeros at the nonzero "
-        r"integers shrink as $\frac{1}{\x}$, and whose maximum 1 at 0 is flat."
+        r"integers shrink as $\frac{1}{\x}$, and whose maximum, 1 at $\x = 0$, is flat."
     )
