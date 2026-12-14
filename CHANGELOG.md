@@ -5,21 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.44 (2026-12-14)
 
 ### Added
 
 - Add `xtols_of_mc_tuples` to `TestProblemInspection`, which returns a benchmark run's `xtol` for each tuple of the shipped Monte Carlo tuple set, for a run at `run_benchmark`'s default `n_bisection_fevals`
-
-### Changed
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.43 (2026-12-14)
 
