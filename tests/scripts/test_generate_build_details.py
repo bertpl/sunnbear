@@ -1,4 +1,4 @@
-"""The script that builds the benchmark suites build details passes the fidelity and the draft selection on to
+"""`scripts/generate_benchmark_suites_build_details.py` passes the fidelity and ``--draft-selection`` on to
 `run_pipeline`, and records both in the artifact's manifest."""
 
 import sys
@@ -22,9 +22,10 @@ def test_the_manifest_records_the_fidelity_and_the_draft_selection(
     use_draft_selection: bool,
 ):
     """With and without ``--draft-selection``, the script passes the flag to `run_pipeline`, and the manifest's
-    ``generated_by`` records it beside the fidelity."""
+    ``generated_by`` records the flag beside the fidelity."""
     # --- arrange ----------------------
-    # The test replaces the run and the artifact store's writes, because only the arguments that they receive matter.
+    # The test replaces `run_pipeline`, `ArtifactStore.save` and `ArtifactStore.load_manifest`, because only their
+    # arguments matter.
     received_run_kwargs = {}
     received_generated_by = {}
 

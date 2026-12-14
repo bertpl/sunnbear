@@ -106,19 +106,19 @@ def test_the_command_passes_the_draft_selection_on(
     """The command passes ``use_draft_selection=True`` to `run_pipeline` with ``--draft-selection``, and ``False``
     without it."""
     # --- arrange ----------------------
-    received_kwargs = {}
+    received_run_kwargs = {}
 
-    def record_kwargs(**kwargs) -> PipelineRunResult:
-        received_kwargs.update(kwargs)
+    def record_run(**kwargs) -> PipelineRunResult:
+        received_run_kwargs.update(kwargs)
         return PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details())
 
-    monkeypatch.setattr(runner, "run_pipeline", record_kwargs)
+    monkeypatch.setattr(runner, "run_pipeline", record_run)
 
     # --- act --------------------------
     _run_pipeline_command(monkeypatch, ["--workspace", str(tmp_path), *draft_selection_args])
 
     # --- assert -----------------------
-    assert received_kwargs["use_draft_selection"] is use_draft_selection
+    assert received_run_kwargs["use_draft_selection"] is use_draft_selection
 
 
 def test_the_command_requires_a_workspace(monkeypatch, capsys):

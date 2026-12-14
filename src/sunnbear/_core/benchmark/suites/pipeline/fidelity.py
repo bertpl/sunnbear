@@ -11,6 +11,8 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SER
 from .diversity_features import CharacterizationSettings
 from .snuffled_analysis import SnuffledAnalysisBudget
 
+_DRAFT_SELECTION_HOURS_DIVISOR = 10
+
 
 # ==================================================================================================
 #  PipelineFidelity
@@ -27,12 +29,14 @@ class PipelineFidelity(Enum):
 
     Characterization's settings are calibrated for the time of a run over a catalog of about 100k valid test problems.
     Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
-    `SuiteSelector` turns its series' hours into iteration counts. A run with a draft selection, which `run_pipeline`
-    takes as `use_draft_selection`, gives each series a tenth of these hours.
+    `SuiteSelector` turns its series' hours into iteration counts.
+
+    A run with a draft selection, which `run_pipeline` takes as `use_draft_selection`, gives each series a tenth of
+    these hours, as `draft_selection_hours_per_series_id`.
 
     The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first: no
-    setting of a member is higher than the same setting of the member listed before it, for the characterization
-    settings and the hours of suite selection alike.
+    characterization setting of a member, and no series' hours of suite selection, is higher than the same value of the
+    member listed before it.
 
     Each member sets the work of a whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the
     same name.
@@ -82,19 +86,37 @@ class PipelineFidelity(Enum):
         self.selection_hours_per_series_id = selection_hours_per_series_id
 
     @property
+    def draft_selection_hours_per_series_id(self) -> Mapping[str, float]:
+        """Return each series' hours of suite selection for a run with a draft selection: a tenth of its hours."""
+        return {
+            series_id: hours / _DRAFT_SELECTION_HOURS_DIVISOR
+            for series_id, hours in self.selection_hours_per_series_id.items()
+        }
+
+    @property
     def cli_name(self) -> str:
         """Return the fidelity's name on the command line: the member's name in lower case."""
         return self.name.lower()
 
     @classmethod
-    def add_cli_argument(cls, parser: argparse.ArgumentParser) -> None:
-        """Add the ``--fidelity`` argument to `parser`; `from_cli_name` turns its value into a fidelity."""
+    def add_cli_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        """Add the ``--fidelity`` argument and the ``--draft-selection`` flag to `parser`.
+
+        `from_cli_name` turns the value of ``--fidelity`` into a fidelity, and the flag is parsed as
+        ``use_draft_selection``, the argument of `run_pipeline`.
+        """
         parser.add_argument(
             "--fidelity",
             type=str.lower,
             choices=[fidelity.cli_name for fidelity in cls],
             default=cls.LOW.cli_name,
             help="how much work the stages do (default: %(default)s)",
+        )
+        parser.add_argument(
+            "--draft-selection",
+            action="store_true",
+            dest="use_draft_selection",
+            help="cut the fidelity's hours of suite selection to a tenth",
         )
 
     # --------------------------------------------------------------------------
