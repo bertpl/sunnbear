@@ -292,18 +292,27 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
     )
 
     # --- assert -----------------------
-    modeled_sec = selector_cls.search_time_estimator.estimate_searches_sec(iterations_per_worker_by_suite_size)
+    modeled_sec = selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
     assert modeled_sec == pytest.approx(3600 * selection_hours, rel=1e-3)
 
 
-def test_each_search_targets_at_least_its_minimum_search_time():
-    """Among 40,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
+def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
+    """Among 20,100 candidates, the a-series' searches of the suites of 128 and 64 each get 1 % of the series' hours,
     their minimum search time, and the search of the largest suite gets the rest.
 
     If each search's iterations per worker were proportional to its number of candidates, those 2 searches would get
-    less than 1 % each."""
+    less than 1 % each under the example constants, which the test sets so that it does not depend on the measured
+    constants."""
     # --- arrange ----------------------
-    pool = _example_pool_with_published_candidates(40_000, 100)
+    search_time_estimator = SearchTimeEstimator(
+        constants_by_suite_size={
+            256: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=5e-4),
+            128: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=1e-4),
+            64: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=1e-4),
+        }
+    )
+    monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
+    pool = _example_pool_with_published_candidates(20_000, 100)
     selection_hours = 0.5
     min_search_sec = SunnbearASuiteSelector.min_search_share_of_series_hours * 3600 * selection_hours
 

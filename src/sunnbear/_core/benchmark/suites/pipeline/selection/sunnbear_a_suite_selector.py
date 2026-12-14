@@ -11,6 +11,7 @@ separations more would let the bins whose candidates lie closest together decide
 """
 
 from collections.abc import Sequence
+from types import MappingProxyType
 
 from max_div import Constraint, MaxDivProblem
 from max_div.metrics import DiversityMetric
@@ -34,13 +35,15 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     # change to either needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={
-            1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=6.3e-3),
-            512: SearchTimeConstants(setup_sec=3.8, sec_per_worker_iteration=5.9e-4),
-            256: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.9e-4),
-            128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=4.4e-4),
-            64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=3.9e-4),
-        }
+        constants_by_suite_size=MappingProxyType(
+            {
+                1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=6.3e-3),
+                512: SearchTimeConstants(setup_sec=3.8, sec_per_worker_iteration=5.9e-4),
+                256: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.9e-4),
+                128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=4.4e-4),
+                64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=3.9e-4),
+            }
+        )
     )
 
     # --------------------------------------------------------------------------

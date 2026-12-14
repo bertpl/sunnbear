@@ -39,11 +39,11 @@ class SearchTimeEstimator:
     constants_by_suite_size: Mapping[int, "SearchTimeConstants"]
 
     def estimate_search_sec(self, suite_size: int, *, iterations_per_worker: float) -> float:
-        """Estimate the seconds of the search that selects a suite of `suite_size`, at `iterations_per_worker`."""
+        """Return the estimated seconds of the search for a suite of `suite_size`, at `iterations_per_worker`."""
         constants = self._get_constants(suite_size)
         return constants.setup_sec + iterations_per_worker * constants.sec_per_worker_iteration
 
-    def estimate_searches_sec(self, iterations_per_worker_by_suite_size: Mapping[int, int]) -> float:
+    def estimate_total_search_sec(self, iterations_per_worker_by_suite_size: Mapping[int, float]) -> float:
         """Return the estimated seconds of the searches that select the suites of each size, in all.
 
         `iterations_per_worker_by_suite_size` keys each search's iterations per worker by the size of the suite that it
@@ -95,8 +95,8 @@ class SearchTimeEstimator:
             return self.constants_by_suite_size[suite_size]
         else:
             raise ValueError(
-                f"No search time constants were measured for suites of {suite_size} test problems; recalibrate the "
-                f"selector class's estimator for its series' suite sizes."
+                f"No search time constants were measured for suites of {suite_size} test problems; the selector "
+                f"class's estimator needs constants for every suite size of its series."
             )
 
 

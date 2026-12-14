@@ -13,6 +13,7 @@ separations more would let the range of difficulties whose candidates lie closes
 """
 
 from collections.abc import Sequence
+from types import MappingProxyType
 
 import numba
 import numpy as np
@@ -44,12 +45,14 @@ class PublicationsSuiteSelector(SuiteSelector):
     # change to either needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={
-            512: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.3e-4),
-            256: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=6.4e-4),
-            128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=5.6e-4),
-            64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.6e-4),
-        }
+        constants_by_suite_size=MappingProxyType(
+            {
+                512: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.3e-4),
+                256: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=6.4e-4),
+                128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=5.6e-4),
+                64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.6e-4),
+            }
+        )
     )
 
     @classmethod

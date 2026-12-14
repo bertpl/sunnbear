@@ -37,6 +37,7 @@ selected candidates, which changes with the selection; with 2 stand-ins, each st
 """
 
 from collections.abc import Callable, Mapping, Sequence
+from types import MappingProxyType
 
 import numba
 import numpy as np
@@ -88,13 +89,15 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # change to either needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={
-            1024: SearchTimeConstants(setup_sec=41.0, sec_per_worker_iteration=1.1e-2),
-            512: SearchTimeConstants(setup_sec=4.2, sec_per_worker_iteration=8.7e-4),
-            256: SearchTimeConstants(setup_sec=4.0, sec_per_worker_iteration=7.2e-4),
-            128: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.2e-4),
-            64: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=5.4e-4),
-        }
+        constants_by_suite_size=MappingProxyType(
+            {
+                1024: SearchTimeConstants(setup_sec=41.0, sec_per_worker_iteration=1.1e-2),
+                512: SearchTimeConstants(setup_sec=4.2, sec_per_worker_iteration=8.7e-4),
+                256: SearchTimeConstants(setup_sec=4.0, sec_per_worker_iteration=7.2e-4),
+                128: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.2e-4),
+                64: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=5.4e-4),
+            }
+        )
     )
 
     def __init__(
