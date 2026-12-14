@@ -13,6 +13,7 @@ separations more would let the range of difficulties whose candidates lie closes
 """
 
 from collections.abc import Sequence
+from types import MappingProxyType
 
 import numba
 import numpy as np
@@ -23,7 +24,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 
 from .candidate_pool import CandidatePool
-from .search_time_estimator import SearchTimeEstimator
+from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
 
@@ -40,16 +41,18 @@ class PublicationsSuiteSelector(SuiteSelector):
     """
 
     series = PUB_SERIES
-    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
-    #
-    # The pub-series' pools are small, so the part of an iteration's time that does not grow with the number of
-    # candidates is most of it. A fit to the measured times of the pub-series' searches finds no fixed time per
-    # search.
+    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, so a
+    # change to either needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        fixed_sec_per_search=0.0,
-        sec_per_iteration_at_zero_candidates=5.0e-4,
-        sec_per_iteration_per_pool_candidate=1.7e-7,
+        constants_by_suite_size=MappingProxyType(
+            {
+                512: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.3e-4),
+                256: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=6.4e-4),
+                128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=5.6e-4),
+                64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.6e-4),
+            }
+        )
     )
 
     @classmethod

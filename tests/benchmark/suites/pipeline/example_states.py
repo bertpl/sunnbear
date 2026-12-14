@@ -214,13 +214,13 @@ EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for siz
 
 # The hours of each series, keyed by its `series_id`, in the tests of the suite selection stage.
 #
-# With the constants of each selector class's `SearchTimeEstimator`, these hours cover the fixed time of each search
+# With the constants of each selector class's `SearchTimeEstimator`, these hours cover the setup time of each search
 # and give each series about 20 iterations per worker per candidate, or more, on the stage tests' pools of up to 256
 # candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
     SB_A_SERIES.series_id: 3e-3,
     SB_B_SERIES.series_id: 3e-3,
-    PUB_SERIES.series_id: 1e-3,
+    PUB_SERIES.series_id: 3e-3,
 }
 
 

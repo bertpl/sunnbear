@@ -146,14 +146,10 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
             modeled_sec_total=sum(
-                selector_cls.estimate_series_sec(
-                    candidate_pool,
-                    largest_suite_size=largest_suite_size,
-                    iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
-                        selector_cls
-                    ],
+                selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
+                for selector_cls, iterations_per_worker_by_suite_size in (
+                    iterations_per_worker_by_suite_size_per_selector_cls.items()
                 )
-                for selector_cls, largest_suite_size in largest_suite_size_per_selector_cls.items()
             ),
         )
 
