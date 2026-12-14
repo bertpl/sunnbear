@@ -9,7 +9,8 @@ from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 
 def test_no_characterization_setting_increases_along_the_listed_members():
     """No characterization setting increases from each member to the next in `PipelineFidelity`'s order, with the
-    snuffled budget compared by its number of function samples."""
+    snuffled budget compared by its number of function samples, and between 2 members with the same characterization
+    settings, the total hours of suite selection do not increase."""
     # --- arrange / act ----------------
     characterization_values_per_fidelity = [
         (
@@ -19,10 +20,17 @@ def test_no_characterization_setting_increases_along_the_listed_members():
         )
         for fidelity in PipelineFidelity
     ]
+    total_selection_hours_per_fidelity = [
+        sum(fidelity.selection_hours_per_series_id.values()) for fidelity in PipelineFidelity
+    ]
 
     # --- assert -----------------------
-    for earlier_values, later_values in pairwise(characterization_values_per_fidelity):
+    for (earlier_values, earlier_hours), (later_values, later_hours) in pairwise(
+        zip(characterization_values_per_fidelity, total_selection_hours_per_fidelity, strict=True)
+    ):
         assert all(earlier >= later for earlier, later in zip(earlier_values, later_values, strict=True))
+        if earlier_values == later_values:
+            assert earlier_hours >= later_hours
 
 
 def test_each_fidelity_gives_hours_to_exactly_the_built_in_series():
