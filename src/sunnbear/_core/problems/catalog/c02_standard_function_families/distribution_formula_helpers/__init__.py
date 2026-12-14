@@ -9,8 +9,9 @@ The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
 - the map of ``x`` onto the density's axis that stretches ``x`` where a shift would move a support end toward the
-  nearer bound of the interval, and the offset of ``x`` from the root, which the package re-exports from
-  `formula_helpers`, the code that formulas outside the distributions share too;
+  nearer bound of the interval;
+- the offset of ``x`` from the root, re-exported from `formula_helpers`, whose helpers formulas outside the
+  distributions use too;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the checks of a parameter tuple;
 - the shared parameters and presentation texts.

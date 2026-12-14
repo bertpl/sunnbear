@@ -34,8 +34,9 @@ def test_formula_changes_sign_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    Next to a root close to an extremum, the 2 values of ``Gamma`` agree to about ``Gamma''*d^2/2``, so a plain
-    difference of the 2 float64 values would be rounding noise on a band around the root.
+    Next to a root close to an extremum, the 2 values of ``Gamma`` differ by about ``Gamma''*d*u``, with ``u`` the
+    offset from the root, so a plain difference of the 2 float64 values would be rounding noise on a band around the
+    root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
@@ -56,8 +57,8 @@ def test_formula_agrees_with_mpmath():
     """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, plus 1e-22 of
     ``Gamma`` at the root, at x-values from the bounds to ``10^-6`` of the interval's width from the root.
 
-    The 2nd term is the error of `gamma_function_difference`, which matters only where the root lies close to the
-    extremum, at the interval's bound at the extremum.
+    The 2nd term, 1e-22 of ``Gamma`` at the root, is the error bound of `gamma_function_difference`; it matters only
+    where the root lies close to the extremum, at the interval's bound at the extremum.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

@@ -14,11 +14,6 @@ _N_RANDOM_ARGUMENTS = 300
 _GAMMA_FUNCTION_ULPS = 3.0
 
 
-def _error_in_ulps(value: float, exact: mpmath.mpf) -> float:
-    """Return the distance from `value` to `exact` in ulps of `exact` rounded to float64."""
-    return float(abs(mpmath.mpf(value) - exact) / math.ulp(float(exact)))
-
-
 def _random_next_to_poles(rng: random.Random) -> float:
     """Return a float next to a pole from 0 to -19, at a random distance from 2^-45 to 1/4."""
     k = rng.randint(-19, 0)
@@ -51,7 +46,8 @@ def test_gamma_function_agrees_with_mpmath(draw_name):
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in arguments:
-            assert _error_in_ulps(gamma_function(x), mpmath.gamma(x)) <= _GAMMA_FUNCTION_ULPS, x
+            exact = mpmath.gamma(x)
+            assert abs(mpmath.mpf(gamma_function(x)) - exact) <= _GAMMA_FUNCTION_ULPS * math.ulp(float(exact)), x
 
 
 @pytest.mark.parametrize(

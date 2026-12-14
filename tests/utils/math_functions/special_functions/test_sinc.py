@@ -11,11 +11,6 @@ _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
 
 
-def _error_in_ulps(value: float, exact: mpmath.mpf) -> float:
-    """Return the distance from `value` to `exact` in ulps of `exact` rounded to float64."""
-    return float(abs(mpmath.mpf(value) - exact) / math.ulp(float(exact)))
-
-
 def _mpmath_sinc(x: float | mpmath.mpf) -> mpmath.mpf:
     """Return ``sin(pi*x)/(pi*x)`` in mpmath, with its limit 1 at 0."""
     if x == 0:
@@ -49,7 +44,8 @@ def test_sinc_agrees_with_mpmath_within_1_ulp(draw_name):
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in arguments:
-            assert _error_in_ulps(sinc(x), _mpmath_sinc(x)) <= 1.0, x
+            exact = _mpmath_sinc(x)
+            assert abs(mpmath.mpf(sinc(x)) - exact) <= math.ulp(float(exact)), x
 
 
 @pytest.mark.parametrize(
@@ -67,12 +63,12 @@ def test_sinc_agrees_with_mpmath_within_1_ulp(draw_name):
     ],
 )
 def test_sinc_at_its_limits_zeros_and_special_values(x, expected):
-    """`sinc` is 1 next to 0, exactly 0 at each integer, 0 at infinity and NaN for NaN."""
+    """`sinc` is 1 next to 0, exactly 0 at each nonzero integer, 0 at infinity and NaN for NaN."""
     assert sinc(x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
 # Each entry pairs offsets ``u`` from 2^-10 to 2^-50 of ``|r|`` with roots ``r``: next to the maximum at 0, where the 2
-# values of sinc agree to about pi^2*r*u/3, and next to the zeros, where sinc(r) is small.
+# values of sinc differ by about pi^2*r*u/3, and next to the zeros, where sinc(r) is small.
 _SINC_DIFFERENCE_ARGUMENTS = {
     "next to the maximum": [
         (side_u * 2.0**-k * 2.0**-j, side_r * 2.0**-k)

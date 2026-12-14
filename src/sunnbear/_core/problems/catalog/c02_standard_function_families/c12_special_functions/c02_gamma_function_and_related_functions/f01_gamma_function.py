@@ -1,4 +1,4 @@
-"""This formula is the gamma function minus its value at the root, with the root next to an extremum of the function."""
+"""This formula is the gamma function minus its value at the root, on an interval from an extremum of the function."""
 
 import math
 
@@ -39,7 +39,7 @@ EXTREMUM_LOCATIONS = (
     -14.727334416018529,
     -15.730988906332882,
 )
-# Above `_LARGEST_UPPER_BOUND`, a value of Gamma at the upper bound would overflow float64.
+# `_LARGEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
 _LARGEST_UPPER_BOUND = 171.0
 
 
@@ -65,9 +65,6 @@ class GammaFunction(Formula):
     The formula computes ``Gamma(r + u) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
     ``u = x - c - r``; `gamma_function_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``Gamma`` as
     double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
-
-    ``u`` comes from `offset_from_root`, which keeps ``u`` nonzero on every float of x next to the root; computed as
-    ``(x - c) - r``, ``u`` would be 0 on several of them, because ``x - c`` is rounded first.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2, for the definition, and §5.4(iii) for the minimum on
@@ -99,8 +96,8 @@ class GammaFunction(Formula):
         Below 2^-20, the c-range, about ``±d``, is narrower than validation accepts: a shift by more than ``|d|`` moves
         the root, or its mirror image across the extremum, onto the interval's bound at the extremum.
 
-        - Right of the minimum: ``width`` from 2^-1 to 2^7, so that the function on the interval ranges from close to
-          a parabola, at the smallest width, to dominated by its faster-than-exponential growth, at the largest.
+        - Right of the minimum: ``width`` from 2^-1 to 2^7, so that the function on the interval is close to a parabola
+          at the smallest width, and dominated by its faster-than-exponential growth at the largest.
         - Left of the minimum: ``width`` from 0.2 to 1.4; at 1.4, the lower bound lies 0.06 from the pole at 0.
         - The extrema on ``x < 0``: ``n`` at the powers of 2 from 1 to 16, with ``width`` up to 0.5 toward the pole at
           ``1 - n``, and up to 0.25 toward the pole at ``-n``, which lies closer to the extremum. Apart from its scale,

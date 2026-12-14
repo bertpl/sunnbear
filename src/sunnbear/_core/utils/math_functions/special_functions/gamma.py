@@ -73,7 +73,7 @@ _BERNOULLI_NUMBERS_2_TO_30 = (
     Fraction(-23749461029, 870),
     Fraction(8615841276005, 14322),
 )
-# `_STIRLING_SERIES` is the series of those terms times y, in powers of 1/y^2.
+# `_STIRLING_SERIES` is the sum of the terms B_2k/(2k*(2k - 1)*y^(2k - 1)) times y, as a series in powers of 1/y^2.
 _STIRLING_SERIES = PowerSeries.from_fractions(
     [b / (2 * k * (2 * k - 1)) for k, b in enumerate(_BERNOULLI_NUMBERS_2_TO_30, start=1)], n_double_double=2
 )
@@ -127,7 +127,7 @@ def gamma_function_difference(u: float, r: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _is_gamma_undefined(x: DoubleDouble) -> bool:
-    """Return whether ``Gamma(x)`` is undefined: `x` is NaN, minus infinity, or a pole, an integer of at most 0."""
+    """Return whether ``Gamma(x)`` is undefined: `x` is NaN, minus infinity, or a pole at an integer of at most 0."""
     if math.isnan(x.hi) or x.hi == -math.inf:
         return True
     else:
@@ -177,7 +177,7 @@ def _log_gamma_stirling(y: DoubleDouble) -> DoubleDouble:
     """Return ``ln Gamma(y)`` for ``y >= 10``, from Stirling's series (DLMF 5.11.1), with an absolute error of 3e-24.
 
     The terms ``(y - 1/2)*ln(y) - y + ln(2*pi)/2`` and the series' first 2 terms in ``1/y`` are double-doubles; the
-    higher terms, below 1e-8, are summed in float64, which adds at most about 1e-24 to the result.
+    higher terms, below 1e-8, are summed in float64, which adds at most about 1e-24 to the error of the result.
     """
     leading_terms = dd_add(dd_sub(dd_mul(dd_add_float(y, -0.5), dd_log(y)), y), _HALF_LN_TWO_PI)
     inverse = dd_div(DoubleDouble(1.0, 0.0), y)
