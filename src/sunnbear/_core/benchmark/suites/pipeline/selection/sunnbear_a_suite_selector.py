@@ -19,7 +19,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import SB_A_SERIES
 
 from .candidate_pool import CandidatePool
 from .formula_scaled_l1_distance import FormulaScaledL1Distance
-from .search_time_estimator import SearchTimeEstimator
+from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
 
@@ -30,12 +30,17 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
-    # The estimator's constants were measured at this `n_search_workers`, so a change to it needs new constants.
+    # The estimator's constants were measured at this `n_search_workers` and with max-div 0.23.0, so a change to either
+    # needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        fixed_sec_per_search=3.7,
-        sec_per_iteration_at_zero_candidates=4.2e-4,
-        sec_per_iteration_per_pool_candidate=1.2e-7,
+        constants_by_suite_size={
+            1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=6.3e-3),
+            512: SearchTimeConstants(setup_sec=3.8, sec_per_worker_iteration=5.9e-4),
+            256: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.9e-4),
+            128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=4.4e-4),
+            64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=3.9e-4),
+        }
     )
 
     # --------------------------------------------------------------------------

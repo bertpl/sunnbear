@@ -20,7 +20,7 @@ A series' budget is a number of hours. `SuiteSelector.compute_iterations_per_wor
 iterations per worker of each search, with the selector class's `SearchTimeEstimator`.
 
 The estimator's constants are fixed in the code, so the iterations per worker depend only on the hours and on the
-number of candidates of each search, never on the machine.
+suite size and number of candidates of each search, never on the machine.
 
 Each search logs max-div's tabular progress rows to stdout. max-div prints a row at growing intervals of time, so the
 number of rows grows only with the logarithm of the search's duration.
@@ -82,8 +82,8 @@ class SuiteSelector(ABC):
         n_search_workers: The number of max-div workers of each search, whatever the machine, so that the selection
             does not depend on the number of CPUs. More workers than cores run more iterations per second in total on
             the a-series' largest searches, although each worker runs slower.
-        search_time_estimator: The estimator of the time of the series' searches, whose constants hold only for
-            `n_search_workers`.
+        search_time_estimator: The estimator of the time of the series' searches, with constants measured for each
+            suite size of the series, which hold only for `n_search_workers`.
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
     """
@@ -199,7 +199,7 @@ class SuiteSelector(ABC):
                         iterations_per_worker=iterations_per_worker,
                         measured_sec=time.perf_counter() - t_start,
                         modeled_sec=self.search_time_estimator.estimate_search_sec(
-                            len(problem_ids), iterations_per_worker=iterations_per_worker
+                            selection_size, iterations_per_worker=iterations_per_worker
                         ),
                     )
                 )
@@ -269,14 +269,14 @@ class SuiteSelector(ABC):
         The searches are those of `count_search_candidates_by_suite_size`. Each search gets a target time, which the
         class's `search_time_estimator` turns into iterations per worker with its `compute_iterations_per_worker`:
 
-        - the searches share the hours that remain after their fixed times per search, so that each search's
-          iterations per worker are proportional to its number of candidates;
+        - the searches share the hours that remain after their setup times, so that each search's iterations per
+          worker are proportional to its number of candidates;
         - a search whose share would fall below its minimum search time, `min_search_share_of_series_hours` times the
           hours, gets that minimum instead, and the other searches share the rest of the hours, so the searches still
           take `selection_hours` in all.
 
-        Only the hours, the candidate counts and the class's constants decide the iterations per worker, so a rerun
-        selects the same suites.
+        Only the hours, the suite sizes, the candidate counts and the class's constants decide the iterations per
+        worker, so a rerun selects the same suites.
         """
         # --- searches ---------------------------
         search_time_estimator = cls.search_time_estimator
@@ -297,12 +297,12 @@ class SuiteSelector(ABC):
                 if size not in target_sec_by_suite_size
             }
             iterations_per_worker_per_candidate = search_time_estimator.compute_iterations_per_worker_per_candidate(
-                list(sharing_n_candidates_by_suite_size.values()),
+                sharing_n_candidates_by_suite_size,
                 target_sec=series_sec - min_search_sec * len(target_sec_by_suite_size),
             )
             sharing_target_sec_by_suite_size = {
                 size: search_time_estimator.estimate_search_sec(
-                    n_candidates, iterations_per_worker=iterations_per_worker_per_candidate * n_candidates
+                    size, iterations_per_worker=iterations_per_worker_per_candidate * n_candidates
                 )
                 for size, n_candidates in sharing_n_candidates_by_suite_size.items()
             }
@@ -316,31 +316,16 @@ class SuiteSelector(ABC):
 
         # --- iterations per worker --------------
         return {
-            size: search_time_estimator.compute_iterations_per_worker(
-                n_candidates, target_sec=target_sec_by_suite_size[size]
-            )
-            for size, n_candidates in n_candidates_by_suite_size.items()
+            size: search_time_estimator.compute_iterations_per_worker(size, target_sec=target_sec_by_suite_size[size])
+            for size in n_candidates_by_suite_size
         }
 
     @classmethod
-    def estimate_series_sec(
-        cls,
-        candidate_pool: CandidatePool,
-        *,
-        largest_suite_size: int,
-        iterations_per_worker_by_suite_size: Mapping[int, int],
-    ) -> float:
-        """Return the estimated seconds of all searches of the series, at `iterations_per_worker_by_suite_size`.
-
-        The searches are those of `count_search_candidates_by_suite_size`.
-        """
+    def estimate_series_sec(cls, *, iterations_per_worker_by_suite_size: Mapping[int, int]) -> float:
+        """Return the estimated seconds of the searches of `iterations_per_worker_by_suite_size`, 1 per suite size."""
         return sum(
-            cls.search_time_estimator.estimate_search_sec(
-                n_candidates, iterations_per_worker=iterations_per_worker_by_suite_size[size]
-            )
-            for size, n_candidates in cls.count_search_candidates_by_suite_size(
-                candidate_pool, largest_suite_size=largest_suite_size
-            ).items()
+            cls.search_time_estimator.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
+            for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
         )
 
     # --------------------------------------------------------------------------

@@ -49,7 +49,7 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance, formula_scaled_l1_distance
-from .search_time_estimator import SearchTimeEstimator
+from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
@@ -88,9 +88,13 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     # needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
-        fixed_sec_per_search=3.7,
-        sec_per_iteration_at_zero_candidates=2.0e-4,
-        sec_per_iteration_per_pool_candidate=2.6e-7,
+        constants_by_suite_size={
+            1024: SearchTimeConstants(setup_sec=41.0, sec_per_worker_iteration=1.1e-2),
+            512: SearchTimeConstants(setup_sec=4.2, sec_per_worker_iteration=8.7e-4),
+            256: SearchTimeConstants(setup_sec=4.0, sec_per_worker_iteration=7.2e-4),
+            128: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.2e-4),
+            64: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=5.4e-4),
+        }
     )
 
     def __init__(
