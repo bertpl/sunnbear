@@ -80,6 +80,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
 #   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an
 #   interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
+# - `NormalizedSincFunction` (2.12.1.1) has 12 candidates at its zeros, 120 from the level crossings across the zeros, 8
+#   of them at ``d = 0`` and so at a zero too, and 75 next to the maximum.
+# - `GammaFunction` (2.12.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
+#   holds no pole: 106, 40, 100 and 60.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -190,6 +194,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 11, 3, 3), 75 + 123 + 108, id="logit_normal_cdf"),
     pytest.param((2, 11, 3, 4), 59 + 150 + 108, id="irwin_hall_cdf"),
     pytest.param((2, 11, 3, 5), 150 + 75 + 108 + 101, id="wrapped_cauchy_cdf"),
+    pytest.param((2, 12, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
+    pytest.param((2, 12, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
 ]
 
 
