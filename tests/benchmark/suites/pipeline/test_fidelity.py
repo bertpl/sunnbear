@@ -8,10 +8,11 @@ from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
 
 
 def test_no_characterization_setting_increases_along_the_listed_members():
-    """Along the members in the order that `PipelineFidelity` lists them, from the longest run to the shortest, no
-    characterization setting increases, with the snuffled budget compared by its number of function samples."""
+    """From each member to the next in the order that `PipelineFidelity` lists them, from the longest run to the
+    shortest, no characterization setting increases, with the snuffled budget compared by its number of function
+    samples."""
     # --- arrange / act ----------------
-    setting_values_per_fidelity = [
+    characterization_values_per_fidelity = [
         (
             fidelity.characterization_settings.solver_mc_size,
             fidelity.characterization_settings.snuffled_mc_size,
@@ -21,7 +22,7 @@ def test_no_characterization_setting_increases_along_the_listed_members():
     ]
 
     # --- assert -----------------------
-    for earlier_values, later_values in pairwise(setting_values_per_fidelity):
+    for earlier_values, later_values in pairwise(characterization_values_per_fidelity):
         assert all(earlier >= later for earlier, later in zip(earlier_values, later_values, strict=True))
 
 
