@@ -3,7 +3,9 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import compute_c_values_of_mc_tuples
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings, compute_c_values_of_mc_tuples
+from sunnbear._core.benchmark.runner.runner import DEFAULT_MC_SIZE
 from sunnbear._core.function_curve import describe_function_curve
 from sunnbear._core.inspection import FormulaInspection, TestProblemInspection
 from sunnbear._core.problems.core import CRange
@@ -37,9 +39,25 @@ def test_inspection_gives_the_latex_and_the_curve_shifts_at_its_parameter_values
 
 
 def test_inspection_gives_the_c_values_of_the_benchmark_protocol(inspection):
-    """The values of ``c`` of the Monte Carlo tuples are those that the benchmark protocol computes."""
+    """The values of ``c`` of the Monte Carlo tuples are the benchmark protocol's values."""
     # --- act / assert -----------------
     np.testing.assert_array_equal(inspection.c_values_of_mc_tuples, compute_c_values_of_mc_tuples(inspection.problem))
+
+
+def test_inspection_gives_the_xtols_of_a_benchmark_run_at_run_benchmark_s_defaults(inspection):
+    """The `xtol` of each tuple is the one that a run at `run_benchmark`'s default `n_bisection_fevals` and tuple-set
+    size solves with, for each tuple of that size, and the inspection gives 1 value per tuple of the largest size."""
+    # --- arrange ----------------------
+    run_mc_solve_settings = MCSolveSettings.from_test_problem(
+        inspection.problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(DEFAULT_MC_SIZE)
+    )
+
+    # --- act --------------------------
+    xtols = inspection.xtols_of_mc_tuples
+
+    # --- assert -----------------------
+    assert len(xtols) == max(MCTuplesSize)
+    np.testing.assert_array_equal(xtols[:DEFAULT_MC_SIZE], run_mc_solve_settings.xtols)
 
 
 @pytest.mark.parametrize("c_and_mc_tuple_index", [{"c": 0.25}, {"mc_tuple_index": 3}])

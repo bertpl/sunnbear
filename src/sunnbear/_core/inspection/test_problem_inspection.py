@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from sunnbear._core.benchmark.protocol import compute_c_values_of_mc_tuples
+from sunnbear._core.benchmark.protocol import MCSolveSettings, compute_c_values_of_mc_tuples
 from sunnbear._core.function_curve import FunctionCurveDescription, describe_function_curve
 from sunnbear._core.problems.core import TestProblem
 from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC, FormulaLatex
@@ -66,6 +66,15 @@ class TestProblemInspection:
         lies within the test problem's c-range.
         """
         return compute_c_values_of_mc_tuples(self._problem)
+
+    @property
+    def xtols_of_mc_tuples(self) -> np.ndarray:
+        """Return a benchmark run's `xtol` for each tuple of the shipped Monte Carlo tuple set.
+
+        The values come in the same order as `c_values_of_mc_tuples`, so the `xtol` and the ``c`` at the same index
+        belong to the same solve. They are the values of a run at `run_benchmark`'s default `n_bisection_fevals`.
+        """
+        return MCSolveSettings.from_test_problem_over_shipped_tuples(self._problem).xtols
 
     def describe_function_curve(
         self,

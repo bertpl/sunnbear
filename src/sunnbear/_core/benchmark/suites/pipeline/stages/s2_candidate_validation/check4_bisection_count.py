@@ -18,7 +18,6 @@ The check at `DEFAULT_N_BISECTION_FEVALS` also covers every smaller `n_bisection
   evaluation too many.
 """
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings
 from sunnbear._core.problems.core import TestProblem
 from sunnbear._core.solvers.bracketing import Bisection
@@ -33,9 +32,7 @@ def is_bisection_count_exact(problem: TestProblem) -> bool:
 
     The check runs 1 solve per tuple and stops at the first tuple with another count or a solve that does not converge.
     """
-    mc_solve_settings = MCSolveSettings.from_test_problem(
-        problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
-    )
+    mc_solve_settings = MCSolveSettings.from_test_problem_over_shipped_tuples(problem)
     solver = Bisection()
     for xtol, c in zip(mc_solve_settings.xtols, mc_solve_settings.cs, strict=True):
         result = solver.solve(

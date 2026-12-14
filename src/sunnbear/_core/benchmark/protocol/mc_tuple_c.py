@@ -13,7 +13,7 @@ with `MCSolveSettings.map_v_onto_c_range`, as the run maps it.
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
 from sunnbear._core.problems.core import TestProblem
 
 from .mc_solve_settings import MCSolveSettings
@@ -28,7 +28,7 @@ def compute_c_values_of_mc_tuples(problem: TestProblem) -> np.ndarray:
     The result holds 1 value per tuple of the largest size in `MCTuplesSize`, in the order of those tuples, each within
     `problem`'s c-range.
     """
-    return MCSolveSettings.map_v_onto_c_range(load_mc_tuples(max(MCTuplesSize)).v, problem.c_range)
+    return MCSolveSettings.from_test_problem_over_shipped_tuples(problem).cs
 
 
 # ==================================================================================================

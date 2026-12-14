@@ -4,8 +4,13 @@ gives every solve the evaluation budget of `max_fevals_for`."""
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.mc_tuples import MCTuples
-from sunnbear._core.benchmark.protocol import MCSolveSettings, compute_xtol_range, max_fevals_for
+from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.protocol import (
+    DEFAULT_N_BISECTION_FEVALS,
+    MCSolveSettings,
+    compute_xtol_range,
+    max_fevals_for,
+)
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 
 
@@ -43,3 +48,18 @@ def test_the_settings_of_a_test_problem_take_its_interval_and_its_c_range():
     assert mc_solve_settings.c_range == CRange(c_min=-1.0, c_max=0.5)
     assert mc_solve_settings.n_bisection_fevals == 40
     assert mc_solve_settings.mc_tuples is mc_tuples
+
+
+def test_the_default_settings_of_a_test_problem_take_the_default_bisection_count_and_the_largest_shipped_tuples():
+    """`from_test_problem_over_shipped_tuples` sets `DEFAULT_N_BISECTION_FEVALS` and the tuples of the largest shipped
+    size."""
+    # --- arrange ----------------------
+    problem = FormulaRegistry.candidate_from_id("f99.801[p1=0.2]").calibrated(CRange(c_min=-1.0, c_max=0.5))
+
+    # --- act --------------------------
+    mc_solve_settings = MCSolveSettings.from_test_problem_over_shipped_tuples(problem)
+
+    # --- assert -----------------------
+    assert mc_solve_settings.n_bisection_fevals == DEFAULT_N_BISECTION_FEVALS
+    np.testing.assert_array_equal(mc_solve_settings.mc_tuples.u, load_mc_tuples(max(MCTuplesSize)).u)
+    np.testing.assert_array_equal(mc_solve_settings.mc_tuples.v, load_mc_tuples(max(MCTuplesSize)).v)

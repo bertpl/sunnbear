@@ -4,10 +4,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples import MCTuples
+from sunnbear._core.benchmark.mc_tuples import MCTuples, MCTuplesSize, load_mc_tuples
 from sunnbear._core.problems.core import CRange, TestProblem
 
-from .tolerances import compute_xtol_range, max_fevals_for
+from .tolerances import DEFAULT_N_BISECTION_FEVALS, compute_xtol_range, max_fevals_for
 
 
 # ==================================================================================================
@@ -80,4 +80,15 @@ class MCSolveSettings:
             n_bisection_fevals=n_bisection_fevals,
             c_range=problem.c_range,
             mc_tuples=mc_tuples,
+        )
+
+    @classmethod
+    def from_test_problem_over_shipped_tuples(cls, problem: TestProblem) -> "MCSolveSettings":
+        """Return the settings of `problem`'s solves over all shipped tuples, at `DEFAULT_N_BISECTION_FEVALS`.
+
+        The tuples are those of the largest size of the shipped tuple set; the tuples of every smaller size are its
+        first tuples, so a run of any size solves its tuples with these settings' first values.
+        """
+        return cls.from_test_problem(
+            problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
         )
