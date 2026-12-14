@@ -34,7 +34,7 @@ def error_in_ulps(x: DoubleDouble, exact: mpmath.mpf) -> float:
             return float(abs(to_mpmath(x) - exact) / mpmath.ldexp(1, e - 106))
 
 
-def random_float(rng: random.Random, smallest_exponent: int, largest_exponent: int) -> float:
+def random_float(rng: random.Random, *, smallest_exponent: int, largest_exponent: int) -> float:
     """Return a float64 of random sign, with a random significand and a random exponent in the given range."""
     value = rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(smallest_exponent, largest_exponent)
     if rng.random() < 0.5:
@@ -43,10 +43,10 @@ def random_float(rng: random.Random, smallest_exponent: int, largest_exponent: i
         return value
 
 
-def random_double_double(rng: random.Random, smallest_exponent: int, largest_exponent: int) -> DoubleDouble:
+def random_double_double(rng: random.Random, *, smallest_exponent: int, largest_exponent: int) -> DoubleDouble:
     """Return a normalized double-double of random sign whose ``hi`` has an exponent in the given range.
 
     Its ``lo`` is a random fraction of an ulp of ``hi``, so that every bit of the 106 is random.
     """
-    hi = random_float(rng, smallest_exponent, largest_exponent)
+    hi = random_float(rng, smallest_exponent=smallest_exponent, largest_exponent=largest_exponent)
     return DoubleDouble.from_fraction(Fraction(hi) + Fraction(rng.uniform(-1.0, 1.0) * hi * 2.0**-53))

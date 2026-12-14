@@ -2,11 +2,16 @@
 
 Each function takes a normalized double-double and returns one, with a relative error of a few times 2^-106 over its
 whole domain. A caller with a float64 ``x`` passes ``DoubleDouble(x, 0.0)``, and a caller that needs a float64 result
-reads ``hi``. Where a value comes close to the subnormal range, below about 2^-969, its ``lo`` part loses digits.
+reads ``hi``.
+
+Where a value comes close to the subnormal range, below about 2^-969, its ``lo`` part loses digits.
 
 `dd_exp`, `dd_log` and `dd_sin_pi` reduce their argument to a small interval and sum a Taylor series there, from the
-NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov): the series of ``exp`` (4.2.19), of
-``ln`` in powers of ``(z - 1)/(z + 1)`` (4.6.4), and of ``sin`` and ``cos`` (4.19.1 and 4.19.2).
+NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov):
+
+- ``exp``: DLMF 4.2.19;
+- ``ln``, in powers of ``(z - 1)/(z + 1)``: DLMF 4.6.4;
+- ``sin`` and ``cos``: DLMF 4.19.1 and 4.19.2.
 """
 
 import math
@@ -19,9 +24,9 @@ from .double_double import DoubleDouble
 from .error_free_transformations import fast_two_sum, two_product, two_sum
 from .power_series import PowerSeries, evaluate_power_series
 
-# pi to about 2^-107 relative, and ln(2) as the sum of 3 float64 values, each the float64 nearest to what remains of
-# ln(2), to about 2^-160 relative: `dd_exp` subtracts up to 1075 times ln(2), and a double-double ln(2) would leave an
-# error of about 2^-97 in the reduced argument.
+# `_PI` holds pi to a relative error of about 2^-107. `_LN2_1 + _LN2_2 + _LN2_3` hold ln(2) to a relative error of
+# about 2^-160, each the float64 nearest to what the earlier ones leave of ln(2): `dd_exp` subtracts up to 1075 times
+# ln(2), and a double-double ln(2) would leave an error of about 2^-97 in the reduced argument.
 _PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 _HALF = DoubleDouble(0.5, 0.0)
 _LN2_1 = 0.6931471805599453
@@ -31,32 +36,39 @@ _INVERSE_LN2 = 1.4426950408889634
 _SQRT_HALF = 0.7071067811865476
 
 # exp(x) is infinite above the logarithm of the largest float64, and rounds to 0 below the logarithm of half the
-# smallest subnormal float64, -745.13.
+# smallest subnormal float64, -745.13. `_SMALLEST_EXP_ARGUMENT` lies a little below it; arguments between the 2 values
+# give 0 through the computation.
 _LARGEST_EXP_ARGUMENT = 709.782712893384
 _SMALLEST_EXP_ARGUMENT = -745.2
-# `dd_exp` sums its series at the reduced argument divided by 2^_N_HALVINGS, and squares the result as often.
+# `dd_exp` sums its series at r/2^_N_HALVINGS, where r = x - k*ln(2), and doubles that argument _N_HALVINGS times to
+# get e^r - 1.
 _N_HALVINGS = 4
-_HALVING_FACTOR = 2.0**-_N_HALVINGS
+_TWO_POW_MINUS_N_HALVINGS = 2.0**-_N_HALVINGS
 
 _TWO_POW_52 = 2.0**52  # every float64 at or above 2^52 is an integer
 _TWO_POW_53 = 2.0**53  # every float64 at or above 2^53 is an even integer
 
-# Each series is split where its terms fall below about 2^-56 of its value on its interval, so that float64 arithmetic
-# for the higher terms adds less than 2^-106 to the error; it ends where its terms fall below 2^-110.
+# Each series switches from double-double to float64 coefficients where its terms fall below about 2^-56 of the
+# series' value on its interval, so that float64 arithmetic for the higher terms adds less than 2^-106 to the error;
+# the series is truncated where its terms fall below 2^-110.
 # - (exp(s) - 1)/s = sum of s^n/(n + 1)!, for |s| <= ln(2)/2/2^_N_HALVINGS = 0.0217;
 # - atanh(s)/s = sum of w^k/(2k + 1), for w = s^2 <= 0.0295, with s = (y - 1)/(y + 1) and y in [sqrt(1/2), sqrt(2));
 # - sin(t)/t = sum of (-1)^k*w^k/(2k + 1)! and cos(t) = sum of (-1)^k*w^k/(2k)!, for w = t^2 <= (pi/4)^2.
-_EXPM1_SERIES = PowerSeries.from_fractions([Fraction(1, math.factorial(n + 1)) for n in range(14)], 8)
-_ATANH_SERIES = PowerSeries.from_fractions([Fraction(1, 2 * k + 1) for k in range(22)], 11)
-_SIN_SERIES = PowerSeries.from_fractions([Fraction((-1) ** k, math.factorial(2 * k + 1)) for k in range(15)], 9)
-_COS_SERIES = PowerSeries.from_fractions([Fraction((-1) ** k, math.factorial(2 * k)) for k in range(15)], 9)
+_EXPM1_SERIES = PowerSeries.from_fractions([Fraction(1, math.factorial(n + 1)) for n in range(14)], n_double_double=8)
+_ATANH_SERIES = PowerSeries.from_fractions([Fraction(1, 2 * k + 1) for k in range(22)], n_double_double=11)
+_SIN_SERIES = PowerSeries.from_fractions(
+    [Fraction((-1) ** k, math.factorial(2 * k + 1)) for k in range(15)], n_double_double=9
+)
+_COS_SERIES = PowerSeries.from_fractions(
+    [Fraction((-1) ** k, math.factorial(2 * k)) for k in range(15)], n_double_double=9
+)
 
 
 @numba.njit
 def dd_sqrt(x: DoubleDouble) -> DoubleDouble:
     """Return the square root of `x`: 0 and infinity for 0 and infinity, NaN below 0.
 
-    One Newton step from the float64 root ``s`` of ``x.hi`` doubles its number of correct bits: the result is
+    One Newton step from the float64 root ``s`` of ``x.hi`` doubles the number of correct bits of ``s``: the result is
     ``s + (x - s^2)/(2*s)``, with ``s^2`` exact through `two_product`.
     """
     if 0.0 < x.hi < math.inf:
@@ -74,8 +86,10 @@ def dd_exp(x: DoubleDouble) -> DoubleDouble:
     """Return ``e^x``: infinite above the logarithm of the largest float64, and 0 below -745.2.
 
     ``x = k*ln(2) + r`` with an integer ``k`` and ``|r| <= ln(2)/2``, so that ``e^x = 2^k * e^r``. The series of
-    ``e^s - 1`` at ``s = r/2^4`` and 4 squarings of the form ``e^(2*s) - 1 = (e^s - 1)*(e^s - 1 + 2)`` give
-    ``e^r - 1`` with the relative error of the series. A result below the smallest normal float64 loses digits.
+    ``e^s - 1`` at ``s = r/2^_N_HALVINGS`` and `_N_HALVINGS` squarings of the form
+    ``e^(2*s) - 1 = (e^s - 1)*(e^s - 1 + 2)`` give ``e^r - 1`` with the relative error of the series.
+
+    A result below the smallest normal float64 loses digits.
     """
     if math.isnan(x.hi):
         return DoubleDouble(math.nan, math.nan)
@@ -84,19 +98,19 @@ def dd_exp(x: DoubleDouble) -> DoubleDouble:
     elif x.hi < _SMALLEST_EXP_ARGUMENT:
         return DoubleDouble(0.0, 0.0)
     else:
-        # --- r = x - k*ln(2) -------------------------
+        # --- r = x - k*ln(2) --------------------
         k = float(math.floor(x.hi * _INVERSE_LN2 + 0.5))
         r = dd_sub(x, two_product(k, _LN2_1))
         r = dd_sub(r, two_product(k, _LN2_2))
         r = dd_sub_float(r, k * _LN2_3)
 
-        # --- e^r - 1 ---------------------------------
-        s = DoubleDouble(r.hi * _HALVING_FACTOR, r.lo * _HALVING_FACTOR)
+        # --- e^r - 1 ----------------------------
+        s = DoubleDouble(r.hi * _TWO_POW_MINUS_N_HALVINGS, r.lo * _TWO_POW_MINUS_N_HALVINGS)
         expm1 = dd_mul(evaluate_power_series(_EXPM1_SERIES, s), s)
         for _ in range(_N_HALVINGS):
             expm1 = dd_mul(expm1, dd_add_float(expm1, 2.0))
 
-        # --- 2^k * e^r -------------------------------
+        # --- 2^k * e^r --------------------------
         return _times_power_of_two(dd_add_float(expm1, 1.0), int(k))
 
 
@@ -109,17 +123,19 @@ def dd_log(x: DoubleDouble) -> DoubleDouble:
     result keeps its relative accuracy next to ``x = 1``, where ``e = 0``.
     """
     if 0.0 < x.hi < math.inf:
-        # --- x = 2^e * y -----------------------------
+        # --- x = 2^e * y ------------------------
         m, e = math.frexp(x.hi)  # m in [1/2, 1)
         if m < _SQRT_HALF:
             e -= 1
         y = DoubleDouble(math.ldexp(x.hi, -e), math.ldexp(x.lo, -e))
 
-        # --- 2*atanh(s) + e*ln(2) --------------------
+        # --- 2*atanh(s) + e*ln(2) ---------------
         s = dd_div(dd_sub_float(y, 1.0), dd_add_float(y, 1.0))
         atanh = dd_mul(evaluate_power_series(_ATANH_SERIES, dd_mul(s, s)), s)
-        fe = float(e)
-        e_ln2 = dd_add_float(dd_add(two_product(fe, _LN2_1), two_product(fe, _LN2_2)), fe * _LN2_3)
+        e_as_float = float(e)
+        e_ln2 = dd_add_float(
+            dd_add(two_product(e_as_float, _LN2_1), two_product(e_as_float, _LN2_2)), e_as_float * _LN2_3
+        )
         return dd_add(DoubleDouble(2.0 * atanh.hi, 2.0 * atanh.lo), e_ln2)
     elif x.hi == 0.0:
         return DoubleDouble(-math.inf, 0.0)
@@ -135,34 +151,34 @@ def dd_sin_pi(x: DoubleDouble) -> DoubleDouble:
 
     ``x = n + r`` with an integer ``n`` and ``|r| <= 1/2``, both found without rounding, so that
     ``sin(pi*x) = (-1)^n * sin(pi*r)``. The series of ``sin`` at ``pi*|r|`` gives the value for ``|r| <= 1/4``, and the
-    series of ``cos`` at ``pi*(1/2 - |r|)`` above.
+    series of ``cos`` at ``pi*(1/2 - |r|)`` gives it for ``|r| > 1/4``.
     """
     if not math.isfinite(x.hi):
         return DoubleDouble(math.nan, math.nan)
-
-    # --- x = n + r, in 2 steps -------------------
-    # The first step takes n from x.hi; the second takes the integer part that x.lo adds, which is not 0 where
-    # x.lo is above 1/2, or x.hi - n and x.lo add up to more than 1/2.
-    n_from_hi = _nearest_integer(x.hi)
-    r = two_sum(x.hi - n_from_hi, x.lo)
-    n_from_lo = _nearest_integer(r.hi)
-    r = two_sum(r.hi - n_from_lo, r.lo)
-    is_negative = (r.hi < 0.0) != (_is_odd(n_from_hi) != _is_odd(n_from_lo))
-
-    # --- sin(pi*|r|) -----------------------------
-    if r.hi < 0.0:
-        r = DoubleDouble(-r.hi, -r.lo)
-    if r.hi <= 0.25:
-        t = dd_mul(_PI, r)
-        value = dd_mul(evaluate_power_series(_SIN_SERIES, dd_mul(t, t)), t)
     else:
-        t = dd_mul(_PI, dd_sub(_HALF, r))
-        value = evaluate_power_series(_COS_SERIES, dd_mul(t, t))
+        # --- x = n + r, in 2 steps --------------
+        # The first step takes n from x.hi. The second takes the integer that x.lo adds, which is nonzero where
+        # |x.lo| is above 1/2, or where (x.hi - n) + x.lo exceeds 1/2 in magnitude.
+        n_from_hi = _nearest_integer(x.hi)
+        r = two_sum(x.hi - n_from_hi, x.lo)
+        n_from_lo = _nearest_integer(r.hi)
+        r = two_sum(r.hi - n_from_lo, r.lo)
+        is_negative = (r.hi < 0.0) != (_is_odd(n_from_hi) != _is_odd(n_from_lo))
 
-    if is_negative:
-        return DoubleDouble(-value.hi, -value.lo)
-    else:
-        return value
+        # --- sin(pi*|r|) ------------------------
+        if r.hi < 0.0:
+            r = DoubleDouble(-r.hi, -r.lo)
+        if r.hi <= 0.25:
+            t = dd_mul(_PI, r)
+            value = dd_mul(evaluate_power_series(_SIN_SERIES, dd_mul(t, t)), t)
+        else:
+            t = dd_mul(_PI, dd_sub(_HALF, r))
+            value = evaluate_power_series(_COS_SERIES, dd_mul(t, t))
+
+        if is_negative:
+            return DoubleDouble(-value.hi, -value.lo)
+        else:
+            return value
 
 
 # ==================================================================================================
@@ -175,10 +191,10 @@ def _times_power_of_two(x: DoubleDouble, k: int) -> DoubleDouble:
     The factor is applied in 2 halves, each a normal float64, so that the result is rounded once, also into the
     subnormal range; `math.ldexp` would raise `OverflowError` in plain Python where the result overflows.
     """
-    half = k // 2
-    first = math.ldexp(1.0, half)
-    second = math.ldexp(1.0, k - half)
-    return DoubleDouble(x.hi * first * second, x.lo * first * second)
+    k_first = k // 2
+    first_factor = math.ldexp(1.0, k_first)
+    second_factor = math.ldexp(1.0, k - k_first)
+    return DoubleDouble(x.hi * first_factor * second_factor, x.lo * first_factor * second_factor)
 
 
 @numba.njit

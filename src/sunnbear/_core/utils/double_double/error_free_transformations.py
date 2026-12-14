@@ -1,18 +1,19 @@
 """This module holds the error-free transformations: the exact sum and product of 2 float64 values as a double-double.
 
 An error-free transformation returns the rounded result of 1 float64 operation together with its rounding error, both
-as float64 values, so that their sum is the exact result. The arithmetic of double-doubles is built from them.
+as float64 values, so that their sum is the exact result.
 """
 
 import numba
 
 from .double_double import DoubleDouble
 
-# 2^27 + 1: multiplying by it splits a float64 into 2 halves of at most 26 significant bits each (Veltkamp's split).
+# _SPLITTER is 2^27 + 1: multiplying by it splits a float64 into 2 halves of at most 26 significant bits each
+# (Veltkamp's split).
 _SPLITTER = 134217729.0
-# Above this magnitude of a factor, the split's product with `_SPLITTER` can overflow; above this magnitude of a
-# product, the product of the 2 factors' upper halves can overflow. `two_product` then scales the larger factor by
-# `_SCALE_DOWN` first.
+# Above `_LARGEST_SPLIT_FACTOR` in magnitude, a factor's product with `_SPLITTER` can overflow; above
+# `_LARGEST_SPLIT_PRODUCT` in magnitude, the product of the 2 factors' upper halves can overflow. `two_product` then
+# scales the larger factor by `_SCALE_DOWN` first.
 _LARGEST_SPLIT_FACTOR = 2.0**995
 _LARGEST_SPLIT_PRODUCT = 2.0**1020
 _SCALE_DOWN = 2.0**-64
@@ -58,11 +59,9 @@ def two_product(a: float, b: float) -> DoubleDouble:
     """
     if abs(a) <= _LARGEST_SPLIT_FACTOR and abs(b) <= _LARGEST_SPLIT_FACTOR and abs(a * b) <= _LARGEST_SPLIT_PRODUCT:
         return _dekker_product(a, b)
-    elif abs(a) >= abs(b):
-        scaled = _dekker_product(a * _SCALE_DOWN, b)
-        return DoubleDouble(scaled.hi * _SCALE_UP, scaled.lo * _SCALE_UP)
     else:
-        scaled = _dekker_product(a, b * _SCALE_DOWN)
+        larger, smaller = (a, b) if abs(a) >= abs(b) else (b, a)
+        scaled = _dekker_product(larger * _SCALE_DOWN, smaller)
         return DoubleDouble(scaled.hi * _SCALE_UP, scaled.lo * _SCALE_UP)
 
 

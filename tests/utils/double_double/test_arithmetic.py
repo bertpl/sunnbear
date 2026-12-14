@@ -20,8 +20,8 @@ from sunnbear._core.utils.double_double import (
 from .helpers import MPMATH_DIGITS, error_in_ulps, random_double_double, to_mpmath
 
 _N_RANDOM_PAIRS = 1000
-# Exponents of the operands' hi parts: wide enough for sums of very different magnitudes, and narrow enough that no
-# product or quotient leaves the range where the arithmetic keeps all its digits.
+# The exponents of the operands' hi parts span a range wide enough for sums of very different magnitudes, and narrow
+# enough that no product or quotient leaves the range where the arithmetic keeps all its digits.
 _SMALLEST_EXPONENT = -200
 _LARGEST_EXPONENT = 200
 
@@ -31,8 +31,8 @@ def _random_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
     rng = random.Random(seed)
     return [
         (
-            random_double_double(rng, _SMALLEST_EXPONENT, _LARGEST_EXPONENT),
-            random_double_double(rng, _SMALLEST_EXPONENT, _LARGEST_EXPONENT),
+            random_double_double(rng, smallest_exponent=_SMALLEST_EXPONENT, largest_exponent=_LARGEST_EXPONENT),
+            random_double_double(rng, smallest_exponent=_SMALLEST_EXPONENT, largest_exponent=_LARGEST_EXPONENT),
         )
         for _ in range(_N_RANDOM_PAIRS)
     ]
@@ -41,12 +41,13 @@ def _random_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
 def _cancelling_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
     """Return pairs ``(a, b)`` whose sum ``a + b`` is a random fraction 2^-1 to 2^-150 of ``a``.
 
-    The sum cancels all of ``a.hi`` from a fraction of 2^-53 on, and part of ``a.lo`` beyond.
+    Where the fraction is 2^-53 or smaller, the sum cancels all of ``a.hi``, and the smaller the fraction, the more of
+    ``a.lo`` it cancels too.
     """
     rng = random.Random(seed)
     pairs = []
     for _ in range(_N_RANDOM_PAIRS):
-        a = random_double_double(rng, -10, 10)
+        a = random_double_double(rng, smallest_exponent=-10, largest_exponent=10)
         a_exact = Fraction(a.hi) + Fraction(a.lo)
         rest = a_exact * Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -rng.randint(1, 150)
         pairs.append((a, DoubleDouble.from_fraction(rest - a_exact)))
@@ -65,14 +66,14 @@ def _cancelling_pairs(seed: int) -> list[tuple[DoubleDouble, DoubleDouble]]:
 def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
     """Each operation on 2 double-doubles is within its bound of mpmath's result, in ulps of a 106-bit significand."""
     for a, b in _random_pairs(seed=1):
-        # --- arrange ----------------------
+        # --- arrange ------------------
         with mpmath.workdps(MPMATH_DIGITS):
             exact = mpmath_operation(to_mpmath(a), to_mpmath(b))
 
-        # --- act --------------------------
+        # --- act ----------------------
         result = function(a, b)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert error_in_ulps(result, exact) <= largest_ulps
 
 
@@ -88,14 +89,14 @@ def test_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
 def test_float_operation_agrees_with_mpmath(function, mpmath_operation, largest_ulps):
     """Each operation on a double-double and a float64 is within its bound of mpmath's result."""
     for a, b in _random_pairs(seed=2):
-        # --- arrange ----------------------
+        # --- arrange ------------------
         with mpmath.workdps(MPMATH_DIGITS):
             exact = mpmath_operation(to_mpmath(a), mpmath.mpf(b.hi))
 
-        # --- act --------------------------
+        # --- act ----------------------
         result = function(a, b.hi)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert error_in_ulps(result, exact) <= largest_ulps
 
 
@@ -106,15 +107,15 @@ def test_float_operation_agrees_with_mpmath(function, mpmath_operation, largest_
 def test_sum_keeps_its_relative_accuracy_where_it_cancels(function, mpmath_operation, sign_of_second_operand):
     """`dd_add` and `dd_sub` stay within 2 ulps where the operands cancel in all their digits but a few."""
     for a, b in _cancelling_pairs(seed=3):
-        # --- arrange ----------------------
+        # --- arrange ------------------
         second_operand = DoubleDouble(sign_of_second_operand * b.hi, sign_of_second_operand * b.lo)
         with mpmath.workdps(MPMATH_DIGITS):
             exact = mpmath_operation(to_mpmath(a), to_mpmath(second_operand))
 
-        # --- act --------------------------
+        # --- act ----------------------
         result = function(a, second_operand)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert error_in_ulps(result, exact) <= 2.0
 
 
@@ -130,10 +131,10 @@ def test_sum_keeps_its_relative_accuracy_where_it_cancels(function, mpmath_opera
 def test_float_form_equals_full_form_with_lo_of_0(float_form, full_form):
     """Each `_float` form returns exactly what its full form returns for a second operand with a ``lo`` of 0."""
     for a, b in _random_pairs(seed=4):
-        # --- act --------------------------
+        # --- act ----------------------
         result = float_form(a, b.hi)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert result == full_form(a, DoubleDouble(b.hi, 0.0))
 
 
