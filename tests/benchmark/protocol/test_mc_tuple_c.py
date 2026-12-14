@@ -1,17 +1,11 @@
-"""`compute_c_values_of_mc_tuples` and `compute_c_of_mc_tuple` return the c of the tuples of the shipped tuple set, and
-`compute_xtols_of_mc_tuples` returns their xtol, each as a benchmark run maps the tuples."""
+"""`compute_c_values_of_mc_tuples` and `compute_c_of_mc_tuple` return the c of the tuples of the shipped tuple set, as a
+benchmark run maps them."""
 
 import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.protocol import (
-    DEFAULT_N_BISECTION_FEVALS,
-    MCSolveSettings,
-    compute_c_of_mc_tuple,
-    compute_c_values_of_mc_tuples,
-    compute_xtols_of_mc_tuples,
-)
+from sunnbear._core.benchmark.protocol import MCSolveSettings, compute_c_of_mc_tuple, compute_c_values_of_mc_tuples
 from sunnbear._core.problems.core import CRange
 from sunnbear._core.problems.core import (
     TestProblem as _TestProblem,  # The underscore alias keeps pytest from collecting the class.
@@ -60,20 +54,3 @@ def test_an_index_outside_the_largest_size_raises(mc_tuple_index):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="mc_tuple_index"):
         compute_c_of_mc_tuple(_test_problem(), mc_tuple_index=mc_tuple_index)
-
-
-def test_the_xtols_of_the_tuples_are_the_xtols_of_their_solves_in_a_benchmark_run():
-    """The xtol of every tuple is exactly the xtol that `MCSolveSettings` gives that tuple in a benchmark run at the
-    default `n_bisection_fevals`, in the same order."""
-    # --- arrange ----------------------
-    problem = _test_problem()
-    mc_solve_settings = MCSolveSettings.from_test_problem(
-        problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
-    )
-
-    # --- act --------------------------
-    xtols = compute_xtols_of_mc_tuples(problem)
-
-    # --- assert -----------------------
-    assert len(xtols) == max(MCTuplesSize)
-    assert np.array_equal(xtols, mc_solve_settings.xtols)

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.protocol import compute_c_values_of_mc_tuples, compute_xtols_of_mc_tuples
+from sunnbear._core.benchmark.protocol import MCSolveSettings, compute_c_values_of_mc_tuples
 from sunnbear._core.function_curve import describe_function_curve
 from sunnbear._core.inspection import FormulaInspection, TestProblemInspection
 from sunnbear._core.problems.core import CRange
@@ -38,10 +38,13 @@ def test_inspection_gives_the_latex_and_the_curve_shifts_at_its_parameter_values
 
 @pytest.mark.parametrize(
     "attribute_name, compute_values_of_mc_tuples",
-    [("c_values_of_mc_tuples", compute_c_values_of_mc_tuples), ("xtols_of_mc_tuples", compute_xtols_of_mc_tuples)],
+    [
+        ("c_values_of_mc_tuples", compute_c_values_of_mc_tuples),
+        ("xtols_of_mc_tuples", lambda problem: MCSolveSettings.from_test_problem_with_defaults(problem).xtols),
+    ],
 )
 def test_inspection_gives_the_values_of_the_benchmark_protocol(inspection, attribute_name, compute_values_of_mc_tuples):
-    """The values of ``c`` and of `xtol` of the Monte Carlo tuples are those that the benchmark protocol computes."""
+    """The values of ``c`` and of `xtol` of the Monte Carlo tuples are the benchmark protocol's values."""
     # --- act / assert -----------------
     np.testing.assert_array_equal(getattr(inspection, attribute_name), compute_values_of_mc_tuples(inspection.problem))
 

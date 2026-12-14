@@ -1,20 +1,19 @@
-"""This module computes a benchmark run's ``c`` and `xtol` for the tuples of the shipped Monte Carlo tuple set.
+"""This module computes a benchmark run's ``c`` for the tuples of the shipped Monte Carlo tuple set.
 
-- `compute_c_values_of_mc_tuples` returns the ``c`` of every tuple, and `compute_c_of_mc_tuple` the ``c`` of 1 tuple;
-- `compute_xtols_of_mc_tuples` returns the `xtol` of every tuple.
+`compute_c_values_of_mc_tuples` returns the ``c`` of every tuple, and `compute_c_of_mc_tuple` the ``c`` of 1 tuple.
 
 The shipped tuple set comes in the sizes of `MCTuplesSize`, and the tuples of each size are the first tuples of the
-next size, so an index names the same tuple at every size. All of these functions count the tuples from 0, in the
-order of the tuples of the largest size.
+next size, so an index names the same tuple at every size. Both functions count the tuples from 0, in the order of the
+tuples of the largest size.
 
-Each returned ``c`` or `xtol` is exactly that of a benchmark run's solve for the tuple, because `MCSolveSettings`
-computes each value as it does for the run: each tuple holds 2 values between 0 and 1, ``u`` and ``v``; its ``v`` sets
-its ``c`` within the test problem's c-range, and its ``u`` sets its `xtol` within the range from `compute_xtol_range`.
+Each returned value is the exact value of ``c`` with which a benchmark run evaluates f in its solve for the tuple,
+because the tuple's ``v``, its value between 0 and 1 that sets its ``c``, is mapped onto the test problem's c-range
+with `MCSolveSettings.map_v_onto_c_range`, as the run maps it.
 """
 
 import numpy as np
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
 from sunnbear._core.problems.core import TestProblem
 
 from .mc_solve_settings import MCSolveSettings
@@ -29,7 +28,7 @@ def compute_c_values_of_mc_tuples(problem: TestProblem) -> np.ndarray:
     The result holds 1 value per tuple of the largest size in `MCTuplesSize`, in the order of those tuples, each within
     `problem`'s c-range.
     """
-    return MCSolveSettings.map_v_onto_c_range(load_mc_tuples(max(MCTuplesSize)).v, problem.c_range)
+    return MCSolveSettings.from_test_problem_with_defaults(problem).cs
 
 
 # ==================================================================================================
@@ -52,15 +51,3 @@ def compute_c_of_mc_tuple(problem: TestProblem, *, mc_tuple_index: int) -> float
         raise ValueError(f"mc_tuple_index must lie in [0, {largest_size - 1}] (got {mc_tuple_index}).")
     else:
         return float(compute_c_values_of_mc_tuples(problem)[mc_tuple_index])
-
-
-# ==================================================================================================
-#  compute_xtols_of_mc_tuples
-# ==================================================================================================
-def compute_xtols_of_mc_tuples(problem: TestProblem) -> np.ndarray:
-    """Return a benchmark run's `xtol` at the default `n_bisection_fevals` for each tuple of the shipped tuple set.
-
-    The result holds 1 value per tuple of the largest size in `MCTuplesSize`, in the order of those tuples, each within
-    the range that `compute_xtol_range` gives for `problem`'s interval and `DEFAULT_N_BISECTION_FEVALS`.
-    """
-    return MCSolveSettings.from_test_problem_with_shipped_mc_tuples(problem).xtols

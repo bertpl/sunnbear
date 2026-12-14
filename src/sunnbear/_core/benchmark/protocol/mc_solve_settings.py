@@ -83,10 +83,11 @@ class MCSolveSettings:
         )
 
     @classmethod
-    def from_test_problem_with_shipped_mc_tuples(cls, problem: TestProblem) -> "MCSolveSettings":
+    def from_test_problem_with_defaults(cls, problem: TestProblem) -> "MCSolveSettings":
         """Return the settings of `problem`'s solves at `DEFAULT_N_BISECTION_FEVALS`, 1 solve per shipped tuple.
 
-        The tuples are those of the largest size of the shipped tuple set, of which every smaller size is a prefix.
+        The tuples are those of the largest size of the shipped tuple set; the tuples of every smaller size are its
+        first tuples.
         """
         return cls.from_test_problem(
             problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(max(MCTuplesSize))
