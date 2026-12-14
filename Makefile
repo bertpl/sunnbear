@@ -26,6 +26,7 @@ help:
 	@echo '  format-single-file             - accepts `file_path=<path>` to pass the relative path of the file to be formatted.'
 	@echo '  benchmark-suites-build-details - accepts `FIDELITY=<fidelity>`, a `PipelineFidelity` member name in lower case (default: low), to set how much work the pipeline does.'
 	@echo '                                 - accepts `N_WORKERS=<n>` to set the number of worker processes (default: 1 per logical CPU).'
+	@echo '                                 - accepts `DRAFT_SELECTION=1` to give suite selection a tenth of the fidelity'"'"'s hours, for a run whose benchmark suites are not used.'
 
 build:
 	uv build;
@@ -60,7 +61,7 @@ splash:
 	./.github/scripts/create_splash.sh "$$(uv version --short)-dev";
 
 benchmark-suites-build-details:
-	uv run python scripts/generate_benchmark_suites_build_details.py --workspace script_outputs/benchmark_suites_build_details --fidelity $(FIDELITY) $(if $(N_WORKERS),--n-workers $(N_WORKERS))
+	uv run python scripts/generate_benchmark_suites_build_details.py --workspace script_outputs/benchmark_suites_build_details --fidelity $(FIDELITY) $(if $(N_WORKERS),--n-workers $(N_WORKERS)) $(if $(DRAFT_SELECTION),--draft-selection)
 
 release:
 	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=X.Y.Z" && exit 1)
