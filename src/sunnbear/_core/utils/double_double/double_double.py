@@ -7,9 +7,9 @@ from typing import NamedTuple
 class DoubleDouble(NamedTuple):
     """A number held as the unevaluated sum ``hi + lo`` of 2 float64 values, with about 106 significant bits.
 
-    Every function of this package takes and returns a normalized double-double: ``hi`` is ``hi + lo`` rounded to the
-    nearest float64, so ``|lo|`` is at most half an ulp of ``hi``, and ``hi`` alone is the value rounded to float64.
-    ``DoubleDouble(x, 0.0)`` is the normalized double-double of a float64 ``x``.
+    Every double-double that a function of this package takes or returns is normalized: ``hi`` is ``hi + lo`` rounded
+    to the nearest float64, so ``|lo|`` is at most half an ulp of ``hi``, and ``hi`` alone is the value rounded to
+    float64. ``DoubleDouble(x, 0.0)`` is the normalized double-double of a float64 ``x``.
 
     numba compiles a `DoubleDouble` as a tuple of 2 floats, but not the methods of the class, so the operations on it
     are module-level functions.

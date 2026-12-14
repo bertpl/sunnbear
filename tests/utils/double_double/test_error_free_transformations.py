@@ -12,8 +12,11 @@ _SMALLEST_SUBNORMAL = 5e-324
 _SMALLEST_NORMAL = 2.2250738585072014e-308
 _LARGEST_FLOAT = 1.7976931348623157e308
 
-# Each pair has |a| >= |b|, so that `fast_two_sum` applies too. The pairs have exponents far apart, sums that cancel
-# fully or in part, ties of the rounding, and operands and sums in the subnormal range or next to it.
+# Each pair has |a| >= |b|, so that `fast_two_sum` applies too. The pairs cover:
+# - exponents far apart;
+# - sums that cancel fully or in part;
+# - ties of the rounding;
+# - operands and sums in the subnormal range or next to it.
 _ADVERSARIAL_SUM_PAIRS = [
     (1e300, 1e-300),
     (1.0, 2.0**-53),
@@ -51,11 +54,14 @@ _ADVERSARIAL_PRODUCT_PAIRS = [
 ]
 
 
-def _random_pairs(smallest_exponent: int, largest_exponent: int) -> list[tuple[float, float]]:
+def _random_pairs(*, smallest_exponent: int, largest_exponent: int) -> list[tuple[float, float]]:
     """Return `_N_RANDOM_PAIRS` pairs of random floats with exponents in the given range."""
     rng = random.Random(1)
     return [
-        (random_float(rng, smallest_exponent, largest_exponent), random_float(rng, smallest_exponent, largest_exponent))
+        (
+            random_float(rng, smallest_exponent=smallest_exponent, largest_exponent=largest_exponent),
+            random_float(rng, smallest_exponent=smallest_exponent, largest_exponent=largest_exponent),
+        )
         for _ in range(_N_RANDOM_PAIRS)
     ]
 
@@ -74,24 +80,28 @@ def test_sum_is_exact_on_adversarial_pairs(transformation, a, b):
 
 def test_two_sum_is_exact_on_random_pairs():
     """`two_sum` is exact for random pairs with exponents far apart and close together, in either order."""
-    for a, b in _random_pairs(-1000, 1000) + _random_pairs(-3, 3):
-        # --- act --------------------------
+    for a, b in _random_pairs(smallest_exponent=-1000, largest_exponent=1000) + _random_pairs(
+        smallest_exponent=-3, largest_exponent=3
+    ):
+        # --- act ----------------------
         result = two_sum(a, b)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert Fraction(result.hi) + Fraction(result.lo) == Fraction(a) + Fraction(b)
 
 
 def test_fast_two_sum_is_exact_on_random_pairs():
     """`fast_two_sum` is exact for random pairs passed with the larger operand first."""
-    for a, b in _random_pairs(-1000, 1000) + _random_pairs(-3, 3):
-        # --- arrange ----------------------
+    for a, b in _random_pairs(smallest_exponent=-1000, largest_exponent=1000) + _random_pairs(
+        smallest_exponent=-3, largest_exponent=3
+    ):
+        # --- arrange ------------------
         larger, smaller = sorted([a, b], key=abs, reverse=True)
 
-        # --- act --------------------------
+        # --- act ----------------------
         result = fast_two_sum(larger, smaller)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert Fraction(result.hi) + Fraction(result.lo) == Fraction(a) + Fraction(b)
 
 
@@ -108,9 +118,9 @@ def test_two_product_is_exact_on_adversarial_pairs(a, b):
 
 def test_two_product_is_exact_on_random_pairs():
     """`two_product` is exact for random pairs whose product's rounding error is above the subnormal range."""
-    for a, b in _random_pairs(-480, 500):
-        # --- act --------------------------
+    for a, b in _random_pairs(smallest_exponent=-480, largest_exponent=500):
+        # --- act ----------------------
         result = two_product(a, b)
 
-        # --- assert -----------------------
+        # --- assert -------------------
         assert Fraction(result.hi) + Fraction(result.lo) == Fraction(a) * Fraction(b)

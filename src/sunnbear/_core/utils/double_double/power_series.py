@@ -1,9 +1,8 @@
 """This module holds `PowerSeries`, a truncated power series with double-double and float64 coefficients.
 
-The elementary functions of this package sum a Taylor series on a small interval. Its low-order terms need double-double
-coefficients, but from some order on, a term is so small against the sum that a float64 coefficient and float64
-arithmetic keep its error below 2^-106 of the sum; those terms are summed in float64, which costs a fraction of the
-time.
+The low-order terms of a power series need double-double coefficients, but from some order on, a term is so small
+against the sum that a float64 coefficient and float64 arithmetic keep its error below 2^-106 of the sum; those terms
+are summed in float64, which costs a fraction of the time.
 """
 
 from fractions import Fraction
@@ -29,7 +28,7 @@ class PowerSeries(NamedTuple):
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def from_fractions(cls, coefficients: list[Fraction], n_double_double: int) -> "PowerSeries":
+    def from_fractions(cls, coefficients: list[Fraction], *, n_double_double: int) -> "PowerSeries":
         """Return the series of `coefficients`, lowest power first, with the lowest `n_double_double` as double-doubles.
 
         This method runs in plain Python only, for the series that a module computes when it is imported.
@@ -40,6 +39,9 @@ class PowerSeries(NamedTuple):
         )
 
 
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
 # numba cannot compile a method of `PowerSeries`, so its evaluation is a module-level function.
 @numba.njit
 def evaluate_power_series(series: PowerSeries, w: DoubleDouble) -> DoubleDouble:
