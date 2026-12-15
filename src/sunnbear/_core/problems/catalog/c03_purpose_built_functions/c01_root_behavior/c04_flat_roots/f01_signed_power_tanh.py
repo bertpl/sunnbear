@@ -68,8 +68,8 @@ class SignedPowerTanh(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("p", 3.0, 5.0, 0.125, ParamNotation.POW2),
-                    ParamAxis("b", 0.0, 2.0, 0.125, ParamNotation.POW10),
+                    ParamAxis("p", 3.0, 5.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("b", 0.0, 2.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=70,
                 summary=(

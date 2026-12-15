@@ -76,7 +76,7 @@ class SawtoothPower(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 0.0, 3.0, 0.25, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("p", 3.0, 5.0, 0.125, ParamNotation.POW2),
+                    ParamAxis("p", 3.0, 5.0, 0.1, ParamNotation.POW2),
                 ),
                 n_tuples=50,
                 summary=(
