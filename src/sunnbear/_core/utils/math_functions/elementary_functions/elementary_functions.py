@@ -26,10 +26,7 @@ def signed_power(x: float, p: float) -> float:
 
 @numba.njit
 def split_power(x: float, p_neg: float, p_pos: float) -> float:
-    """Return ``x^p_pos`` for a positive `x` and ``-abs(x)^p_neg`` otherwise.
-
-    The split power is a signed power with its own power on each side of 0.
-    """
+    """Return ``x^p_pos`` for a positive `x` and ``-abs(x)^p_neg`` otherwise."""
     if x > 0.0:
         return x**p_pos
     else:
