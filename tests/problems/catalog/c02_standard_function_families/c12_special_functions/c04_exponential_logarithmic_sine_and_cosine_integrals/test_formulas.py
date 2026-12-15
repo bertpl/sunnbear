@@ -16,9 +16,9 @@ def test_formula_changes_sign_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    On the tail, the 2 values of ``Ei`` differ by about ``Ei(r)*u``, with ``u`` the offset from the root, and next to
-    the singularity by about ``u/r``, so a plain difference of the 2 float64 values would be rounding noise on a band
-    around the root.
+    Toward minus infinity, where ``Ei`` approaches 0, the 2 values of ``Ei`` differ by about ``Ei(r)*u``, with ``u``
+    the offset from the root, and next to the singularity by about ``u/r``, so a plain difference of the 2 float64
+    values would be rounding noise on a band around the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

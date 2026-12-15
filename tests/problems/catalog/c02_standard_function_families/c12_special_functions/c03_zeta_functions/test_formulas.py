@@ -16,9 +16,9 @@ def test_formula_changes_sign_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    On the approach to 1, the 2 values of ``zeta`` differ by about ``2^-r*ln(2)*u``, with ``u`` the offset from the
-    root, so a plain difference of the 2 float64 values would be 0 on a band around the root wider than ``2^-44`` of
-    the interval's width.
+    On the approach of ``zeta`` to its limit 1, the 2 values of ``zeta`` differ by about ``2^-r*ln(2)*u``, with ``u``
+    the offset from the root, so a plain difference of the 2 float64 values would be 0 on a band around the root wider
+    than ``2^-44`` of the interval's width.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

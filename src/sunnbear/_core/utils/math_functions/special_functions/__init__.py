@@ -8,8 +8,11 @@
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
 - `zeta`: the Riemann zeta function, and the difference of 2 of its values.
 
-The modules `bernoulli_numbers`, `polynomials` and `exponential_integral_taylor_coefficients` hold the Bernoulli
-numbers, the evaluation of a polynomial, and a table of Taylor coefficients, for the modules above.
+These modules serve the modules above:
+
+- `bernoulli_numbers`: the Bernoulli numbers;
+- `polynomials`: the evaluation of a polynomial;
+- `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """
 
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1

@@ -86,9 +86,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `GammaFunction` (2.12.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 # - `RiemannZetaFunction` (2.12.3.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of
-#   the pole, 45 and 25 right of it, and 45 on the approach to 1.
-# - `ExponentialIntegralEi` (2.12.4.1) keeps every tuple of its first 3 recipes, 21 each, and of its recipes where Ei
-#   grows and on its tail, the tuples whose interval lies on 1 side of the singularity: 80 of 100 and 60 of 75.
+#   the pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
+# - `ExponentialIntegralEi` (2.12.4.1) keeps every tuple of its 3 recipes at the zero and next to the singularity, 21
+#   each, and of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
+#   singularity: 80 of 100 and 60 of 75.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),

@@ -41,7 +41,7 @@ SOFTWARE.
   - `elementary_functions/elementary_functions.py`: `log1p_minus_argument`;
   - `special_functions/incomplete_gamma.py`, with the table of `special_functions/incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
   - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta`, `regularized_incomplete_beta_complement` and `log_beta`;
-  - `special_functions/zeta.py`: in `riemann_zeta`, its function `_zeta_minus_one_above_10` and its Euler-Maclaurin sum `_zeta_minus_one_by_euler_maclaurin`.
+  - `special_functions/zeta.py`: in `riemann_zeta`, its function `_zeta_minus_one_by_cephes_approximation_and_sums` and its Euler-Maclaurin sum `_zeta_minus_one_by_euler_maclaurin`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:
   - at commit `473a8f81df855a1426d5148448babcbcb7696403`: the functions `j0`, `y0`, `j1` and `y1` of `j0.h` and `j1.h`, with `polevl` and `p1evl` of `polevl.h`;
   - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`:

@@ -12,14 +12,9 @@ _MPMATH_DIGITS = 60
 # 2^-r*u.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 150
 _N_RANDOM_ARGUMENTS = 300
-# `riemann_zeta` calls the platform's `math.exp`, `math.log` and `math.pow`, whose errors differ between platforms; the
-# bound leaves 2 ulps of margin above the 8 ulps that `riemann_zeta` documents.
+# `riemann_zeta` calls functions of the platform's math library, such as `math.pow`, whose errors differ between
+# platforms; the bound leaves 2 ulps of margin above the 8 ulps that `riemann_zeta` documents.
 _RIEMANN_ZETA_ULPS = 10.0
-
-
-def _random_next_to_trivial_zeros(rng: random.Random) -> float:
-    """Return a float next to a trivial zero from -2 to -250, at a random distance from 2^-50 to 1/2."""
-    return -2.0 * rng.randint(1, 125) + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(2, 50)
 
 
 # Each entry draws random arguments from 1 range of `riemann_zeta`; the module docstring of `zeta` describes the ranges.
@@ -27,7 +22,9 @@ _ZETA_ARGUMENT_DRAWS = {
     "the reflection formula with Gamma's duplication formula, down to -259": lambda rng: rng.uniform(-259.0, -171.0),
     "the reflection formula, down to -170": lambda rng: rng.uniform(-170.0, -2.0),
     "the reflection formula, on (-2, 0)": lambda rng: rng.uniform(-2.0, -1e-8),
-    "the reflection formula, next to the trivial zeros": _random_next_to_trivial_zeros,
+    "the reflection formula, next to the trivial zeros": lambda rng: (
+        -2.0 * rng.randint(1, 125) + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(2, 50)
+    ),
     "the Taylor polynomial next to 0": lambda rng: rng.uniform(-1e-8, 1e-8),
     "Boost's approximations, on (0, 2]": lambda rng: rng.uniform(1e-8, 2.0),
     "Boost's approximations, next to the pole": lambda rng: 1.0 + rng.choice([-1.0, 1.0]) * 2.0 ** -rng.randint(2, 52),
@@ -77,7 +74,7 @@ def _random_difference_arguments(
     rng: random.Random, r_low: float, r_high: float, log2_largest_relative_offset: float
 ) -> list[tuple[float, float]]:
     """Return pairs ``(u, r)`` with ``r`` drawn from ``[r_low, r_high]``, and ``|u|`` from 2^-60 to
-    2^`log2_largest_relative_offset` times ``|r|``.
+    2^`log2_largest_relative_offset` times ``max(|r|, 0.1)``.
 
     The pairs leave out an ``r + u`` below -2, or on the other side of the pole than ``r``.
     """
@@ -154,7 +151,7 @@ def test_riemann_zeta_difference_at_the_pole_and_special_values(u, r, expected):
 
 
 def test_two_pi_relative_error_is_the_mpmath_value():
-    """`_TWO_PI_RELATIVE_ERROR` is the relative rounding error of `math.tau`, within 1e-3 of it."""
+    """`_TWO_PI_RELATIVE_ERROR` is within a relative 1e-3 of the relative rounding error of `math.tau`."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
         exact = float((mpmath.mpf(math.tau) - 2 * mpmath.pi) / (2 * mpmath.pi))
