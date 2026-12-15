@@ -1,4 +1,4 @@
-"""This module holds `DoubleDouble`, a number held as the unevaluated sum of 2 float64 values."""
+"""This module holds `DoubleDouble`, a number held as the unevaluated sum of 2 float64 values, and `DD_PI`."""
 
 from fractions import Fraction
 from typing import NamedTuple
@@ -29,3 +29,10 @@ class DoubleDouble(NamedTuple):
         """
         hi = float(value)
         return cls(hi, float(value - Fraction(hi)))
+
+
+# ==================================================================================================
+#  Constants
+# ==================================================================================================
+# `DD_PI` holds pi to a relative error of about 2^-107.
+DD_PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)

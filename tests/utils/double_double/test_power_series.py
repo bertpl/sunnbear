@@ -1,7 +1,6 @@
 from fractions import Fraction
 
-from sunnbear._core.utils.double_double import DoubleDouble
-from sunnbear._core.utils.double_double.power_series import PowerSeries, evaluate_power_series
+from sunnbear._core.utils.double_double import DoubleDouble, PowerSeries, evaluate_power_series
 
 
 def test_from_fractions_splits_the_coefficients_highest_power_first():

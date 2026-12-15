@@ -19,16 +19,13 @@ from fractions import Fraction
 import numba
 
 from .arithmetic import dd_add, dd_add_float, dd_div, dd_mul, dd_sub, dd_sub_float
-from .double_double import DoubleDouble
+from .double_double import DD_PI, DoubleDouble
 from .error_free_transformations import fast_two_sum, two_product, two_sum
 from .power_series import PowerSeries, evaluate_power_series
 
-# `_PI` holds pi to a relative error of about 2^-107.
-#
 # `_LN2_1 + _LN2_2 + _LN2_3` hold ln(2) to a relative error of about 2^-160, each the float64 nearest to ln(2) minus
 # the sum of the earlier ones: `dd_exp` subtracts up to 1075 times ln(2), and a double-double ln(2) would leave an
 # error of about 2^-97 in the reduced argument.
-_PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 _HALF = DoubleDouble(0.5, 0.0)
 _LN2_1 = 0.6931471805599453
 _LN2_2 = 2.3190468138462996e-17
@@ -171,10 +168,10 @@ def dd_sin_pi(x: DoubleDouble) -> DoubleDouble:
         if r.hi < 0.0:
             r = DoubleDouble(-r.hi, -r.lo)
         if r.hi <= 0.25:
-            t = dd_mul(_PI, r)
+            t = dd_mul(DD_PI, r)
             value = dd_mul(evaluate_power_series(_SIN_SERIES, dd_mul(t, t)), t)
         else:
-            t = dd_mul(_PI, dd_sub(_HALF, r))
+            t = dd_mul(DD_PI, dd_sub(_HALF, r))
             value = evaluate_power_series(_COS_SERIES, dd_mul(t, t))
 
         if is_negative:
