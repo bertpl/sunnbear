@@ -18,7 +18,7 @@ class RecursiveAndSelfSimilarPatterns(FormulaCategory):
     number = (3, 3, 1)
     name = "Recursive and self-similar patterns"
     description = (
-        "Functions that repeat the same pattern at ever finer scales: a line to which every step of a recursion adds "
-        "a smaller wobble and more roots, and a line times a factor that swings up and down in the same way at every "
-        "scale around the root."
+        "Functions that repeat the same pattern at ever finer scales. Some start from a line, to which each step of a "
+        "recursion adds more roots and a wobble smaller than the one before. Others are a line times a factor that "
+        "swings up and down in the same way at every scale around the root."
     )

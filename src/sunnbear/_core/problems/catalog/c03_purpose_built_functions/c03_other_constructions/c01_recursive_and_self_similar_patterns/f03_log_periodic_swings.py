@@ -12,23 +12,23 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-# The factor lies within ``exp(-amplitude)`` and ``exp(amplitude)``, which stay far from underflow and overflow.
-_HIGHEST_AMPLITUDE = 600.0
+# The factor lies within ``exp(-log_amplitude)`` and ``exp(log_amplitude)``, which stay far from underflow and overflow.
+_HIGHEST_LOG_AMPLITUDE = 600.0
 
 
 class LogPeriodicSwings(Formula):
-    """`LogPeriodicSwings` is ``g*exp(amplitude*cos(beta*ln(abs(g))))`` with ``g = x - c``, on ``[-1, 1]``.
+    """`LogPeriodicSwings` is ``g*exp(log_amplitude*cos(beta*ln(abs(g))))`` with ``g = x - c``, on ``[-1, 1]``.
 
-    The factor swings between ``exp(amplitude)`` and ``exp(-amplitude)``, once each time the distance to the root
-    shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: ``f(g/r) = f(g)/r`` for
+    The factor swings between ``exp(log_amplitude)`` and ``exp(-log_amplitude)``, once each time the distance to the
+    root shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: ``f(g/r) = f(g)/r`` for
     ``r = exp(2*pi/beta)``, so zooming in by ``r`` shows the same curve.
 
     The root is neither flat nor steep: as x approaches the root, ``abs(f)`` alternates at every scale between falling
-    faster than a line and falling more slowly, or even rising if ``amplitude*beta > 1``.
+    faster than a line and falling more slowly, or even rising if ``log_amplitude*beta > 1``.
 
-    The cosine is at its maximum at ``abs(g) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. c-range
-    calibration accepts only c-values at which f keeps enough of its size at both bounds, so this choice leaves ``c`` a
-    wide range.
+    The cosine is at its maximum at ``abs(g) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. The
+    benchmark samples ``c`` only from a range in which f keeps a minimum share of its magnitude at both bounds, so a
+    slow change there makes that range wide.
 
     `LogPeriodicOscillation` is log-periodic too, but its cosine multiplies the line itself, so that formula changes
     sign at every half swing. Here the cosine stands in the exponent, so f changes sign only at the root.
@@ -38,73 +38,75 @@ class LogPeriodicSwings(Formula):
 
     number = (3, 3, 1, 3)
     name = "Log-periodic swings"
-    param_names = ("amplitude", "beta")
+    param_names = ("log_amplitude", "beta")
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, amplitude: float, beta: float) -> float:
+    def parametrized_fun(x: float, c: float, log_amplitude: float, beta: float) -> float:
         """Evaluate the line times its log-periodic factor, and 0 at the root, where the logarithm is undefined."""
         g = x - c
         if g == 0.0:
             return 0.0
         else:
-            return g * math.exp(amplitude * math.cos(beta * math.log(abs(g))))
+            return g * math.exp(log_amplitude * math.cos(beta * math.log(abs(g))))
 
-    def interval_bounds(self, amplitude: float, beta: float) -> tuple[float, float]:
+    def interval_bounds(self, log_amplitude: float, beta: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large amplitudes.
+        """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at a large `log_amplitude`.
 
-        - The second recipe holds the hardest test problems, because a larger amplitude makes f harder.
-        - ``beta`` starts at 1, because below 1, fewer than about 4 swings fit between a bound and the distance from the
-          root at which the solvers stop, and f looks like a flat root.
+        - The second recipe holds the hardest test problems, because a larger `log_amplitude` makes f harder.
+        - ``beta`` starts at 1, because below 1, the factor makes fewer than about 4 swings from a bound to the point
+          near the root where the solvers stop, so f resembles a function with a flat root.
         """
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
-                axes=(ParamAxis("amplitude", 0.0, 2.4, 0.1, ParamNotation.POW10), beta_axis),
+                axes=(ParamAxis("log_amplitude", 0.0, 2.4, 0.1, ParamNotation.POW10), beta_axis),
                 n_tuples=120,
                 summary=(
-                    r"Small to large swings, slow to fast: $\param{amplitude}$ from 1 to $10^{2.4}$, and "
+                    r"Small to large swings, slow to fast: $\param{log_amplitude}$ from 1 to $10^{2.4}$, and "
                     r"$\param{beta}$ from 1 to $10^2$."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(ParamAxis("amplitude", 1.4, 2.4, 0.05, ParamNotation.POW10), beta_axis),
+                axes=(ParamAxis("log_amplitude", 1.4, 2.4, 0.05, ParamNotation.POW10), beta_axis),
                 n_tuples=100,
                 summary=(
-                    r"Large swings, slow to fast: $\param{amplitude}$ from $10^{1.4}$ to $10^{2.4}$, and "
+                    r"Large swings, slow to fast: $\param{log_amplitude}$ from $10^{1.4}$ to $10^{2.4}$, and "
                     r"$\param{beta}$ from 1 to $10^2$."
                 ),
             ),
         )
 
-    def is_param_tuple_valid(self, amplitude: float, beta: float) -> bool:
+    def is_param_tuple_valid(self, log_amplitude: float, beta: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < amplitude <= _HIGHEST_AMPLITUDE and beta > 0.0
+        return 0.0 < log_amplitude <= _HIGHEST_LOG_AMPLITUDE and beta > 0.0
 
     test_cases = (
-        FormulaTestCase.value(params={"amplitude": 2.0, "beta": 3.0}, x=1.0, c=0.0, expected=math.exp(2.0), rtol=1e-14),
         FormulaTestCase.value(
-            params={"amplitude": 2.0, "beta": 3.0}, x=-1.0, c=0.0, expected=-math.exp(2.0), rtol=1e-14
+            params={"log_amplitude": 2.0, "beta": 3.0}, x=1.0, c=0.0, expected=math.exp(2.0), rtol=1e-14
+        ),
+        FormulaTestCase.value(
+            params={"log_amplitude": 2.0, "beta": 3.0}, x=-1.0, c=0.0, expected=-math.exp(2.0), rtol=1e-14
         ),
         # Here x lies half a swing closer to the root, where the cosine is -1.
         FormulaTestCase.value(
-            params={"amplitude": 2.0, "beta": 3.0},
+            params={"log_amplitude": 2.0, "beta": 3.0},
             x=math.exp(-math.pi / 3.0),
             c=0.0,
             expected=math.exp(-math.pi / 3.0 - 2.0),
             rtol=1e-14,
         ),
-        FormulaTestCase.value(params={"amplitude": 2.0, "beta": 3.0}, x=0.5, c=0.5, expected=0.0),  # x is the root
+        FormulaTestCase.value(params={"log_amplitude": 2.0, "beta": 3.0}, x=0.5, c=0.5, expected=0.0),  # x is the root
         FormulaTestCase.value(
-            params={"amplitude": 2.0, "beta": 3.0}, x=0.5, c=-0.5, expected=math.exp(2.0), rtol=1e-14
+            params={"log_amplitude": 2.0, "beta": 3.0}, x=0.5, c=-0.5, expected=math.exp(2.0), rtol=1e-14
         ),  # c moves the root
-        FormulaTestCase.invalid(params={"amplitude": 0.0, "beta": 1.0}),
-        FormulaTestCase.invalid(params={"amplitude": 700.0, "beta": 1.0}),
-        FormulaTestCase.invalid(params={"amplitude": 1.0, "beta": 0.0}),
-        FormulaTestCase.interval_bounds(params={"amplitude": 2.0, "beta": 3.0}, expected=(-1.0, 1.0)),
+        FormulaTestCase.invalid(params={"log_amplitude": 0.0, "beta": 1.0}),
+        FormulaTestCase.invalid(params={"log_amplitude": 700.0, "beta": 1.0}),
+        FormulaTestCase.invalid(params={"log_amplitude": 1.0, "beta": 0.0}),
+        FormulaTestCase.interval_bounds(params={"log_amplitude": 2.0, "beta": 3.0}, expected=(-1.0, 1.0)),
     )
 
 
@@ -116,7 +118,7 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
 
     param_presentations = (
         ParamPresentation(
-            "amplitude",
+            "log_amplitude",
             latex_symbol="A",
             meaning=r"The amplitude of the swings in $\ln(|f|)$.",
         ),
@@ -130,20 +132,20 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
     expression = (
         r"\begin{cases} "
         r"0 & \text{if } \tmp{g} = 0 \\ "
-        r"\tmp{g} \exp\left(\param{amplitude} \cos(\param{beta} \ln(|\tmp{g}|))\right) & \text{otherwise} "
+        r"\tmp{g} \exp\left(\param{log_amplitude} \cos(\param{beta} \ln(|\tmp{g}|))\right) & \text{otherwise} "
         r"\end{cases}"
     )
     interval = "[-1, 1]"
     summary = (
-        "A line times a factor that swings up and down on the way to the root, in the same way on both sides of the "
-        "root and at every scale."
+        "A line times a factor that swings up and down as x approaches the root, in the same way on both sides of "
+        "the root and at every scale."
     )
     notes = (
         r"The function is self-similar about its root: dividing $\tmp{g}$ by $e^{2 \pi / \param{beta}}$ divides $f$ by "
         r"the same factor, so zooming in by that factor shows the same curve.",
     )
     param_conditions = (
-        r"$0 < \param{amplitude} \le 600$, so that $f$ neither underflows nor overflows",
+        r"$0 < \param{log_amplitude} \le 600$, so that $f$ neither underflows nor overflows",
         r"$\param{beta} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

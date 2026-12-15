@@ -103,11 +103,11 @@ def test_recursive_wobble_crosses_0_with_its_power_at_every_root(formula_number,
             assert f_far / f_near == pytest.approx(8.0**power, rel=1e-3), root
 
 
-@pytest.mark.parametrize("amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
-def test_log_periodic_swings_are_the_same_curve_at_every_scale(amplitude, beta):
+@pytest.mark.parametrize("log_amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
+def test_log_periodic_swings_are_the_same_curve_at_every_scale(log_amplitude, beta):
     """Dividing the distance to the root by ``exp(2*pi/beta)`` divides the function by the same factor."""
     # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER).build_candidate((amplitude, beta))
+    candidate = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER).build_candidate((log_amplitude, beta))
     zoom_factor = math.exp(2.0 * math.pi / beta)
 
     # --- act / assert -----------------

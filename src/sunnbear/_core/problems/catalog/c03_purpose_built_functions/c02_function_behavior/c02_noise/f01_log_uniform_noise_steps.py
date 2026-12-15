@@ -13,9 +13,9 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import uniform_noise
 
-# A cell, the x-values with the same ``floor(n*x)``, is 1 wide in ``n*x``. Up to this ``n``, float64 rounds ``n*x`` by
-# less than 1/10.
-_HIGHEST_N_CELLS_PER_UNIT = 1e15
+# A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
+# float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
+_HIGHEST_N_STEPS_PER_UNIT = 1e15
 # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, which stay far from underflow and overflow.
 _HIGHEST_N_DECADES = 600.0
 
@@ -24,18 +24,21 @@ class LogUniformNoiseSteps(Formula):
     """`LogUniformNoiseSteps` is ``sign(x - c)*10^(decades*(h(k) - 1/2))`` with ``k = floor(n*x)``, on ``[-1, 1]``.
 
     ``h`` is `uniform_noise`, which gives every integer ``k`` its own fixed value in [0, 1). So ``abs(f)`` is constant
-    on each cell of width ``1/n``, and over the cells its base-10 logarithm is spread evenly from ``-decades/2`` to
-    ``decades/2``.
+    on each step, the x-values with the same ``k``, which is ``1/n`` wide. Over the steps, the base-10 logarithm of
+    ``abs(f)`` is spread evenly from ``-decades/2`` to ``decades/2``.
 
-    A solver learns from the sign of f on which side of the sign change x lies, but the size of f does not depend on how
-    far x is from the sign change. What the solver meets depends on ``n``:
+    A solver learns from the sign of f on which side of the sign change x lies, but ``abs(f)`` does not depend on how
+    far x is from the sign change. How many different values of ``abs(f)`` a solver's evaluations return depends on
+    ``n``:
 
-    - at a small ``n``, the solver's bracket soon spans 2 cells only, on which f is a jump between 2 constants;
-    - from about ``n = 10^12`` on, a cell is narrower than the smallest tolerance, so nearly every evaluation returns
-      a different size.
+    - at a small ``n``, the interval that the solver has narrowed down soon lies within 1 or 2 steps, so there are only
+      a few different values;
+    - from about ``n = 10^12`` on, a step is narrower than the smallest tolerance in x at which the solvers stop, so
+      nearly every evaluation returns a different value.
 
-    ``c`` moves the sign change, and leaves the cells and their sizes in place. At ``x = c``, f is positive, so it has
-    no root, only a change of sign, which a bracketing solver finds as it finds a root.
+    ``c`` moves the sign change, and leaves ``abs(f)`` unchanged everywhere. f is never 0, and is positive at ``x = c``,
+    so it has a change of sign but no root. A bracketing solver narrows its interval down to that change of sign in the
+    same way as to a root.
     """
 
     number = (3, 2, 2, 1)
@@ -44,7 +47,7 @@ class LogUniformNoiseSteps(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, decades: float) -> float:
-        """Evaluate the size of the cell that holds x, with the sign of ``x - c``, which counts as positive at 0."""
+        """Evaluate ``abs(f)`` on the step that holds x, with the sign of ``x - c``, which counts as positive at 0."""
         k = float(math.floor(n * x))
         return math.copysign(10.0 ** (decades * (uniform_noise(k) - 0.5)), x - c)
 
@@ -53,9 +56,9 @@ class LogUniformNoiseSteps(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at very many cells and many decades.
+        """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at very many steps and many decades.
 
-        - The second recipe holds the hardest test problems: more cells and more decades both make f harder.
+        - The second recipe holds the hardest test problems: more steps and more decades both make f harder.
         - ``decades`` starts at 1, because at fewer decades f is close to a jump between 2 constants.
         """
         return (
@@ -85,13 +88,13 @@ class LogUniformNoiseSteps(Formula):
 
     def is_param_tuple_valid(self, n: float, decades: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 1.0 <= n <= _HIGHEST_N_CELLS_PER_UNIT and 0.0 < decades <= _HIGHEST_N_DECADES
+        return 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT and 0.0 < decades <= _HIGHEST_N_DECADES
 
     test_cases = (
         FormulaTestCase.value(
             params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.0, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
         ),
-        # The next 2 cases lie in the same cell, right and left of the sign change.
+        # The next 2 cases lie on the same step, right and left of the sign change.
         FormulaTestCase.value(
             params={"n": 4.0, "decades": 6.0}, x=0.45, c=0.4, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
         ),
