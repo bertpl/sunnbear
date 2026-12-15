@@ -4,7 +4,7 @@
 - `bessel_real_order`: the Bessel function of the first kind of real order, its value at a sum held without rounding,
   and the difference of 2 of its values;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
-- `gamma`: the gamma function, and the difference of 2 of its values;
+- `gamma`: the gamma function, the difference of 2 of its values, and an approximation of the digamma function;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;

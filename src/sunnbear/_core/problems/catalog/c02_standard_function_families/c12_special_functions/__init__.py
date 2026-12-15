@@ -12,8 +12,8 @@ Every formula is ``F(x - c) - F(r)``, with ``F`` the special function at its usu
 - ``c`` shifts x, so the root lies at ``x = r + c``;
 - each formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
   nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``; where the root is a zero of ``F``
-  whose float64 value a table holds, ``F(r)`` is 0, and the formula computes ``F(r + u)`` alone, as its docstring
-  says.
+  that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + u)`` alone, as the formula's
+  docstring says.
 
 Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
 

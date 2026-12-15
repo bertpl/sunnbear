@@ -16,23 +16,28 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_jv_difference, bessel_jv_of_sum
 
-from .bessel_function_zeros_and_extrema import BESSEL_J_EXTREMA, BESSEL_J_ZEROS
+from .bessel_function_zeros_and_extrema import (
+    BESSEL_J_ZEROS,
+    bessel_j_extremum,
+    bessel_j_zero,
+    is_bessel_j_order_in_tables,
+)
 
-# The tables hold the orders nu = 0, 1/4, ..., 20, and the zeros and extrema up to the index `_LARGEST_ZERO_INDEX` + 1.
-_ORDERS_PER_UNIT = 4.0
-_LARGEST_ORDER = 20.0
-_LARGEST_ZERO_INDEX = 16.0
+# `_LARGEST_M` is 1 below the tables' last index, because `is_param_tuple_valid` reads the zero and the extremum after
+# the `m`-th.
+_LARGEST_M = float(BESSEL_J_ZEROS.shape[1] - 1)
 
 
 class BesselFunctionOfTheFirstKind(Formula):
     """`BesselFunctionOfTheFirstKind` is ``J_nu(x - c) - J_nu(r)`` on the interval ``[j - d1, j + d2]``.
 
     ``J_nu`` is the Bessel function of the first kind of the real order ``nu``. It starts as ``(x/2)^nu/Gamma(nu + 1)``
-    at ``x = 0``, flat for a large order, rises to its first maximum about ``nu`` from 0, and then oscillates, with an
-    amplitude that shrinks as ``sqrt(2/(pi*x))``, and zeros whose spacing falls toward ``pi``.
+    at ``x = 0``, a flat start that stays close to 0 over a wide range for a large order, rises to its first maximum
+    about ``nu`` from 0, and then oscillates, with an amplitude that shrinks as ``sqrt(2/(pi*x))``, and zeros whose
+    spacing falls toward ``pi``.
 
     - ``nu`` is the order, a multiple of 1/4 from 0 to 20.
-    - ``m`` picks the zero ``j = j_(nu,m)``, the ``m``-th positive zero of ``J_nu``, from `BESSEL_J_ZEROS`.
+    - ``m`` picks the zero ``j = j_(nu,m)``, the ``m``-th positive zero of ``J_nu``, from `bessel_j_zero`.
     - ``d`` is the root's offset from the zero, at ``c = 0``: ``r = j + d``. At ``d = 0`` the root is the zero, and
       otherwise a crossing of the level ``J_nu(r)``.
     - ``d1`` and ``d2`` are the distances from the zero to the lower and the upper bound.
@@ -41,17 +46,18 @@ class BesselFunctionOfTheFirstKind(Formula):
 
     - at ``d = 0``, the interval lies between the zeros next to ``j``, and above 0, so that it may hold the extrema on
       either side of ``j``; for ``m = 1``, its lower bound may lie in the flat start of a large order;
-    - otherwise, the interval holds the root and lies between the 2 extrema around ``j``, from `BESSEL_J_EXTREMA`,
-      where ``J_nu`` is monotonic.
+    - otherwise, the interval holds the root and lies between the 2 extrema around ``j``,
+      from `bessel_j_extremum`, where ``J_nu`` is monotonic.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
     The formula computes ``J_nu(r + u) - J_nu(r)`` with `bessel_jv_difference`, where ``u = x - c - r``; next to the
     root, `bessel_jv_difference` sums the Taylor series of ``J_nu`` about ``r``, from its first term
-    ``J_nu'(r)*u`` on, so that the difference does not cancel. At ``d = 0``, ``J_nu(r)`` is 0, and the formula computes
-    ``J_nu(r + u)`` with `bessel_jv_of_sum`, with ``r`` the float64 nearest to the zero: ``J_nu(r)`` plus the same
-    series next to the root, so that the sign of the formula is right also closer to the zero than the spacing of the
-    floats there.
+    ``J_nu'(r)*u`` on, so that the difference does not cancel.
+
+    At ``d = 0``, ``J_nu(r)`` is 0, and the formula computes ``J_nu(r + u)`` with `bessel_jv_of_sum`, with ``r`` the
+    float64 nearest to the zero; next to the root, `bessel_jv_of_sum` adds the same series to ``J_nu(r)``, so that the
+    formula has the right sign also at x-values closer to the zero than the spacing of the floats there.
 
     References:
         - NIST Digital Library of Mathematical Functions, §10.2 for the definition, and §10.21 for the zeros.
@@ -65,7 +71,7 @@ class BesselFunctionOfTheFirstKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, m: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``J_nu(r + u)`` at ``d = 0``, and otherwise ``J_nu(r + u) - J_nu(r)``, at ``u = x - c - r``."""
-        r = BESSEL_J_ZEROS[int(_ORDERS_PER_UNIT * nu), int(m) - 1] + d
+        r = bessel_j_zero(nu, m) + d
         if d == 0.0:
             return bessel_jv_of_sum(nu, offset_from_root(x, c, r), r)
         else:
@@ -73,7 +79,7 @@ class BesselFunctionOfTheFirstKind(Formula):
 
     def interval_bounds(self, nu: float, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[j - d1, j + d2]``, with ``j`` the ``m``-th positive zero of ``J_nu``."""
-        zero = float(BESSEL_J_ZEROS[int(_ORDERS_PER_UNIT * nu), int(m) - 1])
+        zero = bessel_j_zero(nu, m)
         return (zero - d1, zero + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -86,7 +92,7 @@ class BesselFunctionOfTheFirstKind(Formula):
         - The zeros: ``d = 0``, with ``d1`` and ``d2`` from 1/16, where ``J_nu`` on the interval is close to a line,
           to 2, where the interval holds the extrema on both sides of the zero.
         - The first zero from the flat start: ``m = 1`` and ``d = 0``, for the orders from 2.5 up, with the lower
-          bound from 4 to 24 below the zero, deep in the flat start ``(x/2)^nu/Gamma(nu + 1)`` of a large order.
+          bound from 4 to 24 below the zero, in the flat start ``(x/2)^nu/Gamma(nu + 1)`` of a large order.
         - The level crossings: ``d`` from -1.1 to 1.1, with ``d1`` and ``d2`` up to 1.5, about the distance from
           a zero to the extrema next to it.
         """
@@ -136,27 +142,20 @@ class BesselFunctionOfTheFirstKind(Formula):
 
     def is_param_tuple_valid(self, nu: float, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_order_in_table = 0.0 <= nu <= _LARGEST_ORDER and _ORDERS_PER_UNIT * nu == round(_ORDERS_PER_UNIT * nu)
-        is_index_in_table = 1.0 <= m <= _LARGEST_ZERO_INDEX and m == round(m)
-        if not (is_order_in_table and is_index_in_table and d1 > 0.0 and d2 > 0.0):
+        is_m_in_range = 1.0 <= m <= _LARGEST_M and m == round(m)
+        if not (is_bessel_j_order_in_tables(nu) and is_m_in_range and d1 > 0.0 and d2 > 0.0):
             return False
         else:
-            i_order = int(_ORDERS_PER_UNIT * nu)
-            i_zero = int(m) - 1
             lower, upper = self.interval_bounds(nu, m, d, d1, d2)
             if d == 0.0:
-                if i_zero == 0:
+                if m == 1.0:
                     previous_zero = 0.0
                 else:
-                    previous_zero = float(BESSEL_J_ZEROS[i_order, i_zero - 1])
-                return previous_zero < lower and upper < BESSEL_J_ZEROS[i_order, i_zero + 1]
+                    previous_zero = bessel_j_zero(nu, m - 1.0)
+                return previous_zero < lower and upper < bessel_j_zero(nu, m + 1.0)
             else:
                 is_root_inside = -d1 < d < d2
-                return (
-                    is_root_inside
-                    and BESSEL_J_EXTREMA[i_order, i_zero] <= lower
-                    and upper <= (BESSEL_J_EXTREMA[i_order, i_zero + 1])
-                )
+                return is_root_inside and bessel_j_extremum(nu, m) <= lower and upper <= bessel_j_extremum(nu, m + 1.0)
 
     test_cases = (
         FormulaTestCase.value(
@@ -226,8 +225,8 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
     expression = r"J_{\param{nu}}(\tmp{r} + \tmp{u}) - J_{\param{nu}}(\tmp{r})"
     interval = r"[j_{\param{nu},\param{m}} - \param{d1}, j_{\param{nu},\param{m}} + \param{d2}]"
     summary = (
-        "The Bessel function of the first kind of a real order minus a level, with 1 root: at a zero, from the first "
-        "zero after the flat start of a large order to zeros about pi apart, or a crossing of a level next to a zero."
+        "The Bessel function of the first kind of a real order minus a level, with 1 root: either at a zero, from the "
+        "first zero of a large order to zeros about pi apart, or at a crossing of a level next to a zero."
     )
     notes = (
         r"$J_{\param{nu}}$ is the Bessel function of the first kind of order $\param{nu}$, and "
