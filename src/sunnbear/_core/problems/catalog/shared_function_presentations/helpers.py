@@ -1,4 +1,10 @@
-"""This module holds the LaTeX helper of the functions with 1 value per sign of their argument."""
+"""This module holds the LaTeX that the KaTeX macros of several shared functions have in common."""
+
+
+def symbol_with_argument_latex(symbol: str) -> str:
+    """Return the KaTeX macro that shows a function's symbol, followed by its argument ``#1`` in parentheses."""
+    # \left and \right would add a space outside the parentheses, which \mathopen{} and \mathclose{} remove
+    return rf"{symbol}\mathopen{{}}\left(#1\right)\mathclose{{}}"
 
 
 def value_per_sign_latex(*, negative: str, positive: str) -> str:

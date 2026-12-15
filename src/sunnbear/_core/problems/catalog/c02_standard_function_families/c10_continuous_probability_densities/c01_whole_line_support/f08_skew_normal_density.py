@@ -130,7 +130,7 @@ class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensi
         LOG_DENSITY_RATIO_NOTE,
         OFFSET_FROM_ROOT_NOTE,
         r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
-        r"root, also far in its left tail, where $\normalcdf{\x}$ itself underflows.",
+        r"root, also far in the left tail of $\normalcdf{\x}$, where $\normalcdf{\x}$ itself underflows.",
         r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
         r"a formula of its own.",
         r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "

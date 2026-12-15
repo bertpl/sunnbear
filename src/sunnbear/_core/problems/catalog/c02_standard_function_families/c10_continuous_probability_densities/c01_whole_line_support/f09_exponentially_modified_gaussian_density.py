@@ -132,8 +132,8 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         LOG_DENSITY_RATIO_NOTE,
         OFFSET_FROM_ROOT_NOTE,
         r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
-        r"root, also far in its left tail, where $\normalcdf{\x}$ itself underflows; there, the large "
-        r"terms of $\ln(\fn{p})$ that cancel are left out.",
+        r"root, also far in the left tail of $\normalcdf{\x}$, where $\normalcdf{\x}$ itself underflows; there, the "
+        r"large terms of $\ln(\fn{p})$ that cancel are left out.",
         r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
         r"$1 / \param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
