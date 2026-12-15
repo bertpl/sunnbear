@@ -1,7 +1,7 @@
 """This module holds the Bessel function of the first kind of real order, ``J_nu(x)``, and 2 functions built on it.
 
-`bessel_jv` takes a real order ``nu`` from 0 to 20, because its 3 regimes, listed below, are verified only for those
-orders; for a larger order, Miller's recurrence would run longer.
+`bessel_jv` takes a real order ``nu`` from 0 to 20 and an ``x`` up to 1e12 in magnitude, because its 3 regimes, listed
+below, are verified only there; for a larger order, Miller's recurrence would run longer.
 
 `bessel_jv` keeps its relative accuracy within 6 ulps down to a relative distance of 1e-12 from a zero of ``J_nu``,
 although the value there is a sum or a recurrence whose terms cancel. Closer to a zero, its absolute error stays below
@@ -56,6 +56,7 @@ import numba
 import numpy as np
 
 from sunnbear._core.utils.double_double import (
+    DD_PI,
     DoubleDouble,
     dd_add,
     dd_add_float,
@@ -71,8 +72,6 @@ from sunnbear._core.utils.double_double import (
 
 from .gamma import reciprocal_gamma_of_sum
 
-# `_PI` holds pi to a relative error of about 2^-107.
-_PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 _SQRT_2_OVER_PI = 0.7978845608028654
 
 # A growth of 1e34 leaves the relative error of Miller's recurrence below double-double accuracy.
@@ -83,6 +82,9 @@ _MILLER_RESCALING = 2.0**-600
 
 _HANKEL_MIN_X_FOR_SMALL_ORDERS = 28.0
 _LARGEST_ORDER = 20.0
+# The documented accuracy is verified up to `_LARGEST_X`. As x grows, the phase of Hankel's expansion loses accuracy,
+# and from about 1e154 on, r^2 overflows in the Taylor series about r, whose sum would then never end.
+_LARGEST_X = 1e12
 
 # The Taylor series of J_nu about r is summed only where |u| <= r/4 and |u| <= 2: the cap of 2 keeps its largest term,
 # about |u|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of J_nu about r
@@ -104,9 +106,9 @@ def bessel_jv(nu: float, x: float) -> float:
 
     The function is defined for ``x >= 0``, and for a negative ``x`` at an integer order, where
     ``J_n(-x) = (-1)^n*J_n(x)``. It returns NaN for a negative ``x`` at another order, for an order outside
-    ``[0, 20]``, and for NaN; it returns 0 at infinity.
+    ``[0, 20]``, for ``|x|`` above 1e12, where its accuracy is not verified, and for NaN.
     """
-    if not 0.0 <= nu <= _LARGEST_ORDER or math.isnan(x) or (x < 0.0 and nu != math.floor(nu)):
+    if not (0.0 <= nu <= _LARGEST_ORDER and abs(x) <= _LARGEST_X) or (x < 0.0 and nu != math.floor(nu)):
         return math.nan
     elif x < 0.0 and 0.5 * nu != math.floor(0.5 * nu):
         return -_bessel_jv_of_nonnegative_x(nu, -x)
@@ -125,10 +127,10 @@ def bessel_jv_difference(nu: float, u: float, r: float) -> float:
       without its constant term;
     - elsewhere, the result is the difference of the 2 values of ``J_nu``.
 
-    The result is NaN for an order outside ``[0, 20]``, as for `bessel_jv`, and where ``r`` is not a positive finite
-    float or ``u`` is NaN.
+    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + u``, where ``r`` is not positive, and where ``u`` is
+    NaN.
     """
-    if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r < math.inf) or math.isnan(u):
+    if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r <= _LARGEST_X and r + u <= _LARGEST_X):
         return math.nan
     elif _is_within_taylor_series_range(u, r):
         return _bessel_jv_and_difference_by_taylor_series(nu, u, r)[1]
@@ -146,10 +148,10 @@ def bessel_jv_of_sum(nu: float, u: float, r: float) -> float:
       the zero than the spacing of the floats there;
     - elsewhere, the result is `bessel_jv` at the float64 nearest to ``r + u``.
 
-    The result is NaN for an order outside ``[0, 20]``, as for `bessel_jv`, and where ``r`` is not a positive finite
-    float or ``u`` is NaN.
+    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + u``, where ``r`` is not positive, and where ``u`` is
+    NaN.
     """
-    if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r < math.inf) or math.isnan(u):
+    if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r <= _LARGEST_X and r + u <= _LARGEST_X):
         return math.nan
     elif _is_within_taylor_series_range(u, r):
         j, difference = _bessel_jv_and_difference_by_taylor_series(nu, u, r)
@@ -178,8 +180,6 @@ def _bessel_jv_of_nonnegative_x(nu: float, x: float) -> float:
             return 1.0
         else:
             return 0.0
-    elif x == math.inf:
-        return 0.0
     elif x * x <= nu + 1.0:
         return _bessel_jv_by_power_series(nu, x)
     elif x < _hankel_min_x(nu):
@@ -392,9 +392,9 @@ def _bessel_jv_by_hankel_expansion(nu: float, x: float) -> float:
     phase_rest_size = abs(atan_part) + abs(q_rest) + abs(q1.hi * p_rest)
     modulus = _SQRT_2_OVER_PI / math.sqrt(x) * math.hypot(p, q)
     # --- the reduced phase, in double-double ----
-    w_approximation = x - (0.5 * nu + 0.25) * _PI.hi + q1.hi + phase_rest.hi
-    k = math.floor(w_approximation / (0.5 * _PI.hi) + 0.5)
-    multiple_of_pi = dd_add(dd_mul_float(_PI, 0.5 * nu), dd_mul_float(_PI, (2.0 * k + 1.0) * 0.25))
+    w_approximation = x - (0.5 * nu + 0.25) * DD_PI.hi + q1.hi + phase_rest.hi
+    k = math.floor(w_approximation / (0.5 * DD_PI.hi) + 0.5)
+    multiple_of_pi = dd_add(dd_mul_float(DD_PI, 0.5 * nu), dd_mul_float(DD_PI, (2.0 * k + 1.0) * 0.25))
     x_minus_multiple_plus_q1 = dd_add(dd_sub(DoubleDouble(x, 0.0), multiple_of_pi), q1)
     reduced_phase = dd_add(x_minus_multiple_plus_q1, phase_rest)
     if phase_rest_size > 0.25 * abs(reduced_phase.hi):

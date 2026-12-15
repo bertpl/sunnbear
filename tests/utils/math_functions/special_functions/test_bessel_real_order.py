@@ -26,7 +26,7 @@ _LARGEST_ORDER = 20.0
 _REGIME_DRAWS = {
     "the power series": lambda rng, nu: rng.uniform(1e-6, 1.0) * math.sqrt(nu + 1.0),
     "Miller's recurrence": lambda rng, nu: rng.uniform(math.sqrt(nu + 1.0), _hankel_min_x(nu)),
-    "Hankel's expansion": lambda rng, nu: _hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 20.0),
+    "Hankel's expansion": lambda rng, nu: _hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 32.0),
 }
 
 
@@ -101,7 +101,9 @@ def test_bessel_jv_at_a_negative_argument_follows_the_parity_of_an_integer_order
     [
         (0.0, 0.0, 1.0),
         (2.5, 0.0, 0.0),
-        (3.0, math.inf, 0.0),
+        (3.0, 1.1e12, math.nan),
+        (3.0, -1.1e12, math.nan),
+        (3.0, math.inf, math.nan),
         (2.5, -1.0, math.nan),
         (-1.0, 1.0, math.nan),
         (20.5, 1.0, math.nan),
@@ -110,8 +112,8 @@ def test_bessel_jv_at_a_negative_argument_follows_the_parity_of_an_integer_order
     ],
 )
 def test_bessel_jv_at_special_values(nu, x, expected):
-    """`bessel_jv` is 1 at 0 for the order 0, 0 at 0 for a positive order and 0 at infinity, and NaN for a negative
-    argument at a non-integer order, outside the orders from 0 to 20 and for NaN."""
+    """`bessel_jv` is 1 at 0 for the order 0 and 0 at 0 for a positive order, and NaN for a negative argument at a
+    non-integer order, outside the orders from 0 to 20, above 1e12 in magnitude and for NaN."""
     assert bessel_jv(nu, x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
@@ -196,6 +198,8 @@ def test_bessel_jv_of_sum_keeps_its_sign_and_relative_accuracy_next_to_a_zero(nu
     [
         (1.0, 0.5, 0.0),
         (1.0, 0.5, -1.0),
+        (1.0, 0.5, 1e155),
+        (1.0, 1e12, 5.0),
         (1.0, 0.5, math.inf),
         (1.0, 0.5, math.nan),
         (1.0, math.nan, 5.0),
@@ -204,8 +208,8 @@ def test_bessel_jv_of_sum_keeps_its_sign_and_relative_accuracy_next_to_a_zero(nu
     ],
 )
 def test_bessel_jv_difference_and_of_sum_are_nan_outside_their_domain(function, nu, u, r):
-    """`bessel_jv_difference` and `bessel_jv_of_sum` are NaN where ``r`` is not a positive finite float, outside the
-    orders from 0 to 20 and for NaN."""
+    """`bessel_jv_difference` and `bessel_jv_of_sum` are NaN where ``r`` is not positive, where ``r`` or ``r + u``
+    is above 1e12, outside the orders from 0 to 20 and for NaN."""
     assert math.isnan(function(nu, u, r))
 
 
