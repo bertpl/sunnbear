@@ -148,6 +148,25 @@ def test_bessel_jv_difference_keeps_its_relative_accuracy(nu):
             assert error <= 1e-13 * abs(exact) + rounding_effect, (u, r)
 
 
+def test_bessel_jv_difference_keeps_its_relative_accuracy_in_the_flat_start():
+    """`bessel_jv_difference` is within 1e-13 of mpmath's ``J_nu(r + u) - J_nu(r)``, relatively, also where ``r`` lies
+    in the range of the power series, ``r^2 <= nu + 1``, in the flat start of a large order."""
+    # --- arrange ----------------------
+    nu = 12.75
+    rng = random.Random(nu)
+    arguments = [
+        (rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-50.0, -3.0), rng.uniform(0.5, math.sqrt(nu + 1.0)))
+        for _ in range(_N_RANDOM_ARGUMENTS)
+    ]
+
+    # --- act / assert -----------------
+    with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
+        for u, r in arguments:
+            exact = mpmath.besselj(nu, mpmath.mpf(r) + mpmath.mpf(u)) - mpmath.besselj(nu, r)
+            error = abs(mpmath.mpf(bessel_jv_difference(nu, u, r)) - exact)
+            assert error <= 1e-13 * abs(exact), (u, r)
+
+
 @pytest.mark.parametrize("nu, m", _ORDERS_AND_ZERO_INDICES)
 def test_bessel_jv_of_sum_keeps_its_sign_and_relative_accuracy_next_to_a_zero(nu, m):
     """With ``r`` the float64 nearest to a zero, `bessel_jv_of_sum` is within 1e-12 of mpmath's ``J_nu(r + u)``,
