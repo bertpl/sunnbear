@@ -1,4 +1,4 @@
-"""This module holds the first 17 zeros and extrema of the Bessel function ``J_nu`` for ``nu = 0, 1/4, 1/2, ..., 20``.
+"""This module holds the first zeros and extrema of the Bessel function ``J_nu`` for ``nu = 0, 1/4, 1/2, ..., 20``.
 
 Row ``i`` of each table holds the order ``nu = i/4``, and column ``m - 1`` its ``m``-th positive zero or extremum, as
 the NIST Digital Library of Mathematical Functions numbers them (DLMF 10.21(i)):
@@ -11,9 +11,16 @@ The zeros and extrema interlace: ``j'_(nu,m) < j_(nu,m) < j'_(nu,m+1)``, so ``J_
 around each zero.
 
 Each value is the float64 nearest to the zero or extremum that mpmath's `besseljzero` computed at 40 digits.
+
+`bessel_j_zero` and `bessel_j_extremum` look a value up by its order and index, and `is_bessel_j_order_in_tables` tells
+whether the tables hold an order.
 """
 
+import numba
 import numpy as np
+
+# Row ``i`` of each table holds the order ``i/_ORDERS_PER_UNIT``.
+_ORDERS_PER_UNIT = 4.0
 
 # fmt: off
 BESSEL_J_ZEROS = np.array(
@@ -835,3 +842,26 @@ BESSEL_J_EXTREMA = np.array(
     )
 )
 # fmt: on
+
+
+# ==================================================================================================
+#  Lookup
+# ==================================================================================================
+def is_bessel_j_order_in_tables(nu: float) -> bool:
+    """Return whether the tables hold the order ``nu``: a multiple of 1/4 from 0 to 20."""
+    largest_order = (BESSEL_J_ZEROS.shape[0] - 1) / _ORDERS_PER_UNIT
+    return 0.0 <= nu <= largest_order and _ORDERS_PER_UNIT * nu == round(_ORDERS_PER_UNIT * nu)
+
+
+# `bessel_j_zero` and `bessel_j_extremum` are numba-compiled, because the formula's compiled `parametrized_fun` calls
+# `bessel_j_zero`.
+@numba.njit
+def bessel_j_zero(nu: float, m: float) -> float:
+    """Return the ``m``-th positive zero ``j_(nu,m)`` of ``J_nu``, for an order and an index that the tables hold."""
+    return BESSEL_J_ZEROS[int(_ORDERS_PER_UNIT * nu), int(m) - 1]
+
+
+@numba.njit
+def bessel_j_extremum(nu: float, m: float) -> float:
+    """Return the ``m``-th extremum ``j'_(nu,m)`` of ``J_nu``, for an order and an index that the tables hold."""
+    return BESSEL_J_EXTREMA[int(_ORDERS_PER_UNIT * nu), int(m) - 1]

@@ -45,7 +45,7 @@ import numba
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sin_pi, two_sum
 
 from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
-from .gamma import gamma_function
+from .gamma import approximate_digamma, gamma_function
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
 
 _UNIT_ROUNDOFF = 2.0**-53
@@ -308,20 +308,6 @@ def _zeta_minus_one_by_cephes_approximation_and_sums(s: float) -> float:
 
 
 @numba.njit
-def _approximate_digamma(y: float) -> float:
-    """Return the digamma function ``psi(y)`` for ``y >= 1``, to a relative error of about 1e-6.
-
-    The recurrence ``psi(y) = psi(y + 1) - 1/y`` (DLMF 5.5.2) moves ``y`` up to at least 6, where the first 3 terms of
-    the asymptotic series (DLMF 5.11.2) apply.
-    """
-    shift = 0.0
-    while y < 6.0:
-        shift -= 1.0 / y
-        y += 1.0
-    return shift + math.log(y) - 0.5 / y - 1.0 / (12.0 * y * y)
-
-
-@numba.njit
 def _zeta_by_reflection(x: DoubleDouble) -> float:
     """Return ``zeta(x)`` for ``x < 0`` from the reflection formula, within 8 ulps, as Boost.Math arranges it.
 
@@ -349,7 +335,7 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
         y = y_and_error.hi
         y_error = y_and_error.lo - x.lo
         zeta_y = _zeta_by_boost_approximations(y, one_minus_s=x.hi)
-        y_correction = 1.0 + y_error * (_approximate_digamma(y) - _LN_TWO_PI)
+        y_correction = 1.0 + y_error * (approximate_digamma(y) - _LN_TWO_PI)
         if y <= 170.0:
             power = math.pow(math.tau, -y) * (1.0 + y * _TWO_PI_RELATIVE_ERROR)
             return 2.0 * sine * power * gamma_function(y) * zeta_y * y_correction
@@ -360,7 +346,7 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
             half_y_plus_half = two_sum(half_y, 0.5)
             result = 2.0 * sine * zeta_y * y_correction / _SQRT_PI * math.pow(2.0, y - 1.0)
             result *= gamma_function(half_y) * power_at_half_y
-            half_y_plus_half_correction = 1.0 + half_y_plus_half.lo * _approximate_digamma(half_y_plus_half.hi)
+            half_y_plus_half_correction = 1.0 + half_y_plus_half.lo * approximate_digamma(half_y_plus_half.hi)
             return result * (gamma_function(half_y_plus_half.hi) * half_y_plus_half_correction * power_at_half_y)
         else:
             return sine * math.inf

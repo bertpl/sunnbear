@@ -126,3 +126,17 @@ def test_double_double_constants_are_mpmath_values(constant, compute_mpmath_valu
     # --- assert -----------------------
     assert constant.hi + constant.lo == constant.hi
     assert error <= 2.0**-106
+
+
+def test_approximate_digamma_agrees_with_mpmath():
+    """`approximate_digamma` is within 1e-9 times ``max(|psi(y)|, 1)`` of mpmath's digamma function, from 2^-10 to
+    2^10, also next to its zero at 1.46."""
+    # --- arrange ----------------------
+    rng = random.Random(0)
+    arguments = [2.0 ** rng.uniform(-10.0, 10.0) for _ in range(_N_RANDOM_ARGUMENTS)]
+
+    # --- act / assert -----------------
+    with mpmath.workdps(_MPMATH_DIGITS):
+        for y in arguments:
+            exact = mpmath.digamma(y)
+            assert abs(mpmath.mpf(gamma.approximate_digamma(y)) - exact) <= 1e-9 * max(abs(exact), 1), y

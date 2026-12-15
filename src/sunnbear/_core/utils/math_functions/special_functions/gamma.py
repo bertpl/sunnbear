@@ -1,4 +1,4 @@
-"""This module holds the gamma function and the difference of 2 of its values, for real arguments.
+"""This module holds the gamma function and the difference of 2 of its values, for real arguments, and digamma.
 
 Both keep their relative accuracy, also next to each pole at 0, -1, -2, ...: the gamma function within 2 ulps, and the
 difference as long as it is above about 1e-22 of the 2 values of ``Gamma``, also next to an extremum of the gamma
@@ -17,8 +17,8 @@ the range of ``x``:
   the logarithm of ``|Gamma(x)|``, and ``D`` the sign of ``Gamma(x)``.
 
 The module does not use numba's `math.gamma`, because it calls the platform's ``tgamma``, whose accuracy differs
-between platforms. Of the platform's math library, only `math.exp` is used, in `gamma_function`, and its error is below
-1 ulp on the common platforms.
+between platforms. Of the platform's math library, `gamma_function` uses only `math.exp`, whose error is below 1 ulp
+on the common platforms.
 
 Sources: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/5), and the
 double-double arithmetic of `sunnbear._core.utils.double_double`.
@@ -105,6 +105,22 @@ def gamma_function_difference(u: float, r: float) -> float:
         return math.nan
     else:
         return dd_sub(_gamma_double_double(x), _gamma_double_double(root)).hi
+
+
+@numba.njit
+def approximate_digamma(y: float) -> float:
+    """Return the digamma function ``psi(y)`` for ``y > 0``, within about 1e-9 times ``max(|psi(y)|, 1)``.
+
+    The recurrence ``psi(y) = psi(y + 1) - 1/y`` (DLMF 5.5.2) moves ``y`` up to at least 8, where the asymptotic series
+    of DLMF 5.11.2 applies. It serves the first-order correction of a rounded argument of `gamma_function`, which needs
+    only a few digits.
+    """
+    shift = 0.0
+    while y < 8.0:
+        shift -= 1.0 / y
+        y += 1.0
+    w = 1.0 / (y * y)
+    return shift + math.log(y) - 0.5 / y - w * (1.0 / 12.0 - w * (1.0 / 120.0 - w / 252.0))
 
 
 # ==================================================================================================

@@ -12,6 +12,6 @@ class BesselFunctions(FormulaCategory):
     name = "Bessel functions"
     description = (
         r"The Bessel function of the first kind $J_\nu$ of a real order $\nu$, which starts as $\x^\nu$ at $\x = 0$, "
-        r"flat for a large order, and oscillates with zeros about $\pi$ apart and an amplitude that shrinks as "
-        r"$\frac{1}{\sqrt{\x}}$ for a large $\x$."
+        r"close to 0 over a wide range for a large order, and oscillates with zeros about $\pi$ apart and an "
+        r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$."
     )

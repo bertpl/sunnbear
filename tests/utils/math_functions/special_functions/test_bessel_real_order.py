@@ -5,7 +5,10 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
-from sunnbear._core.utils.math_functions.special_functions.bessel_real_order import _miller_backward_recurrence
+from sunnbear._core.utils.math_functions.special_functions.bessel_real_order import (
+    _hankel_min_x,
+    _miller_backward_recurrence,
+)
 
 _MPMATH_DIGITS = 60
 # A difference with |u| down to 2^-50 cancels about 15 digits of the 2 values of J_nu, so the differences need more
@@ -16,11 +19,6 @@ _N_RANDOM_ARGUMENTS = 150
 # between platforms; the bound leaves 2 ulps of margin above the 6 ulps that `bessel_jv` documents.
 _BESSEL_JV_ULPS = 8.0
 _LARGEST_ORDER = 20.0
-
-
-def _hankel_min_x(nu: float) -> float:
-    """Return the x from which `bessel_jv` uses Hankel's expansion, as its module docstring states."""
-    return max(28.0, 0.5 * nu * nu)
 
 
 # Each entry draws random pairs of an order and an argument from 1 regime of `bessel_jv`; the module docstring of
@@ -49,8 +47,9 @@ def test_bessel_jv_agrees_with_mpmath(regime):
             assert abs(mpmath.mpf(bessel_jv(nu, x)) - exact) <= _BESSEL_JV_ULPS * math.ulp(float(exact)), (nu, x)
 
 
-# The zeros lie in each of the 3 regimes: the first zeros of a large order and the zeros of a small order below 28 in
-# Miller's recurrence, and the higher zeros of a small order, and those of J_20 above 200, in Hankel's expansion.
+# The zeros cover both regimes that hold zeros:
+# - Miller's recurrence: the first zeros of a large order, and the zeros of a small order below 28;
+# - Hankel's expansion: the higher zeros of a small order, and the zeros of J_20 above 200.
 _ORDERS_AND_ZERO_INDICES = [
     (0.0, 1),
     (0.0, 3),
@@ -116,24 +115,40 @@ def test_bessel_jv_at_special_values(nu, x, expected):
     assert bessel_jv(nu, x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
-@pytest.mark.parametrize("nu", [0.0, 0.25, 1.0, 2.5, 7.25, 12.75, 20.0])
-def test_bessel_jv_difference_keeps_its_relative_accuracy(nu):
-    """`bessel_jv_difference` is within 1e-13 of mpmath's ``J_nu(r + u) - J_nu(r)``, relatively, plus the effect of
-    rounding ``r + u`` to float64 where ``|u|`` is large, for ``r`` within 3/4 of a zero and ``|u|`` from 2^-50 to 1.
+# Each entry draws an offset u and an argument r for the order nu: r within 3/4 of a zero of J_nu, or r in the range
+# of the power series, r^2 <= nu + 1, in the flat start of a large order.
+_DIFFERENCE_DRAWS = {
+    "next to a zero": lambda rng, nu, zeros: (
+        rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-50.0, 0.0),
+        rng.choice(zeros) + rng.uniform(-0.75, 0.75),
+    ),
+    "in the flat start": lambda rng, nu, zeros: (
+        rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-50.0, -3.0),
+        rng.uniform(0.5, math.sqrt(nu + 1.0)),
+    ),
+}
 
-    Within 3/4 of a zero, ``J_nu'(r)`` is not close to 0, so the difference keeps its relative accuracy. Where ``|u|``
-    exceeds ``r/4`` or 2, the function evaluates ``J_nu`` at the float64 nearest to ``r + u``, which moves the result
-    by up to ``J_nu'(r + u)`` times half an ulp of ``r + u``, and the 2 values of ``J_nu`` each carry their own error.
+
+@pytest.mark.parametrize(
+    "draw_name, nu",
+    [("next to a zero", nu) for nu in (0.0, 0.25, 1.0, 2.5, 7.25, 12.75, 20.0)] + [("in the flat start", 12.75)],
+)
+def test_bessel_jv_difference_keeps_its_relative_accuracy(draw_name, nu):
+    """`bessel_jv_difference` is within 1e-13 of mpmath's ``J_nu(r + u) - J_nu(r)``, relatively, plus the effect of
+    rounding ``r + u`` to float64 where ``|u|`` is large, for ``r`` within 3/4 of a zero or in the flat start
+    ``r^2 <= nu + 1`` of a large order, and ``|u|`` from 2^-50 to 1.
+
+    Within 3/4 of a zero, ``J_nu'(r)`` is not close to 0, so the difference keeps its relative accuracy.
+
+    Where ``|u|`` exceeds ``r/4`` or 2, the function evaluates ``J_nu`` at the float64 nearest to ``r + u``, which moves
+    the result by up to ``J_nu'(r + u)`` times half an ulp of ``r + u``, and the 2 values of ``J_nu`` each carry their
+    own error.
     """
     # --- arrange ----------------------
-    rng = random.Random(nu)
+    rng = random.Random(f"{draw_name} {nu}")
     with mpmath.workdps(_MPMATH_DIGITS):
         zeros = [float(mpmath.besseljzero(nu, m)) for m in (1, 2, 5, 12)]
-    arguments = []
-    for _ in range(_N_RANDOM_ARGUMENTS):
-        r = rng.choice(zeros) + rng.uniform(-0.75, 0.75)
-        u = rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-50.0, 0.0)
-        arguments.append((u, r))
+    arguments = [_DIFFERENCE_DRAWS[draw_name](rng, nu, zeros) for _ in range(_N_RANDOM_ARGUMENTS)]
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
@@ -146,25 +161,6 @@ def test_bessel_jv_difference_keeps_its_relative_accuracy(nu):
                 rounding_effect = 0.0
             error = abs(mpmath.mpf(bessel_jv_difference(nu, u, r)) - exact)
             assert error <= 1e-13 * abs(exact) + rounding_effect, (u, r)
-
-
-def test_bessel_jv_difference_keeps_its_relative_accuracy_in_the_flat_start():
-    """`bessel_jv_difference` is within 1e-13 of mpmath's ``J_nu(r + u) - J_nu(r)``, relatively, also where ``r`` lies
-    in the range of the power series, ``r^2 <= nu + 1``, in the flat start of a large order."""
-    # --- arrange ----------------------
-    nu = 12.75
-    rng = random.Random(nu)
-    arguments = [
-        (rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-50.0, -3.0), rng.uniform(0.5, math.sqrt(nu + 1.0)))
-        for _ in range(_N_RANDOM_ARGUMENTS)
-    ]
-
-    # --- act / assert -----------------
-    with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
-        for u, r in arguments:
-            exact = mpmath.besselj(nu, mpmath.mpf(r) + mpmath.mpf(u)) - mpmath.besselj(nu, r)
-            error = abs(mpmath.mpf(bessel_jv_difference(nu, u, r)) - exact)
-            assert error <= 1e-13 * abs(exact), (u, r)
 
 
 @pytest.mark.parametrize("nu, m", _ORDERS_AND_ZERO_INDICES)

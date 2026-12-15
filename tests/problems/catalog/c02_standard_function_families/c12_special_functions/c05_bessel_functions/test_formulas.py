@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 _FORMULA_NUMBER = (2, 12, 5, 1)
 _BESSEL_J_ZEROS = bessel_function_zeros_and_extrema.BESSEL_J_ZEROS
-_BESSEL_J_EXTREMA = bessel_function_zeros_and_extrema.BESSEL_J_EXTREMA
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -31,12 +30,12 @@ def test_tables_hold_the_zeros_and_extrema_of_mpmath(i_order):
 
     # --- assert -----------------------
     assert list(_BESSEL_J_ZEROS[i_order]) == expected_zeros
-    assert list(_BESSEL_J_EXTREMA[i_order]) == expected_extrema
+    assert list(bessel_function_zeros_and_extrema.BESSEL_J_EXTREMA[i_order]) == expected_extrema
 
 
 def _root(nu: float, m: float, d: float) -> float:
     """Return the root at ``c = 0`` of the candidate with the parameters `nu`, `m` and `d`."""
-    return float(_BESSEL_J_ZEROS[int(4 * nu), int(m) - 1]) + d
+    return bessel_function_zeros_and_extrema.bessel_j_zero(nu, m) + d
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
@@ -45,9 +44,10 @@ def test_formula_changes_sign_next_to_its_root(c):
     check keeps is nonzero, with the same sign as at the bound on that side.
 
     Next to a level crossing, the 2 values of ``J_nu`` differ by about ``J_nu'(r)*u``, with ``u`` the offset from the
-    root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root. At a zero,
-    the root lies up to half the spacing of the floats from the zero of the table; the bound-to-width check keeps
-    ``2^-44`` of the width above 2 such spacings.
+    root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root.
+
+    At a zero, the root lies up to half the spacing of the floats from the zero of the table; the bound-to-width check
+    ensures that ``2^-44`` of the width exceeds 2 such spacings.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
