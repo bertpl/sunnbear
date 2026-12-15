@@ -13,8 +13,9 @@ although the value there is a sum or a recurrence whose terms cancel. Closer to 
   one, so nothing cancels;
 - **Hankel's expansion,** from ``x >= max(28, nu^2/2)`` on: ``J_nu(x) = sqrt(2/(pi*x))*R*cos(w)``, with the modulus
   ``R`` and the phase ``w = x - (nu/2 + 1/4)*pi + phi`` from the series ``P`` and ``Q`` of DLMF 10.17.3. Next to a
-  zero, ``cos(w)`` is the sine of the small difference between ``w`` and the nearest odd multiple of ``pi/2``, which
-  is formed from ``x``, that multiple and ``phi`` in double-double arithmetic, so that it keeps its relative accuracy;
+  zero, ``cos(w)`` is the sine of the small difference between ``w`` and the nearest odd multiple of ``pi/2``; the
+  module forms that difference from ``x``, the multiple and ``phi`` in double-double arithmetic, so that the
+  difference keeps its relative accuracy;
 - **Miller's backward recurrence,** in between: the recurrence of DLMF 10.6.1 runs down from a high order in
   double-double arithmetic, and the sum of DLMF 10.23.15 normalizes it, so that the value at a zero, the difference of
   2 nearly equal terms of the recurrence, keeps its relative accuracy.
@@ -27,8 +28,8 @@ The 2 bounds keep Hankel's expansion where it is accurate:
 
 `bessel_jv_difference` computes ``J_nu(r + u) - J_nu(r)`` without cancellation next to ``u = 0``, from the Taylor
 series of ``J_nu`` about ``r``, whose coefficients Bessel's differential equation (DLMF 10.2.1) gives from ``J_nu(r)``
-and ``J_nu'(r)``. `bessel_jv_of_sum` computes ``J_nu(r + u)`` with the sum ``r + u`` held without rounding, as
-``J_nu(r)`` plus the same series.
+and ``J_nu'(r)``. `bessel_jv_of_sum` computes ``J_nu(r + u)`` without rounding ``r + u`` to a float64, as ``J_nu(r)``
+plus the same series.
 
 The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. It still calls
 functions of the platform's math library, such as `math.pow` and `math.sin`, whose errors differ between platforms,
@@ -41,14 +42,13 @@ order.
 Sources:
 
 - Boost.Math's ``bessel_jy.hpp``, for Hankel's expansion;
-- Boost.Math's ``struve.hpp``, for the choice of the start order of Miller's recurrence and the correction of a
-  rounded order;
+- Boost.Math's ``struve.hpp``, for the choice of the start order of Miller's recurrence;
 - the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/10).
 """
-# Hankel's expansion in `_hankel_series_rest`, the start order, recurrence and normalization of Miller's recurrence,
-# and the correction of a rounded order in `_reciprocal_gamma_of_sum` are ported from C++ code under the Boost Software
-# License 1.0, Copyright (c) 2006 Xiaogang Zhang and (C) Copyright Nick Thompson 2026; THIRD_PARTY_NOTICES.md holds
-# that code's copyright and license notice.
+# The following are ported from C++ code under the Boost Software License 1.0, Copyright (c) 2006 Xiaogang Zhang and
+# (C) Copyright Nick Thompson 2026; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice:
+# - Hankel's expansion in `_hankel_series_rest`;
+# - the start order, recurrence and normalization of Miller's recurrence.
 
 import math
 
@@ -69,31 +69,27 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
-from .gamma import approximate_digamma, gamma_function
+from .gamma import reciprocal_gamma_of_sum
 
 # `_PI` holds pi to a relative error of about 2^-107.
 _PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 _SQRT_2_OVER_PI = 0.7978845608028654
 
-# The start order of Miller's recurrence comes from `_MILLER_GROWTH` and `_MILLER_EXTRA_ORDERS`, as
-# `_miller_start_order` describes; a growth of 1e34 leaves the recurrence's relative error below double-double
-# accuracy. While the recurrence runs, its values are scaled by `_MILLER_RESCALING` whenever one of them exceeds
-# `_MILLER_LARGEST_VALUE`.
-_MILLER_GROWTH = 1e34
+# A growth of 1e34 leaves the relative error of Miller's recurrence below double-double accuracy.
+_MILLER_REQUIRED_GROWTH = 1e34
 _MILLER_EXTRA_ORDERS = 20
 _MILLER_LARGEST_VALUE = 1e200
 _MILLER_RESCALING = 2.0**-600
 
-# Hankel's expansion applies from `_HANKEL_MIN_X_FOR_SMALL_ORDERS` on, and from nu^2/2 for a larger order.
 _HANKEL_MIN_X_FOR_SMALL_ORDERS = 28.0
 _LARGEST_ORDER = 20.0
 
-# `bessel_jv_difference` sums the Taylor series where |u| <= r*`_SERIES_LARGEST_RELATIVE_OFFSET` and
-# |u| <= `_SERIES_LARGEST_OFFSET`. The series of J_nu about r converges for |u| < r, because the only finite
-# singularity of Bessel's equation lies at 0; rounding errors in its coefficients grow as (|u|/r)^k, so a quarter of r
-# keeps them small.
-_SERIES_LARGEST_RELATIVE_OFFSET = 0.25
-_SERIES_LARGEST_OFFSET = 2.0
+# The Taylor series of J_nu about r is summed only where |u| <= r/4 and |u| <= 2: the cap of 2 keeps its largest term,
+# about |u|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of J_nu about r
+# converges for |u| < r, because the only finite singularity of Bessel's equation lies at 0; rounding errors in its
+# coefficients grow as (|u|/r)^k, so a quarter of r keeps them small.
+_SERIES_MAX_RELATIVE_OFFSET = 0.25
+_SERIES_MAX_OFFSET = 2.0
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum: each
 # coefficient depends on the 4 coefficients before it, so a single small term does not end the series.
 _SERIES_N_SMALL_TERMS = 4
@@ -125,29 +121,29 @@ def bessel_jv_difference(nu: float, u: float, r: float) -> float:
     The difference keeps its relative accuracy, about 1e-15, as long as ``J_nu'(r)`` is not close to 0, that is, as
     long as ``r`` does not lie next to an extremum of ``J_nu``:
 
-    - where ``|u|`` is below ``r/4`` and at most 2, the function sums the Taylor series of ``J_nu`` about ``r``,
+    - where ``|u|`` is at most ``r/4`` and at most 2, the function sums the Taylor series of ``J_nu`` about ``r``,
       without its constant term;
-    - elsewhere, it is the difference of the 2 values of ``J_nu``.
+    - elsewhere, the result is the difference of the 2 values of ``J_nu``.
 
     The result is NaN for an order outside ``[0, 20]``, as for `bessel_jv`, and where ``r`` is not a positive finite
     float or ``u`` is NaN.
     """
     if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r < math.inf) or math.isnan(u):
         return math.nan
-    elif _is_within_series_range(u, r):
-        return _bessel_jv_and_difference_by_series(nu, u, r)[1]
+    elif _is_within_taylor_series_range(u, r):
+        return _bessel_jv_and_difference_by_taylor_series(nu, u, r)[1]
     else:
         return bessel_jv(nu, r + u) - bessel_jv(nu, r)
 
 
 @numba.njit
 def bessel_jv_of_sum(nu: float, u: float, r: float) -> float:
-    """Return ``J_nu(r + u)`` for ``r > 0``, with the sum ``r + u`` held without rounding.
+    """Return ``J_nu(r + u)`` for ``r > 0``, without rounding ``r + u`` to a float64.
 
-    - where ``|u|`` is below ``r/4`` and at most 2, the result is ``J_nu(r)`` plus the Taylor series of
-      `bessel_jv_difference`; so, with ``r`` the float64 nearest to a zero of ``J_nu``, the result has the right sign
-      and the absolute error that `bessel_jv` has next to a zero, also where ``r + u`` lies closer to the zero than the
-      spacing of the floats there;
+    - where ``|u|`` is at most ``r/4`` and at most 2, the result is ``J_nu(r)`` plus the Taylor series that
+      `bessel_jv_difference` sums; so, with ``r`` the float64 nearest to a zero of ``J_nu``, the result has the right
+      sign and an absolute error below 1e-25, as `bessel_jv` has next to a zero, also where ``r + u`` lies closer to
+      the zero than the spacing of the floats there;
     - elsewhere, the result is `bessel_jv` at the float64 nearest to ``r + u``.
 
     The result is NaN for an order outside ``[0, 20]``, as for `bessel_jv`, and where ``r`` is not a positive finite
@@ -155,8 +151,8 @@ def bessel_jv_of_sum(nu: float, u: float, r: float) -> float:
     """
     if not (0.0 <= nu <= _LARGEST_ORDER and 0.0 < r < math.inf) or math.isnan(u):
         return math.nan
-    elif _is_within_series_range(u, r):
-        j, difference = _bessel_jv_and_difference_by_series(nu, u, r)
+    elif _is_within_taylor_series_range(u, r):
+        j, difference = _bessel_jv_and_difference_by_taylor_series(nu, u, r)
         return j + difference
     else:
         return bessel_jv(nu, r + u)
@@ -166,16 +162,16 @@ def bessel_jv_of_sum(nu: float, u: float, r: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _is_within_series_range(u: float, r: float) -> bool:
-    """Return whether `_bessel_jv_and_difference_by_series` applies: ``|u|`` at most ``r/4`` and at most 2."""
-    return abs(u) <= _SERIES_LARGEST_RELATIVE_OFFSET * r and abs(u) <= _SERIES_LARGEST_OFFSET
+def _is_within_taylor_series_range(u: float, r: float) -> bool:
+    """Return whether `_bessel_jv_and_difference_by_taylor_series` applies: ``|u|`` at most ``r/4`` and at most 2."""
+    return abs(u) <= _SERIES_MAX_RELATIVE_OFFSET * r and abs(u) <= _SERIES_MAX_OFFSET
 
 
 @numba.njit
 def _bessel_jv_of_nonnegative_x(nu: float, x: float) -> float:
     """Return ``J_nu(x)`` for ``x >= 0`` and an order ``nu`` from 0 to 21, from the regime that the module describes.
 
-    The orders up to 21 serve `_bessel_jv_and_next_order`, which needs ``J_(nu+1)``.
+    The orders up to 21 serve `_bessel_jv_and_jv_of_next_order`, which needs ``J_(nu+1)``.
     """
     if x == 0.0:
         if nu == 0.0:
@@ -187,13 +183,13 @@ def _bessel_jv_of_nonnegative_x(nu: float, x: float) -> float:
     elif x * x <= nu + 1.0:
         return _bessel_jv_by_power_series(nu, x)
     elif x < _hankel_min_x(nu):
-        return _bessel_jv_and_next_order_by_miller_recurrence(nu, x)[0]
+        return _bessel_jv_and_jv_of_next_order_by_miller_recurrence(nu, x)[0]
     else:
         return _bessel_jv_by_hankel_expansion(nu, x)
 
 
 @numba.njit
-def _bessel_jv_and_next_order(nu: float, x: float) -> tuple[float, float]:
+def _bessel_jv_and_jv_of_next_order(nu: float, x: float) -> tuple[float, float]:
     """Return ``J_nu(x)`` and ``J_(nu+1)(x)`` for ``x > 0``, from 1 run of Miller's recurrence where it applies.
 
     The regimes are those of `_bessel_jv_of_nonnegative_x`: the power series applies to both orders where it applies
@@ -202,13 +198,13 @@ def _bessel_jv_and_next_order(nu: float, x: float) -> tuple[float, float]:
     if x * x <= nu + 1.0:
         return _bessel_jv_by_power_series(nu, x), _bessel_jv_by_power_series(nu + 1.0, x)
     elif x < _hankel_min_x(nu):
-        return _bessel_jv_and_next_order_by_miller_recurrence(nu, x)
+        return _bessel_jv_and_jv_of_next_order_by_miller_recurrence(nu, x)
     else:
         return _bessel_jv_by_hankel_expansion(nu, x), _bessel_jv_of_nonnegative_x(nu + 1.0, x)
 
 
 @numba.njit
-def _bessel_jv_and_difference_by_series(nu: float, u: float, r: float) -> tuple[float, float]:
+def _bessel_jv_and_difference_by_taylor_series(nu: float, u: float, r: float) -> tuple[float, float]:
     """Return ``J_nu(r)``, and ``J_nu(r + u) - J_nu(r)`` as the Taylor series ``sum over k >= 1 of a_k*u^k``.
 
     ``a_0 = J_nu(r)`` and ``a_1 = J_nu'(r) = nu/r*J_nu(r) - J_(nu+1)(r)`` (DLMF 10.6.2); Bessel's differential equation
@@ -219,7 +215,7 @@ def _bessel_jv_and_difference_by_series(nu: float, u: float, r: float) -> tuple[
     with ``a_(-1) = a_(-2) = 0``. Next to ``u = 0`` the sum is about ``a_1*u``, so its relative error is about that of
     ``a_1``.
     """
-    j, j_next = _bessel_jv_and_next_order(nu, r)
+    j, j_next = _bessel_jv_and_jv_of_next_order(nu, r)
     r_squared = r * r
     nu_squared = nu * nu
     a_minus_2 = 0.0
@@ -248,18 +244,6 @@ def _bessel_jv_and_difference_by_series(nu: float, u: float, r: float) -> tuple[
     return j, total
 
 
-@numba.njit
-def _reciprocal_gamma_of_sum(nu: float, c: float) -> float:
-    """Return ``1/Gamma(nu + c)`` for ``nu + c > 0``, with the rounding error of ``nu + c`` corrected to first order.
-
-    With ``b`` the float64 nearest to ``nu + c`` and ``db = nu + c - b``, the result is
-    ``(1 - db*psi(b))/Gamma(b)``, from the derivative ``-psi/Gamma`` of ``1/Gamma``, as Boost.Math's ``struve.hpp``
-    corrects a rounded order in its function ``scale``.
-    """
-    nu_plus_c = two_sum(nu, c)
-    return (1.0 - nu_plus_c.lo * approximate_digamma(nu_plus_c.hi)) / gamma_function(nu_plus_c.hi)
-
-
 # ==================================================================================================
 #  Helpers: the power series
 # ==================================================================================================
@@ -278,27 +262,29 @@ def _bessel_jv_by_power_series(nu: float, x: float) -> float:
         term *= q / (k * (nu + k))
         total += term
         k += 1.0
-    return total * math.pow(0.5 * x, nu) * _reciprocal_gamma_of_sum(nu, 1.0)
+    return total * math.pow(0.5 * x, nu) * reciprocal_gamma_of_sum(nu, 1.0)
 
 
 # ==================================================================================================
 #  Helpers: Miller's backward recurrence
 # ==================================================================================================
 @numba.njit
-def _bessel_jv_and_next_order_by_miller_recurrence(nu: float, x: float) -> tuple[float, float]:
+def _bessel_jv_and_jv_of_next_order_by_miller_recurrence(nu: float, x: float) -> tuple[float, float]:
     """Return ``J_nu(x)`` and ``J_(nu+1)(x)`` for ``x > 0`` from Miller's backward recurrence in double-double.
 
     With ``n`` the integer part of ``nu`` and ``v = nu - n``, the recurrence gives values ``f_k`` proportional to
     ``J_(v+k)(x)``, and ``J_(v+k)(x) = (x/2)^v/Gamma(1 + v)*f_k/S``, with the sum ``S`` of
-    `_miller_normalization`. The ratio ``f_k/S`` keeps double-double accuracy through a zero of ``J_nu``, so the
-    relative error next to a zero stays close to that of the factor ``(x/2)^v/Gamma(1 + v)``.
+    `_miller_normalization`.
+
+    The ratio ``f_k/S`` keeps double-double accuracy through a zero of ``J_nu``, so the relative error next to a zero
+    stays close to that of the factor ``(x/2)^v/Gamma(1 + v)``.
     """
     n = math.floor(nu)
     v = nu - n
     start_order = _miller_start_order(v, x, n)
     f_hi, f_lo = _miller_backward_recurrence(v, x, start_order)
     s = _miller_normalization(v, f_hi, f_lo, start_order)
-    factor = math.pow(0.5 * x, v) * _reciprocal_gamma_of_sum(v, 1.0)
+    factor = math.pow(0.5 * x, v) * reciprocal_gamma_of_sum(v, 1.0)
     ratio = dd_div(DoubleDouble(f_hi[n], f_lo[n]), s)
     ratio_next = dd_div(DoubleDouble(f_hi[n + 1], f_lo[n + 1]), s)
     return factor * ratio.hi + factor * ratio.lo, factor * ratio_next.hi + factor * ratio_next.lo
@@ -308,19 +294,21 @@ def _bessel_jv_and_next_order_by_miller_recurrence(nu: float, x: float) -> tuple
 def _miller_start_order(v: float, x: float, needed_order: int) -> int:
     """Return the order ``k`` at which Miller's recurrence for the orders ``v + k`` starts.
 
-    The test recurrence ``p_(k+1) = 2*(v + k)/x*p_k - p_(k-1)`` grows as ``Y_(v+k)/J_(v+k)``, and the relative error
-    of Miller's recurrence at an order ``k`` is about ``|p_k/p_start|``. The loop runs until ``|p|`` exceeds
-    `_MILLER_GROWTH` times the largest ``|p|`` up to the order ``needed_order + 1``, then adds `_MILLER_EXTRA_ORDERS`
-    orders.
+    The forward recurrence ``p_(k+1) = 2*(v + k)/x*p_k - p_(k-1)``, from ``p_0 = 1`` and ``p_(-1) = 0``, grows as
+    ``Y_(v+k)/J_(v+k)``, and the relative error of Miller's recurrence at an order ``k`` is about ``|p_k/p_start|``,
+    with ``p_start`` the value of ``p`` at the start order. The loop runs until ``|p|`` exceeds
+    `_MILLER_REQUIRED_GROWTH` times the largest ``|p|`` up to the order ``needed_order + 1``, then adds
+    `_MILLER_EXTRA_ORDERS` orders.
 
     The loop is the forward recurrence that Boost.Math's ``struve.hpp`` runs in its function ``neumann_series`` to
-    choose its start order, with a double-double target, not float64's machine epsilon.
+    choose its start order; it stops at a growth that reaches double-double accuracy, where Boost.Math stops at
+    float64's machine epsilon.
     """
     p_previous = 0.0
     p = 1.0
     p_largest = 1.0
     k = 0
-    while k <= needed_order + 1 or abs(p) <= _MILLER_GROWTH * p_largest:
+    while k <= needed_order + 1 or abs(p) <= _MILLER_REQUIRED_GROWTH * p_largest:
         p_previous, p = p, 2.0 * (v + k + 1.0) / x * p - p_previous
         k += 1
         if k <= needed_order + 1:
@@ -389,9 +377,9 @@ def _bessel_jv_by_hankel_expansion(nu: float, x: float) -> float:
 
     - the reduced phase is formed in double-double from ``x``, the multiple of ``pi`` and the leading term
       ``q1 = (4*nu^2 - 1)/(8*x)`` of ``phi``;
-    - the rest of ``phi`` is ``(atan(t) - t) + (Q - q1*P)/P``, with ``t = Q/P``, whose parts do not cancel. The rest of
-      ``phi`` is computed in float64, and again in double-double where its rounding error would exceed a quarter of the
-      reduced phase.
+    - the rest of ``phi`` is ``(atan(t) - t) + (Q - q1*P)/P``, with ``t = Q/P``, a sum whose 2 parts do not cancel. The
+      rest of ``phi`` is computed in float64, and again in double-double where its rounding error would exceed a quarter
+      of the reduced phase.
     """
     p_rest, q_rest = _hankel_series_rest(nu, x)
     # --- the leading term q1 of the phase -------
@@ -407,12 +395,12 @@ def _bessel_jv_by_hankel_expansion(nu: float, x: float) -> float:
     w_approximation = x - (0.5 * nu + 0.25) * _PI.hi + q1.hi + phase_rest.hi
     k = math.floor(w_approximation / (0.5 * _PI.hi) + 0.5)
     multiple_of_pi = dd_add(dd_mul_float(_PI, 0.5 * nu), dd_mul_float(_PI, (2.0 * k + 1.0) * 0.25))
-    x_minus_multiple = dd_add(dd_sub(DoubleDouble(x, 0.0), multiple_of_pi), q1)
-    reduced_phase = dd_add(x_minus_multiple, phase_rest)
+    x_minus_multiple_plus_q1 = dd_add(dd_sub(DoubleDouble(x, 0.0), multiple_of_pi), q1)
+    reduced_phase = dd_add(x_minus_multiple_plus_q1, phase_rest)
     if phase_rest_size > 0.25 * abs(reduced_phase.hi):
         # next to a zero, the float64 rounding of the rest of phi would dominate the error of the reduced phase
         phase_rest = _hankel_phase_rest_in_double_double(nu, x, q1)
-        reduced_phase = dd_add(x_minus_multiple, phase_rest)
+        reduced_phase = dd_add(x_minus_multiple_plus_q1, phase_rest)
     sine = math.sin(reduced_phase.hi)
     cosine = math.cos(reduced_phase.hi)
     sine_of_reduced_phase = sine + reduced_phase.lo * cosine
@@ -434,9 +422,10 @@ def _bessel_jv_by_hankel_expansion(nu: float, x: float) -> float:
 def _hankel_series_rest(nu: float, x: float) -> tuple[float, float]:
     """Return ``P - 1`` and ``Q - q1`` of Hankel's expansion (DLMF 10.17.3), for ``x >= _hankel_min_x(nu)``.
 
-    ``q1 = (4*nu^2 - 1)/(8*x)`` is the first term of ``Q``, which the caller carries in double-double. The series
-    diverge; the loop stops at the first term below 1e-32 or at their smallest term, whichever comes first. The error
-    of the sum, about that smallest term, is an error of the phase, and for ``x >= 28`` it is below 1e-24.
+    ``q1 = (4*nu^2 - 1)/(8*x)`` is the first term of ``Q``, which the caller carries in double-double.
+
+    The series diverge; the loop stops at the first term below 1e-32 or at their smallest term, whichever comes first.
+    The error of the sum, about that smallest term, is an error of the phase, and for ``x >= 28`` it is below 1e-24.
 
     The function ports Boost.Math's function ``hankel_PQ`` of ``bessel_jy.hpp``, with the first term of ``Q`` left out.
     """
@@ -466,12 +455,14 @@ def _hankel_series_rest(nu: float, x: float) -> tuple[float, float]:
         i += 1
 
 
+# This function repeats the recurrence of `_hankel_series_rest` in double-double. The float64 copy keeps `bessel_jv`
+# fast, and this copy runs only next to a zero, where the float64 rounding of the phase would dominate its error.
 @numba.njit
 def _hankel_phase_rest_in_double_double(nu: float, x: float, q1: DoubleDouble) -> DoubleDouble:
     """Return ``phi - q1`` in double-double, with ``phi = atan(Q/P)`` and ``q1 = (4*nu^2 - 1)/(8*x)``.
 
     The function sums ``P - 1`` and ``Q - q1`` in double-double, with the recurrence of `_hankel_series_rest`, and
-    returns ``(Q_rest - q1*P_rest)/P + (atan(t) - t)``, with ``t = Q/P``.
+    returns ``(Q_rest - q1*P_rest)/P + (atan(t) - t)``, with ``P_rest = P - 1``, ``Q_rest = Q - q1`` and ``t = Q/P``.
     """
     nu_squared = two_product(nu, nu)
     mu = DoubleDouble(4.0 * nu_squared.hi, 4.0 * nu_squared.lo)
@@ -531,9 +522,9 @@ def _atan_minus_argument(t: float) -> float:
 def _atan_minus_argument_in_double_double(t: DoubleDouble) -> DoubleDouble:
     """Return ``atan(t) - t`` in double-double, for ``|t| <= 2``.
 
-    The function halves the argument with ``atan(t) - t = 2*(atan(t') - t') - t^3/d^2``, with ``t' = t/d`` and
+    The function halves the angle ``atan(t)`` with ``atan(t) - t = 2*(atan(t') - t') - t^3/d^2``, with ``t' = t/d`` and
     ``d = 1 + sqrt(1 + t^2)``, until ``|t| <= 1/4``, then sums the Taylor series (DLMF 4.24.3). The parts of each step
-    have 1 sign, so nothing cancels.
+    have the same sign, so nothing cancels.
     """
     total = DoubleDouble(0.0, 0.0)
     scale = 1.0

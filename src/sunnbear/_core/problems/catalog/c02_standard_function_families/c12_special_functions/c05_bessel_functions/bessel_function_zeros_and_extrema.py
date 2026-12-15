@@ -12,8 +12,8 @@ around each zero.
 
 Each value is the float64 nearest to the zero or extremum that mpmath's `besseljzero` computed at 40 digits.
 
-`bessel_j_zero` and `bessel_j_extremum` look a value up by its order and index, and `is_bessel_j_order_in_tables` tells
-whether the tables hold an order.
+`bessel_j_zero` and `bessel_j_extremum` look a value up by its order and index; `is_bessel_j_order_in_tables` and
+`is_bessel_j_index_in_tables` tell whether the tables hold an order and an index.
 """
 
 import numba
@@ -853,15 +853,18 @@ def is_bessel_j_order_in_tables(nu: float) -> bool:
     return 0.0 <= nu <= largest_order and _ORDERS_PER_UNIT * nu == round(_ORDERS_PER_UNIT * nu)
 
 
-# `bessel_j_zero` and `bessel_j_extremum` are numba-compiled, because the formula's compiled `parametrized_fun` calls
-# `bessel_j_zero`.
+def is_bessel_j_index_in_tables(m: float) -> bool:
+    """Return whether the tables hold the index ``m``: an integer from 1 to the number of zeros per order."""
+    return 1.0 <= m <= BESSEL_J_ZEROS.shape[1] and m == round(m)
+
+
+# `bessel_j_zero` is numba-compiled, because the formula's compiled `parametrized_fun` calls it.
 @numba.njit
 def bessel_j_zero(nu: float, m: float) -> float:
     """Return the ``m``-th positive zero ``j_(nu,m)`` of ``J_nu``, for an order and an index that the tables hold."""
     return BESSEL_J_ZEROS[int(_ORDERS_PER_UNIT * nu), int(m) - 1]
 
 
-@numba.njit
 def bessel_j_extremum(nu: float, m: float) -> float:
     """Return the ``m``-th extremum ``j'_(nu,m)`` of ``J_nu``, for an order and an index that the tables hold."""
-    return BESSEL_J_EXTREMA[int(_ORDERS_PER_UNIT * nu), int(m) - 1]
+    return float(BESSEL_J_EXTREMA[int(_ORDERS_PER_UNIT * nu), int(m) - 1])

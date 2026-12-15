@@ -1,10 +1,11 @@
 """This package holds special functions, 1 module per kind of function.
 
 - `bessel`: the Bessel functions of orders 0 and 1;
-- `bessel_real_order`: the Bessel function of the first kind of real order, its value at a sum held without rounding,
-  and the difference of 2 of its values;
+- `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
+  the sum to a float64, and the difference of 2 of its values;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
-- `gamma`: the gamma function, the difference of 2 of its values, and an approximation of the digamma function;
+- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
+  the digamma function;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;

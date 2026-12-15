@@ -17,23 +17,21 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import bessel_jv_difference, bessel_jv_of_sum
 
 from .bessel_function_zeros_and_extrema import (
-    BESSEL_J_ZEROS,
     bessel_j_extremum,
     bessel_j_zero,
+    is_bessel_j_index_in_tables,
     is_bessel_j_order_in_tables,
 )
-
-# `_LARGEST_M` is 1 below the tables' last index, because `is_param_tuple_valid` reads the zero and the extremum after
-# the `m`-th.
-_LARGEST_M = float(BESSEL_J_ZEROS.shape[1] - 1)
 
 
 class BesselFunctionOfTheFirstKind(Formula):
     """`BesselFunctionOfTheFirstKind` is ``J_nu(x - c) - J_nu(r)`` on the interval ``[j - d1, j + d2]``.
 
     ``J_nu`` is the Bessel function of the first kind of the real order ``nu``. It starts as ``(x/2)^nu/Gamma(nu + 1)``
-    at ``x = 0``, a flat start that stays close to 0 over a wide range for a large order, rises to its first maximum
-    about ``nu`` from 0, and then oscillates, with an amplitude that shrinks as ``sqrt(2/(pi*x))``, and zeros whose
+    at ``x = 0`` and, for a large order, stays close to 0 over a wide range, its flat start; it then rises to its first
+    maximum about ``nu`` from 0.
+
+    After that maximum, ``J_nu`` oscillates, with an amplitude that shrinks as ``sqrt(2/(pi*x))``, and zeros whose
     spacing falls toward ``pi``.
 
     - ``nu`` is the order, a multiple of 1/4 from 0 to 20.
@@ -120,8 +118,9 @@ class BesselFunctionOfTheFirstKind(Formula):
                     ParamAxis("d2", -1.0, 1.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The first zero from the flat start: $\param{m} = 1$ and $\param{d} = 0$, with $\param{d1}$ from "
-                    r"4 to 24 and $\param{d2}$ at $\frac{1}{2}$ and 2, for $\param{nu}$ from 2.5 to 20."
+                    r"The first zero, with the lower bound where $J_{\param{nu}}$ is still close to 0: "
+                    r"$\param{m} = 1$ and $\param{d} = 0$, with $\param{d1}$ from 4 to 24 and $\param{d2}$ at "
+                    r"$\frac{1}{2}$ and 2, for $\param{nu}$ from 2.5 to 20."
                 ),
             ),
             ParamSubsetGrid(
@@ -142,7 +141,8 @@ class BesselFunctionOfTheFirstKind(Formula):
 
     def is_param_tuple_valid(self, nu: float, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_m_in_range = 1.0 <= m <= _LARGEST_M and m == round(m)
+        # the checks below read the zero and the extremum after the `m`-th, so the tables must hold the index m + 1 too
+        is_m_in_range = is_bessel_j_index_in_tables(m) and is_bessel_j_index_in_tables(m + 1.0)
         if not (is_bessel_j_order_in_tables(nu) and is_m_in_range and d1 > 0.0 and d2 > 0.0):
             return False
         else:
@@ -234,8 +234,8 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $J_{\param{nu}}$ about $\tmp{r}$, from its term in "
         r"$\tmp{u}$ on, so that it keeps full precision there. At $\param{d} = 0$, $J_{\param{nu}}(\tmp{r})$ is 0, and "
-        r"the formula computes $J_{\param{nu}}(\tmp{r} + \tmp{u})$ alone, from the value at the zero rounded to 16 "
-        r"digits plus the same series.",
+        r"the formula computes $J_{\param{nu}}(\tmp{r} + \tmp{u})$ alone, from $J_{\param{nu}}$ at the zero rounded to "
+        r"16 digits, plus the same series.",
     )
     param_conditions = (
         r"$\param{nu}$ is a multiple of $\frac{1}{4}$ from 0 to 20, and $\param{m}$ an integer from 1 to 16",

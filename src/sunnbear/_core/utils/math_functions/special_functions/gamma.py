@@ -1,8 +1,8 @@
-"""This module holds the gamma function and the difference of 2 of its values, for real arguments, and digamma.
+"""This module holds the gamma function, the difference of 2 of its values, and 1/Gamma at a rounded sum.
 
-Both keep their relative accuracy, also next to each pole at 0, -1, -2, ...: the gamma function within 2 ulps, and the
-difference as long as it is above about 1e-22 of the 2 values of ``Gamma``, also next to an extremum of the gamma
-function, where those values nearly cancel.
+The gamma function and the difference keep their relative accuracy, also next to each pole at 0, -1, -2, ...: the gamma
+function within 2 ulps, and the difference as long as it is above about 1e-22 of the 2 values of ``Gamma``, also next to
+an extremum of the gamma function, where those values nearly cancel.
 
 Both functions write ``Gamma(x)`` as ``exp(L)/D``, with ``L`` and ``D`` double-doubles, in 1 of 3 ways, depending on
 the range of ``x``:
@@ -20,8 +20,11 @@ The module does not use numba's `math.gamma`, because it calls the platform's ``
 between platforms. Of the platform's math library, `gamma_function` uses only `math.exp`, whose error is below 1 ulp
 on the common platforms.
 
-Sources: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/5), and the
-double-double arithmetic of `sunnbear._core.utils.double_double`.
+Sources:
+
+- the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/5);
+- the double-double arithmetic of `sunnbear._core.utils.double_double`;
+- Boost.Math's ``struve.hpp``, for the correction of a rounded argument in `reciprocal_gamma_of_sum`.
 """
 
 import math
@@ -112,8 +115,8 @@ def approximate_digamma(y: float) -> float:
     """Return the digamma function ``psi(y)`` for ``y > 0``, within about 1e-9 times ``max(|psi(y)|, 1)``.
 
     The recurrence ``psi(y) = psi(y + 1) - 1/y`` (DLMF 5.5.2) moves ``y`` up to at least 8, where the asymptotic series
-    of DLMF 5.11.2 applies. It serves the first-order correction of a rounded argument of `gamma_function`, which needs
-    only a few digits.
+    of DLMF 5.11.2 applies. The function serves the first-order correction of a rounded argument of `gamma_function`;
+    that correction needs only a few digits.
     """
     shift = 0.0
     while y < 8.0:
@@ -121,6 +124,20 @@ def approximate_digamma(y: float) -> float:
         y += 1.0
     w = 1.0 / (y * y)
     return shift + math.log(y) - 0.5 / y - w * (1.0 / 12.0 - w * (1.0 / 120.0 - w / 252.0))
+
+
+# `reciprocal_gamma_of_sum` is ported from C++ code under the Boost Software License 1.0, (C) Copyright Nick Thompson
+# 2026; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
+@numba.njit
+def reciprocal_gamma_of_sum(a: float, b: float) -> float:
+    """Return ``1/Gamma(a + b)`` for ``a + b > 0``, with the rounding error of ``a + b`` corrected to first order.
+
+    With ``s`` the float64 nearest to ``a + b`` and ``ds = a + b - s``, the result is ``(1 - ds*psi(s))/Gamma(s)``,
+    from the derivative ``-psi/Gamma`` of ``1/Gamma``, as Boost.Math's ``struve.hpp`` corrects a rounded order in its
+    function ``scale``.
+    """
+    a_plus_b = two_sum(a, b)
+    return (1.0 - a_plus_b.lo * approximate_digamma(a_plus_b.hi)) / gamma_function(a_plus_b.hi)
 
 
 # ==================================================================================================
