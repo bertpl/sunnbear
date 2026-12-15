@@ -61,7 +61,7 @@ splash:
 	./.github/scripts/create_splash.sh "$$(uv version --short)-dev";
 
 benchmark-suites-build-details:
-	uv run python scripts/generate_benchmark_suites_build_details.py --workspace script_outputs/benchmark_suites_build_details --fidelity $(FIDELITY) $(if $(N_WORKERS),--n-workers $(N_WORKERS)) $(if $(DRAFT_SELECTION),--draft-selection)
+	uv run python scripts/generate_benchmark_suites_build_details.py --workspace script_outputs/benchmark_suites_build_details --fidelity $(FIDELITY) $(if $(N_WORKERS),--n-workers $(N_WORKERS)) $(if $(filter 1,$(DRAFT_SELECTION)),--draft-selection)
 
 release:
 	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=X.Y.Z" && exit 1)
