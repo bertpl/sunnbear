@@ -75,7 +75,8 @@ def test_describe_accepts_a_narrow_described_x_range(cubic, narrowing_factor):
     # --- arrange ----------------------
     x_start = 0.37
     x_end = x_start + 4.0 / narrowing_factor
-    # The interval [-2, 2] is 4 wide, so the grid has 1000 steps, each as long as `x_resolution` allows.
+    # `x_resolution` is a fraction of the width of the interval [-2, 2], which is 4, so this value makes the grid 1000
+    # steps, each as long as `x_resolution` allows.
     x_resolution = (x_end - x_start) / 4.0 / 1000
 
     # --- act --------------------------
