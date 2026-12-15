@@ -432,7 +432,6 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
 # ==================================================================================================
 #  Minkowski question-mark function
 # ==================================================================================================
-# Several tests bind the formula at d = 0 and eps = 0, a level that the formula's conditions leave out.
 
 
 def _minkowski_question_mark_function_in_exact_arithmetic(u):
@@ -457,41 +456,50 @@ def test_minkowski_question_mark_function_takes_its_known_values():
 
     ``?`` is flat at a rational, so at the float nearest to a rational it is exactly the dyadic value. At ``1/phi``,
     ``?`` is steep: the float nearest to ``1/phi`` lies about 1e-17 from it, which moves ``?`` by about 1e-12.
+
+    The tests subtract a level from each known value, because f is ``?(u) - d``. The level ``2^-(k + 1)`` at
+    ``1/(k + 1)`` keeps the difference exact in float64.
     """
     # --- arrange ----------------------
-    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
+    formula = FormulaRegistry.formula_from_number((2, 8, 5))
+    f_at_level_1_over_2 = formula.bind_xc_fun((0.5,))
 
     # --- act / assert -----------------
-    assert question_mark(1.0 / 3.0, 0.0) == 0.25
-    assert question_mark(2.0 / 3.0, 0.0) == 0.75
-    assert question_mark(0.5 * (math.sqrt(5.0) - 1.0), 0.0) == pytest.approx(2.0 / 3.0, rel=0.0, abs=1e-11)
+    assert f_at_level_1_over_2(1.0 / 3.0, 0.0) == 0.25 - 0.5
+    assert f_at_level_1_over_2(2.0 / 3.0, 0.0) == 0.75 - 0.5
+    assert f_at_level_1_over_2(0.5 * (math.sqrt(5.0) - 1.0), 0.0) == pytest.approx(2.0 / 3.0 - 0.5, rel=0.0, abs=1e-11)
     for k in range(1, 61):
-        assert question_mark(1.0 / (k + 1), 0.0) == 2.0**-k, k
+        level = 2.0 ** -(k + 1)
+        assert formula.bind_xc_fun((level,))(1.0 / (k + 1), 0.0) == 2.0**-k - level, k
 
 
 def test_minkowski_question_mark_function_is_symmetric_and_odd():
-    """``?(1 - u) = 1 - ?(u)`` and ``?(-u) = -?(u)``, to within 1e-15, at random x-values."""
+    """``?(1 - u) = 1 - ?(u)`` and ``?(-u) = -?(u)``, to within 1e-15, at random x-values.
+
+    At the level 1/2, where f is ``?(u) - 1/2``, the 2 equations are ``f(1 - u) = -f(u)`` and ``f(-u) = -f(u) - 1``.
+    """
     # --- arrange ----------------------
-    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
+    f = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.5,))
     rng = random.Random(5)
 
     # --- act / assert -----------------
     for u in (rng.random() for _ in range(200)):
-        assert question_mark(1.0 - u, 0.0) == pytest.approx(1.0 - question_mark(u, 0.0), rel=0.0, abs=1e-15), u
-        assert question_mark(-u, 0.0) == pytest.approx(-question_mark(u, 0.0), rel=0.0, abs=1e-15), u
+        assert f(1.0 - u, 0.0) == pytest.approx(-f(u, 0.0), rel=0.0, abs=1e-15), u
+        assert f(-u, 0.0) == pytest.approx(-f(u, 0.0) - 1.0, rel=0.0, abs=1e-15), u
 
 
 def test_minkowski_question_mark_function_agrees_with_its_sum_in_exact_arithmetic():
-    """At random x-values at or above ``2^-9``, ``?`` agrees with its sum in exact arithmetic to within 1e-15."""
+    """At random x-values at or above ``2^-9``, f at the level 1/2 agrees with ``?(u) - 1/2`` in exact arithmetic to
+    within 1e-15."""
     # --- arrange ----------------------
-    question_mark = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.0, 0.0))
+    f = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((0.5,))
     rng = random.Random(3)
     u_values = [rng.uniform(2.0**-9, 1.0) for _ in range(200)] + [2.0 ** -rng.uniform(0.0, 9.0) for _ in range(50)]
 
     # --- act / assert -----------------
     for u in u_values:
-        expected = float(_minkowski_question_mark_function_in_exact_arithmetic(Fraction(u)))
-        assert question_mark(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), u
+        expected = float(_minkowski_question_mark_function_in_exact_arithmetic(Fraction(u)) - Fraction(1, 2))
+        assert f(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), u
 
 
 # Each entry holds a dyadic level and its root, the rational ?^-1(d), as a float.
@@ -504,20 +512,17 @@ DYADIC_LEVELS_AND_ROOTS = [
 
 @pytest.mark.parametrize("d, root", DYADIC_LEVELS_AND_ROOTS)
 def test_tiny_linear_term_keeps_f_from_0_next_to_the_root_of_a_dyadic_level(d, root):
-    """At a dyadic level, f is exactly 0 at the root's float and its 2 neighbors without the tiny linear term; with
-    it, f is 0 only at the root's float, negative below it and positive above it, so the root lies where Conway's box
-    function puts it: ``?^-1(3/8) = 2/5``, ``?^-1(5/16) = 3/8`` and ``?^-1(2^-k) = 1/(k + 1)``."""
+    """At a dyadic level, f is the tiny linear term alone at the root's float and its 2 neighbors: 0 at the root's
+    float, negative below it and positive above it. So the root lies where Conway's box function puts it:
+    ``?^-1(3/8) = 2/5``, ``?^-1(5/16) = 3/8`` and ``?^-1(2^-k) = 1/(k + 1)``."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 8, 5))
-    f_without_term = formula.bind_xc_fun((d, 0.0))
-    f_with_term = formula.bind_xc_fun((d, TINY_LINEAR_TERM_SLOPE))
+    f = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((d,))
     below, above = math.nextafter(root, 0.0), math.nextafter(root, 1.0)
 
     # --- act / assert -----------------
-    assert [f_without_term(x, 0.0) for x in (below, root, above)] == [0.0, 0.0, 0.0]
-    assert f_with_term(below, 0.0) < 0.0
-    assert f_with_term(root, 0.0) == 0.0
-    assert f_with_term(above, 0.0) > 0.0
+    assert f(below, 0.0) == TINY_LINEAR_TERM_SLOPE * (below - root) < 0.0
+    assert f(root, 0.0) == 0.0
+    assert f(above, 0.0) == TINY_LINEAR_TERM_SLOPE * (above - root) > 0.0
 
 
 def test_minkowski_question_mark_function_below_2_to_the_minus_9_stays_below_the_smallest_level():
@@ -526,7 +531,7 @@ def test_minkowski_question_mark_function_below_2_to_the_minus_9_stays_below_the
     1e-12 of ``2^-511``, so it joins the exact values without a jump."""
     # --- arrange ----------------------
     level = 2.0**-511
-    f = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((level, 0.0))
+    f = FormulaRegistry.formula_from_number((2, 8, 5)).bind_xc_fun((level,))
     x_values = [2.0**-9 * (1.0 - 2.0**-k) for k in range(53, 0, -1)] + [2.0**-9 * 0.5**k for k in range(1, 20)]
 
     # --- act --------------------------
@@ -873,9 +878,10 @@ def test_pompeiu_function_is_exactly_0_only_within_1e_15_of_its_root(d):
 # ==================================================================================================
 def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_band():
     """On the band where ``exp(-abs(u)^(-p))`` underflows, at x-values halfway to the band's edge ``746^(-1/p)``,
-    `NonAnalyticSmoothFunction` is exactly ``-d`` at ``eps = 0``, and exactly ``eps*u``, not 0, at ``d = 0``.
+    `NonAnalyticSmoothFunction` is exactly ``-d`` at a level above 0, and exactly ``TINY_LINEAR_TERM_SLOPE*u``, not 0,
+    at ``d = 0``.
 
-    The test covers the candidates whose band reaches beyond 2^-100, so that ``eps*u`` does not underflow; for the
+    The test covers the candidates whose band reaches beyond 2^-100, so that the term does not underflow; for the
     smallest ``p`` of the recipes, the band is empty in float64.
     """
     # --- arrange ----------------------
@@ -889,17 +895,16 @@ def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_
     # --- act / assert -----------------
     n_candidates_with_level = n_candidates_with_tiny_linear_term = 0
     for candidate, band_edge in candidates_and_band_edges:
-        _, d, eps = candidate.id.param_values
+        _, d = candidate.id.param_values
         for u in (0.5 * band_edge, -0.5 * band_edge):
             value = candidate.xc_fun(u, 0.0)
-            if eps == 0.0:
+            if d > 0.0:
                 assert value == -d, (candidate.id, u)
             else:
-                assert d == 0.0
-                assert value == eps * u, (candidate.id, u)
+                assert value == TINY_LINEAR_TERM_SLOPE * u, (candidate.id, u)
                 assert value != 0.0, (candidate.id, u)
                 assert math.copysign(1.0, value) == math.copysign(1.0, u), (candidate.id, u)
-        if eps == 0.0:
+        if d > 0.0:
             n_candidates_with_level += 1
         else:
             n_candidates_with_tiny_linear_term += 1

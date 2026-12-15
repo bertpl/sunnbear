@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Remove the parameter `eps` from the Minkowski question-mark function and the non-analytic smooth function
+
 ### Deprecated
 
 ### Removed
