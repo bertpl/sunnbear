@@ -11,12 +11,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SER
 from .diversity_features import CharacterizationSettings
 from .snuffled_analysis import SnuffledAnalysisBudget
 
-# `HIGH_DRAFT` characterizes as `HIGH` does, so both members share these settings.
-_HIGH_CHARACTERIZATION_SETTINGS = CharacterizationSettings(
-    solver_mc_size=MCTuplesSize.SIZE_1024,
-    snuffled_mc_size=MCTuplesSize.SIZE_64,
-    snuffled_budget=SnuffledAnalysisBudget.HIGH,
-)
+_DRAFT_SELECTION_HOURS_DIVISOR = 10
 
 
 # ==================================================================================================
@@ -28,8 +23,6 @@ class PipelineFidelity(Enum):
     Each member serves 1 kind of run:
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
-    - `HIGH_DRAFT` uses `HIGH`'s characterization settings and 1/12 of `HIGH`'s hours of suite selection, so that a run
-      of about half a day gives the same feature vectors as a `HIGH` run, but no final benchmark suites;
     - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves and snuffled analyses per candidate
       and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
@@ -38,10 +31,12 @@ class PipelineFidelity(Enum):
     Suite selection runs for the hours per series that each member sets, whatever the catalog's size: each
     `SuiteSelector` turns its series' hours into iteration counts.
 
-    The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first.
-    Characterization takes most of a run's time, so no characterization setting of a member is higher than the same
-    setting of the member listed before it. Between 2 members with the same characterization settings, the one with
-    more hours of suite selection comes first; otherwise, the hours follow no such order.
+    `run_pipeline` with `use_draft_selection` gives each series fewer hours of suite selection: those of
+    `draft_selection_hours_per_series_id`.
+
+    The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first: no
+    characterization setting of a member, and no series' hours of suite selection, is higher than the same value of the
+    member listed before it.
 
     Each member sets the work of a whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the
     same name.
@@ -59,12 +54,12 @@ class PipelineFidelity(Enum):
     """
 
     HIGH = (
-        _HIGH_CHARACTERIZATION_SETTINGS,
+        CharacterizationSettings(
+            solver_mc_size=MCTuplesSize.SIZE_1024,
+            snuffled_mc_size=MCTuplesSize.SIZE_64,
+            snuffled_budget=SnuffledAnalysisBudget.HIGH,
+        ),
         MappingProxyType({SB_A_SERIES.series_id: 6.0, SB_B_SERIES.series_id: 6.0, PUB_SERIES.series_id: 0.6}),
-    )
-    HIGH_DRAFT = (
-        _HIGH_CHARACTERIZATION_SETTINGS,
-        MappingProxyType({SB_A_SERIES.series_id: 0.5, SB_B_SERIES.series_id: 0.5, PUB_SERIES.series_id: 0.05}),
     )
     MEDIUM = (
         CharacterizationSettings(
@@ -91,19 +86,40 @@ class PipelineFidelity(Enum):
         self.selection_hours_per_series_id = selection_hours_per_series_id
 
     @property
+    def draft_selection_hours_per_series_id(self) -> Mapping[str, float]:
+        """Return each series' hours of suite selection for a run with a draft selection.
+
+        Each is a tenth of the series' hours in `selection_hours_per_series_id`.
+        """
+        return {
+            series_id: hours / _DRAFT_SELECTION_HOURS_DIVISOR
+            for series_id, hours in self.selection_hours_per_series_id.items()
+        }
+
+    @property
     def cli_name(self) -> str:
         """Return the fidelity's name on the command line: the member's name in lower case."""
         return self.name.lower()
 
     @classmethod
-    def add_cli_argument(cls, parser: argparse.ArgumentParser) -> None:
-        """Add the ``--fidelity`` argument to `parser`; `from_cli_name` turns its value into a fidelity."""
+    def add_cli_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        """Add the ``--fidelity`` argument and the ``--draft-selection`` flag to `parser`.
+
+        `from_cli_name` turns the value of ``--fidelity`` into a fidelity, and the value of ``--draft-selection`` is
+        stored as ``use_draft_selection``, to be passed to the `run_pipeline` argument of that name.
+        """
         parser.add_argument(
             "--fidelity",
             type=str.lower,
             choices=[fidelity.cli_name for fidelity in cls],
             default=cls.LOW.cli_name,
             help="how much work the stages do (default: %(default)s)",
+        )
+        parser.add_argument(
+            "--draft-selection",
+            action="store_true",
+            dest="use_draft_selection",
+            help="cut the fidelity's hours of suite selection to a tenth",
         )
 
     # --------------------------------------------------------------------------

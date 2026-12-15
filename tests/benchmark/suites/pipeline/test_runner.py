@@ -1,10 +1,14 @@
-"""`run_pipeline` runs every stage of the `stages` package, candidate generation first, on the given formulas."""
+"""`run_pipeline` runs every stage of the `stages` package, candidate generation first, on the given formulas, and a
+draft selection divides suite selection's hours by 10."""
 
 import pytest
 
+from sunnbear._core.benchmark.suites.pipeline import runner
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.fidelity import PipelineFidelity
-from sunnbear._core.benchmark.suites.pipeline.runner import run_pipeline
+from sunnbear._core.benchmark.suites.pipeline.runner import PipelineRunResult, run_pipeline
+from sunnbear._core.benchmark.suites.pipeline.stages import SuiteSelectionStage
+from sunnbear._core.benchmark.suites.pipeline.state import PipelineState
 from sunnbear._core.problems.core import FormulaRegistry
 
 
@@ -52,3 +56,36 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
     assert sorted(path.name for path in (tmp_path / "manifests").iterdir()) == [
         f"{stage_id}.json" for stage_id in list(PipelineStageId)[:-1]
     ]
+
+
+@pytest.mark.parametrize("fidelity", list(PipelineFidelity), ids=lambda fidelity: fidelity.name)
+@pytest.mark.parametrize("use_draft_selection, divisor", [(False, 1), (True, 10)], ids=["full", "draft"])
+def test_a_draft_selection_divides_every_series_hours_by_10(
+    tmp_path, monkeypatch, fidelity: PipelineFidelity, use_draft_selection: bool, divisor: int
+):
+    """Suite selection gets the fidelity's hours of each series, divided by 10 with a draft selection."""
+    # --- arrange ----------------------
+    # The test replaces `run_stages` by a function that only records the stages that it receives, because the test
+    # checks only the hours, and a run of the stages takes long.
+    received_stages = []
+
+    def record_stages(_workspace, stages, **_kwargs) -> PipelineRunResult:
+        received_stages.extend(stages)
+        return PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details())
+
+    monkeypatch.setattr(runner, "run_stages", record_stages)
+
+    # --- act --------------------------
+    run_pipeline(
+        workspace_dir=tmp_path,
+        formulas=[FormulaRegistry.formula_from_number((99, 802))],
+        n_workers=1,
+        fidelity=fidelity,
+        use_draft_selection=use_draft_selection,
+    )
+
+    # --- assert -----------------------
+    [suite_selection_stage] = [stage for stage in received_stages if isinstance(stage, SuiteSelectionStage)]
+    assert suite_selection_stage.selection_hours_per_series_id == {
+        series_id: hours / divisor for series_id, hours in fidelity.selection_hours_per_series_id.items()
+    }
