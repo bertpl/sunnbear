@@ -1,9 +1,7 @@
 """This category holds functions that repeat the same pattern at ever finer scales.
 
 **The recursive wobbles** apply the same step several times. They start from the line ``x - c`` and add a wobble per
-step, smaller than the wobble of the step before. The scale ``s`` of a step says how much smaller: its wobble is ``s``
-times as small as that of the first step. A step keeps the existing roots. It adds a root wherever the function before
-the step passes ``1/s`` or ``-1/s``.
+step, smaller than the wobble of the step before.
 
 **The log-periodic swings** are self-similar without a recursion: zooming in on the root by a fixed factor shows the
 same curve, at every scale.
@@ -20,7 +18,7 @@ class RecursiveAndSelfSimilarPatterns(FormulaCategory):
     number = (3, 3, 1)
     name = "Recursive and self-similar patterns"
     description = (
-        "Functions that repeat the same pattern at ever finer scales: a line that gets a smaller wobble, and so more "
-        "roots, at every step of a recursion, and a line whose size swings in the same way at every distance from its "
-        "root."
+        "Functions that repeat the same pattern at ever finer scales: a line to which every step of a recursion adds "
+        "a smaller wobble and more roots, and a line times a factor that swings up and down in the same way at every "
+        "scale around the root."
     )

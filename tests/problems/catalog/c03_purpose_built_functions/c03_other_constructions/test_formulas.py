@@ -108,18 +108,18 @@ def test_log_periodic_swings_are_the_same_curve_at_every_scale(amplitude, beta):
     """Dividing the distance to the root by ``exp(2*pi/beta)`` divides the function by the same factor."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER).build_candidate((amplitude, beta))
-    factor = math.exp(2.0 * math.pi / beta)
+    zoom_factor = math.exp(2.0 * math.pi / beta)
 
     # --- act / assert -----------------
-    for distance in (-0.9, -0.3, 0.05, 0.7):
-        value, value_one_swing_closer = candidate.xc_fun(distance, 0.0), candidate.xc_fun(distance / factor, 0.0)
-        assert value_one_swing_closer * factor == pytest.approx(value, rel=1e-10), distance
+    for x in (-0.9, -0.3, 0.05, 0.7):
+        value, value_one_swing_closer = candidate.xc_fun(x, 0.0), candidate.xc_fun(x / zoom_factor, 0.0)
+        assert value_one_swing_closer * zoom_factor == pytest.approx(value, rel=1e-10), x
 
 
 @pytest.mark.parametrize("c", [0.0, 1e-3])
 def test_log_periodic_swings_change_sign_only_at_their_root(c):
     """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` at distances from the root
-    that span 14 decades."""
+    that span many decades."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER)
     distances = np.geomspace(1e-14, 0.9, 60)

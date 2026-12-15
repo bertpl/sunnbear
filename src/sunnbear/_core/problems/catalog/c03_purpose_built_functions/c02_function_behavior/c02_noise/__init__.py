@@ -15,6 +15,6 @@ class Noise(FormulaCategory):
     number = (3, 2, 2)
     name = "Noise"
     description = (
-        "Functions whose values are pseudo-random, but the same at every evaluation of the same x, so that the size of "
-        "a value says little about where the function changes sign."
+        "Functions whose values are pseudo-random, so the size of a value gives little information about where the "
+        "function changes sign. The value is the same at every evaluation of the same x."
     )

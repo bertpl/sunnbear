@@ -20,17 +20,18 @@ class LogPeriodicSwings(Formula):
     """`LogPeriodicSwings` is ``g*exp(amplitude*cos(beta*ln(abs(g))))`` with ``g = x - c``, on ``[-1, 1]``.
 
     The factor swings between ``exp(amplitude)`` and ``exp(-amplitude)``, once each time the distance to the root
-    shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: with ``r`` that factor,
-    ``f(g/r) = f(g)/r``, so zooming in by ``r`` shows the same curve.
+    shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: ``f(g/r) = f(g)/r`` for
+    ``r = exp(2*pi/beta)``, so zooming in by ``r`` shows the same curve.
 
-    The root is neither flat nor steep: at every scale, stretches where f falls far faster than a line alternate with
-    stretches where it rises while x approaches the root.
+    The root is neither flat nor steep: as x approaches the root, ``abs(f)`` alternates at every scale between falling
+    faster than a line and falling more slowly, or even rising if ``amplitude*beta > 1``.
 
-    The cosine is at its top at ``abs(g) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. That leaves
-    ``c`` the widest range over which f keeps its sign and most of its size at the bounds.
+    The cosine is at its maximum at ``abs(g) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. c-range
+    calibration accepts only c-values at which f keeps enough of its size at both bounds, so this choice leaves ``c`` a
+    wide range.
 
-    `LogPeriodicOscillation` is log-periodic too, but its cosine multiplies the line itself, so it changes sign at
-    every half swing. Here the cosine stands in the exponent, so f changes sign only at the root.
+    `LogPeriodicOscillation` is log-periodic too, but its cosine multiplies the line itself, so that formula changes
+    sign at every half swing. Here the cosine stands in the exponent, so f changes sign only at the root.
 
     ``c`` shifts x, so the root lies at ``x = c``.
     """
@@ -56,8 +57,8 @@ class LogPeriodicSwings(Formula):
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large amplitudes.
 
         - The second recipe holds the hardest test problems, because a larger amplitude makes f harder.
-        - ``beta`` starts at 1, because below it the solvers' tolerance leaves room for less than about 4 swings, and f
-          looks like a flat root.
+        - ``beta`` starts at 1, because below 1, fewer than about 4 swings fit between a bound and the distance from the
+          root at which the solvers stop, and f looks like a flat root.
         """
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)
         return (
@@ -88,7 +89,7 @@ class LogPeriodicSwings(Formula):
         FormulaTestCase.value(
             params={"amplitude": 2.0, "beta": 3.0}, x=-1.0, c=0.0, expected=-math.exp(2.0), rtol=1e-14
         ),
-        # half a swing closer to the root, where the cosine is -1
+        # Here x lies half a swing closer to the root, where the cosine is -1.
         FormulaTestCase.value(
             params={"amplitude": 2.0, "beta": 3.0},
             x=math.exp(-math.pi / 3.0),
@@ -96,7 +97,7 @@ class LogPeriodicSwings(Formula):
             expected=math.exp(-math.pi / 3.0 - 2.0),
             rtol=1e-14,
         ),
-        FormulaTestCase.value(params={"amplitude": 2.0, "beta": 3.0}, x=0.5, c=0.5, expected=0.0),  # the root
+        FormulaTestCase.value(params={"amplitude": 2.0, "beta": 3.0}, x=0.5, c=0.5, expected=0.0),  # x is the root
         FormulaTestCase.value(
             params={"amplitude": 2.0, "beta": 3.0}, x=0.5, c=-0.5, expected=math.exp(2.0), rtol=1e-14
         ),  # c moves the root
@@ -122,7 +123,7 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
         ParamPresentation(
             "beta",
             latex_symbol=r"\beta",
-            meaning=r"The rate of the swings in $\ln(|\x - \c|)$, whose period there is $\frac{2 \pi}{\param{beta}}$.",
+            meaning=r"The rate of the swings: their period in $\ln(|\x - \c|)$ is $\frac{2 \pi}{\param{beta}}$.",
         ),
     )
     definitions = ((r"\tmp{g}", r"\x - \c"),)
@@ -134,12 +135,12 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
     )
     interval = "[-1, 1]"
     summary = (
-        "A line whose size swings up and down on the way to the root, alike on both sides, and at every scale in the "
-        "same way."
+        "A line times a factor that swings up and down on the way to the root, in the same way on both sides of the "
+        "root and at every scale."
     )
     notes = (
-        r"The function is self-similar about its root: with $\tmp{g}$ divided by $e^{2 \pi / \param{beta}}$, $f$ is "
-        r"divided by the same factor, so zooming in by that factor shows the same curve.",
+        r"The function is self-similar about its root: dividing $\tmp{g}$ by $e^{2 \pi / \param{beta}}$ divides $f$ by "
+        r"the same factor, so zooming in by that factor shows the same curve.",
     )
     param_conditions = (
         r"$0 < \param{amplitude} \le 600$, so that $f$ neither underflows nor overflows",

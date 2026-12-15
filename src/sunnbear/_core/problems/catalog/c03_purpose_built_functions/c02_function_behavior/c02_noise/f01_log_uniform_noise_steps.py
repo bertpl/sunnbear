@@ -1,4 +1,4 @@
-"""This formula changes sign at ``x = c``, and has a pseudo-random size, log-uniform over many decades, on each cell."""
+"""This formula is a step function that changes sign at ``x = c``, with steps of pseudo-random, log-uniform size."""
 
 import math
 
@@ -13,7 +13,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import uniform_noise
 
-# Up to this ``n``, float64 holds ``n*x`` to a fraction of a cell.
+# A cell, the x-values with the same ``floor(n*x)``, is 1 wide in ``n*x``. Up to this ``n``, float64 rounds ``n*x`` by
+# less than 1/10.
 _HIGHEST_N_CELLS_PER_UNIT = 1e15
 # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, which stay far from underflow and overflow.
 _HIGHEST_N_DECADES = 600.0
@@ -23,14 +24,18 @@ class LogUniformNoiseSteps(Formula):
     """`LogUniformNoiseSteps` is ``sign(x - c)*10^(decades*(h(k) - 1/2))`` with ``k = floor(n*x)``, on ``[-1, 1]``.
 
     ``h`` is `uniform_noise`, which gives every integer ``k`` its own fixed value in [0, 1). So ``abs(f)`` is constant
-    on each cell of width ``1/n``, and over the cells its logarithm is spread evenly over ``decades`` decades around 1.
+    on each cell of width ``1/n``, and over the cells its base-10 logarithm is spread evenly from ``-decades/2`` to
+    ``decades/2``.
 
-    A solver learns from f on which side of the sign change x lies, but the size of f says nothing about how far. At a
-    small ``n``, the solver's bracket soon spans 2 cells only, on which f is a jump between 2 constants. From about
-    ``n = 10^12`` on, a cell is narrower than the smallest tolerance, so nearly every evaluation returns another size.
+    A solver learns from the sign of f on which side of the sign change x lies, but the size of f does not depend on how
+    far x is from the sign change. What the solver meets depends on ``n``:
 
-    ``c`` moves the sign change, and leaves the cells and their sizes in place. f has no root there, only a change of
-    sign, which a bracketing solver finds as it finds a root.
+    - at a small ``n``, the solver's bracket soon spans 2 cells only, on which f is a jump between 2 constants;
+    - from about ``n = 10^12`` on, a cell is narrower than the smallest tolerance, so nearly every evaluation returns
+      a different size.
+
+    ``c`` moves the sign change, and leaves the cells and their sizes in place. At ``x = c``, f is positive, so it has
+    no root, only a change of sign, which a bracketing solver finds as it finds a root.
     """
 
     number = (3, 2, 2, 1)
@@ -39,7 +44,7 @@ class LogUniformNoiseSteps(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, decades: float) -> float:
-        """Evaluate the size of the cell that holds x, with the sign of ``x - c``."""
+        """Evaluate the size of the cell that holds x, with the sign of ``x - c``, which counts as positive at 0."""
         k = float(math.floor(n * x))
         return math.copysign(10.0 ** (decades * (uniform_noise(k) - 0.5)), x - c)
 
@@ -51,7 +56,7 @@ class LogUniformNoiseSteps(Formula):
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at very many cells and many decades.
 
         - The second recipe holds the hardest test problems: more cells and more decades both make f harder.
-        - ``decades`` starts at 1, because f is close to a plain jump below it.
+        - ``decades`` starts at 1, because at fewer decades f is close to a jump between 2 constants.
         """
         return (
             ParamSubsetGrid(
@@ -61,7 +66,7 @@ class LogUniformNoiseSteps(Formula):
                 ),
                 n_tuples=160,
                 summary=(
-                    r"Few to very many cells, few to many decades: $\param{n}$ from 10 to $10^{14}$, and "
+                    r"Few to very many steps, few to many decades: $\param{n}$ from 10 to $10^{14}$, and "
                     r"$\param{decades}$ from 1 to $10^{2.4}$."
                 ),
             ),
@@ -72,7 +77,7 @@ class LogUniformNoiseSteps(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Very many cells, many decades: $\param{n}$ from $10^{11}$ to $10^{14}$, and $\param{decades}$ "
+                    r"Very many steps, many decades: $\param{n}$ from $10^{11}$ to $10^{14}$, and $\param{decades}$ "
                     r"from 10 to $10^{2.4}$."
                 ),
             ),
@@ -86,7 +91,7 @@ class LogUniformNoiseSteps(Formula):
         FormulaTestCase.value(
             params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.0, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
         ),
-        # the same cell, right and left of the sign change
+        # The next 2 cases lie in the same cell, right and left of the sign change.
         FormulaTestCase.value(
             params={"n": 4.0, "decades": 6.0}, x=0.45, c=0.4, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
         ),
@@ -112,7 +117,7 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
 
     param_presentations = (
         ParamPresentation(
-            "n", latex_symbol="n", meaning=r"The number of cells per unit of x, each $\frac{1}{\param{n}}$ wide."
+            "n", latex_symbol="n", meaning=r"The number of steps per unit of x, each $\frac{1}{\param{n}}$ wide."
         ),
         ParamPresentation("decades", latex_symbol="D", meaning=r"The number of decades that the sizes $|f|$ span."),
     )
@@ -122,13 +127,12 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
     )
     interval = "[-1, 1]"
     summary = (
-        "Steps of pseudo-random size that change sign once, without a root: the size of each step is log-uniform, so "
-        "that it says nothing about where the sign changes."
+        "Steps of pseudo-random size that change sign once, without a root: the size of each step is log-uniform, and "
+        "does not depend on how far the step is from the change of sign."
     )
     notes = (
         r"$\operatorname{h}(\tmp{k})$ is a pseudo-random number, uniform in $[0, 1)$, that depends only on the integer "
         r"$\tmp{k}$, so the function returns the same value at every evaluation of the same $\x$.",
-        r"$\c$ moves only the change of sign. The steps and their sizes stay in place.",
     )
     param_conditions = (
         r"$1 \le \param{n} \le 10^{15}$",

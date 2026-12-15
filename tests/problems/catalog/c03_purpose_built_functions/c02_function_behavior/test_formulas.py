@@ -85,7 +85,7 @@ def test_log_uniform_noise_steps_are_constant_on_a_cell_apart_from_the_change_of
 
 
 def test_log_uniform_noise_steps_have_log_uniform_sizes():
-    """Over 20,000 cells, ``log10(abs(f))`` fills the range from ``-decades/2`` to ``decades/2`` evenly, and the sizes
+    """Over many cells, ``log10(abs(f))`` fills the range from ``-decades/2`` to ``decades/2`` evenly, and the sizes
     of neighboring cells are uncorrelated."""
     # --- arrange ----------------------
     n, decades = 10_000.0, 6.0
