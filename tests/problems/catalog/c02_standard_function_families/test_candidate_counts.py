@@ -90,6 +90,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `ExponentialIntegralEi` (2.12.4.1) keeps every tuple of its 3 recipes at the zero and next to the singularity, 21
 #   each, and of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
 #   singularity: 80 of 100 and 60 of 75.
+# - `BesselFunctionOfTheFirstKind` (2.12.5.1) keeps every tuple of its subset at the zeros, 130; the tuples of its
+#   recipe at the first zero whose lower bound lies above 0, 190 of 330; and the tuples of its subset of level
+#   crossings whose interval holds the root and lies between the extrema next to the zero, 96 of 130.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -204,6 +207,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 12, 3, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
     pytest.param((2, 12, 4, 1), 3 * 21 + 80 + 60, id="exponential_integral_ei"),
+    pytest.param((2, 12, 5, 1), 130 + 190 + 96, id="bessel_function_of_the_first_kind"),
 ]
 
 
