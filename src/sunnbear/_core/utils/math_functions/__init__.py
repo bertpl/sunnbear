@@ -3,8 +3,7 @@
 They live in these subpackages and module:
 
 - `elementary_functions`: elementary functions that `math` lacks;
-- `special_functions`: Bessel functions, the gamma function, the logarithm of the beta function, the regularized
-  incomplete gamma and beta functions, and the normalized sinc function;
+- `special_functions`: special functions, 1 module per kind of function;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
 - `noise`: pseudo-random noise, a function of x alone.
 
@@ -192,6 +191,8 @@ from .special_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    exponential_integral_ei,
+    exponential_integral_ei_difference,
     gamma_function,
     gamma_function_difference,
     log_beta,
@@ -199,6 +200,8 @@ from .special_functions import (
     regularized_incomplete_beta_complement,
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
+    riemann_zeta,
+    riemann_zeta_difference,
     sinc,
     sinc_difference,
 )
@@ -241,6 +244,8 @@ __all__ = [
     "chi_squared_log_density_ratio",
     "chi_squared_log_normalized_density",
     "expm1_minus_argument",
+    "exponential_integral_ei",
+    "exponential_integral_ei_difference",
     "exponentially_modified_gaussian_cdf",
     "exponentially_modified_gaussian_cdf_complement",
     "exponentially_modified_gaussian_cdf_difference",
@@ -351,6 +356,8 @@ __all__ = [
     "regularized_incomplete_beta_complement",
     "regularized_incomplete_gamma",
     "regularized_incomplete_gamma_complement",
+    "riemann_zeta",
+    "riemann_zeta_difference",
     "sign",
     "sinc",
     "sinc_difference",

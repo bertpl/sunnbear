@@ -25,7 +25,6 @@ double-double arithmetic of `sunnbear._core.utils.double_double`.
 """
 
 import math
-from fractions import Fraction
 
 import numba
 
@@ -44,6 +43,8 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
+from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
+
 # Each double-double constant holds its value to a relative error of about 2^-106; mpmath computed them at 50 digits.
 _HALF_LN_TWO_PI = DoubleDouble(0.9189385332046728, -3.8782941580672414e-17)
 _LN_PI = DoubleDouble(1.1447298858494002, 1.0265951162707826e-17)
@@ -55,28 +56,11 @@ _REFLECTION_MAX_X = -20.0
 # Above `_GAMMA_MAX_X`, Gamma(x) overflows float64.
 _GAMMA_MAX_X = 171.62437695630272
 
-# The Bernoulli numbers B_2 to B_30 (DLMF 24.2.1) give the terms of Stirling's series beyond ln(2*pi)/2:
-# B_2k/(2k*(2k - 1)*y^(2k - 1)) for k = 1 to 15. From y = 10 on, the first term left out, for k = 16, is below 2e-24.
-_BERNOULLI_NUMBERS_2_TO_30 = (
-    Fraction(1, 6),
-    Fraction(-1, 30),
-    Fraction(1, 42),
-    Fraction(-1, 30),
-    Fraction(5, 66),
-    Fraction(-691, 2730),
-    Fraction(7, 6),
-    Fraction(-3617, 510),
-    Fraction(43867, 798),
-    Fraction(-174611, 330),
-    Fraction(854513, 138),
-    Fraction(-236364091, 2730),
-    Fraction(8553103, 6),
-    Fraction(-23749461029, 870),
-    Fraction(8615841276005, 14322),
-)
-# `_STIRLING_SERIES` is the sum of the terms B_2k/(2k*(2k - 1)*y^(2k - 1)) times y, as a series in powers of 1/y^2.
+# The terms of Stirling's series beyond ln(2*pi)/2 are B_2k/(2k*(2k - 1)*y^(2k - 1)), for k = 1 to 15. From y = 10 on,
+# the first term left out, for k = 16, is below 2e-24. `_STIRLING_SERIES` is the sum of these terms times y, as a series
+# in powers of 1/y^2.
 _STIRLING_SERIES = PowerSeries.from_fractions(
-    [b / (2 * k * (2 * k - 1)) for k, b in enumerate(_BERNOULLI_NUMBERS_2_TO_30, start=1)], n_double_double=2
+    [b / (2 * k * (2 * k - 1)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
 )
 
 

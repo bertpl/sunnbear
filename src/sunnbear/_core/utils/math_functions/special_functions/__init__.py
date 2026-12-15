@@ -1,17 +1,27 @@
 """This package holds special functions, 1 module per kind of function.
 
 - `bessel`: the Bessel functions of orders 0 and 1;
+- `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `gamma`: the gamma function, and the difference of 2 of its values;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
-- `sinc`: the normalized sinc function, and the difference of 2 of its values.
+- `sinc`: the normalized sinc function, and the difference of 2 of its values;
+- `zeta`: the Riemann zeta function, and the difference of 2 of its values.
+
+These modules serve the modules above:
+
+- `bernoulli_numbers`: the Bernoulli numbers;
+- `polynomials`: the evaluation of a polynomial;
+- `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """
 
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
+from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
 from .gamma import gamma_function, gamma_function_difference
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .sinc import sinc, sinc_difference
+from .zeta import riemann_zeta, riemann_zeta_difference
 
 __all__ = [
     "bessel_i0_scaled",
@@ -19,6 +29,8 @@ __all__ = [
     "bessel_j1",
     "bessel_y0",
     "bessel_y1",
+    "exponential_integral_ei",
+    "exponential_integral_ei_difference",
     "gamma_function",
     "gamma_function_difference",
     "log_beta",
@@ -26,6 +38,8 @@ __all__ = [
     "regularized_incomplete_beta_complement",
     "regularized_incomplete_gamma",
     "regularized_incomplete_gamma_complement",
+    "riemann_zeta",
+    "riemann_zeta_difference",
     "sinc",
     "sinc_difference",
 ]
