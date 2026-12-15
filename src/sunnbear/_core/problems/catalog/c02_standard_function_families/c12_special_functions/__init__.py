@@ -7,8 +7,8 @@ related kernels.
 Every formula is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
-- the interval holds or ends at a zero or an extremum of ``F``, lies next to a pole, or lies on the approach to a
-  limit; the formula's parameters locate that feature;
+- the interval holds or ends at a zero or an extremum of ``F``, lies next to a singularity such as a pole, or lies
+  where ``F`` approaches a limit or grows exponentially; the formula's parameters place the interval there;
 - ``c`` shifts x, so the root lies at ``x = r + c``;
 - each formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
   nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``.
@@ -42,6 +42,6 @@ class SpecialFunctions(FormulaCategory):
     description = (
         "Special functions of mathematical physics and analysis, as the NIST Digital Library of Mathematical "
         "Functions defines them, minus their value at the root, on an interval that holds or ends at a zero or an "
-        "extremum of the function, lies next to a pole, or lies on the approach to a limit, grouped by the kind of "
-        "function."
+        "extremum of the function, lies next to a singularity such as a pole, or lies where the function approaches a "
+        "limit or grows exponentially, grouped by the kind of function."
     )

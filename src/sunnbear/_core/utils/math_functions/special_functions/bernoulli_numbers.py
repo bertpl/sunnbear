@@ -1,8 +1,4 @@
-"""This module holds the Bernoulli numbers of even index, as exact fractions, for the series of the package.
-
-Stirling's series of ``ln Gamma`` and the Euler-Maclaurin sum of the Riemann zeta function both have the terms
-``B_2k`` of the Bernoulli numbers in their coefficients.
-"""
+"""This module holds the Bernoulli numbers of even index, as exact fractions, for the series of the package."""
 
 from fractions import Fraction
 

@@ -15,9 +15,9 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import exponential_integral_ei_difference
 
-# `EI_ZERO` is the zero of Ei to 12 significant digits, the most that a parameter value may carry; Ei(EI_ZERO) is about
-# -1.4e-12.
-EI_ZERO = 0.372507410781
+# `EI_ZERO_TO_12_DIGITS` is the zero of Ei to 12 significant digits, the most that a parameter value may carry;
+# Ei(EI_ZERO_TO_12_DIGITS) is about -1.4e-12.
+EI_ZERO_TO_12_DIGITS = 0.372507410781
 # Above 700 and below -700, the interval would hold values of Ei close to overflowing or underflowing float64.
 _LARGEST_MAGNITUDE_OF_A_BOUND = 700.0
 
@@ -25,12 +25,15 @@ _LARGEST_MAGNITUDE_OF_A_BOUND = 700.0
 class ExponentialIntegralEi(Formula):
     """`ExponentialIntegralEi` is ``Ei(x - c) - Ei(r)`` on the interval ``[r - d1, r + d2]``.
 
-    ``Ei`` has a logarithmic singularity at 0, where it is about ``gamma + ln|x|``. On ``x > 0`` it rises from minus
-    infinity through its only zero at 0.3725, and grows as ``exp(x)/x`` for a large ``x``. On ``x < 0`` it falls from 0,
-    its limit toward minus infinity, which it approaches as ``-exp(x)/|x|``, to minus infinity at the singularity.
+    ``Ei`` has a logarithmic singularity at 0, where it is about ``gamma + ln|x|``:
 
-    - ``r`` is the root at ``c = 0``, a crossing of the level ``Ei(r)``; at ``r = 0.372507410781``, `EI_ZERO`, the root
-      is the zero of ``Ei`` to 12 digits.
+    - on ``x > 0``, it rises from minus infinity through its only zero at 0.3725, and grows as ``exp(x)/x`` for a large
+      ``x``;
+    - on ``x < 0``, it approaches 0 from below as ``-exp(x)/|x|`` for x toward minus infinity, and falls to minus
+      infinity at the singularity.
+
+    - ``r`` is the root at ``c = 0``, a crossing of the level ``Ei(r)``; at ``r`` = `EI_ZERO_TO_12_DIGITS`, the root is
+      the zero of ``Ei`` to 12 digits.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and inside
@@ -39,8 +42,9 @@ class ExponentialIntegralEi(Formula):
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
     The formula computes ``Ei(r + u) - Ei(r)`` with `exponential_integral_ei_difference`, where ``u = x - c - r``. Next
-    to the root, it integrates the derivative ``exp(t)/t`` from ``r`` to ``r + u`` as a power series in ``u``, so that
-    the difference does not cancel, also where ``Ei(r)`` is close to its limit 0 toward minus infinity.
+    to the root, `exponential_integral_ei_difference` integrates the derivative ``exp(t)/t`` from ``r`` to ``r + u`` as
+    a power series in ``u``, so that the difference does not cancel, also where ``Ei(r)`` is close to its limit 0
+    toward minus infinity.
 
     References:
         - NIST Digital Library of Mathematical Functions, §6.2 for the definition, and §6.13 for the zero.
@@ -61,21 +65,22 @@ class ExponentialIntegralEi(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: the zero, crossings on both sides next to the singularity, on the growth and on the tail.
+        """Return 5 recipes: the zero, crossings next to the singularity on both sides, where Ei grows, and on the tail.
 
-        - The zero: ``r`` is `EI_ZERO`, the lower bound from 0.32 down to 0.02 from the singularity, and the upper bound
-          up to 16 past the root, where ``Ei`` is about 1e6; the EDI rises with ``d2``.
+        - The zero: ``r`` is `EI_ZERO_TO_12_DIGITS`, the lower bound from 0.32 down to 0.02 from the singularity, and
+          the upper bound up to 16 past the root, where ``Ei`` is about 1e6; the empirical difficulty index (EDI) rises
+          with ``d2``.
         - Next to the singularity: ``r = 0.1`` and ``r = -0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the
           bound toward the singularity from 0.09 down to 0.01 from it, and the other bound up to 8 from the root.
-        - On the growth: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``, ``d1`` up to 4, and ``d2``
-          up to 64, which drives the EDI.
+        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``, ``d1`` up to 4, and
+          ``d2`` up to 64; the EDI rises with ``d2``.
         - On the tail: ``r`` at -1, -8 and -64, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``, ``d1`` up to 64,
-          which drives the EDI, and ``d2`` up to 4.
+          and ``d2`` up to 4; the EDI rises with ``d1``.
         """
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("r", EI_ZERO, EI_ZERO, 1.0),
+                    ParamAxis("r", EI_ZERO_TO_12_DIGITS, EI_ZERO_TO_12_DIGITS, 1.0),
                     ParamAxis("d1", 0.05, 0.35, 0.15),
                     ParamAxis("d2", -2.0, 4.0, 1.0, ParamNotation.POW2),
                 ),
@@ -113,8 +118,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -2.0, 6.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"On the growth: $\param{r}$ from 1 to $2^6$, $\param{d1}$ from $2^{-2}$ to $2^2$, and "
-                    r"$\param{d2}$ from $2^{-2}$ to $2^6$."
+                    r"Where $\operatorname{Ei}$ grows: $\param{r}$ from 1 to $2^6$, $\param{d1}$ from $2^{-2}$ to "
+                    r"$2^2$, and $\param{d2}$ from $2^{-2}$ to $2^6$."
                 ),
             ),
             ParamProductGrid(
@@ -151,11 +156,11 @@ class ExponentialIntegralEi(Formula):
         FormulaTestCase.value(
             params={"r": -1.0, "d1": 1.0, "d2": 0.5}, x=-2.0, c=0.0, expected=0.17048342368745917, rtol=1e-14
         ),
-        FormulaTestCase.invalid(params={"r": 2.0, "d1": 1.0, "d2": 0.0}),
+        FormulaTestCase.invalid(params={"r": 2.0, "d1": 1.0, "d2": 0.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 0.5, "d2": 1.0}),  # the singularity on the lower bound
         FormulaTestCase.invalid(params={"r": -0.5, "d1": 1.0, "d2": 0.75}),  # the singularity inside the interval
-        FormulaTestCase.invalid(params={"r": 690.0, "d1": 1.0, "d2": 16.0}),
-        FormulaTestCase.invalid(params={"r": -690.0, "d1": 16.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"r": 690.0, "d1": 1.0, "d2": 16.0}),  # the upper bound above 700
+        FormulaTestCase.invalid(params={"r": -690.0, "d1": 16.0, "d2": 1.0}),  # the lower bound below -700
         FormulaTestCase.interval_bounds(params={"r": 8.0, "d1": 0.25, "d2": 2.0}, expected=(7.75, 10.0)),
     )
 
@@ -176,12 +181,12 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The exponential integral Ei minus a level, with 1 root: at the zero of Ei next to its logarithmic singularity "
-        "at 0, a crossing of a level next to that singularity on either side, a crossing on the growth as the "
+        "at 0, a crossing of a level next to that singularity on either side, a crossing where Ei grows as the "
         "exponential over x, or a crossing on the near-flat approach to the limit 0 toward minus infinity."
     )
     notes = (
-        r"$\operatorname{Ei}$ is the exponential integral, minus the principal value of the integral of "
-        r"$\frac{e^{-t}}{t}$ from $-\x$ to $\infty$.",
+        r"$\operatorname{Ei}(\x)$ is the exponential integral: the negative of the principal value of the integral "
+        r"of $\frac{e^{-t}}{t}$ from $-\x$ to $\infty$.",
         offset_from_root_note(r"\param{r}"),
         r"Next to the root, the formula integrates the derivative $\frac{e^t}{t}$ from $\param{r}$ to "
         r"$\param{r} + \tmp{u}$ as a power series in $\tmp{u}$, so that it keeps full precision there, also where both "

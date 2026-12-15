@@ -1,14 +1,15 @@
 """This module holds the Taylor coefficients of the exponential integrals ``Ei`` and ``E1`` about 4 points.
 
-Each tuple holds the coefficients ``a_k`` of ``sum over k of a_k*h^k``, from ``k = 0`` up, at ``h`` from its center:
+Each tuple holds the coefficients ``a_k`` of the series ``sum over k of a_k*h^k``, from ``k = 0`` up, where ``h`` is
+the distance of x from the tuple's center:
 
 - ``a_0`` is ``Ei`` or ``E1`` at the center;
 - ``a_(k+1) = b_k/(k + 1)``, with ``b_k`` the Taylor coefficients of the derivative at the center: ``exp(x)/x`` for
   ``Ei`` and ``-exp(-x)/x`` for ``E1`` (DLMF 6.2.1 and 6.2.5), each the product of the series of ``exp`` and of ``1/x``.
 
-mpmath computed them at 80 digits. Each series stops once the next 4 terms, at the far end of its range, fall below
-1e-19 of its first 2 terms there; the ranges are ``[3, 4.5]`` and ``[4.5, 6]`` for ``Ei``, and ``[0.5, 0.75]`` and
-``[0.75, 1]`` for ``E1``.
+mpmath computed the coefficients at 80 digits. Each series stops where its next 4 terms, at the far end of the
+series' range, are below 1e-19 times the sum of its first 2 terms there; the ranges are ``[3, 4.5]`` and ``[4.5, 6]``
+for ``Ei``, and ``[0.5, 0.75]`` and ``[0.75, 1]`` for ``E1``.
 """
 
 # fmt: off

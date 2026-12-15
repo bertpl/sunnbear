@@ -1,6 +1,8 @@
-"""This module holds the evaluation of a polynomial by Horner's rule, for the rational approximations of the package.
+"""This module holds the evaluation of a polynomial by Horner's rule, for the approximations and series of the package.
 
-Both functions take the coefficients from the highest power down, as the Cephes Math Library stores them.
+`evaluate_polynomial` and `evaluate_monic_polynomial` take the coefficients from the highest power down, as the Cephes
+Math Library stores them; `evaluate_polynomial_from_constant_term` takes them from the constant term up, as a Taylor
+series lists them.
 """
 
 import numba
@@ -21,4 +23,13 @@ def evaluate_monic_polynomial(x: float, coefficients: tuple) -> float:
     result = x + coefficients[0]
     for coefficient in coefficients[1:]:
         result = result * x + coefficient
+    return result
+
+
+@numba.njit
+def evaluate_polynomial_from_constant_term(x: float, coefficients: tuple) -> float:
+    """Return the polynomial with `coefficients`, from the constant term up, at `x`, by Horner's rule."""
+    result = coefficients[-1]
+    for k in range(len(coefficients) - 2, -1, -1):
+        result = result * x + coefficients[k]
     return result
