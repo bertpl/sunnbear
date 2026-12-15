@@ -12,11 +12,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_around_root,
     is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
-    offset_from_root,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import wrapped_cauchy_density_difference, wrapped_cauchy_log_density
+from sunnbear._core.utils.math_functions import (
+    offset_from_root,
+    wrapped_cauchy_density_difference,
+    wrapped_cauchy_log_density,
+)
 
 from .helpers import periodic_recipes
 

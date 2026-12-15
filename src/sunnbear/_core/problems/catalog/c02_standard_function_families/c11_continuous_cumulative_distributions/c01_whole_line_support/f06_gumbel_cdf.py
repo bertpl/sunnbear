@@ -10,11 +10,10 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
-    offset_from_root,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import gumbel_cdf_difference, gumbel_log_density
+from sunnbear._core.utils.math_functions import gumbel_cdf_difference, gumbel_log_density, offset_from_root
 
 from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
 

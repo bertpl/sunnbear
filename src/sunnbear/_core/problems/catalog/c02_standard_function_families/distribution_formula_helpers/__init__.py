@@ -10,16 +10,12 @@ The package holds:
 - the interval around the root, and the interval in a support with 2 ends;
 - the map of ``x`` onto the density's axis that stretches ``x`` where a shift would move a support end toward the
   nearer bound of the interval;
-- the offset of ``x`` from the root, re-exported from `formula_helpers`, whose helpers formulas outside the
-  distributions use too;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the checks of a parameter tuple;
 - the shared parameters and presentation texts.
 
 The mathematics of each distribution lives in `sunnbear._core.utils.math_functions.distributions`.
 """
-
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root
 
 from .density_difference import (
     HIGHEST_DENSITY_VALUE,
@@ -83,7 +79,6 @@ __all__ = [
     "interval_in_two_ended_support_latex",
     "is_distribution_param_tuple_valid",
     "is_periodic_root_and_interval_valid",
-    "offset_from_root",
     "position_in_two_ended_support_latex",
     "power_limit_at_end",
     "shifted_or_stretched_position_and_offsets",
