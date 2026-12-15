@@ -13,10 +13,8 @@ import math
 
 import numba
 
-from sunnbear._core.utils.double_double import DoubleDouble, dd_div, dd_mul, dd_sin_pi, dd_sub, two_sum
+from sunnbear._core.utils.double_double import DD_PI, DoubleDouble, dd_div, dd_mul, dd_sin_pi, dd_sub, two_sum
 
-# `_PI` holds pi to a relative error of about 2^-107.
-_PI = DoubleDouble(3.141592653589793, 1.2246467991473532e-16)
 # Every float64 at or above 2^52 in magnitude is an integer, where sinc is 0.
 _TWO_POW_52 = 2.0**52
 
@@ -60,4 +58,4 @@ def _sinc_double_double(x: DoubleDouble) -> DoubleDouble:
     elif x.lo == 0.0 and abs(x.hi) >= _TWO_POW_52:
         return DoubleDouble(0.0, 0.0)
     else:
-        return dd_div(dd_sin_pi(x), dd_mul(_PI, x))
+        return dd_div(dd_sin_pi(x), dd_mul(DD_PI, x))

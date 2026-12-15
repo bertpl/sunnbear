@@ -31,6 +31,7 @@ import numba
 
 from sunnbear._core.utils.double_double import (
     DoubleDouble,
+    PowerSeries,
     dd_add,
     dd_add_float,
     dd_div,
@@ -39,9 +40,9 @@ from sunnbear._core.utils.double_double import (
     dd_mul,
     dd_sin_pi,
     dd_sub,
+    evaluate_power_series,
     two_sum,
 )
-from sunnbear._core.utils.double_double.power_series import PowerSeries, evaluate_power_series
 
 # Each double-double constant holds its value to a relative error of about 2^-106; mpmath computed them at 50 digits.
 _HALF_LN_TWO_PI = DoubleDouble(0.9189385332046728, -3.8782941580672414e-17)
