@@ -184,7 +184,14 @@ from .distributions import (
     wrapped_cauchy_log_density_ratio,
     wrapped_cauchy_log_normalized_density,
 )
-from .elementary_functions import abs_value_difference, expm1_minus_argument, log1p_minus_argument, real_root, sign
+from .elementary_functions import (
+    abs_value_difference,
+    expm1_minus_argument,
+    log1p_minus_argument,
+    real_root,
+    sign,
+    split_slope,
+)
 from .noise import normal_noise, uniform_noise
 from .offset_from_root import offset_from_root
 from .special_functions import (
@@ -380,6 +387,7 @@ __all__ = [
     "skew_normal_log_normalized_density",
     "softplus",
     "softplus_difference",
+    "split_slope",
     "students_t_cdf",
     "students_t_cdf_complement",
     "students_t_cdf_difference",

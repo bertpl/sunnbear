@@ -34,6 +34,7 @@ from sunnbear._core.utils.math_functions import (
     softplus,
     softplus_difference,
     special_functions,
+    split_slope,
     uniform_noise,
 )
 
@@ -54,6 +55,12 @@ def test_sign(value, expected):
 def test_sign_of_nan_is_nan():
     """`sign` returns NaN for NaN."""
     assert math.isnan(sign(math.nan))
+
+
+@pytest.mark.parametrize("x, expected", [(0.5, 1.5), (-0.5, -1.0), (0.0, 0.0)])
+def test_split_slope_bends_at_0(x, expected):
+    """The split slope has its 1st slope for a negative argument, its 2nd for a positive one, and is 0 at 0."""
+    assert split_slope(x, 2.0, 3.0) == expected
 
 
 @pytest.mark.parametrize(

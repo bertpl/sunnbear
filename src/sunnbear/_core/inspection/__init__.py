@@ -2,6 +2,7 @@
 
 - `FormulaInspection` is built from a formula;
 - `TestProblemInspection` is built from a calibrated test problem;
+- `SharedFunctionInspection` is built from the presentation of a function that several formulas share;
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
   reader sees of 1 axis of a grid recipe.
 
@@ -16,6 +17,7 @@ a caller builds it, as in ``FormulaInspection(formula)``.
 
 from .formula_inspection import FormulaInspection
 from .recipe_description import ParamAxisDescription, RecipeDescription, RecipeKind
+from .shared_function_inspection import SharedFunctionInspection
 from .test_problem_inspection import TestProblemInspection
 
 __all__ = [
@@ -23,5 +25,6 @@ __all__ = [
     "ParamAxisDescription",
     "RecipeDescription",
     "RecipeKind",
+    "SharedFunctionInspection",
     "TestProblemInspection",
 ]

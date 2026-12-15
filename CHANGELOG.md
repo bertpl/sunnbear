@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the shared functions of the catalog's formulas, such as the signed power, to `sunnbear.inspect`, with the KaTeX macros that render their LaTeX commands
+
 ### Changed
 
 - Remove the parameter `eps` from the Minkowski question-mark function and the non-analytic smooth function

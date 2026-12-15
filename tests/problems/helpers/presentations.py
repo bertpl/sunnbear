@@ -1,10 +1,11 @@
-r"""This module holds the tests' helpers for presentations: `define_presentation`, `presentation_of_shipped_formula`."""
+r"""This module holds the tests' helpers for the presentations of formulas and of shared functions."""
 
 from sunnbear._core.problems.core import Formula
 from sunnbear._core.problems.presentation import (
     FormulaPresentation,
     FormulaPresentationRegistry,
     ParamPresentation,
+    SharedFunctionPresentation,
     ShiftsXOrY,
 )
 
@@ -42,3 +43,23 @@ def presentation_of_shipped_formula(formula: Formula) -> FormulaPresentation:
     presentation = FormulaPresentationRegistry.presentation_of(formula)
     assert presentation is not None, formula.label
     return presentation
+
+
+def build_shared_function_presentation(**declarations: object) -> SharedFunctionPresentation:
+    r"""Return the presentation of a shared function of 1 argument, which the caller registers if a test needs it.
+
+    A declaration that the test leaves out gets the one of the function ``2*x``, with the command ``\doubled``.
+
+    Args:
+        **declarations: The attributes of the presentation that the test sets.
+    """
+    defaults = {
+        "name": "Doubled",
+        "function": lambda x: 2.0 * x,
+        "command": r"\doubled",
+        "argument_symbols": (r"\x",),
+        "katex_macro": r"\operatorname{D}(#1)",
+        "definition": "2 #1",
+        "summary": r"Twice $\x$.",
+    }
+    return SharedFunctionPresentation(**(defaults | declarations))

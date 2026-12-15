@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import split_slope
 
 from .helpers import is_valid_root_count
 
@@ -37,11 +38,7 @@ class SplitSlopeSine(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float) -> float:
         """Evaluate the split slope of ``g = sin(0.5*pi*n*x - c)``."""
-        g = math.sin(0.5 * math.pi * n * x - c)
-        if g > 0.0:
-            return (1.0 + w) * g
-        else:
-            return g
+        return split_slope(math.sin(0.5 * math.pi * n * x - c), slope_neg=1.0, slope_pos=1.0 + w)
 
     def interval_bounds(self, n: float, w: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -104,12 +101,7 @@ class SplitSlopeSinePresentation(FormulaPresentation, formula=SplitSlopeSine):
         ),
     )
     definitions = ((r"\tmp{g}", r"\sin\left(\frac{\pi}{2} \param{n} \x - \c\right)"),)
-    expression = (
-        r"\begin{cases} "
-        r"(1 + \param{w}) \, \tmp{g} & \text{if } \tmp{g} > 0 \\ "
-        r"\tmp{g} & \text{otherwise} "
-        r"\end{cases}"
-    )
+    expression = r"\splitslope{\tmp{g}}{1}{1 + \param{w}}"
     interval = "[-1, 1]"
     summary = "A sine whose positive half-waves are scaled up, so that each root has a steeper side and a flatter side."
     notes = (

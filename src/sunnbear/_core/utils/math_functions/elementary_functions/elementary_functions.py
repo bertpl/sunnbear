@@ -19,6 +19,15 @@ def sign(value: float) -> float:
 
 
 @numba.njit
+def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
+    """Return ``slope_pos*x`` for a positive `x` and ``slope_neg*x`` otherwise: a line that bends at 0."""
+    if x > 0.0:
+        return slope_pos * x
+    else:
+        return slope_neg * x
+
+
+@numba.njit
 def real_root(value: float, n: int) -> float:
     """Return the real `n`-th root of `value`, for an odd `n`: negative for a negative `value`.
 

@@ -9,12 +9,16 @@ The catalog tests check this layout convention:
   ``name_slug``; the directory path therefore reads as the full number, e.g.
   ``c02_standard_function_families/c01_simple_polynomials/f01_linear_plus_even_power.py`` is formula ``2.1.1``
 
-The package `presentation_notes` holds the presentation notes that formulas of several categories share.
+The package `presentation_notes` holds the presentation notes that formulas of several categories share, and the package
+`shared_function_presentations` declares what a reader sees of each function that several formulas share.
 
 `PARAMETER_NAMES.md` in this folder is the guide to the names of the formulas' parameters.
 
 Importing this package registers every shipped formula and category.
 """
+
+# The formulas' presentations look up the shared functions, so this import precedes those of the categories.
+from . import shared_function_presentations  # isort: split
 
 from . import (
     c01_published_test_problems,
