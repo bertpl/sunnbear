@@ -14,7 +14,7 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -0.25])
 def test_double_exponential_has_the_sign_of_the_offset_next_to_its_root(c):
-    """At ``2^-44`` of the interval's width on each side of its root, every candidate is negative left of the root and
+    """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
     positive right of it, also where the root lies in the flat left tail and ``exp(exp(z))`` rounds to 1 on
     both sides of it."""
     # --- arrange ----------------------
@@ -54,8 +54,8 @@ def test_double_exponential_agrees_with_mpmath(param_values, c):
 
     # --- act / assert -----------------
     for x in (a, 0.5 * (a + root), root - 1e-9 * width, root + 1e-9 * width, 0.5 * (root + b), b):
-        # For the root at -600, the 2 double exponentials differ from 1 by less than 10^-250, so their difference needs
-        # far more digits than that.
+        # Next to the root at -600, the 2 double exponentials differ from 1 by less than 10^-250, so their difference
+        # needs far more than 250 digits.
         with mpmath.workdps(600):
             y = mpmath.mpf(x) - mpmath.mpf(shift)
             expected = float(mpmath.exp(mpmath.exp(y)) - mpmath.exp(mpmath.exp(mpmath.mpf(r))))

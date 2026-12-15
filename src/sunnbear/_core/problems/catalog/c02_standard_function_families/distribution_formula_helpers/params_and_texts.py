@@ -88,9 +88,9 @@ SHIFTS_OR_STRETCHES_X_NOTE = (
 # This is the note of every formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
 SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = (
     r"$\tmp{u}$ is $\x - \c - \param{r}$ times the factor by which $\tmp{y}$ stretches $\x$; that factor is 1 where "
-    r"$\c$ shifts $\x$. $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that "
-    r"$\tmp{u}$ is not 0 on several floats of $\x$ around the root. $\tmp{y}$ is computed from the distance of $\x$ "
-    r"to the support's end, so that it keeps full precision next to that end."
+    r"$\c$ shifts $\x$. $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that at "
+    r"most 1 float of $\x$ around the root gives $\tmp{u} = 0$. $\tmp{y}$ is computed from the distance of $\x$ to "
+    r"the support's end, so that it keeps full precision next to that end."
 )
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.

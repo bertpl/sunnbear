@@ -4,8 +4,8 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-# Each entry holds a formula's number and its number of candidates: the sum over its recipes of their numbers of tuples,
-# minus the number of tuples that 2 recipes share.
+# Each entry holds a formula's number and its candidate count. The count adds up the tuples of all its recipes, and
+# subtracts the tuples that 2 recipes share, because those would otherwise count twice.
 CANDIDATE_COUNTS = [
     pytest.param((3, 1, 1, 1), 201, id="split_slope_linear"),
     pytest.param((3, 1, 1, 2), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),

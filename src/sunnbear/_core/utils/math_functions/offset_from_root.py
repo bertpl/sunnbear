@@ -11,10 +11,12 @@ def offset_from_root(x: float, shift: float, r: float) -> float:
 
     ``shift`` is the formula's shift of x: its parameter ``c``, or a multiple of it.
 
-    Neither direct order keeps that precision: ``x - (r + shift)`` rounds the sum ``r + shift``, which is rarely a
-    float, and ``(x - shift) - r`` rounds ``x - shift`` to the spacing of the floats near ``r``, which is coarser than
-    the spacing near ``x`` where ``|r + shift| < |r|``; either rounding makes the offset exactly 0 on several floats
-    around the root.
+    Neither direct order keeps that precision, because each makes the offset exactly 0 on several floats around the
+    root:
+
+    - ``x - (r + shift)`` rounds the sum ``r + shift``, which is rarely a float;
+    - ``(x - shift) - r`` rounds ``x - shift`` to the spacing of the floats near ``r``, which is coarser than the
+      spacing near ``x`` where ``|r + shift| < |r|``.
 
     The function takes ``r + shift`` as its rounded sum and the exact rounding error of that sum, and subtracts them
     from ``x`` one after the other; next to the root, the first subtraction is exact.

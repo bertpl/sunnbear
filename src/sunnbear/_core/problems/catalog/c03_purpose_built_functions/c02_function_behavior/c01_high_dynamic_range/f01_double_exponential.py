@@ -17,8 +17,8 @@ from sunnbear._core.utils.math_functions import offset_from_root
 
 # ``E(z) = exp(exp(z))`` overflows float64 above about z = 6.56; `_HIGHEST_UPPER_BOUND` keeps the interval below that.
 _HIGHEST_UPPER_BOUND = 6.5
-# ``exp(r)`` underflows below about r = -745, where the computed f would be 0 everywhere left of the root;
-# `_LOWEST_ROOT` keeps the root above that.
+# ``exp(r)`` underflows to 0 below about r = -745, where the computed f would be 0 on both sides of the root;
+# `_LOWEST_ROOT` keeps the root above -745.
 _LOWEST_ROOT = -700.0
 
 
@@ -54,7 +54,7 @@ class DoubleExponential(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 7 recipes: 3 that widen the interval around a root at 0, 1 on the growth, and 3 with a flat left tail.
+        """Return 7 recipes: 3 for the interval's width, 1 for the growth, and 3 for a flat left tail.
 
         - The 3 recipes that widen the interval put the root in its middle or close to one of its bounds:
           - Their smallest distance from the root to a bound is 10^-11, because at a smaller one candidate validation
@@ -63,10 +63,10 @@ class DoubleExponential(Formula):
             exceeds `MAX_BOUND_TO_WIDTH_RATIO`.
         - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
           orders of magnitude within the interval.
-        - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. It
-          stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
+        - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The
+          sweep stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
         - The 2 recipes with the root itself in the flat tail put the upper bound at 0, so that f is tiny around the
-          root and far larger at the upper bound. One has a short tail left of the root, the other a long one.
+          root and far larger at the upper bound.
         """
         return (
             ParamCoupledGrid(
@@ -213,7 +213,7 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$\param{r} \ge -700$, so that $f$ stays nonzero left of the root",
+        r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root",
         r"$\param{r} + \param{d2} \le 6.5$, so that $f$ stays finite on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

@@ -15,9 +15,9 @@ def test_offset_from_root_is_the_exact_offset_rounded_once(r, shift, n_floats_fr
     root ``r + shift``, also where ``|r + shift|`` is smaller than ``|r|``."""
     # --- arrange ----------------------
     x = r + shift
-    step = math.inf if n_floats_from_root > 0 else -math.inf
+    direction = math.inf if n_floats_from_root > 0 else -math.inf
     for _ in range(abs(n_floats_from_root)):
-        x = math.nextafter(x, step)
+        x = math.nextafter(x, direction)
     with mpmath.workdps(60):
         expected = float(mpmath.mpf(x) - mpmath.mpf(shift) - mpmath.mpf(r))
 
