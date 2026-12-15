@@ -1,4 +1,4 @@
-"""This formula is the tanh of a signed power of ``g = x - c``: a flat root between 2 flat ends."""
+"""This formula is the tanh of a signed power of ``g = x - c``: it is flat at its root, and flat again far from it."""
 
 import math
 
@@ -14,15 +14,15 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 # ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_HIGHEST_LOG10_POWER_OF_G = 300.0
+_HIGHEST_LOG10_OF_ABS_G_TO_THE_P = 300.0
 
 
 class SignedPowerTanh(Formula):
     """`SignedPowerTanh` is ``tanh(sign(g)*abs(g)^p) + TINY_LINEAR_TERM_SLOPE*g`` with ``g = x - c``, on ``[-b, b]``.
 
-    The function is flat around its root, because the power ``p`` lies above 1. It increases from
-    nearly -1, at a distance of about 1 left of the root, to nearly 1, at about the same distance right of the root, and
-    is flat again farther out on both sides.
+    The function is flat around its root, because the power ``p`` lies above 1. Between a
+    distance of about 1 left of the root and about 1 right of it, the function increases from nearly -1 to nearly 1.
+    Farther out, it is flat again: these parts are its 2 flat ends.
 
     ``b`` sets how much of the 2 flat ends the interval holds: at ``b = 1`` and ``c = 0``, the interval's bounds lie
     where the flat ends start.
@@ -50,8 +50,8 @@ class SignedPowerTanh(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with shorter flat ends.
 
-        The second recipe holds the hardest test problems: a test problem is harder with a flatter root,
-        and easier with longer flat ends.
+        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with a
+        flatter root, and easier with longer flat ends.
         """
         return (
             ParamSubsetGrid(
@@ -83,7 +83,7 @@ class SignedPowerTanh(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if p > 1.0 and b > 0.0:
             # while the root lies on the interval, ``abs(g)`` is at most ``2*b``
-            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_POWER_OF_G
+            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_OF_ABS_G_TO_THE_P
         else:
             return False
 
@@ -123,8 +123,8 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
     expression = r"\tanh\left(\operatorname{sgn}(\tmp{g}) \, |\tmp{g}|^{\param{p}}\right) + 2^{-918} \, \tmp{g}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
-        "The hyperbolic tangent of a signed power: a flat root in the middle of a rise between 2 flat ends, alike on "
-        "both sides."
+        "The hyperbolic tangent of a signed power: the curve rises between 2 flat ends, and has a flat root in the "
+        "middle of that rise."
     )
     notes = (
         r"The flat ends start at about $|\tmp{g}| = 1$, so $\param{b}$ sets how much of them the interval holds.",

@@ -1,4 +1,4 @@
-"""This formula is a signed power of a sawtooth ``h`` on a rising line, with a flat root on many of its teeth."""
+"""This formula is a signed power of the sum of a sawtooth and a rising line, with a flat root on many of the teeth."""
 
 import math
 
@@ -21,8 +21,8 @@ _HIGHEST_POWER = 500.0
 class SawtoothPower(Formula):
     """`SawtoothPower` is ``sign(h)*abs(h)^p + TINY_LINEAR_TERM_SLOPE*h`` on ``[-1, 1]``, with ``h`` a sawtooth.
 
-    ``h = x + n*x - floor(n*x + 1/2) - c`` is a sawtooth with teeth of width ``1/n`` and height 1, on a line that rises
-    by 1 per unit of x:
+    ``h = x + n*x - floor(n*x + 1/2) - c`` is the sum of a sawtooth, with teeth of width ``1/n`` and height 1, and a
+    line that rises by 1 per unit of x:
 
     - each tooth that reaches 0 crosses it once, at ``x = (k + c)/(n + 1)`` for an integer ``k``. The function has a
       flat root there, because the power ``p`` lies above 1;
@@ -31,10 +31,11 @@ class SawtoothPower(Formula):
     The teeth that reach 0 fill a band of width about 1 around the middle of the interval, so there are about ``n`` of
     them.
 
-    ``n`` is an integer, so that each bound of the interval lies in the middle of a tooth.
+    ``n`` is an integer, so that each bound of the interval lies in the middle of a tooth. At the 2 bounds, ``h`` is
+    then ``-1 - c`` and ``1 - c``, so the function has opposite signs there for every ``c`` between -1 and 1.
 
-    ``c`` is subtracted from the sawtooth before the power. It moves every root by ``1/(n + 1)`` per unit of ``c``, but
-    leaves the jumps where they are.
+    ``c`` is subtracted from the sawtooth before the power. ``c`` moves every root by ``1/(n + 1)`` per unit, but leaves
+    the jumps where they are.
 
     The linear term keeps the function from being exactly 0 next to a root, where ``abs(h)^p`` underflows for a large
     ``p``, as `SignedPower1` explains for the same term.
@@ -57,8 +58,8 @@ class SawtoothPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with fewer teeth.
 
-        The second recipe holds the hardest test problems: a test problem is harder with flatter roots, and
-        easier with more teeth.
+        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with
+        flatter roots, and easier with more teeth.
         """
         return (
             ParamSubsetGrid(
@@ -92,7 +93,8 @@ class SawtoothPower(Formula):
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.125, c=0.0, expected=0.140625),  # h = 1/8 + 1/4
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=-0.125, c=0.0, expected=-0.140625),
-        FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.25, c=0.0, expected=-0.0625),  # at a jump, the lower end
+        # at a jump, the function takes the lower value
+        FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.25, c=0.0, expected=-0.0625),
         FormulaTestCase.value(params={"n": 2.0, "p": 3.0}, x=0.0, c=0.0, expected=0.0),  # a root
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=1.0, c=0.0, expected=1.0),  # the upper bound
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.125, c=0.375, expected=0.0),  # c moves the root
@@ -132,8 +134,9 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
     expression = r"\operatorname{sgn}(\tmp{h}) \, |\tmp{h}|^{\param{p}} + 2^{-918} \, \tmp{h}"
     interval = "[-1, 1]"
     summary = (
-        "A sawtooth on a rising line, raised to a power: a flat root on each of the teeth near the middle of the "
-        "interval and, between 2 of these teeth, a jump at which the sign changes without a root."
+        "The sum of a sawtooth and a rising line, raised to a power with its sign kept: a flat root on each of the "
+        "teeth near the middle of the interval and, between 2 of these teeth, a jump at which the sign changes without "
+        "a root."
     )
     notes = (
         r"This formula generalizes the test problem “Sawtooth Cube” of Oliveira and Takahashi (2021), "

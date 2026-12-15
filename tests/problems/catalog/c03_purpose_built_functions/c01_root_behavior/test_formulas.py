@@ -97,6 +97,7 @@ def test_sawtooth_power_changes_sign_at_the_roots_of_sampled_teeth():
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         n, _ = candidate.id.param_values
+        # only a tooth with ``abs(k - c*n) < (n + 1)/2`` reaches 0, and these values of k all lie within that range
         for k in {0, round(0.2 * n), -round(0.2 * n)}:
             root, step = (k + c) / (n + 1.0), 1e-6 / (n + 1.0)
             assert candidate.xc_fun(root - step, c) < 0.0, (candidate.id, k)
