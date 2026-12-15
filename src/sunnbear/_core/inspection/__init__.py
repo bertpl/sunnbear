@@ -8,7 +8,7 @@
 
 The public module `sunnbear.inspect.problems` describes what each inspection gives.
 
-The inspection classes compute nothing themselves. Each fact comes from the class or function that owns its data, in
+The inspection classes only look up and combine facts. Each fact comes from the class or function that owns its data, in
 the packages that this package imports.
 
 None of those packages imports this one, so a formula and a test problem have no member that returns their inspection:

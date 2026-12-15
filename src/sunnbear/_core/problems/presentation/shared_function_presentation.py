@@ -26,9 +26,9 @@ class SharedFunctionPresentation:
         command: The function's LaTeX command, such as ``\splitslope``.
         argument_symbols: The symbol of each argument in LaTeX, such as ``(r"\x", "s_{-}", "s_{+}")``, with which
             `display` shows the function.
-        katex_macro: The LaTeX that the command stands for, which names each argument.
+        katex_macro: The command's expansion in LaTeX, with ``#1``, ``#2``, … in the places of the function's arguments.
         definition: The function's value in LaTeX math, without the left side of the equation.
-        summary: What the function does, as a text for a reader, whose math names the arguments by their symbols.
+        summary: What the function does, as a text for a reader. Its math writes each argument as its symbol.
         note: Why a formula uses the function, as a text for a reader, or None (default) where the summary says enough.
             `FormulaPresentation.rendered_notes` adds the note to the notes of every formula whose math uses the
             function, so the note must hold for each of those formulas. The note does not repeat the definition.

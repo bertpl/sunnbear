@@ -222,11 +222,11 @@ class FormulaPresentation:
         """Return the formula's own notes, then the note of each shared function that its math uses.
 
         In the formula's own notes, each placeholder is replaced by its parameter's symbol. The notes of the shared
-        functions follow the order of `shared_functions`.
+        functions follow the order of `shared_function_presentations`.
         """
         own_notes = (self.render_text_with_symbols(note) for note in self.notes)
         shared_function_notes = (
-            presentation.note for presentation in self.shared_functions if presentation.note is not None
+            presentation.note for presentation in self.shared_function_presentations if presentation.note is not None
         )
         return (*own_notes, *shared_function_notes)
 
@@ -236,8 +236,8 @@ class FormulaPresentation:
         return tuple(self.render_text_with_symbols(condition) for condition in self.param_conditions)
 
     @property
-    def shared_functions(self) -> tuple[SharedFunctionPresentation, ...]:
-        """Return the shared functions that the formula's math uses, in the order of their first use.
+    def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the formula's math uses, in the order of first use.
 
         The math is the definitions, the expression and the interval. A shared function whose command appears only in a
         text for a reader does not count, because such a text may say that the formula does not use that function.
@@ -377,8 +377,8 @@ class FormulaPresentation:
     def _validate_shared_function_arguments(cls) -> None:
         """Check that each shared function's command has as many arguments as the function, in every text.
 
-        KaTeX reports neither error: KaTeX shows a surplus argument after the function, and takes the characters that
-        follow the command for a missing one.
+        KaTeX reports neither a surplus nor a missing argument: it shows a surplus argument after the function, and
+        takes the characters that follow the command for a missing one.
 
         Raises:
             ValueError: If a command has more or fewer arguments in braces than its function.

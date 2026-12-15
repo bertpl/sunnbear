@@ -29,5 +29,5 @@ def test_inspection_gives_the_presentation_and_the_formulas_that_use_it(isolated
     assert inspection.presentation is presentation
     [formula] = inspection.formulas
     assert type(formula) is DoubledCubic
-    assert FormulaInspection(formula).shared_functions == (presentation,)
+    assert FormulaInspection(formula).shared_function_presentations == (presentation,)
     assert FormulaInspection(formula).notes == ("A note.",)

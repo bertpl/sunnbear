@@ -221,7 +221,7 @@ def test_formulas_show_each_shared_function_that_their_code_calls():
     for formula in _SHIPPED_FORMULAS:
         if formula.number[0] != 1:
             called_names = type(formula).parametrized_fun.__code__.co_names
-            shown_functions = presentation_of_shipped_formula(formula).shared_functions
+            shown_functions = presentation_of_shipped_formula(formula).shared_function_presentations
             for presentation in SharedFunctionPresentationRegistry.presentations():
                 if presentation.function.__name__ in called_names and presentation not in shown_functions:
                     violations.append((formula.label, presentation.command))
@@ -242,7 +242,7 @@ def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shar
     formulas = [
         formula
         for formula in _SHIPPED_FORMULAS
-        if shared_function_presentation in presentation_of_shipped_formula(formula).shared_functions
+        if shared_function_presentation in presentation_of_shipped_formula(formula).shared_function_presentations
     ]
 
     # --- assert -----------------------

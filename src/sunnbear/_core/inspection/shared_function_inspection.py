@@ -18,9 +18,6 @@ from sunnbear._core.problems.presentation import (
 class SharedFunctionInspection:
     """`SharedFunctionInspection` gathers what a reader sees of 1 shared function, for a consumer such as a website.
 
-    A consumer that renders the formulas' LaTeX takes the KaTeX macro of each shared function's command from the
-    inspections that `of_all_shared_functions` returns.
-
     Attributes:
         presentation: The function's name, its notation, its definition and its texts for a reader.
     """
@@ -33,7 +30,10 @@ class SharedFunctionInspection:
         formulas = []
         for formula in FormulaRegistry.formulas():
             formula_presentation = FormulaPresentationRegistry.presentation_of(formula)
-            if formula_presentation is not None and self.presentation in formula_presentation.shared_functions:
+            if (
+                formula_presentation is not None
+                and self.presentation in formula_presentation.shared_function_presentations
+            ):
                 formulas.append(formula)
         return tuple(formulas)
 

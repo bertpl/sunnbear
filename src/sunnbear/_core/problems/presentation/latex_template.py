@@ -190,7 +190,7 @@ class LatexTemplate:
     #  Helpers
     # --------------------------------------------------------------------------
     def _end_of_argument(self, start: int) -> int | None:
-        """Return the position just after the argument in braces that starts at `start`, or None where none does.
+        """Return the position just after the argument in braces that starts at `start`, or None if none starts.
 
         The argument may hold braces at any depth, and spaces may precede it. Braces that are not closed are no
         argument.

@@ -323,7 +323,7 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
 
     # --- assert -----------------------
     presentation = FormulaPresentationRegistry.presentation_of(line_cls())
-    assert presentation.shared_functions == (halved, doubled)
+    assert presentation.shared_function_presentations == (halved, doubled)
     assert presentation.rendered_notes == (
         r"The slope is $\prm{m}{m}$, with no need for $\unused{\x}$.",
         r"Halved for $\x$.",

@@ -55,8 +55,9 @@ The LaTeX of both kinds uses this notation:
 
 A consumer that renders the LaTeX defines each marker as a macro, such as one that colors its last argument.
 `PLAIN_MARKER_MACROS` holds plain definitions, in the form of the ``macros`` option of KaTeX, so that a consumer that
-does not style the markers can still render the LaTeX. The macro of a shared function's command is the `katex_macro` of
-its declaration.
+does not style the markers can still render the LaTeX.
+
+The macro of a shared function's command is the `katex_macro` of its declaration.
 
 ``\c`` already exists in LaTeX as the cedilla accent, so the consumer's definition replaces it. A consumer that defines
 no markers fails on ``\x``, which every formula's expression uses.

@@ -43,7 +43,8 @@ def test_display_defines_the_function_with_the_symbols_of_its_arguments(declarat
     ],
 )
 def test_invalid_declarations_are_rejected(declarations, message):
-    """A command that is no LaTeX command, and LaTeX that names other arguments than the function's, are rejected."""
+    """A command that is not a backslash followed by letters is rejected, and so is a KaTeX macro or a definition whose
+    arguments do not match the function's."""
     with pytest.raises(ValueError, match=message):
         build_shared_function_presentation(**declarations)
 

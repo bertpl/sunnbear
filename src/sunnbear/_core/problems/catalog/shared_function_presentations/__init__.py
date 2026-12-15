@@ -9,8 +9,8 @@ The declarations follow 2 conventions:
 - **the 1st argument of a function is ``\x``** in its `argument_symbols`, `summary` and `note`, as in the formulas' own
   definitions. A temporary variable such as ``\tmp{u}`` would clash with the formulas' own temporary variables;
 - **the value for a negative argument comes before the value for a positive argument** in a function that takes 1 value
-  per sign of its argument, such as the 2 slopes of `split_slope`: in its command's arguments as in its code's
-  parameters.
+  per sign of its argument, such as the 2 slopes of `split_slope`. The order holds for the arguments of its LaTeX
+  command and for the parameters of its code.
 """
 
 from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
