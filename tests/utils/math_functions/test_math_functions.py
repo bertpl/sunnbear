@@ -7,6 +7,7 @@ import pytest
 
 from sunnbear._core.utils import math_functions
 from sunnbear._core.utils.math_functions import (
+    TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     bessel_i0_scaled,
     bessel_j0,
@@ -37,6 +38,7 @@ from sunnbear._core.utils.math_functions import (
     special_functions,
     split_power,
     split_slope,
+    tiny_linear_term,
     uniform_noise,
 )
 
@@ -75,6 +77,13 @@ def test_split_power_has_1_power_per_side(x, expected):
 def test_split_slope_bends_at_0(x, expected):
     """The split slope has its 1st slope for a negative argument, its 2nd for a positive one, and is 0 at 0."""
     assert split_slope(x, slope_neg=2.0, slope_pos=3.0) == expected
+
+
+def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
+    """The tiny linear term is 2^-918 times its argument, and adding the term to 1 changes nothing."""
+    assert TINY_LINEAR_TERM_SLOPE == 2.0**-918
+    assert tiny_linear_term(-0.5) == -0.5 * TINY_LINEAR_TERM_SLOPE
+    assert 1.0 + tiny_linear_term(1.0) == 1.0
 
 
 @pytest.mark.parametrize(

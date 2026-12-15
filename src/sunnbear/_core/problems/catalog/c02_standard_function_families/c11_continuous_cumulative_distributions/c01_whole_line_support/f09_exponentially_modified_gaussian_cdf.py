@@ -125,7 +125,7 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
         r"computed from an integral of positive terms over the upper tail of the normal density.",
         OFFSET_FROM_ROOT_NOTE,
         r"The formula uses the rate $\param{lambda_}$, as statistics references do; chromatography uses the time "
-        r"constant $\tau = 1 / \param{lambda_}$.",
+        r"constant $1 / \param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{lambda_}$.",
         r"The right tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still "
         r"rises with $|\param{r}|$.",

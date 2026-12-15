@@ -1,6 +1,7 @@
 """This module holds elementary functions that `math` lacks."""
 
 import math
+import sys
 
 import numba
 
@@ -40,6 +41,24 @@ def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
         return slope_pos * x
     else:
         return slope_neg * x
+
+
+# `TINY_LINEAR_TERM_SLOPE` is 2^-918, about 4.5e-277: the slope of `tiny_linear_term`, the term that a test problem adds
+# to a function that float64 makes exactly 0 on a band around its root.
+TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
+
+
+@numba.njit
+def tiny_linear_term(offset: float) -> float:
+    """Return ``TINY_LINEAR_TERM_SLOPE*offset``, a term that keeps a formula's value from being exactly 0 near a root.
+
+    `offset` is the formula's x-value minus that root. The term changes a value ``f`` by more than the rounding error of
+    ``f`` only where ``abs(f)`` is below ``TINY_LINEAR_TERM_SLOPE*abs(offset)*2^52``, so wherever the formula's other
+    terms are not 0, the term is too small to matter.
+
+    Because the slope is a power of 2, the term is exact wherever ``abs(offset)`` is at least 2^-104.
+    """
+    return TINY_LINEAR_TERM_SLOPE * offset
 
 
 @numba.njit

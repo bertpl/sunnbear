@@ -185,6 +185,7 @@ from .distributions import (
     wrapped_cauchy_log_normalized_density,
 )
 from .elementary_functions import (
+    TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     expm1_minus_argument,
     log1p_minus_argument,
@@ -193,6 +194,7 @@ from .elementary_functions import (
     signed_power,
     split_power,
     split_slope,
+    tiny_linear_term,
 )
 from .noise import normal_noise, uniform_noise
 from .offset_from_root import offset_from_root
@@ -221,6 +223,7 @@ from .special_functions import (
 )
 
 __all__ = [
+    "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
     "bessel_i0_scaled",
     "bessel_j0",
@@ -400,6 +403,7 @@ __all__ = [
     "students_t_log_density_derivative",
     "students_t_log_density_ratio",
     "students_t_log_normalized_density",
+    "tiny_linear_term",
     "uniform_noise",
     "von_mises_cdf",
     "von_mises_cdf_complement",

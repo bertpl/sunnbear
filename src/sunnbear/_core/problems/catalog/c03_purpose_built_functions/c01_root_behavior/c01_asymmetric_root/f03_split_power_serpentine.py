@@ -15,8 +15,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import split_power
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
 
 # ``abs(u)`` is at most 10 to this power on the interval, so that ``u^2`` does not overflow. Where ``u^2`` overflows to
 # infinity, the computed f is exactly 0.
@@ -53,7 +52,7 @@ class SplitPowerSerpentine(Formula):
         ``b`` sets only the interval.
         """
         g = x - c
-        u = split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
+        u = split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + tiny_linear_term(g)
         return u / (1.0 + u * u)
 
     def interval_bounds(self, q_pos: float, q_neg: float, b: float) -> tuple[float, float]:
@@ -160,7 +159,7 @@ class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSe
     )
     definitions = (
         (r"\tmp{g}", r"\x - \c"),
-        (r"\tmp{u}", r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"),
+        (r"\tmp{u}", r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + \tinylinearterm{\tmp{g}}"),
     )
     expression = r"\frac{\tmp{u}}{1 + \tmp{u}^2}"
     interval = r"[-\param{b}, \param{b}]"
@@ -172,8 +171,8 @@ class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSe
         r"As a function of $\tmp{u}$, the expression is the serpentine curve, which Newton named. $f$ has its "
         r"minimum $-\frac{1}{2}$ at $\tmp{g} = -1$ and its maximum $\frac{1}{2}$ at $\tmp{g} = 1$, whatever the 2 "
         r"powers.",
-        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its root, where a large "
-        r"power of $|\tmp{g}|$ underflows to 0.",
+        r"Next to the root, a large power of $|\tmp{g}|$ underflows to 0, so $\tmp{u}$ is $\tinylinearterm{\tmp{g}}$ "
+        "alone there.",
         r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )

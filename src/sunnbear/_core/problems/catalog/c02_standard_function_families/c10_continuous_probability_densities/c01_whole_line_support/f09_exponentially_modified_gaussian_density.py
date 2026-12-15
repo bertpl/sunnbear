@@ -137,7 +137,7 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
         r"terms of $\ln(\fn{p})$ that cancel are left out.",
         r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
-        r"$\tau = 1 / \param{lambda_}$.",
+        r"$1 / \param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
     )
     param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS)

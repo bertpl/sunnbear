@@ -28,7 +28,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 # mpmath computes the reference values with this many decimal digits.

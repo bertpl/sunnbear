@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
 class MinkowskiQuestionMarkFunction(Formula):
@@ -126,7 +126,7 @@ class MinkowskiQuestionMarkFunction(Formula):
             n_digits -= 1
         tail = 1.0 / (run_length + tail)  # the last run read is the run of 1s that starts at d's first 1
         root = 1.0 / (n_digits + 1 + tail)  # n_digits now counts d's leading 0s
-        return total + TINY_LINEAR_TERM_SLOPE * (u - root)
+        return total + tiny_linear_term(u - root)
 
     def interval_bounds(self, d: float) -> tuple[float, float]:
         """Return the interval ``[0, 1]``."""
@@ -206,7 +206,7 @@ class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=Min
         ),
         (r"\tmp{u}", r"\x - \c"),
     )
-    expression = r"\fn{?}(\tmp{u}) - \param{d} + 2^{-918} (\tmp{u} - \fn{?}^{-1}(\param{d}))"
+    expression = r"\fn{?}(\tmp{u}) - \param{d} + \tinylinearterm{\tmp{u} - \fn{?}^{-1}(\param{d})}"
     interval = "[0, 1]"
     summary = (
         r"Minkowski's question-mark function minus a level: increasing, with a derivative of 0 almost everywhere "
@@ -214,10 +214,9 @@ class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=Min
     )
     notes = (
         (
-            r"The term $2^{-918} (\tmp{u} - \fn{?}^{-1}(\param{d}))$ keeps $f$ from being exactly 0 next to its "
-            r"root. It matters at a level such as $\param{d} = 2^{-k}$, whose root is a rational with a small "
-            r"denominator: $\fn{?}$ approaches $\param{d}$ there faster than any power, so float64 rounds "
-            r"$\fn{?}(\tmp{u}) - \param{d}$ to 0 near the root."
+            r"At a level such as $\param{d} = 2^{-k}$, whose root is a rational with a small denominator, $\fn{?}$ "
+            r"approaches $\param{d}$ faster than any power next to the root, so float64 rounds $\fn{?}(\tmp{u}) - "
+            r"\param{d}$ to 0 there, and $f$ is $\tinylinearterm{\tmp{u} - \fn{?}^{-1}(\param{d})}$ alone."
         ),
         (
             r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "

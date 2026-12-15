@@ -5,7 +5,7 @@ A change of formula f1.2.1.5 may need a matching change of this module.
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
 class ModifiedBusDekker1975GroupIii(Formula):
@@ -45,7 +45,7 @@ class ModifiedBusDekker1975GroupIii(Formula):
         """
         x = x - 10.0 * c
         published_value = x**n
-        return published_value + TINY_LINEAR_TERM_SLOPE * x
+        return published_value + tiny_linear_term(x)
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -73,14 +73,13 @@ class ModifiedBusDekker1975GroupIiiPresentation(FormulaPresentation, formula=Mod
     param_presentations = (ParamPresentation("n", latex_symbol="n"),)
     location_in_publication = "Group III"
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
-    expression = r"\tmp{u}^{\param{n}} + 2^{-918} \, \tmp{u}"
+    expression = r"\tmp{u}^{\param{n}} + \tinylinearterm{\tmp{u}}"
     interval = "[-1, 10]"
     summary = "A function antisymmetric about its root, below 0.01 in magnitude within 0.83 of that root."
     notes = (
         (
-            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about "
-            r"$10^{-13}$ of its root, where $\tmp{u}^{\param{n}}$ underflows to 0 in float64 at "
-            r"$\param{n} = 25$."
+            r"Within about $10^{-13}$ of the root, $\tmp{u}^{\param{n}}$ underflows to 0 in float64 at "
+            r"$\param{n} = 25$, so the function is $\tinylinearterm{\tmp{u}}$ alone there."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

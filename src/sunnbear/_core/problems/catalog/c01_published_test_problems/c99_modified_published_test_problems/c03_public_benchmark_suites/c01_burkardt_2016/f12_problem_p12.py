@@ -7,7 +7,7 @@ import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
 class ModifiedBurkardt2016ProblemP12(Formula):
@@ -54,7 +54,7 @@ class ModifiedBurkardt2016ProblemP12(Formula):
             published_value = 0.0
         else:
             published_value = math.exp(math.log(k) + math.log(abs(x - 1.0)) - 1.0 / (x - 1.0) ** 2)
-        return published_value + TINY_LINEAR_TERM_SLOPE * (x - 1.0)
+        return published_value + tiny_linear_term(x - 1.0)
 
     def interval_bounds(self, k: float, a: float, b: float, c_scale: float) -> tuple[float, float]:
         """Return the interval of the tuple, its parameters ``a`` and ``b``."""
@@ -135,7 +135,7 @@ class ModifiedBurkardt2016ProblemP12Presentation(FormulaPresentation, formula=Mo
             ),
         ),
     )
-    expression = r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)"
+    expression = r"\fn{g}(\tmp{u}) + \tinylinearterm{\tmp{u} - 1}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
@@ -143,10 +143,10 @@ class ModifiedBurkardt2016ProblemP12Presentation(FormulaPresentation, formula=Mo
     )
     notes = (
         (
-            r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
-            r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-            "float64. This changes what the test problem tests: with the published function, a solver "
-            "may stop at any x-value within about 0.04 of the root."
+            r"Within about 0.04 of the root, the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            r"float64, so the function is $\tinylinearterm{\tmp{u} - 1}$ alone there. Adding "
+            r"$\tinylinearterm{\tmp{u} - 1}$ changes what the test problem tests: with the published function, a "
+            "solver may stop at any x-value within about 0.04 of the root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
