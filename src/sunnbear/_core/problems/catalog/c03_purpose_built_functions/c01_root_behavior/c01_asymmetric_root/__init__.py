@@ -1,10 +1,11 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-Each formula is a function of ``g``, which is ``x`` shifted by a multiple of ``c``, and its parameters set how far its 2
-sides differ.
+Each formula is a function of ``g``, which is ``x`` shifted by a multiple of ``c``, and has parameters that set how far
+its 2 sides differ.
 
-Near 0, the parameters of `SplitSlopeLinear` and `SplitPowerLinear` give a function that is nearly a straight line, so
-their recipes reach down to the smallest value at which candidate validation does not reject the function as linear.
+When the parameters of `SplitSlopeLinear` and `SplitPowerLinear` are near 0, the function is nearly a straight line, so
+the recipes of these 2 formulas reach down to the smallest parameter value at which candidate validation does not reject
+the function as linear.
 `SplitPowerSerpentine` has an extremum on each side of its root, and is never close to a straight line.
 
 The larger slope or power lies where ``g`` is positive. The other orientation gives the mirror image, with x, f and
@@ -23,6 +24,6 @@ class AsymmetricRoot(FormulaCategory):
     name = "Asymmetric root"
     description = (
         "Functions with 1 root whose 2 sides differ: a line whose slope changes at the root, a power whose exponent "
-        "changes there, and a curve with such a root between a minimum and a maximum. The first 2 reach from nearly a "
-        "straight line to a root with a flat or steep side."
+        "changes there, and a curve between 2 extrema with a different power on each side. The line and the power "
+        "reach from nearly straight to a root with a flat or steep side."
     )

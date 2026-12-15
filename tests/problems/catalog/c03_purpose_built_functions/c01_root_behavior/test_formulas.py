@@ -1,4 +1,5 @@
-"""These tests cover what the formulas of root behavior (category 3.1) add to a line and a sine:
+"""These tests cover what the formulas of root behavior (category 3.1) add to a line, a serpentine curve and a
+sine:
 
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term of `split_power`, which keeps `SplitPowerLinear` and `SplitPowerSerpentine` nonzero next to their
@@ -64,8 +65,8 @@ def test_split_power_raises_each_side_to_its_power_plus_a_tiny_linear_term(g, q_
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_a_split_power_formula_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
-    """At every candidate of the 2 formulas with 1 split power, the function is 0 at its root and has the sign of ``g``
-    at the floats next to it, also where a power underflows to 0.
+    """At every candidate of `SplitPowerLinear` and `SplitPowerSerpentine`, the function is 0 at its root and has the
+    sign of ``g`` at the floats next to it, also where a power underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
     linear term underflows too.

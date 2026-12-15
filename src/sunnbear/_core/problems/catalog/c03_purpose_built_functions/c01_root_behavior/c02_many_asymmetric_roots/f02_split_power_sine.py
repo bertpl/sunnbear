@@ -2,7 +2,10 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import split_power
+from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
+    SPLIT_POWER_LATEX,
+    split_power,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -121,12 +124,7 @@ class SplitPowerSinePresentation(FormulaPresentation, formula=SplitPowerSine):
         ),
     )
     definitions = ((r"\tmp{g}", r"\sin\left(\frac{\pi}{2} \param{n} \x - \c\right)"),)
-    expression = (
-        r"\begin{cases} "
-        r"\tmp{g}^{1 + \param{q_pos}} & \text{if } \tmp{g} > 0 \\ "
-        r"-|\tmp{g}|^{1 + \param{q_neg}} & \text{otherwise} "
-        r"\end{cases} + 2^{-918} \, \tmp{g}"
-    )
+    expression = SPLIT_POWER_LATEX
     interval = "[-1, 1]"
     summary = (
         "A sine whose positive and negative half-waves take different powers, so that each root has 2 unlike sides."

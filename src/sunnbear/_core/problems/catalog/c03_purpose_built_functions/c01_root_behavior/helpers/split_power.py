@@ -1,8 +1,16 @@
-"""The split power raises the 2 sides of a root to different powers."""
+"""The split power raises the 2 sides of a root to different powers; its LaTeX stands beside it."""
 
 import numba
 
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+
+# The presentations show `split_power` with this LaTeX, in which ``\tmp{g}`` is its argument `g`.
+SPLIT_POWER_LATEX = (
+    r"\begin{cases} "
+    r"\tmp{g}^{1 + \param{q_pos}} & \text{if } \tmp{g} > 0 \\ "
+    r"-|\tmp{g}|^{1 + \param{q_neg}} & \text{otherwise} "
+    r"\end{cases} + 2^{-918} \, \tmp{g}"
+)
 
 
 # The formulas' `parametrized_fun` calls this function, so numba compiles it, and it stays a module-level function.

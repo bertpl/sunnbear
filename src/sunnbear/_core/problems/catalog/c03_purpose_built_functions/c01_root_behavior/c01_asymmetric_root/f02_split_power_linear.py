@@ -1,6 +1,9 @@
 """This formula is the split power of ``g = x - c/(2 + q_pos)``: a different power on each side of its root."""
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import split_power
+from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
+    SPLIT_POWER_LATEX,
+    split_power,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -143,12 +146,7 @@ class SplitPowerLinearPresentation(FormulaPresentation, formula=SplitPowerLinear
         ),
     )
     definitions = ((r"\tmp{g}", r"\x - \frac{\c}{2 + \param{q_pos}}"),)
-    expression = (
-        r"\begin{cases} "
-        r"\tmp{g}^{1 + \param{q_pos}} & \text{if } \tmp{g} > 0 \\ "
-        r"-|\tmp{g}|^{1 + \param{q_neg}} & \text{otherwise} "
-        r"\end{cases} + 2^{-918} \, \tmp{g}"
-    )
+    expression = SPLIT_POWER_LATEX
     interval = "[-1, 1]"
     summary = (
         "A root with a different power on each side, so that each side can be flat, steep or nearly straight on its "
