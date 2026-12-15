@@ -14,22 +14,23 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 # ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_MAX_LOG10_POWER_OF_G = 300.0
+_HIGHEST_LOG10_POWER_OF_G = 300.0
 
 
 class SignedPowerTanh(Formula):
     """`SignedPowerTanh` is ``tanh(sign(g)*abs(g)^p) + TINY_LINEAR_TERM_SLOPE*g`` with ``g = x - c``, on ``[-b, b]``.
 
-    The function is flat around its root, because the power ``p`` lies above 1. It rises to nearly 1 at a distance of
-    about 1 from the root, falls to nearly -1 at that distance on the other side, and is flat again beyond both.
+    The function is flat around its root, because the power ``p`` lies above 1. It increases from
+    nearly -1, at a distance of about 1 left of the root, to nearly 1, at about the same distance right of the root, and
+    is flat again farther out on both sides.
 
-    ``b`` sets how much of the 2 flat ends the interval holds: at ``b = 1`` it ends where they start.
+    ``b`` sets how much of the 2 flat ends the interval holds: at ``b = 1`` and ``c = 0``, the interval's bounds lie
+    where the flat ends start.
 
     ``c`` shifts x, so the root lies at ``x = c``.
 
     The linear term keeps the function from being exactly 0 next to its root, where ``abs(g)^p`` underflows for a large
-    ``p``. Bisection stops early where a midpoint lands on an exact 0, so without the term a candidate with a large
-    power would fail the benchmark suite inclusion conditions.
+    ``p``, as `SignedPower1` explains for the same term.
     """
 
     number = (3, 1, 4, 1)
@@ -49,7 +50,8 @@ class SignedPowerTanh(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with shorter flat ends.
 
-        The second recipe holds the hardest test problems: a flatter root is harder, and longer flat ends are easier.
+        The second recipe holds the hardest test problems: a test problem is harder with a flatter root,
+        and easier with longer flat ends.
         """
         return (
             ParamSubsetGrid(
@@ -60,8 +62,8 @@ class SignedPowerTanh(Formula):
                 n_tuples=100,
                 summary=(
                     r"Flat to very flat root, short to very long flat ends: $\param{p}$ from 2 to $2^5$, and "
-                    r"$\param{b}$ from 1 to $10^6$. At $\param{b} = 1$ and $\c = 0$, the interval ends where the flat "
-                    r"ends start."
+                    r"$\param{b}$ from 1 to $10^6$. At $\param{b} = 1$ and $\c = 0$, the interval's bounds lie "
+                    r"where the flat ends start."
                 ),
             ),
             ParamSubsetGrid(
@@ -81,7 +83,7 @@ class SignedPowerTanh(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if p > 1.0 and b > 0.0:
             # while the root lies on the interval, ``abs(g)`` is at most ``2*b``
-            return p * math.log10(2.0 * b) <= _MAX_LOG10_POWER_OF_G
+            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_POWER_OF_G
         else:
             return False
 

@@ -1,4 +1,4 @@
-"""This formula is a signed power of a sawtooth on a rising line: a flat root on each tooth near the middle."""
+"""This formula is a signed power of a sawtooth ``h`` on a rising line, with a flat root on many of its teeth."""
 
 import math
 
@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
-# ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so a power up to this value keeps f below about 10^199.
+# ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so f does not overflow at a power up to this value.
 _HIGHEST_POWER = 500.0
 
 
@@ -28,16 +28,16 @@ class SawtoothPower(Formula):
       flat root there, because the power ``p`` lies above 1;
     - between 2 of these teeth, ``h`` jumps down by 1, so the function changes sign there too, without a root.
 
-    The teeth that reach 0 fill a band around the middle of the interval that is about 1 wide, so there are about ``n``
-    of them.
+    The teeth that reach 0 fill a band of width about 1 around the middle of the interval, so there are about ``n`` of
+    them.
 
-    ``n`` is an integer, so that each bound lies in the middle of a tooth.
+    ``n`` is an integer, so that each bound of the interval lies in the middle of a tooth.
 
     ``c`` is subtracted from the sawtooth before the power. It moves every root by ``1/(n + 1)`` per unit of ``c``, but
     leaves the jumps where they are.
 
     The linear term keeps the function from being exactly 0 next to a root, where ``abs(h)^p`` underflows for a large
-    ``p``, as `SignedPowerTanh` explains for the same term.
+    ``p``, as `SignedPower1` explains for the same term.
     """
 
     number = (3, 1, 4, 2)
@@ -57,7 +57,8 @@ class SawtoothPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with fewer teeth.
 
-        The second recipe holds the hardest test problems: flatter roots are harder, and more teeth are easier.
+        The second recipe holds the hardest test problems: a test problem is harder with flatter roots, and
+        easier with more teeth.
         """
         return (
             ParamSubsetGrid(
@@ -131,13 +132,13 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
     expression = r"\operatorname{sgn}(\tmp{h}) \, |\tmp{h}|^{\param{p}} + 2^{-918} \, \tmp{h}"
     interval = "[-1, 1]"
     summary = (
-        "A sawtooth on a rising line, raised to a power: a flat root on each of the teeth near the middle and, between "
-        "2 of them, a jump at which the sign changes without a root."
+        "A sawtooth on a rising line, raised to a power: a flat root on each of the teeth near the middle of the "
+        "interval and, between 2 of these teeth, a jump at which the sign changes without a root."
     )
     notes = (
-        r"This formula generalizes the test problem “Sawtooth Cube” of Oliveira and Takahashi (2021): at "
-        r"$\param{n} = 100$, $\param{p} = 3$ and $\c = \frac{1}{20}$, the published function is $8 f$, apart from the "
-        r"term with $2^{-918}$.",
+        r"This formula generalizes the test problem “Sawtooth Cube” of Oliveira and Takahashi (2021), "
+        r"ill-behaved function 12 of their Table 1: at $\param{n} = 100$, $\param{p} = 3$ and $\c = \frac{1}{20}$, the "
+        r"published function is $8 f$, apart from the term with $2^{-918}$.",
         r"The term $2^{-918} \, \tmp{h}$ keeps the function from being exactly 0 next to its roots, where "
         r"$|\tmp{h}|^{\param{p}}$ underflows to 0 for a large $\param{p}$.",
     )

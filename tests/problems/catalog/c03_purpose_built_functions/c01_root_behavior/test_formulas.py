@@ -1,9 +1,9 @@
-"""These tests cover what the formulas of root behavior (category 3.1) add to a line, a serpentine curve and a
-sine:
+"""These tests cover these properties of the formulas of root behavior (category 3.1):
 
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term of `split_power`, which keeps `SplitPowerLinear` and `SplitPowerSerpentine` nonzero next to their
-  roots, and the same term of the formulas of flat roots;
+  roots, and the same term of `SignedPowerTanh`;
+- the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
 - the jump of `OneSidedDiscontinuity`: ``c`` moves it, and the function takes no value 0 next to it.
 """
@@ -19,7 +19,7 @@ from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
 # ==================================================================================================
-#  Split slope and split power
+#  Split slope, split power and signed-power tanh
 # ==================================================================================================
 def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
     """At every candidate of `SplitSlopeLinear`, the function rises ``1 + w`` times as fast right of its root as left of
@@ -65,9 +65,10 @@ def test_split_power_raises_each_side_to_its_power_plus_a_tiny_linear_term(g, q_
     ],
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
-def test_a_formula_with_1_flat_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
+def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
     """At every candidate of `SplitPowerLinear`, `SplitPowerSerpentine` and `SignedPowerTanh`, the function is 0 at
-    its root and has the sign of ``g`` at the floats next to it, also where a power underflows to 0.
+    its root, negative at the float just below it and positive at the float just above it, even where a power
+    underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
     linear term underflows too.
@@ -86,9 +87,9 @@ def test_a_formula_with_1_flat_root_is_0_at_its_root_and_nonzero_next_to_it(form
 # ==================================================================================================
 #  Sawtooth power
 # ==================================================================================================
-def test_sawtooth_power_changes_sign_at_the_root_on_each_tooth_near_the_middle():
+def test_sawtooth_power_changes_sign_at_the_roots_of_sampled_teeth():
     """At every candidate of `SawtoothPower`, the function is negative just below and positive just above the root
-    ``(k + c)/(n + 1)`` of a tooth ``k``, also where the power underflows to 0."""
+    ``(k + c)/(n + 1)`` of a tooth ``k``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((3, 1, 4, 2))
     c = 0.05
@@ -107,12 +108,12 @@ def test_sawtooth_power_contains_the_published_sawtooth_cube():
     as the formula's note states."""
     # --- arrange ----------------------
     sawtooth_power = FormulaRegistry.formula_from_number((3, 1, 4, 2)).build_candidate((100.0, 3.0))
-    [published] = FormulaRegistry.formula_from_number((1, 1, 9, 23)).build_all_candidates()
+    [published_sawtooth_cube] = FormulaRegistry.formula_from_number((1, 1, 9, 23)).build_all_candidates()
     xs = np.linspace(-1.0, 1.0, 1237)  # none lies at a jump, where rounding decides which tooth x is on
 
     # --- act --------------------------
     values = [8.0 * sawtooth_power.xc_fun(float(x), 0.05) for x in xs]
-    published_values = [published.xc_fun(float(x), 0.0) for x in xs]
+    published_values = [published_sawtooth_cube.xc_fun(float(x), 0.0) for x in xs]
 
     # --- assert -----------------------
     assert values == pytest.approx(published_values, rel=1e-9, abs=1e-12)
