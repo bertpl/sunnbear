@@ -1,4 +1,4 @@
-"""This formula is the exponential of an exponential minus its value at the root, ``E(x - (d1 + d2)*c) - E(r)``."""
+"""This formula is the double exponential ``exp(exp(x - (d1 + d2)*c))`` minus its value at the root."""
 
 import math
 
@@ -25,8 +25,8 @@ _LOWEST_ROOT = -700.0
 class DoubleExponential(Formula):
     """`DoubleExponential` is ``E(x - (d1 + d2)*c) - E(r)`` on ``[r - d1, r + d2]``, with ``E(z) = exp(exp(z))``.
 
-    - Left of about ``z = -5``, ``E`` is nearly constant at 1, so f has a flat tail there, as long as ``d1`` makes it.
-    - Right of it, ``E`` grows doubly exponentially, until it overflows above ``z = 6.56``.
+    - Left of about ``z = -5``, ``E`` is nearly constant at 1, so an interval reaching there gives f a flat left tail.
+    - Right of about ``z = -5``, ``E`` grows doubly exponentially, until it overflows above ``z = 6.56``.
 
     ``r`` is the root at ``c = 0``, and ``d1`` and ``d2`` are its distances to the lower and the upper bound.
 
@@ -35,7 +35,7 @@ class DoubleExponential(Formula):
 
     The formula computes f as ``exp(exp(r))*expm1(exp(r)*expm1(u))``, with ``u`` the offset of x from the root. The
     difference ``E(r + u) - E(r)`` as written would lose its leading digits next to the root, and would be exactly 0
-    where both values lie in the flat tail, because ``E(z)`` rounds to 1 below about ``z = -37``.
+    where ``r + u`` and ``r`` both lie below about ``z = -37``, because ``E(z)`` rounds to 1 there.
     """
 
     number = (3, 2, 1, 1)
@@ -54,18 +54,19 @@ class DoubleExponential(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 7 recipes: 3 from a nearly straight line on, 1 on the growth, and 3 with a flat left tail.
+        """Return 7 recipes: 3 that widen the interval around a root at 0, 1 on the growth, and 3 with a flat left tail.
 
-        - The first 3 recipes keep the root at 0 and widen the interval, with the root in its middle or close to 1 of
-          its bounds. They start at a distance of 10^-11: below it, candidate validation rejects the function as
-          linear. They need ``r = 0``, because away from 0 validation rejects an interval narrower than
-          ``abs(r)/100``.
-        - The growth recipe moves the root from the start of the growth to ``r = 5``, where ``E`` rises from about
-          10^64 at the root to at most 10^175 at the upper bound.
-        - The recipe of the long flat left tail takes ``d1`` from 10 to 10^6. The longer the tail, the harder the test
-          problem; above about 10^6, validation rejects the c-range as too narrow.
-        - The last 2 recipes put the root itself in the flat tail, with the upper bound at 0: 1 with a short tail left
-          of the root, and 1 with a long tail.
+        - The 3 recipes that widen the interval put the root in its middle or close to one of its bounds:
+          - Their smallest distance from the root to a bound is 10^-11, because at a smaller one candidate validation
+            rejects the function as linear.
+          - They need ``r = 0``, because away from 0 validation rejects a narrow interval: its bound-to-width ratio
+            exceeds `MAX_BOUND_TO_WIDTH_RATIO`.
+        - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
+          orders of magnitude within the interval.
+        - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. It
+          stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
+        - The 2 recipes with the root itself in the flat tail put the upper bound at 0, so that f is tiny around the
+          root and far larger at the upper bound. One has a short tail left of the root, the other a long one.
         """
         return (
             ParamCoupledGrid(
@@ -124,7 +125,8 @@ class DoubleExponential(Formula):
                 n_tuples=160,
                 summary=(
                     r"Long flat left tail: $\param{r}$ from $-5$ to 5, $\param{d1}$ from 10 to $10^6$, the longest "
-                    r"tail at which $\c$ can still move the root far enough, and $\param{d2}$ from $10^{-2}$ to 1."
+                    r"tail at which validation still accepts the range of $\c$ as wide enough, and "
+                    r"$\param{d2}$ from $10^{-2}$ to 1."
                 ),
             ),
             ParamCoupledGrid(
@@ -167,7 +169,8 @@ class DoubleExponential(Formula):
         FormulaTestCase.value(
             params={"r": 0.0, "d1": 1000.0, "d2": 1.0}, x=-1000.0, c=0.0, expected=1.0 - math.e, rtol=1e-14
         ),
-        # with the root at -100 too, f is about exp(-1000) - exp(-100), which E(x) - E(r) as written would round to 0
+        # with the root in the flat tail too, at -100, f is about exp(-1000) - exp(-100), where E(x) - E(r) as written
+        # would round to 0
         FormulaTestCase.value(
             params={"r": -100.0, "d1": 900.0, "d2": 1.0}, x=-1000.0, c=0.0, expected=-math.exp(-100.0), atol=0.0
         ),
@@ -202,10 +205,11 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
     )
     notes = (
         r"$\c$ moves the root in units of the interval's width $\param{d1} + \param{d2}$.",
-        offset_from_root_note(r"\param{r}", shift_latex=r"(\param{d1} + \param{d2}) \, \c"),
+        offset_from_root_note(r"\param{r}", shift_text=r"the rounded product $(\param{d1} + \param{d2}) \, \c$"),
         r"The formula computes the difference as $$\exp(\exp(\param{r})) \left(\exp\left(\exp(\param{r}) "
-        r"(\exp(\tmp{u}) - 1)\right) - 1\right),$$ with each $\exp(\cdot) - 1$ as 1 function, so that $f$ keeps full "
-        r"precision next to its root, also in the flat left tail, where both values of $\fn{E}$ round to 1.",
+        r"(\exp(\tmp{u}) - 1)\right) - 1\right),$$ with each $\exp(\cdot) - 1$ computed by a single function, not by a "
+        r"subtraction, so that $f$ keeps full precision next to its root, also in the flat left tail, where both "
+        r"values of $\fn{E}$ round to 1.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

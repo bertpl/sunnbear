@@ -7,15 +7,16 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
+# The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
+# evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -0.25])
 def test_double_exponential_has_the_sign_of_the_offset_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is negative left of the root and
-    positive right of it, also where the root lies in the flat left tail and both values of ``E`` round to 1."""
+    positive right of it, also where the root lies in the flat left tail and ``exp(exp(z))`` rounds to 1 on
+    both sides of it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_DOUBLE_EXPONENTIAL_NUMBER)
 
@@ -53,7 +54,8 @@ def test_double_exponential_agrees_with_mpmath(param_values, c):
 
     # --- act / assert -----------------
     for x in (a, 0.5 * (a + root), root - 1e-9 * width, root + 1e-9 * width, 0.5 * (root + b), b):
-        # more digits than exp(-600), the size of the smallest term, needs next to 1
+        # For the root at -600, the 2 double exponentials differ from 1 by less than 10^-250, so their difference needs
+        # far more digits than that.
         with mpmath.workdps(600):
             y = mpmath.mpf(x) - mpmath.mpf(shift)
             expected = float(mpmath.exp(mpmath.exp(y)) - mpmath.exp(mpmath.exp(mpmath.mpf(r))))
