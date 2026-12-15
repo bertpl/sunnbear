@@ -1,0 +1,75 @@
+"""The recursive wobbles (3.3.1) have the roots that solving their recursion backwards gives, and cross 0 at each root
+as a simple root (wobble 1) or like a cube root (wobble 2)."""
+
+import itertools
+import math
+
+import numpy as np
+import pytest
+
+from sunnbear._core.problems.core import FormulaRegistry
+
+_WOBBLE_1_NUMBER = (3, 3, 1, 1)
+_WOBBLE_2_NUMBER = (3, 3, 1, 2)
+
+
+def _roots_from_the_recursion(n: int, q: float) -> list[float]:
+    """Return the roots of ``g_n``, sorted, by solving ``g_i(x) = y`` for ``g_(i-1)(x)`` from the last step back to
+    the first.
+
+    With ``t = s*g_(i-1)`` and ``s = q^(i-1)``, a step reads ``t*(t^2 - 1)/(1 + t^2) = s*y``, which is the cubic
+    ``t^3 - s*y*t^2 - t - s*y = 0``.
+    """
+    values = [0.0]
+    for i in range(n, 0, -1):
+        scale = q ** (i - 1)
+        values = [
+            float(t.real) / scale
+            for y in values
+            for t in np.roots([1.0, -scale * y, -1.0, -scale * y])
+            if abs(t.imag) < 1e-9
+        ]
+    return sorted(values)
+
+
+@pytest.mark.parametrize("formula_number", [_WOBBLE_1_NUMBER, _WOBBLE_2_NUMBER])
+@pytest.mark.parametrize(
+    "n, q, n_roots", [(1, 2.0, 3), (4, 2.0, 9), (5, 3.3, 11), (2, 4.5, 9), (4, 4.5, 81), (3, 10.0, 27)]
+)
+def test_wobble_changes_sign_exactly_at_the_roots_of_the_recursion(formula_number, n, q, n_roots):
+    """A wobble has ``2*n + 1`` roots for ``q`` below 3.33 and ``3^n`` above 4.24, all inside the interval, and its
+    sign alternates from each gap between 2 roots to the next."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q))
+    roots = _roots_from_the_recursion(n, q)
+    edges = [candidate.a, *roots, candidate.b]
+
+    # --- act --------------------------
+    signs = [
+        math.copysign(1.0, candidate.xc_fun(left + share * (right - left), 0.0))
+        for left, right in itertools.pairwise(edges)
+        for share in (0.001, 0.5, 0.999)
+    ]
+
+    # --- assert -----------------------
+    assert len(roots) == n_roots
+    assert candidate.a < roots[0]
+    assert roots[-1] < candidate.b
+    assert signs == [sign for i in range(n_roots + 1) for sign in 3 * [-1.0 if i % 2 == 0 else 1.0]]
+
+
+@pytest.mark.parametrize(
+    "formula_number, power",
+    [pytest.param(_WOBBLE_1_NUMBER, 1.0, id="wobble_1"), pytest.param(_WOBBLE_2_NUMBER, 1.0 / 3.0, id="wobble_2")],
+)
+def test_wobble_crosses_0_with_its_power_at_every_root(formula_number, power):
+    """Next to each root, wobble 1 grows in proportion to the distance from the root, and wobble 2 as its cube root."""
+    # --- arrange ----------------------
+    n, q = 3, 5.0
+    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q))
+
+    # --- act / assert -----------------
+    for root in _roots_from_the_recursion(n, q):
+        for side in (-1.0, 1.0):
+            near, far = candidate.xc_fun(root + side * 1e-7, 0.0), candidate.xc_fun(root + side * 8e-7, 0.0)
+            assert far / near == pytest.approx(8.0**power, rel=1e-3), root

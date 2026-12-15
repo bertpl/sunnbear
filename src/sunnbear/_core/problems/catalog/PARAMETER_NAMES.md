@@ -29,6 +29,7 @@ The first rule that applies gives the names:
 |---|---|---|
 | `n` | a count: the terms of a sum, the pieces of a function, the degree of a named polynomial | `x^2 + x^4 + ... + x^(2*n)` |
 | `p` | a power, integer or not | `x^p` |
+| `q` | the ratio of 2 consecutive terms of a geometric sequence | the scales `q^(i-1)` of the steps of a recursion |
 | `s` | a scale of x: a steepness or a frequency | `tanh(s*x)`, `sin(s*x)` |
 | `w` | a weight: the coefficient of a term | `x + w*(x^p - 1)` |
 | `m` | a slope | `m*x + (1 - m)*x^p` |
