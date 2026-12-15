@@ -24,6 +24,8 @@ def apply_wobble_steps(x: float, n_steps: int, q: float) -> float:
 
     ``w(t) = t*(t - 1)*(t + 1)/(1 + t^2)`` has the roots -1, 0 and 1. Far from these roots, it stays close to the line
     ``t``. With the scale ``s_i = q^(i-1)``, each step's wobble is ``q`` times as small as that of the step before.
+
+    Each step keeps the roots of ``g_(i-1)``, and adds a root wherever ``g_(i-1)`` passes ``1/s_i`` or ``-1/s_i``.
     """
     g = x
     for i in range(n_steps):

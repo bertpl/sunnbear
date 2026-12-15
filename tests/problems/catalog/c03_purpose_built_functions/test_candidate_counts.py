@@ -16,8 +16,10 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 1, 4, 1), 100 + 70 - 4, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 7, id="sawtooth_power"),
     pytest.param((3, 2, 1, 1), 111 + 101 + 101 + 100 + 160 + 24 + 24 - 4, id="double_exponential"),
+    pytest.param((3, 2, 2, 1), 160 + 100 - 3, id="log_uniform_noise_steps"),
     pytest.param((3, 3, 1, 1), 1 + 130 + 11 * 13 + 4 * 10, id="recursive_wobble_1"),
     pytest.param((3, 3, 1, 2), 1 + 130 + 7 * 13 + 3 * 10, id="recursive_wobble_2"),
+    pytest.param((3, 3, 1, 3), 120 + 100 - 11, id="log_periodic_swings"),
 ]
 
 

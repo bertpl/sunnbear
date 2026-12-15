@@ -1,12 +1,21 @@
-"""The double exponential (3.2.1.1) agrees with mpmath, from its flat left tail up to overflow, and keeps its sign and
-its precision next to its root."""
+"""These tests cover these properties of the formulas of function behavior (category 3.2):
+
+- the double exponential (3.2.1.1) agrees with mpmath, from its flat left tail up to overflow, and keeps its sign and
+  its precision next to its root;
+- the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
+  ``floor(n*x)``, and log-uniform over the steps.
+"""
+
+import math
 
 import mpmath
+import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
+_LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -60,3 +69,37 @@ def test_double_exponential_agrees_with_mpmath(param_values, c):
             y = mpmath.mpf(x) - mpmath.mpf(shift)
             expected = float(mpmath.exp(mpmath.exp(y)) - mpmath.exp(mpmath.exp(mpmath.mpf(r))))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
+
+
+def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
+    """On each step, the function has 1 absolute value, and is negative left of ``c`` and positive right of ``c``."""
+    # --- arrange ----------------------
+    n, decades, c = 10.0, 6.0, 0.23
+    candidate = FormulaRegistry.formula_from_number(_LOG_UNIFORM_NOISE_STEPS_NUMBER).build_candidate((n, decades))
+
+    # --- act / assert -----------------
+    for k in range(-10, 10):
+        xs = [(k + share) / n for share in (0.01, 0.2, 0.5, 0.99)]
+        values = [candidate.xc_fun(x, c) for x in xs]
+        assert len({abs(value) for value in values}) == 1, k
+        assert [value > 0.0 for value in values] == [x > c for x in xs], k
+
+
+def test_log_uniform_noise_steps_have_log_uniform_absolute_values():
+    """Over many steps, ``log10(abs(f))`` fills the range from ``-decades/2`` to ``decades/2`` evenly, and its
+    values on neighboring steps are uncorrelated."""
+    # --- arrange ----------------------
+    n, decades = 10_000.0, 6.0
+    candidate = FormulaRegistry.formula_from_number(_LOG_UNIFORM_NOISE_STEPS_NUMBER).build_candidate((n, decades))
+    n_bins = 10
+
+    # --- act --------------------------
+    log_values = np.array([math.log10(abs(candidate.xc_fun((k + 0.5) / n, 0.0))) for k in range(-10_000, 10_000)])
+    counts, _ = np.histogram(log_values, bins=n_bins, range=(-decades / 2.0, decades / 2.0))
+
+    # --- assert -----------------------
+    assert counts.sum() == log_values.size
+    # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 of them
+    assert counts == pytest.approx(np.full(n_bins, log_values.size / n_bins), abs=200)
+    # the correlation of 20,000 independent pairs has a standard deviation of about 0.007, so the limit is 4 of them
+    assert abs(np.corrcoef(log_values[:-1], log_values[1:])[0, 1]) < 0.03
