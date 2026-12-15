@@ -11,7 +11,7 @@ class RootBehavior(FormulaCategory):
     number = (3, 1)
     name = "Root behavior"
     description = (
-        "Functions built around how they behave at their roots: a single root, a root between 2 extrema or the "
-        "repeated roots of a sine, each with 2 sides that differ in slope or in power, and a line that jumps where it "
-        "crosses 0."
+        "Functions built around how they behave at their roots. Some have roots whose 2 sides differ in slope or in "
+        "power: a single root, a root between 2 extrema, or the repeated roots of a sine. Another is a line that jumps "
+        "where it crosses 0."
     )

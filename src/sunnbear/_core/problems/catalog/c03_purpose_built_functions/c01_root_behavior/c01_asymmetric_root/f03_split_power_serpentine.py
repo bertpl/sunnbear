@@ -1,4 +1,7 @@
-"""This formula is the serpentine curve ``u/(1 + u^2)``, where ``u`` has a different power on each side of its root."""
+"""This formula is the serpentine curve ``u/(1 + u^2)``, with ``u`` the split power of ``g = x - c``.
+
+The split power raises the 2 sides of the root to different powers.
+"""
 
 import math
 
@@ -26,7 +29,7 @@ class SplitPowerSerpentine(Formula):
     """`SplitPowerSerpentine` is ``u/(1 + u^2)`` on ``[-b, b]``, with ``u`` the `split_power` of ``g = x - c``.
 
     ``u`` is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it, plus a tiny linear term that
-    `split_power` explains. As in `SplitPowerLinear`:
+    keeps f from being exactly 0 next to the root, as `split_power` explains. As in `SplitPowerLinear`:
 
     - ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1: a positive departure gives a flat side of
       the root, and a negative departure gives a steep side;
@@ -34,7 +37,7 @@ class SplitPowerSerpentine(Formula):
       right of the root.
 
     Next to the root, f is nearly ``u``. The function has its minimum -1/2 at ``g = -1`` and its maximum 1/2 at
-    ``g = 1``. Beyond each extremum, f falls back toward 0, and it does so faster when the power on that side of the
+    ``g = 1``. Beyond each extremum, f returns toward 0, and it does so faster when the power on that side of the
     root is larger.
 
     ``c`` shifts x, so the root lies at ``x = c``.
@@ -59,8 +62,8 @@ class SplitPowerSerpentine(Formula):
 
         - The power right of the root starts at about 3, because smaller powers give easier test problems, of which the
           catalog holds many.
-        - ``b`` starts at 1, where the extrema lie on the bounds at ``c = 0``. A larger ``b`` makes f non-monotonic on
-          the interval, and spreads its values over more orders of magnitude.
+        - ``b`` starts at 1, where for ``c = 0`` the extrema lie on the interval's bounds. A larger ``b`` makes f
+          non-monotonic on the interval, and spreads its values over more orders of magnitude.
         """
         q_pos_axis = ParamAxis("q_pos", 0.3, 1.4, 0.1, ParamNotation.POW10)
         b_axis = ParamAxis("b", 0.0, 4.0, 0.2, ParamNotation.POW10)
@@ -70,8 +73,8 @@ class SplitPowerSerpentine(Formula):
                 n_tuples=200,
                 summary=(
                     r"Root flat on the right, steep on the left: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$, "
-                    r"$\param{q_neg}$ from $-10^{-1}$ to $-10^{-0.1}$, and $\param{b}$ from 1, where the extrema lie "
-                    r"on the bounds at $\c = 0$, to $10^4$."
+                    r"$\param{q_neg}$ from $-10^{-1}$ to $-10^{-0.1}$, and $\param{b}$ from 1 to $10^4$. At "
+                    r"$\param{b} = 1$ and $\c = 0$, the extrema lie on the interval's bounds."
                 ),
             ),
             ParamSubsetGrid(
@@ -93,11 +96,10 @@ class SplitPowerSerpentine(Formula):
         )
 
     def is_param_tuple_valid(self, q_pos: float, q_neg: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
-
-        While the root lies on the interval, ``abs(g)`` is at most ``2*b``, which bounds ``abs(u)``.
-        """
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if -1.0 < q_neg < q_pos and b > 0.0:
+            # While the root lies on the interval, ``abs(g)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the
+            # 2 powers, so this bounds ``abs(u)`` on both sides of the root.
             return (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_U
         else:
             return False
@@ -160,8 +162,8 @@ class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSe
     expression = r"\frac{\tmp{u}}{1 + \tmp{u}^2}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
-        "A root with a different power on each side, between a minimum and a maximum, beyond which the function falls "
-        "back toward 0."
+        "A root with a different power on each side, between a minimum and a maximum, beyond which the function "
+        "returns toward 0."
     )
     notes = (
         r"As a function of $\tmp{u}$, the expression is the serpentine curve, which Newton named. $f$ has its "

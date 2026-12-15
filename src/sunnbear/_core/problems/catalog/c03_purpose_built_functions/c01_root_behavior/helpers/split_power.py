@@ -1,10 +1,11 @@
-"""The split power raises the 2 sides of a root to different powers; its LaTeX stands beside it."""
+"""The split power raises the 2 sides of a root to different powers."""
 
 import numba
 
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
-# The presentations show `split_power` with this LaTeX, in which ``\tmp{g}`` is its argument `g`.
+# This LaTeX shows `split_power`. A presentation that uses it defines ``\tmp{g}``, the argument `g`, and its formula
+# names the 2 departures ``q_pos`` and ``q_neg``.
 SPLIT_POWER_LATEX = (
     r"\begin{cases} "
     r"\tmp{g}^{1 + \param{q_pos}} & \text{if } \tmp{g} > 0 \\ "
