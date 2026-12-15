@@ -42,8 +42,10 @@ class MinkowskiQuestionMarkFunction(Formula):
       ``d``, they cancel it exactly, and f is the sum of the terms after them;
     - **the tiny linear term:** at a level such as ``2^-k``, the root ``?^-1(d)`` is a rational with a small
       denominator ``q``, and even that sum underflows to 0 within about ``1/(1074*q^2)`` of the root. The tiny linear
-      term, anchored at the root, keeps f from 0 there. At the levels of the recipes that are powers of 10, the sum is
-      not 0 next to the root, down to the distance that bisection's 40 halvings of the interval resolve.
+      term, anchored at the root, keeps f from 0 there.
+
+    At the recipes' levels that are powers of 10, the sum from ``-d`` is not 0 next to the root, down to the distance
+    that bisection's 40 halvings of the interval resolve.
 
     References:
         - Salem, R. (1943). On some singular monotonic functions which are strictly increasing. Transactions of the
@@ -98,7 +100,7 @@ class MinkowskiQuestionMarkFunction(Formula):
             total = -(total + whole) - d
         else:
             total = total + whole
-        # --- the root ?^-1(d) -----------------------
+        # --- the root ?^-1(d) -------------------
         # d = digits/2^n_digits with an odd integer digits; doubling a float is exact
         scaled_d = d
         n_digits = 0
@@ -140,6 +142,7 @@ class MinkowskiQuestionMarkFunction(Formula):
           evaluation counts change little from 1 decade of ``d`` to the next, so the step is coarser. The sweep starts
           at 10^-150, which keeps the root above ``2^-9``.
         - The sweep of the levels ``2^-k``, for ``k`` from 1 to 60, whose roots are the rationals ``1/(k + 1)``.
+          There ``?(u) - d`` underflows to 0 around the root, so that only the tiny linear term keeps f from 0.
         """
         return (
             ParamProductGrid(

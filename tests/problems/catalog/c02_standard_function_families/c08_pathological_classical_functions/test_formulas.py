@@ -432,8 +432,6 @@ def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
 # ==================================================================================================
 #  Minkowski question-mark function
 # ==================================================================================================
-
-
 def _minkowski_question_mark_function_in_exact_arithmetic(u):
     """Return ``?(u)`` for a `Fraction` ``u``, from the partial quotients of its continued fraction."""
     whole = math.floor(u)
@@ -457,17 +455,18 @@ def test_minkowski_question_mark_function_takes_its_known_values():
     ``?`` is flat at a rational, so at the float nearest to a rational it is exactly the dyadic value. At ``1/phi``,
     ``?`` is steep: the float nearest to ``1/phi`` lies about 1e-17 from it, which moves ``?`` by about 1e-12.
 
-    The tests subtract a level from each known value, because f is ``?(u) - d``. The level ``2^-(k + 1)`` at
-    ``1/(k + 1)`` keeps the difference exact in float64.
+    The test subtracts a level from each known value, because f is ``?(u) - d`` plus the tiny linear term, which lies
+    below half an ulp of each value here. At ``1/(k + 1)``, where ``?`` is ``2^-k``, the level ``2^-(k + 1)`` leaves
+    the difference ``2^-(k + 1)``, which float64 holds exactly.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 5))
-    f_at_level_1_over_2 = formula.bind_xc_fun((0.5,))
+    f = formula.bind_xc_fun((0.5,))
 
     # --- act / assert -----------------
-    assert f_at_level_1_over_2(1.0 / 3.0, 0.0) == 0.25 - 0.5
-    assert f_at_level_1_over_2(2.0 / 3.0, 0.0) == 0.75 - 0.5
-    assert f_at_level_1_over_2(0.5 * (math.sqrt(5.0) - 1.0), 0.0) == pytest.approx(2.0 / 3.0 - 0.5, rel=0.0, abs=1e-11)
+    assert f(1.0 / 3.0, 0.0) == 0.25 - 0.5
+    assert f(2.0 / 3.0, 0.0) == 0.75 - 0.5
+    assert f(0.5 * (math.sqrt(5.0) - 1.0), 0.0) == pytest.approx(2.0 / 3.0 - 0.5, rel=0.0, abs=1e-11)
     for k in range(1, 61):
         level = 2.0 ** -(k + 1)
         assert formula.bind_xc_fun((level,))(1.0 / (k + 1), 0.0) == 2.0**-k - level, k
@@ -893,7 +892,7 @@ def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_
             candidates_and_band_edges.append((candidate, band_edge))
 
     # --- act / assert -----------------
-    n_candidates_with_level = n_candidates_with_tiny_linear_term = 0
+    n_candidates_with_level = n_candidates_without_level = 0
     for candidate, band_edge in candidates_and_band_edges:
         _, d = candidate.id.param_values
         for u in (0.5 * band_edge, -0.5 * band_edge):
@@ -907,9 +906,9 @@ def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_
         if d > 0.0:
             n_candidates_with_level += 1
         else:
-            n_candidates_with_tiny_linear_term += 1
+            n_candidates_without_level += 1
     assert n_candidates_with_level > 0
-    assert n_candidates_with_tiny_linear_term > 0
+    assert n_candidates_without_level > 0
 
 
 # ==================================================================================================

@@ -159,7 +159,7 @@ class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnal
         (
             r"At $\param{d} = 0$, the term $2^{-918} \, \tmp{u}$ keeps $f$ from being exactly 0 within about "
             r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0. A level above "
-            r"0 moves the root out of that band, where the term is too small to matter."
+            r"0 moves the root out of that band; at such a level, the term is too small to matter."
         ),
         (
             r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
