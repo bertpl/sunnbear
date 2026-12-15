@@ -56,6 +56,12 @@ class LatexTemplate:
         r"(?:(?<!_)\d|" + _PLACEHOLDER.pattern + r"|\^\{[^{}]*\})\s*$"
     )
 
+    # _COMMAND matches a command, such as ``\tmp``, or an escaped character, such as ``\{`` or the line break ``\\``.
+    _COMMAND: ClassVar[re.Pattern[str]] = re.compile(r"\\(?:[A-Za-z]+|.)")
+    # _BRACE matches a brace, or an escaped character, so that the braces ``\{`` and ``\}`` do not count as braces.
+    _BRACE: ClassVar[re.Pattern[str]] = re.compile(r"\\.|[{}]")
+    # _OPENING_BRACE matches the opening brace of an argument, after any spaces.
+    _OPENING_BRACE: ClassVar[re.Pattern[str]] = re.compile(r"\s*\{")
     # _EXPONENT_AT_START matches an exponent at the start of a text, after any spaces.
     _EXPONENT_AT_START: ClassVar[re.Pattern[str]] = re.compile(r"\s*\^")
 
@@ -93,6 +99,23 @@ class LatexTemplate:
                 + [("fn", match[1]) for match in self._INTERMEDIATE_FUNCTION.finditer(self.text)]
             )
         )
+
+    @property
+    def commands_with_argument_counts(self) -> tuple[tuple[str, int], ...]:
+        r"""Return the text's LaTeX commands, each with the number of arguments in braces that directly follow it.
+
+        Each pair appears once, in the order of its first use: ``\frac{1}{\tmp{u}} + \sin(\tmp{u})`` gives
+        ``(r"\frac", 2)``, ``(r"\tmp", 1)`` and ``(r"\sin", 0)``. Spaces may stand between the arguments, as in LaTeX.
+        """
+        commands = []
+        for command in self._COMMAND.finditer(self.text):
+            n_arguments = 0
+            end = self._end_of_argument(command.end())
+            while end is not None:
+                n_arguments += 1
+                end = self._end_of_argument(end)
+            commands.append((command[0], n_arguments))
+        return tuple(dict.fromkeys(commands))
 
     # --------------------------------------------------------------------------
     #  Substitution
@@ -162,3 +185,26 @@ class LatexTemplate:
 
         text_with_parentheses = self._PLACEHOLDER.sub(placeholder_in_parentheses_where_needed, text_with_dots)
         return LatexTemplate(text_with_parentheses).substitute(latex_by_name)
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    def _end_of_argument(self, start: int) -> int | None:
+        """Return the position just after the argument in braces that starts at `start`, or None if none starts.
+
+        The argument may hold braces at any depth, and spaces may precede it. Braces that are not closed are no
+        argument.
+        """
+        opening_brace = self._OPENING_BRACE.match(self.text, start)
+        if opening_brace is None:
+            return None
+        else:
+            depth = 1
+            for brace in self._BRACE.finditer(self.text, opening_brace.end()):
+                if brace[0] == "{":
+                    depth += 1
+                elif brace[0] == "}":
+                    depth -= 1
+                if depth == 0:
+                    return brace.end()
+            return None

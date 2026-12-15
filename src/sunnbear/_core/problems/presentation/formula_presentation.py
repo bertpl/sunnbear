@@ -10,7 +10,8 @@ from .formula_latex import FormulaLatex
 from .latex_template import LatexTemplate
 from .param_description import ParamDescription
 from .param_presentation import ParamPresentation
-from .registry import FormulaPresentationRegistry
+from .registry import FormulaPresentationRegistry, SharedFunctionPresentationRegistry
+from .shared_function_presentation import SharedFunctionPresentation
 
 
 # ==================================================================================================
@@ -90,7 +91,8 @@ class FormulaPresentation:
             ``(r"\fn{g}(\x)", r"\sinh \x")``. A left side defines exactly 1 name, with 1 ``\tmp{…}`` or ``\fn{…}``
             marker. Empty by default.
         notes: Paragraphs for a reader, such as a note that gives the original expression as display math when the
-            formula's code computes an equivalent form of it. Empty by default.
+            formula's code computes an equivalent form of it. The note of a shared function is not repeated here,
+            because `rendered_notes` adds it. Empty by default.
         param_conditions: The conditions on the formula's parameters that `Formula.is_param_tuple_valid` checks, 1
             text per independent condition, such as "$\param{p}$ is an even integer of at least 2". A condition that
             joins several parameters is 1 text, and a text writes each constant of the formula's code as its numeric
@@ -130,6 +132,7 @@ class FormulaPresentation:
                   its definition, or defined and never used;
                 - a text names a parameter that the formula does not declare, or a parameter appears in none of the
                   definitions, the expression and the interval;
+                - a text gives a shared function's command more or fewer arguments than the function has;
                 - `effect_of_c` names a parameter that the formula does not declare
                   (`EffectOfC.validate_against_param_names`);
                 - the formula already has a presentation.
@@ -140,6 +143,7 @@ class FormulaPresentation:
         cls._validate_param_presentations()
         cls._validate_definitions()
         cls._validate_placeholders()
+        cls._validate_shared_function_arguments()
         cls.effect_of_c.validate_against_param_names(formula.param_names)
         FormulaPresentationRegistry.register_presentation(cls)
 
@@ -215,13 +219,35 @@ class FormulaPresentation:
 
     @property
     def rendered_notes(self) -> tuple[str, ...]:
-        """Return the notes, with each placeholder in them replaced by its parameter's symbol."""
-        return tuple(self.render_text_with_symbols(note) for note in self.notes)
+        """Return the formula's own notes, then the note of each shared function that its math uses.
+
+        In the formula's own notes, each placeholder is replaced by its parameter's symbol. The notes of the shared
+        functions follow the order of `shared_function_presentations`.
+        """
+        own_notes = (self.render_text_with_symbols(note) for note in self.notes)
+        shared_function_notes = (
+            presentation.note for presentation in self.shared_function_presentations if presentation.note is not None
+        )
+        return (*own_notes, *shared_function_notes)
 
     @property
     def rendered_param_conditions(self) -> tuple[str, ...]:
         """Return the parameter conditions, with each placeholder in them replaced by its parameter's symbol."""
         return tuple(self.render_text_with_symbols(condition) for condition in self.param_conditions)
+
+    @property
+    def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the formula's math uses, in the order of first use.
+
+        The math is the definitions, the expression and the interval. A shared function whose command appears only in a
+        text for a reader does not count, because such a text may say that the formula does not use that function.
+        """
+        presentations_by_command = {
+            command: SharedFunctionPresentationRegistry.presentation_of(command)
+            for text in self._math_texts()
+            for command, _ in LatexTemplate(text).commands_with_argument_counts
+        }
+        return tuple(presentation for presentation in presentations_by_command.values() if presentation is not None)
 
     @classmethod
     def texts_for_a_reader(cls) -> tuple[str, ...]:
@@ -258,6 +284,11 @@ class FormulaPresentation:
             expression=render(self.expression),
             interval=render(self.interval),
         )
+
+    @classmethod
+    def _math_texts(cls) -> tuple[str, ...]:
+        """Return the presentation's LaTeX math: each side of each definition, the expression and the interval."""
+        return (*(side for definition in cls.definitions for side in definition), cls.expression, cls.interval)
 
     @classmethod
     def _validate_required_declarations(cls) -> None:
@@ -329,8 +360,7 @@ class FormulaPresentation:
                 definitions, the expression and the interval.
         """
         param_names = cls.formula_cls.param_names
-        math_texts = (*(side for definition in cls.definitions for side in definition), cls.expression, cls.interval)
-        math_placeholder_names = {name for text in math_texts for name in LatexTemplate(text).placeholder_names}
+        math_placeholder_names = {name for text in cls._math_texts() for name in LatexTemplate(text).placeholder_names}
         reader_text_placeholder_names = {
             name for text in cls.texts_for_a_reader() for name in LatexTemplate(text).placeholder_names
         }
@@ -342,3 +372,21 @@ class FormulaPresentation:
             raise ValueError(
                 f"{cls.__name__} leaves the parameters {absent} out of its definitions, expression and interval."
             )
+
+    @classmethod
+    def _validate_shared_function_arguments(cls) -> None:
+        """Check that each shared function's command has as many arguments as the function, in every text.
+
+        KaTeX reports neither a surplus nor a missing argument: it shows a surplus argument after the function, and
+        takes the characters that follow the command for a missing one.
+
+        Raises:
+            ValueError: If a command has more or fewer arguments in braces than its function.
+        """
+        for text in (*cls._math_texts(), *cls.texts_for_a_reader()):
+            for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
+                shared_function_presentation = SharedFunctionPresentationRegistry.presentation_of(command)
+                if shared_function_presentation is not None:
+                    shared_function_presentation.validate_argument_count(
+                        n_arguments, text=text, owner_name=cls.__name__
+                    )

@@ -9,9 +9,10 @@ from sunnbear._core.problems.presentation import (
     FormulaPresentationRegistry,
     ParamDescription,
     ParamPresentation,
+    SharedFunctionPresentationRegistry,
 )
 from tests.problems.helpers.example_formulas import ExampleCubic
-from tests.problems.helpers.presentations import define_presentation
+from tests.problems.helpers.presentations import build_shared_function_presentation, define_presentation
 
 
 @pytest.fixture
@@ -294,3 +295,55 @@ def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condit
 
     # --- assert -----------------------
     assert texts == ("The slope.", "A line.", "A note.", r"$\param{b} > 0$", r"$\param{m} \ne 0$")
+
+
+# ==================================================================================================
+#  Shared functions
+# ==================================================================================================
+def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_notes(line_cls):
+    """A presentation lists each shared function of its math once, in the order of first use, and adds each one's note
+    after the formula's own notes. A shared function whose command appears only in a text for a
+    reader is not listed."""
+    # --- arrange ----------------------
+    halved, doubled, unused = (
+        build_shared_function_presentation(command=rf"\{name}", note=note)
+        for name, note in (("halved", r"Halved for $\x$."), ("doubled", None), ("unused", "Never shown."))
+    )
+    for shared_function in (doubled, halved, unused):
+        SharedFunctionPresentationRegistry.register_presentation(shared_function)
+
+    # --- act --------------------------
+    define_presentation(
+        line_cls,
+        definitions=((r"\tmp{u}", r"\halved{\x}"),),
+        expression=r"\param{m} \doubled{\tmp{u}} - \halved{\c}",
+        interval=_LINE_INTERVAL,
+        notes=(r"The slope is $\param{m}$, with no need for $\unused{\x}$.",),
+    )
+
+    # --- assert -----------------------
+    presentation = FormulaPresentationRegistry.presentation_of(line_cls())
+    assert presentation.shared_function_presentations == (halved, doubled)
+    assert presentation.rendered_notes == (
+        r"The slope is $\prm{m}{m}$, with no need for $\unused{\x}$.",
+        r"Halved for $\x$.",
+    )
+    assert presentation.latex_with_symbols.expression == r"\prm{m}{m} \doubled{\tmp{u}} - \halved{\c}"
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        pytest.param({"expression": r"\param{m} \doubled - \c"}, id="missing_argument"),
+        pytest.param({"expression": r"\param{m} \doubled{\x}{2} - \c"}, id="surplus_argument"),
+        pytest.param({"expression": _LINE_EXPRESSION, "notes": (r"A note on $\doubled$.",)}, id="in_a_note"),
+    ],
+)
+def test_a_shared_function_takes_each_of_its_arguments(line_cls, texts):
+    """A text that gives a shared function's command more or fewer arguments than the function has is rejected."""
+    # --- arrange ----------------------
+    SharedFunctionPresentationRegistry.register_presentation(build_shared_function_presentation())
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="takes 1 arguments in braces"):
+        define_presentation(line_cls, interval=_LINE_INTERVAL, **texts)

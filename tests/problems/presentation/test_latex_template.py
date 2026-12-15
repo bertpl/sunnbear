@@ -48,6 +48,25 @@ def test_longer_command_is_not_a_marker():
     assert template.temporary_variables_and_functions == ()
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param(r"\sin(\x) + 2", ((r"\sin", 0), (r"\x", 0)), id="no_argument"),
+        pytest.param(r"\frac{1}{2} \x", ((r"\frac", 2), (r"\x", 0)), id="2_arguments"),
+        pytest.param(r"\f {a} {b}", ((r"\f", 2),), id="spaces_between_the_arguments"),
+        pytest.param(r"\f{a^{b_{c}}}", ((r"\f", 1),), id="braces_in_an_argument"),
+        pytest.param(r"\f{\g{1}{2}}", ((r"\f", 1), (r"\g", 2)), id="command_in_an_argument"),
+        pytest.param(r"\f{a} + \f{b} + \f{a}{b}", ((r"\f", 1), (r"\f", 2)), id="each_pair_once"),
+        pytest.param(r"\f{\}}{b}", ((r"\f", 2), (r"\}", 0)), id="escaped_brace_in_an_argument"),
+        pytest.param(r"\f{a", ((r"\f", 0),), id="unclosed_argument"),
+        pytest.param(r"a \\x", (("\\\\", 0),), id="line_break_before_a_letter"),
+    ],
+)
+def test_commands_come_with_their_numbers_of_arguments(text, expected):
+    """A template lists each command with the number of arguments in braces that follow it, once per pair."""
+    assert LatexTemplate(text).commands_with_argument_counts == expected
+
+
 # ==================================================================================================
 #  Substitution
 # ==================================================================================================

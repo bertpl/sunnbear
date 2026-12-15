@@ -6,6 +6,7 @@ from sunnbear._core.problems.presentation import (
     FormulaLatex,
     FormulaPresentationRegistry,
     ParamDescription,
+    SharedFunctionPresentation,
 )
 
 from .recipe_description import RecipeDescription
@@ -94,8 +95,13 @@ class FormulaInspection:
 
     @property
     def notes(self) -> tuple[str, ...]:
-        """Return the formula's notes, each a paragraph for a reader."""
+        """Return the formula's notes, each a paragraph for a reader, with those of its shared functions last."""
         return self._presentation.rendered_notes
+
+    @property
+    def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the formula's math uses, in the order of first use."""
+        return self._presentation.shared_function_presentations
 
     @property
     def param_conditions(self) -> tuple[str, ...]:

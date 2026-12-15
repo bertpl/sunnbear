@@ -1,6 +1,7 @@
-"""This module re-exports the classes that give what a reader sees of a formula and of a test problem.
+"""This module re-exports the classes that give what a reader sees of a formula, a test problem or a shared function.
 
-A caller builds an inspection from a formula or a test problem, as in ``FormulaInspection(formula)``:
+A caller builds an inspection from a formula, a test problem or a shared function's presentation, as in
+``FormulaInspection(formula)``:
 
 - `FormulaInspection` gives, of a formula:
   - its category and its publication;
@@ -12,7 +13,13 @@ A caller builds an inspection from a formula or a test problem, as in ``FormulaI
   - its math in LaTeX with its parameter values;
   - its curve shifts per unit of c;
   - its values of c for the tuples of the shipped Monte Carlo tuple set;
-  - the description of its curve at 1 value of c.
+  - the description of its curve at 1 value of c;
+- `SharedFunctionInspection` gives, of a function that several formulas share, such as the split slope:
+  - its presentation, with the KaTeX macro of the command that stands for it in the formulas' LaTeX;
+  - the formulas whose math uses it.
+
+  ``SharedFunctionInspection.of_all_shared_functions()`` returns the inspection of every shared function. A consumer
+  that renders the formulas' LaTeX defines the shared functions' KaTeX macros, because the LaTeX keeps their commands.
 
 A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
 every shipped formula has one. A `CandidateTestProblem` has no c-range, so it has no inspection of its own:
@@ -23,6 +30,7 @@ The other names are the types of the inspections' results:
 
 - `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
 - `ParamDescription` holds what a reader sees of 1 parameter;
+- `SharedFunctionPresentation` holds what a reader sees of 1 shared function;
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
   reader sees of 1 axis of a grid recipe;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;
@@ -48,9 +56,15 @@ from sunnbear._core.inspection import (
     ParamAxisDescription,
     RecipeDescription,
     RecipeKind,
+    SharedFunctionInspection,
     TestProblemInspection,
 )
-from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC, FormulaLatex, ParamDescription
+from sunnbear._core.problems.presentation import (
+    CurveShiftsPerUnitOfC,
+    FormulaLatex,
+    ParamDescription,
+    SharedFunctionPresentation,
+)
 
 __all__ = [
     "CurveShiftsPerUnitOfC",
@@ -67,5 +81,7 @@ __all__ = [
     "ParamDescription",
     "RecipeDescription",
     "RecipeKind",
+    "SharedFunctionInspection",
+    "SharedFunctionPresentation",
     "TestProblemInspection",
 ]

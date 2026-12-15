@@ -9,6 +9,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import split_slope
 
 
 class SplitSlopeLinear(Formula):
@@ -32,11 +33,7 @@ class SplitSlopeLinear(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float) -> float:
         """Evaluate the split slope of ``g = x - c``."""
-        g = x - c
-        if g > 0.0:
-            return (1.0 + w) * g
-        else:
-            return g
+        return split_slope(x - c, slope_neg=1.0, slope_pos=1.0 + w)
 
     def interval_bounds(self, w: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -91,12 +88,7 @@ class SplitSlopeLinearPresentation(FormulaPresentation, formula=SplitSlopeLinear
         ),
     )
     definitions = ((r"\tmp{g}", r"\x - \c"),)
-    expression = (
-        r"\begin{cases} "
-        r"(1 + \param{w}) \, \tmp{g} & \text{if } \tmp{g} > 0 \\ "
-        r"\tmp{g} & \text{otherwise} "
-        r"\end{cases}"
-    )
+    expression = r"\splitslope{\tmp{g}}{1}{1 + \param{w}}"
     interval = "[-1, 1]"
     summary = "A line that bends at its root, with a steeper slope right of the root than left of it."
     notes = (
