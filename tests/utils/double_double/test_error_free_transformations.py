@@ -1,6 +1,7 @@
 import random
 from fractions import Fraction
 
+import numba
 import pytest
 
 from sunnbear._core.utils.double_double import fast_two_sum, two_product, two_sum
@@ -124,3 +125,27 @@ def test_two_product_is_exact_on_random_pairs():
 
         # --- assert -------------------
         assert Fraction(result.hi) + Fraction(result.lo) == Fraction(a) * Fraction(b)
+
+
+@pytest.mark.parametrize(
+    "transformation, a, b",
+    [
+        (two_sum, 1.0, 2.0**-60),
+        (fast_two_sum, 1.0, 2.0**-60),
+        (two_product, 1.0 + 2.0**-30, 1.0 + 2.0**-30),
+    ],
+)
+def test_transformation_keeps_its_rounding_error_in_a_fastmath_caller(transformation, a, b):
+    """A caller's `fastmath` does not reach the transformations, which would turn their rounding error into 0.
+
+    A transformation compiled with ``inline="always"`` fails this test. numba inlines only a function that the caller
+    refers to by name, so the caller is defined here, not passed the transformation as an argument.
+    """
+
+    # --- arrange ----------------------
+    @numba.njit(fastmath=True)
+    def call_with_fastmath(a, b):
+        return transformation(a, b)
+
+    # --- act / assert -----------------
+    assert call_with_fastmath(a, b).lo == 2.0**-60

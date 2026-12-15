@@ -18,7 +18,8 @@ numba compiles every module-level function of the package, and none with `fastma
 transformations depend on each float64 operation being rounded as IEEE 754 prescribes and in the order written.
 
 `fastmath` lets LLVM reorder and contract those operations, so that the error-free transformations would no longer
-compute the exact rounding errors.
+compute the exact rounding errors. For the same reason, no function is compiled with ``inline="always"``, which would
+give its operations the `fastmath` setting of the caller.
 """
 
 from .arithmetic import dd_add, dd_add_float, dd_div, dd_div_float, dd_mul, dd_mul_float, dd_sub, dd_sub_float
