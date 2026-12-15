@@ -40,14 +40,16 @@ SOFTWARE.
   - `special_functions/bessel.py`: the Bessel functions `bessel_j0`, `bessel_j1`, `bessel_y0`, `bessel_y1` and `bessel_i0_scaled`;
   - `elementary_functions/elementary_functions.py`: `log1p_minus_argument`;
   - `special_functions/incomplete_gamma.py`, with the table of `special_functions/incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
-  - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta`, `regularized_incomplete_beta_complement` and `log_beta`.
+  - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta`, `regularized_incomplete_beta_complement` and `log_beta`;
+  - `special_functions/zeta.py`: in `riemann_zeta`, its function `_zeta_minus_one_above_10` and its Euler-Maclaurin sum `_zeta_minus_one_by_euler_maclaurin`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:
   - at commit `473a8f81df855a1426d5148448babcbcb7696403`: the functions `j0`, `y0`, `j1` and `y1` of `j0.h` and `j1.h`, with `polevl` and `p1evl` of `polevl.h`;
   - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`:
     - the functions `igam` and `igamc` of `igam.h`, with the table of `igam_asymp_coeff.h`;
     - `log1pmx` and `lgam1p` of `unity.h`, and `ratevl` of `polevl.h`;
     - the function `incbet` of `incbet.h`, with `beta` and `lbeta` of `beta.h`;
-    - the function `i0e` of `i0.h`, with `chbevl` of `chbevl.h`.
+    - the function `i0e` of `i0.h`, with `chbevl` of `chbevl.h`;
+    - the function `zetac_positive` of `zetac.h`, its branches above 10, and the function `zeta` of `zeta.h`, the Hurwitz zeta function, at its argument `q = 2`.
 
   SciPy's developers translated these files into C++ from the Cephes Math Library, apart from SciPy's own additions:
   - the asymptotic series of `igam.h` with its table, and its series of `igamc` for small arguments;
@@ -92,10 +94,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - **Used in:** the package `src/sunnbear/_core/utils/math_functions/`:
   - `special_functions/incomplete_gamma.py`: the coefficients of its Lanczos approximation of the gamma function;
-  - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function.
-- **Source:** https://github.com/scipy/xsf, at commit `022708892681a253b8d80c5f6eb457425a7eee0e`, its folder `include/xsf/cephes/`:
-  - `lanczos.h`, which SciPy's developers formed from `lanczos.hpp` of Boost.Math, and which keeps that file's notice: "(C) Copyright John Maddock 2006.";
-  - `owens_t.h`, SciPy's translation of Boost.Math's code for Owen's T function, which keeps that code's notice: "Copyright Benjamin Sobotta 2012".
+  - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function;
+  - `special_functions/zeta.py`: in `riemann_zeta`, its rational approximations in `_zeta_by_boost_approximations`, and the arrangement of the reflection formula in `_zeta_by_reflection`;
+  - `special_functions/exponential_integral.py`: the rational approximations of `exponential_integral_ei` and of its function `_exponential_integral_e1`.
+- **Sources:**
+  - https://github.com/scipy/xsf, at commit `022708892681a253b8d80c5f6eb457425a7eee0e`, its folder `include/xsf/cephes/`:
+    - `lanczos.h`, which SciPy's developers formed from `lanczos.hpp` of Boost.Math, and which keeps that file's notice: "(C) Copyright John Maddock 2006.";
+    - `owens_t.h`, SciPy's translation of Boost.Math's code for Owen's T function, which keeps that code's notice: "Copyright Benjamin Sobotta 2012".
+  - https://github.com/boostorg/math, at commit `75dfb9eb3c0b6ef1f8cac00c5b8d55b4cd8362e8`, its folder `include/boost/math/special_functions/`:
+    - `zeta.hpp`, its function `zeta_imp_prec` for 53 bits and its function `zeta_imp`, with the notice "Copyright John Maddock 2007, 2014.";
+    - `expint.hpp`, its function `expint_1_rational` for 53 bits and its function `expint_i_imp` for 53 bits, with the notices "Copyright John Maddock 2007." and "Copyright Matt Borland 2024.".
 - **License:** Boost Software License 1.0:
 
 ```text
