@@ -15,7 +15,9 @@ The declarations follow 2 conventions:
 
 from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
 
+from .signed_power import SIGNED_POWER_PRESENTATION
+from .split_power import SPLIT_POWER_PRESENTATION
 from .split_slope import SPLIT_SLOPE_PRESENTATION
 
-for _presentation in (SPLIT_SLOPE_PRESENTATION,):
+for _presentation in (SIGNED_POWER_PRESENTATION, SPLIT_POWER_PRESENTATION, SPLIT_SLOPE_PRESENTATION):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)

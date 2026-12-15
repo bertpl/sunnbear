@@ -6,7 +6,18 @@ from .elementary_functions import (
     log1p_minus_argument,
     real_root,
     sign,
+    signed_power,
+    split_power,
     split_slope,
 )
 
-__all__ = ["abs_value_difference", "expm1_minus_argument", "log1p_minus_argument", "real_root", "sign", "split_slope"]
+__all__ = [
+    "abs_value_difference",
+    "expm1_minus_argument",
+    "log1p_minus_argument",
+    "real_root",
+    "sign",
+    "signed_power",
+    "split_power",
+    "split_slope",
+]

@@ -1,9 +1,8 @@
 """This formula is a signed power shifted up or down by ``c``, ``sign(x)*abs(x)^p + c``."""
 
-import math
-
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import signed_power
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
@@ -33,7 +32,7 @@ class SignedPower2(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
         """Evaluate ``sign(x)*abs(x)^p + c``."""
-        return math.copysign(abs(x) ** p, x) + c
+        return signed_power(x, p) + c
 
     def interval_bounds(self, p: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``, which every parameter tuple shares."""
@@ -77,7 +76,7 @@ class SignedPower2Presentation(FormulaPresentation, formula=SignedPower2):
     """This class declares what a reader sees of `SignedPower2`."""
 
     param_presentations = (ParamPresentation("p", latex_symbol="p"),)
-    expression = r"\operatorname{sgn}(\x) \, |\x|^{\param{p}} + \c"
+    expression = r"\signedpower{\x}{\param{p}} + \c"
     interval = "[-1, 1]"
     summary = (
         r"A signed power whose root lies $|\c|^{1/\param{p}}$ from $\x = 0$, where the slope is infinite for "

@@ -2,10 +2,6 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
-    SPLIT_POWER_LATEX,
-    split_power,
-)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -16,21 +12,26 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import split_power
 
 from .helpers import is_valid_root_count
 
 
 class SplitPowerSine(Formula):
-    """`SplitPowerSine` is `split_power` of ``g = sin(0.5*pi*n*x - c)``, on ``[-1, 1]``.
+    """`SplitPowerSine` is the `split_power` of ``g = sin(0.5*pi*n*x - c)`` plus a tiny linear term, on ``[-1, 1]``.
 
-    The function is ``g^(1 + q_pos)`` on the positive half-waves and ``-abs(g)^(1 + q_neg)`` on the negative ones, plus
-    a tiny linear term that `split_power` explains. ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1:
+    The split power is ``g^(1 + q_pos)`` on the positive half-waves and ``-abs(g)^(1 + q_neg)`` on the negative ones.
+    ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1:
 
     - a positive departure flattens the half-waves of its power next to the roots;
     - a negative departure makes those half-waves steep there, with an infinite slope at each root.
 
     ``n`` is the number of roots in the interval, an odd whole number of at least 3. ``q_neg`` lies above -1, so that
     both powers are positive, and below ``q_pos``, so that the larger power lies on the positive half-waves.
+
+    The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its roots, where a
+    large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
 
     ``c`` is the phase, so it shifts x by ``2/(pi*n)`` per unit of ``c``.
     """
@@ -41,8 +42,9 @@ class SplitPowerSine(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, q_pos: float, q_neg: float) -> float:
-        """Evaluate the split power of ``g = sin(0.5*pi*n*x - c)``."""
-        return split_power(math.sin(0.5 * math.pi * n * x - c), q_pos, q_neg)
+        """Evaluate the split power of ``g = sin(0.5*pi*n*x - c)``, plus the linear term."""
+        g = math.sin(0.5 * math.pi * n * x - c)
+        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
 
     def interval_bounds(self, n: float, q_pos: float, q_neg: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -124,7 +126,7 @@ class SplitPowerSinePresentation(FormulaPresentation, formula=SplitPowerSine):
         ),
     )
     definitions = ((r"\tmp{g}", r"\sin\left(\frac{\pi}{2} \param{n} \x - \c\right)"),)
-    expression = SPLIT_POWER_LATEX
+    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"
     interval = "[-1, 1]"
     summary = (
         "A sine whose positive and negative half-waves take different powers, so that each root has 2 unlike sides."
