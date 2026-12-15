@@ -22,14 +22,13 @@ class RecursiveWobble2(Formula):
     computes them, and the last step uses ``v``.
 
     ``v`` has the same roots as the ``w`` of `RecursiveWobble1`, so both formulas have the same roots at the same ``n``
-    and ``q``. At each of them, this formula crosses 0 like a cube root.
+    and ``q``. At each root, this formula crosses 0 like a cube root.
 
     - ``n`` is the number of steps, an integer of at least 1.
     - ``q`` is the ratio between the scales of 2 steps in a row, at least 2.
 
-    The cube root stands in the last step only. Next to a root of ``v``, ``v`` is infinitely steep, so with ``v`` in
-    every step, the new roots would lie at about the cube of the intended distance, and from the 4th step on the wobbles
-    would be too narrow for a solver to resolve.
+    The cube root stands in the last step only, because ``v`` is infinitely steep next to its roots: with ``v`` in every
+    step, new roots would lie so close to the existing ones that a solver could not resolve them from the 4th step on.
 
     ``c`` shifts x, so the center of the pattern, which is a root for every ``n``, lies at ``x = c``.
     """
@@ -97,16 +96,16 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     expression = r"\frac{\fn{v}(\param{q}^{\param{n} - 1} \, \tmp{g})}{\param{q}^{\param{n} - 1}}"
     interval = "[-3, 3]"
     summary = (
-        "A line that gets a wobble at every step, each smaller than the last, and crosses 0 like a cube root at each "
-        "of its many roots."
+        "A line that gets a wobble at every step, each smaller than the last, so that it has many roots. The function "
+        "crosses 0 like a cube root at each of them."
     )
     notes = (
         r"Step $i$ applies $\fn{h}_i$, and the last step has $\fn{v}$ in place of $\fn{w}$. At $\param{n} = 1$, the "
         r"last step is the only one, and $\tmp{g}$ is $\x - \c$.",
         r"$\fn{w}$ and $\fn{v}$ both have the roots $-1$, 0 and 1, and stay close to the line $\x$ away from them.",
         NUMBER_OF_ROOTS_NOTE,
-        r"The cube root stands in the last step only: in every step, it would place the new roots so close together "
-        r"that a solver could not resolve them from the 4th step on.",
+        r"The cube root stands in the last step only: with a cube root in every step, the new roots would lie so close "
+        r"together that a solver could not resolve them from the 4th step on.",
     )
     param_conditions = RECURSIVE_WOBBLE_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

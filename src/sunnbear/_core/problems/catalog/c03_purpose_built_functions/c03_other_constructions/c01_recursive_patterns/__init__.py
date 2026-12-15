@@ -1,7 +1,8 @@
 """This category holds functions that apply the same step several times, each time at a finer scale.
 
-Both formulas start from the line ``x - c`` and add a wobble per step. A step puts a wobble around each root, small
-compared with the wobble of the step before, which splits that root into 3 where the step before left enough height.
+Each formula starts from the line ``x - c`` and adds a wobble per step, smaller than the wobble of the step before. A
+step keeps the existing roots. It adds a root wherever the function before the step passes ``1/s`` or ``-1/s``, with
+``s`` the scale of the step.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -15,6 +16,6 @@ class RecursivePatterns(FormulaCategory):
     number = (3, 3, 1)
     name = "Recursive patterns"
     description = (
-        "Functions that apply the same step several times, each time at a finer scale: a line that gets a wobble at "
-        "every step, which splits its roots into more and more roots that lie ever closer together."
+        "Functions that apply the same step several times, each time at a finer scale, such as a line that gets a "
+        "smaller wobble at every step. Each wobble adds roots, and the new roots lie ever closer together."
     )

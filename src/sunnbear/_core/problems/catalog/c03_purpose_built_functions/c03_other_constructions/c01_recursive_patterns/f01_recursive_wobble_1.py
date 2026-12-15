@@ -1,4 +1,4 @@
-"""This formula repeats a wobble with 3 simple roots on the line ``x - c``, ``q`` times as small at every step."""
+"""This formula adds a wobble to the line ``x - c`` at every step, each ``q`` times as small as the one before."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -16,17 +16,21 @@ from .helpers import (
 class RecursiveWobble1(Formula):
     """`RecursiveWobble1` is ``g_n(x - c)`` on ``[-3, 3]``, with ``g_n`` the recursion of `apply_wobble_steps`.
 
-    Step ``i`` replaces the line through 0 by ``w(s*u)/s``, with ``w(t) = t*(t - 1)*(t + 1)/(1 + t^2)`` and the scale
-    ``s = q^(i-1)``, which has the 3 roots ``-1/s``, 0 and ``1/s``.
+    Step ``i`` turns the value ``u`` of the step before, or ``x - c`` at the first step, into ``w(s*u)/s``, with
+    ``w(t) = t*(t - 1)*(t + 1)/(1 + t^2)`` and the scale ``s = q^(i-1)``. As a function of ``u``, ``w(s*u)/s`` has the 3
+    roots ``-1/s``, 0 and ``1/s``.
 
     - ``n`` is the number of steps, an integer of at least 1.
-    - ``q`` is the ratio between the scales of 2 steps in a row, at least 2. It decides which roots a step splits:
-      below 3.33 only the root at 0, above 4.24 every root.
+    - ``q`` is the ratio between the scales of 2 steps in a row, at least 2. It decides how many roots a step adds:
+      - Between its roots, the wobble of a step with scale ``s`` reaches a height of only ``0.3/s``. Below ``q = 3.33``,
+        that is less than the ``1/(q*s)`` at which the next step has its outer roots, so each step after the first adds
+        only 1 root on each side, outside the outermost root.
+      - Above ``q = 4.24``, each step splits every root into 3.
 
     ``c`` shifts x, so the center of the pattern, which is a root for every ``n``, lies at ``x = c``.
 
-    The first step's wobble has the roots -1, 0 and 1 for every ``q``, and the later steps move the outermost root to at
-    most about 1.73, so the interval ``[-3, 3]`` holds all roots.
+    The first step's wobble has the roots -1, 0 and 1 for every ``q``, and the later steps add roots up to about
+    1.73 from the center, so the interval ``[-3, 3]`` holds all roots.
     """
 
     number = (3, 3, 1, 1)
@@ -79,8 +83,8 @@ class RecursiveWobble1Presentation(FormulaPresentation, formula=RecursiveWobble1
     expression = r"(\fn{h}_{\param{n}} \circ \cdots \circ \fn{h}_1)(\x - \c)"
     interval = "[-3, 3]"
     summary = (
-        "A line that gets a wobble at every step, each smaller than the last, so that it has many roots, down to "
-        "spacings that a solver cannot resolve."
+        "A line that gets a wobble at every step, each smaller than the last, so that it has many roots, some of them "
+        "too close together for a solver to resolve."
     )
     notes = (
         r"Step $i$ applies $\fn{h}_i$. $\fn{w}$ has the roots $-1$, 0 and 1, and stays close to the line $\x$ away "
