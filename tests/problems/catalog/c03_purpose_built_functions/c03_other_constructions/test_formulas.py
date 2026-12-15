@@ -1,5 +1,9 @@
-"""The recursive wobbles (3.3.1) have the roots of their recursion, and cross 0 at each root as a simple root (recursive
-wobble 1) or like a cube root (recursive wobble 2)."""
+"""These tests cover these properties of the recursive and self-similar patterns (category 3.3.1):
+
+- the recursive wobbles have the roots of their recursion, and cross 0 at each root as a simple root (recursive wobble
+  1) or like a cube root (recursive wobble 2);
+- the log-periodic swings are the same curve at every scale, and change sign only at their root.
+"""
 
 import itertools
 import math
@@ -11,6 +15,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 _RECURSIVE_WOBBLE_1_NUMBER = (3, 3, 1, 1)
 _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
+_LOG_PERIODIC_SWINGS_NUMBER = (3, 3, 1, 3)
 
 
 def _roots_from_the_recursion(n: int, q: float) -> list[float]:
@@ -96,3 +101,31 @@ def test_recursive_wobble_crosses_0_with_its_power_at_every_root(formula_number,
         for side in (-1.0, 1.0):
             f_near, f_far = candidate.xc_fun(root + side * 1e-7, 0.0), candidate.xc_fun(root + side * 8e-7, 0.0)
             assert f_far / f_near == pytest.approx(8.0**power, rel=1e-3), root
+
+
+@pytest.mark.parametrize("amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
+def test_log_periodic_swings_are_the_same_curve_at_every_scale(amplitude, beta):
+    """Dividing the distance to the root by ``exp(2*pi/beta)`` divides the function by the same factor."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER).build_candidate((amplitude, beta))
+    factor = math.exp(2.0 * math.pi / beta)
+
+    # --- act / assert -----------------
+    for distance in (-0.9, -0.3, 0.05, 0.7):
+        value, value_one_swing_closer = candidate.xc_fun(distance, 0.0), candidate.xc_fun(distance / factor, 0.0)
+        assert value_one_swing_closer * factor == pytest.approx(value, rel=1e-10), distance
+
+
+@pytest.mark.parametrize("c", [0.0, 1e-3])
+def test_log_periodic_swings_change_sign_only_at_their_root(c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` at distances from the root
+    that span 14 decades."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER)
+    distances = np.geomspace(1e-14, 0.9, 60)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + float(distance), c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - float(distance), c) < 0.0 for distance in distances), candidate.id

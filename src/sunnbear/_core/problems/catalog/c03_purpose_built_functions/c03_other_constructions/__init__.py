@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_recursive_patterns
+from . import c01_recursive_and_self_similar_patterns
 
 
 class OtherConstructions(FormulaCategory):
@@ -11,6 +11,6 @@ class OtherConstructions(FormulaCategory):
     number = (3, 3)
     name = "Other constructions"
     description = (
-        "Functions that are defined by a mathematical construction, such as a recursion, and not designed to show a "
-        "specific behavior."
+        "Functions that are defined by a mathematical construction, such as a recursion or a self-similar curve, and "
+        "not designed to show a specific behavior."
     )
