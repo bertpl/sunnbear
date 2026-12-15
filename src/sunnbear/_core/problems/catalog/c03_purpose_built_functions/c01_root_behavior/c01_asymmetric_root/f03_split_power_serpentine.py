@@ -1,0 +1,182 @@
+"""This formula is the serpentine curve ``u/(1 + u^2)``, with ``u`` the split power of ``g = x - c``.
+
+The split power raises the 2 sides of the root to different powers.
+"""
+
+import math
+
+from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
+    SPLIT_POWER_LATEX,
+    split_power,
+)
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+
+# ``abs(u)`` is at most 10 to this power on the interval, so that ``u^2`` does not overflow. Where ``u^2`` overflows to
+# infinity, the computed f is exactly 0.
+_MAX_LOG10_ABS_U = 150.0
+
+
+class SplitPowerSerpentine(Formula):
+    """`SplitPowerSerpentine` is ``u/(1 + u^2)`` on ``[-b, b]``, with ``u`` the `split_power` of ``g = x - c``.
+
+    ``u`` is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it, plus a tiny linear term that
+    keeps f from being exactly 0 next to the root, as `split_power` explains. As in `SplitPowerLinear`:
+
+    - ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1: a positive departure gives a flat side of
+      the root, and a negative departure gives a steep side;
+    - ``q_neg`` lies above -1, so that both powers are positive, and below ``q_pos``, so that the larger power lies
+      right of the root.
+
+    Next to the root, f is nearly ``u``. The function has its minimum -1/2 at ``g = -1`` and its maximum 1/2 at
+    ``g = 1``. Beyond each extremum, f returns toward 0, and it does so faster when the power on that side of the
+    root is larger.
+
+    ``c`` shifts x, so the root lies at ``x = c``.
+    """
+
+    number = (3, 1, 1, 3)
+    name = "Split-power serpentine"
+    param_names = ("q_pos", "q_neg", "b")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float, b: float) -> float:
+        """Evaluate ``u/(1 + u^2)``, with ``u`` the split power of ``x - c``; ``b`` sets only the interval."""
+        u = split_power(x - c, q_pos, q_neg)
+        return u / (1.0 + u * u)
+
+    def interval_bounds(self, q_pos: float, q_neg: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[-b, b]``."""
+        return (-b, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: the root is flat on its right, and steep, straight or flat on its left.
+
+        - The power right of the root starts at about 3, because smaller powers give easier test problems, of which the
+          catalog holds many.
+        - ``b`` starts at 1, where for ``c = 0`` the extrema lie on the interval's bounds. A larger ``b`` makes f
+          non-monotonic on the interval, and spreads its values over more orders of magnitude.
+        """
+        q_pos_axis = ParamAxis("q_pos", 0.3, 1.4, 0.1, ParamNotation.POW10)
+        b_axis = ParamAxis("b", 0.0, 4.0, 0.2, ParamNotation.POW10)
+        return (
+            ParamSubsetGrid(
+                axes=(q_pos_axis, ParamAxis("q_neg", -1.0, -0.1, 0.1, ParamNotation.NEG_POW10), b_axis),
+                n_tuples=200,
+                summary=(
+                    r"Root flat on the right, steep on the left: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$, "
+                    r"$\param{q_neg}$ from $-10^{-1}$ to $-10^{-0.1}$, and $\param{b}$ from 1 to $10^4$. At "
+                    r"$\param{b} = 1$ and $\c = 0$, the extrema lie on the interval's bounds."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(q_pos_axis, ParamAxis("q_neg", 0.0, 0.0, 1.0), b_axis),
+                n_tuples=50,
+                summary=(
+                    r"Root flat on the right, straight on the left: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$ and "
+                    r"$\param{b}$ from 1 to $10^4$, at $\param{q_neg} = 0$."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(q_pos_axis, ParamAxis("q_neg", -1.0, 0.2, 0.2, ParamNotation.POW10), b_axis),
+                n_tuples=80,
+                summary=(
+                    r"Root flat on both sides: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$, $\param{q_neg}$ from "
+                    r"$10^{-1}$ to $10^{0.2}$, and $\param{b}$ from 1 to $10^4$."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, q_pos: float, q_neg: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if -1.0 < q_neg < q_pos and b > 0.0:
+            # While the root lies on the interval, ``abs(g)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the
+            # 2 powers, so this bounds ``abs(u)`` on both sides of the root.
+            return (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_U
+        else:
+            return False
+
+    test_cases = (
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=1.0, c=0.0, expected=0.5),  # the maximum
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=-1.0, c=0.0, expected=-0.5),  # minimum
+        FormulaTestCase.value(
+            params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=2.0, c=0.0, expected=4.0 / 17.0, rtol=1e-14
+        ),  # right: u = g^2
+        FormulaTestCase.value(
+            params={"q_pos": 1.0, "q_neg": -0.5, "b": 4.0}, x=-4.0, c=0.0, expected=-0.4, rtol=1e-14
+        ),  # left: u = -sqrt(-g)
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=1.5, c=0.5, expected=0.5),  # g = 1
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=0.5, c=0.5, expected=0.0),  # the root
+        # 0.5^2001 underflows to 0, so only the linear term is left
+        FormulaTestCase.value(
+            params={"q_pos": 2000.0, "q_neg": 0.0, "b": 0.5},
+            x=0.5,
+            c=0.0,
+            expected=0.5 * TINY_LINEAR_TERM_SLOPE,
+            rtol=1e-12,
+            atol=0.0,
+        ),
+        # far in the tail, f is about 1/u, and not 0
+        FormulaTestCase.value(
+            params={"q_pos": 29.0, "q_neg": 0.0, "b": 1e4}, x=1e4, c=0.0, expected=1e-120, rtol=1e-12, atol=0.0
+        ),
+        FormulaTestCase.invalid(params={"q_pos": 0.5, "q_neg": 0.5, "b": 1.0}),  # equal departures: no split
+        FormulaTestCase.invalid(params={"q_pos": 0.0, "q_neg": -1.0, "b": 1.0}),  # a power of 0 left of the root
+        FormulaTestCase.invalid(params={"q_pos": 1.0, "q_neg": 0.0, "b": 0.0}),  # an empty interval
+        FormulaTestCase.invalid(params={"q_pos": 39.0, "q_neg": 0.0, "b": 1e4}),  # abs(u) reaches 20000^40
+        FormulaTestCase.interval_bounds(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, expected=(-4.0, 4.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSerpentine):
+    """This class declares what a reader sees of `SplitPowerSerpentine`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "q_pos",
+            latex_symbol="q_{+}",
+            meaning=r"The departure from 1 of the power right of the root, where $\tmp{g}$ is positive.",
+        ),
+        ParamPresentation(
+            "q_neg",
+            latex_symbol="q_{-}",
+            meaning=r"The departure from 1 of the power left of the root, where $\tmp{g}$ is negative.",
+        ),
+        ParamPresentation("b", latex_symbol="b", meaning="The distance from 0 to each bound of the interval."),
+    )
+    definitions = (
+        (r"\tmp{g}", r"\x - \c"),
+        (r"\tmp{u}", SPLIT_POWER_LATEX),
+    )
+    expression = r"\frac{\tmp{u}}{1 + \tmp{u}^2}"
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "A root with a different power on each side, between a minimum and a maximum, beyond which the function "
+        "returns toward 0."
+    )
+    notes = (
+        r"As a function of $\tmp{u}$, the expression is the serpentine curve, which Newton named. $f$ has its "
+        r"minimum $-\frac{1}{2}$ at $\tmp{g} = -1$ and its maximum $\frac{1}{2}$ at $\tmp{g} = 1$, whatever the 2 "
+        r"powers.",
+        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its root, where a large "
+        r"power of $|\tmp{g}|$ underflows to 0.",
+        r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
+        r"$\param{q_neg} < \param{q_pos}$.",
+    )
+    param_conditions = (
+        r"$-1 < \param{q_neg} < \param{q_pos}$",
+        r"$\param{b} > 0$",
+        r"$(2 \, \param{b})^{1 + \param{q_pos}} \le 10^{150}$, so that $\tmp{u}^2$ stays finite on the interval",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

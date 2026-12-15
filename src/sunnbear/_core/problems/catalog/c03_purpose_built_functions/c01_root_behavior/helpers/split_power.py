@@ -4,6 +4,15 @@ import numba
 
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
+# This LaTeX shows `split_power`. A presentation that uses it defines ``\tmp{g}``, the argument `g`, and its formula
+# names the 2 departures ``q_pos`` and ``q_neg``.
+SPLIT_POWER_LATEX = (
+    r"\begin{cases} "
+    r"\tmp{g}^{1 + \param{q_pos}} & \text{if } \tmp{g} > 0 \\ "
+    r"-|\tmp{g}|^{1 + \param{q_neg}} & \text{otherwise} "
+    r"\end{cases} + 2^{-918} \, \tmp{g}"
+)
+
 
 # The formulas' `parametrized_fun` calls this function, so numba compiles it, and it stays a module-level function.
 @numba.njit
