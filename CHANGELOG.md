@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix `TestProblemInspection.describe_function_curve` raising an error for a narrow x-range
+
 ### Security
 
 ## 0.4.44 (2026-12-14)

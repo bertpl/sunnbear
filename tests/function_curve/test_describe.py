@@ -68,6 +68,25 @@ def test_describe_gives_1_finite_piece_over_the_described_x_range(cubic, x_start
     assert (description.a, description.b, description.c, description.breaks) == (-2.0, 2.0, 0.5, ())
 
 
+@pytest.mark.parametrize("narrowing_factor", [1e6, 1e9])
+def test_describe_accepts_a_narrow_described_x_range(cubic, narrowing_factor):
+    """A described x-range about `narrowing_factor` times narrower than the interval gives 1 finite piece, although the
+    rounding of its x-values makes some steps longer than the largest distance that `x_resolution` allows."""
+    # --- arrange ----------------------
+    x_start = 0.37
+    x_end = x_start + 4.0 / narrowing_factor
+    # `x_resolution` is a fraction of the width of the interval [-2, 2], which is 4, so this value makes the grid 1000
+    # steps, each as long as `x_resolution` allows.
+    x_resolution = (x_end - x_start) / 4.0 / 1000
+
+    # --- act --------------------------
+    description = describe_function_curve(cubic, c=0.5, x_start=x_start, x_end=x_end, x_resolution=x_resolution)
+
+    # --- assert -----------------------
+    (piece,) = description.pieces
+    assert (piece.x_start, piece.x_end) == (x_start, x_end)
+
+
 def test_describe_gives_the_same_result_on_every_call(cubic):
     """Repeated calls with the same arguments return equal descriptions."""
     # --- act / assert -----------------
