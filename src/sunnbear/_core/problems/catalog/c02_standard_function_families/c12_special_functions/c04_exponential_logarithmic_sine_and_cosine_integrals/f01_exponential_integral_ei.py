@@ -16,7 +16,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import exponential_integral_ei_difference
 
 # `EI_ZERO_TO_12_DIGITS` is the zero of Ei to 12 significant digits, the most that a parameter value may carry;
-# Ei(EI_ZERO_TO_12_DIGITS) is about -1.4e-12.
+# Ei(EI_ZERO_TO_12_DIGITS) is about -1.4e-12, so the root of the recipe of the zero lies about 3.7e-13 below the zero.
 EI_ZERO_TO_12_DIGITS = 0.372507410781
 # Above 700 and below -700, the interval would hold values of Ei close to overflowing or underflowing float64.
 _LARGEST_MAGNITUDE_OF_A_BOUND = 700.0
@@ -68,7 +68,8 @@ class ExponentialIntegralEi(Formula):
         """Return 5 recipes: the zero, crossings next to the singularity on both sides, where Ei grows, and on the tail.
 
         - The zero: ``r`` is `EI_ZERO_TO_12_DIGITS`, the lower bound from 0.32 down to 0.02 from the singularity, and
-          the upper bound up to where ``Ei`` is about 1e6; the empirical difficulty index (EDI) rises with ``d2``.
+          the upper bound up to where ``Ei`` is about 1e6; the empirical difficulty index (EDI) rises with ``d2``. As
+          ``r`` is rounded to 12 digits, the root lies about 3.7e-13 below the zero of ``Ei``.
         - Next to the singularity: ``r = 0.1`` and ``r = -0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the
           bound toward the singularity from 0.09 down to 0.01 from it.
         - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``; the EDI rises with
@@ -190,7 +191,10 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
         r"Next to the root, the formula integrates the derivative $\frac{e^t}{t}$ from $\param{r}$ to "
         r"$\param{r} + \tmp{u}$ as a power series in $\tmp{u}$, so that the formula keeps full precision there, also "
         r"where both values of $\operatorname{Ei}$ lie close to the limit 0.",
-        r"$\param{r} = 0.372507410781$ is the zero of $\operatorname{Ei}$ to 12 digits.",
+        r"In the recipe of the zero, $\param{r} = 0.372507410781$ is the zero of $\operatorname{Ei}$ rounded to 12 "
+        r"digits, the most digits that a parameter value carries. So the formula's root, $\x = \param{r} + \c$, is "
+        r"where $\operatorname{Ei}$ crosses the level $\operatorname{Ei}(\param{r}) \approx -1.4 \cdot 10^{-12}$, "
+        r"about $3.7 \cdot 10^{-13}$ below the zero of $\operatorname{Ei}$ itself.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
