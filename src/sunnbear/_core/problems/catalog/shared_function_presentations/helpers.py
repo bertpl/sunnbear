@@ -1,4 +1,4 @@
-"""This module holds the LaTeX that the KaTeX macros of several shared functions have in common."""
+"""This module holds the LaTeX common to the KaTeX macros of several shared functions."""
 
 
 def symbol_with_argument_latex(symbol: str) -> str:

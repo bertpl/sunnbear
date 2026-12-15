@@ -16,5 +16,5 @@ UNIFORM_NOISE_PRESENTATION = SharedFunctionPresentation(
         r"Noise that depends only on $\x$: the same $\x$ always gives the same value. Over different values of $\x$, "
         "the noise is distributed like independent uniform random draws."
     ),
-    note=r"$\uniformnoise{\x}$ is a pseudo-random value in $[0, 1)$ that is fixed for each $\x$, not a random draw.",
+    note=r"$\uniformnoise{\x}$ is not a random draw: every evaluation at the same $\x$ gives the same value.",
 )
