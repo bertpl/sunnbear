@@ -13,7 +13,11 @@ SPLIT_POWER_PRESENTATION = SharedFunctionPresentation(
     katex_macro=rf"{{#1}}^{{{value_per_sign_latex(negative='#2', positive='#3')}}}",
     definition=r"\begin{cases} {#1}^{#3} & \text{if } #1 > 0 \\ -|#1|^{#2} & \text{otherwise} \end{cases}",
     summary=(
-        r"A function that raises a negative $\x$ to the power $p_{-}$ and a positive $\x$ to the power $p_{+}$, in a "
+        r"A function that raises a positive $\x$ to the power $p_{+}$ and a negative $\x$ to the power $p_{-}$, in a "
         "sign-preserving way."
+    ),
+    note=(
+        r"$\splitpower{\x}{p_{-}}{p_{+}}$ raises a positive $\x$ to the power $p_{+}$ and a negative $\x$ to the power "
+        "$p_{-}$, in a sign-preserving way."
     ),
 )
