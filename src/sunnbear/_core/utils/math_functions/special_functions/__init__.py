@@ -1,8 +1,11 @@
 """This package holds special functions, 1 module per kind of function.
 
 - `bessel`: the Bessel functions of orders 0 and 1;
+- `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
+  the sum to a float64, and the difference of 2 of its values;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
-- `gamma`: the gamma function, and the difference of 2 of its values;
+- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
+  the digamma function;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
@@ -16,6 +19,7 @@ These modules serve the modules above:
 """
 
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
+from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
 from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
 from .gamma import gamma_function, gamma_function_difference
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
@@ -27,6 +31,9 @@ __all__ = [
     "bessel_i0_scaled",
     "bessel_j0",
     "bessel_j1",
+    "bessel_jv",
+    "bessel_jv_difference",
+    "bessel_jv_of_sum",
     "bessel_y0",
     "bessel_y1",
     "exponential_integral_ei",
