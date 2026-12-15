@@ -52,8 +52,7 @@ class Chirp(Formula):
     bisection's 40 halvings of the interval resolve, and without the term f would be exactly 0 on it. With the term, f
     is exactly 0 only within about 5e-48 of 0, where the term underflows too.
 
-    The chirp has no level, so it adds the term with a fixed slope, not as a parameter, anchored at its root 0, as the
-    category's rule for exact zeros of f says.
+    The term is anchored at the chirp's root 0, as the category's rule for exact zeros of f says.
     """
 
     number = (2, 8, 7)
