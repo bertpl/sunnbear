@@ -13,10 +13,13 @@ from sunnbear._core.utils.even_grid import evaluate_on_even_grid
 from .curve_break import FunctionCurveBreak
 from .curve_piece import FiniteFunctionCurvePiece, FunctionCurvePiece, NonFiniteFunctionCurvePiece
 
-# The steps of an even grid of n intervals differ from ``(b - a) / n`` by rounding, so a step that should equal the
-# largest allowed distance between 2 points can exceed it by a few units in the last place; the check of that distance
-# allows a relative margin of this size.
+# Rounding can make a step of an even grid slightly longer than the largest allowed distance between 2 points. The check
+# of that distance allows 2 margins, because the rounding has 2 sources:
+# - the computation of the step, whose error is relative to the step;
+# - the rounding of each x-value to a float, whose error depends on the size of x and not on the step, so it exceeds any
+#   relative margin once the described x-range is narrow enough.
 _STEP_ROUNDING_REL_TOL = 1e-9
+_X_ROUNDING_FLOAT_SPACINGS = 4  # in spacings between neighboring floats at the largest absolute x of the x-range
 
 
 # ==================================================================================================
@@ -143,9 +146,11 @@ class FunctionCurveDescription(BaseModel):
     def _max_step(self) -> float:
         """Return the largest distance in x between 2 consecutive points of a finite piece.
 
-        The distance includes the margin `_STEP_ROUNDING_REL_TOL` for rounding.
+        The distance includes the margins `_STEP_ROUNDING_REL_TOL` and `_X_ROUNDING_FLOAT_SPACINGS` for rounding.
         """
-        return self.x_resolution * (self.b - self.a) * (1.0 + _STEP_ROUNDING_REL_TOL)
+        max_step_without_x_rounding = self.x_resolution * (self.b - self.a) * (1.0 + _STEP_ROUNDING_REL_TOL)
+        float_spacing = float(np.spacing(max(abs(self.x_start), abs(self.x_end))))
+        return max_step_without_x_rounding + _X_ROUNDING_FLOAT_SPACINGS * float_spacing
 
     def _find_roots_in_piece(self, piece: FiniteFunctionCurvePiece) -> list[float]:
         """Return the x-values of the roots in the finite piece `piece`, in ascending order, by the rules of `roots`."""
