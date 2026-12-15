@@ -9,24 +9,27 @@ from tests.problems.helpers.presentations import build_shared_function_presentat
 # ==================================================================================================
 #  SharedFunctionPresentation
 # ==================================================================================================
-def test_display_defines_the_function_with_the_symbols_of_its_arguments():
+@pytest.mark.parametrize(
+    "declarations, expected",
+    [
+        pytest.param(
+            {
+                "command": r"\scaled",
+                "argument_symbols": (r"\x", "s_{+}"),
+                "katex_macro": "[#1]_{#2}",
+                "definition": r"#2 \, #1 + |#1|",
+            },
+            r"\scaled{\x}{s_{+}} = s_{+} \, \x + |\x|",
+            id="each_argument",
+        ),
+        pytest.param(
+            {"definition": r"\text{a fixed value}"}, r"\doubled{\x} = \text{a fixed value}", id="definition_in_words"
+        ),
+    ],
+)
+def test_display_defines_the_function_with_the_symbols_of_its_arguments(declarations, expected):
     """The display is an equation: the command with the arguments' symbols, and the definition with those symbols."""
-    # --- arrange ----------------------
-    presentation = build_shared_function_presentation(
-        command=r"\scaled", argument_symbols=(r"\x", "s_{+}"), katex_macro="[#1]_{#2}", definition=r"#2 \, #1 + |#1|"
-    )
-
-    # --- act / assert -----------------
-    assert presentation.display == r"\scaled{\x}{s_{+}} = s_{+} \, \x + |\x|"
-
-
-def test_a_definition_may_leave_out_an_argument():
-    """A definition in words names no argument."""
-    # --- arrange / act ----------------
-    presentation = build_shared_function_presentation(definition=r"\text{a fixed value}")
-
-    # --- assert -----------------------
-    assert presentation.display.endswith(r" = \text{a fixed value}")
+    assert build_shared_function_presentation(**declarations).display == expected
 
 
 @pytest.mark.parametrize(

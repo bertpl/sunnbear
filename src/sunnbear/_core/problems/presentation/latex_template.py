@@ -198,12 +198,13 @@ class LatexTemplate:
         opening_brace = self._OPENING_BRACE.match(self.text, start)
         if opening_brace is None:
             return None
-        depth = 1
-        for brace in self._BRACE.finditer(self.text, opening_brace.end()):
-            if brace[0] == "{":
-                depth += 1
-            elif brace[0] == "}":
-                depth -= 1
-            if depth == 0:
-                return brace.end()
-        return None
+        else:
+            depth = 1
+            for brace in self._BRACE.finditer(self.text, opening_brace.end()):
+                if brace[0] == "{":
+                    depth += 1
+                elif brace[0] == "}":
+                    depth -= 1
+                if depth == 0:
+                    return brace.end()
+            return None

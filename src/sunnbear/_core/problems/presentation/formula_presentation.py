@@ -132,7 +132,7 @@ class FormulaPresentation:
                   its definition, or defined and never used;
                 - a text names a parameter that the formula does not declare, or a parameter appears in none of the
                   definitions, the expression and the interval;
-                - a text gives a shared function's command another number of arguments than the function has;
+                - a text gives a shared function's command more or fewer arguments than the function has;
                 - `effect_of_c` names a parameter that the formula does not declare
                   (`EffectOfC.validate_against_param_names`);
                 - the formula already has a presentation.
@@ -225,8 +225,10 @@ class FormulaPresentation:
         functions follow the order of `shared_functions`.
         """
         own_notes = (self.render_text_with_symbols(note) for note in self.notes)
-        shared_notes = (function.note for function in self.shared_functions if function.note is not None)
-        return (*own_notes, *shared_notes)
+        shared_function_notes = (
+            presentation.note for presentation in self.shared_functions if presentation.note is not None
+        )
+        return (*own_notes, *shared_function_notes)
 
     @property
     def rendered_param_conditions(self) -> tuple[str, ...]:
@@ -237,8 +239,8 @@ class FormulaPresentation:
     def shared_functions(self) -> tuple[SharedFunctionPresentation, ...]:
         """Return the shared functions that the formula's math uses, in the order of their first use.
 
-        The math is the definitions, the expression and the interval. A shared function that only a text for a reader
-        names does not count, because such a text may say that the formula does not use it.
+        The math is the definitions, the expression and the interval. A shared function whose command appears only in a
+        text for a reader does not count, because such a text may say that the formula does not use that function.
         """
         presentations_by_command = {
             command: SharedFunctionPresentationRegistry.presentation_of(command)
@@ -375,17 +377,16 @@ class FormulaPresentation:
     def _validate_shared_function_arguments(cls) -> None:
         """Check that each shared function's command has as many arguments as the function, in every text.
 
-        KaTeX would not report a surplus argument: it shows the argument after the function. It takes the characters
-        that follow the command for a missing one.
+        KaTeX reports neither error: KaTeX shows a surplus argument after the function, and takes the characters that
+        follow the command for a missing one.
 
         Raises:
-            ValueError: If a command has another number of arguments in braces.
+            ValueError: If a command has more or fewer arguments in braces than its function.
         """
         for text in (*cls._math_texts(), *cls.texts_for_a_reader()):
             for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
-                shared_function = SharedFunctionPresentationRegistry.presentation_of(command)
-                if shared_function is not None and n_arguments != len(shared_function.argument_symbols):
-                    raise ValueError(
-                        f"{cls.__name__}: {command} takes {len(shared_function.argument_symbols)} arguments in braces, "
-                        f"but has {n_arguments} in {text!r}."
+                shared_function_presentation = SharedFunctionPresentationRegistry.presentation_of(command)
+                if shared_function_presentation is not None:
+                    shared_function_presentation.validate_argument_count(
+                        n_arguments, text=text, owner_name=cls.__name__
                     )

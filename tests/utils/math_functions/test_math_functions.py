@@ -60,7 +60,7 @@ def test_sign_of_nan_is_nan():
 @pytest.mark.parametrize("x, expected", [(0.5, 1.5), (-0.5, -1.0), (0.0, 0.0)])
 def test_split_slope_bends_at_0(x, expected):
     """The split slope has its 1st slope for a negative argument, its 2nd for a positive one, and is 0 at 0."""
-    assert split_slope(x, 2.0, 3.0) == expected
+    assert split_slope(x, slope_neg=2.0, slope_pos=3.0) == expected
 
 
 @pytest.mark.parametrize(

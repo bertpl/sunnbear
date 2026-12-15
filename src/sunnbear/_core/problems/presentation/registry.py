@@ -52,8 +52,8 @@ class FormulaPresentationRegistry:
 class SharedFunctionPresentationRegistry:
     """`SharedFunctionPresentationRegistry` finds the presentation of a shared function by its LaTeX command.
 
-    A `FormulaPresentation` looks up the commands of its texts when its class is defined, so a shared function is
-    registered before the modules of the formulas that use it are imported.
+    A `FormulaPresentation` looks up the commands of its texts when its class is defined, so a shared function
+    must be registered before the modules of the formulas that use it are imported.
     """
 
     _presentations_by_command: ClassVar[dict[str, SharedFunctionPresentation]] = {}

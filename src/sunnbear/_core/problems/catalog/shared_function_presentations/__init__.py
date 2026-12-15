@@ -6,15 +6,16 @@ LaTeX command. Importing this package registers each of them with `SharedFunctio
 
 The declarations follow 2 conventions:
 
-- **the argument of a function is ``\x``** in its symbols, summary and note, as in the definitions that the formulas
-  give themselves. A temporary variable such as ``\tmp{u}`` would clash with the formulas' own.
-- **the value of the negative side comes before that of the positive side** in a function with 1 value per sign of its
-  argument, in its command as in its code.
+- **the 1st argument of a function is ``\x``** in its `argument_symbols`, `summary` and `note`, as in the formulas' own
+  definitions. A temporary variable such as ``\tmp{u}`` would clash with the formulas' own temporary variables;
+- **the value for a negative argument comes before the value for a positive argument** in a function that takes 1 value
+  per sign of its argument, such as the 2 slopes of `split_slope`: in its command's arguments as in its code's
+  parameters.
 """
 
 from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
 
-from .split_slope import SPLIT_SLOPE
+from .split_slope import SPLIT_SLOPE_PRESENTATION
 
-for _presentation in (SPLIT_SLOPE,):
+for _presentation in (SPLIT_SLOPE_PRESENTATION,):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)

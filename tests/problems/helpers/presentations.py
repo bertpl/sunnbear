@@ -46,9 +46,9 @@ def presentation_of_shipped_formula(formula: Formula) -> FormulaPresentation:
 
 
 def build_shared_function_presentation(**declarations: object) -> SharedFunctionPresentation:
-    r"""Return the presentation of a shared function of 1 argument, which the caller registers if a test needs it.
+    r"""Return a shared function's presentation, which the caller registers if a test needs it.
 
-    A declaration that the test leaves out gets the one of the function ``2*x``, with the command ``\doubled``.
+    Each declaration that the test does not pass is that of the function ``2*x``, with the command ``\doubled``.
 
     Args:
         **declarations: The attributes of the presentation that the test sets.

@@ -5,7 +5,7 @@ from sunnbear._core.utils.math_functions import split_slope
 
 from .helpers import value_per_sign_latex
 
-SPLIT_SLOPE = SharedFunctionPresentation(
+SPLIT_SLOPE_PRESENTATION = SharedFunctionPresentation(
     name="Split slope",
     function=split_slope,
     command=r"\splitslope",

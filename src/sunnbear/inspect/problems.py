@@ -1,6 +1,7 @@
-"""This module re-exports the classes that give what a reader sees of a formula and of a test problem.
+"""This module re-exports the classes that give what a reader sees of a formula, a test problem or a shared function.
 
-A caller builds an inspection from a formula or a test problem, as in ``FormulaInspection(formula)``:
+A caller builds an inspection from a formula, a test problem or a shared function's presentation, as in
+``FormulaInspection(formula)``:
 
 - `FormulaInspection` gives, of a formula:
   - its category and its publication;
@@ -18,7 +19,7 @@ A caller builds an inspection from a formula or a test problem, as in ``FormulaI
   - the formulas whose math uses it.
 
   ``SharedFunctionInspection.of_all_shared_functions()`` returns the inspection of every shared function. A consumer
-  that renders the formulas' LaTeX defines their KaTeX macros, because the LaTeX keeps the commands.
+  that renders the formulas' LaTeX defines the shared functions' KaTeX macros, because the LaTeX keeps their commands.
 
 A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
 every shipped formula has one. A `CandidateTestProblem` has no c-range, so it has no inspection of its own:

@@ -7,16 +7,20 @@ The tests of category 1's rule for the size of the shift live with the survey of
 `test_formula_moves_its_curve_by_its_declared_shifts` checks the declared shifts of category 1's formulas as well.
 """
 
+import importlib
 import inspect
+import pkgutil
 
 import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
+from sunnbear._core.problems.catalog import shared_function_presentations
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
 from sunnbear._core.problems.presentation import (
     FormulaPresentationRegistry,
     OtherEffectOfC,
+    SharedFunctionPresentation,
     SharedFunctionPresentationRegistry,
     ShiftsXOrY,
 )
@@ -184,40 +188,65 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
 # ==================================================================================================
 #  Shared functions
 # ==================================================================================================
+def test_every_declared_shared_function_is_registered():
+    """Each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares is registered."""
+    # --- arrange ----------------------
+    modules = [
+        importlib.import_module(f"{shared_function_presentations.__name__}.{module_info.name}")
+        for module_info in pkgutil.iter_modules(shared_function_presentations.__path__)
+    ]
+
+    # --- act --------------------------
+    declared_commands = {
+        value.command
+        for module in modules
+        for value in vars(module).values()
+        if isinstance(value, SharedFunctionPresentation)
+    }
+
+    # --- assert -----------------------
+    assert declared_commands
+    assert declared_commands == {
+        presentation.command for presentation in SharedFunctionPresentationRegistry.presentations()
+    }
+
+
 def test_formulas_show_each_shared_function_that_their_code_calls():
     """A formula of category 2 or 3 whose code calls a shared function also shows that function's command.
 
-    A published formula may follow the notation of its source.
+    Category 1 is left out, because a published formula may follow the notation of its source.
     """
     # --- act --------------------------
-    violations = [
-        (formula.label, shared_function.command)
-        for formula in _SHIPPED_FORMULAS
-        if formula.number[0] != 1
-        for shared_function in SharedFunctionPresentationRegistry.presentations()
-        if shared_function.function.__name__ in type(formula).parametrized_fun.__code__.co_names
-        and shared_function not in presentation_of_shipped_formula(formula).shared_functions
-    ]
+    violations = []
+    for formula in _SHIPPED_FORMULAS:
+        if formula.number[0] != 1:
+            called_names = type(formula).parametrized_fun.__code__.co_names
+            shown_functions = presentation_of_shipped_formula(formula).shared_functions
+            for presentation in SharedFunctionPresentationRegistry.presentations():
+                if presentation.function.__name__ in called_names and presentation not in shown_functions:
+                    violations.append((formula.label, presentation.command))
 
     # --- assert -----------------------
     assert violations == []
 
 
 @pytest.mark.parametrize(
-    "shared_function", SharedFunctionPresentationRegistry.presentations(), ids=lambda function: function.name
+    "shared_function_presentation",
+    SharedFunctionPresentationRegistry.presentations(),
+    ids=lambda presentation: presentation.name,
 )
-def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shared_function):
+def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shared_function_presentation):
     """A shared function's command takes as many arguments as its code, and at least 2 formulas use it."""
     # --- act --------------------------
-    parameters = inspect.signature(shared_function.function).parameters
+    parameters = inspect.signature(shared_function_presentation.function).parameters
     formulas = [
         formula
         for formula in _SHIPPED_FORMULAS
-        if shared_function in presentation_of_shipped_formula(formula).shared_functions
+        if shared_function_presentation in presentation_of_shipped_formula(formula).shared_functions
     ]
 
     # --- assert -----------------------
-    assert len(shared_function.argument_symbols) == len(parameters)
+    assert len(shared_function_presentation.argument_symbols) == len(parameters)
     assert len(formulas) >= 2
 
 

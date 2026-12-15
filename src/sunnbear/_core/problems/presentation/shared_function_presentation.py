@@ -14,8 +14,8 @@ class SharedFunctionPresentation:
     r"""`SharedFunctionPresentation` declares what a reader sees of 1 function that the code of several formulas calls.
 
     A formula's LaTeX writes the function as its command, followed by each argument in braces, as in
-    ``\splitslope{\tmp{g}}{1}{1 + \param{w}}``. The command stays in the LaTeX that `FormulaPresentation` hands out, and
-    a consumer defines it as the KaTeX macro `katex_macro`, so that the function looks the same in every formula.
+    ``\splitslope{\tmp{g}}{1}{1 + \param{w}}``. The command stays in the LaTeX that `FormulaPresentation` returns, and a
+    consumer defines it as the KaTeX macro `katex_macro`, so that the function looks the same in every formula.
 
     In `katex_macro` and `definition`, ``#1``, ``#2``, … stand for the function's arguments, as in KaTeX's ``macros``
     option.
@@ -31,7 +31,7 @@ class SharedFunctionPresentation:
         summary: What the function does, as a text for a reader, whose math names the arguments by their symbols.
         note: Why a formula uses the function, as a text for a reader, or None (default) where the summary says enough.
             `FormulaPresentation.rendered_notes` adds the note to the notes of every formula whose math uses the
-            function, so the note holds for each of those formulas. It does not repeat the definition.
+            function, so the note must hold for each of those formulas. The note does not repeat the definition.
     """
 
     name: str
@@ -53,7 +53,8 @@ class SharedFunctionPresentation:
             ValueError: If any of these holds:
 
                 - `command` is not a backslash followed by letters;
-                - `katex_macro` does not name each argument, from which KaTeX takes the macro's number of arguments;
+                - `katex_macro` does not name each argument: KaTeX counts the macro's arguments from those that it
+                  names;
                 - `katex_macro` or `definition` names an argument that the function does not have.
         """
         if re.fullmatch(r"\\[A-Za-z]+", self.command) is None:
@@ -74,9 +75,26 @@ class SharedFunctionPresentation:
     def display(self) -> str:
         """Return the equation that defines the function, in LaTeX, with each argument's symbol.
 
-        The left side is the function's command, so it shows the function's notation once a consumer defines the
-        KaTeX macro.
+        The left side is the function's command, so the left side shows the function's notation once a
+        consumer defines the KaTeX macro.
         """
         left_side = self.command + "".join(f"{{{symbol}}}" for symbol in self.argument_symbols)
         right_side = self._ARGUMENT.sub(lambda match: self.argument_symbols[int(match[1]) - 1], self.definition)
         return f"{left_side} = {right_side}"
+
+    def validate_argument_count(self, n_arguments: int, *, text: str, owner_name: str) -> None:
+        """Check that a text gives the command as many arguments in braces as the function has.
+
+        Args:
+            n_arguments: The number of arguments in braces that follow the command in the text.
+            text: The text, which the error message quotes.
+            owner_name: The name of the class that declares the text, with which the error message starts.
+
+        Raises:
+            ValueError: If the command has more or fewer arguments than the function.
+        """
+        if n_arguments != len(self.argument_symbols):
+            raise ValueError(
+                f"{owner_name}: {self.command} takes {len(self.argument_symbols)} arguments in braces, but has "
+                f"{n_arguments} in {text!r}."
+            )

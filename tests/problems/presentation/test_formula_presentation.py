@@ -302,7 +302,8 @@ def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condit
 # ==================================================================================================
 def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_notes(line_cls):
     """A presentation lists each shared function of its math once, in the order of first use, and adds each one's note
-    after the formula's own notes. A shared function that only a text for a reader names is not listed."""
+    after the formula's own notes. A shared function whose command appears only in a text for a
+    reader is not listed."""
     # --- arrange ----------------------
     halved, doubled, unused = (
         build_shared_function_presentation(command=rf"\{name}", note=note)
@@ -339,7 +340,7 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
     ],
 )
 def test_a_shared_function_takes_each_of_its_arguments(line_cls, texts):
-    """A text that gives a shared function's command another number of arguments than the function has is rejected."""
+    """A text that gives a shared function's command more or fewer arguments than the function has is rejected."""
     # --- arrange ----------------------
     SharedFunctionPresentationRegistry.register_presentation(build_shared_function_presentation())
 

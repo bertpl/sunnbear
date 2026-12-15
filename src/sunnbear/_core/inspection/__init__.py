@@ -1,4 +1,4 @@
-"""This package gathers what a reader sees of a formula and of a test problem into 1 access path.
+"""This package gathers what a reader sees of formulas, test problems and shared functions into 1 access path.
 
 - `FormulaInspection` is built from a formula;
 - `TestProblemInspection` is built from a calibrated test problem;
