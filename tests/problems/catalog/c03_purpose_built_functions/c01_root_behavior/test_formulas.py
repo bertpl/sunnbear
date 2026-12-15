@@ -1,8 +1,8 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
-- the linear term of `split_power`, which keeps `SplitPowerLinear` and `SplitPowerSerpentine` nonzero next to their
-  roots, and the same term of `SignedPowerTanh`;
+- the linear term that keeps `SplitPowerLinear`, `SplitPowerSerpentine` and `SignedPowerTanh` nonzero next to their
+  roots;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
 - the jump of `OneSidedDiscontinuity`: ``c`` moves it, and the function takes no value 0 next to it.
@@ -13,9 +13,7 @@ import math
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import split_power
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 
 
 # ==================================================================================================
@@ -33,27 +31,6 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
         [w] = candidate.id.param_values
         rise_right, rise_left = candidate.xc_fun(c + h, c), -candidate.xc_fun(c - h, c)
         assert rise_right / rise_left == pytest.approx(1.0 + w, rel=1e-12), candidate.id
-
-
-@pytest.mark.parametrize(
-    "g, q_pos, q_neg, expected",
-    [
-        (0.5, 1.0, 0.0, 0.25),  # g^2 on the positive side
-        (-0.25, 1.0, -0.5, -0.5),  # -sqrt(abs(g)) on the negative side
-        (0.0, 1.0, 0.0, 0.0),  # the root
-        # 0.5^2001 underflows to 0, so only the linear term is left
-        (0.5, 2000.0, 0.0, 0.5 * TINY_LINEAR_TERM_SLOPE),
-        (-0.5, 1.0, 2000.0, -0.5 * TINY_LINEAR_TERM_SLOPE),
-    ],
-)
-def test_split_power_raises_each_side_to_its_power_plus_a_tiny_linear_term(g, q_pos, q_neg, expected):
-    """`split_power` is ``g^(1 + q_pos)`` for a positive ``g`` and ``-abs(g)^(1 + q_neg)`` otherwise, and only the
-    linear term where the power underflows."""
-    # --- act --------------------------
-    value = split_power(g, q_pos, q_neg)
-
-    # --- assert -----------------------
-    assert value == pytest.approx(expected, rel=1e-12, abs=0.0)
 
 
 @pytest.mark.parametrize(

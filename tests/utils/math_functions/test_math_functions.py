@@ -31,9 +31,11 @@ from sunnbear._core.utils.math_functions import (
     normal_noise,
     real_root,
     sign,
+    signed_power,
     softplus,
     softplus_difference,
     special_functions,
+    split_power,
     split_slope,
     uniform_noise,
 )
@@ -55,6 +57,18 @@ def test_sign(value, expected):
 def test_sign_of_nan_is_nan():
     """`sign` returns NaN for NaN."""
     assert math.isnan(sign(math.nan))
+
+
+@pytest.mark.parametrize("x, p, expected", [(2.0, 3.0, 8.0), (-2.0, 2.0, -4.0), (-0.25, 0.5, -0.5), (0.0, 2.0, 0.0)])
+def test_signed_power_keeps_the_sign(x, p, expected):
+    """The signed power is the power of ``abs(x)`` with the sign of ``x``, also for a power that is not an integer."""
+    assert signed_power(x, p) == expected
+
+
+@pytest.mark.parametrize("x, expected", [(0.5, 0.125), (-0.25, -0.5), (0.0, 0.0)])
+def test_split_power_has_1_power_per_side(x, expected):
+    """The split power has its 1st power, 1/2, for a negative argument and its 2nd, 3, for a positive one."""
+    assert split_power(x, p_neg=0.5, p_pos=3.0) == expected
 
 
 @pytest.mark.parametrize("x, expected", [(0.5, 1.5), (-0.5, -1.0), (0.0, 0.0)])

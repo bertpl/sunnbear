@@ -190,6 +190,8 @@ from .elementary_functions import (
     log1p_minus_argument,
     real_root,
     sign,
+    signed_power,
+    split_power,
     split_slope,
 )
 from .noise import normal_noise, uniform_noise
@@ -375,6 +377,7 @@ __all__ = [
     "riemann_zeta",
     "riemann_zeta_difference",
     "sign",
+    "signed_power",
     "sinc",
     "sinc_difference",
     "skew_normal_cdf",
@@ -387,6 +390,7 @@ __all__ = [
     "skew_normal_log_normalized_density",
     "softplus",
     "softplus_difference",
+    "split_power",
     "split_slope",
     "students_t_cdf",
     "students_t_cdf_complement",

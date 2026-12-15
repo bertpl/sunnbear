@@ -1,9 +1,5 @@
-"""This formula is the split power of ``g = x - c/(2 + q_pos)``: a different power on each side of its root."""
+"""This formula is the split power of ``g = x - c/(2 + q_pos)``, plus a tiny linear term."""
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
-    SPLIT_POWER_LATEX,
-    split_power,
-)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -14,19 +10,23 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import split_power
 
 
 class SplitPowerLinear(Formula):
-    """`SplitPowerLinear` is `split_power` of ``g = x - c/(2 + q_pos)``, on ``[-1, 1]``.
+    """`SplitPowerLinear` is the `split_power` of ``g = x - c/(2 + q_pos)`` plus a tiny linear term, on ``[-1, 1]``.
 
-    The function is ``g^(1 + q_pos)`` right of its root and ``-abs(g)^(1 + q_neg)`` left of it, plus a tiny linear term
-    that `split_power` explains. ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1:
+    The split power is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it. ``q_pos`` and
+    ``q_neg`` are the departures of the 2 powers from 1:
 
     - a positive departure gives a flat side of the root;
     - a negative departure gives a steep side, with an infinite slope at the root.
 
     ``q_neg`` lies above -1, so that both powers are positive, and below ``q_pos``, so that the larger power lies right
     of the root.
+
+    The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its root, where a large
+    power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
 
     ``c`` shifts x, so the root lies at ``x = c/(2 + q_pos)``.
 
@@ -41,8 +41,9 @@ class SplitPowerLinear(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float) -> float:
-        """Evaluate the split power of ``g = x - c/(2 + q_pos)``."""
-        return split_power(x - c / (2.0 + q_pos), q_pos, q_neg)
+        """Evaluate the split power of ``g = x - c/(2 + q_pos)``, plus the linear term."""
+        g = x - c / (2.0 + q_pos)
+        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
 
     def interval_bounds(self, q_pos: float, q_neg: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -146,7 +147,7 @@ class SplitPowerLinearPresentation(FormulaPresentation, formula=SplitPowerLinear
         ),
     )
     definitions = ((r"\tmp{g}", r"\x - \frac{\c}{2 + \param{q_pos}}"),)
-    expression = SPLIT_POWER_LATEX
+    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"
     interval = "[-1, 1]"
     summary = (
         "A root with a different power on each side, so that each side can be flat, steep or nearly straight on its "

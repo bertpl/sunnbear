@@ -12,6 +12,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import signed_power
 
 # ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
 _HIGHEST_LOG10_OF_ABS_G_TO_THE_P = 300.0
@@ -41,7 +42,7 @@ class SignedPowerTanh(Formula):
     def parametrized_fun(x: float, c: float, p: float, b: float) -> float:
         """Evaluate the tanh of the signed power of ``x - c``, plus the linear term; ``b`` only sets the interval."""
         g = x - c
-        return math.copysign(math.tanh(abs(g) ** p), g) + TINY_LINEAR_TERM_SLOPE * g
+        return math.tanh(signed_power(g, p)) + TINY_LINEAR_TERM_SLOPE * g
 
     def interval_bounds(self, p: float, b: float) -> tuple[float, float]:
         """Return the interval ``[-b, b]``."""
@@ -120,7 +121,7 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
         ParamPresentation("b", latex_symbol="b"),
     )
     definitions = ((r"\tmp{g}", r"\x - \c"),)
-    expression = r"\tanh\left(\operatorname{sgn}(\tmp{g}) \, |\tmp{g}|^{\param{p}}\right) + 2^{-918} \, \tmp{g}"
+    expression = r"\tanh\left(\signedpower{\tmp{g}}{\param{p}}\right) + 2^{-918} \, \tmp{g}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The hyperbolic tangent of a signed power: the curve rises between 2 flat ends, and has a flat root in the "

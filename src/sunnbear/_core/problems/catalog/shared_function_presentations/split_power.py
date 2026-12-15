@@ -1,0 +1,16 @@
+"""This module declares what a reader sees of `split_power`."""
+
+from sunnbear._core.problems.presentation import SharedFunctionPresentation
+from sunnbear._core.utils.math_functions import split_power
+
+from .helpers import value_per_sign_latex
+
+SPLIT_POWER_PRESENTATION = SharedFunctionPresentation(
+    name="Split power",
+    function=split_power,
+    command=r"\splitpower",
+    argument_symbols=(r"\x", "p_{-}", "p_{+}"),
+    katex_macro=rf"{{#1}}^{{{value_per_sign_latex(negative='#2', positive='#3')}}}",
+    definition=r"\begin{cases} -|#1|^{#2} & \text{if } #1 \le 0 \\ {#1}^{#3} & \text{otherwise} \end{cases}",
+    summary=r"A signed power whose power is $p_{-}$ for a negative $\x$ and $p_{+}$ for a positive one.",
+)

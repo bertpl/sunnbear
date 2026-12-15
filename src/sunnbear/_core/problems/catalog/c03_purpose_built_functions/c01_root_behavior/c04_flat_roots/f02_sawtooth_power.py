@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import signed_power
 
 # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so f does not overflow at a power up to this value.
 _HIGHEST_POWER = 500.0
@@ -49,7 +50,7 @@ class SawtoothPower(Formula):
     def parametrized_fun(x: float, c: float, n: float, p: float) -> float:
         """Evaluate the signed power of the sawtooth ``h``, plus the linear term."""
         h = x + (n * x - math.floor(n * x + 0.5)) - c
-        return math.copysign(abs(h) ** p, h) + TINY_LINEAR_TERM_SLOPE * h
+        return signed_power(h, p) + TINY_LINEAR_TERM_SLOPE * h
 
     def interval_bounds(self, n: float, p: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -131,7 +132,7 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
             r"\x + \param{n} \x - \left\lfloor \param{n} \x + \frac{1}{2} \right\rfloor - \c",
         ),
     )
-    expression = r"\operatorname{sgn}(\tmp{h}) \, |\tmp{h}|^{\param{p}} + 2^{-918} \, \tmp{h}"
+    expression = r"\signedpower{\tmp{h}}{\param{p}} + 2^{-918} \, \tmp{h}"
     interval = "[-1, 1]"
     summary = (
         "The sum of a sawtooth and a rising line, raised to a power with its sign kept: a flat root on each of the "

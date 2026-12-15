@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import signed_power
 
 # `LOG_LARGEST_PHASE` is the logarithm of 1.7e308, the largest phase ``abs(u)^(-beta)`` that the formula evaluates. It
 # lies just below the largest float64 value, about 1.8e308, so that the rounding of ``-beta*log(abs(u))`` never lets
@@ -71,7 +72,7 @@ class Chirp(Formula):
         elif -beta * math.log(abs_u) >= LOG_LARGEST_PHASE:
             return TINY_LINEAR_TERM_SLOPE * u
         else:
-            return math.copysign(abs_u**alpha, u) * math.sin(abs_u ** (-beta)) + TINY_LINEAR_TERM_SLOPE * u
+            return signed_power(u, alpha) * math.sin(abs_u ** (-beta)) + TINY_LINEAR_TERM_SLOPE * u
 
     def interval_bounds(self, alpha: float, beta: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -170,7 +171,7 @@ class ChirpPresentation(FormulaPresentation, formula=Chirp):
     expression = (
         r"\begin{cases} "
         r"0 & \text{if } \tmp{u} = 0 \\ "
-        r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right) "
+        r"\signedpower{\tmp{u}}{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right) "
         r"+ 2^{-918} \, \tmp{u} & \text{otherwise} "
         r"\end{cases}"
     )
@@ -188,8 +189,7 @@ class ChirpPresentation(FormulaPresentation, formula=Chirp):
         ),
         (
             r"The formula takes the odd form of the chirp, "
-            r"$\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} "
-            r"\sin\left(|\tmp{u}|^{-\param{beta}}\right)$, "
+            r"$\signedpower{\tmp{u}}{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right)$, "
             r"so that $f$ changes sign across $[-1, 1]$; the chirp of wavelet analysis is the even form "
             r"$|\tmp{u}|^{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right)$."
         ),

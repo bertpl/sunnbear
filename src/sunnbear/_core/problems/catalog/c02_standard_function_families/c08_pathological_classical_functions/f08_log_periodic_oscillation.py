@@ -11,6 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import signed_power
 
 
 class LogPeriodicOscillation(Formula):
@@ -49,7 +50,7 @@ class LogPeriodicOscillation(Formula):
         if abs_u == 0.0:
             return 0.0
         else:
-            return math.copysign(abs_u**alpha, u) * math.cos(beta * math.log(abs_u))
+            return signed_power(u, alpha) * math.cos(beta * math.log(abs_u))
 
     def interval_bounds(self, alpha: float, beta: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -129,7 +130,7 @@ class LogPeriodicOscillationPresentation(FormulaPresentation, formula=LogPeriodi
     expression = (
         r"\begin{cases} "
         r"0 & \text{if } \tmp{u} = 0 \\ "
-        r"\operatorname{sgn}(\tmp{u}) \, |\tmp{u}|^{\param{alpha}} \cos(\param{beta} \ln(|\tmp{u}|)) "
+        r"\signedpower{\tmp{u}}{\param{alpha}} \cos(\param{beta} \ln(|\tmp{u}|)) "
         r"& \text{otherwise} "
         r"\end{cases}"
     )

@@ -1,14 +1,10 @@
 """This formula is the serpentine curve ``u/(1 + u^2)``, with ``u`` the split power of ``g = x - c``.
 
-The split power raises the 2 sides of the root to different powers.
+The split power raises the 2 sides of the root to different powers. ``u`` also holds a tiny linear term.
 """
 
 import math
 
-from sunnbear._core.problems.catalog.c03_purpose_built_functions.c01_root_behavior.helpers import (
-    SPLIT_POWER_LATEX,
-    split_power,
-)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -19,6 +15,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import split_power
 
 # ``abs(u)`` is at most 10 to this power on the interval, so that ``u^2`` does not overflow. Where ``u^2`` overflows to
 # infinity, the computed f is exactly 0.
@@ -28,8 +25,9 @@ _MAX_LOG10_ABS_U = 150.0
 class SplitPowerSerpentine(Formula):
     """`SplitPowerSerpentine` is ``u/(1 + u^2)`` on ``[-b, b]``, with ``u`` the `split_power` of ``g = x - c``.
 
-    ``u`` is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it, plus a tiny linear term that
-    keeps f from being exactly 0 next to the root, as `split_power` explains. As in `SplitPowerLinear`:
+    ``u`` is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it, plus the linear term
+    ``TINY_LINEAR_TERM_SLOPE*g``. The term keeps f from being exactly 0 next to the root, as `SignedPower1` explains for
+    the same term. As in `SplitPowerLinear`:
 
     - ``q_pos`` and ``q_neg`` are the departures of the 2 powers from 1: a positive departure gives a flat side of
       the root, and a negative departure gives a steep side;
@@ -49,8 +47,12 @@ class SplitPowerSerpentine(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float, b: float) -> float:
-        """Evaluate ``u/(1 + u^2)``, with ``u`` the split power of ``x - c``; ``b`` sets only the interval."""
-        u = split_power(x - c, q_pos, q_neg)
+        """Evaluate ``u/(1 + u^2)``, with ``u`` the split power of ``x - c`` plus the linear term.
+
+        ``b`` sets only the interval.
+        """
+        g = x - c
+        u = split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
         return u / (1.0 + u * u)
 
     def interval_bounds(self, q_pos: float, q_neg: float, b: float) -> tuple[float, float]:
@@ -157,7 +159,7 @@ class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSe
     )
     definitions = (
         (r"\tmp{g}", r"\x - \c"),
-        (r"\tmp{u}", SPLIT_POWER_LATEX),
+        (r"\tmp{u}", r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"),
     )
     expression = r"\frac{\tmp{u}}{1 + \tmp{u}^2}"
     interval = r"[-\param{b}, \param{b}]"
