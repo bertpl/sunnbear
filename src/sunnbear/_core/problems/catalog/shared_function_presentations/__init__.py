@@ -15,15 +15,21 @@ The declarations follow 2 conventions:
 
 from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
 
+from .logistic import LOGISTIC_PRESENTATION
+from .normal_cdf import NORMAL_CDF_PRESENTATION
 from .signed_power import SIGNED_POWER_PRESENTATION
 from .split_power import SPLIT_POWER_PRESENTATION
 from .split_slope import SPLIT_SLOPE_PRESENTATION
 from .tiny_linear_term import TINY_LINEAR_TERM_PRESENTATION
+from .uniform_noise import UNIFORM_NOISE_PRESENTATION
 
 for _presentation in (
+    LOGISTIC_PRESENTATION,
+    NORMAL_CDF_PRESENTATION,
     SIGNED_POWER_PRESENTATION,
     SPLIT_POWER_PRESENTATION,
     SPLIT_SLOPE_PRESENTATION,
     TINY_LINEAR_TERM_PRESENTATION,
+    UNIFORM_NOISE_PRESENTATION,
 ):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)

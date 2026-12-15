@@ -100,12 +100,11 @@ class SwishPresentation(FormulaPresentation, formula=Swish):
         ParamPresentation("b", latex_symbol="b"),
     )
     definitions = (
-        (r"\fn{\sigma}(\x)", r"\frac{1}{1 + e^{-\x}}"),
         (r"\tmp{u}", r"\x - \c"),
         (r"\tmp{y_r}", r"-\param{x0}"),
     )
     expression = (
-        r"\fn{\sigma}(\tmp{y_r} + \tmp{u}) \left(\tmp{u} - \tmp{y_r} \fn{\sigma}(-\tmp{y_r}) "
+        r"\logistic{\tmp{y_r} + \tmp{u}} \left(\tmp{u} - \tmp{y_r} \logistic{-\tmp{y_r}} "
         r"(e^{-\tmp{u}} - 1)\right)"
     )
     interval = r"[\param{a}, \param{b}]"
@@ -115,15 +114,15 @@ class SwishPresentation(FormulaPresentation, formula=Swish):
     )
     notes = (
         r"The expression equals $$\operatorname{swish}(\tmp{u} - \param{x0}) - \operatorname{swish}(-\param{x0}),"
-        r"$$ with $\operatorname{swish}(\x) = \x \fn{\sigma}(\x)$.",
+        r"$$ with $\operatorname{swish}(\x) = \x \logistic{\x}$.",
         r"Subtracting the 2 values of swish would lose every digit next to the root. The expression avoids that "
-        r"subtraction: the difference equals $\tmp{u} \fn{\sigma}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} "
-        r"(\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}))$, and the expression writes the difference "
-        r"of the 2 values of $\fn{\sigma}$ as $$\fn{\sigma}(\tmp{y_r} + \tmp{u}) - \fn{\sigma}(\tmp{y_r}) = "
-        r"-\fn{\sigma}(\tmp{y_r} + \tmp{u}) \fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
-        r"$\fn{\sigma}(\tmp{y_r}) e^{-\tmp{y_r}} = \fn{\sigma}(-\tmp{y_r})$.",
+        r"subtraction: the difference equals $\tmp{u} \logistic{\tmp{y_r} + \tmp{u}} + \tmp{y_r} "
+        r"(\logistic{\tmp{y_r} + \tmp{u}} - \logistic{\tmp{y_r}})$, and the expression writes the difference "
+        r"of the 2 values of $\logistic{\x}$ as $$\logistic{\tmp{y_r} + \tmp{u}} - \logistic{\tmp{y_r}} = "
+        r"-\logistic{\tmp{y_r} + \tmp{u}} \logistic{\tmp{y_r}} e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
+        r"$\logistic{\tmp{y_r}} e^{-\tmp{y_r}} = \logistic{-\tmp{y_r}}$.",
         r"The factor $e^{-\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
-        r"close to 1, so it keeps full precision next to the root; $\fn{\sigma}$ is computed from the exponential "
+        r"close to 1, so it keeps full precision next to the root; $\logistic{\x}$ is computed from the exponential "
         r"of an argument of at most 0, so it never overflows.",
     )
     param_conditions = (

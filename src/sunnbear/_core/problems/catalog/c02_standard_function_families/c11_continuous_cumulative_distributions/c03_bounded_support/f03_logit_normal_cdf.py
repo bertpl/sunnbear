@@ -143,8 +143,7 @@ class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
     definitions = (
         (
             r"\fn{F}(\x)",
-            r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x / (1 - \x)) - \param{mu}}{\sqrt{2} "
-            r"\param{sigma}}\right)",
+            r"\normalcdf{\frac{\ln(\x / (1 - \x)) - \param{mu}}{\param{sigma}}}",
         ),
         (r"\tmp{y}", position_in_two_ended_support_latex("1")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),

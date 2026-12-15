@@ -109,14 +109,13 @@ class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensi
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-        (r"\fn{p}(\x)", r"e^{-\x^2/2} \fn{\Phi}(\param{alpha} \x)"),
+        (r"\fn{p}(\x)", r"e^{-\x^2/2} \normalcdf{\param{alpha} \x}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
         (
             r"\tmp{D}",
             r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u}) + "
-            r"\ln\left(\frac{\fn{\Phi}(\param{alpha} (\param{r} + \tmp{u}))}"
-            r"{\fn{\Phi}(\param{alpha} \param{r})}\right)",
+            r"\ln\left(\frac{\normalcdf{\param{alpha} (\param{r} + \tmp{u})}}"
+            r"{\normalcdf{\param{alpha} \param{r}}}\right)",
         ),
     )
     expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
@@ -126,13 +125,12 @@ class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensi
         r"which lies on either flank."
     )
     notes = (
-        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
-        r"$\fn{p}$ the density of the skew normal distribution without its normalizing constant 2 / "
+        r"$\fn{p}$ is the density of the skew normal distribution without its normalizing constant 2 / "
         r"$\sqrt{2 \pi}$.",
         LOG_DENSITY_RATIO_NOTE,
         OFFSET_FROM_ROOT_NOTE,
-        r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
-        r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows.",
+        r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
+        r"root, also far in its left tail, where $\normalcdf{\x}$ itself underflows.",
         r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
         r"a formula of its own.",
         r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "

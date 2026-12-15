@@ -126,16 +126,12 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
     )
     definitions = ((r"\tmp{k}", r"\left\lfloor \param{n} \x \right\rfloor"),)
     expression = (
-        r"\operatorname{sgn}(\x - \c) \cdot 10^{\param{decades} \left(\operatorname{h}(\tmp{k}) - \frac{1}{2}\right)}"
+        r"\operatorname{sgn}(\x - \c) \cdot 10^{\param{decades} \left(\uniformnoise{\tmp{k}} - \frac{1}{2}\right)}"
     )
     interval = "[-1, 1]"
     summary = (
         "Steps of pseudo-random size that change sign once, without a root: the size of each step is log-uniform, and "
         "does not depend on how far the step is from the change of sign."
-    )
-    notes = (
-        r"$\operatorname{h}(\tmp{k})$ is a pseudo-random number, uniform in $[0, 1)$, that depends only on the integer "
-        r"$\tmp{k}$, so the function returns the same value at every evaluation of the same $\x$.",
     )
     param_conditions = (
         r"$1 \le \param{n} \le 10^{15}$",

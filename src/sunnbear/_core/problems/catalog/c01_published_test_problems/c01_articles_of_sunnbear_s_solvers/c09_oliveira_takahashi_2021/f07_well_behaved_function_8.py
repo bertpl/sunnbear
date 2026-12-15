@@ -52,7 +52,7 @@ class OliveiraTakahashi2021WellBehavedFunction8Presentation(
     location_in_publication = "Table 1, well-behaved function 8"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\frac{1}{3} + \operatorname{sign}{\left(\tmp{u} \right)} \sqrt[3]{\left|{\tmp{u}}\right|} "
+        r"\frac{1}{3} + \operatorname{sgn}{\left(\tmp{u} \right)} \sqrt[3]{\left|{\tmp{u}}\right|} "
         r"+ \tmp{u}^{3}"
     )
     interval = "[-1, 1]"

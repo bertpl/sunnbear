@@ -103,12 +103,11 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
         (
             r"\fn{T}(\x)",
             r"\frac{1}{2 \pi} \int_0^{\param{alpha}} \frac{e^{-\x^2 (1 + t^2) / 2}}{1 + t^2} \, dt",
         ),
-        (r"\fn{F}(\x)", r"\fn{\Phi}(\x) - 2 \fn{T}(\x)"),
+        (r"\fn{F}(\x)", r"\normalcdf{\x} - 2 \fn{T}(\x)"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
@@ -118,8 +117,7 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
         r"by its value at the root."
     )
     notes = (
-        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, $\fn{T}$ "
-        r"Owen's T function at $\param{alpha}$, and $\fn{F}$ the CDF of the skew normal distribution.",
+        r"$\fn{T}$ is Owen's T function at $\param{alpha}$, and $\fn{F}$ the CDF of the skew normal distribution.",
         CDF_DIFFERENCE_NOTE,
         r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel, $\fn{F}$ is computed from an integral of "
         r"positive terms over the upper tail of the normal density.",

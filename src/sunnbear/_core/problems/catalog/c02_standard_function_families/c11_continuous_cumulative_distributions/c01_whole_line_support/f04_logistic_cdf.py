@@ -85,7 +85,7 @@ class LogisticCDFPresentation(FormulaPresentation, formula=LogisticCDF):
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
-        (r"\fn{F}(\x)", r"\frac{1}{1 + e^{-\x}}"),
+        (r"\fn{F}(\x)", r"\logistic{\x}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
@@ -95,7 +95,7 @@ class LogisticCDFPresentation(FormulaPresentation, formula=LogisticCDF):
         r"value at the root."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the standard logistic distribution, the logistic function.",
+        r"$\fn{F}$ is the CDF of the standard logistic distribution.",
         r"Where $|\tmp{u}| \le 1$, the difference is computed as the product "
         r"$\fn{F}(\param{r}) \fn{F}(-\param{r} - \tmp{u}) (e^{\tmp{u}} - 1)$, which keeps full precision next to "
         r"the root.",

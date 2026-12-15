@@ -53,7 +53,7 @@ class Gsl2024FunctionFunc2Presentation(FormulaPresentation, formula=Gsl2024Funct
     param_presentations = ()
     location_in_publication = "test_funcs.c, func2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = r"\sqrt{\left|{\tmp{u}}\right|} \operatorname{sign}{\left(\tmp{u} \right)}"
+    expression = r"\sqrt{\left|{\tmp{u}}\right|} \operatorname{sgn}{\left(\tmp{u} \right)}"
     interval = r"\left[- \frac{1}{3}, 1\right]"
     summary = "The signed square root, with an infinite slope at its root."
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
