@@ -160,8 +160,8 @@ class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnal
     )
     notes = (
         (
-            r"Within about $745^{-1 / \param{p}}$ of $\tmp{u} = 0$, $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0, so "
-            r"$f$ is $\tinylinearterm{\tmp{u}}$ alone there at $\param{d} = 0$. A level above 0 moves the root out of "
+            r"At $\param{d} = 0$, $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0 within about $745^{-1 / \param{p}}$ "
+            r"of the root, so $f$ is $\tinylinearterm{\tmp{u}}$ alone there. A level above 0 moves the root out of "
             r"that band; at such a level, $\tinylinearterm{\tmp{u}}$ is too small to change $f$ on the band."
         ),
         (

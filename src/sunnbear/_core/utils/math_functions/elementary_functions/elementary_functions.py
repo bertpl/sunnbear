@@ -43,24 +43,22 @@ def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
         return slope_neg * x
 
 
-# `TINY_LINEAR_TERM_SLOPE` is 2^-918, about 4.5e-277: the slope of the linear term that a test problem adds to a
-# function that float64 makes exactly 0 on a band around its root ``r``.
-#
-# Because the slope is a power of 2, its product with a float64 value is exact wherever the product is not subnormal:
-# ``TINY_LINEAR_TERM_SLOPE*(x - r)`` is exact wherever ``abs(x - r)`` is at least 2^-104. Adding the term
-# changes ``f(x)`` by more than the rounding error of ``f(x)`` only where ``abs(f(x))`` is below
-# ``TINY_LINEAR_TERM_SLOPE*abs(x - r)*2^52``.
+# `TINY_LINEAR_TERM_SLOPE` is 2^-918, about 4.5e-277: the slope of `tiny_linear_term`, the term that a test problem adds
+# to a function that float64 makes exactly 0 on a band around its root.
 TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 
 
 @numba.njit
-def tiny_linear_term(x: float) -> float:
-    """Return ``TINY_LINEAR_TERM_SLOPE*x``, a term that keeps a formula's value from being exactly 0 near a root.
+def tiny_linear_term(offset: float) -> float:
+    """Return ``TINY_LINEAR_TERM_SLOPE*offset``, a term that keeps a formula's value from being exactly 0 near a root.
 
-    The argument is the offset of the formula's x from that root. Elsewhere, the term is too small to change the
-    formula's value; the comment above `TINY_LINEAR_TERM_SLOPE` gives the exact condition.
+    `offset` is the formula's x-value minus that root. The term changes a value ``f`` by more than the rounding error of
+    ``f`` only where ``abs(f)`` is below ``TINY_LINEAR_TERM_SLOPE*abs(offset)*2^52``, so wherever the formula's other
+    terms are not 0, the term is too small to matter.
+
+    Because the slope is a power of 2, the term is exact wherever ``abs(offset)`` is at least 2^-104.
     """
-    return TINY_LINEAR_TERM_SLOPE * x
+    return TINY_LINEAR_TERM_SLOPE * offset
 
 
 @numba.njit
