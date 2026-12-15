@@ -12,8 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
 
 # `LOG_LARGEST_PHASE` is the logarithm of 1.7e308, the largest phase ``abs(u)^(-beta)`` that the formula evaluates. It
 # lies just below the largest float64 value, about 1.8e308, so that the rounding of ``-beta*log(abs(u))`` never lets

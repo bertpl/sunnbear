@@ -9,8 +9,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
 
 
 class SplitPowerLinear(Formula):

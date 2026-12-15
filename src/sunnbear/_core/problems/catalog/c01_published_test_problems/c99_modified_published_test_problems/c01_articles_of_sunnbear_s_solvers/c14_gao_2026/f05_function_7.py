@@ -133,9 +133,9 @@ class ModifiedGao2026Function7Presentation(FormulaPresentation, formula=Modified
         ),
         (
             r"Within about 0.04 of the root, the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-            r"float64, so the function is $\tinylinearterm{\tmp{u}}$ alone there. This changes what the test "
-            "problem tests: with the published function, a solver may stop at any x-value within about 0.04 of "
-            "the root."
+            r"float64, so the function is $\tinylinearterm{\tmp{u}}$ alone there. Adding "
+            r"$\tinylinearterm{\tmp{u}}$ changes what the test problem tests: with the published function, a "
+            "solver may stop at any x-value within about 0.04 of the root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)

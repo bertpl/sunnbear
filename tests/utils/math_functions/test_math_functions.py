@@ -6,8 +6,8 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils import math_functions
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
 from sunnbear._core.utils.math_functions import (
+    TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     bessel_i0_scaled,
     bessel_j0,
@@ -80,7 +80,8 @@ def test_split_slope_bends_at_0(x, expected):
 
 
 def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
-    """The tiny linear term is its slope times its argument, and adding it to 1 changes nothing."""
+    """The tiny linear term is 2^-918 times its argument, and adding it to 1 changes nothing."""
+    assert TINY_LINEAR_TERM_SLOPE == 2.0**-918
     assert tiny_linear_term(-0.5) == -0.5 * TINY_LINEAR_TERM_SLOPE
     assert 1.0 + tiny_linear_term(1.0) == 1.0
 

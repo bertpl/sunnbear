@@ -185,6 +185,7 @@ from .distributions import (
     wrapped_cauchy_log_normalized_density,
 )
 from .elementary_functions import (
+    TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     expm1_minus_argument,
     log1p_minus_argument,
@@ -222,6 +223,7 @@ from .special_functions import (
 )
 
 __all__ = [
+    "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
     "bessel_i0_scaled",
     "bessel_j0",

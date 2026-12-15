@@ -12,8 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import tiny_linear_term
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, tiny_linear_term
 
 
 class NonAnalyticSmoothFunction(Formula):
@@ -162,8 +161,8 @@ class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnal
     notes = (
         (
             r"Within about $745^{-1 / \param{p}}$ of $\tmp{u} = 0$, $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0, so "
-            r"at $\param{d} = 0$, $f$ is $\tinylinearterm{\tmp{u}}$ alone there. A level above 0 moves the root out "
-            "of that band; at such a level, the term is too small to change $f$ on the band."
+            r"$f$ is $\tinylinearterm{\tmp{u}}$ alone there at $\param{d} = 0$. A level above 0 moves the root out of "
+            r"that band; at such a level, $\tinylinearterm{\tmp{u}}$ is too small to change $f$ on the band."
         ),
         (
             r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "

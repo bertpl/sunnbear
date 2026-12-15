@@ -214,9 +214,10 @@ class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=Min
     )
     notes = (
         (
-            r"The term $\tinylinearterm{\tmp{u} - \fn{?}^{-1}(\param{d})}$ matters at a level such as "
-            r"$\param{d} = 2^{-k}$, whose root is a rational with a small denominator: $\fn{?}$ approaches $\param{d}$ "
-            r"there faster than any power, so float64 rounds $\fn{?}(\tmp{u}) - \param{d}$ to 0 near the root."
+            r"The term $\tinylinearterm{\tmp{u} - \fn{?}^{-1}(\param{d})}$ keeps $f$ from being exactly 0 next to the "
+            r"root at a level such as $\param{d} = 2^{-k}$, whose root is a rational with a small denominator: "
+            r"$\fn{?}$ approaches $\param{d}$ there faster than any power, so float64 rounds $\fn{?}(\tmp{u}) - "
+            r"\param{d}$ to 0 near the root."
         ),
         (
             r"Near 0, $\fn{?}(\x)$ is close to $2^{1 - 1/\x}$, a function as flat as $e^{-1/\x}$, so a small "

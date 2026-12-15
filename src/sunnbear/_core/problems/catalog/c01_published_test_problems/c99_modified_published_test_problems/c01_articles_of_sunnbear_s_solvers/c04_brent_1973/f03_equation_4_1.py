@@ -102,9 +102,9 @@ class ModifiedBrent1973Equation41Presentation(FormulaPresentation, formula=Modif
     notes = (
         (
             r"Within about 0.04 of the root, the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-            r"float64, so the function is $\tinylinearterm{\tmp{u}}$ alone there. This changes what the test "
-            "problem tests: with the published function, a solver may stop at any x-value within about 0.04 of "
-            "the root."
+            r"float64, so the function is $\tinylinearterm{\tmp{u}}$ alone there. Adding "
+            r"$\tinylinearterm{\tmp{u}}$ changes what the test problem tests: with the published function, a "
+            "solver may stop at any x-value within about 0.04 of the root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

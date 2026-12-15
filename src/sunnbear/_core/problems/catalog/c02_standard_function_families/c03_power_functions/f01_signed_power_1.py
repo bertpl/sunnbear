@@ -2,8 +2,7 @@
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 

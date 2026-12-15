@@ -12,8 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
 
 # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so f does not overflow at a power up to this value.
 _HIGHEST_POWER = 500.0
