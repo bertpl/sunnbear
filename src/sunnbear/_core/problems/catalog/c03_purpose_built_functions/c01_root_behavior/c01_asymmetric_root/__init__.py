@@ -1,10 +1,11 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-Both formulas are a function of ``g``, which is ``x`` shifted by a multiple of ``c``, on ``[-1, 1]``. Each formula's
-parameters set how far its 2 sides differ.
+Each formula is a function of ``g``, which is ``x`` shifted by a multiple of ``c``, and its parameters set how far its 2
+sides differ.
 
-A value near 0 gives a function that is nearly a straight line, so the recipes reach down to the smallest value at
-which candidate validation does not reject the function as linear.
+Near 0, the parameters of `SplitSlopeLinear` and `SplitPowerLinear` give a function that is nearly a straight line, so
+their recipes reach down to the smallest value at which candidate validation does not reject the function as linear.
+`SplitPowerSerpentine` has an extremum on each side of its root, and is never close to a straight line.
 
 The larger slope or power lies where ``g`` is positive. The other orientation gives the mirror image, with x, f and
 ``c`` negated, so the formulas leave it out.
@@ -12,7 +13,7 @@ The larger slope or power lies where ``g`` is positive. The other orientation gi
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_split_slope_linear, f02_split_power_linear
+from . import f01_split_slope_linear, f02_split_power_linear, f03_split_power_serpentine
 
 
 class AsymmetricRoot(FormulaCategory):
@@ -21,6 +22,7 @@ class AsymmetricRoot(FormulaCategory):
     number = (3, 1, 1)
     name = "Asymmetric root"
     description = (
-        "Functions with 1 root whose 2 sides differ: a line whose slope changes at the root, and a power whose "
-        "exponent changes there. Both reach from nearly a straight line to a root with a flat or steep side."
+        "Functions with 1 root whose 2 sides differ: a line whose slope changes at the root, a power whose exponent "
+        "changes there, and a curve with such a root between a minimum and a maximum. The first 2 reach from nearly a "
+        "straight line to a root with a flat or steep side."
     )
