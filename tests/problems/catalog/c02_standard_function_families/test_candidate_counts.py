@@ -87,9 +87,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   holds no pole: 106, 40, 100 and 60.
 # - `RiemannZetaFunction` (2.12.3.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of
 #   the pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
-# - `ExponentialIntegralEiMinusALevel` (2.12.4.2) keeps every tuple of its 2 recipes next to the singularity, 21 each,
-#   and of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the singularity: 80
-#   of 100 and 60 of 75.
+# - `ExponentialIntegralEi` (2.12.4.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
+#   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
+#   singularity: 80 of 100 and 60 of 75.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
@@ -203,8 +203,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
     pytest.param((2, 12, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 12, 3, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
-    pytest.param((2, 12, 4, 1), 3 * 7, id="exponential_integral_ei"),
-    pytest.param((2, 12, 4, 2), 2 * 21 + 80 + 60, id="exponential_integral_ei_minus_a_level"),
+    pytest.param((2, 12, 4, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),
 ]
 
 

@@ -20,9 +20,9 @@ Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
 - where ``F(r)`` is close to an extremum or a limit of ``F``, the formula subtracts the 2 values of ``F`` in a form
   that does not cancel; each formula's docstring gives that form.
 
-The 2 formulas of the exponential integral ``Ei`` scale x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
+The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
-function keeps its signs at both bounds. The first of them subtracts no level, so that its root is the zero of ``Ei``.
+function keeps its signs at both bounds. 1 of its recipes subtracts no level, so that the root is the zero of ``Ei``.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.
