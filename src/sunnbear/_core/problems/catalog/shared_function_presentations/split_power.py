@@ -12,5 +12,8 @@ SPLIT_POWER_PRESENTATION = SharedFunctionPresentation(
     argument_symbols=(r"\x", "p_{-}", "p_{+}"),
     katex_macro=rf"{{#1}}^{{{value_per_sign_latex(negative='#2', positive='#3')}}}",
     definition=r"\begin{cases} -|#1|^{#2} & \text{if } #1 \le 0 \\ {#1}^{#3} & \text{otherwise} \end{cases}",
-    summary=r"A signed power that raises a negative $\x$ to the power $p_{-}$ and a positive one to the power $p_{+}$.",
+    summary=(
+        r"A function that raises a negative $\x$ to the power $p_{-}$ and a positive $\x$ to the power $p_{+}$, in a "
+        "sign-preserving way."
+    ),
 )

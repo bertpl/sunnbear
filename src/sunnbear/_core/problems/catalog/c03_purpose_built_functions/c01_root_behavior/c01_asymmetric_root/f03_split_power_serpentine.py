@@ -1,6 +1,7 @@
 """This formula is the serpentine curve ``u/(1 + u^2)``, with ``u`` the split power of ``g = x - c``.
 
-The split power raises the 2 sides of the root to different powers. A tiny linear term is added to the split power.
+The split power raises the 2 sides of the root to different powers in a sign-preserving way. A tiny linear term is added
+to the split power.
 """
 
 import math

@@ -10,5 +10,5 @@ SIGNED_POWER_PRESENTATION = SharedFunctionPresentation(
     argument_symbols=(r"\x", "p"),
     katex_macro=r"{#1}^{\langle \pm\:\to\, #2 \rangle}",
     definition=r"\operatorname{sgn}(#1) \, |#1|^{#2}",
-    summary=r"A power that keeps the sign of $\x$, so that a negative $\x$ can take any power $p$.",
+    summary=r"A function that raises $\x$ to the power $p$ in a sign-preserving way.",
 )
