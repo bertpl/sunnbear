@@ -6,9 +6,10 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 from .helpers import (
-    NUMBER_OF_ROOTS_NOTE,
+    RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
     RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
+    RECURSIVE_WOBBLE_STEP_DEFINITIONS,
     apply_wobble_steps,
     is_recursive_wobble_param_tuple_valid,
     recursive_wobble_recipes,
@@ -27,7 +28,7 @@ class RecursiveWobble2(Formula):
     - ``n`` is the number of steps, an integer of at least 1.
     - ``q`` is the ratio between the scales of 2 steps in a row, at least 2.
 
-    The cube root stands in the last step only, because ``v`` is infinitely steep next to its roots: with ``v`` in every
+    Only the last step uses ``v``, because ``v`` is infinitely steep next to its roots: with ``v`` in every
     step, new roots would lie so close to the existing ones that a solver could not resolve them from the 4th step on.
 
     ``c`` shifts x, so the center of the pattern, which is a root for every ``n``, lies at ``x = c``.
@@ -53,8 +54,8 @@ class RecursiveWobble2(Formula):
         """Return the 4 recipes of `recursive_wobble_recipes`.
 
         At a medium and a large ``q``, ``n`` ends at fewer steps than for `RecursiveWobble1`. With more steps, the cube
-        root acts only within wobbles that the solvers do not resolve, and the test problem gives the same evaluation
-        counts as that of `RecursiveWobble1`.
+        root changes the function only inside wobbles that are too small for the solvers to resolve, so the solvers need
+        as many evaluations as on the same test problem of `RecursiveWobble1`.
         """
         return recursive_wobble_recipes(highest_n_at_medium_q=8.0, highest_n_at_large_q=4.0)
 
@@ -88,9 +89,8 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
 
     param_presentations = RECURSIVE_WOBBLE_PARAM_PRESENTATIONS
     definitions = (
-        (r"\fn{w}(\x)", r"\frac{\x (\x - 1) (\x + 1)}{1 + \x^2}"),
+        *RECURSIVE_WOBBLE_STEP_DEFINITIONS,
         (r"\fn{v}(\x)", r"\sqrt[3]{\x (\x - 1) (\x + 1)}"),
-        (r"\fn{h}_i(\x)", r"\frac{\fn{w}(\param{q}^{i - 1} \, \x)}{\param{q}^{i - 1}}"),
         (r"\tmp{g}", r"(\fn{h}_{\param{n} - 1} \circ \cdots \circ \fn{h}_1)(\x - \c)"),
     )
     expression = r"\frac{\fn{v}(\param{q}^{\param{n} - 1} \, \tmp{g})}{\param{q}^{\param{n} - 1}}"
@@ -102,9 +102,10 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     notes = (
         r"Step $i$ applies $\fn{h}_i$, and the last step has $\fn{v}$ in place of $\fn{w}$. At $\param{n} = 1$, the "
         r"last step is the only one, and $\tmp{g}$ is $\x - \c$.",
-        r"$\fn{w}$ and $\fn{v}$ both have the roots $-1$, 0 and 1, and stay close to the line $\x$ away from them.",
-        NUMBER_OF_ROOTS_NOTE,
-        r"The cube root stands in the last step only: with a cube root in every step, the new roots would lie so close "
+        r"$\fn{w}$ and $\fn{v}$ both have the roots $-1$, 0 and 1. Far from these roots, both stay close to the "
+        r"line $\x$.",
+        *RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
+        r"Only the last step has a cube root: with a cube root in every step, the new roots would lie so close "
         r"together that a solver could not resolve them from the 4th step on.",
     )
     param_conditions = RECURSIVE_WOBBLE_PARAM_CONDITIONS

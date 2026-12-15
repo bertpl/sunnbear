@@ -4,9 +4,10 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 from .helpers import (
-    NUMBER_OF_ROOTS_NOTE,
+    RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
     RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
+    RECURSIVE_WOBBLE_STEP_DEFINITIONS,
     apply_wobble_steps,
     is_recursive_wobble_param_tuple_valid,
     recursive_wobble_recipes,
@@ -22,10 +23,12 @@ class RecursiveWobble1(Formula):
 
     - ``n`` is the number of steps, an integer of at least 1.
     - ``q`` is the ratio between the scales of 2 steps in a row, at least 2. It decides how many roots a step adds:
-      - Between its roots, the wobble of a step with scale ``s`` reaches a height of only ``0.3/s``. Below ``q = 3.33``,
-        that is less than the ``1/(q*s)`` at which the next step has its outer roots, so each step after the first adds
-        only 1 root on each side, outside the outermost root.
-      - Above ``q = 4.24``, each step splits every root into 3.
+      - A step with scale ``s`` is at most ``0.3/s`` high between its 3 roots. The next step has the scale ``q*s``, so
+        it adds a root wherever the function passes ``1/(q*s)`` or ``-1/(q*s)``. Below ``q = 3.33``, that level is
+        higher than ``0.3/s``, so the next step adds only 1 root on each side, outside the outermost root.
+      - Above ``q = 4.24``, the function reaches that level between every 2 neighboring roots at every step, so each
+        step splits every root into 3.
+      - In between, only the earlier steps split every root.
 
     ``c`` shifts x, so the center of the pattern, which is a root for every ``n``, lies at ``x = c``.
 
@@ -76,10 +79,7 @@ class RecursiveWobble1Presentation(FormulaPresentation, formula=RecursiveWobble1
     """This class declares what a reader sees of `RecursiveWobble1`."""
 
     param_presentations = RECURSIVE_WOBBLE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{w}(\x)", r"\frac{\x (\x - 1) (\x + 1)}{1 + \x^2}"),
-        (r"\fn{h}_i(\x)", r"\frac{\fn{w}(\param{q}^{i - 1} \, \x)}{\param{q}^{i - 1}}"),
-    )
+    definitions = RECURSIVE_WOBBLE_STEP_DEFINITIONS
     expression = r"(\fn{h}_{\param{n}} \circ \cdots \circ \fn{h}_1)(\x - \c)"
     interval = "[-3, 3]"
     summary = (
@@ -87,9 +87,9 @@ class RecursiveWobble1Presentation(FormulaPresentation, formula=RecursiveWobble1
         "too close together for a solver to resolve."
     )
     notes = (
-        r"Step $i$ applies $\fn{h}_i$. $\fn{w}$ has the roots $-1$, 0 and 1, and stays close to the line $\x$ away "
-        r"from them.",
-        NUMBER_OF_ROOTS_NOTE,
+        r"Step $i$ applies $\fn{h}_i$. $\fn{w}$ has the roots $-1$, 0 and 1. Far from these roots, $\fn{w}$ stays "
+        r"close to the line $\x$.",
+        *RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
     )
     param_conditions = RECURSIVE_WOBBLE_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

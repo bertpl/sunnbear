@@ -1,8 +1,9 @@
 """This category holds functions that apply the same step several times, each time at a finer scale.
 
-Each formula starts from the line ``x - c`` and adds a wobble per step, smaller than the wobble of the step before. A
-step keeps the existing roots. It adds a root wherever the function before the step passes ``1/s`` or ``-1/s``, with
-``s`` the scale of the step.
+Each formula starts from the line ``x - c`` and adds a wobble per step, smaller than the wobble of the step before. The
+scale ``s`` of a step says how much smaller: its wobble is ``s`` times as small as that of the first step.
+
+A step keeps the existing roots. It adds a root wherever the function before the step passes ``1/s`` or ``-1/s``.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

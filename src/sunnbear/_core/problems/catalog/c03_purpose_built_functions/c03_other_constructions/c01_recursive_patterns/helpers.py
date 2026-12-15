@@ -1,4 +1,4 @@
-"""This module holds what the recursive wobbles share: the recursion, their parameters, recipes and texts."""
+"""This module holds the shared recursion, parameter conditions, recipes and texts of the recursive wobbles."""
 
 import numba
 
@@ -22,8 +22,8 @@ _HIGHEST_SCALE = 1e100
 def apply_wobble_steps(x: float, n_steps: int, q: float) -> float:
     """Return ``g_n(x)`` for ``n = n_steps``, with ``g_0(x) = x`` and ``g_i(x) = w(s_i*g_(i-1)(x))/s_i``.
 
-    ``w(t) = t*(t - 1)*(t + 1)/(1 + t^2)`` has the roots -1, 0 and 1, and stays close to the line ``t`` away from them.
-    The scale ``s_i = q^(i-1)`` makes the wobble of step ``i`` ``q`` times as small as that of the step before.
+    ``w(t) = t*(t - 1)*(t + 1)/(1 + t^2)`` has the roots -1, 0 and 1. Far from these roots, it stays close to the line
+    ``t``. With the scale ``s_i = q^(i-1)``, each step's wobble is ``q`` times as small as that of the step before.
     """
     g = x
     for i in range(n_steps):
@@ -46,10 +46,6 @@ def recursive_wobble_recipes(*, highest_n_at_medium_q: float, highest_n_at_large
       where the scale ``q^(n-1)`` reaches about 10^12 at ``q = 2``: beyond that scale, the wobbles are smaller than the
       solvers' tolerance.
     - A larger ``q`` reaches that scale in fewer steps, so the sweep of ``n`` ends earlier.
-
-    Args:
-        highest_n_at_medium_q: The largest ``n`` of the recipe at a medium ``q``.
-        highest_n_at_large_q: The largest ``n`` of the recipe at a large ``q``.
     """
     return (
         ParamTable(
@@ -103,9 +99,15 @@ RECURSIVE_WOBBLE_PARAM_CONDITIONS = (
     r"$\param{q}^{\param{n} - 1} \le 10^{100}$, so that $f$ does not overflow",
 )
 
-NUMBER_OF_ROOTS_NOTE = (
+# These lines of a formula's `definitions` display the step that `apply_wobble_steps` repeats.
+RECURSIVE_WOBBLE_STEP_DEFINITIONS = (
+    (r"\fn{w}(\x)", r"\frac{\x (\x - 1) (\x + 1)}{1 + \x^2}"),
+    (r"\fn{h}_i(\x)", r"\frac{\fn{w}(\param{q}^{i - 1} \, \x)}{\param{q}^{i - 1}}"),
+)
+
+RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES = (
     r"For $\param{q} < 3.33$, each step after the first adds only 1 root on each side, outside the outermost root, so "
-    r"the function has $2 \param{n} + 1$ roots, which lie ever closer together toward the outermost ones. For "
-    r"$\param{q} > 4.24$, each step splits every root into 3, which gives $3^{\param{n}}$ roots. In between, the "
-    r"number of roots lies between these 2 counts."
+    r"the function has $2 \param{n} + 1$ roots, which lie ever closer together toward the outermost ones.",
+    r"For $\param{q} > 4.24$, each step splits every root into 3, which gives $3^{\param{n}}$ roots.",
+    r"For $\param{q}$ from 3.33 to 4.24, the number of roots lies between $2 \param{n} + 1$ and $3^{\param{n}}$.",
 )

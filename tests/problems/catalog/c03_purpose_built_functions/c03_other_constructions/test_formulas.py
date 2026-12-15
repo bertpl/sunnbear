@@ -14,11 +14,11 @@ _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
 
 
 def _roots_from_the_recursion(n: int, q: float) -> list[float]:
-    """Return the roots of ``g_n``, sorted, by solving ``g_i(x) = y`` for ``g_(i-1)(x)`` from the last step back to
-    the first.
+    """Return the sorted roots of a recursive wobble with ``n`` steps.
 
-    With ``t = s*g_(i-1)`` and ``s = q^(i-1)``, a step reads ``t*(t^2 - 1)/(1 + t^2) = s*y``, which is the cubic
-    ``t^3 - s*y*t^2 - t - s*y = 0``.
+    ``g_i`` is the function after ``i`` steps. From the last step back to the first, the loop solves ``g_i(x) = y`` for
+    ``g_(i-1)(x)``, starting from ``y = 0``. With ``t = s*g_(i-1)(x)`` and ``s = q^(i-1)``, that equation is
+    ``t*(t^2 - 1)/(1 + t^2) = s*y``, which is the cubic ``t^3 - s*y*t^2 - t - s*y = 0``.
     """
     values = [0.0]
     for i in range(n, 0, -1):

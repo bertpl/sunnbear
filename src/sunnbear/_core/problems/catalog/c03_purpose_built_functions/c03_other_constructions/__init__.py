@@ -6,7 +6,7 @@ from . import c01_recursive_patterns
 
 
 class OtherConstructions(FormulaCategory):
-    """`OtherConstructions` is the category of formulas defined by a mathematical construction, not for a behavior."""
+    """`OtherConstructions` is the category of formulas that are not designed for a specific behavior."""
 
     number = (3, 3)
     name = "Other constructions"
