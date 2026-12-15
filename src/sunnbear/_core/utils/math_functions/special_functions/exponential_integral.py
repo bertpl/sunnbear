@@ -1,21 +1,25 @@
 """This module holds the exponential integral ``Ei``, and the difference of 2 of its values.
 
 ``Ei(x)`` is minus the principal value of the integral of ``exp(-t)/t`` over ``t`` from ``-x`` to infinity (DLMF
-6.2.5): it has a logarithmic singularity at 0, its only zero at 0.3725, grows as ``exp(x)/x`` for a large ``x``, and
-approaches 0 from below as ``-exp(x)/|x|`` toward minus infinity.
+6.2.5). On the real line, ``Ei``:
 
-`exponential_integral_ei` is within 4 ulps, also next to its zero. It computes ``Ei(x)`` in 1 of 5 ways, depending on
-the range of ``x``:
+- has a logarithmic singularity at 0;
+- has its only zero at 0.3725;
+- grows as ``exp(x)/x`` for a large ``x``;
+- approaches 0 from below as ``-exp(x)/|x|`` toward minus infinity.
+
+`exponential_integral_ei` is within 4 ulps, also next to its zero. It computes ``Ei(x)`` in 1 of these ways,
+depending on the range of ``x``:
 
 - **below 0:** ``-E1(-x)`` (DLMF 6.2.6), with ``E1(z)`` for ``z = -x`` from Boost.Math's rational approximations below
   0.5 and above 1, and from a Taylor series in between, where Boost's form cancels;
-- **above 0 and below 3:** Boost.Math's form ``(x - r)*R(x) + ln(x/r)``, with ``r`` the zero and ``R`` a rational
+- **above 0 and below 3:** Boost.Math's form ``(x - x0)*R(x) + ln(x/x0)``, with ``x0`` the zero and ``R`` a rational
   function, so that ``Ei`` keeps its relative accuracy next to the zero;
 - **from 3 to 6:** a Taylor series about 3.75 or 5.25, where Boost's rational function loses accuracy;
 - **above 6:** Boost.Math's form ``F(x)*exp(x)/x + x``, with ``F`` a rational function.
 
 `exponential_integral_ei_difference` computes ``Ei(r + u) - Ei(r)`` without cancellation next to ``u = 0``: where
-``|u|`` is at most ``|r|/8`` and at most 1, it integrates the derivative ``exp(t)/t`` from ``r`` to ``r + u`` as a power
+``|u|`` is below ``|r|/8`` and at most 1, it integrates the derivative ``exp(t)/t`` from ``r`` to ``r + u`` as a power
 series in ``u``; elsewhere, the 2 values of ``Ei`` differ by enough that their difference does not cancel.
 
 Sources: Boost.Math's ``expint.hpp``, its rational approximations for 53 bits; the formulas of the NIST Digital Library
@@ -36,26 +40,26 @@ from .exponential_integral_taylor_coefficients import (
     EI_TAYLOR_COEFFICIENTS_AT_3_75,
     EI_TAYLOR_COEFFICIENTS_AT_5_25,
 )
-from .polynomials import evaluate_polynomial
+from .polynomials import evaluate_polynomial, evaluate_polynomial_from_constant_term
 
 # The zero of Ei is `_EI_ZERO_HI` + `_EI_ZERO_LO`, as Boost splits it: `_EI_ZERO_HI` has its last 3 bits 0, so that
 # x - _EI_ZERO_HI is exact next to the zero; `_EI_ZERO` is the zero rounded to float64.
 _EI_ZERO_HI = 1677624236387711.0 / 4503599627370496.0
 _EI_ZERO_LO = 0.131401834143860282009280387409357165515556574352422001206362e-16
 _EI_ZERO = 0.3725074107813666
-# exp(40), which `_ei_above_6` splits off from exp(x) above 41, so that exp(x - 40) does not overflow before Ei does
+# `_EXP_40` is exp(40), the factor that `_ei_above_6` splits off from exp(x) above 41.
 _EXP_40 = 2.35385266837019985407899910749034804508871617254555467236651e17
 # Above `_EXP_X_MINUS_40_OVERFLOW_X`, exp(x - 40) overflows float64; above `_E1_UNDERFLOW_Z`, E1(z) underflows to 0.
 _EXP_X_MINUS_40_OVERFLOW_X = 749.782712893384
 _E1_UNDERFLOW_Z = 746.0
 
-# `exponential_integral_ei_difference` sums the power series where |u| <= |r|*`_SERIES_MAX_RELATIVE_OFFSET` and
+# `exponential_integral_ei_difference` sums the power series where |u| < |r|*`_SERIES_MAX_RELATIVE_OFFSET` and
 # |u| <= 1; the series then converges at least as fast as a geometric series with ratio 1/8.
 _SERIES_MAX_RELATIVE_OFFSET = 0.125
 
 # fmt: off
-# The coefficients of Boost.Math's rational approximations of E1 and Ei for 53 bits, from the highest power down;
-# Boost lists them from the constant term up, so each tuple is reversed.
+# The tuples below hold the coefficients of Boost.Math's rational approximations of E1 and Ei for 53 bits, from the
+# highest power down; Boost lists them from the constant term up, so each tuple is reversed.
 _E1_BELOW_1_Y = 0.66373538970947265625
 _E1_BELOW_1_P = tuple(reversed((
     0.0865197248079397976498, 0.0320913665303559189999, -0.245088216639761496153, -0.0368031736257943745142,
@@ -140,11 +144,11 @@ def exponential_integral_ei(x: float) -> float:
     elif x == 0.0:
         return -math.inf
     elif x < 3.0:
-        return _ei_next_to_zero(x)
+        return _ei_up_to_6(x)
     elif x <= 4.5:
-        return _evaluate_taylor_series(EI_TAYLOR_COEFFICIENTS_AT_3_75, x - 3.75)
+        return evaluate_polynomial_from_constant_term(x - 3.75, EI_TAYLOR_COEFFICIENTS_AT_3_75)
     elif x <= 6.0:
-        return _evaluate_taylor_series(EI_TAYLOR_COEFFICIENTS_AT_5_25, x - 5.25)
+        return evaluate_polynomial_from_constant_term(x - 5.25, EI_TAYLOR_COEFFICIENTS_AT_5_25)
     else:
         return _ei_above_6(x)
 
@@ -154,9 +158,11 @@ def exponential_integral_ei_difference(u: float, r: float) -> float:
     """Return ``Ei(r + u) - Ei(r)`` with full precision, also next to ``u = 0``.
 
     The difference keeps its relative accuracy, about 1e-15, on both sides of the singularity at 0, also where
-    ``Ei(r)`` is close to its limit 0 toward minus infinity: where ``|u|`` is at most ``|r|/8`` and at most 1, it is
-    ``exp(r)/r`` times the integral of ``exp(t)/(1 + t/r)`` over ``t`` from 0 to ``u``, summed as a power series in
-    ``u``; elsewhere it is the difference of the 2 values of ``Ei``.
+    ``Ei(r)`` is close to its limit 0 toward minus infinity:
+
+    - where ``|u|`` is below ``|r|/8`` and at most 1, it sums the integral of the derivative ``exp(t)/t`` from ``r``
+      to ``r + u`` as a power series in ``u``;
+    - elsewhere, it is the difference of the 2 values of ``Ei``.
 
     The result is infinite where ``r`` or ``r + u`` is the singularity 0, and NaN where ``r`` or ``u`` is NaN.
     """
@@ -179,27 +185,27 @@ def _exponential_integral_e1(z: float) -> float:
         rational = evaluate_polynomial(z, _E1_BELOW_1_P) / evaluate_polynomial(z, _E1_BELOW_1_Q)
         return rational + z - math.log(z) - _E1_BELOW_1_Y
     elif z <= 0.75:
-        return _evaluate_taylor_series(E1_TAYLOR_COEFFICIENTS_AT_0_625, z - 0.625)
+        return evaluate_polynomial_from_constant_term(z - 0.625, E1_TAYLOR_COEFFICIENTS_AT_0_625)
     elif z <= 1.0:
-        return _evaluate_taylor_series(E1_TAYLOR_COEFFICIENTS_AT_0_875, z - 0.875)
+        return evaluate_polynomial_from_constant_term(z - 0.875, E1_TAYLOR_COEFFICIENTS_AT_0_875)
     elif z > _E1_UNDERFLOW_Z:
         return 0.0
     else:
         inverse = 1.0 / z
         factor = 1.0 + evaluate_polynomial(inverse, _E1_ABOVE_1_P) / evaluate_polynomial(inverse, _E1_ABOVE_1_Q)
         if z > 700.0:
-            half = math.exp(-0.5 * z)
-            return (factor / z * half) * half
+            exp_minus_half_z = math.exp(-0.5 * z)
+            return (factor / z * exp_minus_half_z) * exp_minus_half_z
         else:
             return factor * (math.exp(-z) / z)
 
 
 @numba.njit
-def _ei_next_to_zero(x: float) -> float:
-    """Return ``Ei(x)`` for ``0 < x <= 6`` as Boost.Math's ``(x - r)*R(x) + ln(x/r)``, with ``r`` the zero of ``Ei``.
+def _ei_up_to_6(x: float) -> float:
+    """Return ``Ei(x)`` for ``0 < x <= 6`` as Boost.Math's ``(x - x0)*R(x) + ln(x/x0)``, with ``x0`` the zero of ``Ei``.
 
-    ``x - r`` is ``(x - _EI_ZERO_HI) - _EI_ZERO_LO``, whose first subtraction is exact next to the zero; within 0.1 of
-    the zero, ``ln(x/r)`` is ``log1p((x - r)/r)``, which keeps its relative accuracy there.
+    ``x - x0`` is ``(x - _EI_ZERO_HI) - _EI_ZERO_LO``, whose first subtraction is exact next to the zero; within 0.1 of
+    the zero, ``ln(x/x0)`` is ``log1p((x - x0)/x0)``, which keeps its relative accuracy there.
     """
     offset = (x - _EI_ZERO_HI) - _EI_ZERO_LO
     t = x / 3.0 - 1.0
@@ -237,31 +243,24 @@ def _ei_above_6(x: float) -> float:
 
 
 @numba.njit
-def _evaluate_taylor_series(coefficients: tuple, h: float) -> float:
-    """Return the Taylor series with `coefficients`, from the constant term up, at the offset `h` from its center."""
-    result = coefficients[-1]
-    for k in range(len(coefficients) - 2, -1, -1):
-        result = result * h + coefficients[k]
-    return result
-
-
-@numba.njit
 def _ei_difference_by_series(u: float, r: float) -> float:
     """Return ``Ei(r + u) - Ei(r)`` for ``|u| < |r|/8`` and ``|u| <= 1``, from the power series of its integral.
 
     ``Ei(r + u) - Ei(r)`` is the integral of ``exp(t)/t`` over ``t`` from ``r`` to ``r + u``, which is
     ``exp(r)/r*sum over k of c_k*u^(k + 1)/(k + 1)``, with ``c_k = sum over j <= k of (-1/r)^(k - j)/j!``, the
-    coefficients of the product of ``exp(s)`` and ``1/(1 + s/r)``. The series stops once a bound on its next term,
-    ``|u|*b_k``, with ``b_k = sum over j <= k of |u|^j/j!*|u/r|^(k - j)``, falls below 2^-60 of the sum; the sum is at
-    least 0.3 times ``|u|``.
+    coefficients of the power series in ``s = t - r`` of ``exp(s)/(1 + s/r)``.
+
+    The series stops once a bound on its next term, ``|u|*b_k``, with
+    ``b_k = sum over j <= k of |u|^j/j!*|u/r|^(k - j)``, falls below 2^-60 of the sum; the sum is at least 0.3 times
+    ``|u|``, so the loop ends at the latest once ``b_k`` falls below 0.3 times 2^-60.
 
     ``exp(r)`` is applied in 2 halves, so that the result is finite where ``Ei`` is, up to about 716.
     """
-    inverse = -1.0 / r
+    minus_inverse_r = -1.0 / r
     ratio = abs(u / r)
     coefficient = 1.0
     reciprocal_factorial = 1.0
-    absolute_power = 1.0
+    abs_u_to_k = 1.0
     bound = 1.0
     power = u
     total = u
@@ -269,10 +268,10 @@ def _ei_difference_by_series(u: float, r: float) -> float:
     while bound * abs(u) > 2.0**-60 * abs(total):
         k += 1
         reciprocal_factorial /= k
-        absolute_power *= abs(u)
-        coefficient = coefficient * inverse + reciprocal_factorial
-        bound = bound * ratio + absolute_power * reciprocal_factorial
+        abs_u_to_k *= abs(u)
+        coefficient = coefficient * minus_inverse_r + reciprocal_factorial
+        bound = bound * ratio + abs_u_to_k * reciprocal_factorial
         power *= u
         total += coefficient * power / (k + 1)
-    half = math.exp(0.5 * r)
-    return half / r * total * half
+    exp_half_r = math.exp(0.5 * r)
+    return exp_half_r / r * total * exp_half_r

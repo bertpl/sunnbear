@@ -23,10 +23,12 @@ _LOWEST_LOWER_BOUND = -258.0
 class RiemannZetaFunction(Formula):
     """`RiemannZetaFunction` is ``zeta(x - c) - zeta(r)`` on the interval ``[r - d1, r + d2]``.
 
-    On the real line, ``zeta`` has its pole at 1. Right of the pole, it falls from infinity toward its limit 1, which it
-    approaches as ``1 + 2^-x``. Left of the pole, it falls from 0 at -2 toward minus infinity. Below -2, it has its
-    trivial zeros at the negative even integers, and between each 2 of them a hump whose extremum grows faster than any
-    exponential toward minus infinity, about as ``Gamma(1 - x)/(2*pi)^(1 - x)``.
+    On the real line, ``zeta`` has its pole at 1:
+
+    - right of the pole, it falls from infinity toward its limit 1, which it approaches as ``1 + 2^-x``;
+    - left of the pole, it falls from 0 at -2 toward minus infinity;
+    - below -2, it has its trivial zeros at the negative even integers, and between each 2 of them a hump whose extremum
+      grows faster than any exponential toward minus infinity, about as ``Gamma(1 - x)/(2*pi)^(1 - x)``.
 
     - ``r`` is the root at ``c = 0``: a trivial zero, where ``zeta(r)`` is 0, or any x above -2 other than the pole,
       where the root is a crossing of the level ``zeta(r)``.
@@ -40,11 +42,13 @@ class RiemannZetaFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, where ``u = x - c - r``. Above -2,
-    `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``, each term in a
-    form proportional to ``u``, so that the difference does not cancel next to the root, also on the near-flat approach
-    to 1. Around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula comes from
-    the exact sum ``r + u``.
+    The formula computes ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, where ``u = x - c - r``:
+
+    - above -2, `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``,
+      each term in a form proportional to ``u``, so that the difference does not cancel next to the root, also on the
+      near-flat approach to 1;
+    - around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula is computed
+      from ``r + u`` held without rounding as a double-double.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -69,22 +73,22 @@ class RiemannZetaFunction(Formula):
 
         - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256, and both
           distances from 0.5 to 1.5. Toward minus infinity, the hump on the left of each zero outgrows the one on its
-          right by a factor of about ``(r/(2*pi))^2``, and the EDI rises with it.
+          right by a factor of about ``(r/(2*pi))^2``, and the empirical difficulty index (EDI) rises with it.
         - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound from 0.009 to
           0.001 from the pole, and the lower bound up to 2.83 from the root; at ``r = 0``, the upper bound from 0.9 to
           0.1 from the pole.
-        - Right of the pole: at ``r = 1.01`` and ``r = 1.5``, the lower bound at 0.1 to 0.9 times the root's distance
-          from the pole, and the upper bound up to 256 and 64 from the root, where ``zeta`` is close to 1; the EDI rises
-          with ``d2``.
+        - Right of the pole: at ``r = 1.01``, the lower bound at 0.1 to 0.9 times the root's distance from the pole, and
+          the upper bound up to 256 from the root; at ``r = 1.5``, the lower bound at 0.5 to 0.9 times that distance,
+          and the upper bound up to 64 from the root. There ``zeta`` is close to 1, and the EDI rises with ``d2``.
         - On the approach to 1: ``r`` at 4, 16 and 64, where ``zeta(x) - 1`` is about ``2^-x``, so that the level
           ``zeta(r)`` lies about ``2^-r`` above the limit 1, and ``d2`` up to 128.
         """
-        distances_around_zeros = ParamAxis("d1", 0.5, 1.5, 0.5), ParamAxis("d2", 0.5, 1.5, 0.5)
         return (
             ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 8.0, 0.5, ParamNotation.NEG_POW2, ParamRounding.NEAREST_EVEN_INTEGER),
-                    *distances_around_zeros,
+                    ParamAxis("d1", 0.5, 1.5, 0.5),
+                    ParamAxis("d2", 0.5, 1.5, 0.5),
                 ),
                 summary=(
                     r"The trivial zeros: $\param{r}$ at the even integers from $-2$ to $-256$, and $\param{d1}$ and "
@@ -165,7 +169,7 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-3.75, c=0.25, expected=0.0),
         # zeta(-3) - zeta(-4) = 1/120
         FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-3.0, c=0.0, expected=1.0 / 120.0),
-        # zeta(0) - zeta(0.5), with zeta(0) = -1/2 and zeta(1/2) = -1.4603545088095868
+        # zeta(0) - zeta(0.5) = -1/2 + 1.4603545088095868
         FormulaTestCase.value(
             params={"r": 0.5, "d1": 1.0, "d2": 0.25}, x=0.0, c=0.0, expected=0.9603545088095868, rtol=1e-14
         ),
@@ -173,13 +177,13 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.value(
             params={"r": 2.0, "d1": 0.5, "d2": 4.0}, x=4.0, c=0.0, expected=-0.5626108331370882, rtol=1e-14
         ),
-        FormulaTestCase.invalid(params={"r": 2.0, "d1": 0.0, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"r": 2.0, "d1": 0.0, "d2": 0.5}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": -3.0, "d1": 0.5, "d2": 0.5}),  # not a trivial zero
         FormulaTestCase.invalid(params={"r": -4.0, "d1": 2.0, "d2": 0.5}),  # the zero at -6 on the lower bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 0.25, "d2": 0.5}),  # the pole on the upper bound
         FormulaTestCase.invalid(params={"r": 1.5, "d1": 0.5, "d2": 1.0}),  # the pole on the lower bound
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.5, "d2": 0.5}),  # the lower bound below -2
-        FormulaTestCase.invalid(params={"r": -256.0, "d1": 2.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"r": -258.0, "d1": 1.0, "d2": 0.5}),  # the lower bound below -258
         FormulaTestCase.interval_bounds(params={"r": 1.5, "d1": 0.25, "d2": 2.0}, expected=(1.25, 3.5)),
     )
 

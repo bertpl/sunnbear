@@ -8,7 +8,8 @@ from sunnbear._core.utils.math_functions import exponential_integral_ei, exponen
 from sunnbear._core.utils.math_functions.special_functions import exponential_integral_taylor_coefficients
 
 _MPMATH_DIGITS = 60
-# The differences on the tail need more digits: Ei(r) there is about exp(r)/|r|.
+# A difference with |u| down to 2^-60 times |r| cancels about 18 digits of the 2 values of Ei, so the differences need
+# more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 300
 # `exponential_integral_ei` calls the platform's `math.exp`, `math.log` and `math.log1p`, whose errors differ between
@@ -16,7 +17,7 @@ _N_RANDOM_ARGUMENTS = 300
 _EI_ULPS = 5.0
 
 
-def _random_next_to_zero(rng: random.Random) -> float:
+def _random_next_to_ei_zero(rng: random.Random) -> float:
     """Return a float next to the zero of Ei, at a random relative distance from 2^-52 to 2^-3."""
     return 0.3725074107813666 * (1.0 + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 52))
 
@@ -28,7 +29,7 @@ _EI_ARGUMENT_DRAWS = {
     "-E1 from the Taylor series, on [-1, -0.5]": lambda rng: rng.uniform(-1.0, -0.5),
     "-E1 from Boost's approximation, on (-0.5, 0)": lambda rng: -rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(2, 60),
     "Boost's form next to the zero, on (0, 3)": lambda rng: rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(-60, 0),
-    "Boost's form, next to the zero": _random_next_to_zero,
+    "Boost's form, next to the zero": _random_next_to_ei_zero,
     "the Taylor series, on [3, 6]": lambda rng: rng.uniform(3.0, 6.0),
     "Boost's approximation, up to 716": lambda rng: rng.uniform(6.0, 716.0),
 }

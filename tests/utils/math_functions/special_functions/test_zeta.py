@@ -8,7 +8,8 @@ from sunnbear._core.utils.math_functions import riemann_zeta, riemann_zeta_diffe
 from sunnbear._core.utils.math_functions.special_functions import zeta
 
 _MPMATH_DIGITS = 60
-# The differences next to 1 for a large x need more digits: zeta(r + u) - zeta(r) is then about 2^-r*u.
+# For a large r, where zeta is close to its limit 1, mpmath needs more digits: zeta(r + u) - zeta(r) is then about
+# 2^-r*u.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 150
 _N_RANDOM_ARGUMENTS = 300
 # `riemann_zeta` calls the platform's `math.exp`, `math.log` and `math.pow`, whose errors differ between platforms; the
@@ -23,7 +24,7 @@ def _random_next_to_trivial_zeros(rng: random.Random) -> float:
 
 # Each entry draws random arguments from 1 range of `riemann_zeta`; the module docstring of `zeta` describes the ranges.
 _ZETA_ARGUMENT_DRAWS = {
-    "the reflection formula through the duplication of Gamma, down to -259": lambda rng: rng.uniform(-259.0, -171.0),
+    "the reflection formula with Gamma's duplication formula, down to -259": lambda rng: rng.uniform(-259.0, -171.0),
     "the reflection formula, down to -170": lambda rng: rng.uniform(-170.0, -2.0),
     "the reflection formula, on (-2, 0)": lambda rng: rng.uniform(-2.0, -1e-8),
     "the reflection formula, next to the trivial zeros": _random_next_to_trivial_zeros,
@@ -61,7 +62,7 @@ def test_riemann_zeta_agrees_with_mpmath(draw_name):
         (-200.0, 0.0),
         (-261.5, -math.inf),  # zeta(-261.5) is about -7e310, beyond the largest float64
         (-263.5, math.inf),
-        (-350.5, math.inf),  # beyond the reach of the duplication of Gamma, zeta is infinite with its sign
+        (-350.5, math.inf),  # below -339, zeta overflows even with Gamma's duplication formula
         (-352.5, -math.inf),
         (math.inf, 1.0),
     ],
@@ -73,24 +74,24 @@ def test_riemann_zeta_at_its_pole_zeros_and_special_values(x, expected):
 
 
 def _random_difference_arguments(
-    rng: random.Random, r_low: float, r_high: float, log2_largest_offset: float
+    rng: random.Random, r_low: float, r_high: float, log2_largest_relative_offset: float
 ) -> list[tuple[float, float]]:
     """Return pairs ``(u, r)`` with ``r`` drawn from ``[r_low, r_high]``, and ``|u|`` from 2^-60 to
-    2^`log2_largest_offset` times ``|r|``.
+    2^`log2_largest_relative_offset` times ``|r|``.
 
     The pairs leave out an ``r + u`` below -2, or on the other side of the pole than ``r``.
     """
     pairs = []
     while len(pairs) < _N_RANDOM_ARGUMENTS:
         r = rng.uniform(r_low, r_high)
-        u = rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-60.0, log2_largest_offset) * max(abs(r), 0.1)
+        u = rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-60.0, log2_largest_relative_offset) * max(abs(r), 0.1)
         if r + u > -2.0 and (r - 1.0) * (r + u - 1.0) > 0.0:
             pairs.append((u, r))
     return pairs
 
 
 @pytest.mark.parametrize(
-    "r_low, r_high, log2_largest_offset, relative_error_bound",
+    "r_low, r_high, log2_largest_relative_offset, relative_error_bound",
     [
         (-2.0, -1.0, 0.0, 1e-10),
         (-1.0, 0.0, 0.0, 1e-12),
@@ -102,7 +103,7 @@ def _random_difference_arguments(
     ],
 )
 def test_riemann_zeta_difference_keeps_its_relative_accuracy_above_minus_2(
-    r_low, r_high, log2_largest_offset, relative_error_bound
+    r_low, r_high, log2_largest_relative_offset, relative_error_bound
 ):
     """Above -2, `riemann_zeta_difference` is within the bound of mpmath's ``zeta(r + u) - zeta(r)``, relatively, also
     where ``u`` is many orders of magnitude below ``r`` and on the near-flat approach to 1.
@@ -110,7 +111,7 @@ def test_riemann_zeta_difference_keeps_its_relative_accuracy_above_minus_2(
     The bound grows toward -2, where the terms of the Euler-Maclaurin sum cancel by up to a factor of about 500.
     """
     # --- arrange ----------------------
-    arguments = _random_difference_arguments(random.Random(r_low), r_low, r_high, log2_largest_offset)
+    arguments = _random_difference_arguments(random.Random(r_low), r_low, r_high, log2_largest_relative_offset)
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
@@ -153,10 +154,10 @@ def test_riemann_zeta_difference_at_the_pole_and_special_values(u, r, expected):
 
 
 def test_two_pi_relative_error_is_the_mpmath_value():
-    """`_TWO_PI_RELATIVE_ERROR` is the relative rounding error of the float64 ``2*pi``, within 1e-3 of it."""
+    """`_TWO_PI_RELATIVE_ERROR` is the relative rounding error of `math.tau`, within 1e-3 of it."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        exact = float((mpmath.mpf(zeta._TWO_PI) - 2 * mpmath.pi) / (2 * mpmath.pi))
+        exact = float((mpmath.mpf(math.tau) - 2 * mpmath.pi) / (2 * mpmath.pi))
 
     # --- act --------------------------
     relative_error = zeta._TWO_PI_RELATIVE_ERROR

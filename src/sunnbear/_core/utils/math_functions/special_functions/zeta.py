@@ -1,13 +1,13 @@
 """This module holds the Riemann zeta function on the real line, and the difference of 2 of its values.
 
 `riemann_zeta` is within 8 ulps on the real line, also next to its pole at 1 and next to its trivial zeros at -2, -4,
--6, ... It computes ``zeta(x)`` in 1 of 5 ways, depending on the range of ``x``:
+-6, ... It computes ``zeta(x)`` in 1 of these ways, depending on the range of ``x``:
 
-- **below 0, apart from the band around 0 below:** the reflection formula
+- **below -1e-8:** the reflection formula
   ``zeta(x) = 2*(2*pi)^(x - 1)*sin(pi*x/2)*Gamma(1 - x)*zeta(1 - x)`` (DLMF 25.4.2), with ``sin(pi*x/2)`` from
-  `dd_sin_pi`, so that it keeps its relative accuracy next to each trivial zero;
+  `dd_sin_pi`, so that the reflection formula keeps its relative accuracy next to each trivial zero;
 - **from -1e-8 to 1e-8:** the Taylor polynomial ``-1/2 - ln(2*pi)*x/2`` (DLMF 25.6.1 and 25.6.11);
-- **up to 2:** Boost.Math's rational approximations of ``zeta``, each with the pole term ``1/(x - 1)`` apart;
+- **up to 2:** Boost.Math's rational approximations of ``zeta``, each with the pole term ``1/(x - 1)`` added separately;
 - **above 2 and up to 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1 = 2^-x + 3^-x + ...`` from its Euler-Maclaurin
   sum (DLMF 2.10.1), as the Cephes Math Library computes the Hurwitz zeta function ``zeta(x, 2)``;
 - **above 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1`` from the Cephes Math Library's rational approximation and
@@ -15,16 +15,17 @@
 
 `riemann_zeta_difference` computes ``zeta(r + u) - zeta(r)`` without cancellation next to ``u = 0``:
 
-- **above -2,** each term of the Euler-Maclaurin sum ``1 + 2^-s + ... + 10^-s`` and of its remainder is subtracted
-  from its value at ``s = r`` in a form whose value is proportional to ``u``, such as
-  ``n^-(r + u) - n^-r = n^-r*expm1(-u*ln(n))``; so the difference keeps its relative accuracy, also on the near-flat
-  approach of ``zeta`` to 1 for a large ``x``;
-- **from -2 down,** where the terms of the sum would cancel, it subtracts the 2 values of `riemann_zeta`, with
-  ``sin(pi*(r + u)/2)`` computed from the exact sum ``r + u``; at a trivial zero ``r``, ``zeta(r)`` is 0, so the
-  difference keeps the relative accuracy of `riemann_zeta`.
+- **above -2,** with ``s = r + u``, the value at ``r`` of each term of the Euler-Maclaurin sum
+  ``1 + 2^-s + ... + 10^-s`` and of its remainder is subtracted from its value at ``s`` in a form whose value is
+  proportional to ``u``, such as ``n^-(r + u) - n^-r = n^-r*expm1(-u*ln(n))``; so the difference keeps its relative
+  accuracy, also on the near-flat approach of ``zeta`` to 1 for a large ``x``;
+- **from -2 down,** where the terms of the sum would cancel, `riemann_zeta_difference` subtracts the 2 values of
+  `riemann_zeta`, with ``sin(pi*(r + u)/2)`` computed from ``r + u`` held without rounding as a double-double; at a
+  trivial zero ``r``, ``zeta(r)`` is 0, so the difference keeps the relative accuracy of `riemann_zeta`.
 
-Of the platform's math library, the module calls `math.exp`, `math.expm1`, `math.log` and `math.pow`, and
-`gamma_function`, in place of numba's `math.gamma`, whose accuracy differs between platforms.
+The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. Of the
+platform's math library, it calls `math.exp`, `math.expm1`, `math.log` and `math.pow`, whose errors differ between
+platforms, so the last bits of its results can too.
 
 Sources: Boost.Math's ``zeta.hpp``, its rational approximations for 53 bits; the Cephes Math Library, through SciPy's
 xsf, its ``zetac.h`` and ``zeta.h``; the formulas of the NIST Digital Library of Mathematical Functions (DLMF,
@@ -47,16 +48,16 @@ from .bernoulli_numbers import BERNOULLI_NUMBERS_2_TO_30
 from .gamma import gamma_function
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial
 
-_MACHINE_EPSILON = 2.0**-53
+_UNIT_ROUNDOFF = 2.0**-53
 _LN_TWO_PI = 1.8378770664093456
 _HALF_LN_TWO_PI = 0.9189385332046727
-_TWO_PI = 6.283185307179586
-# float64(2*pi) = 2*pi*(1 + `_TWO_PI_RELATIVE_ERROR`), so that math.pow(_TWO_PI, -y) carries a relative error of about
+# float64(2*pi) = 2*pi*(1 + `_TWO_PI_RELATIVE_ERROR`), so that math.pow(math.tau, -y) carries a relative error of about
 # -y*_TWO_PI_RELATIVE_ERROR, which the reflection formula removes; mpmath computed it at 50 digits.
 _TWO_PI_RELATIVE_ERROR = -3.8981718325193755e-17
 _SQRT_PI = 1.772453850905516
 
-# `riemann_zeta_difference` uses the Euler-Maclaurin sum above `_EULER_MACLAURIN_MIN_S`.
+# Below `_EULER_MACLAURIN_MIN_S`, the terms of the Euler-Maclaurin sum would cancel, so `riemann_zeta_difference` uses
+# that sum only above it.
 _EULER_MACLAURIN_MIN_S = -2.0
 # The Euler-Maclaurin sum adds the terms n^-s for n up to `_EULER_MACLAURIN_N - 1`, and expands the rest at
 # `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with
@@ -68,8 +69,8 @@ _BERNOULLI_TERM_FACTORS = tuple(
 )
 
 # fmt: off
-# The coefficients of Boost.Math's rational approximations of zeta for 53 bits, from the highest power down; Boost
-# lists them from the constant term up, so each tuple is reversed.
+# The tuples below hold the coefficients of Boost.Math's rational approximations of zeta for 53 bits, from the highest
+# power down; Boost lists them from the constant term up, so each tuple is reversed.
 _ZETA_BELOW_1_P = tuple(reversed((
     0.24339294433593750202, -0.49092470516353571651, 0.0557616214776046784287, -0.00320912498879085894856,
     0.000451534528645796438704, -0.933241270357061460782e-5,
@@ -124,8 +125,9 @@ _ZETA_15_TO_36_Q = tuple(reversed((
     0.222609483627352615142e-14,
 )))
 
-# The coefficients of the Cephes Math Library's rational approximation of ln(zeta(x) - 1 - 2^-x) on (10, 50], from
-# the highest power down; the 2nd tuple is monic, without its leading 1.
+# The tuples below hold the coefficients of the Cephes Math Library's rational approximation of
+# ln(zeta(x) - 1 - 2^-x) on (10, 50], from the highest power down; `_ZETA_MINUS_ONE_10_TO_50_Q` is monic, without its
+# leading 1.
 _ZETA_MINUS_ONE_10_TO_50_P = (
     8.70728567484590192539e6, 1.76506865670346462757e8, 2.60889506707483264896e10, 5.29806374009894791647e11,
     2.26888156119238241487e13, 3.31884402932705083599e14, 5.13778997975868230192e15, -1.98123688133907171455e15,
@@ -146,36 +148,39 @@ def riemann_zeta(x: float) -> float:
     The result is exactly 0 at the trivial zeros -2, -4, -6, ..., and infinite below about -260, where ``zeta(x)``
     overflows float64.
     """
-    return _riemann_zeta(DoubleDouble(x, 0.0))
+    return _riemann_zeta_of_double_double(DoubleDouble(x, 0.0))
 
 
 @numba.njit
 def riemann_zeta_difference(u: float, r: float) -> float:
     """Return ``zeta(r + u) - zeta(r)`` with full precision, also next to ``u = 0``.
 
-    Where ``r`` and ``r + u`` lie above -2, the difference keeps its relative accuracy: about 1e-15 from 0 on, also
-    where ``zeta(r + u)`` and ``zeta(r)`` are close to 1, and down to about 1e-11 next to -2, where the terms of the
-    Euler-Maclaurin sum cancel. Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative
-    accuracy; at a trivial zero ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
+    Where ``r`` and ``r + u`` lie above -2, the difference keeps its relative accuracy:
+
+    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + u)`` and ``zeta(r)`` are close to 1;
+    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
+
+    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
+    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
 
     The result is infinite where ``r`` or ``r + u`` is the pole 1, and NaN where ``r`` or ``u`` is NaN.
     """
     if r > _EULER_MACLAURIN_MIN_S and r + u > _EULER_MACLAURIN_MIN_S:
         return _zeta_difference_by_euler_maclaurin(u, r)
     else:
-        return _riemann_zeta(two_sum(r, u)) - _riemann_zeta(DoubleDouble(r, 0.0))
+        return _riemann_zeta_of_double_double(two_sum(r, u)) - _riemann_zeta_of_double_double(DoubleDouble(r, 0.0))
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _riemann_zeta(x: DoubleDouble) -> float:
-    """Return ``zeta(x)`` for the double-double `x`, in the 5 ranges of `riemann_zeta`.
+def _riemann_zeta_of_double_double(x: DoubleDouble) -> float:
+    """Return ``zeta(x)`` for the double-double `x`, in the ranges of `riemann_zeta`.
 
-    Only the reflection formula, below -1e-8, uses ``x.lo``: in ``sin(pi*x/2)``, the factor that is 0 at each trivial
-    zero. The other ranges, and the other factors of the reflection formula, use ``x.hi``, because ``x.lo`` changes
-    them by less than their own rounding error.
+    The ranges use ``x.hi``, because ``x.lo`` changes them by less than their own rounding error. The exception is the
+    reflection formula, below -1e-8, which uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at each trivial zero,
+    and in the rounding error of ``1 - x``.
     """
     if math.isnan(x.hi):
         return x.hi
@@ -197,8 +202,8 @@ def _riemann_zeta(x: DoubleDouble) -> float:
 def _zeta_by_boost_approximations(s: float, one_minus_s: float) -> float:
     """Return ``zeta(s)`` for ``s >= 0``, from Boost.Math's rational approximations for 53 bits.
 
-    `one_minus_s` is ``1 - s``, exact, which the caller passes so that the reflection formula can give it where ``s``
-    itself is rounded; up to ``s = 4``, the pole term ``1/(s - 1)`` is ``-1/one_minus_s``.
+    `one_minus_s` is the exact ``1 - s``; the caller passes it separately because in the reflection formula ``s`` is
+    rounded while ``1 - s`` is exact. Up to ``s = 4``, the pole term ``1/(s - 1)`` is computed as ``-1/one_minus_s``.
     """
     if s < 1.0:
         result = evaluate_polynomial(one_minus_s, _ZETA_BELOW_1_P) / evaluate_polynomial(one_minus_s, _ZETA_BELOW_1_Q)
@@ -234,18 +239,18 @@ def _zeta_minus_one_by_euler_maclaurin(s: float) -> float:
     """
     w = float(_EULER_MACLAURIN_N)
     w_power = math.pow(w, -s)
-    # --- the Bernoulli terms, until they fall below 1e-3 ulp of w^-s ---
+    # --- the Bernoulli terms --------------------
     bernoulli_sum = 0.0
     rising_factorial = s
     power = w_power / w
     for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
         term = factor * rising_factorial * power
         bernoulli_sum += term
-        if abs(term) < _MACHINE_EPSILON * 1e-3 * w_power:
+        if abs(term) < _UNIT_ROUNDOFF * 1e-3 * w_power:
             break
         rising_factorial *= (s + 2.0 * j + 1.0) * (s + 2.0 * j + 2.0)
         power /= w * w
-    # --- the terms n^-s, with Neumaier's compensated summation -------
+    # --- the terms n^-s, compensated ------------
     total = two_sum(bernoulli_sum + 0.5 * w_power, w * w_power / (s - 1.0))
     compensation = total.lo
     for n in range(_EULER_MACLAURIN_N - 1, 1, -1):
@@ -258,9 +263,12 @@ def _zeta_minus_one_by_euler_maclaurin(s: float) -> float:
 def _zeta_minus_one_above_10(s: float) -> float:
     """Return ``zeta(s) - 1`` for ``s > 10``, with its relative accuracy, as the Cephes Math Library computes it.
 
-    The method depends on ``s``: up to 50, ``2^-s`` plus the exponential of a rational approximation; up to 127, the
-    sum of the odd terms ``3^-s + 5^-s + ...`` until a term falls below 2^-53 of the sum, combined with ``2^-s``; from
-    127 on, ``2^-s``, beside which the other terms are below 2^-53.
+    The method depends on ``s``:
+
+    - up to 50: ``2^-s`` plus the exponential of a rational approximation;
+    - up to 127: the sum of the odd terms ``3^-s + 5^-s + ...`` until a term falls below 2^-53 of the sum, combined
+      with ``2^-s``;
+    - from 127 on: ``2^-s``, beside which the other terms are below 2^-53.
     """
     if s >= 127.0:
         return math.pow(2.0, -s)
@@ -270,15 +278,15 @@ def _zeta_minus_one_above_10(s: float) -> float:
         )
         return math.exp(rational) + math.pow(2.0, -s)
     else:
-        # sum over odd n of n^-s, and zeta(s) - 1 = (that sum + 2^-s)/(1 - 2^-s), because the even terms are 2^-s
-        # times zeta(s)
+        # `odd_sum` is the sum over odd n of n^-s, and zeta(s) - 1 = (odd_sum + 2^-s)/(1 - 2^-s), because the even
+        # terms are 2^-s times zeta(s)
         odd_sum = 0.0
         n = 1.0
         while True:
             n += 2.0
             term = math.pow(n, -s)
             odd_sum += term
-            if term / odd_sum <= _MACHINE_EPSILON:
+            if term / odd_sum <= _UNIT_ROUNDOFF:
                 break
         two_power = math.pow(2.0, -s)
         return (odd_sum + two_power) / (1.0 - two_power)
@@ -308,13 +316,15 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
       trivial zeros, and is exactly 0 at them;
     - ``y`` is rounded to float64, and ``Gamma(y)*(2*pi)^-y`` grows about as ``y^y``, so the rounding error
       ``y_error`` of ``y`` is corrected to first order, through the factor ``1 + y_error*(psi(y) - ln(2*pi))``;
-      ``zeta(y)`` gets the exact ``1 - y`` as Boost's second argument;
+      ``zeta(y)`` gets the exact ``1 - y``, which is ``x.hi``, as the argument `one_minus_s` of
+      `_zeta_by_boost_approximations`;
     - ``math.pow(2*pi, -y)`` multiplies the rounding error of the float64 ``2*pi`` by ``y``, so the factor
       ``1 + y*_TWO_PI_RELATIVE_ERROR`` removes it.
 
     Above ``y = 170``, ``Gamma(y)`` overflows, so ``Gamma(y)`` is the product
-    ``Gamma(y/2)*Gamma(y/2 + 1/2)*2^(y - 1)/sqrt(pi)`` (DLMF 5.5.5), each factor multiplied in its turn; from
-    ``y = 340`` on, ``zeta(x)`` overflows, and the result is infinite with the sign of the sine.
+    ``Gamma(y/2)*Gamma(y/2 + 1/2)*2^(y - 1)/sqrt(pi)`` (DLMF 5.5.5), each factor multiplied into the result one at a
+    time, so that no intermediate product overflows; from ``y = 340`` on, ``zeta(x)`` overflows, and the result is
+    infinite with the sign of the sine.
     """
     sine = dd_sin_pi(DoubleDouble(0.5 * x.hi, 0.5 * x.lo)).hi
     if sine == 0.0:
@@ -326,17 +336,17 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
         zeta_y = _zeta_by_boost_approximations(y, x.hi)
         correction = 1.0 + y_error * (_approximate_digamma(y) - _LN_TWO_PI)
         if y <= 170.0:
-            power = math.pow(_TWO_PI, -y) * (1.0 + y * _TWO_PI_RELATIVE_ERROR)
+            power = math.pow(math.tau, -y) * (1.0 + y * _TWO_PI_RELATIVE_ERROR)
             return 2.0 * sine * power * gamma_function(y) * zeta_y * correction
         elif y < 340.0:
             half_y = 0.5 * y
-            half_power = math.pow(_TWO_PI, -half_y) * (1.0 + half_y * _TWO_PI_RELATIVE_ERROR)
+            half_power = math.pow(math.tau, -half_y) * (1.0 + half_y * _TWO_PI_RELATIVE_ERROR)
             # y/2 + 1/2 rounds where it crosses a power of 2; its rounding error is corrected to first order too
-            second_half = two_sum(half_y, 0.5)
+            half_y_plus_half = two_sum(half_y, 0.5)
             result = 2.0 * sine * zeta_y * correction / _SQRT_PI * math.pow(2.0, y - 1.0)
             result *= gamma_function(half_y) * half_power
-            second_correction = 1.0 + second_half.lo * _approximate_digamma(second_half.hi)
-            return result * (gamma_function(second_half.hi) * second_correction * half_power)
+            second_correction = 1.0 + half_y_plus_half.lo * _approximate_digamma(half_y_plus_half.hi)
+            return result * (gamma_function(half_y_plus_half.hi) * second_correction * half_power)
         else:
             return sine * math.inf
 
@@ -345,7 +355,7 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
 def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
     """Return ``zeta(r + u) - zeta(r)`` from the Euler-Maclaurin sum, for ``r`` and ``r + u`` from -2 on.
 
-    With ``s = r + u`` and ``w = 11``, each term of ``zeta(s)`` is subtracted from the same term of ``zeta(r)`` in a
+    With ``s = r + u`` and ``w = 11``, the same term of ``zeta(r)`` is subtracted from each term of ``zeta(s)`` in a
     form proportional to ``u``, so that no subtraction cancels next to ``u = 0``:
 
     - ``n^-s - n^-r = n^-r*expm1(-u*ln(n))``, for ``n`` from 2 to 10, and ``w^-s/2 - w^-r/2`` likewise;
@@ -355,8 +365,8 @@ def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
       ``(s)_m - (r)_m`` from the recurrence ``(s)_(m+1) - (r)_(m+1) = ((s)_m - (r)_m)*(s + m) + (r)_m*u``; where
       ``w^-u`` lies outside ``(1/2, 3/2)``, the 2 terms differ by enough to be subtracted as they are.
 
-    For ``r`` from 1 on, every term has the sign of ``-u``; below 1, the sum cancels by at most a factor of about 500,
-    at ``r = -2``, and less than a factor of 2 from 0 on.
+    For ``r`` from 1 on, every term has the sign of ``-u``, so the sum does not cancel. Below 1, it cancels by less than
+    a factor of 2 for ``r`` from 0 on, and by up to a factor of about 500 at ``r = -2``.
     """
     s = r + u
     r_minus_one = r - 1.0
@@ -365,30 +375,32 @@ def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
         return -math.inf
     elif s_minus_one == 0.0:
         return math.inf
-    w = float(_EULER_MACLAURIN_N)
-    # --- the terms n^-s - n^-r ----------------
-    total = 0.0
-    for n in range(_EULER_MACLAURIN_N - 1, 1, -1):
-        total += math.pow(float(n), -r) * math.expm1(-u * math.log(float(n)))
-    # --- the expansion at w -------------------
-    w_power = math.pow(w, -r)
-    w_shift = math.expm1(-u * math.log(w))
-    total += w * w_power * (r_minus_one * w_shift - u) / (r_minus_one * s_minus_one)
-    total += 0.5 * w_power * w_shift
-    rising_r = r
-    rising_s = s
-    rising_difference = u
-    power = w_power / w
-    # Where w^-u is far from 1, (s)_m*w_shift and (s)_m - (r)_m nearly cancel, while (s)_m*w^-u and (r)_m do not.
-    is_offset_small = abs(w_shift) < 0.5
-    for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
-        if is_offset_small:
-            total += factor * power * (rising_s * w_shift + rising_difference)
-        else:
-            total += factor * power * (rising_s * (w_shift + 1.0) - rising_r)
-        for m in (2.0 * j + 1.0, 2.0 * j + 2.0):
-            rising_difference = rising_difference * (s + m) + rising_r * u
-            rising_r *= r + m
-            rising_s *= s + m
-        power /= w * w
-    return total
+    else:
+        w = float(_EULER_MACLAURIN_N)
+        # --- the terms n^-s - n^-r --------------
+        total = 0.0
+        for n in range(_EULER_MACLAURIN_N - 1, 1, -1):
+            total += math.pow(float(n), -r) * math.expm1(-u * math.log(float(n)))
+        # --- the expansion at w -----------------
+        w_power = math.pow(w, -r)
+        w_power_relative_change = math.expm1(-u * math.log(w))
+        total += w * w_power * (r_minus_one * w_power_relative_change - u) / (r_minus_one * s_minus_one)
+        total += 0.5 * w_power * w_power_relative_change
+        rising_factorial_r = r
+        rising_factorial_s = s
+        rising_factorial_difference = u
+        power = w_power / w
+        # Where w^-u is far from 1, (s)_m*w_power_relative_change and (s)_m - (r)_m nearly cancel, while (s)_m*w^-u
+        # and (r)_m do not.
+        is_offset_small = abs(w_power_relative_change) < 0.5
+        for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
+            if is_offset_small:
+                total += factor * power * (rising_factorial_s * w_power_relative_change + rising_factorial_difference)
+            else:
+                total += factor * power * (rising_factorial_s * (w_power_relative_change + 1.0) - rising_factorial_r)
+            for m in (2.0 * j + 1.0, 2.0 * j + 2.0):
+                rising_factorial_difference = rising_factorial_difference * (s + m) + rising_factorial_r * u
+                rising_factorial_r *= r + m
+                rising_factorial_s *= s + m
+            power /= w * w
+        return total
