@@ -68,14 +68,13 @@ class ExponentialIntegralEi(Formula):
         """Return 5 recipes: the zero, crossings next to the singularity on both sides, where Ei grows, and on the tail.
 
         - The zero: ``r`` is `EI_ZERO_TO_12_DIGITS`, the lower bound from 0.32 down to 0.02 from the singularity, and
-          the upper bound up to 16 past the root, where ``Ei`` is about 1e6; the empirical difficulty index (EDI) rises
-          with ``d2``.
+          the upper bound up to where ``Ei`` is about 1e6; the empirical difficulty index (EDI) rises with ``d2``.
         - Next to the singularity: ``r = 0.1`` and ``r = -0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the
-          bound toward the singularity from 0.09 down to 0.01 from it, and the other bound up to 8 from the root.
-        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``, ``d1`` up to 4, and
-          ``d2`` up to 64; the EDI rises with ``d2``.
-        - On the tail: ``r`` at -1, -8 and -64, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``, ``d1`` up to 64,
-          and ``d2`` up to 4; the EDI rises with ``d1``.
+          bound toward the singularity from 0.09 down to 0.01 from it.
+        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``; the EDI rises with
+          ``d2``.
+        - On the tail: ``r`` at -1, -8 and -64, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises
+          with ``d1``.
         """
         return (
             ParamProductGrid(
@@ -137,7 +136,7 @@ class ExponentialIntegralEi(Formula):
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        lower, upper = r - d1, r + d2
+        lower, upper = self.interval_bounds(r, d1, d2)
         if not (d1 > 0.0 and d2 > 0.0 and lower >= -_LARGEST_MAGNITUDE_OF_A_BOUND):
             return False
         elif r > 0.0:
@@ -181,16 +180,16 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The exponential integral Ei minus a level, with 1 root: at the zero of Ei next to its logarithmic singularity "
-        "at 0, a crossing of a level next to that singularity on either side, a crossing where Ei grows as the "
-        "exponential over x, or a crossing on the near-flat approach to the limit 0 toward minus infinity."
+        "at 0, a crossing of a level next to that singularity on either side, a crossing where Ei grows "
+        "exponentially, or a crossing on the near-flat approach to the limit 0 toward minus infinity."
     )
     notes = (
         r"$\operatorname{Ei}(\x)$ is the exponential integral: the negative of the principal value of the integral "
         r"of $\frac{e^{-t}}{t}$ from $-\x$ to $\infty$.",
         offset_from_root_note(r"\param{r}"),
         r"Next to the root, the formula integrates the derivative $\frac{e^t}{t}$ from $\param{r}$ to "
-        r"$\param{r} + \tmp{u}$ as a power series in $\tmp{u}$, so that it keeps full precision there, also where both "
-        r"values of $\operatorname{Ei}$ lie close to the limit 0.",
+        r"$\param{r} + \tmp{u}$ as a power series in $\tmp{u}$, so that the formula keeps full precision there, also "
+        r"where both values of $\operatorname{Ei}$ lie close to the limit 0.",
         r"$\param{r} = 0.372507410781$ is the zero of $\operatorname{Ei}$ to 12 digits.",
     )
     param_conditions = (

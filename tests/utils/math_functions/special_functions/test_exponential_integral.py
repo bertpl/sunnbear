@@ -12,14 +12,9 @@ _MPMATH_DIGITS = 60
 # more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 300
-# `exponential_integral_ei` calls the platform's `math.exp`, `math.log` and `math.log1p`, whose errors differ between
-# platforms; the bound leaves 1 ulp of margin above the 4 ulps that `exponential_integral_ei` documents.
-_EI_ULPS = 5.0
-
-
-def _random_next_to_ei_zero(rng: random.Random) -> float:
-    """Return a float next to the zero of Ei, at a random relative distance from 2^-52 to 2^-3."""
-    return 0.3725074107813666 * (1.0 + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 52))
+# `exponential_integral_ei` calls functions of the platform's math library, such as `math.exp`, whose errors differ
+# between platforms; the bound leaves 1 ulp of margin above the 4 ulps that `exponential_integral_ei` documents.
+_EXPONENTIAL_INTEGRAL_EI_ULPS = 5.0
 
 
 # Each entry draws random arguments from 1 range of `exponential_integral_ei`; the module docstring of
@@ -28,8 +23,10 @@ _EI_ARGUMENT_DRAWS = {
     "-E1 from Boost's approximation, down to -745": lambda rng: rng.uniform(-745.0, -1.0),
     "-E1 from the Taylor series, on [-1, -0.5]": lambda rng: rng.uniform(-1.0, -0.5),
     "-E1 from Boost's approximation, on (-0.5, 0)": lambda rng: -rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(2, 60),
-    "Boost's form next to the zero, on (0, 3)": lambda rng: rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(-60, 0),
-    "Boost's form, next to the zero": _random_next_to_ei_zero,
+    "Boost's form, on (0, 3)": lambda rng: rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(-60, 0),
+    "Boost's form, next to the zero": lambda rng: (
+        0.3725074107813666 * (1.0 + rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 52))
+    ),
     "the Taylor series, on [3, 6]": lambda rng: rng.uniform(3.0, 6.0),
     "Boost's approximation, up to 716": lambda rng: rng.uniform(6.0, 716.0),
 }
@@ -37,7 +34,8 @@ _EI_ARGUMENT_DRAWS = {
 
 @pytest.mark.parametrize("draw_name", list(_EI_ARGUMENT_DRAWS))
 def test_exponential_integral_ei_agrees_with_mpmath(draw_name):
-    """`exponential_integral_ei` is within `_EI_ULPS` of mpmath's value over each range, also next to its zero."""
+    """`exponential_integral_ei` is within `_EXPONENTIAL_INTEGRAL_EI_ULPS` of mpmath's value over each range, also next
+    to its zero."""
     # --- arrange ----------------------
     rng = random.Random(draw_name)
     arguments = [_EI_ARGUMENT_DRAWS[draw_name](rng) for _ in range(_N_RANDOM_ARGUMENTS)]
@@ -46,7 +44,9 @@ def test_exponential_integral_ei_agrees_with_mpmath(draw_name):
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in arguments:
             exact = mpmath.ei(x)
-            assert abs(mpmath.mpf(exponential_integral_ei(x)) - exact) <= _EI_ULPS * math.ulp(float(exact)), x
+            assert abs(mpmath.mpf(exponential_integral_ei(x)) - exact) <= _EXPONENTIAL_INTEGRAL_EI_ULPS * math.ulp(
+                float(exact)
+            ), x
 
 
 @pytest.mark.parametrize(
@@ -114,13 +114,13 @@ def _taylor_coefficients(kind: str, center: float, n: int) -> list[mpmath.mpf]:
     """Return the first `n` Taylor coefficients of ``Ei`` (`kind` "ei") or ``E1`` (`kind` "e1") about `center`."""
     if kind == "ei":
         value = mpmath.ei(center)
-        derivative = [mpmath.exp(center) / mpmath.factorial(k) for k in range(n)]
+        exp_series = [mpmath.exp(center) / mpmath.factorial(k) for k in range(n)]
     else:
         value = mpmath.e1(center)
-        derivative = [-mpmath.exp(-center) * (-1) ** k / mpmath.factorial(k) for k in range(n)]
+        exp_series = [-mpmath.exp(-center) * (-1) ** k / mpmath.factorial(k) for k in range(n)]
     reciprocal = [(-1) ** k / mpmath.mpf(center) ** (k + 1) for k in range(n)]
-    products = [mpmath.fsum(derivative[j] * reciprocal[k - j] for j in range(k + 1)) for k in range(n - 1)]
-    return [value] + [products[k] / (k + 1) for k in range(n - 1)]
+    derivative_series = [mpmath.fsum(exp_series[j] * reciprocal[k - j] for j in range(k + 1)) for k in range(n - 1)]
+    return [value] + [derivative_series[k] / (k + 1) for k in range(n - 1)]
 
 
 @pytest.mark.parametrize(

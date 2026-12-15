@@ -2,8 +2,8 @@
 
 from fractions import Fraction
 
-# `BERNOULLI_NUMBERS_2_TO_30[k - 1]` is the Bernoulli number B_2k, for k = 1 to 15 (DLMF 24.2.1, Table 24.2.1).
-BERNOULLI_NUMBERS_2_TO_30 = (
+# `BERNOULLI_NUMBERS_B2_B4_TO_B30[k - 1]` is the Bernoulli number B_2k, for k = 1 to 15 (DLMF 24.2.1, Table 24.2.1).
+BERNOULLI_NUMBERS_B2_B4_TO_B30 = (
     Fraction(1, 6),
     Fraction(-1, 30),
     Fraction(1, 42),

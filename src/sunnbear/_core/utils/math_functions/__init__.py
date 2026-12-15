@@ -3,9 +3,7 @@
 They live in these subpackages and module:
 
 - `elementary_functions`: elementary functions that `math` lacks;
-- `special_functions`: Bessel functions, the gamma function, the logarithm of the beta function, the regularized
-  incomplete gamma and beta functions, the normalized sinc function, the Riemann zeta function and the exponential
-  integral Ei;
+- `special_functions`: special functions, 1 module per kind of function;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
 - `noise`: pseudo-random noise, a function of x alone.
 

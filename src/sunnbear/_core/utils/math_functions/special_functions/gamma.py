@@ -43,7 +43,7 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
-from .bernoulli_numbers import BERNOULLI_NUMBERS_2_TO_30
+from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 
 # Each double-double constant holds its value to a relative error of about 2^-106; mpmath computed them at 50 digits.
 _HALF_LN_TWO_PI = DoubleDouble(0.9189385332046728, -3.8782941580672414e-17)
@@ -60,7 +60,7 @@ _GAMMA_MAX_X = 171.62437695630272
 # the first term left out, for k = 16, is below 2e-24. `_STIRLING_SERIES` is the sum of these terms times y, as a series
 # in powers of 1/y^2.
 _STIRLING_SERIES = PowerSeries.from_fractions(
-    [b / (2 * k * (2 * k - 1)) for k, b in enumerate(BERNOULLI_NUMBERS_2_TO_30, start=1)], n_double_double=2
+    [b / (2 * k * (2 * k - 1)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
 )
 
 

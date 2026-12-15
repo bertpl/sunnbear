@@ -16,7 +16,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import riemann_zeta_difference
 
-# Below about -260, zeta overflows float64; `_LOWEST_LOWER_BOUND` keeps the interval above that.
+# Below about -260, zeta overflows float64; `_LOWEST_LOWER_BOUND` keeps the interval above the x-values where zeta
+# overflows.
 _LOWEST_LOWER_BOUND = -258.0
 
 
@@ -36,7 +37,8 @@ class RiemannZetaFunction(Formula):
 
     A tuple is valid only when the interval holds 1 root and no pole at ``c = 0``:
 
-    - around a trivial zero, both distances are below 2, so that the interval leaves out the next zeros;
+    - around a trivial zero, both distances are below 2, so that the interval leaves out the next zeros, and the lower
+      bound is at least -258, so that ``zeta`` stays below the largest float64 on the interval;
     - for a root between -2 and 1, the interval lies in ``[-2, 1)``, where ``zeta`` falls monotonically;
     - for a root above 1, the interval lies above 1, where ``zeta`` falls monotonically too.
 
@@ -46,7 +48,7 @@ class RiemannZetaFunction(Formula):
 
     - above -2, `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``,
       each term in a form proportional to ``u``, so that the difference does not cancel next to the root, also on the
-      near-flat approach to 1;
+      near-flat approach of ``zeta`` to its limit 1;
     - around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula is computed
       from ``r + u`` held without rounding as a double-double.
 
@@ -69,19 +71,18 @@ class RiemannZetaFunction(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 6 recipes: the trivial zeros, crossings on both sides of the pole, and on the approach to 1.
+        """Return 6 recipes: the trivial zeros, crossings on both sides of the pole, and on the approach to the limit 1.
 
-        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256, and both
-          distances from 0.5 to 1.5. Toward minus infinity, the hump on the left of each zero outgrows the one on its
-          right by a factor of about ``(r/(2*pi))^2``, and the empirical difficulty index (EDI) rises with it.
-        - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound from 0.009 to
-          0.001 from the pole, and the lower bound up to 2.83 from the root; at ``r = 0``, the upper bound from 0.9 to
-          0.1 from the pole.
-        - Right of the pole: at ``r = 1.01``, the lower bound at 0.1 to 0.9 times the root's distance from the pole, and
-          the upper bound up to 256 from the root; at ``r = 1.5``, the lower bound at 0.5 to 0.9 times that distance,
-          and the upper bound up to 64 from the root. There ``zeta`` is close to 1, and the EDI rises with ``d2``.
-        - On the approach to 1: ``r`` at 4, 16 and 64, where ``zeta(x) - 1`` is about ``2^-x``, so that the level
-          ``zeta(r)`` lies about ``2^-r`` above the limit 1, and ``d2`` up to 128.
+        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. Toward minus
+          infinity, the hump on the left of each zero outgrows the one on its right by a factor of about
+          ``(r/(2*pi))^2``, and the empirical difficulty index (EDI) rises with that factor.
+        - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
+          below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
+        - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at
+          ``r = 1.5``, ``d1`` from 0.5 to 0.9 times that distance. Toward the upper bound, ``zeta`` approaches 1, and
+          the EDI rises with ``d2``.
+        - On the approach of ``zeta`` to its limit 1: ``r`` at 4, 16 and 64, where ``zeta(x) - 1`` is about ``2^-x``,
+          so that the level ``zeta(r)`` lies about ``2^-r`` above the limit 1.
         """
         return (
             ParamProductGrid(
@@ -146,15 +147,15 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", -1.0, 7.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"On the approach to 1: $\param{r}$ from $2^2$ to $2^6$, $\param{d1}$ from $2^{-1}$ to 2, and "
-                    r"$\param{d2}$ from $2^{-1}$ to $2^7$."
+                    r"On the approach of $\zeta$ to its limit 1: $\param{r}$ from $2^2$ to $2^6$, $\param{d1}$ from "
+                    r"$2^{-1}$ to 2, and $\param{d2}$ from $2^{-1}$ to $2^7$."
                 ),
             ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        lower, upper = r - d1, r + d2
+        lower, upper = self.interval_bounds(r, d1, d2)
         if not (d1 > 0.0 and d2 > 0.0):
             return False
         elif r > 1.0:
@@ -207,16 +208,16 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
     expression = r"\zeta(\param{r} + \tmp{u}) - \zeta(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The Riemann zeta function minus a level, with 1 root: at a trivial zero between 2 humps that grow faster than "
-        "any exponential, a crossing of a level on either side of the pole at 1, or a crossing of a level on the "
-        "near-flat approach to the limit 1."
+        "The Riemann zeta function minus a level, with 1 root: at a trivial zero between 2 humps whose heights grow "
+        "faster than any exponential, a crossing of a level on either side of the pole at 1, or a crossing of a level "
+        "on the near-flat approach to the limit 1."
     )
     notes = (
         r"$\zeta$ is the Riemann zeta function, continued to the whole real line apart from its pole at 1.",
         offset_from_root_note(r"\param{r}"),
         r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each "
-        r"term in a form proportional to $\tmp{u}$, so that it keeps full precision next to the root, also where both "
-        r"values lie close to the limit 1.",
+        r"term in a form proportional to $\tmp{u}$, so that the formula keeps full precision next to the root, also "
+        r"where both values lie close to the limit 1.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
