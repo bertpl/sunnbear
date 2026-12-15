@@ -212,19 +212,15 @@ def test_every_declared_shared_function_is_registered():
 
 
 def test_formulas_show_each_shared_function_that_their_code_calls():
-    """A formula of category 2 or 3 whose code calls a shared function also shows that function's command.
-
-    Category 1 is left out, because a published formula may follow the notation of its source.
-    """
+    """A formula whose code calls a shared function also shows that function's command."""
     # --- act --------------------------
     violations = []
     for formula in _SHIPPED_FORMULAS:
-        if formula.number[0] != 1:
-            called_names = type(formula).parametrized_fun.__code__.co_names
-            shown_functions = presentation_of_shipped_formula(formula).shared_function_presentations
-            for presentation in SharedFunctionPresentationRegistry.presentations():
-                if presentation.function.__name__ in called_names and presentation not in shown_functions:
-                    violations.append((formula.label, presentation.command))
+        called_names = type(formula).parametrized_fun.__code__.co_names
+        shown_functions = presentation_of_shipped_formula(formula).shared_function_presentations
+        for presentation in SharedFunctionPresentationRegistry.presentations():
+            if presentation.function.__name__ in called_names and presentation not in shown_functions:
+                violations.append((formula.label, presentation.command))
 
     # --- assert -----------------------
     assert violations == []

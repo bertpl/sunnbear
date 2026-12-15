@@ -83,17 +83,10 @@ class LiEtAl2026Example3Presentation(FormulaPresentation, formula=LiEtAl2026Exam
     )
     location_in_publication = "Example 3; Section 7.2"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = (
-        r"\param{p} - \frac{1}{2} "
-        r"\operatorname{erfc}\left(-\frac{\tmp{u} - \param{mu}}{\param{sigma} \sqrt{2}}\right)"
-    )
+    expression = r"\param{p} - \normalcdf{\frac{\tmp{u} - \param{mu}}{\param{sigma}}}"
     interval = "[-2.5, -0.5]"
     summary = (
         r"A decreasing function, flattening below its only root, which is the 5% quantile of a normal distribution "
         r"shifted by $\c$."
-    )
-    notes = (
-        r"The expression equals $$\param{p} - \Phi\left(\frac{\tmp{u} - \param{mu}}{\param{sigma}}\right),$$ with "
-        r"$\Phi$ the cumulative distribution function of the standard normal distribution.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
