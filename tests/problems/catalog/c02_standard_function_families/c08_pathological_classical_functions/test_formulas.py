@@ -455,9 +455,10 @@ def test_minkowski_question_mark_function_takes_its_known_values():
     ``?`` is flat at a rational, so at the float nearest to a rational it is exactly the dyadic value. At ``1/phi``,
     ``?`` is steep: the float nearest to ``1/phi`` lies about 1e-17 from it, which moves ``?`` by about 1e-12.
 
-    The test subtracts a level from each known value, because f is ``?(u) - d`` plus the tiny linear term, which lies
-    below half an ulp of each value here. At ``1/(k + 1)``, where ``?`` is ``2^-k``, the level ``2^-(k + 1)`` leaves
-    the difference ``2^-(k + 1)``, which float64 holds exactly.
+    The test subtracts a level from each known value, because f is ``?(u) - d`` plus the tiny linear term, and the
+    formula's conditions leave out ``d = 0``. The tiny linear term lies below half an ulp of each value here, so it does
+    not change them. At ``1/(k + 1)``, where ``?`` is ``2^-k``, the level ``2^-(k + 1)`` leaves the difference
+    ``2^-(k + 1)``, which float64 holds exactly.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 8, 5))

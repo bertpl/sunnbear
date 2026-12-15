@@ -40,12 +40,12 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     - **a sum from ``-d``:** ``?(u) - d`` is summed from ``-d`` on, so where the leading terms of ``?(u)`` add up to
       ``d``, they cancel it exactly, and f is the sum of the terms after them;
-    - **the tiny linear term:** at a level such as ``2^-k``, the root ``?^-1(d)`` is a rational with a small
-      denominator ``q``, and even that sum underflows to 0 within about ``1/(1074*q^2)`` of the root. The tiny linear
+    - **the tiny linear term:** at a level such as ``2^-k``, the root ``?^-1(d)`` is a rational with a small denominator
+      ``q``, and even the sum from ``-d`` underflows to 0 within about ``1/(1074*q^2)`` of the root. The tiny linear
       term, anchored at the root, keeps f from 0 there.
 
-    At the recipes' levels that are powers of 10, the sum from ``-d`` is not 0 next to the root, down to the distance
-    that bisection's 40 halvings of the interval resolve.
+    At the recipes' levels that are powers of 10, the sum from ``-d`` alone keeps f from 0 next to the root, down to the
+    distance that bisection's 40 halvings of the interval resolve.
 
     References:
         - Salem, R. (1943). On some singular monotonic functions which are strictly increasing. Transactions of the

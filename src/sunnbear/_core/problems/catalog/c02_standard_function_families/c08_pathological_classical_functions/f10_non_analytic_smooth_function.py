@@ -38,7 +38,7 @@ class NonAnalyticSmoothFunction(Formula):
     - **at ``d = 0``,** f is the tiny linear term alone on the band, so its sign changes exactly at the root 0, and f is
       exactly 0 only within about 5e-48 of it, where the term underflows too;
     - **at a level ``d > 0``,** the root lies out of the band, on which f rounds to ``-d``. The term is too small to
-      matter there.
+      change f on the band.
     """
 
     number = (2, 8, 10)
@@ -67,10 +67,13 @@ class NonAnalyticSmoothFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: a sweep of ``p``, a sweep of ``d``, and a spread subset of the pairs of ``p`` and ``d``.
 
-        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0``. At 2^-8, ``abs(u)^(-p)`` lies between
-          1 and about 1.1 for every ``abs(u)`` of at least 2^-39, the width that bisection's 40 halvings of the interval
-          resolve, so f is close to the line ``u*exp(-1)``. At 2^3, the band where ``exp(-abs(u)^(-p))`` underflows
-          reaches 0.44 on each side of the root, close to half the interval.
+        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0``, which puts the root at 0, where every
+          derivative of ``h`` is 0:
+
+          - at 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 for every ``abs(u)`` of at least 2^-39, the width that
+            bisection's 40 halvings of the interval resolve, so f is close to the line ``u*exp(-1)``;
+          - at 2^3, the band where ``exp(-abs(u)^(-p))`` underflows reaches 0.44 on each side of the root, close to half
+            the interval.
         - The sweep of ``d``: from 2^-128 to 2^-2, by factors of 2, at ``p = 2``, the power of Cauchy's flat function.
           Below about 2^-120, at each ``p``, the core solver configs spend about as many evaluations at every ``d``. The
           sweep ends at 2^-2, the largest level of its grid below ``exp(-1)``.
@@ -159,7 +162,7 @@ class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnal
         (
             r"At $\param{d} = 0$, the term $2^{-918} \, \tmp{u}$ keeps $f$ from being exactly 0 within about "
             r"$745^{-1 / \param{p}}$ of the root, where $e^{-|\tmp{u}|^{-\param{p}}}$ underflows to 0. A level above "
-            r"0 moves the root out of that band; at such a level, the term is too small to matter."
+            r"0 moves the root out of that band; at such a level, the term is too small to change $f$ on the band."
         ),
         (
             r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
