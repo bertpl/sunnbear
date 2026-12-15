@@ -4,13 +4,13 @@ The special functions are those that the NIST Digital Library of Mathematical Fu
 https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and the sinc function with its
 related kernels.
 
-Every formula is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
+Most formulas are ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
 - the interval holds or ends at a zero or an extremum of ``F``, lies next to a singularity such as a pole, or lies
   where ``F`` approaches a limit or grows exponentially; the formula's parameters place the interval there;
 - ``c`` shifts x, so the root lies at ``x = r + c``;
-- each formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
+- the formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
   nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``.
 
 Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
@@ -19,6 +19,10 @@ Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
 - where ``F(r)`` is close to an extremum or a limit of ``F``, the formula subtracts the 2 values of ``F`` in a form
   that does not cancel; each formula's docstring gives that form.
+
+The 2 formulas of the exponential integral ``Ei`` scale x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
+``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
+function keeps its signs at both bounds. The first of them subtracts no level, so that its root is the zero of ``Ei``.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.
@@ -41,7 +45,7 @@ class SpecialFunctions(FormulaCategory):
     name = "Special functions"
     description = (
         "Special functions of mathematical physics and analysis, as the NIST Digital Library of Mathematical "
-        "Functions defines them, minus their value at the root, on an interval that holds or ends at a zero or an "
-        "extremum of the function, lies next to a singularity such as a pole, or lies where the function approaches a "
-        "limit or grows exponentially, grouped by the kind of function."
+        "Functions defines them, most of them minus their value at the root, on an interval that holds or ends at a "
+        "zero or an extremum of the function, lies next to a singularity such as a pole, or lies where the function "
+        "approaches a limit or grows exponentially, grouped by the kind of function."
     )

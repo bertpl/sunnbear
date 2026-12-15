@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_exponential_integral_ei
+from . import f01_exponential_integral_ei, f02_exponential_integral_ei_minus_a_level
 
 
 class ExponentialLogarithmicSineAndCosineIntegrals(FormulaCategory):
