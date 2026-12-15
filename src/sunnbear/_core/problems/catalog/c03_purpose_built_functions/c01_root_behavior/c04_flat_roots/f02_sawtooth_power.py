@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
 
 # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so f does not overflow at a power up to this value.
 _HIGHEST_POWER = 500.0
@@ -50,7 +50,7 @@ class SawtoothPower(Formula):
     def parametrized_fun(x: float, c: float, n: float, p: float) -> float:
         """Evaluate the signed power of the sawtooth ``h``, plus the linear term."""
         h = x + (n * x - math.floor(n * x + 0.5)) - c
-        return signed_power(h, p) + TINY_LINEAR_TERM_SLOPE * h
+        return signed_power(h, p) + tiny_linear_term(h)
 
     def interval_bounds(self, n: float, p: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -132,7 +132,7 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
             r"\x + \param{n} \x - \left\lfloor \param{n} \x + \frac{1}{2} \right\rfloor - \c",
         ),
     )
-    expression = r"\signedpower{\tmp{h}}{\param{p}} + 2^{-918} \, \tmp{h}"
+    expression = r"\signedpower{\tmp{h}}{\param{p}} + \tinylinearterm{\tmp{h}}"
     interval = "[-1, 1]"
     summary = (
         "The sum of a sawtooth and a rising line, raised to a power with its sign kept: a flat root on each of the "
@@ -142,9 +142,9 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
     notes = (
         r"This formula generalizes the test problem “Sawtooth Cube” of Oliveira and Takahashi (2021), "
         r"ill-behaved function 12 of their Table 1: at $\param{n} = 100$, $\param{p} = 3$ and $\c = \frac{1}{20}$, the "
-        r"published function is $8 f$, apart from the term with $2^{-918}$.",
-        r"The term $2^{-918} \, \tmp{h}$ keeps the function from being exactly 0 next to its roots, where "
-        r"$|\tmp{h}|^{\param{p}}$ underflows to 0 for a large $\param{p}$.",
+        r"published function is $8 f$, apart from $\tinylinearterm{\tmp{h}}$.",
+        r"Next to a root, $\signedpower{\tmp{h}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the function "
+        r"is $\tinylinearterm{\tmp{h}}$ alone there.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",

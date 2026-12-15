@@ -9,6 +9,7 @@ from .elementary_functions import (
     signed_power,
     split_power,
     split_slope,
+    tiny_linear_term,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "signed_power",
     "split_power",
     "split_slope",
+    "tiny_linear_term",
 ]

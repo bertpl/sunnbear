@@ -3,7 +3,7 @@
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
@@ -49,7 +49,7 @@ class SignedPower1(Formula):
     def parametrized_fun(x: float, c: float, p: float) -> float:
         """Evaluate ``sign(z)*abs(z)^p + TINY_LINEAR_TERM_SLOPE*z`` at ``z = x - c/(1 + p)``."""
         z = x - c / (1.0 + p)
-        return signed_power(z, p) + TINY_LINEAR_TERM_SLOPE * z
+        return signed_power(z, p) + tiny_linear_term(z)
 
     def interval_bounds(self, p: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``, which every parameter tuple shares."""
@@ -98,15 +98,15 @@ class SignedPower1Presentation(FormulaPresentation, formula=SignedPower1):
 
     param_presentations = (ParamPresentation("p", latex_symbol="p"),)
     definitions = ((r"\tmp{z}", r"\x - \frac{\c}{1 + \param{p}}"),)
-    expression = r"\signedpower{\tmp{z}}{\param{p}} + 2^{-918} \, \tmp{z}"
+    expression = r"\signedpower{\tmp{z}}{\param{p}} + \tinylinearterm{\tmp{z}}"
     interval = "[-1, 1]"
     summary = (
         r"A signed power, with an infinite slope at its root for $\param{p} < 1$ and a zero slope for "
         r"$\param{p} > 1$."
     )
     notes = (
-        r"The term $2^{-918} \, \tmp{z}$ keeps the function from being exactly 0 next to its root, where "
-        r"$|\tmp{z}|^{\param{p}}$ underflows to 0 for a large $\param{p}$.",
+        r"Next to the root, $\signedpower{\tmp{z}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
+        r"function is $\tinylinearterm{\tmp{z}}$ alone there.",
     )
     param_conditions = (r"$\param{p} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))

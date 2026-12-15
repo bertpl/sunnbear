@@ -12,8 +12,7 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import split_power
+from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
 
 from .helpers import is_valid_root_count
 
@@ -44,7 +43,7 @@ class SplitPowerSine(Formula):
     def parametrized_fun(x: float, c: float, n: float, q_pos: float, q_neg: float) -> float:
         """Evaluate the split power of ``g = sin(0.5*pi*n*x - c)``, plus the linear term."""
         g = math.sin(0.5 * math.pi * n * x - c)
-        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
+        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + tiny_linear_term(g)
 
     def interval_bounds(self, n: float, q_pos: float, q_neg: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -126,14 +125,14 @@ class SplitPowerSinePresentation(FormulaPresentation, formula=SplitPowerSine):
         ),
     )
     definitions = ((r"\tmp{g}", r"\sin\left(\frac{\pi}{2} \param{n} \x - \c\right)"),)
-    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"
+    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + \tinylinearterm{\tmp{g}}"
     interval = "[-1, 1]"
     summary = (
         "A sine whose positive and negative half-waves take different powers, so that each root has 2 unlike sides."
     )
     notes = (
-        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its roots, where a large "
-        r"power of $|\tmp{g}|$ underflows to 0.",
+        r"Next to a root, a large power of $|\tmp{g}|$ underflows to 0, so the function is $\tinylinearterm{\tmp{g}}$ "
+        "alone there.",
         r"A larger power on the negative half-waves gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )

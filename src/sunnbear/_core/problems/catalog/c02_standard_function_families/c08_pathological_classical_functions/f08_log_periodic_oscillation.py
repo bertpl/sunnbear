@@ -142,7 +142,7 @@ class LogPeriodicOscillationPresentation(FormulaPresentation, formula=LogPeriodi
     )
     notes = (
         (
-            r"Unlike the chirp, the formula needs no term $2^{-918} \, \tmp{u}$ to keep $f$ from being exactly 0 "
+            "Unlike the chirp, the formula needs no tiny linear term to keep $f$ from being exactly 0 "
             r"next to $\tmp{u} = 0$: $\cos(\param{beta} \ln(|\tmp{u}|))$ is finite for every float other than 0, "
             r"so $f$ is exactly 0 only where $|\tmp{u}|^{\param{alpha}}$ underflows, far closer to $\tmp{u} = 0$ "
             "than bisection resolves."

@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
 
 # ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
 _HIGHEST_LOG10_OF_ABS_G_TO_THE_P = 300.0
@@ -42,7 +42,7 @@ class SignedPowerTanh(Formula):
     def parametrized_fun(x: float, c: float, p: float, b: float) -> float:
         """Evaluate the tanh of the signed power of ``x - c``, plus the linear term; ``b`` only sets the interval."""
         g = x - c
-        return math.tanh(signed_power(g, p)) + TINY_LINEAR_TERM_SLOPE * g
+        return math.tanh(signed_power(g, p)) + tiny_linear_term(g)
 
     def interval_bounds(self, p: float, b: float) -> tuple[float, float]:
         """Return the interval ``[-b, b]``."""
@@ -121,7 +121,7 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
         ParamPresentation("b", latex_symbol="b"),
     )
     definitions = ((r"\tmp{g}", r"\x - \c"),)
-    expression = r"\tanh\left(\signedpower{\tmp{g}}{\param{p}}\right) + 2^{-918} \, \tmp{g}"
+    expression = r"\tanh\left(\signedpower{\tmp{g}}{\param{p}}\right) + \tinylinearterm{\tmp{g}}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The hyperbolic tangent of a signed power: the curve rises between 2 flat ends, and has a flat root in the "
@@ -129,8 +129,8 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
     )
     notes = (
         r"The flat ends start at about $|\tmp{g}| = 1$, so $\param{b}$ sets how much of them the interval holds.",
-        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its root, where "
-        r"$|\tmp{g}|^{\param{p}}$ underflows to 0 for a large $\param{p}$.",
+        r"Next to the root, $\signedpower{\tmp{g}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
+        r"function is $\tinylinearterm{\tmp{g}}$ alone there.",
     )
     param_conditions = (
         r"$\param{p} > 1$",

@@ -193,6 +193,7 @@ from .elementary_functions import (
     signed_power,
     split_power,
     split_slope,
+    tiny_linear_term,
 )
 from .noise import normal_noise, uniform_noise
 from .offset_from_root import offset_from_root
@@ -400,6 +401,7 @@ __all__ = [
     "students_t_log_density_derivative",
     "students_t_log_density_ratio",
     "students_t_log_normalized_density",
+    "tiny_linear_term",
     "uniform_noise",
     "von_mises_cdf",
     "von_mises_cdf_complement",

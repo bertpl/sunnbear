@@ -4,6 +4,8 @@ import math
 
 import numba
 
+from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+
 
 @numba.njit
 def sign(value: float) -> float:
@@ -40,6 +42,16 @@ def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
         return slope_pos * x
     else:
         return slope_neg * x
+
+
+@numba.njit
+def tiny_linear_term(x: float) -> float:
+    """Return ``TINY_LINEAR_TERM_SLOPE*x``, which a formula adds so that float64 does not make it exactly 0 near a root.
+
+    The argument is the offset of the formula's x from that root. The comment above `TINY_LINEAR_TERM_SLOPE` says where
+    the term changes a sum.
+    """
+    return TINY_LINEAR_TERM_SLOPE * x
 
 
 @numba.njit

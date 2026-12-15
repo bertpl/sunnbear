@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
 
 # `LOG_LARGEST_PHASE` is the logarithm of 1.7e308, the largest phase ``abs(u)^(-beta)`` that the formula evaluates. It
 # lies just below the largest float64 value, about 1.8e308, so that the rounding of ``-beta*log(abs(u))`` never lets
@@ -70,9 +70,9 @@ class Chirp(Formula):
         # where the phase abs(u)^(-beta) would reach 1.7e308, f is the term alone; the comparison uses the phase's
         # logarithm, because plain Python, unlike numba-compiled code, raises where the power overflows
         elif -beta * math.log(abs_u) >= LOG_LARGEST_PHASE:
-            return TINY_LINEAR_TERM_SLOPE * u
+            return tiny_linear_term(u)
         else:
-            return signed_power(u, alpha) * math.sin(abs_u ** (-beta)) + TINY_LINEAR_TERM_SLOPE * u
+            return signed_power(u, alpha) * math.sin(abs_u ** (-beta)) + tiny_linear_term(u)
 
     def interval_bounds(self, alpha: float, beta: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -172,7 +172,7 @@ class ChirpPresentation(FormulaPresentation, formula=Chirp):
         r"\begin{cases} "
         r"0 & \text{if } \tmp{u} = 0 \\ "
         r"\signedpower{\tmp{u}}{\param{alpha}} \sin\left(|\tmp{u}|^{-\param{beta}}\right) "
-        r"+ 2^{-918} \, \tmp{u} & \text{otherwise} "
+        r"+ \tinylinearterm{\tmp{u}} & \text{otherwise} "
         r"\end{cases}"
     )
     interval = "[-1, 1]"
@@ -183,9 +183,8 @@ class ChirpPresentation(FormulaPresentation, formula=Chirp):
     )
     notes = (
         (
-            r"The term $2^{-918} \, \tmp{u}$ keeps $f$ from being exactly 0 within about "
-            r"$10^{-308 / \param{beta}}$ of $\tmp{u} = 0$, where $|\tmp{u}|^{-\param{beta}}$ overflows and $f$ is "
-            "the term alone."
+            r"Within about $10^{-308 / \param{beta}}$ of $\tmp{u} = 0$, $|\tmp{u}|^{-\param{beta}}$ overflows, so $f$ "
+            r"is $\tinylinearterm{\tmp{u}}$ alone there."
         ),
         (
             r"The formula takes the odd form of the chirp, "

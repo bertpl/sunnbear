@@ -10,7 +10,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
-from sunnbear._core.utils.math_functions import split_power
+from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
 
 
 class SplitPowerLinear(Formula):
@@ -43,7 +43,7 @@ class SplitPowerLinear(Formula):
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float) -> float:
         """Evaluate the split power of ``g = x - c/(2 + q_pos)``, plus the linear term."""
         g = x - c / (2.0 + q_pos)
-        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + TINY_LINEAR_TERM_SLOPE * g
+        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + tiny_linear_term(g)
 
     def interval_bounds(self, q_pos: float, q_neg: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -147,15 +147,15 @@ class SplitPowerLinearPresentation(FormulaPresentation, formula=SplitPowerLinear
         ),
     )
     definitions = ((r"\tmp{g}", r"\x - \frac{\c}{2 + \param{q_pos}}"),)
-    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + 2^{-918} \, \tmp{g}"
+    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + \tinylinearterm{\tmp{g}}"
     interval = "[-1, 1]"
     summary = (
         "A root with a different power on each side, so that each side can be flat, steep or nearly straight on its "
         "own."
     )
     notes = (
-        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its root, where a large "
-        r"power of $|\tmp{g}|$ underflows to 0.",
+        r"Next to the root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
+        r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )

@@ -7,7 +7,7 @@ import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
 class ModifiedAtkinson1989Case4(Formula):
@@ -53,7 +53,7 @@ class ModifiedAtkinson1989Case4(Formula):
             published_value = 0.0
         else:
             published_value = (x - 1.0) * math.exp(-1.0 / (x - 1.0) ** 2)
-        return published_value + TINY_LINEAR_TERM_SLOPE * (x - 1.0)
+        return published_value + tiny_linear_term(x - 1.0)
 
     def interval_bounds(self) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -91,7 +91,7 @@ class ModifiedAtkinson1989Case4Presentation(FormulaPresentation, formula=Modifie
             ),
         ),
     )
-    expression = r"\fn{g}(\tmp{u}) + 2^{-918} (\tmp{u} - 1)"
+    expression = r"\fn{g}(\tmp{u}) + \tinylinearterm{\tmp{u} - 1}"
     interval = "[0, 3]"
     summary = (
         "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
@@ -99,10 +99,10 @@ class ModifiedAtkinson1989Case4Presentation(FormulaPresentation, formula=Modifie
     )
     notes = (
         (
-            r"The term $2^{-918} (\tmp{u} - 1)$ keeps the function from being exactly 0 within about "
-            r"0.04 of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-            "float64. This changes what the test problem tests: with the published function, a solver "
-            "may stop at any x-value within about 0.04 of the root."
+            r"Within about 0.04 of the root, the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            r"float64, so the function is $\tinylinearterm{\tmp{u} - 1}$ alone there. This changes what the test "
+            "problem tests: with the published function, a solver may stop at any x-value within about 0.04 of "
+            "the root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

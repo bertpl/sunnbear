@@ -18,6 +18,12 @@ from sunnbear._core.problems.presentation import SharedFunctionPresentationRegis
 from .signed_power import SIGNED_POWER_PRESENTATION
 from .split_power import SPLIT_POWER_PRESENTATION
 from .split_slope import SPLIT_SLOPE_PRESENTATION
+from .tiny_linear_term import TINY_LINEAR_TERM_PRESENTATION
 
-for _presentation in (SIGNED_POWER_PRESENTATION, SPLIT_POWER_PRESENTATION, SPLIT_SLOPE_PRESENTATION):
+for _presentation in (
+    SIGNED_POWER_PRESENTATION,
+    SPLIT_POWER_PRESENTATION,
+    SPLIT_SLOPE_PRESENTATION,
+    TINY_LINEAR_TERM_PRESENTATION,
+):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)

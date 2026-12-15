@@ -7,7 +7,7 @@ import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
-from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
 class ModifiedBrent1973Equation41(Formula):
@@ -56,7 +56,7 @@ class ModifiedBrent1973Equation41(Formula):
             published_value = 0.0
         else:
             published_value = x * math.exp(-(x**-2))
-        return published_value + TINY_LINEAR_TERM_SLOPE * x
+        return published_value + tiny_linear_term(x)
 
     def interval_bounds(self) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -93,7 +93,7 @@ class ModifiedBrent1973Equation41Presentation(FormulaPresentation, formula=Modif
             ),
         ),
     )
-    expression = r"\fn{g}(\tmp{u}) + 2^{-918} \, \tmp{u}"
+    expression = r"\fn{g}(\tmp{u}) + \tinylinearterm{\tmp{u}}"
     interval = "[-1, 4]"
     summary = (
         "A function so flat at its root that the function stays below $10^{-270}$ in magnitude on a band 0.08 wide "
@@ -101,10 +101,10 @@ class ModifiedBrent1973Equation41Presentation(FormulaPresentation, formula=Modif
     )
     notes = (
         (
-            r"The term $2^{-918} \, \tmp{u}$ keeps the function from being exactly 0 within about 0.04 "
-            r"of its root, where the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
-            "float64. This changes what the test problem tests: with the published function, a solver "
-            "may stop at any x-value within about 0.04 of the root."
+            r"Within about 0.04 of the root, the published function, $\fn{g}(\tmp{u})$, underflows to 0 in "
+            r"float64, so the function is $\tinylinearterm{\tmp{u}}$ alone there. This changes what the test "
+            "problem tests: with the published function, a solver may stop at any x-value within about 0.04 of "
+            "the root."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
