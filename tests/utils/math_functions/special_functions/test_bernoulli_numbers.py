@@ -1,0 +1,14 @@
+from fractions import Fraction
+
+import mpmath
+
+from sunnbear._core.utils.math_functions.special_functions.bernoulli_numbers import BERNOULLI_NUMBERS_2_TO_30
+
+
+def test_bernoulli_numbers_are_the_mpmath_values():
+    """`BERNOULLI_NUMBERS_2_TO_30` holds the Bernoulli numbers B_2 to B_30, as mpmath computes them exactly."""
+    # --- arrange ----------------------
+    expected = [Fraction(*(int(part) for part in mpmath.bernfrac(2 * k))) for k in range(1, 16)]
+
+    # --- assert -----------------------
+    assert list(BERNOULLI_NUMBERS_2_TO_30) == expected
