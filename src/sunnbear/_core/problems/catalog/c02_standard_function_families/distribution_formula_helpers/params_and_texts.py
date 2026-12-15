@@ -1,6 +1,6 @@
 """This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.presentation import ParamPresentation
 
 # `ROOT_AND_DISTANCE_PARAM_NAMES` names the last 3 parameters of every density and CDF formula: the root and the 2

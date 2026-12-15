@@ -2,10 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import (
-    offset_from_root,
-    offset_from_root_note,
-)
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -15,7 +12,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import gamma_function_difference
+from sunnbear._core.utils.math_functions import gamma_function_difference, offset_from_root
 
 # `EXTREMUM_LOCATIONS[n]` is the float64 nearest to the location of an extremum of the gamma function: at n = 0 its
 # minimum on x > 0, and for n >= 1 its extremum between the poles at -n and 1 - n. Each is the zero of the digamma

@@ -11,11 +11,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     interval_around_root,
     is_distribution_param_tuple_valid,
-    offset_from_root,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import skew_normal_cdf_difference, skew_normal_log_normalized_density
+from sunnbear._core.utils.math_functions import (
+    offset_from_root,
+    skew_normal_cdf_difference,
+    skew_normal_log_normalized_density,
+)
 
 from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
 

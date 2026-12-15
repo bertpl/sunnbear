@@ -1,9 +1,6 @@
 """This formula is the Riemann zeta function minus its value at the root, ``zeta(x - c) - zeta(r)``."""
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import (
-    offset_from_root,
-    offset_from_root_note,
-)
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -14,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import riemann_zeta_difference
+from sunnbear._core.utils.math_functions import offset_from_root, riemann_zeta_difference
 
 # Below about -260, zeta overflows float64; `_LOWEST_LOWER_BOUND` keeps the interval above the x-values where zeta
 # overflows.

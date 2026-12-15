@@ -1,9 +1,6 @@
 """This formula is the Bessel function of the first kind minus its value at the root, ``J_nu(x - c) - J_nu(r)``."""
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import (
-    offset_from_root,
-    offset_from_root_note,
-)
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -14,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import bessel_jv_difference, bessel_jv_of_sum
+from sunnbear._core.utils.math_functions import bessel_jv_difference, bessel_jv_of_sum, offset_from_root
 
 from .bessel_function_zeros_and_extrema import (
     bessel_j_extremum,

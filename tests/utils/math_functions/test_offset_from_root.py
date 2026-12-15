@@ -5,7 +5,7 @@ import math
 import mpmath
 import pytest
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root
+from sunnbear._core.utils.math_functions import offset_from_root
 
 
 @pytest.mark.parametrize("r, c", [(0.1, -0.07), (-31.6, 0.05), (2.5, 1e-17), (-0.3, 0.29999), (100.0, -250.0)])

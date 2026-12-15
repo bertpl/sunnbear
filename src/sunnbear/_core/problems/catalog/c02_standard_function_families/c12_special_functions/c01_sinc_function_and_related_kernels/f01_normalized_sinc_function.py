@@ -2,10 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import (
-    offset_from_root,
-    offset_from_root_note,
-)
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -16,7 +13,7 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import sinc, sinc_difference
+from sunnbear._core.utils.math_functions import offset_from_root, sinc, sinc_difference
 
 
 class NormalizedSincFunction(Formula):

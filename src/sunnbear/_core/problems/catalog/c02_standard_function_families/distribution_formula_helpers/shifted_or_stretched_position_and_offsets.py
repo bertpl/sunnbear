@@ -16,7 +16,7 @@ import math
 
 import numba
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.formula_helpers import offset_from_root
+from sunnbear._core.utils.math_functions import offset_from_root
 
 
 @numba.njit

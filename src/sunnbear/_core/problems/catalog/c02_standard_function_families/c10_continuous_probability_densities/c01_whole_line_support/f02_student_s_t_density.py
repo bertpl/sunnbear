@@ -10,11 +10,10 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
-    offset_from_root,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import students_t_log_density, students_t_log_density_ratio
+from sunnbear._core.utils.math_functions import offset_from_root, students_t_log_density, students_t_log_density_ratio
 
 from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 

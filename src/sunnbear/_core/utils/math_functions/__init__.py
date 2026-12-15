@@ -1,13 +1,14 @@
 """This package holds the real functions that a formula may call besides those of `math`.
 
-They live in these subpackages and module:
+They live in these subpackages and modules:
 
 - `elementary_functions`: elementary functions that `math` lacks;
 - `special_functions`: special functions, 1 module per kind of function;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
-- `noise`: pseudo-random noise, a function of x alone.
+- `noise`: pseudo-random noise, a function of x alone;
+- `offset_from_root`: the signed offset of x from a formula's root, with full precision.
 
-The package re-exports every public function of its subpackages and of `noise`, so that a formula imports from 1 place.
+The package re-exports every public function of its subpackages and modules, so that a formula imports from 1 place.
 """
 
 from .distributions import (
@@ -185,6 +186,7 @@ from .distributions import (
 )
 from .elementary_functions import abs_value_difference, expm1_minus_argument, log1p_minus_argument, real_root, sign
 from .noise import normal_noise, uniform_noise
+from .offset_from_root import offset_from_root
 from .special_functions import (
     bessel_i0_scaled,
     bessel_j0,
@@ -356,6 +358,7 @@ __all__ = [
     "normal_log_normalized_density",
     "normal_mills_ratio",
     "normal_noise",
+    "offset_from_root",
     "owens_t",
     "real_root",
     "regularized_incomplete_beta",
