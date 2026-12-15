@@ -4,14 +4,15 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-# Each entry holds a formula's number and its number of candidates. A formula's recipes share no tuple, so its count is
-# the sum over its recipes of the product of their axes' lengths.
+# Each entry holds a formula's number and its number of candidates: the sum over its recipes of their numbers of tuples,
+# minus the number of tuples that 2 recipes share.
 CANDIDATE_COUNTS = [
     pytest.param((3, 1, 1, 1), 201, id="split_slope_linear"),
     pytest.param((3, 1, 1, 2), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),
     pytest.param((3, 1, 2, 1), 7 * 33, id="split_slope_sine"),
     pytest.param((3, 1, 2, 2), 4 * 48 + 4 * 4 * 4, id="split_power_sine"),
     pytest.param((3, 1, 3, 1), 111, id="one_sided_discontinuity"),
+    pytest.param((3, 2, 1, 1), 111 + 101 + 101 + 100 + 160 + 24 + 24 - 4, id="double_exponential"),
 ]
 
 
