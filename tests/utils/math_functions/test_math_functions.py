@@ -67,7 +67,7 @@ def test_signed_power_keeps_the_sign(x, p, expected):
 
 @pytest.mark.parametrize("x, expected", [(0.5, 0.125), (-0.25, -0.5), (0.0, 0.0)])
 def test_split_power_has_1_power_per_side(x, expected):
-    """The split power has its 1st power, 1/2, for a negative argument and its 2nd, 3, for a positive one."""
+    """The split power raises a negative argument to its power `p_neg` and a positive one to its power `p_pos`."""
     assert split_power(x, p_neg=0.5, p_pos=3.0) == expected
 
 
