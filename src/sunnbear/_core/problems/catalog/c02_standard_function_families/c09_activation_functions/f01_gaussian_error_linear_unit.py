@@ -104,13 +104,12 @@ class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianE
         ParamPresentation("b", latex_symbol="b"),
     )
     definitions = (
-        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
         (r"\tmp{u}", r"\x - \c"),
         (r"\tmp{y_r}", r"-\param{x0}"),
     )
     expression = (
-        r"\tmp{u} \fn{\Phi}(\tmp{y_r} + \tmp{u}) + \tmp{y_r} \left(\fn{\Phi}(\tmp{y_r} + \tmp{u}) - "
-        r"\fn{\Phi}(\tmp{y_r})\right)"
+        r"\tmp{u} \normalcdf{\tmp{y_r} + \tmp{u}} + \tmp{y_r} \left(\normalcdf{\tmp{y_r} + \tmp{u}} - "
+        r"\normalcdf{\tmp{y_r}}\right)"
     )
     interval = r"[\param{a}, \param{b}]"
     summary = (
@@ -119,15 +118,14 @@ class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianE
     )
     notes = (
         r"The expression equals $$\operatorname{GELU}(\tmp{u} - \param{x0}) - \operatorname{GELU}(-\param{x0}),"
-        r"$$ with $\operatorname{GELU}(\x) = \x \fn{\Phi}(\x)$ and $\fn{\Phi}$ the cumulative distribution "
-        r"function of the standard normal distribution.",
-        r"Next to the root, $\fn{\Phi}(\tmp{y_r} + \tmp{u})$ and $\fn{\Phi}(\tmp{y_r})$ are nearly equal, and "
+        r"$$ with $\operatorname{GELU}(\x) = \x \normalcdf{\x}$.",
+        r"Next to the root, $\normalcdf{\tmp{y_r} + \tmp{u}}$ and $\normalcdf{\tmp{y_r}}$ are nearly equal, and "
         r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
         r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
         r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
-        r"Elsewhere, it is the difference of 2 values of the tail on the side of $\tmp{y_r}$: $\fn{\Phi}$ for a "
-        r"negative $\tmp{y_r}$ and $1 - \fn{\Phi}$ for a positive one. Those 2 values then differ enough that "
-        r"little precision is lost.",
+        r"Elsewhere, it is the difference of the tail on the side of $\tmp{y_r}$ at $\tmp{y_r}$ and at $\tmp{y_r} + "
+        r"\tmp{u}$, where the tail is $\normalcdf{\x}$ for a negative $\tmp{y_r}$ and $1 - \normalcdf{\x}$ for a "
+        "positive one. Those 2 values then differ enough that little precision is lost.",
     )
     param_conditions = (
         r"$\param{a} < 0 < \param{b}$",

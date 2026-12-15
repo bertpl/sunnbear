@@ -55,7 +55,7 @@ class OliveiraTakahashi2021WellBehavedFunction11Presentation(
     param_presentations = ()
     location_in_publication = "Table 1, well-behaved function 11"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = r"\Phi{\left(\tmp{u} - 1 \right)} - \frac{\sqrt{2}}{4}"
+    expression = r"\normalcdf{\tmp{u} - 1} - \frac{\sqrt{2}}{4}"
     interval = "[-1, 1]"
     summary = (
         "The normal cumulative distribution function minus a constant, with 1 simple root 0.38 below the inflection"

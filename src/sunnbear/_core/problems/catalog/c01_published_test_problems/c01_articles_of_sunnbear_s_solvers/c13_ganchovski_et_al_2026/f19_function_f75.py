@@ -52,7 +52,7 @@ class GanchovskiEtAl2026FunctionF75Presentation(FormulaPresentation, formula=Gan
     location_in_publication = "Table 2, f75"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\operatorname{sign}{\left(3 \tmp{u} - 1 \right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u}"
+        r"\operatorname{sgn}{\left(3 \tmp{u} - 1 \right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u}"
         r" - 1\right)^{2}}{81}}\right)"
     )
     interval = "[-1, 1]"

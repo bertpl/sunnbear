@@ -68,7 +68,7 @@ class ModifiedOliveiraTakahashi2021IllBehavedFunction4Presentation(
     location_in_publication = "Table 1, ill-behaved function 4"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\operatorname{sign}{\left(3 \tmp{u} + 1 \right)} \frac{\left(3 \tmp{u} + 1\right)^{2} / "
+        r"\operatorname{sgn}{\left(3 \tmp{u} + 1 \right)} \frac{\left(3 \tmp{u} + 1\right)^{2} / "
         r"9^{2}}{1 + \sqrt{1 - \left(3 \tmp{u} + 1\right)^{2} / 9^{2}}}"
     )
     interval = "[-1, 1]"
@@ -77,7 +77,7 @@ class ModifiedOliveiraTakahashi2021IllBehavedFunction4Presentation(
     )
     notes = (
         (
-            r"The expression equals the published function, $$\operatorname{sign}{\left(3 \tmp{u} + 1 "
+            r"The expression equals the published function, $$\operatorname{sgn}{\left(3 \tmp{u} + 1 "
             r"\right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u} + 1\right)^{2}}{9^{2}}}\right),$$ "
             "without the cancellation that makes the published function exactly 0 at many x-values "
             "next to the root."

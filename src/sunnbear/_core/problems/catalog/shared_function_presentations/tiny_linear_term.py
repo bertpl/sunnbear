@@ -3,13 +3,14 @@
 from sunnbear._core.problems.presentation import SharedFunctionPresentation
 from sunnbear._core.utils.math_functions import tiny_linear_term
 
+from .helpers import symbol_with_argument_latex
+
 TINY_LINEAR_TERM_PRESENTATION = SharedFunctionPresentation(
     name="Tiny linear term",
     function=tiny_linear_term,
     command=r"\tinylinearterm",
     argument_symbols=(r"\x",),
-    # \mathopen{} and \mathclose{} remove the space that \left and \right would add outside the parentheses
-    katex_macro=r"\tau\mathopen{}\left(#1\right)\mathclose{}",
+    katex_macro=symbol_with_argument_latex(r"\tau"),
     definition=r"2^{-918} \, #1",
     summary=(
         r"A line through 0 with a slope of about $4.5 \cdot 10^{-277}$. The slope is the smallest normal float64 "

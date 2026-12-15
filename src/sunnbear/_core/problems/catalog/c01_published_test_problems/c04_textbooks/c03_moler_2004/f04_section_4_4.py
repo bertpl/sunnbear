@@ -79,7 +79,7 @@ class Moler2004Section44Presentation(FormulaPresentation, formula=Moler2004Secti
     location_in_publication = "§4.3, §4.4; Exercises 4.1, 4.8"
     definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
     expression = (
-        r"\operatorname{sign}{\left(\tmp{u} - \param{x_star} \right)} \sqrt{\left|{\tmp{u} - "
+        r"\operatorname{sgn}{\left(\tmp{u} - \param{x_star} \right)} \sqrt{\left|{\tmp{u} - "
         r"\param{x_star}}\right|}"
     )
     interval = r"[\param{a}, \param{b}]"

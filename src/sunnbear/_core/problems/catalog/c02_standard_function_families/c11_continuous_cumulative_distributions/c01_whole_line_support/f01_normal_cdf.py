@@ -83,14 +83,13 @@ class NormalCDFPresentation(FormulaPresentation, formula=NormalCDF):
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
     definitions = (
-        (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
+        (r"\fn{F}(\x)", r"\normalcdf{\x}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = r"The normal CDF, an S-shaped rise from 0 to 1, shifted down by its value at the root."
     notes = (
-        r"$\fn{F}$ is the CDF of the standard normal distribution, written with the complementary error function.",
         CDF_DIFFERENCE_NOTE,
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DISTRIBUTION_NOTE,

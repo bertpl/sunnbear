@@ -127,7 +127,7 @@ class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\ln(\x)}{\param{sigma} \sqrt{2}}\right)"),
+        (r"\fn{F}(\x)", r"\normalcdf{\frac{\ln(\x)}{\param{sigma}}}"),
         (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
     )
@@ -138,8 +138,7 @@ class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
         r"shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the log-normal distribution with median 1, written with the complementary error "
-        r"function.",
+        r"$\fn{F}$ is the CDF of the log-normal distribution with median 1.",
         r"The expression is the difference of the standard normal CDF between $\ln(\param{r}) / \param{sigma}$ "
         r"and $\ln(\param{r} + \tmp{u}) / \param{sigma}$. Like the normal CDF's formula, this formula "
         r"computes the difference from the distance $\ln(1 + \tmp{u} / \param{r}) / \param{sigma}$ between the 2 "

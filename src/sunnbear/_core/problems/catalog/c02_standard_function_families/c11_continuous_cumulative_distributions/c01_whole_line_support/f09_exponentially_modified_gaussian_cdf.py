@@ -104,10 +104,9 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
         (
             r"\fn{F}(\x)",
-            r"\fn{\Phi}(\x) - e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})",
+            r"\normalcdf{\x} - e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \normalcdf{\x - \param{lambda_}}",
         ),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
@@ -118,8 +117,7 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
         r"exponentially, shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and $\fn{F}$ "
-        r"the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",
+        r"$\fn{F}$ is the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",
         CDF_DIFFERENCE_NOTE,
         r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is "
         r"computed from an integral of positive terms over the upper tail of the normal density.",

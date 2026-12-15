@@ -66,8 +66,8 @@ class Scipy2026FunctionF6Presentation(FormulaPresentation, formula=Scipy2026Func
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
         r"\begin{cases} "
-        r"U(\tmp{u}) & \text{if } \tmp{u} > 1 \\ "
-        r"-U(\tmp{u}) & \text{if } \tmp{u} < 1 \\ "
+        r"\uniformnoise{\tmp{u}} & \text{if } \tmp{u} > 1 \\ "
+        r"-\uniformnoise{\tmp{u}} & \text{if } \tmp{u} < 1 \\ "
         r"0 & \text{otherwise} "
         r"\end{cases}"
     )
@@ -75,10 +75,5 @@ class Scipy2026FunctionF6Presentation(FormulaPresentation, formula=Scipy2026Func
     summary = (
         "A function of pseudo-random values, negative below the root and positive above it, whose magnitude does "
         "not depend on the distance to the root."
-    )
-    notes = (
-        r"$U(\tmp{u})$ is a pseudo-random value in $[0, 1)$ that depends only on $\tmp{u}$ and is distributed "
-        r"uniformly: evaluations at the same $\tmp{u}$ give the same value, and evaluations at different values "
-        r"of $\tmp{u}$ give independent values.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

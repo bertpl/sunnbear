@@ -68,7 +68,7 @@ class ModifiedGanchovskiEtAl2026FunctionF75Presentation(
     location_in_publication = "Table 2, f75"
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\operatorname{sign}{\left(3 \tmp{u} - 1 \right)} \frac{\left(3 \tmp{u} - 1\right)^{2} / "
+        r"\operatorname{sgn}{\left(3 \tmp{u} - 1 \right)} \frac{\left(3 \tmp{u} - 1\right)^{2} / "
         r"81}{1 + \sqrt{1 - \left(3 \tmp{u} - 1\right)^{2} / 81}}"
     )
     interval = "[-1, 1]"
@@ -77,7 +77,7 @@ class ModifiedGanchovskiEtAl2026FunctionF75Presentation(
     )
     notes = (
         (
-            r"The expression equals the published function, $$\operatorname{sign}{\left(3 \tmp{u} - 1 "
+            r"The expression equals the published function, $$\operatorname{sgn}{\left(3 \tmp{u} - 1 "
             r"\right)} \left(1 - \sqrt{1 - \frac{\left(3 \tmp{u} - 1\right)^{2}}{81}}\right),$$ "
             "without the cancellation that makes the published function exactly 0 at many x-values "
             "next to the root."

@@ -111,14 +111,13 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (r"\fn{\Phi}(\x)", r"\frac{1}{2} \operatorname{erfc}\left(-\frac{\x}{\sqrt{2}}\right)"),
-        (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \fn{\Phi}(\x - \param{lambda_})"),
+        (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \normalcdf{\x - \param{lambda_}}"),
         (r"\tmp{u}", r"\x - \c - \param{r}"),
         (
             r"\tmp{D}",
             r"-\param{lambda_} \tmp{u} + "
-            r"\ln\left(\frac{\fn{\Phi}(\param{r} + \tmp{u} - \param{lambda_})}"
-            r"{\fn{\Phi}(\param{r} - \param{lambda_})}\right)",
+            r"\ln\left(\frac{\normalcdf{\param{r} + \tmp{u} - \param{lambda_}}}"
+            r"{\normalcdf{\param{r} - \param{lambda_}}}\right)",
         ),
     )
     expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
@@ -128,14 +127,13 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         r"down by its value at the root, which lies on either flank."
     )
     notes = (
-        r"$\fn{\Phi}$ is the cumulative distribution function of the standard normal distribution, and "
-        r"$\fn{p}$ the density of the sum of a standard normal and an exponential variable of rate "
+        r"$\fn{p}$ is the density of the sum of a standard normal and an exponential variable of rate "
         r"$\param{lambda_}$, without its factor $\param{lambda_}$.",
         LOG_DENSITY_RATIO_NOTE,
         OFFSET_FROM_ROOT_NOTE,
-        r"The logarithm of the ratio of the 2 values of $\fn{\Phi}$ is computed with full precision next to the "
-        r"root, also far in the left tail of $\fn{\Phi}$, where $\fn{\Phi}$ itself underflows; there, the large "
-        r"terms of $\ln(\fn{p})$ that cancel are left out.",
+        r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
+        r"root, also far in the left tail of $\normalcdf{\x}$, where $\normalcdf{\x}$ itself underflows; there, the "
+        r"large terms of $\ln(\fn{p})$ that cancel are left out.",
         r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
         r"$1 / \param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
