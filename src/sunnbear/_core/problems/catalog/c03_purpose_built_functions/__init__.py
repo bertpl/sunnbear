@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_root_behavior, c02_function_behavior
+from . import c01_root_behavior, c02_function_behavior, c03_other_constructions
 
 
 class PurposeBuiltFunctions(FormulaCategory):
