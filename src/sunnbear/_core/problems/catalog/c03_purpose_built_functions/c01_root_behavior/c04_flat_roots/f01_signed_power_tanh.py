@@ -1,0 +1,139 @@
+"""This formula is the tanh of a signed power of ``g = x - c``: it is flat at its root, and flat again far from it."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.floats import TINY_LINEAR_TERM_SLOPE
+
+# ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
+_HIGHEST_LOG10_OF_ABS_G_TO_THE_P = 300.0
+
+
+class SignedPowerTanh(Formula):
+    """`SignedPowerTanh` is ``tanh(sign(g)*abs(g)^p) + TINY_LINEAR_TERM_SLOPE*g`` with ``g = x - c``, on ``[-b, b]``.
+
+    The function is flat around its root, because the power ``p`` lies above 1. Between a
+    distance of about 1 left of the root and about 1 right of it, the function increases from nearly -1 to nearly 1.
+    Farther out, it is flat again: these parts are its 2 flat ends.
+
+    ``b`` sets how much of the 2 flat ends the interval holds: at ``b = 1`` and ``c = 0``, the interval's bounds lie
+    where the flat ends start.
+
+    ``c`` shifts x, so the root lies at ``x = c``.
+
+    The linear term keeps the function from being exactly 0 next to its root, where ``abs(g)^p`` underflows for a large
+    ``p``, as `SignedPower1` explains for the same term.
+    """
+
+    number = (3, 1, 4, 1)
+    name = "Signed-power tanh"
+    param_names = ("p", "b")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, p: float, b: float) -> float:
+        """Evaluate the tanh of the signed power of ``x - c``, plus the linear term; ``b`` only sets the interval."""
+        g = x - c
+        return math.copysign(math.tanh(abs(g) ** p), g) + TINY_LINEAR_TERM_SLOPE * g
+
+    def interval_bounds(self, p: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[-b, b]``."""
+        return (-b, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with shorter flat ends.
+
+        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with a
+        flatter root, and easier with longer flat ends.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("p", 1.0, 5.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("b", 0.0, 6.0, 0.25, ParamNotation.POW10),
+                ),
+                n_tuples=100,
+                summary=(
+                    r"Flat to very flat root, short to very long flat ends: $\param{p}$ from 2 to $2^5$, and "
+                    r"$\param{b}$ from 1 to $10^6$. At $\param{b} = 1$ and $\c = 0$, the interval's bounds lie "
+                    r"where the flat ends start."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("p", 3.0, 5.0, 0.125, ParamNotation.POW2),
+                    ParamAxis("b", 0.0, 2.0, 0.125, ParamNotation.POW10),
+                ),
+                n_tuples=70,
+                summary=(
+                    r"Very flat root, short to moderately long flat ends: $\param{p}$ from $2^3$ to $2^5$, and "
+                    r"$\param{b}$ from 1 to $10^2$."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, p: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if p > 1.0 and b > 0.0:
+            # while the root lies on the interval, ``abs(g)`` is at most ``2*b``
+            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_OF_ABS_G_TO_THE_P
+        else:
+            return False
+
+    test_cases = (
+        FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=0.5, c=0.0, expected=math.tanh(0.125), rtol=1e-14),
+        FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=-1.0, c=0.0, expected=-math.tanh(1.0), rtol=1e-14),
+        FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=4.0, c=0.0, expected=1.0),  # on a flat end
+        FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=0.5, c=0.5, expected=0.0),  # the root
+        FormulaTestCase.value(params={"p": 2.5, "b": 4.0}, x=-0.75, c=0.25, expected=-math.tanh(1.0), rtol=1e-14),
+        # 0.5^2000 underflows to 0, so only the linear term is left
+        FormulaTestCase.value(
+            params={"p": 2000.0, "b": 0.5},
+            x=0.5,
+            c=0.0,
+            expected=0.5 * TINY_LINEAR_TERM_SLOPE,
+            rtol=1e-12,
+            atol=0.0,
+        ),
+        FormulaTestCase.invalid(params={"p": 1.0, "b": 1.0}),  # not flat at the root
+        FormulaTestCase.invalid(params={"p": 2.0, "b": 0.0}),  # an empty interval
+        FormulaTestCase.invalid(params={"p": 100.0, "b": 1e6}),  # abs(g)^p reaches (2*10^6)^100
+        FormulaTestCase.interval_bounds(params={"p": 2.0, "b": 10.0}, expected=(-10.0, 10.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
+    """This class declares what a reader sees of `SignedPowerTanh`."""
+
+    param_presentations = (
+        ParamPresentation("p", latex_symbol="p"),
+        ParamPresentation("b", latex_symbol="b"),
+    )
+    definitions = ((r"\tmp{g}", r"\x - \c"),)
+    expression = r"\tanh\left(\operatorname{sgn}(\tmp{g}) \, |\tmp{g}|^{\param{p}}\right) + 2^{-918} \, \tmp{g}"
+    interval = r"[-\param{b}, \param{b}]"
+    summary = (
+        "The hyperbolic tangent of a signed power: the curve rises between 2 flat ends, and has a flat root in the "
+        "middle of that rise."
+    )
+    notes = (
+        r"The flat ends start at about $|\tmp{g}| = 1$, so $\param{b}$ sets how much of them the interval holds.",
+        r"The term $2^{-918} \, \tmp{g}$ keeps the function from being exactly 0 next to its root, where "
+        r"$|\tmp{g}|^{\param{p}}$ underflows to 0 for a large $\param{p}$.",
+    )
+    param_conditions = (
+        r"$\param{p} > 1$",
+        r"$\param{b} > 0$",
+        r"$(2 \, \param{b})^{\param{p}} \le 10^{300}$, so that $|\tmp{g}|^{\param{p}}$ stays finite on the interval",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
