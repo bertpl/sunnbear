@@ -14,6 +14,7 @@ from . import (
     c09_activation_functions,
     c10_continuous_probability_densities,
     c11_continuous_cumulative_distributions,
+    c12_special_functions,
 )
 
 
