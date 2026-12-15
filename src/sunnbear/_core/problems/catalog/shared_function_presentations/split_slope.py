@@ -11,6 +11,6 @@ SPLIT_SLOPE_PRESENTATION = SharedFunctionPresentation(
     command=r"\splitslope",
     argument_symbols=(r"\x", "s_{-}", "s_{+}"),
     katex_macro=rf"{value_per_sign_latex(negative='#2', positive='#3')} \, #1",
-    definition=r"\begin{cases} #2 \, #1 & \text{if } #1 \le 0 \\ #3 \, #1 & \text{otherwise} \end{cases}",
+    definition=r"\begin{cases} #3 \, #1 & \text{if } #1 > 0 \\ #2 \, #1 & \text{otherwise} \end{cases}",
     summary=r"A line that bends at 0: its slope is $s_{-}$ for a negative $\x$ and $s_{+}$ for a positive one.",
 )
