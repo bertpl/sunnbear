@@ -71,8 +71,8 @@ def test_bessel_jv_keeps_its_relative_accuracy_next_to_its_zeros(nu, m):
     """`bessel_jv` is within `_BESSEL_JV_ULPS` of mpmath's value at a relative distance from 2^-40 to 2^-10 of a zero,
     and has mpmath's sign at the floats directly next to the zero.
 
-    At those floats, the error of the phase of Hankel's expansion, about ``exp(-2*x)`` with ``x`` its smallest argument
-    28, is no longer small against the value, so only the sign is compared there.
+    At those floats, the error of the phase of Hankel's expansion, up to about ``exp(-2*28)`` at its smallest argument
+    ``x = 28``, is no longer small against the value, so only the sign is compared there.
     """
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
@@ -211,8 +211,8 @@ def test_bessel_jv_difference_and_of_sum_are_nan_outside_their_domain(function, 
 
 @pytest.mark.parametrize("u", [0.0, 3.0])
 def test_bessel_jv_difference_and_of_sum_match_bessel_jv(u):
-    """`bessel_jv_difference` is 0 at ``u = 0``, and `bessel_jv_of_sum` is `bessel_jv` at ``r + u`` where
-    ``|u|`` exceeds the range of the Taylor series."""
+    """`bessel_jv_difference` is the plain difference of 2 values of `bessel_jv` at ``u = 0`` and where ``|u|`` exceeds
+    the range of the Taylor series, and `bessel_jv_of_sum` is `bessel_jv` at ``r + u`` there."""
     # --- arrange ----------------------
     nu = 2.5
     r = 7.0
@@ -233,10 +233,10 @@ def test_miller_backward_recurrence_scales_its_values_before_they_overflow():
     # --- arrange ----------------------
     v = 0.0
     x = 1.0
-    n_start = 300
+    start_order = 300
 
     # --- act --------------------------
-    f_hi, f_lo = _miller_backward_recurrence(v, x, n_start)
+    f_hi, f_lo = _miller_backward_recurrence(v, x, start_order)
 
     # --- assert -----------------------
     assert all(math.isfinite(value) for value in f_hi)
