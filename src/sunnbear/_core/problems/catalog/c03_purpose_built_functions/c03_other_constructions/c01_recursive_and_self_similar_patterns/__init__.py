@@ -1,7 +1,7 @@
 """This category holds functions that repeat the same pattern at ever finer scales.
 
 **The recursive wobbles** apply the same step several times. They start from the line ``x - c`` and add a wobble per
-step, smaller than the wobble of the step before.
+step, smaller than the wobble of the step before. `RecursiveWobble2` is a signed power of `RecursiveWobble1`.
 
 **The log-periodic swings** are self-similar without a recursion: zooming in on the root by a fixed factor shows the
 same curve, at every scale.

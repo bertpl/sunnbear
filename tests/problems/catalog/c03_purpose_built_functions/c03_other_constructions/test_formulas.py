@@ -1,7 +1,8 @@
 """These tests cover these properties of the recursive and self-similar patterns (category 3.3.1):
 
 - the recursive wobbles have the roots of their recursion, and cross 0 at each root as a simple root (recursive wobble
-  1) or like a cube root (recursive wobble 2);
+  1) or like the distance to the root to the power ``p`` (recursive wobble 2);
+- recursive wobble 2 is the signed power of recursive wobble 1;
 - the log-periodic swings are the same curve at every scale, and change sign only at their root.
 """
 
@@ -12,10 +13,18 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.utils.math_functions import signed_power
 
 _RECURSIVE_WOBBLE_1_NUMBER = (3, 3, 1, 1)
 _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
 _LOG_PERIODIC_SWINGS_NUMBER = (3, 3, 1, 3)
+
+# Each entry holds a recursive wobble's formula number, and its parameter values after ``n`` and ``q``.
+_RECURSIVE_WOBBLE_CASES = [
+    pytest.param(_RECURSIVE_WOBBLE_1_NUMBER, (), id="recursive_wobble_1"),
+    pytest.param(_RECURSIVE_WOBBLE_2_NUMBER, (0.25,), id="recursive_wobble_2_steep"),
+    pytest.param(_RECURSIVE_WOBBLE_2_NUMBER, (4.0,), id="recursive_wobble_2_flat"),
+]
 
 
 def _roots_from_the_recursion(n: int, q: float) -> list[float]:
@@ -37,15 +46,17 @@ def _roots_from_the_recursion(n: int, q: float) -> list[float]:
     return sorted(values)
 
 
-@pytest.mark.parametrize("formula_number", [_RECURSIVE_WOBBLE_1_NUMBER, _RECURSIVE_WOBBLE_2_NUMBER])
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
 @pytest.mark.parametrize(
     "n, q, n_roots", [(1, 2.0, 3), (4, 2.0, 9), (5, 3.3, 11), (2, 4.5, 9), (4, 4.5, 81), (3, 10.0, 27)]
 )
-def test_recursive_wobble_changes_sign_exactly_at_the_roots_of_the_recursion(formula_number, n, q, n_roots):
+def test_recursive_wobble_changes_sign_exactly_at_the_roots_of_the_recursion(
+    formula_number, params_after_q, n, q, n_roots
+):
     """A recursive wobble has ``2*n + 1`` roots for ``q`` below 3.33 and ``3^n`` above 4.24, all inside the interval,
     and its sign alternates from each gap between 2 roots to the next."""
     # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q))
+    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q, *params_after_q))
     roots = _roots_from_the_recursion(n, q)
     edges = [candidate.a, *roots, candidate.b]
 
@@ -63,13 +74,13 @@ def test_recursive_wobble_changes_sign_exactly_at_the_roots_of_the_recursion(for
     assert signs == [sign for i in range(n_roots + 1) for sign in 3 * [-1.0 if i % 2 == 0 else 1.0]]
 
 
-@pytest.mark.parametrize("formula_number", [_RECURSIVE_WOBBLE_1_NUMBER, _RECURSIVE_WOBBLE_2_NUMBER])
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
 @pytest.mark.parametrize("n, q", [(2, 2.0), (8, 2.0), (6, 3.3)])
-def test_recursive_wobble_adds_no_root_near_its_center_for_a_small_q(formula_number, n, q):
+def test_recursive_wobble_adds_no_root_near_its_center_for_a_small_q(formula_number, params_after_q, n, q):
     """For ``q`` below 3.33, the roots next to the center stay at -1 and 1 at every number of steps, so the function
     keeps 1 sign between the center and each of them."""
     # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q))
+    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q, *params_after_q))
     distances = [*np.geomspace(1e-6, 1e-2, 50), *np.linspace(0.01, 0.999, 200)]
 
     # --- act --------------------------
@@ -82,25 +93,34 @@ def test_recursive_wobble_adds_no_root_near_its_center_for_a_small_q(formula_num
     assert signs_right != signs_left
 
 
-@pytest.mark.parametrize(
-    "formula_number, power",
-    [
-        pytest.param(_RECURSIVE_WOBBLE_1_NUMBER, 1.0, id="recursive_wobble_1"),
-        pytest.param(_RECURSIVE_WOBBLE_2_NUMBER, 1.0 / 3.0, id="recursive_wobble_2"),
-    ],
-)
-def test_recursive_wobble_crosses_0_with_its_power_at_every_root(formula_number, power):
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
+def test_recursive_wobble_crosses_0_with_its_power_at_every_root(formula_number, params_after_q):
     """Next to each root, recursive wobble 1 grows in proportion to the distance from the root, and recursive wobble 2
-    as the cube root of that distance."""
+    as that distance to the power ``p``."""
     # --- arrange ----------------------
     n, q = 3, 5.0
-    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q))
+    power = params_after_q[0] if params_after_q else 1.0
+    candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((float(n), q, *params_after_q))
 
     # --- act / assert -----------------
     for root in _roots_from_the_recursion(n, q):
         for side in (-1.0, 1.0):
             f_near, f_far = candidate.xc_fun(root + side * 1e-7, 0.0), candidate.xc_fun(root + side * 8e-7, 0.0)
             assert f_far / f_near == pytest.approx(8.0**power, rel=1e-3), root
+
+
+@pytest.mark.parametrize("n, q", [(1, 2.0), (8, 2.5), (3, 10.0)])
+@pytest.mark.parametrize("p", [0.125, 0.5, 2.0, 16.0])
+def test_recursive_wobble_2_is_the_signed_power_of_recursive_wobble_1(n, q, p):
+    """At the same ``n``, ``q``, x and ``c``, recursive wobble 2 is the signed power of recursive wobble 1."""
+    # --- arrange ----------------------
+    wobble_1 = FormulaRegistry.formula_from_number(_RECURSIVE_WOBBLE_1_NUMBER).build_candidate((float(n), q))
+    wobble_2 = FormulaRegistry.formula_from_number(_RECURSIVE_WOBBLE_2_NUMBER).build_candidate((float(n), q, p))
+
+    # --- act / assert -----------------
+    for c in (0.0, 0.3):
+        for x in np.linspace(-3.0, 3.0, 41).tolist():
+            assert wobble_2.xc_fun(x, c) == pytest.approx(signed_power(wobble_1.xc_fun(x, c), p), rel=1e-12), (x, c)
 
 
 @pytest.mark.parametrize("log_amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
