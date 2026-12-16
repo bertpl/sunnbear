@@ -12,8 +12,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 
-# ``y^y`` overflows float64 above about y = 143.02. A negative c can shift y up by almost 1, its largest distance from
-# the root to the lower bound, so `_HIGHEST_D2` keeps ``1 + d2`` more than 1 below that.
+# ``y^y`` overflows float64 above about y = 143.02. A negative c shifts y up by at most d1, the distance from
+# the root to the lower bound, which is below 1, so `_HIGHEST_D2` keeps ``1 + d2`` more than 1 below 143.02.
 _HIGHEST_D2 = 141.0
 
 
@@ -38,7 +38,10 @@ class SelfPowerFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
-        """Evaluate ``y^y - 1`` as ``expm1(y*log(y))``, from ``u = y - 1``, which is exact next to the root."""
+        """Evaluate ``y^y - 1`` as ``expm1((1 + u)*log1p(u))``, with ``u = y - 1``.
+
+        This form keeps full precision next to the root.
+        """
         s = (d1 + d2) * c
         if c > 0.0:
             u = (x - s) / (1.0 + s)
@@ -153,9 +156,9 @@ class SelfPowerFunctionPresentation(FormulaPresentation, formula=SelfPowerFuncti
     )
     notes = (
         r"$\c$ moves the root to $\x = \tmp{s}$, in units of the interval's width $\param{d1} + \param{d2}$.",
-        r"The function is defined only for $\tmp{u} > -1$. Where a shift by $\tmp{s}$ would move that end of its "
-        r"domain toward the lower bound of the interval, $\x$ is stretched about the end instead, so that the end "
-        r"stays at $\x = -1$.",
+        r"The function is defined only for $\tmp{u} > -1$. Where a shift by $\tmp{s}$ would move the end "
+        r"$\tmp{u} = -1$ of its domain toward the lower bound of the interval, $\x$ is stretched "
+        r"about that end instead, so that the end stays at $\x = -1$.",
         r"The formula computes $f$ as $$\exp\left((1 + \tmp{u}) \ln(1 + \tmp{u})\right) - 1,$$ with $\exp(\cdot) - 1$ "
         r"and $\ln(1 + \tmp{u})$ each computed by a single function, so that $f$ keeps full precision next to its "
         r"root.",

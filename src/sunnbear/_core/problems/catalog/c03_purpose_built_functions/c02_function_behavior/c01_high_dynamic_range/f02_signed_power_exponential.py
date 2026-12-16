@@ -13,22 +13,24 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import signed_power
 
-# ``exp`` overflows float64 above about 709.78; `_HIGHEST_EXPONENT` keeps the exponent on the interval below that.
-_HIGHEST_EXPONENT = 700.0
+# ``exp`` overflows float64 above about 709.78; `_HIGHEST_ARGUMENT_OF_EXP` keeps its argument on the
+# interval below that.
+_HIGHEST_ARGUMENT_OF_EXP = 700.0
 
 
 class SignedPowerExponential(Formula):
-    """`SignedPowerExponential` is ``E(z0 + u) - E(z0)`` on ``[-d1, d2]``, with ``u = x - (d1 + d2)*c``.
+    """`SignedPowerExponential` is ``E(z0 + u) - E(z0)`` on ``[-d1, d2]``, with ``E`` the exponential of a signed power.
 
-    ``E(z) = exp(sign(z)*abs(z)^p)``, the exponential of a signed power:
+    ``u = x - (d1 + d2)*c``, and ``E(z) = exp(sign(z)*abs(z)^p)`` has these properties:
 
     - it tends to 0 on the left, so a large ``d1`` gives f a flat left tail;
     - it is flat at ``z = 0``, where it is 1;
     - it grows faster than an exponential on the right.
 
-    ``p`` is the power, above 1, and ``z0`` is the argument of ``E`` at the root. At ``z0 = 0`` the root is flat, and a
-    larger ``p`` makes it flatter; at ``z0 > 0`` f has a nonzero slope at the root, so it is nearly linear on a narrow
-    interval.
+    ``p`` is the power, above 1, and ``z0`` is the argument of ``E`` at the root:
+
+    - at ``z0 = 0`` the root is flat, and a larger ``p`` makes it flatter;
+    - at ``z0 > 0`` f has a nonzero slope at the root, so f is nearly linear on a narrow interval.
 
     At ``c = 0`` the root lies at ``x = 0``, and ``d1`` and ``d2`` are its distances to the lower and the upper bound.
     ``c`` shifts x by ``d1 + d2``, the interval's width, per unit of ``c``, so the root lies at ``x = (d1 + d2)*c``.
@@ -40,15 +42,18 @@ class SignedPowerExponential(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, z0: float, d1: float, d2: float) -> float:
-        """Evaluate ``E(z0 + u) - E(z0)`` as ``exp(z0^p)*expm1(delta)``, with ``delta`` the difference of the powers."""
+        """Evaluate ``E(z0 + u) - E(z0)`` as ``exp(z0^p)*expm1(power_difference)``.
+
+        ``power_difference`` is the signed power of ``z0 + u`` minus ``z0^p``.
+        """
         u = x - (d1 + d2) * c
         power_at_root = signed_power(z0, p)
         if abs(u) < 0.5 * z0:
             # the 2 powers are nearly equal next to the root, so subtracting them would lose their leading digits
-            delta = power_at_root * math.expm1(p * math.log1p(u / z0))
+            power_difference = power_at_root * math.expm1(p * math.log1p(u / z0))
         else:
-            delta = signed_power(z0 + u, p) - power_at_root
-        return math.exp(power_at_root) * math.expm1(delta)
+            power_difference = signed_power(z0 + u, p) - power_at_root
+        return math.exp(power_at_root) * math.expm1(power_difference)
 
     def interval_bounds(self, p: float, z0: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[-d1, d2]``."""
@@ -58,13 +63,14 @@ class SignedPowerExponential(Formula):
         """Return 5 recipes: 2 for a narrow interval, 2 for a flat root, and 1 for a flat left tail.
 
         - The 2 recipes of a narrow interval need ``z0 = 1``, because at ``z0 = 0`` a narrower interval does not bring f
-          closer to a straight line. They keep ``p = 2``, because on a narrow interval another ``p`` acts like another
-          width.
+          closer to a straight line. They keep ``p = 2``, because on a narrow interval, changing ``p`` changes f only as
+          a change of the interval's width would.
         - The 2 recipes of a flat root sweep ``p`` finely up to 2, where it changes the difficulty most, and more
           coarsely from there to 2^4, because larger powers add no difficulty.
-        - 3 sweeps of ``d1`` stop at 10^6, because validation rejects the c-range as too narrow for a much longer
-          tail.
-        - 2 sweeps of ``p`` start at 1, which `is_param_tuple_valid` drops.
+        - The sweeps of ``d1`` in the recipes of a flat root and of a flat left tail stop at 10^6, because validation
+          rejects the c-range as too narrow for a much longer tail.
+        - 2 of the sweeps of ``p`` start at 1, because a sweep starts at a round value, and `is_param_tuple_valid` drops
+          the tuples with ``p = 1``.
         """
         long_tail_axis = ParamAxis("d1", -1.0, 6.0, 0.25, ParamNotation.POW10)
         return (
@@ -144,10 +150,10 @@ class SignedPowerExponential(Formula):
         if not (p > 1.0 and z0 >= 0.0 and d1 > 0.0 and d2 > 0.0):
             return False
         else:
-            return p * math.log(z0 + d2) <= math.log(_HIGHEST_EXPONENT)
+            return p * math.log(z0 + d2) <= math.log(_HIGHEST_ARGUMENT_OF_EXP)
 
     test_cases = (
-        # the root, at z0 = 0 and at z0 = 1
+        # f is 0 at the root, at z0 = 0 and at z0 = 1
         FormulaTestCase.value(params={"p": 2.0, "z0": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.value(params={"p": 2.0, "z0": 1.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),
         # c = 1/4 moves the root by a quarter of the interval's width 2
@@ -160,7 +166,8 @@ class SignedPowerExponential(Formula):
             expected=math.exp(-0.125) - 1.0,
             rtol=1e-14,
         ),
-        # (1 + 1/4)^2 = 25/16, at an x close enough to the root for the formula's form without cancellation
+        # (1 + 1/4)^2 = 25/16, at an x within z0/2 of the root, where the formula computes the difference of the powers
+        # with log1p
         FormulaTestCase.value(
             params={"p": 2.0, "z0": 1.0, "d1": 1.0, "d2": 1.0},
             x=0.25,
@@ -205,8 +212,8 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
     interval = r"[-\param{d1}, \param{d2}]"
     summary = (
         r"The exponential of a signed power, minus its value at the root. The root is flat at $\param{z0} = 0$, and "
-        r"flatter for a larger $\param{p}$. At $\param{z0} > 0$ it is not flat, and the function runs from nearly a "
-        r"straight line on a narrow interval to a long flat left tail followed by steep growth on a wide one."
+        r"flatter for a larger $\param{p}$. At $\param{z0} > 0$ the root is not flat, and the function runs from "
+        r"nearly a straight line on a narrow interval to a long flat left tail followed by steep growth on a wide one."
     )
     notes = (
         r"$\c$ moves the root in units of the interval's width $\param{d1} + \param{d2}$.",
