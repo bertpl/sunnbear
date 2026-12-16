@@ -1,4 +1,4 @@
-"""This formula is the tanh of a signed power of ``g = x - c``: it is flat at its root, and flat again far from it."""
+"""This formula is the tanh of a signed power of ``u = x - c``: it is flat at its root, and flat again far from it."""
 
 import math
 
@@ -13,12 +13,12 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
 
-# ``abs(g)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_HIGHEST_LOG10_OF_ABS_G_TO_THE_P = 300.0
+# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
+_HIGHEST_LOG10_OF_ABS_U_TO_THE_P = 300.0
 
 
 class SignedPowerTanh(Formula):
-    """`SignedPowerTanh` is ``tanh(sign(g)*abs(g)^p) + TINY_LINEAR_TERM_SLOPE*g`` with ``g = x - c``, on ``[-b, b]``.
+    """`SignedPowerTanh` is ``tanh(sign(u)*abs(u)^p) + TINY_LINEAR_TERM_SLOPE*u`` with ``u = x - c``, on ``[-b, b]``.
 
     The function is flat around its root, because the power ``p`` lies above 1. Between a
     distance of about 1 left of the root and about 1 right of it, the function increases from nearly -1 to nearly 1.
@@ -29,7 +29,7 @@ class SignedPowerTanh(Formula):
 
     ``c`` shifts x, so the root lies at ``x = c``.
 
-    The linear term keeps the function from being exactly 0 next to its root, where ``abs(g)^p`` underflows for a large
+    The linear term keeps the function from being exactly 0 next to its root, where ``abs(u)^p`` underflows for a large
     ``p``, as `SignedPower1` explains for the same term.
     """
 
@@ -40,8 +40,8 @@ class SignedPowerTanh(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, b: float) -> float:
         """Evaluate the tanh of the signed power of ``x - c``, plus the linear term; ``b`` only sets the interval."""
-        g = x - c
-        return math.tanh(signed_power(g, p)) + tiny_linear_term(g)
+        u = x - c
+        return math.tanh(signed_power(u, p)) + tiny_linear_term(u)
 
     def interval_bounds(self, p: float, b: float) -> tuple[float, float]:
         """Return the interval ``[-b, b]``."""
@@ -82,8 +82,8 @@ class SignedPowerTanh(Formula):
     def is_param_tuple_valid(self, p: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if p > 1.0 and b > 0.0:
-            # while the root lies on the interval, ``abs(g)`` is at most ``2*b``
-            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_OF_ABS_G_TO_THE_P
+            # while the root lies on the interval, ``abs(u)`` is at most ``2*b``
+            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_OF_ABS_U_TO_THE_P
         else:
             return False
 
@@ -104,7 +104,7 @@ class SignedPowerTanh(Formula):
         ),
         FormulaTestCase.invalid(params={"p": 1.0, "b": 1.0}),  # not flat at the root
         FormulaTestCase.invalid(params={"p": 2.0, "b": 0.0}),  # an empty interval
-        FormulaTestCase.invalid(params={"p": 100.0, "b": 1e6}),  # abs(g)^p reaches (2*10^6)^100
+        FormulaTestCase.invalid(params={"p": 100.0, "b": 1e6}),  # abs(u)^p reaches (2*10^6)^100
         FormulaTestCase.interval_bounds(params={"p": 2.0, "b": 10.0}, expected=(-10.0, 10.0)),
     )
 
@@ -119,21 +119,21 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
         ParamPresentation("p", latex_symbol="p"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = ((r"\tmp{g}", r"\x - \c"),)
-    expression = r"\tanh\left(\signedpower{\tmp{g}}{\param{p}}\right) + \tinylinearterm{\tmp{g}}"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tanh\left(\signedpower{\tmp{u}}{\param{p}}\right) + \tinylinearterm{\tmp{u}}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The hyperbolic tangent of a signed power: the curve rises between 2 flat ends, and has a flat root in the "
         "middle of that rise."
     )
     notes = (
-        r"The flat ends start at about $|\tmp{g}| = 1$, so $\param{b}$ sets how much of them the interval holds.",
-        r"Next to the root, $\signedpower{\tmp{g}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
-        r"function is $\tinylinearterm{\tmp{g}}$ alone there.",
+        r"The flat ends start at about $|\tmp{u}| = 1$, so $\param{b}$ sets how much of them the interval holds.",
+        r"Next to the root, $\signedpower{\tmp{u}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
+        r"function is $\tinylinearterm{\tmp{u}}$ alone there.",
     )
     param_conditions = (
         r"$\param{p} > 1$",
         r"$\param{b} > 0$",
-        r"$(2 \, \param{b})^{\param{p}} \le 10^{300}$, so that $|\tmp{g}|^{\param{p}}$ stays finite on the interval",
+        r"$(2 \, \param{b})^{\param{p}} \le 10^{300}$, so that $|\tmp{u}|^{\param{p}}$ stays finite on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -1,7 +1,6 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-Each formula is a function of ``g``, which is ``x`` shifted by a multiple of ``c``, and has parameters that set how far
-its 2 sides differ.
+In each formula, ``c`` shifts x, and the parameters set how far the 2 sides of the root differ.
 
 When the parameters of `SplitSlopeLinear` and `SplitPowerLinear` are near 0, the function is nearly a straight line, so
 the recipes of these 2 formulas reach down to the smallest parameter value at which candidate validation does not reject
@@ -10,7 +9,7 @@ the function as linear.
 The recipes of `SplitPowerSerpentine` stay away from a straight line, because the power right of the root is well
 above 1 in all of them.
 
-The larger slope or power lies where ``g`` is positive. The other orientation gives the mirror image, with x, f and
+The larger slope or power lies right of the root. The other orientation gives the mirror image, with x, f and
 ``c`` negated, so the formulas leave it out.
 """
 

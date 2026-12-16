@@ -1,4 +1,4 @@
-"""This formula is the split power of ``g = x - c/(2 + q_pos)``, plus a tiny linear term."""
+"""This formula is the split power of ``u = x - c/(2 + q_pos)``, plus a tiny linear term."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -13,9 +13,9 @@ from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_po
 
 
 class SplitPowerLinear(Formula):
-    """`SplitPowerLinear` is the `split_power` of ``g = x - c/(2 + q_pos)`` plus a tiny linear term, on ``[-1, 1]``.
+    """`SplitPowerLinear` is the `split_power` of ``u = x - c/(2 + q_pos)`` plus a tiny linear term, on ``[-1, 1]``.
 
-    The split power is ``g^(1 + q_pos)`` right of the root and ``-abs(g)^(1 + q_neg)`` left of it. ``q_pos`` and
+    The split power is ``u^(1 + q_pos)`` right of the root and ``-abs(u)^(1 + q_neg)`` left of it. ``q_pos`` and
     ``q_neg`` are the departures of the 2 powers from 1:
 
     - a positive departure gives a flat side of the root;
@@ -24,8 +24,8 @@ class SplitPowerLinear(Formula):
     ``q_neg`` lies above -1, so that both powers are positive, and below ``q_pos``, so that the larger power lies right
     of the root.
 
-    The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its root, where a large
-    power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
+    The linear term ``TINY_LINEAR_TERM_SLOPE*u`` keeps the function from being exactly 0 next to its root, where a large
+    power of ``abs(u)`` underflows, as `SignedPower1` explains for the same term.
 
     ``c`` shifts x, so the root lies at ``x = c/(2 + q_pos)``.
 
@@ -40,9 +40,9 @@ class SplitPowerLinear(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float) -> float:
-        """Evaluate the split power of ``g = x - c/(2 + q_pos)``, plus the linear term."""
-        g = x - c / (2.0 + q_pos)
-        return split_power(g, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + tiny_linear_term(g)
+        """Evaluate the split power of ``u = x - c/(2 + q_pos)``, plus the linear term."""
+        u = x - c / (2.0 + q_pos)
+        return split_power(u, p_neg=1.0 + q_neg, p_pos=1.0 + q_pos) + tiny_linear_term(u)
 
     def interval_bounds(self, q_pos: float, q_neg: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -106,10 +106,10 @@ class SplitPowerLinear(Formula):
         return -1.0 < q_neg < q_pos
 
     test_cases = (
-        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=0.5, c=0.0, expected=0.25),  # right: g^2
-        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=-0.5, c=0.0, expected=-0.5),  # left: g
-        FormulaTestCase.value(params={"q_pos": 2.0, "q_neg": -0.5}, x=-0.25, c=0.0, expected=-0.5),  # left: -sqrt(-g)
-        FormulaTestCase.value(params={"q_pos": 2.0, "q_neg": 0.0}, x=1.0, c=2.0, expected=0.125),  # g = 1 - 2/4
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=0.5, c=0.0, expected=0.25),  # right: u^2
+        FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=-0.5, c=0.0, expected=-0.5),  # left: u
+        FormulaTestCase.value(params={"q_pos": 2.0, "q_neg": -0.5}, x=-0.25, c=0.0, expected=-0.5),  # left: -sqrt(-u)
+        FormulaTestCase.value(params={"q_pos": 2.0, "q_neg": 0.0}, x=1.0, c=2.0, expected=0.125),  # u = 1 - 2/4
         FormulaTestCase.value(params={"q_pos": 2.0, "q_neg": 0.0}, x=0.5, c=2.0, expected=0.0),  # the root
         # 0.5^2001 underflows to 0, so only the linear term is left
         FormulaTestCase.value(
@@ -137,24 +137,24 @@ class SplitPowerLinearPresentation(FormulaPresentation, formula=SplitPowerLinear
         ParamPresentation(
             "q_pos",
             latex_symbol="q_{+}",
-            meaning=r"The departure from 1 of the power right of the root, where $\tmp{g}$ is positive.",
+            meaning=r"The departure from 1 of the power right of the root, where $\tmp{u}$ is positive.",
         ),
         ParamPresentation(
             "q_neg",
             latex_symbol="q_{-}",
-            meaning=r"The departure from 1 of the power left of the root, where $\tmp{g}$ is negative.",
+            meaning=r"The departure from 1 of the power left of the root, where $\tmp{u}$ is negative.",
         ),
     )
-    definitions = ((r"\tmp{g}", r"\x - \frac{\c}{2 + \param{q_pos}}"),)
-    expression = r"\splitpower{\tmp{g}}{1 + \param{q_neg}}{1 + \param{q_pos}} + \tinylinearterm{\tmp{g}}"
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{2 + \param{q_pos}}"),)
+    expression = r"\splitpower{\tmp{u}}{1 + \param{q_neg}}{1 + \param{q_pos}} + \tinylinearterm{\tmp{u}}"
     interval = "[-1, 1]"
     summary = (
         "A root with a different power on each side, so that each side can be flat, steep or nearly straight on its "
         "own."
     )
     notes = (
-        r"Next to the root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
-        r"$\tinylinearterm{\tmp{g}}$ alone there.",
+        r"Next to the root, a large power of $|\tmp{u}|$ underflows to 0, so the function is "
+        r"$\tinylinearterm{\tmp{u}}$ alone there.",
         r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )

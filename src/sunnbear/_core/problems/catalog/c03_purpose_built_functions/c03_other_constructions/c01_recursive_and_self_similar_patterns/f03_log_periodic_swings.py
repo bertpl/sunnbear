@@ -1,4 +1,4 @@
-"""This formula is the line ``g = x - c`` times a factor that swings up and down periodically in ``ln(abs(g))``."""
+"""This formula is the line ``u = x - c`` times a factor that swings up and down periodically in ``ln(abs(u))``."""
 
 import math
 
@@ -17,16 +17,16 @@ _HIGHEST_LOG_AMPLITUDE = 600.0
 
 
 class LogPeriodicSwings(Formula):
-    """`LogPeriodicSwings` is ``g*exp(log_amplitude*cos(beta*ln(abs(g))))`` with ``g = x - c``, on ``[-1, 1]``.
+    """`LogPeriodicSwings` is ``u*exp(log_amplitude*cos(beta*ln(abs(u))))`` with ``u = x - c``, on ``[-1, 1]``.
 
     The factor swings between ``exp(log_amplitude)`` and ``exp(-log_amplitude)``, once each time the distance to the
-    root shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: ``f(g/r) = f(g)/r`` for
+    root shrinks by the factor ``exp(2*pi/beta)``. The function is self-similar about its root: ``f(u/r) = f(u)/r`` for
     ``r = exp(2*pi/beta)``, so zooming in by ``r`` shows the same curve.
 
     The root is neither flat nor steep: as x approaches the root, ``abs(f)`` alternates at every scale between falling
     faster than a line and falling more slowly, or even rising if ``log_amplitude*beta > 1``.
 
-    The cosine is at its maximum at ``abs(g) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. The
+    The cosine is at its maximum at ``abs(u) = 1``, so at ``c = 0`` the factor changes slowest at both bounds. The
     benchmark samples ``c`` only from a range in which f keeps a minimum share of its magnitude at both bounds, so a
     slow change there makes that range wide.
 
@@ -43,11 +43,11 @@ class LogPeriodicSwings(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, log_amplitude: float, beta: float) -> float:
         """Evaluate the line times its log-periodic factor, and 0 at the root, where the logarithm is undefined."""
-        g = x - c
-        if g == 0.0:
+        u = x - c
+        if u == 0.0:
             return 0.0
         else:
-            return g * math.exp(log_amplitude * math.cos(beta * math.log(abs(g))))
+            return u * math.exp(log_amplitude * math.cos(beta * math.log(abs(u))))
 
     def interval_bounds(self, log_amplitude: float, beta: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -128,11 +128,11 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
             meaning=r"The rate of the swings: their period in $\ln(|\x - \c|)$ is $\frac{2 \pi}{\param{beta}}$.",
         ),
     )
-    definitions = ((r"\tmp{g}", r"\x - \c"),)
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
         r"\begin{cases} "
-        r"0 & \text{if } \tmp{g} = 0 \\ "
-        r"\tmp{g} \exp\left(\param{log_amplitude} \cos(\param{beta} \ln(|\tmp{g}|))\right) & \text{otherwise} "
+        r"0 & \text{if } \tmp{u} = 0 \\ "
+        r"\tmp{u} \exp\left(\param{log_amplitude} \cos(\param{beta} \ln(|\tmp{u}|))\right) & \text{otherwise} "
         r"\end{cases}"
     )
     interval = "[-1, 1]"
@@ -141,7 +141,7 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
         "the root and at every scale."
     )
     notes = (
-        r"The function is self-similar about its root: dividing $\tmp{g}$ by $e^{2 \pi / \param{beta}}$ divides $f$ by "
+        r"The function is self-similar about its root: dividing $\tmp{u}$ by $e^{2 \pi / \param{beta}}$ divides $f$ by "
         r"the same factor, so zooming in by that factor shows the same curve.",
     )
     param_conditions = (
