@@ -12,6 +12,10 @@ LOGISTIC_PRESENTATION = SharedFunctionPresentation(
     argument_symbols=(r"\x",),
     katex_macro=symbol_with_argument_latex(r"\sigma"),
     definition=r"\frac{1}{1 + e^{-#1}}",
-    summary="The logistic function, an S-shaped rise from 0 to 1.",
-    note=r"$\logistic{\x}$ is the logistic function.",
+    summary=(
+        r"The CDF of the standard logistic distribution, and the inverse of the logit "
+        r"$\ln\left(\frac{p}{1 - p}\right)$. It approaches both limits exponentially; in float64, it rounds to 1 from "
+        r"$\x \approx 36.7$ on."
+    ),
+    note=r"$\logistic{\x}$ is the logistic function, the CDF of the standard logistic distribution.",
 )

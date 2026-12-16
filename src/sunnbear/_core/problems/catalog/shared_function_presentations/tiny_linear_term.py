@@ -13,12 +13,13 @@ TINY_LINEAR_TERM_PRESENTATION = SharedFunctionPresentation(
     katex_macro=symbol_with_argument_latex(r"\tau"),
     definition=r"2^{-918} \, #1",
     summary=(
-        r"A line through 0 with a slope of about $4.5 \cdot 10^{-277}$. The slope is the smallest normal float64 "
-        "value, $2^{-1022}$, divided twice by the machine epsilon, $2^{-52}$. That margin keeps "
-        r"$\tinylinearterm{\x}$ from underflowing for $|\x|$ down to $2^{-104}$, about $5 \cdot 10^{-32}$."
+        "A linear term that removes the interval of exact zeros that float64 can create around a root. Its slope is "
+        r"so small that the term only matters there, yet large enough that $\tinylinearterm{\x}$ keeps full "
+        r"precision down to $|\x| \approx 5 \cdot 10^{-32}$."
     ),
     note=(
-        r"$\tinylinearterm{\x}$ keeps a function from being exactly 0 next to a root, where float64 makes the "
-        "function's other terms 0. Elsewhere, the term is too small to matter."
+        r"$\tinylinearterm{\x}$ keeps $f$ from being exactly 0 on a whole interval around a root, where the rest of "
+        "$f$ evaluates to 0 in float64, e.g. due to underflow or numerical cancellation. Where the rest of $f$ "
+        r"exceeds about $10^{-260} \, |\x|$, $\tinylinearterm{\x}$ is lost in rounding, and keeps $f$ unchanged."
     ),
 )

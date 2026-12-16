@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Write the shifted x as `u` in the LaTeX of 12 formulas
+- Revise the descriptions and notes of the shared functions
 
 ### Deprecated
 
