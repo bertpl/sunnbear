@@ -262,7 +262,7 @@ def test_line_with_ripples_changes_sign_only_at_its_root(c):
     """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LINE_WITH_RIPPLES_NUMBER)
-    # up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
     distances = np.geomspace(1e-12, 0.7, 60).tolist()
 
     # --- act / assert -----------------

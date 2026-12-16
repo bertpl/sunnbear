@@ -26,20 +26,21 @@ class LineWithRipples(Formula):
     - at a tiny ``w``, f is almost a straight line;
     - f is non-monotonic where the ripples change its value faster than the line does, which takes a large enough
       ``w*s``;
-    - at a large ``s``, 2 neighboring evaluations of a solver lie many ripples apart, so the ripples look like noise to
-      the solver.
+    - at a large ``s``, 2 successive x-values of a solver lie many periods of the ripples apart, so the ripples look
+      like noise to the solver.
 
     The factor is always positive, so f changes sign only at its root ``x = c``.
 
     Next to the root, at distances far below ``1/s``, the factor is almost constant, so f is almost a straight line. The
-    swings of `LogPeriodicSwings` differ in this: they get faster towards the root, so that formula looks the same at
-    every scale.
+    swings of `LogPeriodicSwings` get faster toward the root, so that formula looks the same at every scale.
 
     ``c`` shifts the line along x. The ripples depend on x and not on ``x - c``, so ``c`` leaves them in place.
 
-    The benchmark samples ``c`` only from a range in which f keeps a minimum share of its magnitude at the bounds. If
-    the ripples moved with ``c``, the values of f at the bounds would swing by up to a factor ``exp(2*w)`` as ``c``
-    changes, and strong, fast ripples would leave only a tiny range.
+    The benchmark samples ``c`` only from a range in which each value of f at the bounds keeps a minimum share of its
+    magnitude at ``c = 0``.
+
+    If the ripples moved with ``c``, the values of f at the bounds would swing by up to a factor ``exp(2*w)`` as ``c``
+    changes, and strong, fast ripples would leave only a tiny range of ``c``.
     """
 
     number = (3, 2, 4, 1)
@@ -56,7 +57,10 @@ class LineWithRipples(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes, for very weak, weak and strong ripples, each from less than 1 ripple to very many."""
+        """Return 3 recipes: 1 each for very weak, weak and strong ripples.
+
+        Each recipe sweeps ``s`` from less than 1 period of the ripples on the interval to very many.
+        """
         s_axis = ParamAxis("s", 0.0, 12.0, 0.2, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
@@ -128,9 +132,9 @@ class LineWithRipplesPresentation(FormulaPresentation, formula=LineWithRipples):
     )
     notes = (
         r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
-        r"Next to its root, $f$ is almost a straight line again, because the factor hardly changes over distances far "
+        r"Next to its root, $f$ is almost a straight line, because the factor hardly changes over distances far "
         r"below $\frac{1}{\param{s}}$. The formula \"Log-periodic swings\" also scales a line by the exponential of a "
-        "wave, but its swings get faster towards the root, so it looks the same at every scale.",
+        "wave, but its swings get faster toward the root, so that formula looks the same at every scale.",
     )
     param_conditions = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",

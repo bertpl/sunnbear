@@ -1,4 +1,4 @@
-"""This category holds functions built to rise and fall repeatedly, away from their root as well as next to it."""
+"""This category holds functions built to rise and fall repeatedly between the interval's bounds."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
