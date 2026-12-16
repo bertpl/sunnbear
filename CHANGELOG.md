@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Write the shifted x as `u` in the LaTeX of 12 formulas
 - Revise the descriptions and notes of the shared functions
 - Revise the descriptions of 22 formulas of the continuous cumulative distributions
+- Add 36 test problems to the non-analytic smooth function
 
 ### Deprecated
 
