@@ -31,16 +31,17 @@ class LineWithRipples(Formula):
 
     The factor is always positive, so f changes sign only at its root ``x = c``.
 
-    Next to the root, at distances far below ``1/s``, the factor is almost constant, so f is almost a straight line. The
-    swings of `LogPeriodicSwings` get faster toward the root, so that formula looks the same at every scale.
+    Next to the root, at distances far below ``1/s``, the factor is almost constant, so f is almost a straight line.
+    `LogPeriodicSwings` also scales a line by the exponential of a wave, but its swings get faster toward the root, so
+    that formula looks the same at every scale.
 
     ``c`` shifts the line along x. The ripples depend on x and not on ``x - c``, so ``c`` leaves them in place.
 
-    The benchmark samples ``c`` only from a range in which each value of f at the bounds keeps a minimum share of its
-    magnitude at ``c = 0``.
+    The benchmark samples ``c`` only from a range in which the value of f at each bound keeps at least a fixed fraction
+    of the magnitude that it has at ``c = 0``.
 
     If the ripples moved with ``c``, the values of f at the bounds would swing by up to a factor ``exp(2*w)`` as ``c``
-    changes, and strong, fast ripples would leave only a tiny range of ``c``.
+    changes, and strong, fast ripples would leave only a tiny range of ``c`` that keeps this fraction.
     """
 
     number = (3, 2, 4, 1)
@@ -133,8 +134,9 @@ class LineWithRipplesPresentation(FormulaPresentation, formula=LineWithRipples):
     notes = (
         r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
         r"Next to its root, $f$ is almost a straight line, because the factor hardly changes over distances far "
-        r"below $\frac{1}{\param{s}}$. The formula \"Log-periodic swings\" also scales a line by the exponential of a "
-        "wave, but its swings get faster toward the root, so that formula looks the same at every scale.",
+        r"below $\frac{1}{\param{s}}$.",
+        'The formula "Log-periodic swings" also scales a line by the exponential of a wave, but its swings get faster '
+        "toward the root, so that formula looks the same at every scale.",
     )
     param_conditions = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",

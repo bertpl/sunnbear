@@ -11,7 +11,7 @@ class NonMonotonic(FormulaCategory):
     number = (3, 2, 4)
     name = "Non-monotonic"
     description = (
-        "Functions built to rise and fall repeatedly between the interval's bounds, so a larger value does not mean "
-        "that x lies farther from the root. At the weakest setting of its parameters, such a function can still be "
-        "monotonic."
+        "Functions built to rise and fall repeatedly between the interval's bounds, so a larger absolute value "
+        "does not mean that x lies farther from the root. Such a function can still be monotonic at the weakest "
+        "setting of its parameters."
     )
