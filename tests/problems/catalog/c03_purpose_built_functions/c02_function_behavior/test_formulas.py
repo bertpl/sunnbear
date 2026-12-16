@@ -193,6 +193,7 @@ def test_line_with_noise_changes_sign_only_at_its_root_without_additive_noise(c)
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LINE_WITH_NOISE_NUMBER)
     candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
+    # up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
     distances = np.geomspace(1e-12, 0.7, 60).tolist()
 
     # --- act / assert -----------------
@@ -218,7 +219,7 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
 
     # --- assert -----------------------
     assert counts.sum() == len(xs)
-    # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 of them
+    # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 standard deviations
     assert counts == pytest.approx(np.full(n_bins, len(xs) / n_bins), abs=200)
 
 
