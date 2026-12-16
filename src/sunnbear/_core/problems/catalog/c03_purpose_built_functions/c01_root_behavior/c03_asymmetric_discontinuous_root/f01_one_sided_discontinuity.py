@@ -1,4 +1,4 @@
-"""This formula is the line ``g = x - c`` that jumps up by ``d`` where it crosses 0, and changes sign there."""
+"""This formula is the line ``u = x - c`` that jumps up by ``d`` where it crosses 0, and changes sign there."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -12,9 +12,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 
 class OneSidedDiscontinuity(Formula):
-    """`OneSidedDiscontinuity` is ``g + d`` for ``g >= 0`` and ``g`` otherwise, with ``g = x - c``, on ``[-1, 1]``.
+    """`OneSidedDiscontinuity` is ``u + d`` for ``u >= 0`` and ``u`` otherwise, with ``u = x - c``, on ``[-1, 1]``.
 
-    The function is the line ``g`` up to ``x = c``, and continues ``d`` higher from there on. It is negative left of
+    The function is the line ``u`` up to ``x = c``, and continues ``d`` higher from there on. It is negative left of
     ``x = c`` and at least ``d`` from there on, so it takes no value 0: its sign changes at the jump, where it has no
     root, and bisection converges to the jump.
 
@@ -33,12 +33,12 @@ class OneSidedDiscontinuity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
-        """Evaluate ``g + d`` for ``g >= 0`` and ``g`` otherwise, at ``g = x - c``."""
-        g = x - c
-        if g >= 0.0:
-            return g + d
+        """Evaluate ``u + d`` for ``u >= 0`` and ``u`` otherwise, at ``u = x - c``."""
+        u = x - c
+        if u >= 0.0:
+            return u + d
         else:
-            return g
+            return u
 
     def interval_bounds(self, d: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -85,11 +85,11 @@ class OneSidedDiscontinuityPresentation(FormulaPresentation, formula=OneSidedDis
     param_presentations = (
         ParamPresentation("d", latex_symbol="d", meaning="The height of the jump where the line crosses 0."),
     )
-    definitions = ((r"\tmp{g}", r"\x - \c"),)
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
         r"\begin{cases} "
-        r"\tmp{g} + \param{d} & \text{if } \tmp{g} \ge 0 \\ "
-        r"\tmp{g} & \text{otherwise} "
+        r"\tmp{u} + \param{d} & \text{if } \tmp{u} \ge 0 \\ "
+        r"\tmp{u} & \text{otherwise} "
         r"\end{cases}"
     )
     interval = "[-1, 1]"

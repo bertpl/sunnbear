@@ -1,4 +1,4 @@
-"""This formula is the split slope of ``g = x - c``: a line whose slope changes at its root."""
+"""This formula is the split slope of ``u = x - c``: a line whose slope changes at its root."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -13,7 +13,7 @@ from sunnbear._core.utils.math_functions import split_slope
 
 
 class SplitSlopeLinear(Formula):
-    """`SplitSlopeLinear` is ``(1 + w)*g`` for a positive ``g`` and ``g`` otherwise, with ``g = x - c``, on ``[-1, 1]``.
+    """`SplitSlopeLinear` is ``(1 + w)*u`` for a positive ``u`` and ``u`` otherwise, with ``u = x - c``, on ``[-1, 1]``.
 
     The function is a line that bends at its root ``x = c``: its slope is ``1 + w`` right of the root and 1 left of it.
 
@@ -32,7 +32,7 @@ class SplitSlopeLinear(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float) -> float:
-        """Evaluate the split slope of ``g = x - c``."""
+        """Evaluate the split slope of ``u = x - c``."""
         return split_slope(x - c, slope_neg=1.0, slope_pos=1.0 + w)
 
     def interval_bounds(self, w: float) -> tuple[float, float]:
@@ -87,8 +87,8 @@ class SplitSlopeLinearPresentation(FormulaPresentation, formula=SplitSlopeLinear
             meaning=r"The excess slope right of the root: the slope is $1 + \param{w}$ there, and 1 left of it.",
         ),
     )
-    definitions = ((r"\tmp{g}", r"\x - \c"),)
-    expression = r"\splitslope{\tmp{g}}{1}{1 + \param{w}}"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\splitslope{\tmp{u}}{1}{1 + \param{w}}"
     interval = "[-1, 1]"
     summary = "A line that bends at its root, with a steeper slope right of the root than left of it."
     notes = (

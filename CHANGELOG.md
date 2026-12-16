@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Write the shifted x as `u` in the LaTeX of 6 formulas of the purpose-built functions
+
 ### Deprecated
 
 ### Removed
