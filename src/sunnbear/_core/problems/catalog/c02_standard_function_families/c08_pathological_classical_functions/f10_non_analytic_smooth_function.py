@@ -65,10 +65,10 @@ class NonAnalyticSmoothFunction(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: a sweep of ``p``, a sweep of ``d``, and a spread subset of the pairs of ``p`` and ``d``.
+        """Return 4 recipes: 2 sweeps of ``p``, a sweep of ``d``, and a spread subset of the pairs of ``p`` and ``d``.
 
-        - The sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0``, which puts the root at 0, where every
-          derivative of ``h`` is 0:
+        - The wide sweep of ``p``: from 2^-8 to 2^3, by factors of 2^0.1, at ``d = 0``, which puts the root at 0, where
+          every derivative of ``h`` is 0:
 
           - at 2^-8, ``abs(u)^(-p)`` lies between 1 and about 1.1 for every ``abs(u)`` of at least 2^-39, the width that
             bisection's 40 halvings of the interval resolve, so f is close to the line ``u*exp(-1)``;
@@ -77,13 +77,16 @@ class NonAnalyticSmoothFunction(Formula):
         - The sweep of ``d``: from 2^-128 to 2^-2, by factors of 2, at ``p = 2``, the power of Cauchy's flat function.
           Below about 2^-120, at each ``p``, the core solver configs spend about as many evaluations at every ``d``. The
           sweep ends at 2^-2, the largest level of its grid below ``exp(-1)``.
-        - The subset: 1000 pairs of ``p`` on the axis of its sweep and ``d`` from 2^-128 to 2^-1.5 by factors of 2^0.5,
-          so that the subset holds a level at every power.
+        - The subset: 1000 pairs of ``p`` on the axis of its wide sweep and ``d`` from 2^-128 to 2^-1.5 by factors of
+          2^0.5, so that the subset holds a level at every power.
+        - The finer sweep of ``p``: from 2^-2.9 to 2^-2, by factors of 2^0.02, at ``d = 0``. At these values of ``p``,
+          the core solver configs spend the most evaluations, so a smaller step than in the wide sweep gives more of the
+          hardest test problems.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
-                summary=r"The sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$.",
+                summary=r"The wide sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$.",
             ),
             ParamProductGrid(
                 axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -128.0, -2.0, 1.0, ParamNotation.POW2)),
@@ -99,6 +102,13 @@ class NonAnalyticSmoothFunction(Formula):
                 ),
                 n_tuples=1000,
                 summary=r"The pairs of $\param{p}$ from $2^{-8}$ to 8 and $\param{d}$ from $2^{-128}$ to $2^{-1.5}$.",
+            ),
+            ParamProductGrid(
+                axes=(ParamAxis("p", -2.9, -2.0, 0.02, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
+                summary=(
+                    r"The finer sweep of $\param{p}$ from $2^{-2.9}$ to $2^{-2}$ at $\param{d} = 0$: the values of "
+                    r"$\param{p}$ at which the solvers need the most evaluations."
+                ),
             ),
         )
 
