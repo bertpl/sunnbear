@@ -29,9 +29,9 @@ class SnuffledAnalysisBudget(Enum):
 
     - `MEDIUM` and `HIGH` serve candidate validation, which reads only snuffled's diagnostics;
     - the members that start with `CHARACTERIZATION_` serve characterization, 1 per `PipelineFidelity`. They bring the
-      mean scores over the tuples as close as possible to those of many more samples, in the time that the fidelity
-      allows. Most of the scores' error comes from too few samples across the interval. Samples around each root cost
-      little time, and the limit on the roots hardly changes the scores.
+      mean of each snuffled property over the Monte Carlo tuples as close as possible to its mean with many more
+      samples, within the fidelity's run time. Most of the error in those means comes from too few samples across the
+      interval. Samples around each root cost little time, and `n_roots` hardly changes the means.
 
     The build details store a member by its name, so a member keeps its sample counts: other counts need a new member.
 
