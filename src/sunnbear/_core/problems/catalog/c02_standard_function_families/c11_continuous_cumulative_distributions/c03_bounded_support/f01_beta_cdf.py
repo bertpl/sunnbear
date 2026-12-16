@@ -161,8 +161,8 @@ class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = interval_in_two_ended_support_latex("1")
     summary = (
-        r"The beta CDF on $[0, 1]$, a rise from 0 to 1 that starts and ends with a slope of 0 or infinite, "
-        r"shifted down by its value at the root."
+        "The beta CDF on $[0, 1]$, whose slope at each end of the support is 0 or infinite, shifted down by its "
+        "value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with "

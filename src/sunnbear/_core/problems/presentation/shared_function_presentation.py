@@ -20,6 +20,9 @@ class SharedFunctionPresentation:
     In `katex_macro` and `definition`, ``#1``, ``#2``, … stand for the function's arguments, as in KaTeX's ``macros``
     option.
 
+    The readers of `summary` and `note` are researchers and math enthusiasts. Engineering-style wording is fine in these
+    texts; they need not be mathematically strict.
+
     Attributes:
         name: The function's name for a reader, such as "Split slope".
         function: The function that the formulas' code calls. It takes its arguments in the command's order.
@@ -29,6 +32,8 @@ class SharedFunctionPresentation:
         katex_macro: The command's expansion in LaTeX, with ``#1``, ``#2``, … in the places of the function's arguments.
         definition: The function's value in LaTeX math, without the left side of the equation.
         summary: What the function does, as a text for a reader. Its math writes each argument as its symbol.
+            The summary leaves out what the name or the definition already shows, such as the shape of a CDF, and says
+            what matters for root finding.
         note: Why a formula uses the function, as a text for a reader, or None (default) where the summary says enough.
             `FormulaPresentation.rendered_notes` adds the note to the notes of every formula whose math uses the
             function, so the note must hold for each of those formulas. The note does not repeat the definition.

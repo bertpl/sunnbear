@@ -127,8 +127,8 @@ class WrappedCauchyCDFPresentation(FormulaPresentation, formula=WrappedCauchyCDF
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The wrapped Cauchy CDF on $[-\pi, \pi]$, a rise around its median at 0 with heavy tails, shifted down "
-        r"by its value at the root, which lies left of the median."
+        r"The wrapped Cauchy CDF on $[-\pi, \pi]$, which has heavy tails and steepens around its median at 0 as its "
+        "scale shrinks, shifted down by its value at the root, which lies left of the median."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, "

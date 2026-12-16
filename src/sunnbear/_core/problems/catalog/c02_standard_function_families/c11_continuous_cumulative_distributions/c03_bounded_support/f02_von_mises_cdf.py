@@ -128,8 +128,8 @@ class VonMisesCDFPresentation(FormulaPresentation, formula=VonMisesCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The von Mises CDF on $[-\pi, \pi]$, an S-shaped rise around its median at 0, shifted down by its value "
-        r"at the root, which lies left of the median."
+        r"The von Mises CDF on $[-\pi, \pi]$, which steepens around its median at 0 as its concentration grows, "
+        "shifted down by its value at the root, which lies left of the median."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the von Mises distribution, for $-\pi \le \x \le \pi$, with $I_0$ the modified "

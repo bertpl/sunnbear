@@ -12,6 +12,8 @@ SPLIT_SLOPE_PRESENTATION = SharedFunctionPresentation(
     argument_symbols=(r"\x", "s_{-}", "s_{+}"),
     katex_macro=rf"{value_per_sign_latex(negative='#2', positive='#3')} \, #1",
     definition=r"\begin{cases} #3 \, #1 & \text{if } #1 > 0 \\ #2 \, #1 & \text{otherwise} \end{cases}",
-    summary=r"A line that bends at 0: its slope is $s_{+}$ for a positive $\x$ and $s_{-}$ for a negative one.",
+    summary=(
+        r"A continuous, piecewise linear function with a kink at 0, where its derivative jumps from $s_{-}$ to $s_{+}$."
+    ),
     note=r"$\splitslope{\x}{s_{-}}{s_{+}}$ has the slope $s_{+}$ for a positive $\x$ and $s_{-}$ for a negative $\x$.",
 )

@@ -88,7 +88,7 @@ class NormalCDFPresentation(FormulaPresentation, formula=NormalCDF):
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
-    summary = r"The normal CDF, an S-shaped rise from 0 to 1, shifted down by its value at the root."
+    summary = r"The normal CDF, whose tails fall off as $e^{-\x^2 / 2} / |\x|$, shifted down by its value at the root."
     notes = (
         CDF_DIFFERENCE_NOTE,
         OFFSET_FROM_ROOT_NOTE,

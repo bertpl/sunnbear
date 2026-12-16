@@ -90,8 +90,8 @@ class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The Laplace CDF, 2 exponential pieces that rise from 0 to 1 and meet at the median with a kink in their "
-        r"curvature, shifted down by its value at the root."
+        "The Laplace CDF, 2 exponential pieces that meet at the median, where the second derivative jumps, shifted "
+        "down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the standard Laplace distribution.",

@@ -140,8 +140,8 @@ class InverseGammaCDFPresentation(FormulaPresentation, formula=InverseGammaCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The inverse gamma CDF, a rise from 0 to 1 that is flat at the support's end and ends in a power tail, "
-        r"shifted down by its value at the root."
+        "The inverse gamma CDF, which is flat to all orders at the support's end and ends in a power tail, shifted "
+        "down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the inverse gamma distribution, written with the upper incomplete gamma function "

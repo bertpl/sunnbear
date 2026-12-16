@@ -142,8 +142,8 @@ class WeibullCDFPresentation(FormulaPresentation, formula=WeibullCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The Weibull CDF, a rise from 0 to 1 that starts as a power of $\x$ and steepens around 1 as its shape "
-        r"grows, shifted down by its value at the root."
+        r"The Weibull CDF, which starts as a power of $\x$ and steepens around 1 as its shape parameter grows, "
+        "shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the Weibull distribution with scale 1.",

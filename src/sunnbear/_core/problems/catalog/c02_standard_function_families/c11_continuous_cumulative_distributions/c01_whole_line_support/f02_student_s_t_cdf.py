@@ -106,8 +106,8 @@ class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The CDF of Student's t distribution, an S-shaped rise from 0 to 1 that approaches both as a power, "
-        r"shifted down by its value at the root."
+        r"The CDF of Student's t distribution, with power tails that fall off as $|\x|^{-\param{nu}}$, shifted down "
+        "by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of Student's t distribution, and $I$ the regularized incomplete beta function.",

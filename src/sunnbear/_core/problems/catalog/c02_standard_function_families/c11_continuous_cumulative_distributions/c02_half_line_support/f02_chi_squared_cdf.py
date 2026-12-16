@@ -140,8 +140,8 @@ class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The chi-squared CDF, a rise from 0 to 1 that starts as a power of $\x$ and is skewed or nearly normal by "
-        r"its degrees of freedom, shifted down by its value at the root."
+        r"The chi-squared CDF, which starts as a power of $\x$ and is skewed or nearly normal, depending on its "
+        "degrees of freedom, shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the chi-squared distribution, written with the lower incomplete gamma function "

@@ -144,8 +144,8 @@ class InverseGaussianCDFPresentation(FormulaPresentation, formula=InverseGaussia
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The inverse Gaussian CDF, a rise from 0 to 1 that is flat at the support's end, skewed with a long tail "
-        r"or nearly normal by its shape, shifted down by its value at the root."
+        "The inverse Gaussian CDF, which is flat to all orders at the support's end, and skewed with a long tail or "
+        "nearly normal, depending on its shape parameter, shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the "
