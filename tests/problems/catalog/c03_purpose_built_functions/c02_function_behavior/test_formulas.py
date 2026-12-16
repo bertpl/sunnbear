@@ -7,7 +7,9 @@
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
   range from ``-w2/2`` to ``w2/2`` around the line;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
-  the lower bound.
+  the lower bound;
+- the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
+  root.
 """
 
 import math
@@ -25,6 +27,7 @@ _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
+_LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
@@ -235,3 +238,35 @@ def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_
         _, alpha, w, _ = candidate.id.param_values
         deviations = [candidate.xc_fun(x, c) - (x - c) for x in (candidate.a, -1.0, 1.0, candidate.b)]
         assert deviations == pytest.approx([-alpha * w, 0.0, 0.0, w], rel=1e-12, abs=1e-14), candidate.id
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_with_ripples_agrees_with_mpmath(c):
+    """At every candidate, the function agrees with ``(x - c)*exp(w*sin(s*x))``, computed by mpmath from the float64
+    value of ``s*x``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_WITH_RIPPLES_NUMBER)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        w, s = candidate.id.param_values
+        for x in (-1.0, -0.3, 0.1, 0.7, 1.0):
+            # At a large s, rounding s*x to float64 moves the phase of the sine, so the reference takes the rounded s*x.
+            with mpmath.workdps(50):
+                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(w) * mpmath.sin(s * x)))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_with_ripples_changes_sign_only_at_its_root(c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_WITH_RIPPLES_NUMBER)
+    # up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id

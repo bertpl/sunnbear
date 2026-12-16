@@ -1,0 +1,139 @@
+"""This formula is the line ``x - c``, scaled by a positive factor that rises and falls periodically in x."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+
+# The factor ``exp(w*sin(s*x))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``. Up to this ``w``, the
+# ratio of 2 values of the factor stays within float64's range, so a solver that divides 2 function values neither
+# underflows nor overflows.
+_HIGHEST_W = 300.0
+
+
+class LineWithRipples(Formula):
+    """`LineWithRipples` is ``(x - c)*exp(w*sin(s*x))`` on ``[-1, 1]``.
+
+    ``w`` is the strength of the ripples, and ``s`` their frequency:
+
+    - at a tiny ``w``, f is almost a straight line;
+    - f is non-monotonic where the ripples change its value faster than the line does, which takes a large enough
+      ``w*s``;
+    - at a large ``s``, 2 neighboring evaluations of a solver lie many ripples apart, so the ripples look like noise to
+      the solver.
+
+    The factor is always positive, so f changes sign only at its root ``x = c``.
+
+    Next to the root, at distances far below ``1/s``, the factor is almost constant, so f is almost a straight line. The
+    swings of `LogPeriodicSwings` differ in this: they get faster towards the root, so that formula looks the same at
+    every scale.
+
+    ``c`` shifts the line along x. The ripples depend on x and not on ``x - c``, so ``c`` leaves them in place.
+
+    The benchmark samples ``c`` only from a range in which f keeps a minimum share of its magnitude at the bounds. If
+    the ripples moved with ``c``, the values of f at the bounds would swing by up to a factor ``exp(2*w)`` as ``c``
+    changes, and strong, fast ripples would leave only a tiny range.
+    """
+
+    number = (3, 2, 4, 1)
+    name = "Line with ripples"
+    param_names = ("w", "s")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
+        """Evaluate the line times its periodic factor."""
+        return (x - c) * math.exp(w * math.sin(s * x))
+
+    def interval_bounds(self, w: float, s: float) -> tuple[float, float]:
+        """Return the interval ``[-1, 1]``."""
+        return (-1.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes, for very weak, weak and strong ripples, each from less than 1 ripple to very many."""
+        s_axis = ParamAxis("s", 0.0, 12.0, 0.2, ParamNotation.POW10)
+        return (
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", -10.0, -7.0, 0.05, ParamNotation.POW10), s_axis),
+                n_tuples=160,
+                summary=(
+                    r"Very weak ripples, almost a straight line: $\param{w}$ from $10^{-10}$ to $10^{-7}$, and "
+                    r"$\param{s}$ from 1 to $10^{12}$. At $\param{w} = 10^{-10}$, the function is almost too close to "
+                    "a straight line to be a valid test problem."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", -7.0, 0.0, 0.1, ParamNotation.POW10), s_axis),
+                n_tuples=120,
+                summary=(r"Weak ripples: $\param{w}$ from $10^{-7}$ to 1, and $\param{s}$ from 1 to $10^{12}$."),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", 0.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
+                n_tuples=150,
+                summary=(
+                    r"Strong ripples: $\param{w}$ from 1 to $10^2$, and $\param{s}$ from 1 to $10^{12}$. Above "
+                    r"$\param{w} = 10^2$, the test problems hardly get harder."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, w: float, s: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return 0.0 < w <= _HIGHEST_W and s > 0.0
+
+    test_cases = (
+        # the sine is 1, 0 and -1 at these 3 values of x
+        FormulaTestCase.value(params={"w": 2.0, "s": math.pi}, x=0.5, c=0.0, expected=0.5 * math.exp(2.0), rtol=1e-14),
+        FormulaTestCase.value(params={"w": 2.0, "s": math.pi}, x=1.0, c=0.0, expected=1.0, rtol=1e-14),
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": math.pi}, x=-0.5, c=0.0, expected=-0.5 * math.exp(-2.0), rtol=1e-14
+        ),
+        # c shifts the line, and leaves the ripples in place
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": math.pi}, x=0.5, c=0.25, expected=0.25 * math.exp(2.0), rtol=1e-14
+        ),
+        FormulaTestCase.value(params={"w": 2.0, "s": math.pi}, x=0.25, c=0.25, expected=0.0),  # x is the root
+        FormulaTestCase.invalid(params={"w": 0.0, "s": 1.0}),
+        FormulaTestCase.invalid(params={"w": 400.0, "s": 1.0}),
+        FormulaTestCase.invalid(params={"w": 1.0, "s": 0.0}),
+        FormulaTestCase.interval_bounds(params={"w": 2.0, "s": 10.0}, expected=(-1.0, 1.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LineWithRipplesPresentation(FormulaPresentation, formula=LineWithRipples):
+    """This class declares what a reader sees of `LineWithRipples`."""
+
+    param_presentations = (
+        ParamPresentation("w", latex_symbol="w", meaning="The strength of the ripples."),
+        ParamPresentation(
+            "s",
+            latex_symbol="s",
+            meaning=r"The frequency of the ripples: their period in $\x$ is $\frac{2 \pi}{\param{s}}$.",
+        ),
+    )
+    expression = r"(\x - \c) \exp\left(\param{w} \sin(\param{s} \x)\right)"
+    interval = "[-1, 1]"
+    summary = (
+        "A straight line times a positive factor that rises and falls periodically. Weak ripples leave the function "
+        "almost straight, and strong ones make its size swing by many orders of magnitude."
+    )
+    notes = (
+        r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
+        r"Next to its root, $f$ is almost a straight line again, because the factor hardly changes over distances far "
+        r"below $\frac{1}{\param{s}}$. The formula \"Log-periodic swings\" also scales a line by the exponential of a "
+        "wave, but its swings get faster towards the root, so it looks the same at every scale.",
+    )
+    param_conditions = (
+        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
+        r"$\param{s} > 0$",
+    )
+    effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the ripples in place.")
