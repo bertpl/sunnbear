@@ -67,7 +67,7 @@ class JacobiPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, beta: float) -> float:
-        """Evaluate ``R_n(x - c/n^2)``, with ``R_k(u) = P_k^(alpha, beta)(u)/P_k^(alpha, beta)(1)``.
+        """Evaluate ``R_n(u)`` at ``u = x - c/n^2``, with ``R_k(u) = P_k^(alpha, beta)(u)/P_k^(alpha, beta)(1)``.
 
         With ``s = alpha + beta`` and ``t = 2*k + s``, the recurrence is
         ``2*(k + s)*(t - 2)*(k + alpha)*R_k(u) = (t - 1)*(t*(t - 2)*u + alpha^2 - beta^2)*R_(k-1)(u)

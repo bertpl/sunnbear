@@ -1,4 +1,4 @@
-"""This formula is ``sign(u)*abs(u)^(-p)`` with ``u = x - c/(1 + p)``, which changes sign through a pole."""
+"""This formula is a signed reciprocal power: ``sign(u)*abs(u)^(-p)``, with a pole at ``u = x - c/(1 + p) = 0``."""
 
 import math
 

@@ -73,7 +73,7 @@ class GegenbauerPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
-        """Evaluate ``R_n(x - c/n^2)``, with ``R_k(u) = C_k^(alpha)(u)/C_k^(alpha)(1)``.
+        """Evaluate ``R_n(u)`` at ``u = x - c/n^2``, with ``R_k(u) = C_k^(alpha)(u)/C_k^(alpha)(1)``.
 
         The recurrence is ``(k + 2*alpha - 1)*R_k(u) = 2*(k + alpha - 1)*u*R_(k-1)(u) - (k - 1)*R_(k-2)(u)``, which
         follows from the recurrence of ``C_k^(alpha)`` and its value at 1. The recurrence takes ``n`` steps, holds for

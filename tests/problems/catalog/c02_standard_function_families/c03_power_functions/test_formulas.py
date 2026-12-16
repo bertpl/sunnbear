@@ -18,8 +18,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
-    """At every power, `SignedPower1` is 0 at its root and has the sign of ``u = x - c/(1 + p)`` at the floats next to
-    it, also where the power itself underflows to 0.
+    """At every power, `SignedPower1` is 0 at its root, and at the floats next to the root it has the sign of
+    ``u = x - c/(1 + p)``, also where the power itself underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
     linear term underflows too.
