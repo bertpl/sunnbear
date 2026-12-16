@@ -49,16 +49,16 @@ class HermitePolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate ``h_n(x - c)``, with ``h_k(y) = H_k(y)/sqrt(2^k * k! * sqrt(pi))``.
+        """Evaluate ``h_n(u)`` at ``u = x - c``, with ``h_k(u) = H_k(u)/sqrt(2^k * k! * sqrt(pi))``.
 
-        The recurrence is ``h_(k+1)(y) = sqrt(2/(k + 1))*y*h_k(y) - sqrt(k/(k + 1))*h_(k-1)(y)``, which follows from
+        The recurrence is ``h_(k+1)(u) = sqrt(2/(k + 1))*u*h_k(u) - sqrt(k/(k + 1))*h_(k-1)(u)``, which follows from
         the recurrence of ``H_k`` and its norm. The recurrence takes ``n`` steps and holds for every ``x``.
         """
-        y = x - c
+        u = x - c
         h_previous = 0.0
         h = math.pi**-0.25
         for k in range(int(n)):
-            h_previous, h = h, math.sqrt(2.0 / (k + 1)) * y * h - math.sqrt(k / (k + 1)) * h_previous
+            h_previous, h = h, math.sqrt(2.0 / (k + 1)) * u * h - math.sqrt(k / (k + 1)) * h_previous
         return h
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
@@ -96,9 +96,9 @@ class HermitePolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        # h_2(y) = (4*y^2 - 2)/sqrt(8*sqrt(pi))
+        # h_2(u) = (4*u^2 - 2)/sqrt(8*sqrt(pi))
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=2.0 / math.sqrt(8.0 * math.sqrt(math.pi))),
-        # c shifts x to y = 1
+        # c shifts x to u = 1
         FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=2.0 / math.sqrt(8.0 * math.sqrt(math.pi))),
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line

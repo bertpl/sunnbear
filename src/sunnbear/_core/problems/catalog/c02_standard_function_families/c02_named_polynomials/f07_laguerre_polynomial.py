@@ -47,15 +47,15 @@ class LaguerrePolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate ``L_n(x - c)`` by ``(k + 1)*L_(k+1)(y) = (2*k + 1 - y)*L_k(y) - k*L_(k-1)(y)``.
+        """Evaluate ``L_n(u)`` at ``u = x - c`` by ``(k + 1)*L_(k+1)(u) = (2*k + 1 - u)*L_k(u) - k*L_(k-1)(u)``.
 
         The recurrence takes ``n`` steps and holds for every ``x``.
         """
-        y = x - c
+        u = x - c
         value_previous = 0.0
         value = 1.0
         for k in range(int(n)):
-            value_previous, value = value, ((2 * k + 1 - y) * value - k * value_previous) / (k + 1)
+            value_previous, value = value, ((2 * k + 1 - u) * value - k * value_previous) / (k + 1)
         return value
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
@@ -94,8 +94,8 @@ class LaguerrePolynomial(Formula):
             return n <= HIGHEST_VALID_DEGREE
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(y) = (y^2 - 4*y + 2)/2
-        FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=-0.5),  # c shifts x to y = 1
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(u) = (u^2 - 4*u + 2)/2
+        FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=-0.5),  # c shifts x to u = 1
         FormulaTestCase.value(params={"n": 3.0}, x=0.0, c=0.0, expected=1.0),  # L_n(0) = 1
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line

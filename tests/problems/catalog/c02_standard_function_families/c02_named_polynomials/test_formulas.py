@@ -90,7 +90,7 @@ def _bernoulli(x: float, c: float, n: float, a: float, b: float) -> float:
 
 
 def _wilkinson(x: float, c: float, n: float) -> float:
-    """Return the product over ``k = 1..n`` of ``(y - k)/k`` at ``y = x - c``, as mpmath's ``binomial(y - 1, n)``."""
+    """Return the product over ``k = 1..n`` of ``(u - k)/k`` at ``u = x - c``, as mpmath's ``binomial(u - 1, n)``."""
     with mpmath.workdps(MPMATH_DIGITS):
         return float(mpmath.binomial(mpmath.mpf(x) - mpmath.mpf(c) - 1, int(n)))
 
