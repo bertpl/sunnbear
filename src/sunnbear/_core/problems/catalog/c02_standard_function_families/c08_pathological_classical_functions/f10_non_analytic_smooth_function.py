@@ -77,15 +77,15 @@ class NonAnalyticSmoothFunction(Formula):
         - The sweep of ``d``: from 2^-128 to 2^-2, by factors of 2, at ``p = 2``, the power of Cauchy's flat function.
           Below about 2^-120, at each ``p``, the core solver configs spend about as many evaluations at every ``d``. The
           sweep ends at 2^-2, the largest level of its grid below ``exp(-1)``.
-        - The subset: 1000 pairs of ``p`` on the axis of its sweep and ``d`` from 2^-128 to 2^-1.5 by factors of 2^0.5,
-          so that the subset holds a level at every power.
-        - The finer sweep of ``p``: from 2^-2.9 to 2^-2, by factors of 2^0.02, at ``d = 0``. These powers give the
-          hardest test problems of the formula.
+        - The subset: 1000 pairs of ``p`` on the axis of its wide sweep and ``d`` from 2^-128 to 2^-1.5 by factors of
+          2^0.5, so that the subset holds a level at every power.
+        - The finer sweep of ``p``: from 2^-2.9 to 2^-2, by factors of 2^0.02, at ``d = 0``. Its values of ``p``
+          give the hardest test problems of the formula, so a smaller step gives more of those.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
-                summary=r"The sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$.",
+                summary=r"The wide sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$.",
             ),
             ParamProductGrid(
                 axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -128.0, -2.0, 1.0, ParamNotation.POW2)),
@@ -105,8 +105,8 @@ class NonAnalyticSmoothFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("p", -2.9, -2.0, 0.02, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary=(
-                    r"The finer sweep of $\param{p}$ from $2^{-2.9}$ to $2^{-2}$ at $\param{d} = 0$, where the test "
-                    "problems are the hardest."
+                    r"The finer sweep of $\param{p}$ from $2^{-2.9}$ to $2^{-2}$ at $\param{d} = 0$: the values of "
+                    r"$\param{p}$ that give the hardest test problems."
                 ),
             ),
         )
