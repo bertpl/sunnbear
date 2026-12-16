@@ -20,16 +20,17 @@ class LineWithDiscontinuousRoot(Formula):
     - at ``u = 0``, f is ``beta*d``.
 
     ``d`` is the height of the upper step, by which f lies above the line right of the jump, and ``alpha*d`` that of the
-    lower step, by which f lies below the line left of the jump. An ``alpha`` above 1 would give nearly the mirror
-    image, with x, f and ``c`` negated, of a test problem with ``1/alpha`` and ``alpha*d``, so the formula allows only
-    ``alpha <= 1``.
+    lower step, by which f lies below the line left of the jump.
+
+    An ``alpha`` above 1 would give nearly the mirror image, with x, f and ``c`` negated, of the test problem with
+    ``1/alpha`` in place of ``alpha`` and ``alpha*d`` in place of ``d``, so the formula allows only ``alpha <= 1``.
 
     ``beta`` sets the value at the jump itself. At ``beta = 0`` f has a root there; otherwise f only changes sign there,
     and takes no value 0.
 
-    A solver sees the difference only when it evaluates f at exactly ``x = c``. That happens mostly where ``alpha*d`` is
-    0 or lost in rounding and ``d`` is tiny: f is then an exact line left of the jump and nearly the same line right of
-    it, so a secant step returns exactly ``x = c``.
+    A solver sees the effect of ``beta`` only when it evaluates f at exactly ``x = c``. That happens mostly where
+    ``alpha*d`` is 0 or lost in rounding and ``d`` is tiny: f is then an exact line left of the jump and nearly the same
+    line right of it, so a secant step returns exactly ``x = c``.
 
     ``c`` shifts x, so the jump lies at ``x = c``.
     """
@@ -59,20 +60,20 @@ class LineWithDiscontinuousRoot(Formula):
         - Every recipe except that of unequal steps sweeps ``d`` from 10^-10, because validation rejects the function
           as linear at a much smaller ``d``.
         - Only 1 of the 2 recipes with a step on 1 side sweeps ``beta``, with ``d`` up to 10^-7.5, because ``beta`` has
-          little effect on the solvers elsewhere.
+          little effect on the solvers at a larger ``d``.
         - The recipe of unequal steps starts at ``d = 10^-6``, because at a smaller ``d`` the smallest values of
           ``alpha*d`` are lost in rounding, which gives the same test problems as ``alpha = 0``.
         """
         zero_alpha_axis = ParamAxis("alpha", 0.0, 0.0, 1.0)
         zero_beta_axis = ParamAxis("beta", 0.0, 0.0, 1.0)
-        full_d_sweep_axis = ParamAxis("d", -10.0, 1.0, 0.1, ParamNotation.POW10)
+        d_up_to_10_axis = ParamAxis("d", -10.0, 1.0, 0.1, ParamNotation.POW10)
         return (
             ParamProductGrid(
-                axes=(zero_alpha_axis, zero_beta_axis, full_d_sweep_axis),
+                axes=(zero_alpha_axis, zero_beta_axis, d_up_to_10_axis),
                 summary=(
-                    r"Step on 1 side: $\param{alpha} = 0$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$, close "
-                    r"to the smallest step at which the function is not too close to a straight line, to 10, 5 times "
-                    r"the line's rise over the interval."
+                    r"Step on 1 side: $\param{alpha} = 0$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$ to "
+                    r"10, 5 times the line's rise over the interval. At a much smaller $\param{d}$, the function is "
+                    r"too close to a straight line to be a valid test problem."
                 ),
             ),
             ParamSubsetGrid(
@@ -89,7 +90,7 @@ class LineWithDiscontinuousRoot(Formula):
                 ),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), zero_beta_axis, full_d_sweep_axis),
+                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), zero_beta_axis, d_up_to_10_axis),
                 summary=(
                     r"Equal steps: $\param{alpha} = 1$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$ to 10."
                 ),
@@ -163,9 +164,11 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
         r"has no root.",
         r"$\param{beta}$ matters only to a solver that evaluates the function at exactly $\x = \c$. That happens often "
         r"where $\param{alpha} = 0$ and $\param{d}$ is tiny, because the function is then an exact line left of the "
-        r"jump and nearly the same line right of it. Where $\param{beta} = 0$, the solver is then done at once.",
+        r"jump and nearly the same line right of it. At $\param{beta} = 0$, that evaluation finds the root, and the "
+        r"solver stops.",
         r"A value of $\param{alpha}$ above 1 would give nearly the mirror image, with $\x$, $f$ and $\c$ negated, "
-        r"of a test problem with $1 / \param{alpha}$ and $\param{alpha} \, \param{d}$.",
+        r"of the test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \, \param{d}$ in "
+        r"place of $\param{d}$.",
     )
     param_conditions = (
         r"$0 \le \param{alpha} \le 1$",

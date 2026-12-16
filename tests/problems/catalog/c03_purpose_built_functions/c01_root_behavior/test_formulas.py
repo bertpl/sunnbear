@@ -5,8 +5,8 @@
   roots;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
-- the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and its parameters set the 2 steps and the value at the
-  jump.
+- the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
+  value at the jump.
 """
 
 import math

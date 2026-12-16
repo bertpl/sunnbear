@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Extend the one-sided discontinuity with a second step and a value at the jump, and rename it to "Line with discontinuous root"
+- Extend the one-sided discontinuity with a step on its other side and a parameter for its value at the jump, and rename it to "Line with discontinuous root"
 - Write the shifted x as `u` in the LaTeX of 12 formulas
 - Revise the descriptions and notes of the shared functions
 - Revise the descriptions of 22 formulas of the continuous cumulative distributions
