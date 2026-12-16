@@ -3,7 +3,8 @@
 - the formulas of a high dynamic range (3.2.1) agree with mpmath across the ranges of their recipes, and keep their
   sign and their precision next to their root;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
-  ``floor(n*x)``, and log-uniform over the steps.
+  ``floor(n*x)``, and log-uniform over the steps;
+- the line with curved ends (3.2.3.1) deviates from its line by its parameters' amounts at the bounds.
 """
 
 import math
@@ -19,6 +20,7 @@ _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
+_LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
@@ -179,3 +181,17 @@ def test_log_uniform_noise_steps_have_log_uniform_absolute_values():
     assert counts == pytest.approx(np.full(n_bins, log_values.size / n_bins), abs=200)
     # the correlation of 20,000 independent pairs has a standard deviation of about 0.007, so the limit is 4 of them
     assert abs(np.corrcoef(log_values[:-1], log_values[1:])[0, 1]) < 0.03
+
+
+def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_the_bounds():
+    """At every candidate, f equals ``x - c`` at -1 and 1, lies ``w`` above it at the upper bound, and ``alpha*w`` below
+    it at the lower bound."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_WITH_CURVED_ENDS_NUMBER)
+    c = 0.25
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        _, alpha, w, _ = candidate.id.param_values
+        deviations = [candidate.xc_fun(x, c) - (x - c) for x in (candidate.a, -1.0, 1.0, candidate.b)]
+        assert deviations == pytest.approx([-alpha * w, 0.0, 0.0, w], rel=1e-12, abs=1e-14), candidate.id
