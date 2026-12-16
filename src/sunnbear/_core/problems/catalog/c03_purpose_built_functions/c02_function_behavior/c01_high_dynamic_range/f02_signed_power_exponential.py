@@ -13,8 +13,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import signed_power
 
-# ``exp`` overflows float64 above about 709.78; `_HIGHEST_ARGUMENT_OF_EXP` keeps its argument on the
-# interval below that.
+# ``exp`` overflows float64 above about 709.78, so `is_param_tuple_valid` keeps the argument of ``exp`` at
+# most `_HIGHEST_ARGUMENT_OF_EXP` across the interval at ``c = 0``.
 _HIGHEST_ARGUMENT_OF_EXP = 700.0
 
 
@@ -44,7 +44,8 @@ class SignedPowerExponential(Formula):
     def parametrized_fun(x: float, c: float, p: float, z0: float, d1: float, d2: float) -> float:
         """Evaluate ``E(z0 + u) - E(z0)`` as ``exp(z0^p)*expm1(power_difference)``.
 
-        ``power_difference`` is the signed power of ``z0 + u`` minus ``z0^p``.
+        ``power_difference`` is the signed power of ``z0 + u`` minus ``z0^p``. This form keeps full precision next to
+        the root, where subtracting the 2 exponentials would cancel their leading digits.
         """
         u = x - (d1 + d2) * c
         power_at_root = signed_power(z0, p)
@@ -63,16 +64,16 @@ class SignedPowerExponential(Formula):
         """Return 5 recipes: 2 for a narrow interval, 2 for a flat root, and 1 for a flat left tail.
 
         - The 2 recipes of a narrow interval need ``z0 = 1``, because at ``z0 = 0`` a narrower interval does not bring f
-          closer to a straight line. They keep ``p = 2``, because on a narrow interval, changing ``p`` changes f only as
-          a change of the interval's width would.
-        - The 2 recipes of a flat root sweep ``p`` finely up to 2, where it changes the difficulty most, and more
-          coarsely from there to 2^4, because larger powers add no difficulty.
+          closer to a straight line. They keep ``p = 2``, because on a narrow interval a change of ``p`` affects f in
+          the same way as a change of the interval's width.
+        - The 2 recipes of a flat root sweep ``p`` finely from 1 to 2, the range where ``p`` changes the difficulty
+          most, and more coarsely from 2 to 2^4, because larger powers add no difficulty.
         - The sweeps of ``d1`` in the recipes of a flat root and of a flat left tail stop at 10^6, because validation
           rejects the c-range as too narrow for a much longer tail.
-        - 2 of the sweeps of ``p`` start at 1, because a sweep starts at a round value, and `is_param_tuple_valid` drops
-          the tuples with ``p = 1``.
+        - Of the sweeps of ``p``, 2 start at 1, because a sweep starts at a round value, and `is_param_tuple_valid`
+          drops the tuples with ``p = 1``.
         """
-        long_tail_axis = ParamAxis("d1", -1.0, 6.0, 0.25, ParamNotation.POW10)
+        tail_length_axis = ParamAxis("d1", -1.0, 6.0, 0.25, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -104,7 +105,7 @@ class SignedPowerExponential(Formula):
                 axes=(
                     ParamAxis("p", 1.0, 2.0, 0.01),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
-                    long_tail_axis,
+                    tail_length_axis,
                     ParamAxis("d2", -1.0, 1.0, 0.25, ParamNotation.POW10),
                 ),
                 n_tuples=200,
@@ -118,7 +119,7 @@ class SignedPowerExponential(Formula):
                 axes=(
                     ParamAxis("p", 1.0, 4.0, 0.1, ParamNotation.POW2),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
-                    long_tail_axis,
+                    tail_length_axis,
                     ParamAxis("d2", -1.0, 0.0, 0.25, ParamNotation.POW10),
                 ),
                 n_tuples=80,
@@ -131,7 +132,7 @@ class SignedPowerExponential(Formula):
                 axes=(
                     ParamAxis("p", 0.0, 3.0, 0.1, ParamNotation.POW2),
                     ParamAxis("z0", 1.0, 1.0, 1.0),
-                    long_tail_axis,
+                    tail_length_axis,
                     ParamAxis("d2", -2.0, 0.0, 0.25, ParamNotation.POW10),
                 ),
                 n_tuples=200,
@@ -212,8 +213,8 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
     interval = r"[-\param{d1}, \param{d2}]"
     summary = (
         r"The exponential of a signed power, minus its value at the root. The root is flat at $\param{z0} = 0$, and "
-        r"flatter for a larger $\param{p}$. At $\param{z0} > 0$ the root is not flat, and the function runs from "
-        r"nearly a straight line on a narrow interval to a long flat left tail followed by steep growth on a wide one."
+        r"flatter for a larger $\param{p}$. At $\param{z0} > 0$ the root is not flat: on a narrow interval the "
+        r"function is nearly a straight line, and on a wide one it has a long flat left tail followed by steep growth."
     )
     notes = (
         r"$\c$ moves the root in units of the interval's width $\param{d1} + \param{d2}$.",
@@ -222,9 +223,9 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
         r"$\exp(\cdot) - 1$ computed by a single function, not by a subtraction. Where $|\tmp{u}| < \param{z0} / 2$, "
         r"the difference of the 2 powers is computed as $\param{z0}^{\param{p}} (e^{\param{p} v} - 1)$, with "
         r"$v = \ln(1 + \tmp{u} / \param{z0})$. So $f$ keeps full precision next to its root.",
-        r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only at distances below about "
-        r"$10^{-20}$ from a flat root. That band is far narrower than the solvers' tolerance, so $f$ needs no tiny "
-        r"linear term there.",
+        r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only on a band of about "
+        r"$10^{-20}$ on each side of a flat root. That band is far narrower than the solvers' tolerance, so $f$ needs "
+        r"no tiny linear term there.",
     )
     param_conditions = (
         r"$\param{p} > 1$, because $\param{p} = 1$ would give a plain exponential",

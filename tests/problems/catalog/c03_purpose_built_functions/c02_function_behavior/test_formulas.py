@@ -19,6 +19,7 @@ _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
+_HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -40,20 +41,10 @@ def _assert_agrees_with_mpmath(
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
-@pytest.mark.parametrize(
-    "formula_number",
-    [
-        pytest.param(_DOUBLE_EXPONENTIAL_NUMBER, id="double-exponential"),
-        pytest.param(_SIGNED_POWER_EXPONENTIAL_NUMBER, id="signed-power-exponential"),
-        pytest.param(_SELF_POWER_FUNCTION_NUMBER, id="self-power-function"),
-    ],
-)
-def test_high_dynamic_range_formula_has_the_sign_of_the_offset_next_to_its_root(formula_number, c):
+@pytest.mark.parametrize("formula", _HIGH_DYNAMIC_RANGE_FORMULAS, ids=lambda formula: formula.label)
+def test_high_dynamic_range_formula_has_the_sign_of_the_offset_next_to_its_root(formula, c):
     """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
     positive right of it, also where f is flat around the root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         params = dict(zip(formula.param_names, candidate.id.param_values, strict=True))

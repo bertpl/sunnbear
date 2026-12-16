@@ -12,16 +12,20 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 
-# ``y^y`` overflows float64 above about y = 143.02. A negative c shifts y up by at most d1, the distance from
-# the root to the lower bound, which is below 1, so `_HIGHEST_D2` keeps ``1 + d2`` more than 1 below 143.02.
+# ``y^y`` overflows float64 above about y = 143.02. At the upper bound y is ``1 + d2`` at ``c = 0``, and a
+# negative c raises it by at most ``d1``, because the range of c keeps the root inside the interval. ``d1`` is below 1,
+# so `_HIGHEST_D2` keeps y below 143.02.
 _HIGHEST_D2 = 141.0
 
 
 class SelfPowerFunction(Formula):
     """`SelfPowerFunction` is ``y^y - 1`` on ``[-d1, d2]``, with ``y = 1 + x`` at ``c = 0``.
 
-    ``y^y`` is defined for ``y > 0``. It falls from 1 at ``y = 0`` to its minimum, about 0.69 at ``y = 1/e``, returns to
-    1 at ``y = 1``, the root of f, and then grows faster than an exponential.
+    ``y^y`` is defined for ``y > 0``, and it:
+
+    - falls from 1 at ``y = 0`` to its minimum, about 0.69 at ``y = 1/e``;
+    - returns to 1 at ``y = 1``, the root of f;
+    - then grows faster than an exponential.
 
     At ``c = 0`` the root lies at ``x = 0``, and ``d1`` and ``d2`` are its distances to the lower and the upper bound.
 
@@ -54,10 +58,10 @@ class SelfPowerFunction(Formula):
         return (-d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 2 for a narrow interval, 1 for the growth, and 1 for a root close to the lower bound.
+        """Return 4 recipes: 2 for a narrow interval, 1 for strong growth, and 1 for a root close to the lower bound.
 
-        The growth recipe sweeps ``d1`` up to 0.95, so that some intervals also hold the minimum of ``y^y``, at
-        ``x = 1/e - 1``, and f is not monotonic there.
+        The recipe of strong growth sweeps ``d1`` up to 0.95, so that some intervals also hold the minimum of
+        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there.
         """
         return (
             ParamSubsetGrid(
@@ -83,9 +87,9 @@ class SelfPowerFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    r"Moderate to strong growth: $\param{d1}$ from 0.05 to 0.95, where the interval also holds the "
-                    r"function's minimum, and $\param{d2}$ from $10^{-1}$ to $10^2$, the last power of 10 before $f$ "
-                    r"overflows."
+                    r"Moderate to strong growth: $\param{d1}$ from 0.05 to 0.95, where values above 0.63 put the "
+                    r"function's minimum inside the interval, and $\param{d2}$ from $10^{-1}$ to $10^2$, the "
+                    r"last power of 10 before $f$ overflows."
                 ),
             ),
             ParamSubsetGrid(
@@ -151,8 +155,8 @@ class SelfPowerFunctionPresentation(FormulaPresentation, formula=SelfPowerFuncti
     expression = r"(1 + \tmp{u})^{1 + \tmp{u}} - 1"
     interval = r"[-\param{d1}, \param{d2}]"
     summary = (
-        r"The function $\x^{\x}$, moved so that its value 1 at $\x = 1$ becomes the root: nearly a straight line on a "
-        "narrow interval, and on a wide one growth over many orders of magnitude, faster than that of an exponential."
+        r"The function $\x^{\x}$, moved so that its value 1 at $\x = 1$ becomes the root. On a narrow interval it is "
+        "nearly a straight line, and on a wide one it grows over many orders of magnitude, faster than an exponential."
     )
     notes = (
         r"$\c$ moves the root to $\x = \tmp{s}$, in units of the interval's width $\param{d1} + \param{d2}$.",

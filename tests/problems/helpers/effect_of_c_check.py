@@ -16,9 +16,9 @@ For each way that the check judges, the derivative ``df/dc`` at ``c = 0``, or, w
 For this last way, ``f`` generally has no derivative in ``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different
 ways, a shift on one side and a stretch on the other, or stretches about the 2 ends of the domain.
 
-The check does not require that the 2 sides' derivatives differ, because on a narrow interval a shift and a stretch are
-numerically the same. So the check also accepts `ShiftsOrStretchesX` for a function whose ``c`` only shifts or only
-scales x.
+The check does not require that the 2 sides' derivatives differ, because on a narrow interval a stretch about a
+distant end of the domain moves every x-value by nearly the same amount, as a shift does. So the check also
+accepts `ShiftsOrStretchesX` for a function whose ``c`` only shifts or only scales x.
 
 A formula whose ``c`` moves x may also multiply the function's values by a positive factor ``g(c)``, which moves no
 root; the factor adds a term ``g'(0)*f`` to ``df/dc``.

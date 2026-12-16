@@ -240,10 +240,14 @@ def test_check_accepts_the_declared_way_and_the_way_that_includes_it(formula_cls
 
     # --- act / assert -----------------
     declared_effect_of_c = FormulaPresentationRegistry.presentation_of(candidate.formula).effect_of_c
-    # `ShiftsOrStretchesX` includes a way that only scales x or only shifts x, on each side of c = 0
-    is_special_case_of_shifts_or_stretches_x = isinstance(declared_effect_of_c, ScalesX) or _is_same_way(
-        declared_effect_of_c, ShiftsXOrY(x_shift_per_unit_of_c=1.0)
-    )
+    # `ShiftsOrStretchesX` includes a way that only scales x or only shifts x, on each side of c = 0; the amount 1.0
+    # stands for any shift of x, because `_is_same_way` ignores amounts
+    if isinstance(declared_effect_of_c, ScalesX):
+        is_special_case_of_shifts_or_stretches_x = True
+    else:
+        is_special_case_of_shifts_or_stretches_x = _is_same_way(
+            declared_effect_of_c, ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+        )
     if isinstance(effect_of_c, ShiftsOrStretchesX) and is_special_case_of_shifts_or_stretches_x:
         is_accepted = True
     else:
