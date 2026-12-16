@@ -20,6 +20,7 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 2, 1, 2), 120 + 80 + (200 - 4) + 80 + (200 - 6) - 3, id="signed_power_exponential"),
     pytest.param((3, 2, 1, 3), 120 + 80 + 150 + 100 - 1, id="self_power_function"),
     pytest.param((3, 2, 2, 1), 160 + 100 - 3, id="log_uniform_noise_steps"),
+    pytest.param((3, 2, 3, 1), 120 + 120 + 200 - 16, id="line_with_curved_ends"),
     pytest.param((3, 3, 1, 1), 1 + 130 + 143 + 44 - 2, id="recursive_wobble_1"),
     pytest.param((3, 3, 1, 2), 28 + 213 + 125, id="recursive_wobble_2"),
     pytest.param((3, 3, 1, 3), 120 + 100 - 11, id="log_periodic_swings"),
