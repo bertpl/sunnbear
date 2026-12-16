@@ -129,7 +129,7 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
     expression = (
         r"\x - \c + \begin{cases} "
         r"\param{w} \left(\frac{\x - 1}{\param{d}}\right)^{\param{p}} & \text{if } \x > 1 \\ "
-        r"-\param{alpha} \, \param{w} \left(\frac{-\x - 1}{\param{d}}\right)^{\param{p}} & \text{if } \x < -1 \\ "
+        r"-\param{alpha} \param{w} \left(\frac{-\x - 1}{\param{d}}\right)^{\param{p}} & \text{if } \x < -1 \\ "
         r"0 & \text{otherwise} "
         r"\end{cases}"
     )
@@ -145,7 +145,7 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
         r"At $\param{p} = 1$ the ends are straight too, with a steeper slope, so $f$ has a kink at $\x = -1$ and at "
         r"$\x = 1$.",
         r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of the "
-        r"test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \, \param{w}$ in place "
+        r"test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \param{w}$ in place "
         r"of $\param{w}$.",
     )
     param_conditions = (
