@@ -30,7 +30,7 @@ ALPHA_STEP = 0.05
 
 
 class GegenbauerPolynomial(Formula):
-    """`GegenbauerPolynomial` is ``C_n^(alpha)(y)/C_n^(alpha)(1)`` at ``y = x - c/n^2``.
+    """`GegenbauerPolynomial` is ``C_n^(alpha)(u)/C_n^(alpha)(1)`` at ``u = x - c/n^2``.
 
     ``C_n^(alpha)`` is the Gegenbauer polynomial, which is also called the ultraspherical polynomial.
 
@@ -53,8 +53,8 @@ class GegenbauerPolynomial(Formula):
 
     The polynomial is divided by its value at 1 for 2 reasons:
 
-    - The function is then 1 at ``y = 1`` for every ``n`` and ``alpha``. ``C_n^(alpha)(1)`` itself is negative for an
-      ``alpha`` below 0, so without the division the function would end at a positive value at ``y = 1`` for an
+    - The function is then 1 at ``u = 1`` for every ``n`` and ``alpha``. ``C_n^(alpha)(1)`` itself is negative for an
+      ``alpha`` below 0, so without the division the function would end at a positive value at ``u = 1`` for an
       ``alpha`` above 0, and at a negative value for an ``alpha`` below 0.
     - The divided polynomial has a limit at ``alpha = 0``, which is ``T_n``, while ``C_n^(0)`` itself is 0 everywhere.
 
@@ -73,17 +73,17 @@ class GegenbauerPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
-        """Evaluate ``R_n(x - c/n^2)``, with ``R_k(y) = C_k^(alpha)(y)/C_k^(alpha)(1)``.
+        """Evaluate ``R_n(x - c/n^2)``, with ``R_k(u) = C_k^(alpha)(u)/C_k^(alpha)(1)``.
 
-        The recurrence is ``(k + 2*alpha - 1)*R_k(y) = 2*(k + alpha - 1)*y*R_(k-1)(y) - (k - 1)*R_(k-2)(y)``, which
+        The recurrence is ``(k + 2*alpha - 1)*R_k(u) = 2*(k + alpha - 1)*u*R_(k-1)(u) - (k - 1)*R_(k-2)(u)``, which
         follows from the recurrence of ``C_k^(alpha)`` and its value at 1. The recurrence takes ``n`` steps, holds for
         every ``x`` and needs no separate case at ``alpha = 0``.
         """
-        y = x - c / (n * n)
+        u = x - c / (n * n)
         r_previous = 1.0
-        r = y
+        r = u
         for k in range(2, int(n) + 1):
-            r_previous, r = r, (2.0 * (k + alpha - 1.0) * y * r - (k - 1.0) * r_previous) / (k + 2.0 * alpha - 1.0)
+            r_previous, r = r, (2.0 * (k + alpha - 1.0) * u * r - (k - 1.0) * r_previous) / (k + 2.0 * alpha - 1.0)
         return r
 
     def interval_bounds(self, n: float, alpha: float) -> tuple[float, float]:
@@ -121,10 +121,10 @@ class GegenbauerPolynomial(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(0.5)
-        FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=1.0, c=2.0, expected=-0.5),  # c shifts x to y = 0.5
+        FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=1.0, c=2.0, expected=-0.5),  # c shifts x to u = 0.5
         FormulaTestCase.value(params={"n": 3.0, "alpha": 0.5}, x=0.5, c=0.0, expected=-0.4375),  # Legendre's P_3(0.5)
         FormulaTestCase.value(params={"n": 2.0, "alpha": 1.0}, x=0.75, c=0.0, expected=1.25 / 3.0),  # U_2(0.75)/3
-        FormulaTestCase.value(params={"n": 4.0, "alpha": -0.4}, x=1.0, c=0.0, expected=1.0),  # 1 at y = 1
+        FormulaTestCase.value(params={"n": 4.0, "alpha": -0.4}, x=1.0, c=0.0, expected=1.0),  # 1 at u = 1
         FormulaTestCase.invalid(params={"n": 2.5, "alpha": 0.6}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0, "alpha": 0.6}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 2.0, "alpha": -0.5}),  # alpha at its lower limit
@@ -144,8 +144,8 @@ class GegenbauerPolynomialPresentation(FormulaPresentation, formula=GegenbauerPo
         ParamPresentation("n", latex_symbol="n"),
         ParamPresentation("alpha", latex_symbol=r"\alpha"),
     )
-    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
-    expression = r"\frac{C^{(\param{alpha})}_{\param{n}}(\tmp{y})}{C^{(\param{alpha})}_{\param{n}}(1)}"
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = r"\frac{C^{(\param{alpha})}_{\param{n}}(\tmp{u})}{C^{(\param{alpha})}_{\param{n}}(1)}"
     interval = interval_by_parity_latex(
         "[-1, 1]", r"\left[-\cos\left(\frac{(1 + \param{alpha}/2) \pi}{\param{n} + \param{alpha}}\right), 1\right]"
     )
@@ -158,7 +158,7 @@ class GegenbauerPolynomialPresentation(FormulaPresentation, formula=GegenbauerPo
         DEGREE_1_NOTE,
         r"At $\param{alpha} = 0$, where $C^{(0)}_{\param{n}}$ is 0 everywhere, the function is the limit of the "
         r"expression as $\param{alpha} \to 0$: the Chebyshev polynomial of the first kind, "
-        r"$T_{\param{n}}(\tmp{y})$.",
+        r"$T_{\param{n}}(\tmp{u})$.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 2",

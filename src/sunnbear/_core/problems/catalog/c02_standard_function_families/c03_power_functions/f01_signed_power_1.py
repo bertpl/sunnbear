@@ -1,4 +1,4 @@
-"""This formula is a signed power of ``z = x - c/(1 + p)`` plus a tiny linear term, so its root moves with ``c``."""
+"""This formula is a signed power of ``u = x - c/(1 + p)`` plus a tiny linear term, so its root moves with ``c``."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -8,13 +8,13 @@ from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 
 class SignedPower1(Formula):
-    """`SignedPower1` is ``sign(z)*abs(z)^p + TINY_LINEAR_TERM_SLOPE*z`` with ``z = x - c/(1 + p)``, on ``[-1, 1]``.
+    """`SignedPower1` is ``sign(u)*abs(u)^p + TINY_LINEAR_TERM_SLOPE*u`` with ``u = x - c/(1 + p)``, on ``[-1, 1]``.
 
-    The signed power ``sign(z)*abs(z)^p`` extends the power ``z^p`` to a negative ``z`` for a ``p`` that is not an
-    integer. It is increasing, and odd-symmetric about its root ``z = 0``:
+    The signed power ``sign(u)*abs(u)^p`` extends the power ``u^p`` to a negative ``u`` for a ``p`` that is not an
+    integer. It is increasing, and odd-symmetric about its root ``u = 0``:
 
     - below ``p = 1``, its slope at the root is infinite, as for a square root;
-    - at ``p = 1``, it is the line ``z``;
+    - at ``p = 1``, it is the line ``u``;
     - above ``p = 1``, it is flat at the root.
 
     ``p`` is the power, any value above 0.
@@ -26,7 +26,7 @@ class SignedPower1(Formula):
     ``-(1 + c/(1 + p))^p``, stay about ``exp(-c)`` and ``-exp(c)`` for every large ``p``. The calibrated range of ``c``
     then does not shrink as ``p`` grows.
 
-    The linear term keeps the function from being exactly 0 around its root. For a large ``p``, ``abs(z)^p`` underflows
+    The linear term keeps the function from being exactly 0 around its root. For a large ``p``, ``abs(u)^p`` underflows
     to 0 in float64 on an interval around the root.
 
     Without the term, the test problem would not satisfy the benchmark suite inclusion conditions, because the
@@ -36,7 +36,7 @@ class SignedPower1(Formula):
     With the term, f is exactly 0 only within about 5e-48 of the root, where the term underflows too.
 
     The larger ``p`` is, the larger the part of the interval around the root where the power is below
-    ``TINY_LINEAR_TERM_SLOPE*abs(z)``. On that part the function is about the line ``TINY_LINEAR_TERM_SLOPE*z``, and
+    ``TINY_LINEAR_TERM_SLOPE*abs(u)``. On that part the function is about the line ``TINY_LINEAR_TERM_SLOPE*u``, and
     the power dominates only next to the bounds.
     """
 
@@ -46,9 +46,9 @@ class SignedPower1(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
-        """Evaluate ``sign(z)*abs(z)^p + TINY_LINEAR_TERM_SLOPE*z`` at ``z = x - c/(1 + p)``."""
-        z = x - c / (1.0 + p)
-        return signed_power(z, p) + tiny_linear_term(z)
+        """Evaluate ``sign(u)*abs(u)^p + TINY_LINEAR_TERM_SLOPE*u`` at ``u = x - c/(1 + p)``."""
+        u = x - c / (1.0 + p)
+        return signed_power(u, p) + tiny_linear_term(u)
 
     def interval_bounds(self, p: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``, which every parameter tuple shares."""
@@ -57,7 +57,7 @@ class SignedPower1(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that sweeps ``p`` from 10^-6 to 10^6.
 
-        At the low end the function is close to the step ``sign(z)``. At the high end the power exceeds the linear
+        At the low end the function is close to the step ``sign(u)``. At the high end the power exceeds the linear
         term only in a narrow strip at each bound.
 
         ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
@@ -76,8 +76,8 @@ class SignedPower1(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0}, x=0.5, c=0.0, expected=0.25),
-        FormulaTestCase.value(params={"p": 0.5}, x=-0.25, c=0.0, expected=-0.5),  # the sign of z
-        FormulaTestCase.value(params={"p": 3.0}, x=1.0, c=2.0, expected=0.125),  # z = 1 - 2/4
+        FormulaTestCase.value(params={"p": 0.5}, x=-0.25, c=0.0, expected=-0.5),  # the sign of u
+        FormulaTestCase.value(params={"p": 3.0}, x=1.0, c=2.0, expected=0.125),  # u = 1 - 2/4
         FormulaTestCase.value(params={"p": 3.0}, x=0.5, c=2.0, expected=0.0),  # the root, at x = c/(1 + p)
         # 0.5^2000 underflows to 0, so only the linear term is left
         FormulaTestCase.value(
@@ -96,16 +96,16 @@ class SignedPower1Presentation(FormulaPresentation, formula=SignedPower1):
     """This class declares what a reader sees of `SignedPower1`."""
 
     param_presentations = (ParamPresentation("p", latex_symbol="p"),)
-    definitions = ((r"\tmp{z}", r"\x - \frac{\c}{1 + \param{p}}"),)
-    expression = r"\signedpower{\tmp{z}}{\param{p}} + \tinylinearterm{\tmp{z}}"
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{1 + \param{p}}"),)
+    expression = r"\signedpower{\tmp{u}}{\param{p}} + \tinylinearterm{\tmp{u}}"
     interval = "[-1, 1]"
     summary = (
         r"A signed power, with an infinite slope at its root for $\param{p} < 1$ and a zero slope for "
         r"$\param{p} > 1$."
     )
     notes = (
-        r"Next to the root, $\signedpower{\tmp{z}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
-        r"function is $\tinylinearterm{\tmp{z}}$ alone there.",
+        r"Next to the root, $\signedpower{\tmp{u}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
+        r"function is $\tinylinearterm{\tmp{u}}$ alone there.",
     )
     param_conditions = (r"$\param{p} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))

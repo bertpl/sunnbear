@@ -41,15 +41,15 @@ class LegendrePolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate ``P_n(x - c/n^2)`` by ``(k + 1)*P_(k+1)(y) = (2*k + 1)*y*P_k(y) - k*P_(k-1)(y)``.
+        """Evaluate ``P_n(x - c/n^2)`` by ``(k + 1)*P_(k+1)(u) = (2*k + 1)*u*P_k(u) - k*P_(k-1)(u)``.
 
         The recurrence takes ``n`` steps and holds for every ``x``.
         """
-        y = x - c / (n * n)
+        u = x - c / (n * n)
         p_previous = 1.0
-        p = y
+        p = u
         for k in range(1, int(n)):
-            p_previous, p = p, ((2 * k + 1) * y * p - k * p_previous) / (k + 1)
+            p_previous, p = p, ((2 * k + 1) * u * p - k * p_previous) / (k + 1)
         return p
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
@@ -68,9 +68,9 @@ class LegendrePolynomial(Formula):
         return is_valid_degree(n)
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.125),  # P_2(y) = (3*y^2 - 1)/2
-        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=2.0, expected=-0.125),  # c shifts x by c/4, to y = 0.5
-        FormulaTestCase.value(params={"n": 3.0}, x=0.5, c=0.0, expected=-0.4375),  # P_3(y) = (5*y^3 - 3*y)/2
+        FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.125),  # P_2(u) = (3*u^2 - 1)/2
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=2.0, expected=-0.125),  # c shifts x by c/4, to u = 0.5
+        FormulaTestCase.value(params={"n": 3.0}, x=0.5, c=0.0, expected=-0.4375),  # P_3(u) = (5*u^3 - 3*u)/2
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 1.0)),
@@ -86,8 +86,8 @@ class LegendrePolynomialPresentation(FormulaPresentation, formula=LegendrePolyno
     """This class declares what a reader sees of `LegendrePolynomial`."""
 
     param_presentations = (ParamPresentation("n", latex_symbol="n"),)
-    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
-    expression = r"P_{\param{n}}(\tmp{y})"
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = r"P_{\param{n}}(\tmp{u})"
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{2.5 \pi}{2 \param{n} + 1}\right), 1\right]")
     summary = r"The Legendre polynomial, whose amplitude grows with the distance from $\x = \c / \param{n}^2$."
     notes = (DEGREE_1_NOTE,)
