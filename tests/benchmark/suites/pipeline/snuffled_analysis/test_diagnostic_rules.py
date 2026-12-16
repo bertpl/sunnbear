@@ -34,7 +34,9 @@ def test_an_analysis_that_passes_returns_the_requested_properties(isolated_formu
     mc_solve_settings = MCSolveSettings.from_test_problem(
         problem, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS, mc_tuples=load_mc_tuples(MCTuplesSize.SIZE_16)
     )
-    snuffler = SnuffledAnalysisBudget.LOW.build_snuffler(problem, mc_solve_settings=mc_solve_settings, mc_sample_idx=0)
+    snuffler = SnuffledAnalysisBudget.CHARACTERIZATION_LOW.build_snuffler(
+        problem, mc_solve_settings=mc_solve_settings, mc_sample_idx=0
+    )
     properties = [*RootProperty, *FunctionProperty]
 
     # --- act --------------------------

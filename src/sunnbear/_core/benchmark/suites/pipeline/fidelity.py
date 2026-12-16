@@ -23,8 +23,8 @@ class PipelineFidelity(Enum):
     Each member serves 1 kind of run:
 
     - `HIGH` builds the benchmark suites that a release ships as final, in a run of about a day;
-    - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves and snuffled analyses per candidate
-      and a shorter suite selection than `HIGH`;
+    - `MEDIUM` builds the benchmark suites in an overnight run, with fewer solves per candidate, fewer samples
+      per snuffled analysis and a shorter suite selection than `HIGH`;
     - `LOW` takes a fraction of a `MEDIUM` run's time, so that a maintainer can rerun the pipeline often.
 
     Characterization's settings are calibrated for the time of a run over a catalog of about 100k valid test problems.
@@ -37,9 +37,6 @@ class PipelineFidelity(Enum):
     The members are listed by the time of a run over a catalog of about 100k valid test problems, longest first: no
     characterization setting of a member, and no series' hours of suite selection, is higher than the same value of the
     member listed before it.
-
-    Each member sets the work of a whole run, so it does not map onto the member of `SnuffledAnalysisBudget` with the
-    same name.
 
     A setting belongs to the fidelity only when it sets how much work a stage does. The selection rules, such as the
     objective of each `SuiteSelector`, are the same at every fidelity.
@@ -56,8 +53,8 @@ class PipelineFidelity(Enum):
     HIGH = (
         CharacterizationSettings(
             solver_mc_size=MCTuplesSize.SIZE_1024,
-            snuffled_mc_size=MCTuplesSize.SIZE_64,
-            snuffled_budget=SnuffledAnalysisBudget.HIGH,
+            snuffled_mc_size=MCTuplesSize.SIZE_16,
+            snuffled_budget=SnuffledAnalysisBudget.CHARACTERIZATION_HIGH,
         ),
         MappingProxyType({SB_A_SERIES.series_id: 6.0, SB_B_SERIES.series_id: 6.0, PUB_SERIES.series_id: 0.6}),
     )
@@ -65,15 +62,15 @@ class PipelineFidelity(Enum):
         CharacterizationSettings(
             solver_mc_size=MCTuplesSize.SIZE_256,
             snuffled_mc_size=MCTuplesSize.SIZE_16,
-            snuffled_budget=SnuffledAnalysisBudget.HIGH,
+            snuffled_budget=SnuffledAnalysisBudget.CHARACTERIZATION_MEDIUM,
         ),
         MappingProxyType({SB_A_SERIES.series_id: 2.0, SB_B_SERIES.series_id: 2.0, PUB_SERIES.series_id: 0.2}),
     )
     LOW = (
         CharacterizationSettings(
             solver_mc_size=MCTuplesSize.SIZE_64,
-            snuffled_mc_size=MCTuplesSize.SIZE_16,
-            snuffled_budget=SnuffledAnalysisBudget.LOW,
+            snuffled_mc_size=MCTuplesSize.SIZE_4,
+            snuffled_budget=SnuffledAnalysisBudget.CHARACTERIZATION_LOW,
         ),
         MappingProxyType({SB_A_SERIES.series_id: 0.25, SB_B_SERIES.series_id: 0.25, PUB_SERIES.series_id: 0.025}),
     )
