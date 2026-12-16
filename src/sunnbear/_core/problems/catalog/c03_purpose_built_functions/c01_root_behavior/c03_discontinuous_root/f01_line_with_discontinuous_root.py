@@ -19,13 +19,17 @@ class LineWithDiscontinuousRoot(Formula):
     - for ``u < 0``, f is ``u - alpha*d``;
     - at ``u = 0``, f is ``beta*d``.
 
-    ``d`` is the height of the upper step, the larger one, and ``alpha*d`` that of the lower step. An ``alpha`` above 1
-    would give nearly the mirror image of a test problem with ``1/alpha``, so the formula leaves it out.
+    ``d`` is the height of the upper step, by which f lies above the line right of the jump, and ``alpha*d`` that of the
+    lower step, by which f lies below the line left of the jump. An ``alpha`` above 1 would give nearly the mirror
+    image, with x, f and ``c`` negated, of a test problem with ``1/alpha`` and ``alpha*d``, so the formula allows only
+    ``alpha <= 1``.
 
     ``beta`` sets the value at the jump itself. At ``beta = 0`` f has a root there; otherwise f only changes sign there,
-    and takes no value 0. A solver sees the difference only when it evaluates f at exactly ``x = c``, which happens
-    mostly where ``alpha*d`` is 0 or lost in rounding: f is then an exact line left of the jump, and a tiny ``d`` lets
-    the line through 2 x-values lead to ``x = c``.
+    and takes no value 0.
+
+    A solver sees the difference only when it evaluates f at exactly ``x = c``. That happens mostly where ``alpha*d`` is
+    0 or lost in rounding and ``d`` is tiny: f is then an exact line left of the jump and nearly the same line right of
+    it, so a secant step returns exactly ``x = c``.
 
     ``c`` shifts x, so the jump lies at ``x = c``.
     """
@@ -36,7 +40,7 @@ class LineWithDiscontinuousRoot(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, d: float) -> float:
-        """Evaluate the line plus the step of the side on which ``u = x - c`` lies."""
+        """Evaluate the line plus the step of the side on which ``u = x - c`` lies, or ``beta*d`` at ``u = 0``."""
         u = x - c
         if u > 0.0:
             return u + d
@@ -52,18 +56,19 @@ class LineWithDiscontinuousRoot(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 with a step on 1 side only, 1 with equal steps, and 1 with unequal steps.
 
-        - 2 recipes sweep ``d`` from 10^-10, because validation rejects the function as linear at a much smaller ``d``.
-        - Only the recipe of a tiny step sweeps ``beta``, at ``alpha = 0`` and up to ``d = 10^-7.5``, because ``beta``
-          has little effect on the solvers elsewhere.
+        - Every recipe except that of unequal steps sweeps ``d`` from 10^-10, because validation rejects the function
+          as linear at a much smaller ``d``.
+        - Only 1 of the 2 recipes with a step on 1 side sweeps ``beta``, with ``d`` up to 10^-7.5, because ``beta`` has
+          little effect on the solvers elsewhere.
         - The recipe of unequal steps starts at ``d = 10^-6``, because at a smaller ``d`` the smallest values of
-          ``alpha*d`` are lost in rounding, which repeats ``alpha = 0``.
+          ``alpha*d`` are lost in rounding, which gives the same test problems as ``alpha = 0``.
         """
         zero_alpha_axis = ParamAxis("alpha", 0.0, 0.0, 1.0)
         zero_beta_axis = ParamAxis("beta", 0.0, 0.0, 1.0)
-        d_axis = ParamAxis("d", -10.0, 1.0, 0.1, ParamNotation.POW10)
+        full_d_sweep_axis = ParamAxis("d", -10.0, 1.0, 0.1, ParamNotation.POW10)
         return (
             ParamProductGrid(
-                axes=(zero_alpha_axis, zero_beta_axis, d_axis),
+                axes=(zero_alpha_axis, zero_beta_axis, full_d_sweep_axis),
                 summary=(
                     r"Step on 1 side: $\param{alpha} = 0$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$, close "
                     r"to the smallest step at which the function is not too close to a straight line, to 10, 5 times "
@@ -84,7 +89,7 @@ class LineWithDiscontinuousRoot(Formula):
                 ),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), zero_beta_axis, d_axis),
+                axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), zero_beta_axis, full_d_sweep_axis),
                 summary=(
                     r"Equal steps: $\param{alpha} = 1$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$ to 10."
                 ),
@@ -110,8 +115,10 @@ class LineWithDiscontinuousRoot(Formula):
     test_cases = (
         FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=1.0),
         FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=-0.5, c=0.0, expected=-0.75),
-        FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=0.3, c=0.3, expected=0.125),  # the jump
-        FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.0, "d": 0.5}, x=0.3, c=0.3, expected=0.0),  # the root
+        # at x = c, f is beta*d
+        FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=0.3, c=0.3, expected=0.125),
+        # at beta = 0, f has a root at x = c
+        FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.0, "d": 0.5}, x=0.3, c=0.3, expected=0.0),
         # c moves the jump
         FormulaTestCase.value(params={"alpha": 0.0, "beta": 0.0, "d": 0.5}, x=0.2, c=0.3, expected=-0.1, rtol=1e-12),
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.0, "d": 0.5}),
@@ -148,7 +155,8 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
     )
     interval = "[-1, 1]"
     summary = (
-        "A line that jumps up where it crosses 0, by 2 steps that can differ in height: one below 0 and one above it."
+        "A line that jumps up where it crosses 0, by 2 steps that can differ in height: one left of the jump and one "
+        "right of it."
     )
     notes = (
         r"At $\param{beta} = 0$ the function has a root at the jump. At $\param{beta} > 0$ it changes sign there, but "
@@ -156,8 +164,8 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
         r"$\param{beta}$ matters only to a solver that evaluates the function at exactly $\x = \c$. That happens often "
         r"where $\param{alpha} = 0$ and $\param{d}$ is tiny, because the function is then an exact line left of the "
         r"jump and nearly the same line right of it. Where $\param{beta} = 0$, the solver is then done at once.",
-        r"A value of $\param{alpha}$ above 1 would give nearly the mirror image of a test problem with "
-        r"$1 / \param{alpha}$, with $\x$, $f$ and $\c$ negated.",
+        r"A value of $\param{alpha}$ above 1 would give nearly the mirror image, with $\x$, $f$ and $\c$ negated, "
+        r"of a test problem with $1 / \param{alpha}$ and $\param{alpha} \, \param{d}$.",
     )
     param_conditions = (
         r"$0 \le \param{alpha} \le 1$",

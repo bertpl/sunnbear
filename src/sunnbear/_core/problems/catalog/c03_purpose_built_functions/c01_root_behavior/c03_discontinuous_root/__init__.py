@@ -1,8 +1,8 @@
 """This category holds functions with 1 sign change, at a jump.
 
-Its formula is a line that jumps up where it crosses 0, by 2 steps: one just left of the sign change and one just right
-of it. Unlike `HeavisideStep`, which is constant on both sides of its jump, the formula keeps the line's slope on both
-sides.
+Its formula is a line that jumps up where it crosses 0: left of the jump the line is shifted down by a step, and right
+of it the line is shifted up by another. Unlike `HeavisideStep`, which is constant on both sides of its jump, the
+formula keeps the line's slope on both sides.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
