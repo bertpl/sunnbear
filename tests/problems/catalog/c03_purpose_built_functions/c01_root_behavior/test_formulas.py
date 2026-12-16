@@ -5,7 +5,8 @@
   roots;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
-- the jump of `OneSidedDiscontinuity`: ``c`` moves it, and the function takes no value 0 next to it.
+- the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the function has the 2 steps and the value at the jump
+  that its parameters set.
 """
 
 import math
@@ -121,15 +122,17 @@ def test_a_sine_formula_has_the_sign_of_its_sine(formula_number):
 #  Jump
 # ==================================================================================================
 @pytest.mark.parametrize("c", [-0.3, 0.0, 0.3])
-def test_c_moves_the_jump_and_the_function_takes_no_value_0_beside_it(c):
-    """At every candidate of `OneSidedDiscontinuity`, the function is negative at the float below ``x = c``, and at
-    least ``d`` at ``x = c`` and at the float above it."""
+def test_c_moves_the_jump_and_the_function_keeps_its_2_steps_beside_it(c):
+    """At every candidate of `LineWithDiscontinuousRoot`, the function is negative and at most ``-alpha*d`` at the float
+    below ``x = c``, ``beta*d`` at ``x = c``, and at least ``d`` at the float above it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((3, 1, 3, 1))
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        [d] = candidate.id.param_values
-        assert candidate.xc_fun(math.nextafter(c, -math.inf), c) < 0.0, candidate.id
-        assert candidate.xc_fun(c, c) >= d, candidate.id
+        alpha, beta, d = candidate.id.param_values
+        value_below = candidate.xc_fun(math.nextafter(c, -math.inf), c)
+        assert value_below < 0.0, candidate.id
+        assert value_below <= -alpha * d, candidate.id
+        assert candidate.xc_fun(c, c) == beta * d, candidate.id
         assert candidate.xc_fun(math.nextafter(c, math.inf), c) >= d, candidate.id
