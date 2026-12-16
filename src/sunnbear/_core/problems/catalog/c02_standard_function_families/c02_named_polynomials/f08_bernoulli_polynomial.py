@@ -54,32 +54,32 @@ class BernoulliPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, a: float, b: float) -> float:
-        """Evaluate ``B_n(x - c)`` from the polynomial's values on ``[0, 1)``.
+        """Evaluate ``B_n(u)`` at ``u = x - c`` from the polynomial's values on ``[0, 1)``.
 
-        Evaluating ``B_n(y) = sum over k = 0..n of binomial(n, k)*B_k*y^(n-k)`` at ``y`` itself loses accuracy near
-        the zeros as ``n`` and ``abs(y)`` grow, because its terms cancel.
+        Evaluating ``B_n(u) = sum over k = 0..n of binomial(n, k)*B_k*u^(n-k)`` at ``u`` itself loses accuracy near
+        the zeros as ``n`` and ``abs(u)`` grow, because its terms cancel.
 
         The terms cancel far less on ``[0, 1)``, so the function evaluates the sum only there, and reaches every other
-        ``y`` through 2 identities: a reflection about 0.5, and steps of 1 along x.
+        ``u`` through 2 identities: a reflection about 0.5, and steps of 1 along x.
         """
         degree = int(n)
-        y = x - c
-        # B_n(1 - y) = -B_n(y) for an odd n, which maps a y below 0.5 to one above it.
-        if y < 0.5:
-            y = 1.0 - y
+        u = x - c
+        # B_n(1 - u) = -B_n(u) for an odd n, which maps a u below 0.5 to one above it.
+        if u < 0.5:
+            u = 1.0 - u
             sign = -1.0
         else:
             sign = 1.0
-        # y is at least 0.5 here, so int(y) is its whole part.
-        n_whole_steps = int(y)
-        t = y - n_whole_steps
+        # u is at least 0.5 here, so int(u) is its whole part.
+        n_whole_steps = int(u)
+        t = u - n_whole_steps
         # Horner's rule evaluates the sum at t, which lies in [0, 1).
         value = 0.0
         binomial = 1.0
         for k in range(degree + 1):
             value = value * t + binomial * BERNOULLI_NUMBERS[k]
             binomial = binomial * (degree - k) / (k + 1)
-        # B_n(z + 1) = B_n(z) + n*z^(n-1) takes the value from t to y, 1 whole step at a time.
+        # B_n(z + 1) = B_n(z) + n*z^(n-1) takes the value from t to u, 1 whole step at a time.
         for step in range(n_whole_steps):
             value += degree * (t + step) ** (degree - 1)
         return sign * value
@@ -118,9 +118,9 @@ class BernoulliPolynomial(Formula):
             return a < 0.5 < b and a + b == 1.0
 
     test_cases = (
-        # B_3(y) = y^3 - 1.5*y^2 + 0.5*y
+        # B_3(u) = u^3 - 1.5*u^2 + 0.5*u
         FormulaTestCase.value(params={"n": 3.0, "a": -1.5, "b": 2.5}, x=0.75, c=0.0, expected=-0.046875),
-        # c shifts x to y = 0.75
+        # c shifts x to u = 0.75
         FormulaTestCase.value(params={"n": 3.0, "a": -1.5, "b": 2.5}, x=1.0, c=0.25, expected=-0.046875),
         # 2 whole steps above [0, 1): B_3(2.5) = 15.625 - 9.375 + 1.25
         FormulaTestCase.value(params={"n": 3.0, "a": -1.5, "b": 2.5}, x=2.5, c=0.0, expected=7.5),

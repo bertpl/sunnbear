@@ -43,10 +43,10 @@ class WilkinsonPolynomial(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
         """Evaluate the product over ``k = 1..n`` of ``(x - c - k)/k``, 1 factor at a time."""
-        y = x - c
+        u = x - c
         value = 1.0
         for k in range(1, int(n) + 1):
-            value *= (y - k) / k
+            value *= (u - k) / k
         return value
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
@@ -74,8 +74,8 @@ class WilkinsonPolynomial(Formula):
         return is_valid_degree(n)
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.0, expected=-0.125),  # (y - 1)*(y - 2)/2
-        FormulaTestCase.value(params={"n": 2.0}, x=2.0, c=0.5, expected=-0.125),  # c shifts x to y = 1.5
+        FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.0, expected=-0.125),  # (u - 1)*(u - 2)/2
+        FormulaTestCase.value(params={"n": 2.0}, x=2.0, c=0.5, expected=-0.125),  # c shifts x to u = 1.5
         FormulaTestCase.value(params={"n": 3.0}, x=4.0, c=0.0, expected=1.0),  # 1 at the upper bound
         FormulaTestCase.value(params={"n": 3.0}, x=0.0, c=0.0, expected=-1.0),  # -1 at the lower bound of an odd n
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer

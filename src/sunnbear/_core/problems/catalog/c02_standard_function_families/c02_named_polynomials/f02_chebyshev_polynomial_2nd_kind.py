@@ -41,25 +41,25 @@ class ChebyshevSecondKindPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate ``U_n(y)`` at ``y = x - c/n^2``, from ``abs(y)``, since ``U_n(-y) = (-1)^n * U_n(y)``."""
-        y = x - c / (n * n)
-        abs_y = abs(y)
-        if abs_y < 1.0:
-            # Below 1, sin((n + 1)*t)/sin(t) gives U_n(abs(y)) at the same cost for every n.
-            t = math.acos(abs_y)
-            value_at_abs_y = math.sin((n + 1.0) * t) / math.sin(t)
-        elif abs_y == 1.0:
+        """Evaluate ``U_n(u)`` at ``u = x - c/n^2``, from ``abs(u)``, since ``U_n(-u) = (-1)^n * U_n(u)``."""
+        u = x - c / (n * n)
+        abs_u = abs(u)
+        if abs_u < 1.0:
+            # Below 1, sin((n + 1)*t)/sin(t) gives U_n(abs(u)) at the same cost for every n.
+            t = math.acos(abs_u)
+            value_at_abs_u = math.sin((n + 1.0) * t) / math.sin(t)
+        elif abs_u == 1.0:
             # At 1, sin((n + 1)*t)/sin(t) is 0/0, and U_n(1) = n + 1.
-            value_at_abs_y = n + 1.0
+            value_at_abs_u = n + 1.0
         else:
-            # Because of the shift, abs(y) can exceed 1 by at most a few times 1/n^2. Above 1, sinh and acosh replace
+            # Because of the shift, abs(u) can exceed 1 by at most a few times 1/n^2. Above 1, sinh and acosh replace
             # sin and acos.
-            t = math.acosh(abs_y)
-            value_at_abs_y = math.sinh((n + 1.0) * t) / math.sinh(t)
-        if y < 0.0 and int(n) % 2 == 1:
-            return -value_at_abs_y
+            t = math.acosh(abs_u)
+            value_at_abs_u = math.sinh((n + 1.0) * t) / math.sinh(t)
+        if u < 0.0 and int(n) % 2 == 1:
+            return -value_at_abs_u
         else:
-            return value_at_abs_y
+            return value_at_abs_u
 
     def interval_bounds(self, n: float) -> tuple[float, float]:
         """Return ``[-1, 1]`` for an odd ``n``, and ``[-cos(1.5*pi/(n + 1)), 1]`` for an even ``n``.
@@ -77,13 +77,13 @@ class ChebyshevSecondKindPolynomial(Formula):
         return is_valid_degree(n)
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 2.0}, x=0.75, c=0.0, expected=1.25),  # U_2(y) = 4*y^2 - 1
-        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=1.0, expected=1.25),  # c shifts x by c/4, to y = 0.75
-        FormulaTestCase.value(params={"n": 3.0}, x=-0.5, c=0.0, expected=1.0),  # U_3(y) = 8*y^3 - 4*y, an odd function
+        FormulaTestCase.value(params={"n": 2.0}, x=0.75, c=0.0, expected=1.25),  # U_2(u) = 4*u^2 - 1
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=1.0, expected=1.25),  # c shifts x by c/4, to u = 0.75
+        FormulaTestCase.value(params={"n": 3.0}, x=-0.5, c=0.0, expected=1.0),  # U_3(u) = 8*u^3 - 4*u, an odd function
         FormulaTestCase.value(params={"n": 3.0}, x=1.0, c=0.0, expected=4.0),  # U_n(1) = n + 1
         FormulaTestCase.value(params={"n": 3.0}, x=-1.0, c=0.0, expected=-4.0),  # U_n(-1) = (-1)^n * (n + 1)
-        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=-4.0, expected=15.0),  # beyond 1, at y = 2
-        FormulaTestCase.value(params={"n": 3.0}, x=-1.0, c=9.0, expected=-56.0),  # beyond -1, at y = -2
+        FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=-4.0, expected=15.0),  # beyond 1, at u = 2
+        FormulaTestCase.value(params={"n": 3.0}, x=-1.0, c=9.0, expected=-56.0),  # beyond -1, at u = -2
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-1.0, 1.0)),
@@ -99,8 +99,8 @@ class ChebyshevSecondKindPolynomialPresentation(FormulaPresentation, formula=Che
     """This class declares what a reader sees of `ChebyshevSecondKindPolynomial`."""
 
     param_presentations = (ParamPresentation("n", latex_symbol="n"),)
-    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
-    expression = r"U_{\param{n}}(\tmp{y})"
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{\param{n}^2}"),)
+    expression = r"U_{\param{n}}(\tmp{u})"
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{1.5 \pi}{\param{n} + 1}\right), 1\right]")
     summary = (
         r"The Chebyshev polynomial of the second kind, whose amplitude grows with the distance from $\x = \c / "

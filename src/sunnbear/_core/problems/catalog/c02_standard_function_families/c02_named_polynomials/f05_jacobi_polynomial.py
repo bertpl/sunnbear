@@ -28,7 +28,7 @@ ALPHA_BETA_STEP = 0.1
 
 
 class JacobiPolynomial(Formula):
-    """`JacobiPolynomial` is ``P_n^(alpha, beta)(y)/P_n^(alpha, beta)(1)`` at ``y = x - c/n^2``.
+    """`JacobiPolynomial` is ``P_n^(alpha, beta)(u)/P_n^(alpha, beta)(1)`` at ``u = x - c/n^2``.
 
     ``P_n^(alpha, beta)`` is the Jacobi polynomial.
 
@@ -51,7 +51,7 @@ class JacobiPolynomial(Formula):
     The pairs ``(-0.5, 0.5)`` and ``(0.5, -0.5)`` give the Chebyshev polynomials of the third and the fourth kind, up
     to a constant factor.
 
-    The polynomial is divided by its value at 1, so that the function is 1 at ``y = 1`` for every parameter tuple, as
+    The polynomial is divided by its value at 1, so that the function is 1 at ``u = 1`` for every parameter tuple, as
     the function of `GegenbauerPolynomial` is. The division moves no zero, because it only scales the function.
 
     References:
@@ -67,23 +67,23 @@ class JacobiPolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, beta: float) -> float:
-        """Evaluate ``R_n(x - c/n^2)``, with ``R_k(y) = P_k^(alpha, beta)(y)/P_k^(alpha, beta)(1)``.
+        """Evaluate ``R_n(u)`` at ``u = x - c/n^2``, with ``R_k(u) = P_k^(alpha, beta)(u)/P_k^(alpha, beta)(1)``.
 
         With ``s = alpha + beta`` and ``t = 2*k + s``, the recurrence is
-        ``2*(k + s)*(t - 2)*(k + alpha)*R_k(y) = (t - 1)*(t*(t - 2)*y + alpha^2 - beta^2)*R_(k-1)(y)
-        - 2*(k - 1)*(k + beta - 1)*t*R_(k-2)(y)``, which follows from the recurrence of ``P_k^(alpha, beta)`` and its
+        ``2*(k + s)*(t - 2)*(k + alpha)*R_k(u) = (t - 1)*(t*(t - 2)*u + alpha^2 - beta^2)*R_(k-1)(u)
+        - 2*(k - 1)*(k + beta - 1)*t*R_(k-2)(u)``, which follows from the recurrence of ``P_k^(alpha, beta)`` and its
         value at 1. The recurrence takes ``n`` steps and holds for every ``x``.
         """
-        y = x - c / (n * n)
+        u = x - c / (n * n)
         s = alpha + beta
         r_previous = 1.0
-        r = 1.0 + (s + 2.0) * (y - 1.0) / (2.0 * (alpha + 1.0))
+        r = 1.0 + (s + 2.0) * (u - 1.0) / (2.0 * (alpha + 1.0))
         for k in range(2, int(n) + 1):
             t = 2.0 * k + s
             r_previous, r = (
                 r,
                 (
-                    (t - 1.0) * (t * (t - 2.0) * y + alpha * alpha - beta * beta) * r
+                    (t - 1.0) * (t * (t - 2.0) * u + alpha * alpha - beta * beta) * r
                     - 2.0 * (k - 1.0) * (k + beta - 1.0) * t * r_previous
                 )
                 / (2.0 * (k + s) * (t - 2.0) * (k + alpha)),
@@ -134,7 +134,7 @@ class JacobiPolynomial(Formula):
     test_cases = (
         # Legendre's P_2(0.5)
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0, "beta": 0.0}, x=0.5, c=0.0, expected=-0.125),
-        # c shifts x by c/4, to y = 0.5
+        # c shifts x by c/4, to u = 0.5
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0, "beta": 0.0}, x=1.0, c=2.0, expected=-0.125),
         # U_2(0.75)/3, with U_2 the Chebyshev polynomial of the second kind
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.5, "beta": 0.5}, x=0.75, c=0.0, expected=1.25 / 3.0),
@@ -160,9 +160,9 @@ class JacobiPolynomialPresentation(FormulaPresentation, formula=JacobiPolynomial
         ParamPresentation("alpha", latex_symbol=r"\alpha"),
         ParamPresentation("beta", latex_symbol=r"\beta"),
     )
-    definitions = ((r"\tmp{y}", r"\x - \frac{\c}{\param{n}^2}"),)
+    definitions = ((r"\tmp{u}", r"\x - \frac{\c}{\param{n}^2}"),)
     expression = (
-        r"\frac{P^{(\param{alpha}, \param{beta})}_{\param{n}}(\tmp{y})}"
+        r"\frac{P^{(\param{alpha}, \param{beta})}_{\param{n}}(\tmp{u})}"
         r"{P^{(\param{alpha}, \param{beta})}_{\param{n}}(1)}"
     )
     interval = interval_by_parity_latex(
