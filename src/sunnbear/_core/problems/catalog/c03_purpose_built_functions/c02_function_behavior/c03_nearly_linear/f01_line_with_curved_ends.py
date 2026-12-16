@@ -1,4 +1,4 @@
-"""This formula is the line ``x - c``, with a power added near both bounds that bends the line's ends away from it."""
+"""This formula is the line ``x - c``, with a power term beyond -1 and 1 that bends both ends away from the line."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -12,8 +12,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 
 class LineWithCurvedEnds(Formula):
-    """`LineWithCurvedEnds` is ``x - c`` on ``[-1, 1]``, with ends that curve away from that line, on ``[-1-d, 1+d]``.
+    """`LineWithCurvedEnds` is the line ``x - c``, whose ends beyond -1 and 1 curve away, on ``[-1-d, 1+d]``.
 
+    - on ``[-1, 1]``, f is ``x - c``;
     - for ``x > 1``, f is ``x - c + w*((x - 1)/d)^p``;
     - for ``x < -1``, f is ``x - c - alpha*w*((-x - 1)/d)^p``.
 
@@ -23,9 +24,10 @@ class LineWithCurvedEnds(Formula):
     ``d`` is the width of each curved end, and ``p`` is the power, which sets the shape of both ends. At ``p = 1`` the
     ends are straight lines with a steeper slope, so f has a kink at -1 and at 1.
 
-    An ``alpha`` above 1 gives the mirror image of a test problem with ``1/alpha``, so the formula leaves it out.
+    An ``alpha`` above 1 gives the mirror image, with x, f and ``c`` negated, of a test problem with ``1/alpha`` and
+    ``alpha*w``, so the formula allows only ``alpha <= 1``.
 
-    ``c`` shifts f along y, so the root lies at ``x = c`` while that is on ``[-1, 1]``, and on a curved end beyond.
+    ``c`` shifts f along y, so the root lies at ``x = c`` when ``c`` is on ``[-1, 1]``, and on a curved end otherwise.
     """
 
     number = (3, 2, 3, 1)
@@ -49,7 +51,8 @@ class LineWithCurvedEnds(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 2 for a tiny ``w``, with equal and with unequal ends, and 1 for a larger ``w``.
 
-        All 3 sweep ``p`` and ``d`` over the same values, which add variety at about the same difficulty.
+        All 3 sweep ``p`` and ``d`` over the same values; these 2 parameters change the shape of the ends, with little
+        effect on the difficulty at a tiny ``w``.
         """
         p_axis = ParamAxis("p", 0.0, 3.0, 0.25, ParamNotation.POW2)
         alpha_axis = ParamAxis("alpha", -3.0, 0.0, 0.25, ParamNotation.POW10)
@@ -60,9 +63,9 @@ class LineWithCurvedEnds(Formula):
                 axes=(p_axis, ParamAxis("alpha", 1.0, 1.0, 1.0), tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary=(
-                    r"Almost a straight line, equal ends: $\param{alpha} = 1$, $\param{w}$ from $10^{-10}$, below "
-                    r"which the function is too close to a straight line, to $10^{-8}$, $\param{p}$ from 1 to $2^3$, "
-                    r"and $\param{d}$ from $10^{-2}$ to 10."
+                    r"Almost a straight line, equal ends: $\param{alpha} = 1$, $\param{w}$ from $10^{-10}$ to "
+                    r"$10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10. Below "
+                    r"$\param{w} = 10^{-10}$, the function is too close to a straight line."
                 ),
             ),
             ParamSubsetGrid(
@@ -92,7 +95,7 @@ class LineWithCurvedEnds(Formula):
         # the curved ends start at -1 and 1
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=1.0, c=0.0, expected=1.0),
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=-1.0, c=0.0, expected=-1.0),
-        # halfway an end, the power is 1/4
+        # halfway along each end, the power term is (1/2)^2 = 1/4
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=1.5, c=0.0, expected=1.75),
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=-1.5, c=0.0, expected=-1.625),
         # c shifts f along y, also on a curved end
@@ -131,8 +134,8 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
     )
     interval = r"[-1 - \param{d}, 1 + \param{d}]"
     summary = (
-        "A straight line whose ends curve away from it, each by a power that starts at 0. For tiny deviations at the "
-        "bounds, the function is almost a straight line over the whole interval."
+        "A straight line whose ends curve away from it, each by a power term that is 0 where the end starts. For tiny "
+        "deviations at the bounds, the function is almost a straight line over the whole interval."
     )
     notes = (
         r"$\param{w}$ and $\param{alpha}$ set how difficult the test problem is, because they set how far the function "
@@ -140,8 +143,8 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
         r"on the difficulty where $\param{w}$ is tiny.",
         r"At $\param{p} = 1$ the ends are straight too, with a steeper slope, so $f$ has a kink at $\x = -1$ and at "
         r"$\x = 1$.",
-        r"A value of $\param{alpha}$ above 1 would give the mirror image of a test problem with $1 / \param{alpha}$, "
-        r"with $\x$, $f$ and $\c$ negated.",
+        r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of a test "
+        r"problem with $1 / \param{alpha}$ and $\param{alpha} \, \param{w}$.",
     )
     param_conditions = (
         r"$\param{p} \ge 1$",

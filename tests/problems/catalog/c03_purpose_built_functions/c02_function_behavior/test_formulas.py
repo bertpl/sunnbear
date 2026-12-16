@@ -4,7 +4,8 @@
   sign and their precision next to their root;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
-- the line with curved ends (3.2.3.1) deviates from its line by its parameters' amounts at the bounds.
+- the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
+  the lower bound.
 """
 
 import math
