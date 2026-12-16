@@ -18,8 +18,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
-    """At every power, `SignedPower1` is 0 at its root and has the sign of ``u`` at the floats next to it, also where
-    the power itself underflows to 0.
+    """At every power, `SignedPower1` is 0 at its root and has the sign of ``u = x - c/(1 + p)`` at the floats next to
+    it, also where the power itself underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
     linear term underflows too.
@@ -66,7 +66,7 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
 def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
     """At every power, `SignedReciprocalPower` is 0 at its pole, and at the floats next to the pole it has the sign of
-    ``u`` and an absolute value of at most `MAX_ABS_VALUE`."""
+    ``u = x - c/(1 + p)`` and an absolute value of at most `MAX_ABS_VALUE`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 5))
     candidates = formula.build_all_candidates()

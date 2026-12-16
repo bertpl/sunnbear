@@ -41,7 +41,7 @@ class LegendrePolynomial(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate ``P_n(x - c/n^2)`` by ``(k + 1)*P_(k+1)(u) = (2*k + 1)*u*P_k(u) - k*P_(k-1)(u)``.
+        """Evaluate ``P_n(u)`` at ``u = x - c/n^2`` by ``(k + 1)*P_(k+1)(u) = (2*k + 1)*u*P_k(u) - k*P_(k-1)(u)``.
 
         The recurrence takes ``n`` steps and holds for every ``x``.
         """
