@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add 13 formulas: 5 to the standard function families (cat. 2) and 8 to the purpose-built functions (cat. 3)
 - Add the shared functions of the catalog's formulas, such as the signed power, to `sunnbear.inspect`, with the KaTeX macros that render their LaTeX commands
 
 ### Changed
