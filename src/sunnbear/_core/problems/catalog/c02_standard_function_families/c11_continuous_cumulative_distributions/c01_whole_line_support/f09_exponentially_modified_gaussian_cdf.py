@@ -113,8 +113,8 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The exponentially modified Gaussian CDF, an S-shaped rise from 0 to 1 that approaches 1 slowly, "
-        r"exponentially, shifted down by its value at the root."
+        "The exponentially modified Gaussian CDF, with a Gaussian left tail and a slower, exponential right tail, "
+        "shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",

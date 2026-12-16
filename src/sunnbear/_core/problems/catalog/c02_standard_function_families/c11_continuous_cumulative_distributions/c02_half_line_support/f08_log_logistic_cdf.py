@@ -135,8 +135,8 @@ class LogLogisticCDFPresentation(FormulaPresentation, formula=LogLogisticCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The log-logistic CDF, the logistic function of $\param{beta} \ln(\x)$, a rise from 0 to 1 with power "
-        r"tails at both ends, shifted down by its value at the root."
+        r"The log-logistic CDF, the logistic function of $\param{beta} \ln(\x)$, with power tails at both ends, "
+        "shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the log-logistic distribution with scale 1.",

@@ -123,8 +123,8 @@ class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedN
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The generalized normal CDF, an S-shaped rise from 0 to 1 whose slope peaks in a cusp, a rounded top or a "
-        r"flat top, depending on the exponent, shifted down by its value at the root."
+        "The generalized normal CDF, whose slope peaks in a cusp, a rounded top or a flat top, depending on the "
+        "exponent, shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the generalized normal distribution, whose density is proportional to "

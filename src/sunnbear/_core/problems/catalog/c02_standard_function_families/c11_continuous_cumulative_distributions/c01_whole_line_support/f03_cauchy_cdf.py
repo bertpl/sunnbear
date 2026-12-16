@@ -82,10 +82,7 @@ class CauchyCDFPresentation(FormulaPresentation, formula=CauchyCDF):
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
-    summary = (
-        r"The Cauchy CDF, an S-shaped rise from 0 to 1 that approaches both as $1 / |\x|$, shifted down by its "
-        r"value at the root."
-    )
+    summary = r"The Cauchy CDF, whose tails fall off only as $1 / |\x|$, shifted down by its value at the root."
     notes = (
         r"$\fn{F}$ is the CDF of the standard Cauchy distribution.",
         r"The difference of the 2 arctangents is computed as the angle of the point "

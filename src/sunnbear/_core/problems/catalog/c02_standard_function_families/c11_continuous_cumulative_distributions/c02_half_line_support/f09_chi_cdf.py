@@ -141,8 +141,8 @@ class ChiCDFPresentation(FormulaPresentation, formula=ChiCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The chi CDF, a rise from 0 to 1 with a Gaussian tail, which starts as a power of $\x$ and narrows around "
-        r"$\sqrt{\param{k}}$ as its degrees of freedom grow, shifted down by its value at the root."
+        r"The chi CDF, which starts as a power of $\x$, has a Gaussian tail and centers on about $\sqrt{\param{k}}$ "
+        "as its degrees of freedom grow, shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the chi distribution, written with the lower incomplete gamma function $\gamma$.",

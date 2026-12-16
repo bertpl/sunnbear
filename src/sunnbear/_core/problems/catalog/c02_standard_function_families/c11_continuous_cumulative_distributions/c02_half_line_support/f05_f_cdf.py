@@ -158,8 +158,8 @@ class FCDFPresentation(FormulaPresentation, formula=FCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The F distribution's CDF, a rise from 0 to 1 that starts as a power of $\x$ and ends in a power tail, "
-        r"narrowing around 1 as both degrees of freedom grow, shifted down by its value at the root."
+        r"The CDF of the F distribution, which starts as a power of $\x$, ends in a power tail and steepens around 1 "
+        "as both degrees of freedom grow, shifted down by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the F distribution, written with the regularized incomplete beta function $I$.",

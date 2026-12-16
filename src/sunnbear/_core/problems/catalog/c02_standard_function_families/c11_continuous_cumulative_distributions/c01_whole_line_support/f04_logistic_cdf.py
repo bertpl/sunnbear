@@ -90,10 +90,7 @@ class LogisticCDFPresentation(FormulaPresentation, formula=LogisticCDF):
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
-    summary = (
-        r"The logistic CDF, an S-shaped rise from 0 to 1 that approaches both exponentially, shifted down by its "
-        r"value at the root."
-    )
+    summary = "The logistic CDF, with exponential tails, shifted down by its value at the root."
     notes = (
         r"$\fn{F}$ is the CDF of the standard logistic distribution.",
         r"Where $|\tmp{u}| \le 1$, the difference is computed as the product "

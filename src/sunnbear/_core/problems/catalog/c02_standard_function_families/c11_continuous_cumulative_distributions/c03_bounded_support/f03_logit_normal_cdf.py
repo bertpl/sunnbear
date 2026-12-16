@@ -151,8 +151,8 @@ class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = interval_in_two_ended_support_latex("1")
     summary = (
-        r"The logit-normal CDF on $[0, 1]$, a rise from 0 to 1 that is flat to all orders at both ends, shifted "
-        r"down by its value at the root."
+        "The logit-normal CDF on $[0, 1]$, which is flat to all orders at both ends, shifted down by its value at "
+        "the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the logit-normal distribution: the normal CDF of $\ln(\x / (1 - \x))$, with mean "

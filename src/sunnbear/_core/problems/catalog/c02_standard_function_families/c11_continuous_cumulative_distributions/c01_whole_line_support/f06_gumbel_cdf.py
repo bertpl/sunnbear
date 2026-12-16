@@ -98,8 +98,8 @@ class GumbelCDFPresentation(FormulaPresentation, formula=GumbelCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The Gumbel CDF, a skewed S-shaped rise that leaves 0 doubly exponentially and approaches 1 "
-        r"exponentially, shifted down by its value at the root."
+        "The Gumbel CDF, skewed, with a doubly exponential left tail and an exponential right tail, shifted down by "
+        "its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the standard Gumbel distribution.",

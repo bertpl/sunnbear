@@ -113,8 +113,8 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The skew normal CDF, an S-shaped rise from 0 to 1 that leaves 0 faster than the normal CDF, shifted down "
-        r"by its value at the root."
+        "The skew normal CDF, whose left tail falls off faster than that of the normal CDF, shifted down by its "
+        "value at the root."
     )
     notes = (
         r"$\fn{T}$ is Owen's T function at $\param{alpha}$, and $\fn{F}$ the CDF of the skew normal distribution.",
