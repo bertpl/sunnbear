@@ -1,39 +1,66 @@
 """These tests cover these properties of the formulas of function behavior (category 3.2):
 
-- the double exponential (3.2.1.1) agrees with mpmath, from its flat left tail up to overflow, and keeps its sign and
-  its precision next to its root;
+- the formulas of a high dynamic range (3.2.1) agree with mpmath across the ranges of their recipes, and keep their
+  sign and their precision next to their root;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps.
 """
 
 import math
+from collections.abc import Callable
 
 import mpmath
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
+_SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
+_SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -0.25])
-def test_double_exponential_has_the_sign_of_the_offset_next_to_its_root(c):
+def _assert_agrees_with_mpmath(
+    candidate: CandidateTestProblem, c: float, root: float, reference: Callable[[mpmath.mpf], mpmath.mpf]
+) -> None:
+    """Assert that the candidate's function at `c` is within 1e-12 of `reference`, relatively, at the bounds, halfway to
+    the root, and at ``10^-9`` of the interval's width on each side of the root."""
+    a, b = candidate.a, candidate.b
+    distance = 1e-9 * (b - a)
+    for x in (a, 0.5 * (a + root), root - distance, root + distance, 0.5 * (root + b), b):
+        # Next to the double exponential's root at -600, its 2 values differ from 1 by less than 10^-250, so their
+        # difference needs far more than 250 digits.
+        with mpmath.workdps(600):
+            expected = float(reference(mpmath.mpf(x)))
+        assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
+
+
+@pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "formula_number",
+    [
+        pytest.param(_DOUBLE_EXPONENTIAL_NUMBER, id="double-exponential"),
+        pytest.param(_SIGNED_POWER_EXPONENTIAL_NUMBER, id="signed-power-exponential"),
+        pytest.param(_SELF_POWER_FUNCTION_NUMBER, id="self-power-function"),
+    ],
+)
+def test_high_dynamic_range_formula_has_the_sign_of_the_offset_next_to_its_root(formula_number, c):
     """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
-    positive right of it, also where the root lies in the flat left tail and ``exp(exp(z))`` rounds to 1 on
-    both sides of it."""
+    positive right of it, also where f is flat around the root."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_DOUBLE_EXPONENTIAL_NUMBER)
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        r, d1, d2 = candidate.id.param_values
-        root = r + (d1 + d2) * c
-        distance = (d1 + d2) * 2.0**_LOG2_DISTANCE_FROM_ROOT
+        params = dict(zip(formula.param_names, candidate.id.param_values, strict=True))
+        width = params["d1"] + params["d2"]
+        # a formula without the parameter r has its root at x = 0 for c = 0
+        root = params.get("r", 0.0) + width * c
+        distance = width * 2.0**_LOG2_DISTANCE_FROM_ROOT
         assert candidate.xc_fun(root - distance, c) < 0.0, candidate.id
         assert candidate.xc_fun(root + distance, c) > 0.0, candidate.id
 
@@ -52,23 +79,82 @@ def test_double_exponential_has_the_sign_of_the_offset_next_to_its_root(c):
     ],
 )
 def test_double_exponential_agrees_with_mpmath(param_values, c):
-    """The formula is within 1e-12 of mpmath, relatively, at x-values from the bounds to ``10^-9`` of the interval's
-    width from the root."""
+    """The formula agrees with ``exp(exp(x - shift)) - exp(exp(r))``, computed by mpmath."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_DOUBLE_EXPONENTIAL_NUMBER).build_candidate(param_values)
     r, d1, d2 = param_values
-    width, shift = d1 + d2, (d1 + d2) * c
-    root = r + shift
-    a, b = candidate.a, candidate.b
+    shift = (d1 + d2) * c
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return the difference of the 2 double exponentials."""
+        return mpmath.exp(mpmath.exp(x - mpmath.mpf(shift))) - mpmath.exp(mpmath.exp(mpmath.mpf(r)))
 
     # --- act / assert -----------------
-    for x in (a, 0.5 * (a + root), root - 1e-9 * width, root + 1e-9 * width, 0.5 * (root + b), b):
-        # Next to the root at -600, the 2 double exponentials differ from 1 by less than 10^-250, so their difference
-        # needs far more than 250 digits.
-        with mpmath.workdps(600):
-            y = mpmath.mpf(x) - mpmath.mpf(shift)
-            expected = float(mpmath.exp(mpmath.exp(y)) - mpmath.exp(mpmath.exp(mpmath.mpf(r))))
-        assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
+    _assert_agrees_with_mpmath(candidate, c, r + shift, reference)
+
+
+@pytest.mark.parametrize("root_shift_fraction", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((2.0, 1.0, 1e-10, 1e-10), id="nearly-linear"),
+        pytest.param((1.01, 0.0, 1.0, 10.0), id="slightly-flat-root"),
+        pytest.param((2.0, 0.0, 1.0, 1.0), id="flat-root"),
+        pytest.param((16.0, 0.0, 1.0, 1.0), id="very-flat-root"),
+        pytest.param((2.0, 1.0, 1e6, 1.0), id="long-flat-left-tail"),
+        pytest.param((8.0, 1.0, 1.0, 1.0), id="steep-growth"),
+        pytest.param((2.0, 1.0, 10.0, 20.0), id="up-to-the-overflow"),
+    ],
+)
+def test_signed_power_exponential_agrees_with_mpmath(param_values, root_shift_fraction):
+    """The formula agrees with the difference of the 2 exponentials of signed powers, computed by mpmath, where ``c``
+    moves the root by a fraction of the distance to its nearer bound."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_SIGNED_POWER_EXPONENTIAL_NUMBER).build_candidate(param_values)
+    p, z0, d1, d2 = param_values
+    c = root_shift_fraction * min(d1, d2) / (d1 + d2)
+    root = (d1 + d2) * c
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``exp(sign(z)*abs(z)^p) - exp(z0^p)``, with ``z = z0 + x - root``."""
+        z = mpmath.mpf(z0) + (x - mpmath.mpf(root))
+        return mpmath.exp(mpmath.sign(z) * abs(z) ** mpmath.mpf(p)) - mpmath.exp(mpmath.mpf(z0) ** mpmath.mpf(p))
+
+    # --- act / assert -----------------
+    _assert_agrees_with_mpmath(candidate, c, root, reference)
+
+
+@pytest.mark.parametrize("root_shift_fraction", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((1e-10, 1e-10), id="nearly-linear"),
+        pytest.param((0.5, 1.0), id="moderate-interval"),
+        pytest.param((0.95, 10.0), id="minimum-inside-the-interval"),
+        pytest.param((1e-5, 100.0), id="root-close-to-the-lower-bound"),
+        pytest.param((0.95, 141.0), id="up-to-the-overflow"),
+    ],
+)
+def test_self_power_function_agrees_with_mpmath(param_values, root_shift_fraction):
+    """The formula agrees with ``y^y - 1``, computed by mpmath, where ``y`` is ``1 + x``, shifted for ``c <= 0``
+    and stretched about the end of the domain for ``c > 0``; ``c`` moves the root by a fraction of the distance to its
+    nearer bound."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_SELF_POWER_FUNCTION_NUMBER).build_candidate(param_values)
+    d1, d2 = param_values
+    c = root_shift_fraction * min(d1, d2) / (d1 + d2)
+    root = (d1 + d2) * c
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``y^y - 1``, with the end ``y = 0`` of the domain at ``x = -1`` for ``c > 0``."""
+        if c > 0.0:
+            y = (1 + x) / (1 + mpmath.mpf(root))
+        else:
+            y = 1 + x - mpmath.mpf(root)
+        return y**y - 1
+
+    # --- act / assert -----------------
+    _assert_agrees_with_mpmath(candidate, c, root, reference)
 
 
 def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
