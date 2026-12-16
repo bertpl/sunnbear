@@ -1,16 +1,25 @@
 """This formula adds a wobble to the line ``x - c`` at every step, each ``q`` times as small as the one before."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamSubsetGrid,
+    ParamTable,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 from .helpers import (
-    RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
+    RECURSIVE_WOBBLE_EXPRESSION,
+    RECURSIVE_WOBBLE_NOTES,
     RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
     RECURSIVE_WOBBLE_STEP_DEFINITIONS,
     apply_wobble_steps,
     is_recursive_wobble_param_tuple_valid,
-    recursive_wobble_recipes,
 )
 
 
@@ -50,8 +59,44 @@ class RecursiveWobble1(Formula):
         return (-3.0, 3.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes of `recursive_wobble_recipes`."""
-        return recursive_wobble_recipes(highest_n_at_medium_q=12.0, highest_n_at_large_q=5.0)
+        """Return 4 recipes: 1 step, and more steps at a small, a medium and a large ``q``.
+
+        - At ``n = 1`` the function does not depend on ``q``, so 1 tuple holds that case.
+        - The small ``q`` lie below 3.33, where each step after the first adds only 1 root on each side. ``n`` ends at
+          40, where the scale ``q^(n-1)`` reaches about 10^12 at ``q = 2``: beyond that scale, the wobbles are smaller
+          than the solvers' tolerance.
+        - A larger ``q`` reaches that scale in fewer steps, so the sweep of ``n`` ends earlier.
+        """
+        return (
+            ParamTable(
+                names=("n", "q"),
+                rows=((1.0, 2.0),),
+                summary=r"One step: $\param{n} = 1$, where the function does not depend on $\param{q}$.",
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("n", 2.0, 40.0, 1.0), ParamAxis("q", 2.0, 3.0, 0.05)),
+                n_tuples=130,
+                summary=(
+                    r"Small $\param{q}$: $\param{q}$ from 2 to 3, where each step after the first adds only 1 root on "
+                    r"each side, and $\param{n}$ from 2 to 40."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("n", 2.0, 12.0, 1.0), ParamAxis("q", 4.0, 10.0, 0.1)),
+                n_tuples=143,
+                summary=(
+                    r"Medium $\param{q}$: $\param{q}$ from 4 to 10, and $\param{n}$ from 2 to 12; more steps add "
+                    r"wobbles that a solver does not resolve."
+                ),
+            ),
+            ParamProductGrid(
+                axes=(ParamAxis("n", 2.0, 5.0, 1.0), ParamAxis("q", 1.0, 3.0, 0.2, ParamNotation.POW10)),
+                summary=(
+                    r"Large $\param{q}$: $\param{q}$ from 10 to $10^3$, and $\param{n}$ from 2 to 5; more steps add "
+                    r"wobbles that a solver does not resolve."
+                ),
+            ),
+        )
 
     def is_param_tuple_valid(self, n: float, q: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
@@ -80,16 +125,12 @@ class RecursiveWobble1Presentation(FormulaPresentation, formula=RecursiveWobble1
 
     param_presentations = RECURSIVE_WOBBLE_PARAM_PRESENTATIONS
     definitions = RECURSIVE_WOBBLE_STEP_DEFINITIONS
-    expression = r"(\fn{h}_{\param{n}} \circ \cdots \circ \fn{h}_1)(\x - \c)"
+    expression = RECURSIVE_WOBBLE_EXPRESSION
     interval = "[-3, 3]"
     summary = (
         "A line that gets a wobble at every step, each smaller than the last, so that it has many roots, some of them "
         "too close together for a solver to resolve."
     )
-    notes = (
-        r"Step $i$ applies $\fn{h}_i$. $\fn{w}$ has the roots $-1$, 0 and 1. Far from these roots, $\fn{w}$ stays "
-        r"close to the line $\x$.",
-        *RECURSIVE_WOBBLE_NUMBER_OF_ROOTS_NOTES,
-    )
+    notes = RECURSIVE_WOBBLE_NOTES
     param_conditions = RECURSIVE_WOBBLE_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

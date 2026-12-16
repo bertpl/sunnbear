@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Change recursive wobble 2 to a signed power of recursive wobble 1, with the power as a new parameter `p`, and adjust the recipes of recursive wobble 1 for consistency
+
 ### Security
 
 ## 0.4.45 (2026-12-16)
