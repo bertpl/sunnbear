@@ -1,4 +1,4 @@
-"""This formula is a signed power of recursive wobble 1, so that all of its roots are steep or all are flat."""
+"""This formula is a signed power of recursive wobble 1, so that the formula's roots are all steep or all flat."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -22,8 +22,9 @@ from .helpers import (
     is_recursive_wobble_param_tuple_valid,
 )
 
-# ``abs(g_n(x - c))`` is at most ``abs(x - c)``, which is at most 6 while the center ``x = c`` lies on the interval, so
-# f does not overflow for a power up to `_HIGHEST_POWER`.
+# ``abs(g_n(x - c))`` is at most ``abs(x - c)``, which is at most 6 while the center ``x = c`` lies on the interval.
+# 6^300 is about 10^233, below float64's largest value of about 10^308, so f does not overflow for a power up to
+# `_HIGHEST_POWER`.
 _HIGHEST_POWER = 300.0
 
 
@@ -37,8 +38,8 @@ class RecursiveWobble2(Formula):
     - for ``p > 1``, up to `_HIGHEST_POWER`, it is flat at every root;
     - ``p = 1`` would give `RecursiveWobble1` itself, so it is not a valid value.
 
-    ``n`` and ``q`` are the parameters of `RecursiveWobble1`: the number of steps, and the ratio between the scales of 2
-    steps in a row.
+    ``n`` and ``q`` are the parameters of `RecursiveWobble1`: the number of steps, an integer of at least 1, and the
+    ratio between the scales of 2 steps in a row, at least 2.
 
     ``c`` shifts x, so the center of the pattern, which is a root for every ``n``, lies at ``x = c``.
     """
@@ -62,8 +63,8 @@ class RecursiveWobble2(Formula):
         - Every recipe sweeps ``p`` over the same values, below 1 for steep roots and above 1 for flat roots. The sweep
           passes ``p = 1``, which `is_param_tuple_valid` drops.
         - At ``n = 1`` the function does not depend on ``q``, so ``q`` has 1 value there.
-        - At a small ``q``, the wobbles stay larger than the solvers' tolerance for up to 40 steps; at a medium to large
-          ``q``, only for a few.
+        - At a medium to large ``q``, the wobbles fall below the solvers' tolerance after fewer steps than at a small
+          ``q``, so ``n`` ends at 5 there and at 40 at a small ``q``.
         """
         p_axis = ParamAxis("p", -3.0, 4.0, 0.25, ParamNotation.POW2)
         return (
@@ -132,15 +133,16 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     expression = rf"\signedpower{{\left[{RECURSIVE_WOBBLE_EXPRESSION}\right]}}{{\param{{p}}}}"
     interval = "[-3, 3]"
     summary = (
-        r"Recursive wobble 1 raised to a power with its sign kept. Recursive wobble 1 is a line that gets a smaller "
-        r"wobble at every step, so the function has many roots, all steep for $\param{p} < 1$ and all flat for "
-        r"$\param{p} > 1$."
+        r"Recursive wobble 1, a line that gets a smaller wobble at every step, raised to a power with its sign kept. "
+        r"The power keeps the many roots of recursive wobble 1, and makes them all steep for $\param{p} < 1$ and all "
+        r"flat for $\param{p} > 1$."
     )
     notes = (
         *RECURSIVE_WOBBLE_NOTES,
         r"$\param{p} = 1$ would give recursive wobble 1, so it is not a valid value.",
         r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only where recursive wobble 1 "
-        r"is smaller than about $10^{-20}$, so $f$ needs no tiny linear term next to its roots.",
+        r"is smaller than about $10^{-20}$. Next to each root, that band is far narrower than the solvers' tolerance, "
+        r"so $f$ needs no tiny linear term there.",
     )
     param_conditions = (
         *RECURSIVE_WOBBLE_PARAM_CONDITIONS,
