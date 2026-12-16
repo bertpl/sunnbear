@@ -25,6 +25,16 @@ class SnuffledAnalysisBudget(Enum):
     - `n_roots`, the largest number of roots analyzed;
     - `n_root_samples`, the samples of f around each root.
 
+    Each stage that runs snuffled has its own members:
+
+    - `MEDIUM` and `HIGH` serve candidate validation, which reads only snuffled's diagnostics;
+    - the members that start with `CHARACTERIZATION_` serve characterization, 1 per `PipelineFidelity`. They bring the
+      mean scores over the tuples as close as possible to those of many more samples, in the time that the fidelity
+      allows. Most of the scores' error comes from too few samples across the interval. Samples around each root cost
+      little time, and the limit on the roots hardly changes the scores.
+
+    The build details store a member by its name, so a member keeps its sample counts: other counts need a new member.
+
     Attributes:
         n_fun_samples: The number of x-values at which snuffled samples f across the interval.
         n_roots: The largest number of roots that snuffled analyzes.
@@ -32,9 +42,11 @@ class SnuffledAnalysisBudget(Enum):
             counted over both sides of the root; snuffled may round the number to a count that it supports.
     """
 
-    LOW = (500, 16, 16)
     MEDIUM = (2_000, 16, 32)
     HIGH = (8_000, 64, 64)
+    CHARACTERIZATION_LOW = (4_000, 16, 256)
+    CHARACTERIZATION_MEDIUM = (8_000, 16, 256)
+    CHARACTERIZATION_HIGH = (32_000, 16, 256)
 
     def __init__(self, n_fun_samples: int, n_roots: int, n_root_samples: int) -> None:
         """Store the sample counts of the member's value as the budget's attributes."""

@@ -66,13 +66,13 @@ def test_build_snuffler_draws_from_the_seed_of_the_problem_and_the_tuple(isolate
             problem.b,
             dx=float(mc_solve_settings.xtols[_MC_SAMPLE_IDX]),
             seed=seed,
-            n_fun_samples=SnuffledAnalysisBudget.LOW.n_fun_samples,
-            n_roots=SnuffledAnalysisBudget.LOW.n_roots,
-            n_root_samples=SnuffledAnalysisBudget.LOW.n_root_samples,
+            n_fun_samples=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_fun_samples,
+            n_roots=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_roots,
+            n_root_samples=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_root_samples,
         ).function_sampler.x_values
 
     # --- act --------------------------
-    snuffler = SnuffledAnalysisBudget.LOW.build_snuffler(
+    snuffler = SnuffledAnalysisBudget.CHARACTERIZATION_LOW.build_snuffler(
         problem, mc_solve_settings=mc_solve_settings, mc_sample_idx=_MC_SAMPLE_IDX
     )
 
