@@ -10,7 +10,7 @@ from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import SnuffledA
 
 def test_no_setting_increases_along_the_listed_members():
     """The members are listed as `HIGH`, `MEDIUM`, `LOW`, and no setting increases from each member to the next, with
-    the snuffled budget compared by each of its 3 sample counts."""
+    the snuffled budget compared by each of its sample counts."""
     # --- arrange / act ----------------
     setting_values_per_fidelity = [
         (

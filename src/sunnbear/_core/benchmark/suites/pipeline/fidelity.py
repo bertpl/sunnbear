@@ -38,9 +38,6 @@ class PipelineFidelity(Enum):
     characterization setting of a member, and no series' hours of suite selection, is higher than the same value of the
     member listed before it.
 
-    The members `MEDIUM` and `HIGH` of `SnuffledAnalysisBudget` do not map onto the fidelities of the same name: they
-    serve candidate validation, which does the same work at every fidelity.
-
     A setting belongs to the fidelity only when it sets how much work a stage does. The selection rules, such as the
     objective of each `SuiteSelector`, are the same at every fidelity.
 
