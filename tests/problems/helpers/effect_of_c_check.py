@@ -13,9 +13,12 @@ For each way that the check judges, the derivative ``df/dc`` at ``c = 0``, or, w
   nearer bound of the interval: on each side of ``c = 0``, the 1-sided derivative has the form
   ``df/dc = (k1*x + k0)*df/dx``, for constants ``k1`` and ``k0`` per side.
 
-For this last way, ``f`` has no derivative in ``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different ways, a
-shift on one side and a stretch on the other, or stretches about the 2 ends of the domain, so the 2 sides' derivatives
-differ.
+For this last way, ``f`` generally has no derivative in ``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different
+ways, a shift on one side and a stretch on the other, or stretches about the 2 ends of the domain.
+
+The check does not require that the 2 sides' derivatives differ, because on a narrow interval a stretch about a
+distant end of the domain moves every x-value by nearly the same amount, as a shift does. So the check also
+accepts `ShiftsOrStretchesX` for a function whose ``c`` only shifts or only scales x.
 
 A formula whose ``c`` moves x may also multiply the function's values by a positive factor ``g(c)``, which moves no
 root; the factor adds a term ``g'(0)*f`` to ``df/dc``.
@@ -28,9 +31,7 @@ The check runs in these steps:
 - it fits the coefficients of the way's form of ``df/dc`` to the differences, weighting each x-value by the inverse of
   its difference in c: a function's values can span many orders of magnitude across its interval, as an exponential's
   do, so each residual must count relative to the difference at its x-value;
-- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`, and, for
-  `ShiftsOrStretchesX`, when the 2 sides' differences in c differ by more than `_RESIDUAL_RTOL` relative
-  to the larger of the 2 at some x-value.
+- it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`.
 
 The check repeats this procedure with the step sizes of its differences multiplied by each scale of `_STEP_SCALES`,
 from the largest down, and accepts the way at the first scale at which these steps accept it.
@@ -76,8 +77,7 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
     The check judges the way of `effect_of_c`, and ignores the amount of a shift that a `ShiftsXOrY` declares.
 
     Returns:
-        True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL` and, for
-        `ShiftsOrStretchesX`, the 2 sides' differences in c differ. Otherwise:
+        True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
 
         - False if at least 1 scale decides;
         - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every scale.
@@ -133,14 +133,7 @@ def _follows_effect_of_c_at_step_scale(
     follows_form_per_side = [
         _follows_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
     ]
-    if isinstance(effect_of_c, ShiftsOrStretchesX):
-        # where the 2 sides' differences agree, the function only shifts or scales x
-        difference_above, difference_below = differences_c
-        weights = 1.0 / np.maximum(np.abs(difference_above), np.abs(difference_below))
-        are_sides_different = bool(np.max(np.abs(difference_above - difference_below) * weights) > _RESIDUAL_RTOL)
-        return all(follows_form_per_side) and are_sides_different
-    else:
-        return follows_form_per_side[0]
+    return all(follows_form_per_side)
 
 
 def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: float, side: int) -> float | None:
