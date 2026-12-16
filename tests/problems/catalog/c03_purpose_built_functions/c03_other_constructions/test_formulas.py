@@ -1,7 +1,7 @@
 """These tests cover these properties of the recursive and self-similar patterns (category 3.3.1):
 
 - the recursive wobbles have the roots of their recursion, and cross 0 at each root as a simple root (recursive wobble
-  1) or like the power ``p`` (recursive wobble 2);
+  1) or like the distance to the root to the power ``p`` (recursive wobble 2);
 - recursive wobble 2 is the signed power of recursive wobble 1;
 - the log-periodic swings are the same curve at every scale, and change sign only at their root.
 """
@@ -20,7 +20,7 @@ _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
 _LOG_PERIODIC_SWINGS_NUMBER = (3, 3, 1, 3)
 
 # Each entry holds a recursive wobble's formula number, and its parameter values after ``n`` and ``q``.
-_RECURSIVE_WOBBLES = [
+_RECURSIVE_WOBBLE_CASES = [
     pytest.param(_RECURSIVE_WOBBLE_1_NUMBER, (), id="recursive_wobble_1"),
     pytest.param(_RECURSIVE_WOBBLE_2_NUMBER, (0.25,), id="recursive_wobble_2_steep"),
     pytest.param(_RECURSIVE_WOBBLE_2_NUMBER, (4.0,), id="recursive_wobble_2_flat"),
@@ -46,7 +46,7 @@ def _roots_from_the_recursion(n: int, q: float) -> list[float]:
     return sorted(values)
 
 
-@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLES)
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
 @pytest.mark.parametrize(
     "n, q, n_roots", [(1, 2.0, 3), (4, 2.0, 9), (5, 3.3, 11), (2, 4.5, 9), (4, 4.5, 81), (3, 10.0, 27)]
 )
@@ -74,7 +74,7 @@ def test_recursive_wobble_changes_sign_exactly_at_the_roots_of_the_recursion(
     assert signs == [sign for i in range(n_roots + 1) for sign in 3 * [-1.0 if i % 2 == 0 else 1.0]]
 
 
-@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLES)
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
 @pytest.mark.parametrize("n, q", [(2, 2.0), (8, 2.0), (6, 3.3)])
 def test_recursive_wobble_adds_no_root_near_its_center_for_a_small_q(formula_number, params_after_q, n, q):
     """For ``q`` below 3.33, the roots next to the center stay at -1 and 1 at every number of steps, so the function
@@ -93,7 +93,7 @@ def test_recursive_wobble_adds_no_root_near_its_center_for_a_small_q(formula_num
     assert signs_right != signs_left
 
 
-@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLES)
+@pytest.mark.parametrize("formula_number, params_after_q", _RECURSIVE_WOBBLE_CASES)
 def test_recursive_wobble_crosses_0_with_its_power_at_every_root(formula_number, params_after_q):
     """Next to each root, recursive wobble 1 grows in proportion to the distance from the root, and recursive wobble 2
     as that distance to the power ``p``."""

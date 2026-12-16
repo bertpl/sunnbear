@@ -1,4 +1,4 @@
-"""This module holds the shared recursion, parameter conditions, display and texts of the recursive wobbles."""
+"""This module holds the recursion, parameter conditions, displayed expression and texts of the recursive wobbles."""
 
 import numba
 

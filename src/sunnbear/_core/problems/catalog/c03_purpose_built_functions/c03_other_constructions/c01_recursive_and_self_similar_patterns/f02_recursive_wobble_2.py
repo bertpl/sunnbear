@@ -22,19 +22,19 @@ from .helpers import (
     is_recursive_wobble_param_tuple_valid,
 )
 
-# ``abs(g_n(x - c))`` is at most ``abs(x - c)``, which stays below 10 while a root lies on the interval, so f does not
-# overflow at a power up to this value.
+# ``abs(g_n(x - c))`` is at most ``abs(x - c)``, which is at most 6 while the center ``x = c`` lies on the interval, so
+# f does not overflow for a power up to `_HIGHEST_POWER`.
 _HIGHEST_POWER = 300.0
 
 
 class RecursiveWobble2(Formula):
     """`RecursiveWobble2` is ``sign(g)*abs(g)^p`` on ``[-3, 3]``, with ``g = g_n(x - c)`` as in `RecursiveWobble1`.
 
-    It has the roots of `RecursiveWobble1` at the same ``n``, ``q`` and ``c``, and the power ``p`` sets how it crosses 0
-    at each of them:
+    `RecursiveWobble2` has the roots of `RecursiveWobble1` at the same ``n``, ``q`` and ``c``, and the power ``p`` sets
+    how `RecursiveWobble2` crosses 0 at each of them:
 
-    - below ``p = 1``, its slope is infinite at every root;
-    - above ``p = 1``, it is flat at every root;
+    - for ``0 < p < 1``, its slope is infinite at every root;
+    - for ``p > 1``, up to `_HIGHEST_POWER`, it is flat at every root;
     - ``p = 1`` would give `RecursiveWobble1` itself, so it is not a valid value.
 
     ``n`` and ``q`` are the parameters of `RecursiveWobble1`: the number of steps, and the ratio between the scales of 2
@@ -59,8 +59,8 @@ class RecursiveWobble2(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 1 step, and more steps at a small and at a medium to large ``q``.
 
-        - Every recipe sweeps ``p`` over the same values, on both sides of 1. The sweep passes ``p = 1``, which
-          `is_param_tuple_valid` drops.
+        - Every recipe sweeps ``p`` over the same values, below 1 for steep roots and above 1 for flat roots. The sweep
+          passes ``p = 1``, which `is_param_tuple_valid` drops.
         - At ``n = 1`` the function does not depend on ``q``, so ``q`` has 1 value there.
         - At a small ``q``, the wobbles stay larger than the solvers' tolerance for up to 40 steps; at a medium to large
           ``q``, only for a few.
@@ -115,7 +115,7 @@ class RecursiveWobble2(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "q": 1.5, "p": 2.0}),
         FormulaTestCase.invalid(params={"n": 40.0, "q": 1000.0, "p": 2.0}),  # the scale 10^117 is too large
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 0.0}),
-        FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 1.0}),  # recursive wobble 1
+        FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 1.0}),  # p = 1 gives recursive wobble 1
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 400.0}),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "q": 2.0, "p": 2.0}, expected=(-3.0, 3.0)),
     )
@@ -132,8 +132,9 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     expression = rf"\signedpower{{\left[{RECURSIVE_WOBBLE_EXPRESSION}\right]}}{{\param{{p}}}}"
     interval = "[-3, 3]"
     summary = (
-        r"Recursive wobble 1, a line that gets a smaller wobble at every step, raised to a power with its sign kept. "
-        r"Its many roots are all steep for $\param{p} < 1$ and all flat for $\param{p} > 1$."
+        r"Recursive wobble 1 raised to a power with its sign kept. Recursive wobble 1 is a line that gets a smaller "
+        r"wobble at every step, so the function has many roots, all steep for $\param{p} < 1$ and all flat for "
+        r"$\param{p} > 1$."
     )
     notes = (
         *RECURSIVE_WOBBLE_NOTES,
