@@ -130,10 +130,8 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
             meaning="The strength of the additive noise, which is the width of the noise's range.",
         ),
     )
-    expression = (
-        r"(\x - \c) \exp\left(\param{w1} \left(\uniformnoise{\x} - \frac{1}{2}\right)\right) "
-        r"+ \param{w2} \left(\uniformnoise{-\x} - \frac{1}{2}\right)"
-    )
+    definitions = ((r"\fn{n}(\x)", r"\uniformnoise{\x} - \frac{1}{2}"),)
+    expression = r"(\x - \c) \exp\left(\param{w1} \fn{n}(\x)\right) + \param{w2} \fn{n}(-\x)"
     interval = "[-1, 1]"
     summary = (
         "A straight line with 2 kinds of noise: multiplicative noise, which scales the line by a random positive "
@@ -142,9 +140,8 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
     notes = (
         r"Without additive noise, at $\param{w2} = 0$, $f$ changes sign only at its root $\x = \c$. Additive noise "
         r"makes $f$ change sign many times around $\x = \c$.",
-        r"At a small $\param{w1}$, the random factor is about "
-        r"$1 + \param{w1} \left(\uniformnoise{\x} - \frac{1}{2}\right)$. The exponential keeps the factor positive at "
-        r"a large $\param{w1}$ too, where the factor spans many orders of magnitude.",
+        r"At a small $\param{w1}$, the random factor is about $1 + \param{w1} \fn{n}(\x)$. The exponential keeps the "
+        r"factor positive at a large $\param{w1}$ too, where the factor spans many orders of magnitude.",
     )
     param_conditions = (
         r"$0 \le \param{w1} \le 600$, so that the ratio of 2 function values neither underflows nor overflows",
