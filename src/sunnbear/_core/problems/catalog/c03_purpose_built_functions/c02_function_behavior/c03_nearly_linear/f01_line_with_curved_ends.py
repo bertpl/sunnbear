@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 
 class LineWithCurvedEnds(Formula):
-    """`LineWithCurvedEnds` is the line ``x - c``, whose ends beyond -1 and 1 curve away, on ``[-1-d, 1+d]``.
+    """`LineWithCurvedEnds` is the line ``x - c`` on ``[-1-d, 1+d]``, with ends that curve away from the line.
 
     - on ``[-1, 1]``, f is ``x - c``;
     - for ``x > 1``, f is ``x - c + w*((x - 1)/d)^p``;
@@ -24,8 +24,8 @@ class LineWithCurvedEnds(Formula):
     ``d`` is the width of each curved end, and ``p`` is the power, which sets the shape of both ends. At ``p = 1`` the
     ends are straight lines with a steeper slope, so f has a kink at -1 and at 1.
 
-    An ``alpha`` above 1 gives the mirror image, with x, f and ``c`` negated, of a test problem with ``1/alpha`` and
-    ``alpha*w``, so the formula allows only ``alpha <= 1``.
+    An ``alpha`` above 1 gives the mirror image, with x, f and ``c`` negated, of the test problem with ``1/alpha`` in
+    place of ``alpha`` and ``alpha*w`` in place of ``w``, so the formula allows only ``alpha <= 1``.
 
     ``c`` shifts f along y, so the root lies at ``x = c`` when ``c`` is on ``[-1, 1]``, and on a curved end otherwise.
     """
@@ -49,10 +49,10 @@ class LineWithCurvedEnds(Formula):
         return (-1.0 - d, 1.0 + d)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: 2 for a tiny ``w``, with equal and with unequal ends, and 1 for a larger ``w``.
+        """Return 3 recipes: 2 for a tiny ``w``, with equal and with unequal deviations, and 1 for a larger ``w``.
 
-        All 3 sweep ``p`` and ``d`` over the same values; these 2 parameters change the shape of the ends, with little
-        effect on the difficulty at a tiny ``w``.
+        ``p`` and ``d`` change the shape of the ends, with little effect on the difficulty at a tiny ``w``, so all 3
+        recipes sweep them over the same values.
         """
         p_axis = ParamAxis("p", 0.0, 3.0, 0.25, ParamNotation.POW2)
         alpha_axis = ParamAxis("alpha", -3.0, 0.0, 0.25, ParamNotation.POW10)
@@ -63,17 +63,18 @@ class LineWithCurvedEnds(Formula):
                 axes=(p_axis, ParamAxis("alpha", 1.0, 1.0, 1.0), tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary=(
-                    r"Almost a straight line, equal ends: $\param{alpha} = 1$, $\param{w}$ from $10^{-10}$ to "
+                    r"Almost a straight line, equal deviations: $\param{alpha} = 1$, $\param{w}$ from $10^{-10}$ to "
                     r"$10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10. Below "
-                    r"$\param{w} = 10^{-10}$, the function is too close to a straight line."
+                    r"$\param{w} = 10^{-10}$, the function is too close to a straight line to be a "
+                    r"valid test problem."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(p_axis, alpha_axis, tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary=(
-                    r"Almost a straight line, unequal ends: $\param{alpha}$ from $10^{-3}$ to 1, $\param{w}$ from "
-                    r"$10^{-10}$ to $10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10."
+                    r"Almost a straight line, unequal deviations: $\param{alpha}$ from $10^{-3}$ to 1, $\param{w}$ "
+                    r"from $10^{-10}$ to $10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10."
                 ),
             ),
             ParamSubsetGrid(
@@ -143,8 +144,9 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
         r"on the difficulty where $\param{w}$ is tiny.",
         r"At $\param{p} = 1$ the ends are straight too, with a steeper slope, so $f$ has a kink at $\x = -1$ and at "
         r"$\x = 1$.",
-        r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of a test "
-        r"problem with $1 / \param{alpha}$ and $\param{alpha} \, \param{w}$.",
+        r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of the "
+        r"test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \, \param{w}$ in place "
+        r"of $\param{w}$.",
     )
     param_conditions = (
         r"$\param{p} \ge 1$",
