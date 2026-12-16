@@ -150,8 +150,8 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
     expression = (
         r"\begin{cases} "
         r"\tmp{u} + \param{d} & \text{if } \tmp{u} > 0 \\ "
-        r"\param{beta} \, \param{d} & \text{if } \tmp{u} = 0 \\ "
-        r"\tmp{u} - \param{alpha} \, \param{d} & \text{if } \tmp{u} < 0 "
+        r"\param{beta} \param{d} & \text{if } \tmp{u} = 0 \\ "
+        r"\tmp{u} - \param{alpha} \param{d} & \text{if } \tmp{u} < 0 "
         r"\end{cases}"
     )
     interval = "[-1, 1]"
@@ -167,7 +167,7 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
         r"jump and nearly the same line right of it. At $\param{beta} = 0$, that evaluation finds the root, and the "
         r"solver stops.",
         r"A value of $\param{alpha}$ above 1 would give nearly the mirror image, with $\x$, $f$ and $\c$ negated, "
-        r"of the test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \, \param{d}$ in "
+        r"of the test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \param{d}$ in "
         r"place of $\param{d}$.",
     )
     param_conditions = (
