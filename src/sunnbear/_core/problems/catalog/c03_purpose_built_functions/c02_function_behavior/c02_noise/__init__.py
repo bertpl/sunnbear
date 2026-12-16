@@ -6,7 +6,7 @@ at the same x.
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_log_uniform_noise_steps
+from . import f01_log_uniform_noise_steps, f02_line_with_noise
 
 
 class Noise(FormulaCategory):

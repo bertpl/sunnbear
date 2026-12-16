@@ -4,6 +4,8 @@
   sign and their precision next to their root;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
+- the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
+  range from ``-w2/2`` to ``w2/2`` around the line;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound.
 """
@@ -21,6 +23,7 @@ _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
+_LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
@@ -182,6 +185,41 @@ def test_log_uniform_noise_steps_have_log_uniform_absolute_values():
     assert counts == pytest.approx(np.full(n_bins, log_values.size / n_bins), abs=200)
     # the correlation of 20,000 independent pairs has a standard deviation of about 0.007, so the limit is 4 of them
     assert abs(np.corrcoef(log_values[:-1], log_values[1:])[0, 1]) < 0.03
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_with_noise_changes_sign_only_at_its_root_without_additive_noise(c):
+    """At every candidate with ``w2 = 0``, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_WITH_NOISE_NUMBER)
+    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    assert candidates
+    for candidate in candidates:
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
+
+
+@pytest.mark.parametrize("w2", [1e-6, 1.0])
+def test_line_with_noise_has_uniform_additive_noise(w2):
+    """Without multiplicative noise, the function's deviation from the line ``x - c`` is uniform between ``-w2/2`` and
+    ``w2/2``."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_LINE_WITH_NOISE_NUMBER).build_candidate((0.0, w2))
+    c, n_bins = 0.25, 10
+    xs = np.linspace(-1.0, 1.0, 20_000).tolist()
+
+    # --- act --------------------------
+    deviations = np.array([candidate.xc_fun(x, c) - (x - c) for x in xs])
+    counts, _ = np.histogram(deviations / w2, bins=n_bins, range=(-0.5, 0.5))
+
+    # --- assert -----------------------
+    assert counts.sum() == len(xs)
+    # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 of them
+    assert counts == pytest.approx(np.full(n_bins, len(xs) / n_bins), abs=200)
 
 
 def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_the_bounds():
