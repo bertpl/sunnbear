@@ -23,8 +23,8 @@ _HIGHEST_W1 = 600.0
 class LineWithNoise(Formula):
     """`LineWithNoise` is ``(x - c)*exp(w1*n(x)) + w2*n(-x)``, with ``n(t) = uniform_noise(t) - 1/2``, on ``[-1, 1]``.
 
-    ``n`` gives every float its own fixed value in [-1/2, 1/2), so ``n(x)`` and ``n(-x)`` are unrelated, and f returns
-    the same value each time that a solver evaluates it at the same x.
+    ``n`` gives every float its own fixed pseudo-random value in [-1/2, 1/2), so ``n(x)`` and ``n(-x)`` are unrelated,
+    and f returns the same value each time that a solver evaluates it at the same x.
 
     ``w1`` is the strength of the multiplicative noise, which scales the line by a random factor:
 
@@ -37,9 +37,11 @@ class LineWithNoise(Formula):
     ``w2`` is the strength of the additive noise. The additive noise is larger than the line where ``abs(x - c)`` is
     small compared with ``w2``, so f changes sign many times around ``x = c``.
 
-    ``c`` shifts the line along x. The noise depends on x and not on ``x - c``, so ``c`` leaves it in place. If
-    the noise moved with ``c``, the values of f at the bounds would jump at random as ``c`` changes, and strong noise
-    would leave no range of ``c`` in which f keeps its signs at the bounds and a minimum share of its magnitude there.
+    ``c`` shifts the line along x. The noise depends on x and not on ``x - c``, so ``c`` leaves it in place.
+
+    The benchmark samples ``c`` only from a range in which f keeps its signs at the bounds and a minimum share of its
+    magnitude there. If the noise moved with ``c``, the values of f at the bounds would jump at random as ``c``
+    changes, and strong noise would leave no such range.
     """
 
     number = (3, 2, 2, 2)
@@ -63,16 +65,16 @@ class LineWithNoise(Formula):
                 axes=(ParamAxis("w1", -10.0, 2.0, 0.1, ParamNotation.POW10), ParamAxis("w2", 0.0, 0.0, 1.0)),
                 summary=(
                     r"Multiplicative noise only, very weak to very strong: $\param{w1}$ from $10^{-10}$ to $10^2$, at "
-                    r"$\param{w2} = 0$. At $\param{w1} = 10^{-10}$, the function is almost too close to a straight line "
-                    r"to be a valid test problem; above $\param{w1} = 10^2$, the test problems hardly get harder."
+                    r"$\param{w2} = 0$. At $\param{w1} = 10^{-10}$, the function is almost too close to a straight "
+                    r"line to be a valid test problem; above $\param{w1} = 10^2$, the test problems hardly get harder."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("w1", 0.0, 0.0, 1.0), w2_axis),
                 summary=(
                     r"Additive noise only, very weak to strong: $\param{w2}$ from $10^{-10}$ to 1, at "
-                    r"$\param{w1} = 0$. At $\param{w2} = 10^{-10}$, the function is almost too close to a straight line "
-                    "to be a valid test problem."
+                    r"$\param{w1} = 0$. At $\param{w2} = 10^{-10}$, the function is almost too close to a straight "
+                    "line to be a valid test problem."
                 ),
             ),
             ParamSubsetGrid(
@@ -125,7 +127,7 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
         ParamPresentation(
             "w2",
             latex_symbol="w_2",
-            meaning="The strength of the additive noise, which is the width of the range that the noise spans.",
+            meaning="The strength of the additive noise, which is the width of the noise's range.",
         ),
     )
     expression = (
@@ -135,7 +137,7 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
     interval = "[-1, 1]"
     summary = (
         "A straight line with 2 kinds of noise: multiplicative noise, which scales the line by a random positive "
-        "factor, and additive noise, which shifts it up or down by a random amount."
+        "factor, and additive noise, which shifts the line up or down by a random amount."
     )
     notes = (
         r"Without additive noise, at $\param{w2} = 0$, $f$ changes sign only at its root $\x = \c$. Additive noise "
