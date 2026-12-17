@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.46 (2026-12-17)
 
 ### Added
 
@@ -19,15 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Revise the descriptions of 22 formulas of the continuous cumulative distributions
 - Add 36 test problems to the non-analytic smooth function
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Change recursive wobble 2 to a signed power of recursive wobble 1, with the power as a new parameter `p`, and adjust the recipes of recursive wobble 1 for consistency
-
-### Security
 
 ## 0.4.45 (2026-12-16)
 
