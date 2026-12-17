@@ -16,8 +16,8 @@ from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
 
 from .helpers import is_valid_root_count
 
-# At the upper bound, ``abs(f)`` is ``cos(c)^exp(s)``, which falls quickly with ``c`` at a large power, so the c-range
-# narrows as ``s`` grows: from 1.1 at ``s = 1`` to 0.18 at 5 and 0.014 at 10.
+# At the upper bound, ``abs(f)`` is ``cos(c)^exp(s)``, which falls quickly as ``abs(c)`` grows when ``exp(s)`` is large,
+# so the c-range narrows as ``s`` grows; the limit on ``s`` keeps that range wide enough to sample ``c``.
 _HIGHEST_S = 10.0
 
 
@@ -35,8 +35,8 @@ class SineWithXDependentPower(Formula):
     The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its flat roots, where a
     large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
 
-    ``c`` is the phase of the sine, and the power stays in place, so ``c`` moves the roots, but not the power at each
-    x-value.
+    ``c`` is the phase of the sine, and the power does not depend on ``c``, so ``c`` moves the roots, but not the power
+    at each x-value.
     """
 
     number = (3, 1, 2, 3)
@@ -45,7 +45,7 @@ class SineWithXDependentPower(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
-        """Evaluate the signed power of ``g = sin(0.5*pi*n*x - c)`` with the power ``exp(s*x)``, plus the term."""
+        """Evaluate the signed power of ``g`` with the power ``exp(s*x)``, plus the tiny linear term."""
         g = math.sin(0.5 * math.pi * n * x - c)
         return signed_power(g, math.exp(s * x)) + tiny_linear_term(g)
 
@@ -54,18 +54,18 @@ class SineWithXDependentPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: few roots, many roots, and a power that is nearly 1 everywhere.
+        """Return the recipes of few roots, of many roots, and of a power that is nearly 1 everywhere.
 
-        - Each recipe holds ``n`` = 3, 7, 11, … as well as 5, 9, 13, …, because the first values give much harder test
-          problems, as a presentation note explains.
+        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ much in
+          difficulty: the first give much harder test problems, as a presentation note explains.
         - ``n`` stops at about 1000: from there on, the 2 kinds of ``n`` give the same difficulty, and the difficulty
           falls slowly with ``n``.
         - ``s`` stops at 5, because the difficulty peaks at ``s`` between 3 and 5.
         """
-        few_roots = ParamAxis("n", 3.0, 31.0, 2.0)
+        few_roots_n_axis = ParamAxis("n", 3.0, 31.0, 2.0)
         return (
             ParamSubsetGrid(
-                axes=(few_roots, ParamAxis("s", 0.1, 5.0, 0.05)),
+                axes=(few_roots_n_axis, ParamAxis("s", 0.1, 5.0, 0.05)),
                 n_tuples=250,
                 summary=r"Few roots: $\param{n}$ from 3 to 31, combined with $\param{s}$ from 0.1 to 5.",
             ),
@@ -81,7 +81,7 @@ class SineWithXDependentPower(Formula):
                 ),
             ),
             ParamSubsetGrid(
-                axes=(few_roots, ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10)),
+                axes=(few_roots_n_axis, ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10)),
                 n_tuples=50,
                 summary=(
                     r"Nearly a plain sine: $\param{n}$ from 3 to 31, combined with $\param{s}$ from $10^{-3}$ to "
@@ -105,7 +105,7 @@ class SineWithXDependentPower(Formula):
         FormulaTestCase.value(
             params={"n": 3.0, "s": math.log(2.0)}, x=-1.0, c=math.pi / 3.0, expected=math.sqrt(0.5), rtol=1e-14
         ),
-        FormulaTestCase.value(params={"n": 3.0, "s": 2.0}, x=0.0, c=0.0, expected=0.0),  # the middle root
+        FormulaTestCase.value(params={"n": 3.0, "s": 2.0}, x=0.0, c=0.0, expected=0.0),  # x = 0 is the middle root
         FormulaTestCase.invalid(params={"n": 1.0, "s": 1.0}),
         FormulaTestCase.invalid(params={"n": 4.0, "s": 1.0}),
         FormulaTestCase.invalid(params={"n": 3.5, "s": 1.0}),
@@ -144,8 +144,9 @@ class SineWithXDependentPowerPresentation(FormulaPresentation, formula=SineWithX
         r"$e^{\param{s}}$ at the upper bound. A root where the power is below 1 is steep, and a root where it is above "
         "1 is flat.",
         r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, …. At the "
-        r"first values, $f$ has such signs at the bounds that bisection, at every $\c \ne 0$, ends at a root an odd "
-        "number of roots away from the middle one, so never at the middle root, where the power is about 1.",
+        r"first values, the signs of $f$ at the bounds make bisection, at every $\c \ne 0$, end at a root an odd "
+        "number of roots away from the middle one. So bisection never ends at the middle root, where the power is "
+        "about 1 and the root is like that of a plain sine.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would give the mirror image, with $\x$, $f$ and $\c$ negated, so $\param{s}$ is "
@@ -154,6 +155,6 @@ class SineWithXDependentPowerPresentation(FormulaPresentation, formula=SineWithX
     param_conditions = (
         r"$\param{n}$ is an odd integer of at least 3",
         r"$0 < \param{s} \le 10$, so that the range of $\c$ stays wide enough: at the upper bound, $|f|$ is "
-        r"$\cos(\c)^{e^{\param{s}}}$, which falls quickly with $|\c|$ at a large power",
+        r"$\cos(\c)^{e^{\param{s}}}$, which falls quickly as $|\c|$ grows when $e^{\param{s}}$ is large",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sine along the x-axis, and leaves the power in place.")
