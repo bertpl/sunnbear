@@ -21,7 +21,10 @@ def sign(value: float) -> float:
 
 @numba.njit
 def signed_power(x: float, p: float) -> float:
-    """Return ``sign(x)*abs(x)^p``, a power that keeps the sign of `x`; return 0 at ``x = 0`` for every `p`."""
+    """Return ``sign(x)*abs(x)^p``, a power that keeps the sign of `x`, also for a `p` that is not an integer.
+
+    Return 0 at ``x = 0`` for every `p`, also where ``0^p`` is 1 or infinite.
+    """
     if x == 0.0:
         return 0.0
     else:
@@ -41,7 +44,7 @@ def split_power(x: float, p_neg: float, p_pos: float) -> float:
 
 @numba.njit
 def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
-    """Return ``slope_pos*x`` for an `x` of at least 0 and ``slope_neg*x`` otherwise: a line that bends at 0."""
+    """Return ``slope_pos*x`` for ``x >= 0`` and ``slope_neg*x`` otherwise: a line that bends at 0."""
     if x >= 0.0:
         return slope_pos * x
     else:
