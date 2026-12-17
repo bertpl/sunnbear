@@ -61,16 +61,23 @@ def test_sign_of_nan_is_nan():
     assert math.isnan(sign(math.nan))
 
 
-@pytest.mark.parametrize("x, p, expected", [(2.0, 3.0, 8.0), (-2.0, 2.0, -4.0), (-0.25, 0.5, -0.5), (0.0, 2.0, 0.0)])
+@pytest.mark.parametrize("x, p, expected", [(2.0, 3.0, 8.0), (-2.0, 2.0, -4.0), (-0.25, 0.5, -0.5)])
 def test_signed_power_keeps_the_sign(x, p, expected):
     """The signed power is the power of ``abs(x)`` with the sign of ``x``, also for a power that is not an integer."""
     assert signed_power(x, p) == expected
 
 
-@pytest.mark.parametrize("x, expected", [(0.5, 0.125), (-0.25, -0.5), (0.0, 0.0)])
+@pytest.mark.parametrize("x, expected", [(0.5, 0.125), (-0.25, -0.5)])
 def test_split_power_has_1_power_per_side(x, expected):
     """The split power raises a negative argument to `p_neg` and a positive one to `p_pos`, in a sign-preserving way."""
     assert split_power(x, p_neg=0.5, p_pos=3.0) == expected
+
+
+@pytest.mark.parametrize("p", [-1.0, 0.0, 0.5, 2.0, math.inf])
+def test_signed_power_and_split_power_are_0_at_0_for_every_power(p):
+    """The signed power and the split power return 0 at ``x = 0``, also where ``0^p`` is 1 or infinite."""
+    assert signed_power(0.0, p) == 0.0
+    assert split_power(0.0, p_neg=p, p_pos=p) == 0.0
 
 
 @pytest.mark.parametrize("x, expected", [(0.5, 1.5), (-0.5, -1.0), (0.0, 0.0)])

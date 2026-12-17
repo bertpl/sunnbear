@@ -180,11 +180,7 @@ class SplitGrowingPowerPresentation(FormulaPresentation, formula=SplitGrowingPow
         (r"\tmp{v}", r"\ln\left(1 + \frac{\param{d}}{|\tmp{u}|}\right)"),
     )
     expression = (
-        r"\begin{cases} "
-        r"0 & \text{if } \tmp{u} = 0 \\ "
-        r"\splitpower{\tmp{u}}{1 + \param{alpha} \param{w} \tmp{v}}{1 + \param{w} \tmp{v}} + \tinylinearterm{\tmp{u}} "
-        r"& \text{otherwise} "
-        r"\end{cases}"
+        r"\splitpower{\tmp{u}}{1 + \param{alpha} \param{w} \tmp{v}}{1 + \param{w} \tmp{v}} + \tinylinearterm{\tmp{u}}"
     )
     interval = "[-1, 1]"
     summary = (

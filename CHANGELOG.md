@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Define the signed power and the split power as 0 at `x = 0`
+
 ### Deprecated
 
 ### Removed

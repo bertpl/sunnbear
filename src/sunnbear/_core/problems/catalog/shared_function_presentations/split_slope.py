@@ -11,7 +11,7 @@ SPLIT_SLOPE_PRESENTATION = SharedFunctionPresentation(
     command=r"\splitslope",
     argument_symbols=(r"\x", "s_{-}", "s_{+}"),
     katex_macro=rf"{value_per_sign_latex(negative='#2', positive='#3')} \, #1",
-    definition=r"\begin{cases} #3 \, #1 & \text{if } #1 > 0 \\ #2 \, #1 & \text{otherwise} \end{cases}",
+    definition=r"\begin{cases} #3 \, #1 & \text{if } #1 \ge 0 \\ #2 \, #1 & \text{otherwise} \end{cases}",
     summary=(
         r"A continuous, piecewise linear function with a kink at 0, where its derivative jumps from $s_{-}$ to $s_{+}$."
     ),
