@@ -21,13 +21,14 @@ from .helpers import is_valid_root_count
 _HIGHEST_S = 10.0
 
 
-class SineWithXDependentPower(Formula):
-    """`SineWithXDependentPower` is the `signed_power` of ``g`` with the power ``h(x)``, plus a tiny linear term.
+class XDependentSignedPowerSine(Formula):
+    """`XDependentSignedPowerSine` is the `signed_power` of ``g`` with the power ``h(x)``, plus a tiny linear term.
 
     ``g`` is ``sin(0.5*pi*n*x - c)`` and ``h(x)`` is ``exp(s*x)``, on ``[-1, 1]``.
 
     The power runs from ``exp(-s)`` at the lower bound, through 1 at ``x = 0``, to ``exp(s)`` at the upper bound. So the
-    roots are steep left of ``x = 0``, close to those of the plain sine near it, and flat right of it.
+    roots are steep left of ``x = 0``, close to those of the plain sine near it, and flat right of it. A root at
+    ``x = 0`` is simple, because the power there is 1.
 
     ``n`` is the number of roots in the interval, an odd whole number of at least 3. ``s`` sets how fast the power
     changes along the interval, any value above 0 and at most `_HIGHEST_S`.
@@ -40,7 +41,7 @@ class SineWithXDependentPower(Formula):
     """
 
     number = (3, 1, 2, 3)
-    name = "Sine with x-dependent power"
+    name = "X-dependent signed power - sine"
     param_names = ("n", "s")
 
     @staticmethod
@@ -118,8 +119,8 @@ class SineWithXDependentPower(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class SineWithXDependentPowerPresentation(FormulaPresentation, formula=SineWithXDependentPower):
-    """This class declares what a reader sees of `SineWithXDependentPower`."""
+class XDependentSignedPowerSinePresentation(FormulaPresentation, formula=XDependentSignedPowerSine):
+    """This class declares what a reader sees of `XDependentSignedPowerSine`."""
 
     param_presentations = (
         ParamPresentation("n", latex_symbol="n", meaning="The number of roots in the interval."),
@@ -144,9 +145,9 @@ class SineWithXDependentPowerPresentation(FormulaPresentation, formula=SineWithX
         r"$e^{\param{s}}$ at the upper bound. A root where the power is below 1 is steep, and a root where it is above "
         "1 is flat.",
         r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, ….",
-        r"At $\param{n}$ = 3, 7, 11, …, the signs of $f$ at the bounds mean that, at every $\c \ne 0$, bisection ends "
-        "at a root an odd number of roots away from the middle one. So bisection never ends at the middle root, where "
-        "the power is about 1 and the root is like that of a plain sine.",
+        r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
+        "the interval that does not hold the middle root. So bisection never ends at the middle root, where the power "
+        "is about 1 and the root is like that of a plain sine.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would give the mirror image, with $\x$, $f$ and $\c$ negated, so $\param{s}$ is "
