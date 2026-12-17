@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add 5 formulas to the purpose-built functions (cat. 3)
+
 ### Changed
 
 - Extend the one-sided discontinuity with a step on its other side and a parameter for its value at the jump, and rename it to "Line with discontinuous root"
