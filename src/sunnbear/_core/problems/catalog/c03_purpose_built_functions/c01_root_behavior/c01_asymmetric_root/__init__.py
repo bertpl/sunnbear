@@ -1,8 +1,9 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-In the first 3 formulas, ``c`` shifts x, and the parameters set how far the 2 sides of the root differ.
-`XDependentSplitPowerLinear` raises the 2 sides of a line to powers that change along the interval, each the reciprocal
-of the other, so that ``c``, which moves the root, also sets how far its 2 sides differ.
+In every formula except `XDependentSplitPowerLinear`, ``c`` shifts x, and the parameters set how far the 2 sides of the
+root differ. `XDependentSplitPowerLinear` raises the line ``x - c`` to one power below its root and to another above it.
+The 2 powers change along the interval, each the reciprocal of the other, so ``c``, which moves the root, also sets how
+far the 2 sides of the root differ.
 
 When the parameters of `SplitSlopeLinear` and `SplitPowerLinear` are near 0, the function is nearly a straight line, so
 the recipes of these 2 formulas reach down to the smallest parameter value at which candidate validation does not reject
@@ -11,9 +12,9 @@ the function as linear.
 The recipes of `SplitPowerSerpentine` stay away from a straight line, because the power right of the root is well
 above 1 in all of them.
 
-In the first 3 formulas, the larger slope or power lies right of the root. The other orientation gives the mirror
-image, with x, f and ``c`` negated, so the formulas leave it out. In `XDependentSplitPowerLinear`, the sign of ``c``
-decides which side has the larger power.
+In every formula except `XDependentSplitPowerLinear`, the larger slope or power lies right of the root. The other
+orientation gives the mirror image, with x, f and ``c`` negated, so the formulas leave it out. In
+`XDependentSplitPowerLinear`, the sign of ``c`` decides which side has the larger power.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -34,7 +35,7 @@ class AsymmetricRoot(FormulaCategory):
     description = (
         "Functions with 1 root whose 2 sides differ: a line whose slope changes at the root, a power whose exponent "
         "changes there, and a curve whose root lies between 2 extrema, with a different power on each side of the "
-        "root. The line and the power range from nearly a straight line to a root with a flat or steep side. A last "
-        "one raises a line to powers that change along the interval, so that where the root lies decides which of its "
-        "sides is flat and which steep."
+        "root. The line and the power range from nearly a straight line to a root with a flat or steep side. Another "
+        "function raises a line to powers that change along the interval, so that where the root lies decides which "
+        "of its sides is flat and which steep."
     )
