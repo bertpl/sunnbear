@@ -13,6 +13,7 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 1, 2, 1), 7 * 33, id="split_slope_sine"),
     pytest.param((3, 1, 2, 2), 4 * 48 + 4 * 4 * 4, id="split_power_sine"),
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
+    pytest.param((3, 1, 3, 2), 201 + 200, id="self_root_function"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 2, id="sawtooth_power"),
     pytest.param((3, 1, 4, 3), 150 + 300 + 150 - 3, id="split_growing_power"),

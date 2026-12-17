@@ -3,7 +3,7 @@
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
-- the agreement of `SplitGrowingPower` with mpmath on both sides of its root;
+- the agreement of `SplitGrowingPower` and `SelfRootFunction` with mpmath on both sides of their roots;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
@@ -40,10 +40,11 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
 @pytest.mark.parametrize(
     "formula_number, compute_root",
     [
-        pytest.param((3, 1, 1, 2), lambda c, q_pos: c / (2.0 + q_pos), id="split_power_linear"),
-        pytest.param((3, 1, 1, 3), lambda c, q_pos: c, id="split_power_serpentine"),
-        pytest.param((3, 1, 4, 1), lambda c, p: c, id="signed_power_tanh"),
-        pytest.param((3, 1, 4, 3), lambda c, w: c, id="split_growing_power"),
+        pytest.param((3, 1, 1, 2), lambda c, q_pos, q_neg: c / (2.0 + q_pos), id="split_power_linear"),
+        pytest.param((3, 1, 1, 3), lambda c, *_: c, id="split_power_serpentine"),
+        pytest.param((3, 1, 3, 2), lambda c, p, z0, b: b * c, id="self_root_function"),
+        pytest.param((3, 1, 4, 1), lambda c, *_: c, id="signed_power_tanh"),
+        pytest.param((3, 1, 4, 3), lambda c, *_: c, id="split_growing_power"),
     ],
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
@@ -60,7 +61,7 @@ def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(for
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        root = compute_root(c, candidate.id.param_values[0])
+        root = compute_root(c, *candidate.id.param_values)
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
@@ -95,6 +96,48 @@ def test_split_growing_power_agrees_with_mpmath(param_values, c):
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
+
+
+# ==================================================================================================
+#  Self-root function
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((0.04, 0.0, 1.0), id="root-at-the-jump"),
+        pytest.param((1.0, 0.0, 1.0), id="root-at-the-jump-with-limit-and-underflow"),
+        pytest.param((1.0, 1.0, 1e-10), id="nearly-linear"),
+        pytest.param((0.1, 1.0, 0.5), id="smooth-without-the-jump"),
+        pytest.param((1.0, 1.0, 2.0), id="smooth-with-the-jump-in-the-interval"),
+        pytest.param((100.0, 1.0, 100.0), id="highest-p-and-b"),
+    ],
+)
+def test_self_root_function_agrees_with_mpmath(param_values, c):
+    """`SelfRootFunction` agrees with an mpmath evaluation of the formula in its class docstring."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 3, 2)).build_candidate(param_values)
+    p, z0, b = param_values
+    root = b * c
+
+    def signed_power(z: mpmath.mpf, power: mpmath.mpf) -> mpmath.mpf:
+        """Return ``sign(z)*abs(z)^power``, which is 0 at ``z = 0``."""
+        if z != 0:
+            return mpmath.sign(z) * abs(z) ** power
+        else:
+            return mpmath.mpf(0)
+
+    def g(z: mpmath.mpf) -> mpmath.mpf:
+        """Return the signed power of ``z`` with the power ``signed_power(z, -p)``, limited to at least -10^10."""
+        return max(signed_power(z, signed_power(z, -mpmath.mpf(p))), mpmath.mpf(-(10**10)))
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``g(z0 + u) - g(z0)`` plus the linear term."""
+        u = x - mpmath.mpf(root)
+        return g(z0 + u) - g(mpmath.mpf(z0)) + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * u
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
 
 
 # ==================================================================================================
