@@ -18,7 +18,8 @@ These formulas fix the interval and let ``n`` set the frequency, whereas `Sine` 
 the same test problems, and the integer ``n`` equals the number of roots.
 
 `XDependentSignedPowerSine` raises ``g`` to a power that grows with x, so its roots go from steep to flat along the
-interval.
+interval. `XDependentSplitPowerSine` raises the negative half-waves of ``g`` to that power and the positive ones to its
+reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
 
 In `SplitSlopeSine` and `SplitPowerSine`, ``g`` alternates between rising and falling roots, so the larger slope or
 power lies right of the rising roots and left of the falling ones.
@@ -29,7 +30,12 @@ x, f and ``c`` negated, so the formulas leave it out.
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_split_slope_sine, f02_split_power_sine, f03_x_dependent_signed_power_sine
+from . import (
+    f01_split_slope_sine,
+    f02_split_power_sine,
+    f03_x_dependent_signed_power_sine,
+    f04_x_dependent_split_power_sine,
+)
 
 
 class ManyNonSimpleRoots(FormulaCategory):
@@ -41,5 +47,6 @@ class ManyNonSimpleRoots(FormulaCategory):
         "Sines with several roots in the interval, nearly all of them flat, steep or different on their 2 sides. Some "
         "formulas scale up the positive half-waves, or raise them to a different power from the negative ones. "
         "Another formula raises the whole sine to a power that grows along the interval, so that its roots go from "
-        "steep to flat."
+        "steep to flat. A last one raises its 2 kinds of half-wave to that power and to its reciprocal, so that each "
+        "root has a steep side and a flat side."
     )
