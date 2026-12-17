@@ -19,6 +19,7 @@ from sunnbear._core.problems.catalog import shared_function_presentations
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
 from sunnbear._core.problems.presentation import (
     FormulaPresentationRegistry,
+    LatexTemplate,
     OtherEffectOfC,
     SharedFunctionPresentation,
     SharedFunctionPresentationRegistry,
@@ -180,6 +181,33 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
                 )
                 if not is_bound:
                     failing.append(f"{formula.label}: {param.name}")
+
+    # --- assert -----------------------
+    assert failing == []
+
+
+def test_definitions_come_after_a_line_that_uses_them():
+    """Where a reader sees a formula's math, each definition comes after the expression or a definition that uses it.
+
+    The test skips a definition that neither the expression nor another definition uses, because only a text such as a
+    note uses it.
+    """
+    # --- act --------------------------
+    failing = []
+    for formula in _SHIPPED_FORMULAS:
+        presentation = presentation_of_shipped_formula(formula)
+        definitions = [
+            definition for definition in presentation.definitions_in_display_order if definition.shared_function is None
+        ]
+        names = [LatexTemplate(definition.left_side).temporary_variables_and_functions[0] for definition in definitions]
+        lines = [presentation.expression, *(definition.right_side for definition in definitions)]
+        names_used_per_line = [LatexTemplate(line).temporary_variables_and_functions for line in lines]
+        for i, name in enumerate(names):
+            # line i + 1 defines the name, so the lines up to line i come before its definition
+            is_used = any(name in used_names for used_names in names_used_per_line)
+            is_used_before = any(name in used_names for used_names in names_used_per_line[: i + 1])
+            if is_used and not is_used_before:
+                failing.append(f"{formula.label}: {name[1]}")
 
     # --- assert -----------------------
     assert failing == []

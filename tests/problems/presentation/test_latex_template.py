@@ -16,12 +16,13 @@ def test_placeholder_names_follow_their_first_use():
 
 
 def test_marker_names_follow_their_first_use():
-    r"""A template lists the arguments of its ``\tmp`` and ``\fn`` markers, with 1 level of braces in an argument."""
+    r"""A template lists the arguments of its ``\tmp`` and ``\fn`` markers once, in the order of first use across both
+    markers, with 1 level of braces in an argument."""
     # --- arrange / act ----------------
     template = LatexTemplate(r"\fn{g}(\tmp{u}) + \tmp{t_{1}} \tmp{u} / \fn{g}(\param{b})")
 
     # --- assert -----------------------
-    assert template.temporary_variables_and_functions == (("tmp", "u"), ("tmp", "t_{1}"), ("fn", "g"))
+    assert template.temporary_variables_and_functions == (("fn", "g"), ("tmp", "u"), ("tmp", "t_{1}"))
 
 
 @pytest.mark.parametrize(
@@ -46,6 +47,20 @@ def test_longer_command_is_not_a_marker():
 
     # --- assert -----------------------
     assert template.temporary_variables_and_functions == ()
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (r"\x - \c", True),
+        (r"2^\c", True),
+        (r"\tmp{u} \cdot \param{c}", False),  # neither a longer command nor a parameter is the marker
+        (r"a \\c", False),  # the line break ``\\`` stands before a plain c
+    ],
+)
+def test_uses_c_finds_the_marker_of_c(text, expected):
+    r"""`uses_c` is true exactly for a text with the marker ``\c``."""
+    assert LatexTemplate(text).uses_c is expected
 
 
 @pytest.mark.parametrize(

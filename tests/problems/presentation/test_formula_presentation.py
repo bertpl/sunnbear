@@ -4,6 +4,7 @@ import pytest
 
 from sunnbear._core.problems.core import Formula, ParamAxis, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import (
+    DefinitionLatex,
     FormulaLatex,
     FormulaPresentation,
     FormulaPresentationRegistry,
@@ -166,6 +167,69 @@ def test_invalid_text_is_rejected(line_cls, texts, message):
         define_presentation(line_cls, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL, **texts)
 
 
+@pytest.mark.parametrize(
+    "definitions, expression, notes, expected",
+    [
+        pytest.param(
+            ((r"\tmp{u}", r"\x"), (r"\tmp{v}", r"2 \x"), (r"\fn{g}(\x)", r"\x^2")),
+            r"\fn{g}(\tmp{v}) + \tmp{u}",
+            (),
+            (r"\fn{g}(\x)", r"\tmp{v}", r"\tmp{u}"),
+            id="from_left_to_right",
+        ),
+        pytest.param(
+            (
+                (r"\tmp{t}", r"\x^2"),
+                (r"\tmp{s}", r"\x^3"),
+                (r"\tmp{v}", r"\tmp{s} + \tmp{t}"),
+                (r"\tmp{w}", r"\tmp{t} + 1"),
+            ),
+            r"\tmp{v} \tmp{w}",
+            (),
+            (r"\tmp{v}", r"\tmp{w}", r"\tmp{s}", r"\tmp{t}"),
+            id="breadth_first",
+        ),
+        pytest.param(
+            ((r"\tmp{u}", r"\x - \c"), (r"\tmp{v}", r"\tmp{u}^2")),
+            r"\tmp{u} + \tmp{v}",
+            (),
+            (r"\tmp{v}", r"\tmp{u}"),
+            id="c_last",
+        ),
+        pytest.param(
+            ((r"\tmp{s}", r"2 \c"), (r"\tmp{u}", r"\x - \tmp{s} - \c"), (r"\tmp{v}", r"\x^2")),
+            r"\tmp{u} + \tmp{v}",
+            (),
+            (r"\tmp{v}", r"\tmp{u}", r"\tmp{s}"),
+            id="2_definitions_with_c",
+        ),
+        pytest.param(
+            ((r"\tmp{p}", r"\x^3"), (r"\tmp{q}", r"2 \tmp{p}"), (r"\tmp{v}", r"\x^2"), (r"\tmp{u}", r"\x - \c")),
+            r"\tmp{u} + \tmp{v}",
+            (r"$\tmp{q}$ is larger.",),
+            (r"\tmp{v}", r"\tmp{q}", r"\tmp{p}", r"\tmp{u}"),
+            id="used_only_by_a_note",
+        ),
+    ],
+)
+def test_definitions_follow_the_order_of_their_use(line_cls, definitions, expression, notes, expected):
+    """The display order is breadth-first from the expression, with the definitions that apply ``c`` last."""
+    # --- arrange ----------------------
+    presentation = define_presentation(
+        line_cls,
+        definitions=definitions,
+        expression=rf"\param{{m}} + {expression}",
+        interval=_LINE_INTERVAL,
+        notes=notes,
+    )()
+
+    # --- act --------------------------
+    left_sides = tuple(definition.left_side for definition in presentation.definitions_in_display_order)
+
+    # --- assert -----------------------
+    assert left_sides == expected
+
+
 # ==================================================================================================
 #  Rendering
 # ==================================================================================================
@@ -187,12 +251,12 @@ def test_latex_with_symbols_and_with_values(line_cls):
 
     # --- assert -----------------------
     assert with_symbols == FormulaLatex(
-        definitions=((r"\tmp{u}", r"(1 - \prm{m}{\mu}) \x"),),
+        definitions=(DefinitionLatex(r"\tmp{u}", r"(1 - \prm{m}{\mu}) \x"),),
         expression=r"\tmp{u} - \c",
         interval=r"[-\prm{b}{b}, \prm{b}{b}]",
     )
     assert with_values == FormulaLatex(
-        definitions=((r"\tmp{u}", r"(1 - \prm{m}{(-1)}) \x"),),
+        definitions=(DefinitionLatex(r"\tmp{u}", r"(1 - \prm{m}{(-1)}) \x"),),
         expression=r"\tmp{u} - \c",
         interval=r"[-\prm{b}{2}, \prm{b}{2}]",
     )
@@ -211,12 +275,12 @@ def test_latex_with_values_needs_1_value_per_parameter(line_cls):
 @pytest.mark.parametrize(
     "param_values, expected",
     [
-        (None, r"\begin{aligned} \tmp{u} &= \prm{m}{m} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
-        ((0.5, 1.0), r"\begin{aligned} \tmp{u} &= \prm{m}{0.5} \x \\ f(\x, \c) &= \tmp{u} - \c \end{aligned}"),
+        (None, r"\begin{aligned} f(\x, \c) &= \tmp{u} - \c \\ \tmp{u} &= \prm{m}{m} \x \end{aligned}"),
+        ((0.5, 1.0), r"\begin{aligned} f(\x, \c) &= \tmp{u} - \c \\ \tmp{u} &= \prm{m}{0.5} \x \end{aligned}"),
     ],
 )
 def test_display_with_definitions(line_cls, param_values, expected):
-    """With definitions, the display aligns 1 line per definition and the line of ``f(x, c)`` at their ``=``."""
+    """With definitions, the display aligns the line of ``f(x, c)`` and then 1 line per definition at their ``=``."""
     # --- arrange ----------------------
     presentation = define_presentation(
         line_cls,
@@ -323,12 +387,41 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
 
     # --- assert -----------------------
     presentation = FormulaPresentationRegistry.presentation_of(line_cls())
-    assert presentation.shared_function_presentations == (halved, doubled)
+    assert presentation.shared_function_presentations == (doubled, halved)
     assert presentation.rendered_notes == (
         r"The slope is $\prm{m}{m}$, with no need for $\unused{\x}$.",
         r"Halved for $\x$.",
     )
     assert presentation.latex_with_symbols.expression == r"\prm{m}{m} \doubled{\tmp{u}} - \halved{\c}"
+
+
+def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls):
+    """The definitions hold those of the shared functions, in the order of first use from the expression on, between the
+    formula's own definitions and those that apply ``c``."""
+    # --- arrange ----------------------
+    halved, doubled = (
+        build_shared_function_presentation(command=rf"\{name}", definition=definition)
+        for name, definition in (("halved", "#1 / 2"), ("doubled", "2 #1"))
+    )
+    for shared_function in (halved, doubled):
+        SharedFunctionPresentationRegistry.register_presentation(shared_function)
+    presentation = define_presentation(
+        line_cls,
+        definitions=((r"\tmp{u}", r"\x - \c"), (r"\tmp{v}", r"\param{m} \halved{\tmp{u}}")),
+        expression=r"\doubled{\tmp{u}} + \tmp{v}",
+        interval=_LINE_INTERVAL,
+    )()
+
+    # --- act --------------------------
+    latex = presentation.latex_with_values((0.5, 1.0))
+
+    # --- assert -----------------------
+    assert latex.definitions == (
+        DefinitionLatex(r"\tmp{v}", r"\prm{m}{0.5} \halved{\tmp{u}}"),
+        DefinitionLatex(r"\doubled{\x}", r"2 \x", shared_function=doubled),
+        DefinitionLatex(r"\halved{\x}", r"\x / 2", shared_function=halved),
+        DefinitionLatex(r"\tmp{u}", r"\x - \c"),
+    )
 
 
 @pytest.mark.parametrize(
