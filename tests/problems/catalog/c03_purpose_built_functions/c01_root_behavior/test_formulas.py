@@ -49,8 +49,8 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
-    """At every candidate of 4 formulas with a power of the distance to their 1 root, the function is 0 at that
-    root, negative at the float just below it and positive at the float just above it, even where a power
+    """At every candidate of the formulas that raise the distance to their only root to a power, the function is 0
+    at that root, negative at the float just below it and positive at the float just above it, even where a power
     underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
@@ -82,7 +82,7 @@ def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(for
     ],
 )
 def test_split_growing_power_agrees_with_mpmath(param_values, c):
-    """The formula agrees with the power of the distance to the root that its docstring defines, computed by mpmath."""
+    """`SplitGrowingPower` agrees with an mpmath evaluation of the split power that its class docstring defines."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((3, 1, 4, 3)).build_candidate(param_values)
     w, d, rho = (mpmath.mpf(value) for value in param_values)
@@ -90,8 +90,8 @@ def test_split_growing_power_agrees_with_mpmath(param_values, c):
     def reference(x: mpmath.mpf) -> mpmath.mpf:
         """Return ``sign(u)*abs(u)^g`` plus the linear term, with the power ``g`` of the side on which x lies."""
         u = x - mpmath.mpf(c)
-        growth = w if u > 0 else rho * w
-        g = 1 + growth * mpmath.log(1 + d / abs(u))
+        growth_rate = w if u > 0 else rho * w
+        g = 1 + growth_rate * mpmath.log(1 + d / abs(u))
         return mpmath.sign(u) * abs(u) ** g + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * u
 
     # --- act / assert -----------------

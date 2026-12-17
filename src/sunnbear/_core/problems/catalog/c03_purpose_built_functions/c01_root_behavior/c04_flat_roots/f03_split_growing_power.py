@@ -1,4 +1,4 @@
-"""This formula is a power of ``u = x - c`` that keeps the sign of ``u`` and grows as x approaches the root."""
+"""This formula raises ``u = x - c`` to a power that grows as x approaches the root, and keeps the sign of ``u``."""
 
 import math
 
@@ -33,8 +33,9 @@ class SplitGrowingPower(Formula):
 
     - ``w`` is how fast the power grows right of the root;
     - ``d`` is the distance from the root within which the power grows;
-    - ``rho`` is the growth left of the root, as a share of ``w``. A value above 1 gives the mirror image, with x, f and
-      ``c`` negated, of a test problem with a value below 1, so the formula allows only ``rho <= 1``.
+    - ``rho`` is how fast the power grows left of the root, as a share of ``w``. A value above 1 gives the mirror image,
+      with x, f and ``c`` negated, of the test problem with ``1/rho`` in place of ``rho`` and ``rho*w`` in place of
+      ``w``, so the formula allows only ``rho <= 1``.
 
     ``c`` shifts x, so the root lies at ``x = c``.
 
@@ -66,8 +67,8 @@ class SplitGrowingPower(Formula):
         - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
           linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
         - The third recipe holds the hardest test problems: the closer to the root the power starts to grow, the harder
-          the test problem, down to a ``d`` of about 10^-8.
-        - ``rho`` starts above 0, because at 0 the function is a straight line left of the root, so that only 1 side of
+          the test problem, until ``d`` reaches about 10^-8. Below that, the test problems get easier again.
+        - ``rho`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side of
           the root is flat.
         """
         rho_axis = ParamAxis("rho", 0.1, 1.0, 0.1)

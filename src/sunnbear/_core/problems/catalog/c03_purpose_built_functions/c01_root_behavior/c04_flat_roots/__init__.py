@@ -4,7 +4,7 @@ Close to a flat root, the function is closer to 0 than any line through the root
 
 Each formula starts from a function that crosses 0 with a nonzero slope. It raises the absolute value of that function
 to a power, and keeps the function's sign. The larger the power is, the flatter the roots are. The power is a parameter
-``p`` in 2 of the formulas, and grows toward the root in `SplitGrowingPower`.
+``p`` in `SignedPowerTanh` and `SawtoothPower`, and grows toward the root in `SplitGrowingPower`.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
