@@ -4,7 +4,8 @@
 - the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the agreement of `SplitGrowingPower` and `SelfRootFunction` with mpmath on both sides of their roots;
-- the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
+- the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
+- the agreement of `SineWithXDependentPower` with mpmath around its lowest, middle and highest root;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
 """
@@ -179,9 +180,9 @@ def test_sawtooth_power_contains_the_published_sawtooth_cube():
 # ==================================================================================================
 #  Sines
 # ==================================================================================================
-@pytest.mark.parametrize("formula_number", [(3, 1, 2, 1), (3, 1, 2, 2)])
+@pytest.mark.parametrize("formula_number", [(3, 1, 2, 1), (3, 1, 2, 2), (3, 1, 2, 3)])
 def test_a_sine_formula_has_the_sign_of_its_sine(formula_number):
-    """At every candidate of the 2 sine formulas, and at 3 values of ``c`` up to ``pi/2`` from 0, the function has the
+    """At every candidate of the sine formulas, and at 3 values of ``c`` up to ``pi/2`` from 0, the function has the
     sign of ``g = sin(0.5*pi*n*x - c)`` at x-values across the interval, so it has the ``n`` roots of ``g``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -194,6 +195,41 @@ def test_a_sine_formula_has_the_sign_of_its_sine(formula_number):
             signs = [math.copysign(1.0, candidate.xc_fun(float(x), c)) for x in xs]
             expected_signs = [math.copysign(1.0, math.sin(0.5 * math.pi * n * float(x) - c)) for x in xs]
             assert signs == expected_signs, (candidate.id, c)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.4, -1.2])
+@pytest.mark.parametrize("which_root", ["lowest", "middle", "highest"])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((5.0, 3.0), id="few-roots"),
+        pytest.param((3.0, 5.0), id="highest-s-of-the-recipes"),
+        pytest.param((129.0, 1.0), id="many-roots"),
+        pytest.param((7.0, 1e-3), id="nearly-a-plain-sine"),
+    ],
+)
+def test_sine_with_x_dependent_power_agrees_with_mpmath(param_values, which_root, c):
+    """`SineWithXDependentPower` agrees with an mpmath evaluation of the formula in its class docstring, around the
+    lowest, the middle and the highest of its roots.
+
+    The reference computes the sine's argument in float64, as the formula does: next to a root at an x-value other than
+    0, rounding that argument changes ``g`` by far more than the tolerance of `assert_agrees_with_mpmath`.
+    """
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 2, 3)).build_candidate(param_values)
+    n, s = param_values
+    # the roots of g lie at x = (2*k + 2*c/pi)/n, for k from -(n - 1)/2 to (n - 1)/2 at every c between -pi/2 and pi/2
+    k = {"lowest": -(n - 1.0) / 2.0, "middle": 0.0, "highest": (n - 1.0) / 2.0}[which_root]
+    root = (2.0 * k + 2.0 * c / math.pi) / n
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return the signed power of ``g`` with the power ``exp(s*x)``, plus the linear term."""
+        g = mpmath.sin(mpmath.mpf(0.5 * math.pi * n * float(x) - c))
+        power = mpmath.exp(mpmath.mpf(s) * x)
+        return mpmath.sign(g) * abs(g) ** power + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * g
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
 
 
 # ==================================================================================================

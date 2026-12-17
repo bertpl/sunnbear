@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Define the signed power and the split power as 0 at `x = 0`
 - Show a formula's definitions after `f(x, c)`, in the order in which they are used, with those of its shared functions, and with those that apply `c` last
 - Change the items of `FormulaLatex.definitions` from pairs of texts to `DefinitionLatex` objects
+- Rename the category "Many asymmetric roots" to "Many non-simple roots"
 
 ### Deprecated
 
