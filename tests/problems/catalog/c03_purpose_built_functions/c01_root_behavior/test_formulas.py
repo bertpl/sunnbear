@@ -106,7 +106,7 @@ def test_split_growing_power_agrees_with_mpmath(param_values, c):
     "param_values",
     [
         pytest.param((0.04, 0.0, 1.0), id="root-at-the-jump"),
-        pytest.param((1.0, 0.0, 1.0), id="root-at-the-jump-with-clip-and-underflow"),
+        pytest.param((1.0, 0.0, 1.0), id="root-at-the-jump-with-limit-and-underflow"),
         pytest.param((1.0, 1.0, 1e-10), id="nearly-linear"),
         pytest.param((0.1, 1.0, 0.5), id="smooth-without-the-jump"),
         pytest.param((1.0, 1.0, 2.0), id="smooth-with-the-jump-in-the-interval"),
@@ -114,7 +114,7 @@ def test_split_growing_power_agrees_with_mpmath(param_values, c):
     ],
 )
 def test_self_root_function_agrees_with_mpmath(param_values, c):
-    """`SelfRootFunction` agrees with an mpmath evaluation of the 2 signed powers that its class docstring defines."""
+    """`SelfRootFunction` agrees with an mpmath evaluation of the formula in its class docstring."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((3, 1, 3, 2)).build_candidate(param_values)
     p, z0, b = param_values
@@ -122,10 +122,13 @@ def test_self_root_function_agrees_with_mpmath(param_values, c):
 
     def signed_power(z: mpmath.mpf, power: mpmath.mpf) -> mpmath.mpf:
         """Return ``sign(z)*abs(z)^power``, which is 0 at ``z = 0``."""
-        return mpmath.sign(z) * abs(z) ** power if z != 0 else mpmath.mpf(0)
+        if z != 0:
+            return mpmath.sign(z) * abs(z) ** power
+        else:
+            return mpmath.mpf(0)
 
     def g(z: mpmath.mpf) -> mpmath.mpf:
-        """Return the signed power of ``z`` whose power is the signed power of ``z`` with the power ``-p``, clipped."""
+        """Return the signed power of ``z`` with the power ``signed_power(z, -p)``, limited to at least -10^10."""
         return max(signed_power(z, signed_power(z, -mpmath.mpf(p))), mpmath.mpf(-(10**10)))
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:

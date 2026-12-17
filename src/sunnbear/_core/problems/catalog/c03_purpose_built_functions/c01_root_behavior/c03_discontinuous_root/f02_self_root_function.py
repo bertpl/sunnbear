@@ -1,4 +1,7 @@
-"""This formula is built on ``x^(1/x)``, extended to a negative x; its root is the jump at 0 or the point (1, 1)."""
+"""This formula is built on ``x^(1/x)``, extended to a negative x.
+
+Its root lies at the jump of that function at 0, or at its point (1, 1).
+"""
 
 import math
 
@@ -14,12 +17,15 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, tiny_linear_term
 
-# The lowest value of ``g``, which falls to minus infinity left of 0. From -10 to -10^30 the limit hardly changes the
-# difficulty of a test problem. Far beyond that, Ridders' method fails in float64, because ``g`` is tiny right of 0 and
-# the method divides by 0 once 2 values lie more than about 308 orders of magnitude apart.
+# `SelfRootFunction` limits its signed power ``g``, which falls to minus infinity left of 0, to at least this value.
+#
+# Any limit from -10 to -10^30 hardly changes the difficulty of a test problem. Far beyond that, Ridders' method fails
+# in float64, because ``g`` is tiny right of 0 and the method divides by 0 once 2 values lie more than about 308 orders
+# of magnitude apart.
 _LOWEST_G = -1e10
-# At ``z0 = 1``, f is about ``ln(z)*z^(-p)`` far right of the root. With ``p`` and ``b`` at most at these values, that
-# is above 10^-230 on the interval at every ``c`` that keeps the root inside it.
+# At ``z0 = 1``, `SelfRootFunction` is about ``ln(z)*z^(-p)`` far right of the root, with ``z = 1 + u``. With ``p`` and
+# ``b`` no larger than these values, f stays above 10^-230 at the interval's upper bound at every ``c`` that keeps the
+# root inside the interval, so f does not underflow there.
 _HIGHEST_P = 100.0
 _HIGHEST_B = 100.0
 
@@ -44,7 +50,7 @@ class SelfRootFunction(Formula):
       - at ``z0 = 1``, f is smooth at its root, with slope 1, and nearly a line on a narrow interval;
     - ``b``, half the width of the interval.
 
-    f has 1 root. At ``z0 = 1`` that also holds where the interval contains the jump of g, because g is below 1
+    f has 1 root. At ``z0 = 1``, f has 1 root also when the interval contains the jump of g, because g is below 1
     everywhere left of ``z = 1`` and above 1 everywhere right of it.
 
     ``c`` shifts x by ``b`` per unit of ``c``, so the root lies at ``x = b*c``.
@@ -62,7 +68,8 @@ class SelfRootFunction(Formula):
         """Evaluate ``g(z0 + u) - g(z0)`` plus the linear term, without cancellation next to the root.
 
         ``g(z0)`` is ``z0``, because g is 0 at 0 and 1 at 1. The exponent ``abs(z)^(-p)`` is computed as ``exp(-p*v)``
-        with ``v = ln(abs(z))``, where limiting ``-p*v`` to 700 keeps it finite: g is 0 or `_LOWEST_G` there anyway.
+        with ``v = ln(abs(z))``. Limiting ``-p*v`` to 700 keeps the exponent finite; where the limit applies, g is 0 or
+        `_LOWEST_G` anyway.
         """
         u = x - b * c
         z = z0 + u
@@ -90,10 +97,10 @@ class SelfRootFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 with the root at the jump of g, and 1 with the root at its point (1, 1).
 
-        - The first recipe sweeps only ``p``, in small steps. The hardest test problems lie near ``p = 0.04``.
-        - The second recipe starts at about the narrowest interval at which candidate validation does not reject the
-          function as linear. On a narrow interval f is nearly ``u - p*u^2``, so ``p`` and ``b`` have a similar effect
-          there, and the recipe takes a spread subset of their pairs.
+        - The first recipe sweeps only ``p``, in small steps, because the hardest test problems lie near ``p = 0.04``.
+        - In the second recipe, the smallest ``b`` gives about the narrowest interval at which candidate validation does
+          not reject the function as linear. On a narrow interval f is nearly ``u - p*u^2``, so ``p`` and ``b`` have a
+          similar effect there, and the recipe takes a spread subset of their pairs.
         """
         return (
             ParamProductGrid(
@@ -127,7 +134,7 @@ class SelfRootFunction(Formula):
         return 0.0 < p <= _HIGHEST_P and z0 in (0.0, 1.0) and 0.0 < b <= _HIGHEST_B
 
     test_cases = (
-        # p = 1, z0 = 0: (1/2)^2 right of the jump, and -(1/2)^(-2) left of it
+        # at p = 1 and z0 = 0, f is (1/2)^2 right of the jump and -(1/2)^(-2) left of it
         FormulaTestCase.value(params={"p": 1.0, "z0": 0.0, "b": 1.0}, x=0.5, c=0.0, expected=0.25, rtol=1e-14),
         FormulaTestCase.value(params={"p": 1.0, "z0": 0.0, "b": 1.0}, x=-0.5, c=0.0, expected=-4.0, rtol=1e-14),
         FormulaTestCase.value(params={"p": 1.0, "z0": 0.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -141,7 +148,7 @@ class SelfRootFunction(Formula):
             rtol=1e-12,
             atol=0.0,
         ),
-        # p = 1, z0 = 1: g(2) - 1, g(0) - 1, g(-1) - 1 and g(-2) - 1
+        # at p = 1 and z0 = 1, f is g(2) - 1, g(0) - 1, g(-1) - 1 and g(-2) - 1 at x = 1, -1, -2 and -3
         FormulaTestCase.value(
             params={"p": 1.0, "z0": 1.0, "b": 4.0}, x=1.0, c=0.0, expected=math.sqrt(2.0) - 1.0, rtol=1e-14
         ),
@@ -171,7 +178,8 @@ class SelfRootFunctionPresentation(FormulaPresentation, formula=SelfRootFunction
         ParamPresentation(
             "p",
             latex_symbol="p",
-            meaning=r"The power inside the exponent $\fn{h}(\x)$, which sets how fast that exponent grows toward 0.",
+            meaning=r"The power inside the exponent $\fn{h}(\x)$, which sets how fast that exponent grows as $\x$ "
+            "approaches 0.",
         ),
         ParamPresentation("z0", latex_symbol="z_0", meaning=r"The argument of $\fn{g}$ at the root."),
         ParamPresentation("b", latex_symbol="b", meaning="Half the width of the interval."),
