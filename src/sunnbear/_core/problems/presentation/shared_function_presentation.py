@@ -77,15 +77,22 @@ class SharedFunctionPresentation:
             )
 
     @property
-    def display(self) -> str:
-        """Return the equation that defines the function, in LaTeX, with each argument's symbol.
+    def definition_left_side(self) -> str:
+        """Return the left side of the function's definition, in LaTeX: its command with each argument's symbol.
 
-        The left side is the function's command, so the left side shows the function's notation once a
-        consumer defines the KaTeX macro.
+        The left side shows the function's notation once a consumer defines the KaTeX macro.
         """
-        left_side = self.command + "".join(f"{{{symbol}}}" for symbol in self.argument_symbols)
-        right_side = self._ARGUMENT.sub(lambda match: self.argument_symbols[int(match[1]) - 1], self.definition)
-        return f"{left_side} = {right_side}"
+        return self.command + "".join(f"{{{symbol}}}" for symbol in self.argument_symbols)
+
+    @property
+    def definition_right_side(self) -> str:
+        """Return the right side of the function's definition, in LaTeX: its value with each argument's symbol."""
+        return self._ARGUMENT.sub(lambda match: self.argument_symbols[int(match[1]) - 1], self.definition)
+
+    @property
+    def display(self) -> str:
+        """Return the equation that defines the function, in LaTeX, with each argument's symbol."""
+        return f"{self.definition_left_side} = {self.definition_right_side}"
 
     def validate_argument_count(self, n_arguments: int, *, text: str, owner_name: str) -> None:
         """Check that a text gives the command as many arguments in braces as the function has.

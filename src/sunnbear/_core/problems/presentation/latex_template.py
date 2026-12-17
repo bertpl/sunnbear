@@ -38,12 +38,15 @@ class LatexTemplate:
     _PLACEHOLDER: ClassVar[re.Pattern[str]] = re.compile(r"\\param\{([A-Za-z_][A-Za-z0-9_]*)\}")
     # _MARKER_ARGUMENT is a marker's argument in braces, which may hold 1 level of braces.
     _MARKER_ARGUMENT: ClassVar[str] = r"\{((?:[^{}]|\{[^{}]*\})+)\}"
-    _TEMPORARY_VARIABLE: ClassVar[re.Pattern[str]] = re.compile(r"\\tmp" + _MARKER_ARGUMENT)
-    _INTERMEDIATE_FUNCTION: ClassVar[re.Pattern[str]] = re.compile(r"\\fn" + _MARKER_ARGUMENT)
+    _TEMPORARY_VARIABLE_OR_FUNCTION: ClassVar[re.Pattern[str]] = re.compile(r"\\(tmp|fn)" + _MARKER_ARGUMENT)
     # _ARGUMENT_PATTERN_BY_COMMAND holds, for each command with an argument, the pattern of the command with a
     # well-formed argument.
     _ARGUMENT_PATTERN_BY_COMMAND: ClassVar[Mapping[str, re.Pattern[str]]] = MappingProxyType(
-        {"param": _PLACEHOLDER, "tmp": _TEMPORARY_VARIABLE, "fn": _INTERMEDIATE_FUNCTION}
+        {
+            "param": _PLACEHOLDER,
+            "tmp": _TEMPORARY_VARIABLE_OR_FUNCTION,
+            "fn": _TEMPORARY_VARIABLE_OR_FUNCTION,
+        }
     )
     # _COMMAND_WITH_ARGUMENT matches each command of _ARGUMENT_PATTERN_BY_COMMAND, whatever argument follows it, so that
     # __post_init__ finds a malformed one; a longer command such as ``\fnsymbol`` does not match.
@@ -90,15 +93,17 @@ class LatexTemplate:
     def temporary_variables_and_functions(self) -> tuple[tuple[str, str], ...]:
         r"""Return the text's temporary variables and intermediate functions, as pairs of marker and name.
 
-        Each pair appears once, in the order of its first use, temporary variables first. The marker keeps a temporary
-        variable ``\tmp{g}`` apart from an intermediate function ``\fn{g}``.
+        Each pair appears once, in the order of its first use from left to right, whatever its marker. The marker keeps
+        a temporary variable ``\tmp{g}`` apart from an intermediate function ``\fn{g}``.
         """
         return tuple(
-            dict.fromkeys(
-                [("tmp", match[1]) for match in self._TEMPORARY_VARIABLE.finditer(self.text)]
-                + [("fn", match[1]) for match in self._INTERMEDIATE_FUNCTION.finditer(self.text)]
-            )
+            dict.fromkeys((match[1], match[2]) for match in self._TEMPORARY_VARIABLE_OR_FUNCTION.finditer(self.text))
         )
+
+    @property
+    def has_c_marker(self) -> bool:
+        r"""Return whether the text itself contains the marker ``\c``, not whether a name in it depends on ``c``."""
+        return any(command == r"\c" for command, _ in self.commands_with_argument_counts)
 
     @property
     def commands_with_argument_counts(self) -> tuple[tuple[str, int], ...]:

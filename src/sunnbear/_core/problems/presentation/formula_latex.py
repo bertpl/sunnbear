@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .definition_latex import DefinitionLatex
+
 
 # ==================================================================================================
 #  FormulaLatex
@@ -15,27 +17,29 @@ class FormulaLatex:
     sunnbear's LaTeX notation, which the package's docstring describes.
 
     Attributes:
-        definitions: The temporary variables and intermediate functions that the expression uses, in order, each as
-            a pair of its left side and its right side.
+        definitions: The definitions that the expression uses, those of shared functions included, in the order in
+            which a reader sees them after the expression. `FormulaPresentation.definitions_in_display_order` describes
+            that order.
         expression: The right side of ``f(\x, \c) = …``.
         interval: The interval that `Formula.interval_bounds` returns, in LaTeX, such as ``[-2, 2]``.
     """
 
-    definitions: tuple[tuple[str, str], ...]
+    definitions: tuple[DefinitionLatex, ...]
     expression: str
     interval: str
 
     @property
     def display(self) -> str:
-        r"""Return the definitions and ``f(\x, \c) = `` plus the expression as 1 LaTeX display.
+        r"""Return ``f(\x, \c) = `` plus the expression, then the definitions, as 1 LaTeX display.
 
-        With definitions, the display is an ``aligned`` environment of 1 line per definition, then the line of
-        ``f(\x, \c)``, aligned at their ``=``; without, it is the 1 line ``f(\x, \c) = …``.
+        With definitions, the display is an ``aligned`` environment: first the line of ``f(\x, \c)``, then 1 line per
+        definition, all aligned at their ``=``; without, it is the 1 line ``f(\x, \c) = …``.
         """
-        lines = (*self.definitions, (r"f(\x, \c)", self.expression))
-        if len(lines) > 1:
-            body = r" \\ ".join(f"{left} &= {right}" for left, right in lines)
-            return rf"\begin{{aligned}} {body} \end{{aligned}}"
+        if len(self.definitions) > 0:
+            lines = (
+                rf"f(\x, \c) &= {self.expression}",
+                *(f"{definition.left_side} &= {definition.right_side}" for definition in self.definitions),
+            )
+            return rf"\begin{{aligned}} {r' \\ '.join(lines)} \end{{aligned}}"
         else:
-            left, right = lines[0]
-            return f"{left} = {right}"
+            return rf"f(\x, \c) = {self.expression}"

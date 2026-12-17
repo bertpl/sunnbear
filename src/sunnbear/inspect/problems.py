@@ -29,6 +29,7 @@ every shipped formula has one. A `CandidateTestProblem` has no c-range, so it ha
 The other names are the types of the inspections' results:
 
 - `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
+- `DefinitionLatex` holds 1 definition of a `FormulaLatex`, and names the shared function that it defines, if any;
 - `ParamDescription` holds what a reader sees of 1 parameter;
 - `SharedFunctionPresentation` holds what a reader sees of 1 shared function;
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
@@ -61,6 +62,7 @@ from sunnbear._core.inspection import (
 )
 from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
+    DefinitionLatex,
     FormulaLatex,
     ParamDescription,
     SharedFunctionPresentation,
@@ -68,6 +70,7 @@ from sunnbear._core.problems.presentation import (
 
 __all__ = [
     "CurveShiftsPerUnitOfC",
+    "DefinitionLatex",
     "FiniteFunctionCurvePiece",
     "FormulaInspection",
     "FormulaLatex",

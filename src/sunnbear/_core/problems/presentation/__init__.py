@@ -25,8 +25,14 @@ checks it, and lists the parameters, temporary variables and intermediate functi
 - **with values** (`FormulaPresentation.latex_with_values`): each placeholder becomes a test problem's value, spelled
   as the test problem's id spells it, with ``\cdot`` before a value that follows a number.
 
-`FormulaLatex.display` joins the definitions and ``f(\x, \c) = `` plus the expression into 1 aligned display, in either
-form. `FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
+A `FormulaLatex` holds the formula's definitions as `DefinitionLatex` instances, in the order in which a reader sees
+them (`FormulaPresentation.definitions_in_display_order`). They include the definitions of the shared functions, which
+are functions that several formulas use.
+
+`FormulaLatex.display` joins the line ``f(\x, \c) = …`` of the expression and the lines of the definitions into 1
+aligned display, in either form.
+
+`FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
 
 A text is 1 of 2 kinds:
 
@@ -63,6 +69,7 @@ The macro of a shared function's command is the `katex_macro` of its declaration
 no markers fails on ``\x``, which every formula's expression uses.
 """
 
+from .definition_latex import DefinitionLatex
 from .effect_of_c import (
     CurveShiftsPerUnitOfC,
     EffectOfC,
