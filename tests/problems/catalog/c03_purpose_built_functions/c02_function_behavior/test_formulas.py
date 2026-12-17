@@ -13,13 +13,13 @@
 """
 
 import math
-from collections.abc import Callable
 
 import mpmath
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
+from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
@@ -32,21 +32,6 @@ _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas(
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
-
-
-def _assert_agrees_with_mpmath(
-    candidate: CandidateTestProblem, *, c: float, root: float, reference: Callable[[mpmath.mpf], mpmath.mpf]
-) -> None:
-    """Assert that the candidate's function at `c` is within 1e-12 of `reference`, relatively, at the bounds, halfway to
-    the root, and at ``10^-9`` of the interval's width on each side of the root."""
-    a, b = candidate.a, candidate.b
-    distance = 1e-9 * (b - a)
-    for x in (a, 0.5 * (a + root), root - distance, root + distance, 0.5 * (root + b), b):
-        # Next to the double exponential's root at -600, both of its terms exp(exp(.)) differ from 1 by less than
-        # 10^-250, so their difference needs far more than 250 digits.
-        with mpmath.workdps(600):
-            expected = float(reference(mpmath.mpf(x)))
-        assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
@@ -90,7 +75,7 @@ def test_double_exponential_agrees_with_mpmath(param_values, c):
         return mpmath.exp(mpmath.exp(x - mpmath.mpf(shift))) - mpmath.exp(mpmath.exp(mpmath.mpf(r)))
 
     # --- act / assert -----------------
-    _assert_agrees_with_mpmath(candidate, c=c, root=r + shift, reference=reference)
+    assert_agrees_with_mpmath(candidate, c=c, root=r + shift, reference=reference)
 
 
 @pytest.mark.parametrize("fraction_of_distance_to_nearer_bound", [0.0, 0.25, -0.25])
@@ -121,7 +106,7 @@ def test_signed_power_exponential_agrees_with_mpmath(param_values, fraction_of_d
         return mpmath.exp(mpmath.sign(z) * abs(z) ** mpmath.mpf(p)) - mpmath.exp(mpmath.mpf(z0) ** mpmath.mpf(p))
 
     # --- act / assert -----------------
-    _assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
 
 
 @pytest.mark.parametrize("fraction_of_distance_to_nearer_bound", [0.0, 0.25, -0.25])
@@ -153,7 +138,7 @@ def test_self_power_function_agrees_with_mpmath(param_values, fraction_of_distan
         return y**y - 1
 
     # --- act / assert -----------------
-    _assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
 
 
 def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
