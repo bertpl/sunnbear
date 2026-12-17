@@ -15,6 +15,7 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 2, id="sawtooth_power"),
+    pytest.param((3, 1, 4, 3), 150 + 300 + 150 - 3, id="split_growing_power"),
     pytest.param((3, 2, 1, 1), 111 + 101 + 101 + 100 + 160 + 24 + 24 - 4, id="double_exponential"),
     # the subtracted 4 and 6 are the tuples with the invalid p = 1 in 2 recipes
     pytest.param((3, 2, 1, 2), 120 + 80 + (200 - 4) + 80 + (200 - 6) - 3, id="signed_power_exponential"),

@@ -1,9 +1,10 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
-- the linear term that keeps `SplitPowerLinear`, `SplitPowerSerpentine` and `SignedPowerTanh` nonzero next to their
-  roots;
+- the linear term that keeps `SplitPowerLinear`, `SplitPowerSerpentine`, `SignedPowerTanh` and `SplitGrowingPower`
+  nonzero next to their roots;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
+- the agreement of `SplitGrowingPower` with mpmath on both sides of its root;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
@@ -11,10 +12,13 @@
 
 import math
 
+import mpmath
 import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
+from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 
 # ==================================================================================================
@@ -40,12 +44,13 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
         pytest.param((3, 1, 1, 2), lambda c, q_pos: c / (2.0 + q_pos), id="split_power_linear"),
         pytest.param((3, 1, 1, 3), lambda c, q_pos: c, id="split_power_serpentine"),
         pytest.param((3, 1, 4, 1), lambda c, p: c, id="signed_power_tanh"),
+        pytest.param((3, 1, 4, 3), lambda c, w: c, id="split_growing_power"),
     ],
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
-    """At every candidate of `SplitPowerLinear`, `SplitPowerSerpentine` and `SignedPowerTanh`, the function is 0 at
-    its root, negative at the float just below it and positive at the float just above it, even where a power
+    """At every candidate of 4 formulas with a power of the distance to their 1 root, the function is 0 at that
+    root, negative at the float just below it and positive at the float just above it, even where a power
     underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
@@ -60,6 +65,37 @@ def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(for
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
+
+
+# ==================================================================================================
+#  Split growing power
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((1e-10, 1.0, 0.1), id="nearly-linear"),
+        pytest.param((0.1, 1.0, 0.5), id="growth-from-the-bounds"),
+        pytest.param((1.0, 1e-4, 0.2), id="growth-close-to-the-root"),
+        pytest.param((2.0, 1e-8, 1.0), id="equal-sides"),
+        pytest.param((10.0, 1.0, 0.1), id="underflow-next-to-the-root"),
+    ],
+)
+def test_split_growing_power_agrees_with_mpmath(param_values, c):
+    """The formula agrees with the power of the distance to the root that its docstring defines, computed by mpmath."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 4, 3)).build_candidate(param_values)
+    w, d, rho = (mpmath.mpf(value) for value in param_values)
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``sign(u)*abs(u)^g`` plus the linear term, with the power ``g`` of the side on which x lies."""
+        u = x - mpmath.mpf(c)
+        growth = w if u > 0 else rho * w
+        g = 1 + growth * mpmath.log(1 + d / abs(u))
+        return mpmath.sign(u) * abs(u) ** g + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * u
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
 # ==================================================================================================
