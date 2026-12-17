@@ -5,7 +5,7 @@
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the agreement of `SplitGrowingPower` and `SelfRootFunction` with mpmath on both sides of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
-- the agreement of `SineWithXDependentPower` with mpmath around its lowest, middle and highest root;
+- the agreement of `XDependentSignedPowerSine` with mpmath around its lowest, middle and highest root;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
 """
@@ -208,8 +208,8 @@ def test_a_sine_formula_has_the_sign_of_its_sine(formula_number):
         pytest.param((7.0, 1e-3), id="nearly-a-plain-sine"),
     ],
 )
-def test_sine_with_x_dependent_power_agrees_with_mpmath(param_values, which_root, c):
-    """`SineWithXDependentPower` agrees with an mpmath evaluation of the formula in its class docstring, around the
+def test_x_dependent_signed_power_sine_agrees_with_mpmath(param_values, which_root, c):
+    """`XDependentSignedPowerSine` agrees with an mpmath evaluation of the formula in its class docstring, around the
     lowest, the middle and the highest of its roots.
 
     The reference computes the sine's argument in float64, as the formula does: next to a root at an x-value other than

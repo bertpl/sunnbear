@@ -3,7 +3,7 @@
 A root is simple when the function crosses 0 there with the same finite slope, other than 0, on both sides.
 
 At the roots of these formulas the function does not: each root is flat, steep or different on its 2 sides. The only
-exception is a root of `SineWithXDependentPower` at ``x = 0``, where its sine is raised to the power 1.
+exception is a root where a formula raises its sine to a power that depends on x, and that power is 1.
 
 The formulas of this category have many roots, which sets it apart from the neighboring categories, whose formulas are
 mostly built around a single root.
@@ -17,19 +17,19 @@ The formulas build on ``g = sin(0.5*pi*n*x - c)`` on ``[-1, 1]``, with an odd ``
 These formulas fix the interval and let ``n`` set the frequency, whereas `Sine` sweeps its interval. Both forms give
 the same test problems, and the integer ``n`` equals the number of roots.
 
-`SineWithXDependentPower` raises ``g`` to a power that grows with x, so its roots go from steep to flat along the
+`XDependentSignedPowerSine` raises ``g`` to a power that grows with x, so its roots go from steep to flat along the
 interval.
 
 In `SplitSlopeSine` and `SplitPowerSine`, ``g`` alternates between rising and falling roots, so the larger slope or
 power lies right of the rising roots and left of the falling ones.
 
-Putting the larger slope or power left of the rising
-roots and right of the falling ones gives the mirror image, with x, f and ``c`` negated, so the formulas leave it out.
+Putting the larger slope or power left of the rising roots and right of the falling ones gives the mirror image, with
+x, f and ``c`` negated, so the formulas leave it out.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_split_slope_sine, f02_split_power_sine, f03_sine_with_x_dependent_power
+from . import f01_split_slope_sine, f02_split_power_sine, f03_x_dependent_signed_power_sine
 
 
 class ManyNonSimpleRoots(FormulaCategory):
