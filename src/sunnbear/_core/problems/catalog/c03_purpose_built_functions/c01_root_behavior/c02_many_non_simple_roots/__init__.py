@@ -18,7 +18,9 @@ These formulas fix the interval and let ``n`` set the frequency, whereas `Sine` 
 the same test problems, and the integer ``n`` equals the number of roots.
 
 `XDependentSignedPowerSine` raises ``g`` to a power that grows with x, so its roots go from steep to flat along the
-interval. `XDependentSplitPowerSine` raises the negative half-waves of ``g`` to that power and the positive ones to its
+interval.
+
+`XDependentSplitPowerSine` raises the negative half-waves of ``g`` to that power and the positive ones to its
 reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
 
 In `SplitSlopeSine` and `SplitPowerSine`, ``g`` alternates between rising and falling roots, so the larger slope or

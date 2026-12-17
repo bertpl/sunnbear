@@ -232,7 +232,8 @@ def test_an_x_dependent_power_sine_agrees_with_mpmath(formula_number, compute_po
     root = (2.0 * k + 2.0 * c / math.pi) / n
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:
-        """Return ``sign(g)*abs(g)^power`` plus the linear term, with the formula's power at x and ``g``."""
+        """Return ``sign(g)*abs(g)^power`` plus the linear term, where ``power`` is the formula's power at ``x`` for
+        this ``g``."""
         g = mpmath.sin(mpmath.mpf(0.5 * math.pi * n * float(x) - c))
         power = compute_power(g, mpmath.exp(mpmath.mpf(s) * x))
         return mpmath.sign(g) * abs(g) ** power + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * g

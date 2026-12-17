@@ -16,9 +16,9 @@ from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
 
 from .helpers import is_valid_root_count
 
-# At the upper bound and ``n`` = 3, 7, 11, …, ``g`` is negative and ``abs(f)`` is ``cos(c)^exp(s)``, which falls quickly
-# as ``abs(c)`` grows when ``exp(s)`` is large, so the c-range narrows as ``s`` grows; the limit on ``s`` keeps that
-# range wide enough to sample ``c``.
+# At the upper bound and ``n`` = 3, 7, 11, …, ``g`` is negative and ``abs(f)`` is ``cos(c)^exp(s)``. When
+# ``exp(s)`` is large, that value falls quickly as ``abs(c)`` grows, so the c-range narrows as ``s`` grows. The limit
+# on ``s`` keeps that range wide enough to sample ``c``.
 _HIGHEST_S = 10.0
 
 
@@ -26,21 +26,20 @@ class XDependentSplitPowerSine(Formula):
     """`XDependentSplitPowerSine` is the `split_power` of ``g`` with the powers ``h(x)`` and ``1/h(x)``, on ``[-1, 1]``.
 
     ``g`` is ``sin(0.5*pi*n*x - c)`` and ``h(x)`` is ``exp(s*x)``. Where ``g`` is negative, the power is ``h(x)``; where
-    ``g`` is positive, it is ``1/h(x)``. A tiny linear term is added, as the paragraph on ``TINY_LINEAR_TERM_SLOPE``
-    explains.
+    ``g`` is positive, it is ``1/h(x)``.
 
     ``h(x)`` runs from ``exp(-s)`` at the lower bound, through 1 at ``x = 0``, to ``exp(s)`` at the upper bound. So each
     root has a steep side and a flat side:
 
     - left of ``x = 0``, the side where ``g`` is negative is steep, and the side where ``g`` is positive is flat;
-    - right of ``x = 0``, the 2 sides are the other way round;
+    - right of ``x = 0``, the 2 sides are the other way around;
     - a root at ``x = 0`` is simple, because both powers are 1 there.
 
     ``n`` is the number of roots in the interval, an odd whole number of at least 3. ``s`` sets how fast the powers
     change along the interval, any value above 0 and at most `_HIGHEST_S`.
 
-    The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to the flat side of a
-    root, where a large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
+    The function adds the linear term ``TINY_LINEAR_TERM_SLOPE*g``, which keeps it from being exactly 0 next to the flat
+    side of a root, where a large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
 
     ``c`` is the phase of the sine, and the powers do not depend on ``c``, so ``c`` moves the roots, but not the powers
     at each x-value.
@@ -65,11 +64,12 @@ class XDependentSplitPowerSine(Formula):
         """Return the recipes of few roots, of many roots, and of powers that are nearly 1 everywhere.
 
         - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ in difficulty:
-          the first give harder test problems, as a presentation note explains.
-        - ``n`` stops at about 1000, as in `XDependentSignedPowerSine`.
-        - ``s`` goes up to `_HIGHEST_S`: at ``n`` = 5, 9, 13, …, ``g`` is positive at the upper bound and takes the
-          power ``exp(-s)``, so the c-range stays wide, and the test problems at a large ``s`` lie farthest from the
-          rest of the catalog.
+          the first give harder test problems, as the presentation's note on bisection explains.
+        - ``n`` stops at about 1000, the limit of `XDependentSignedPowerSine`, so that the 2 formulas cover the same
+          root counts.
+        - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the
+          catalog. At ``n`` = 5, 9, 13, …, the c-range stays wide even there: ``g`` is positive at the upper bound and
+          takes the power ``exp(-s)``.
         """
         few_roots_n_axis = ParamAxis("n", 3.0, 31.0, 2.0)
         return (
@@ -157,14 +157,14 @@ class XDependentSplitPowerSinePresentation(FormulaPresentation, formula=XDepende
         r"The power $\fn{h}(\x)$ runs from $e^{-\param{s}}$ at the lower bound, through 1 at $\x = 0$, to "
         r"$e^{\param{s}}$ at the upper bound. Left of $\x = 0$, the side of a root where $\tmp{g}$ is negative is "
         r"steep, and the side where $\tmp{g}$ is positive is flat. Right of $\x = 0$, the 2 sides are the other way "
-        "round.",
+        "around.",
         r"The test problems at $\param{n}$ = 3, 7, 11, … are harder than at $\param{n}$ = 5, 9, 13, ….",
-        r"At $\param{n}$ = 3, 7, 11, …, the signs of $f$ at the bounds mean that, at every $\c \ne 0$, bisection ends "
-        "at a root an odd number of roots away from the middle one. So bisection never ends at the middle root, where "
-        "both powers are about 1 and the root is like that of a plain sine.",
+        r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
+        "the interval that does not hold the middle root. So bisection never ends at the middle root, where both "
+        "powers are about 1 and the root is like that of a plain sine.",
         r"Next to the flat side of a root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
-        r"A negative $\param{s}$ would exchange the powers of the negative and the positive half-waves, and gives test "
+        r"A negative $\param{s}$ would exchange the powers of the negative and the positive half-waves and give test "
         r"problems of about the same difficulty, so $\param{s}$ is positive.",
     )
     param_conditions = (

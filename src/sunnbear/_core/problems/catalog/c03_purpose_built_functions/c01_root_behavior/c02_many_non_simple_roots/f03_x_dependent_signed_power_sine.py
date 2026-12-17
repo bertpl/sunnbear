@@ -145,9 +145,9 @@ class XDependentSignedPowerSinePresentation(FormulaPresentation, formula=XDepend
         r"$e^{\param{s}}$ at the upper bound. A root where the power is below 1 is steep, and a root where it is above "
         "1 is flat.",
         r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, ….",
-        r"At $\param{n}$ = 3, 7, 11, …, the signs of $f$ at the bounds mean that, at every $\c \ne 0$, bisection ends "
-        "at a root an odd number of roots away from the middle one. So bisection never ends at the middle root, where "
-        "the power is about 1 and the root is like that of a plain sine.",
+        r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
+        "the interval that does not hold the middle root. So bisection never ends at the middle root, where the power "
+        "is about 1 and the root is like that of a plain sine.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would give the mirror image, with $\x$, $f$ and $\c$ negated, so $\param{s}$ is "
