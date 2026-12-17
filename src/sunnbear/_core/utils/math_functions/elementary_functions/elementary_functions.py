@@ -21,23 +21,31 @@ def sign(value: float) -> float:
 
 @numba.njit
 def signed_power(x: float, p: float) -> float:
-    """Return ``sign(x)*abs(x)^p``: a power that keeps the sign of `x`, also for a `p` that is not an integer."""
-    return math.copysign(abs(x) ** p, x)
+    """Return ``sign(x)*abs(x)^p``, a power that keeps the sign of `x`, also for a `p` that is not an integer.
+
+    Return 0 at ``x = 0`` for every `p`, also where ``0^p`` is 1 or infinite.
+    """
+    if x == 0.0:
+        return 0.0
+    else:
+        return math.copysign(abs(x) ** p, x)
 
 
 @numba.njit
 def split_power(x: float, p_neg: float, p_pos: float) -> float:
-    """Return ``x^p_pos`` for a positive `x` and ``-abs(x)^p_neg`` otherwise."""
+    """Return ``x^p_pos`` for a positive `x`, ``-abs(x)^p_neg`` for a negative `x`, and 0 at ``x = 0``."""
     if x > 0.0:
         return x**p_pos
+    elif x == 0.0:
+        return 0.0
     else:
         return -((-x) ** p_neg)
 
 
 @numba.njit
 def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
-    """Return ``slope_pos*x`` for a positive `x` and ``slope_neg*x`` otherwise: a line that bends at 0."""
-    if x > 0.0:
+    """Return ``slope_pos*x`` for ``x >= 0`` and ``slope_neg*x`` otherwise: a line that bends at 0."""
+    if x >= 0.0:
         return slope_pos * x
     else:
         return slope_neg * x

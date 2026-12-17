@@ -9,7 +9,9 @@ SIGNED_POWER_PRESENTATION = SharedFunctionPresentation(
     command=r"\signedpower",
     argument_symbols=(r"\x", "p"),
     katex_macro=r"{#1}^{\langle \pm\:\to\, #2 \rangle}",
-    definition=r"\operatorname{sgn}(#1) \, |#1|^{#2}",
+    definition=(
+        r"\begin{cases} 0 & \text{if } #1 = 0 \\ \operatorname{sgn}(#1) \, |#1|^{#2} & \text{otherwise} \end{cases}"
+    ),
     summary=r"A function that raises $\x$ to the power $p$ in a sign-preserving way.",
     note=r"$\signedpower{\x}{p}$ raises $\x$ to the power $p$ in a sign-preserving way.",
 )
