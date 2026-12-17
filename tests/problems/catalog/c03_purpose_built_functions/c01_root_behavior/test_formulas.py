@@ -85,12 +85,12 @@ def test_split_growing_power_agrees_with_mpmath(param_values, c):
     """`SplitGrowingPower` agrees with an mpmath evaluation of the split power that its class docstring defines."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((3, 1, 4, 3)).build_candidate(param_values)
-    w, d, rho = (mpmath.mpf(value) for value in param_values)
+    w, d, alpha = (mpmath.mpf(value) for value in param_values)
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:
         """Return ``sign(u)*abs(u)^g`` plus the linear term, with the power ``g`` of the side on which x lies."""
         u = x - mpmath.mpf(c)
-        growth_rate = w if u > 0 else rho * w
+        growth_rate = w if u > 0 else alpha * w
         g = 1 + growth_rate * mpmath.log(1 + d / abs(u))
         return mpmath.sign(u) * abs(u) ** g + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * u
 
