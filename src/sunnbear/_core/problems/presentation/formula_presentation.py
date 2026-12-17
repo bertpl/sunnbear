@@ -202,28 +202,31 @@ class FormulaPresentation:
     def definitions_in_display_order(self) -> tuple[DefinitionLatex, ...]:
         r"""Return the definitions that the formula's math uses in the order in which a reader sees them, unrendered.
 
-        A reader sees the expression first, then the definitions, in 3 groups:
+        A reader sees the expression first, then the definitions, in 3 groups. A definition applies ``c`` when its right
+        side contains ``\c`` itself, such as ``\tmp{u} = \x - \c``; one that only uses such a name does not:
 
         1. the formula's definitions that do not apply ``c``;
         2. the definitions of the shared functions (`shared_function_presentations`);
-        3. the formula's definitions that apply ``c``, which are those whose right side contains ``\c``, such as
-           ``\tmp{u} = \x - \c``.
+        3. the formula's definitions that apply ``c``.
 
         Within a group, the order is breadth-first: the names that the expression uses come first, from left to right,
-        then the names that their definitions use, and so on. So a definition comes after the first line that uses it.
-        A definition that only other texts use, such as a note, comes last in its group.
+        then the names that their definitions use, and so on. So a definition comes after the first line that uses it,
+        unless only lines of a later group use it. A definition that only other texts use, such as a note, comes last in
+        its group.
         """
-        definitions = self._own_definitions_in_display_order()
+        own_definitions = self._own_definitions_in_display_order()
         shared_function_definitions = (
             DefinitionLatex(
-                presentation.definition_left_side, presentation.definition_right_side, shared_function=presentation
+                presentation.definition_left_side,
+                presentation.definition_right_side,
+                shared_function_presentation=presentation,
             )
             for presentation in self.shared_function_presentations
         )
         return (
-            *(DefinitionLatex(left, right) for left, right in definitions if not LatexTemplate(right).uses_c),
+            *(DefinitionLatex(left, right) for left, right in own_definitions if not LatexTemplate(right).has_c_marker),
             *shared_function_definitions,
-            *(DefinitionLatex(left, right) for left, right in definitions if LatexTemplate(right).uses_c),
+            *(DefinitionLatex(left, right) for left, right in own_definitions if LatexTemplate(right).has_c_marker),
         )
 
     @property
@@ -312,7 +315,9 @@ class FormulaPresentation:
         """Return the formula's math with each of its texts rendered by `render`."""
         return FormulaLatex(
             definitions=tuple(
-                DefinitionLatex(render(definition.left_side), render(definition.right_side), definition.shared_function)
+                DefinitionLatex(
+                    render(definition.left_side), render(definition.right_side), definition.shared_function_presentation
+                )
                 for definition in self.definitions_in_display_order
             ),
             expression=render(self.expression),
@@ -344,11 +349,12 @@ class FormulaPresentation:
                 for used_name in LatexTemplate(right_side).temporary_variables_and_functions
                 if used_name not in names
             ]
-        # what is left is used by other texts alone; in reverse, a definition comes after those that use it
+        # the names not listed yet are used only by texts outside the math, such as notes; in the reverse order of
+        # `definitions`, each comes after the definitions that use it
         names += [name for name in reversed(definitions_by_name) if name not in names]
         definitions = [definitions_by_name[name] for name in names]
         # the sort is stable, so each group keeps the breadth-first order
-        return tuple(sorted(definitions, key=lambda definition: LatexTemplate(definition[1]).uses_c))
+        return tuple(sorted(definitions, key=lambda definition: LatexTemplate(definition[1]).has_c_marker))
 
     @classmethod
     def _validate_required_declarations(cls) -> None:

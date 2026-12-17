@@ -93,17 +93,16 @@ class LatexTemplate:
     def temporary_variables_and_functions(self) -> tuple[tuple[str, str], ...]:
         r"""Return the text's temporary variables and intermediate functions, as pairs of marker and name.
 
-        Each pair appears once, in the order of its first use from left to right, with the 2 markers mixed. The order in
-        which a reader sees a formula's definitions depends on it. The marker keeps a temporary variable ``\tmp{g}``
-        apart from an intermediate function ``\fn{g}``.
+        Each pair appears once, in the order of its first use from left to right, whatever its marker. The marker keeps
+        a temporary variable ``\tmp{g}`` apart from an intermediate function ``\fn{g}``.
         """
         return tuple(
             dict.fromkeys((match[1], match[2]) for match in self._TEMPORARY_VARIABLE_OR_FUNCTION.finditer(self.text))
         )
 
     @property
-    def uses_c(self) -> bool:
-        r"""Return whether the text itself uses the marker ``\c``, not whether a name in the text depends on ``c``."""
+    def has_c_marker(self) -> bool:
+        r"""Return whether the text itself contains the marker ``\c``, not whether a name in it depends on ``c``."""
         return any(command == r"\c" for command, _ in self.commands_with_argument_counts)
 
     @property

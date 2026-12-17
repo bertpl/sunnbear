@@ -16,8 +16,7 @@ a reader, such as a website, needs a formula's presentation.
 The notation is described in the docstring of the implementation package, `sunnbear._core.problems.presentation`.
 
 A consumer reads a formula's presentation through `FormulaInspection`. The module `sunnbear.inspect.problems` exports
-that class, and also re-exports the types of a presentation's rendered results: `FormulaLatex`, `DefinitionLatex` and
-`ParamDescription`.
+that class, and also re-exports the types of a presentation's rendered results, such as `FormulaLatex`.
 """
 
 from sunnbear._core.problems.presentation import (

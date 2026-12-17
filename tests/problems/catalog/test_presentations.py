@@ -197,7 +197,9 @@ def test_definitions_come_after_a_line_that_uses_them():
     for formula in _SHIPPED_FORMULAS:
         presentation = presentation_of_shipped_formula(formula)
         definitions = [
-            definition for definition in presentation.definitions_in_display_order if definition.shared_function is None
+            definition
+            for definition in presentation.definitions_in_display_order
+            if definition.shared_function_presentation is None
         ]
         names = [LatexTemplate(definition.left_side).temporary_variables_and_functions[0] for definition in definitions]
         lines = [presentation.expression, *(definition.right_side for definition in definitions)]

@@ -25,10 +25,12 @@ checks it, and lists the parameters, temporary variables and intermediate functi
 - **with values** (`FormulaPresentation.latex_with_values`): each placeholder becomes a test problem's value, spelled
   as the test problem's id spells it, with ``\cdot`` before a value that follows a number.
 
-A `FormulaLatex` holds each definition that the expression uses as a `DefinitionLatex`, in the order in which a reader
-sees them, with the definitions of the shared functions among them (`FormulaPresentation.definitions_in_display_order`).
-`FormulaLatex.display` joins ``f(\x, \c) = `` plus the expression and the definitions into 1 aligned display, in either
-form. `FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
+A `FormulaLatex` holds the formula's definitions as `DefinitionLatex` instances, in the order in which a reader sees
+them (`FormulaPresentation.definitions_in_display_order`). They include the definitions of the shared functions, which
+are functions that several formulas use. `FormulaLatex.display` joins ``f(\x, \c) = `` plus the expression and the
+definitions into 1 aligned display, in either form.
+
+`FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
 
 A text is 1 of 2 kinds:
 

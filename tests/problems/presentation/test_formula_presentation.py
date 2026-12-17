@@ -396,8 +396,8 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
 
 
 def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls):
-    """The definitions hold those of the shared functions, in the order of first use from the expression on, between the
-    formula's own definitions and those that apply ``c``."""
+    """The definitions of the shared functions come in the order of their first use, after the formula's definitions
+    that do not apply ``c`` and before those that apply ``c``."""
     # --- arrange ----------------------
     halved, doubled = (
         build_shared_function_presentation(command=rf"\{name}", definition=definition)
@@ -418,8 +418,8 @@ def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls
     # --- assert -----------------------
     assert latex.definitions == (
         DefinitionLatex(r"\tmp{v}", r"\prm{m}{0.5} \halved{\tmp{u}}"),
-        DefinitionLatex(r"\doubled{\x}", r"2 \x", shared_function=doubled),
-        DefinitionLatex(r"\halved{\x}", r"\x / 2", shared_function=halved),
+        DefinitionLatex(r"\doubled{\x}", r"2 \x", shared_function_presentation=doubled),
+        DefinitionLatex(r"\halved{\x}", r"\x / 2", shared_function_presentation=halved),
         DefinitionLatex(r"\tmp{u}", r"\x - \c"),
     )
 

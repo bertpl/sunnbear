@@ -58,9 +58,9 @@ def test_longer_command_is_not_a_marker():
         (r"a \\c", False),  # the line break ``\\`` stands before a plain c
     ],
 )
-def test_uses_c_finds_the_marker_of_c(text, expected):
-    r"""`uses_c` is true exactly for a text with the marker ``\c``."""
-    assert LatexTemplate(text).uses_c is expected
+def test_has_c_marker_finds_the_marker_of_c(text, expected):
+    r"""`has_c_marker` is true exactly for a text with the marker ``\c``."""
+    assert LatexTemplate(text).has_c_marker is expected
 
 
 @pytest.mark.parametrize(
