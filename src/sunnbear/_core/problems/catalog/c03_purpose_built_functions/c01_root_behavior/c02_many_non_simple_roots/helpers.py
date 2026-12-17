@@ -1,4 +1,4 @@
-"""This module holds the condition on ``n`` that the formulas of many asymmetric roots share."""
+"""This module holds the condition on ``n`` that the sine formulas of many non-simple roots share."""
 
 
 def is_valid_root_count(n: float) -> bool:
