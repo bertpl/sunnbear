@@ -21,7 +21,7 @@ def sign(value: float) -> float:
 
 @numba.njit
 def signed_power(x: float, p: float) -> float:
-    """Return ``sign(x)*abs(x)^p``, a power that keeps the sign of `x`, and 0 at ``x = 0`` for every `p`."""
+    """Return ``sign(x)*abs(x)^p``, a power that keeps the sign of `x`; return 0 at ``x = 0`` for every `p`."""
     if x == 0.0:
         return 0.0
     else:
