@@ -3,7 +3,8 @@
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
-- the agreement of `SplitGrowingPower` and `SelfRootFunction` with mpmath on both sides of their roots;
+- the agreement of `SplitGrowingPower`, `SelfRootFunction` and `XDependentSplitPowerLinear` with mpmath on both sides
+  of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
 - the agreement of `XDependentSignedPowerSine` and `XDependentSplitPowerSine` with mpmath around their lowest, middle
   and highest root;
@@ -44,6 +45,7 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
     [
         pytest.param((3, 1, 1, 2), lambda c, q_pos, q_neg: c / (2.0 + q_pos), id="split_power_linear"),
         pytest.param((3, 1, 1, 3), lambda c, *_: c, id="split_power_serpentine"),
+        pytest.param((3, 1, 1, 4), lambda c, *_: c, id="x_dependent_split_power_linear"),
         pytest.param((3, 1, 3, 2), lambda c, p, z0, b: b * c, id="self_root_function"),
         pytest.param((3, 1, 4, 1), lambda c, *_: c, id="signed_power_tanh"),
         pytest.param((3, 1, 4, 3), lambda c, *_: c, id="split_growing_power"),
@@ -67,6 +69,27 @@ def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(for
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
+
+
+# ==================================================================================================
+#  X-dependent split power - linear
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.5, -0.9])
+@pytest.mark.parametrize("s", [1e-3, 0.3, 3.0, 10.0])
+def test_x_dependent_split_power_linear_agrees_with_mpmath(s, c):
+    """`XDependentSplitPowerLinear` agrees with an mpmath evaluation of the formula in its class docstring."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 1, 4)).build_candidate((s,))
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return the split power of ``u`` with the powers ``h(x)`` below the root and ``1/h(x)`` above it."""
+        u = x - mpmath.mpf(c)
+        h = mpmath.exp(mpmath.mpf(s) * x)
+        power = h if u < 0 else 1 / h
+        return mpmath.sign(u) * abs(u) ** power + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * u
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
 # ==================================================================================================
