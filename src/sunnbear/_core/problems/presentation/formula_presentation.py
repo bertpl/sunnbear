@@ -1,6 +1,7 @@
 """`FormulaPresentation` declares what a reader sees of a formula; the package's docstring describes its notation."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import ClassVar
 
 from sunnbear._core.problems.core import Formula, ParamNotation
@@ -202,26 +203,28 @@ class FormulaPresentation:
     def definitions_in_display_order(self) -> tuple[DefinitionLatex, ...]:
         r"""Return the definitions that the formula's math uses in the order in which a reader sees them, unrendered.
 
-        A reader sees the expression first, then the definitions, in 3 groups. A definition applies ``c`` when its right
-        side contains ``\c`` itself, such as ``\tmp{u} = \x - \c``; one that only uses such a name does not:
+        A reader sees the expression first, then the definitions. A definition applies ``c`` when its right side
+        contains ``\c`` itself, such as ``\tmp{u} = \x - \c``. A definition that only uses a name defined with ``\c``,
+        such as ``\tmp{v} = \tmp{u}^2``, does not apply ``c``. The definitions come in 3 groups:
 
         1. the formula's definitions that do not apply ``c``;
         2. the definitions of the shared functions (`shared_function_presentations`);
         3. the formula's definitions that apply ``c``.
 
         Within a group, the order is breadth-first: the names that the expression uses come first, from left to right,
-        then the names that their definitions use, and so on. So a definition comes after the first line that uses it,
-        unless only lines of a later group use it. A definition that only other texts use, such as a note, comes last in
-        its group.
+        then the names that their definitions use, and so on.
+
+        So a definition comes after the first line that uses it, unless only lines of a later group use it. A definition
+        that only other texts use, such as a note, comes last in its group.
         """
         own_definitions = self._own_definitions_in_display_order()
         shared_function_definitions = (
             DefinitionLatex(
-                presentation.definition_left_side,
-                presentation.definition_right_side,
-                shared_function_presentation=presentation,
+                shared_function_presentation.definition_left_side,
+                shared_function_presentation.definition_right_side,
+                shared_function_presentation=shared_function_presentation,
             )
-            for presentation in self.shared_function_presentations
+            for shared_function_presentation in self.shared_function_presentations
         )
         return (
             *(DefinitionLatex(left, right) for left, right in own_definitions if not LatexTemplate(right).has_c_marker),
@@ -272,9 +275,9 @@ class FormulaPresentation:
     def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
         """Return the presentations of the shared functions that the formula's math uses, in the order of first use.
 
-        The math is the expression, the definitions in the order in which a reader sees them, and the interval. A shared
-        function whose command appears only in a text for a reader does not count, because such a text may say that the
-        formula does not use that function.
+        The math is the expression, the formula's own definitions in the order in which a reader sees them, and the
+        interval. A shared function whose command appears only in a text for a reader does not count, because such a
+        text may say that the formula does not use that function.
         """
         presentations_by_command = {
             command: SharedFunctionPresentationRegistry.presentation_of(command)
@@ -315,9 +318,7 @@ class FormulaPresentation:
         """Return the formula's math with each of its texts rendered by `render`."""
         return FormulaLatex(
             definitions=tuple(
-                DefinitionLatex(
-                    render(definition.left_side), render(definition.right_side), definition.shared_function_presentation
-                )
+                replace(definition, left_side=render(definition.left_side), right_side=render(definition.right_side))
                 for definition in self.definitions_in_display_order
             ),
             expression=render(self.expression),
@@ -328,7 +329,7 @@ class FormulaPresentation:
     def _math_texts(cls) -> tuple[str, ...]:
         """Return the presentation's LaTeX math in the order in which a reader sees it.
 
-        The texts are the expression, each side of each of the formula's own definitions, and the interval.
+        Their order sets the order of `shared_function_presentations`.
         """
         sides = (side for definition in cls._own_definitions_in_display_order() for side in definition)
         return (cls.expression, *sides, cls.interval)
@@ -349,8 +350,8 @@ class FormulaPresentation:
                 for used_name in LatexTemplate(right_side).temporary_variables_and_functions
                 if used_name not in names
             ]
-        # the names not listed yet are used only by texts outside the math, such as notes; in the reverse order of
-        # `definitions`, each comes after the definitions that use it
+        # the names not listed yet are used only by texts outside the math, such as notes; `definitions` lists each
+        # name before the definitions that use it, so the reverse order lists it after them
         names += [name for name in reversed(definitions_by_name) if name not in names]
         definitions = [definitions_by_name[name] for name in names]
         # the sort is stable, so each group keeps the breadth-first order

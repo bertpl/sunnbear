@@ -189,8 +189,8 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
 def test_definitions_come_after_a_line_that_uses_them():
     """Where a reader sees a formula's math, each definition comes after the expression or a definition that uses it.
 
-    The test skips a definition that neither the expression nor another definition uses, because only a text such as a
-    note uses it.
+    The test skips the definitions of the shared functions, which form a group of their own, and a definition that
+    neither the expression nor another definition uses, because only a text such as a note uses it.
     """
     # --- act --------------------------
     failing = []

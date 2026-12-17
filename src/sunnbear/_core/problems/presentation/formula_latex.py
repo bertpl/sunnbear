@@ -32,8 +32,8 @@ class FormulaLatex:
     def display(self) -> str:
         r"""Return ``f(\x, \c) = `` plus the expression, then the definitions, as 1 LaTeX display.
 
-        With definitions, the display is an ``aligned`` environment of the line of ``f(\x, \c)``, then 1 line per
-        definition, aligned at their ``=``; without, it is the 1 line ``f(\x, \c) = …``.
+        With definitions, the display is an ``aligned`` environment: first the line of ``f(\x, \c)``, then 1 line per
+        definition, all aligned at their ``=``; without, it is the 1 line ``f(\x, \c) = …``.
         """
         if len(self.definitions) > 0:
             lines = (

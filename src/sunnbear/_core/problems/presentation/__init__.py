@@ -27,8 +27,10 @@ checks it, and lists the parameters, temporary variables and intermediate functi
 
 A `FormulaLatex` holds the formula's definitions as `DefinitionLatex` instances, in the order in which a reader sees
 them (`FormulaPresentation.definitions_in_display_order`). They include the definitions of the shared functions, which
-are functions that several formulas use. `FormulaLatex.display` joins ``f(\x, \c) = `` plus the expression and the
-definitions into 1 aligned display, in either form.
+are functions that several formulas use.
+
+`FormulaLatex.display` joins the line ``f(\x, \c) = …`` of the expression and the lines of the definitions into 1
+aligned display, in either form.
 
 `FormulaPresentation.param_descriptions` gives each parameter as a `ParamDescription`, with its meaning rendered.
 
