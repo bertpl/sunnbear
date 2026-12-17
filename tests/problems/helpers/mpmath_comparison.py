@@ -11,8 +11,8 @@ from sunnbear._core.problems.core import CandidateTestProblem
 def assert_agrees_with_mpmath(
     candidate: CandidateTestProblem, *, c: float, root: float, reference: Callable[[mpmath.mpf], mpmath.mpf]
 ) -> None:
-    """Assert that the candidate's function at `c` is within 1e-12 of `reference`, relatively, at the bounds, halfway to
-    the root, and at ``10^-9`` of the interval's width on each side of the root."""
+    """Assert that the candidate's function at `c` agrees with `reference` within a relative tolerance of 1e-12 at the
+    bounds, halfway to the root, and at ``10^-9`` of the interval's width on each side of the root."""
     a, b = candidate.a, candidate.b
     distance = 1e-9 * (b - a)
     for x in (a, 0.5 * (a + root), root - distance, root + distance, 0.5 * (root + b), b):

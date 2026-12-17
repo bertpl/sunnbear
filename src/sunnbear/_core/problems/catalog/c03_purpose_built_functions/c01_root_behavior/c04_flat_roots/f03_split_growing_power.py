@@ -13,7 +13,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
 
-# With `w` and `d` at most at these values, ``abs(f)`` stays below 10^13 on the interval, where ``abs(u)`` is below 2.
+# With `w` and `d` at most at these values, ``abs(f)`` stays below 10^13 on the interval, because ``abs(u)`` is below 2
+# there.
 _HIGHEST_W = 100.0
 _HIGHEST_D = 1.0
 
@@ -49,7 +50,7 @@ class SplitGrowingPower(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, d: float, alpha: float) -> float:
-        """Evaluate the split power of ``x - c`` plus the linear term, and 0 at the root, where ``v`` is undefined."""
+        """Evaluate the split power of ``x - c`` plus the linear term, or 0 at the root, where ``v`` is undefined."""
         u = x - c
         if u == 0.0:
             return 0.0

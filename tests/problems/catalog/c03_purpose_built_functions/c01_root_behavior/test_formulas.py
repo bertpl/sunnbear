@@ -1,8 +1,7 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
 - the ratio of the 2 slopes of `SplitSlopeLinear`;
-- the linear term that keeps `SplitPowerLinear`, `SplitPowerSerpentine`, `SignedPowerTanh` and `SplitGrowingPower`
-  nonzero next to their roots;
+- the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the agreement of `SplitGrowingPower` with mpmath on both sides of its root;
 - the sign of the 2 sine formulas, which is the sign of their sine, so that they have its roots;
@@ -49,9 +48,9 @@ def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
 )
 @pytest.mark.parametrize("c", [0.3, -0.7])
 def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
-    """At every candidate of the formulas that raise the distance to their only root to a power, the function is 0
-    at that root, negative at the float just below it and positive at the float just above it, even where a power
-    underflows to 0.
+    """At every candidate of the listed formulas, each of which has 1 root and raises a function to a power, the
+    function is 0 at that root, negative at the float just below it and positive at the float just above it, even where
+    a power underflows to 0.
 
     Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
     linear term underflows too.
