@@ -5,7 +5,7 @@
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the agreement of `SplitGrowingPower` and `SelfRootFunction` with mpmath on both sides of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
-- the agreement of `SineWithXDependentPower` with mpmath at a steep, the middle and a flat root;
+- the agreement of `SineWithXDependentPower` with mpmath around its lowest, middle and highest root;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
 """
@@ -218,7 +218,7 @@ def test_sine_with_x_dependent_power_agrees_with_mpmath(param_values, which_root
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((3, 1, 2, 3)).build_candidate(param_values)
     n, s = param_values
-    # the roots of g lie at x = (2*k + 2*c/pi)/n, for k from -(n - 1)/2 to (n - 1)/2 at c = 0
+    # the roots of g lie at x = (2*k + 2*c/pi)/n, for k from -(n - 1)/2 to (n - 1)/2 at every c between -pi/2 and pi/2
     k = {"lowest": -(n - 1.0) / 2.0, "middle": 0.0, "highest": (n - 1.0) / 2.0}[which_root]
     root = (2.0 * k + 2.0 * c / math.pi) / n
 

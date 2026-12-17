@@ -143,10 +143,10 @@ class SineWithXDependentPowerPresentation(FormulaPresentation, formula=SineWithX
         r"The power $\fn{h}(\x)$ runs from $e^{-\param{s}}$ at the lower bound, through 1 at $\x = 0$, to "
         r"$e^{\param{s}}$ at the upper bound. A root where the power is below 1 is steep, and a root where it is above "
         "1 is flat.",
-        r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, …. At the "
-        r"first values, the signs of $f$ at the bounds make bisection, at every $\c \ne 0$, end at a root an odd "
-        "number of roots away from the middle one. So bisection never ends at the middle root, where the power is "
-        "about 1 and the root is like that of a plain sine.",
+        r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, ….",
+        r"At $\param{n}$ = 3, 7, 11, …, the signs of $f$ at the bounds mean that, at every $\c \ne 0$, bisection ends "
+        "at a root an odd number of roots away from the middle one. So bisection never ends at the middle root, where "
+        "the power is about 1 and the root is like that of a plain sine.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would give the mirror image, with $\x$, $f$ and $\c$ negated, so $\param{s}$ is "
