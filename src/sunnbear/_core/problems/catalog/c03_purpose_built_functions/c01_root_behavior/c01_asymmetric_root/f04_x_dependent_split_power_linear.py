@@ -18,10 +18,10 @@ _HIGHEST_S = 100.0
 
 
 class XDependentSplitPowerLinear(Formula):
-    """`XDependentSplitPowerLinear` is the `split_power` of ``u`` with the powers ``h(x)`` and ``1/h(x)``.
+    """`XDependentSplitPowerLinear` is the `split_power` of ``u = x - c`` with powers ``exp(s*x)`` and ``exp(-s*x)``.
 
-    ``u`` is ``x - c`` and ``h(x)`` is ``exp(s*x)``, on ``[-1, 1]``. Below the root, where ``u`` is negative, the power
-    is ``h(x)``; above it, the power is ``1/h(x)``.
+    The interval is ``[-1, 1]``. With ``h(x) = exp(s*x)``, the power below the root, where ``u`` is negative, is
+    ``h(x)``; above it, the power is ``1/h(x)``.
 
     The root lies at ``x = c``, where the 2 powers are ``exp(s*c)`` below the root and ``exp(-s*c)`` above it. So ``c``
     sets how far the 2 sides of the root differ:
@@ -56,10 +56,11 @@ class XDependentSplitPowerLinear(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of a strong change of the powers, and of powers that are nearly 1 everywhere.
+        """Return 2 recipes: 1 where the powers change strongly along the interval, and 1 where they stay nearly 1.
 
-        Their ``s`` values are those of the recipes of `XDependentSplitPowerSine`. The recipes stop at ``s = 10``, below
-        `_HIGHEST_S`, because the test problems are hardest at ``s`` of about 3 and get easier above it.
+        Their ``s`` values are those of the recipes of `XDependentSplitPowerSine`, so that the 2 formulas cover the same
+        rates of change of the powers. The recipes stop at ``s = 10``, below `_HIGHEST_S`, because the test problems are
+        hardest at ``s`` of about 3 and get easier above it.
         """
         return (
             ParamProductGrid(
@@ -122,9 +123,9 @@ class XDependentSplitPowerLinearPresentation(FormulaPresentation, formula=XDepen
         r"the other way around. At $\c = 0$, the root is simple.",
         r"Next to the flat side of the root, a large power of $|\tmp{u}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{u}}$ alone there.",
-        r"A negative $\param{s}$ would give powers above 1 at the bounds, where $|\tmp{u}|$ can be below 1, so $|f|$ "
-        r"at a bound would fall quickly as $|\c|$ grows and the range of $\c$ would narrow. So $\param{s}$ is "
-        "positive.",
+        r"For a negative $\param{s}$, the power at each bound would be above 1. Where $|\tmp{u}|$ at a bound is below "
+        r"1, $|f|$ there would then shrink quickly as the root approaches that bound, and the calibrated range of $\c$ "
+        r"would narrow. So $\param{s}$ is positive.",
     )
     param_conditions = (r"$0 < \param{s} \le 100$, so that $f$ stays far from overflow and underflow",)
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the powers in place.")

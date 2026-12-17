@@ -1,7 +1,9 @@
 """This category holds functions with 1 root whose 2 sides differ, in slope or in power.
 
-In every formula except `XDependentSplitPowerLinear`, ``c`` shifts x, and the parameters set how far the 2 sides of the
-root differ. `XDependentSplitPowerLinear` raises the line ``x - c`` to one power below its root and to another above it.
+In every formula, ``c`` shifts x. In every formula except `XDependentSplitPowerLinear`, only the parameters set how far
+the 2 sides of the root differ.
+
+`XDependentSplitPowerLinear` raises the line ``x - c`` to one power below its root and to another above it.
 The 2 powers change along the interval, each the reciprocal of the other, so ``c``, which moves the root, also sets how
 far the 2 sides of the root differ.
 
