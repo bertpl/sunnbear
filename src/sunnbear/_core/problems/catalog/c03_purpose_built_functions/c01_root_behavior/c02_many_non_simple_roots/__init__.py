@@ -3,7 +3,8 @@
 A root is simple when the function crosses 0 there with the same finite slope, other than 0, on both sides.
 
 At the roots of these formulas the function does not: each root is flat, steep or different on its 2 sides. The only
-exception is a root where a formula raises its sine to a power that depends on x, and that power is 1.
+exception is a root at ``x = 0`` of a formula that raises its sine to powers that depend on x, because those powers are
+1 there.
 
 The formulas of this category have many roots, which sets it apart from the neighboring categories, whose formulas are
 mostly built around a single root.
@@ -20,8 +21,8 @@ the same test problems, and the integer ``n`` equals the number of roots.
 `XDependentSignedPowerSine` raises ``g`` to a power that grows with x, so its roots go from steep to flat along the
 interval.
 
-`XDependentSplitPowerSine` raises the negative half-waves of ``g`` to that power and the positive ones to its
-reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
+`XDependentSplitPowerSine` raises the negative half-waves of ``g`` to a power that grows with x and the positive ones
+to its reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
 
 In `SplitSlopeSine` and `SplitPowerSine`, ``g`` alternates between rising and falling roots, so the larger slope or
 power lies right of the rising roots and left of the falling ones.
@@ -49,6 +50,6 @@ class ManyNonSimpleRoots(FormulaCategory):
         "Sines with several roots in the interval, nearly all of them flat, steep or different on their 2 sides. Some "
         "formulas scale up the positive half-waves, or raise them to a different power from the negative ones. "
         "Another formula raises the whole sine to a power that grows along the interval, so that its roots go from "
-        "steep to flat. A last one raises its 2 kinds of half-wave to that power and to its reciprocal, so that each "
-        "root has a steep side and a flat side."
+        "steep to flat. A last one raises its negative half-waves to that power and its positive ones to the "
+        "reciprocal, so that each root has a steep side and a flat side."
     )

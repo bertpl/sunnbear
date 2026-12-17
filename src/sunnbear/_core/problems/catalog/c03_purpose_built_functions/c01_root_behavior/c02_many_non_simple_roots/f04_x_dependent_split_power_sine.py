@@ -51,7 +51,7 @@ class XDependentSplitPowerSine(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
-        """Evaluate the split power of ``g`` with the powers ``exp(s*x)`` and ``exp(-s*x)``, plus the tiny term."""
+        """Evaluate the split power of ``g`` with the powers ``h(x)`` and ``1/h(x)``, plus the tiny linear term."""
         g = math.sin(0.5 * math.pi * n * x - c)
         h = math.exp(s * x)
         return split_power(g, p_neg=h, p_pos=1.0 / h) + tiny_linear_term(g)
@@ -65,8 +65,8 @@ class XDependentSplitPowerSine(Formula):
 
         - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ in difficulty:
           the first give harder test problems, as the presentation's note on bisection explains.
-        - ``n`` stops at about 1000, the limit of `XDependentSignedPowerSine`, so that the 2 formulas cover the same
-          root counts.
+        - ``n`` stops at about 1000, as in the recipes of `XDependentSignedPowerSine`, so that the 2 formulas cover
+          the same root counts.
         - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the
           catalog. At ``n`` = 5, 9, 13, …, the c-range stays wide even there: ``g`` is positive at the upper bound and
           takes the power ``exp(-s)``.
@@ -155,9 +155,9 @@ class XDependentSplitPowerSinePresentation(FormulaPresentation, formula=XDepende
     )
     notes = (
         r"The power $\fn{h}(\x)$ runs from $e^{-\param{s}}$ at the lower bound, through 1 at $\x = 0$, to "
-        r"$e^{\param{s}}$ at the upper bound. Left of $\x = 0$, the side of a root where $\tmp{g}$ is negative is "
-        r"steep, and the side where $\tmp{g}$ is positive is flat. Right of $\x = 0$, the 2 sides are the other way "
-        "around.",
+        r"$e^{\param{s}}$ at the upper bound.",
+        r"Left of $\x = 0$, the side of a root where $\tmp{g}$ is negative is steep, and the side where $\tmp{g}$ is "
+        r"positive is flat. Right of $\x = 0$, the 2 sides are the other way around.",
         r"The test problems at $\param{n}$ = 3, 7, 11, … are harder than at $\param{n}$ = 5, 9, 13, ….",
         r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
         "the interval that does not hold the middle root. So bisection never ends at the middle root, where both "
