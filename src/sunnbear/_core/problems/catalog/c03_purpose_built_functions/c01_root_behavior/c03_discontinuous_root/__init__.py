@@ -18,8 +18,7 @@ class DiscontinuousRoot(FormulaCategory):
     number = (3, 1, 3)
     name = "Discontinuous root"
     description = (
-        "Functions built around a sign change at a jump. One is a line that jumps up where it crosses 0, by anything "
-        "from nearly 0 to far more than the line's rise over the interval. Another falls to a large negative value "
-        "left of its jump and is extremely flat right of it; some of its test problems have their root at a smooth "
-        "point instead."
+        "Functions built around a sign change at a jump. One is a line that jumps up where it crosses 0, by up to far "
+        "more than the line's rise over the interval. Another falls to a large negative value left of its jump and is "
+        "extremely flat right of it; some of its test problems have their root at a smooth point instead."
     )
