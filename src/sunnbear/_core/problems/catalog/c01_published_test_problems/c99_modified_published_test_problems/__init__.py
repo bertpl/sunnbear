@@ -35,7 +35,7 @@ class ModifiedPublishedTestProblems(FormulaCategory):
     problem satisfies the conditions, or only the tuples that need the modification; a formula that holds only some
     tuples names them in its docstring.
 
-    A formula of this subcategory declares 1 of the effects of ``c`` of `PublishedTestProblems.effect_of_c_types`, which
+    A formula of this subcategory declares 1 of the effects of ``c`` in `PublishedTestProblems.effect_of_c_types`, which
     the class docstring of `PublishedTestProblems` describes, and its docstring states the effect. A shift along x
     multiplies ``c`` by ``c_scale``, the power of 10 nearest the width of the formula's own interval on a log scale.
 

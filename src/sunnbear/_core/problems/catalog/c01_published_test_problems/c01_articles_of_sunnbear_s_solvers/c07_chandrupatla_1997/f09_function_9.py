@@ -95,9 +95,9 @@ class Chandrupatla1997Function9Presentation(FormulaPresentation, formula=Chandru
     )
     notes = (
         (
-            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
-            "never reaches 0: the interval spans orders of magnitude next to the pole at 0, and a "
-            "shift along x would move the lower bound across it."
+            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
+            "A shift along x would move the lower bound across the pole at 0, because the interval spans orders of "
+            "magnitude next to it."
         ),
     )
     effect_of_c = ScalesX()

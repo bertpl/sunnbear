@@ -19,10 +19,12 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
     write the same function as `sin(1/(x + 1))` for `x > -1` and `-1` elsewhere. At `x = -1`, where the printed product
     holds `sin(1/0)`, they return `-1`, and so does the formula, which evaluates `sin(1/(x + 1))` only for `x > -1`.
 
-    The formula subtracts ``c`` from the argument of its sine, as category 1 allows where a shift along x fails c-range
-    calibration: the roots accumulate at the interval's lower bound, ``x = -1``, so a shift by a negative ``c`` puts
-    that bound on the oscillation, where the sign of ``f(a)`` flips ever faster as ``c`` approaches 0. The phase moves
-    every root, and the roots still accumulate at ``x = -1``.
+    The formula subtracts ``c`` from the argument of its sine. The phase moves every root, and the roots still
+    accumulate at ``x = -1``.
+
+    c-range calibration rejects a shift along x: the roots accumulate at the interval's lower bound, ``x = -1``, so a
+    shift by a negative ``c`` moves that bound into the part of the function that oscillates, where the sign of ``f(a)``
+    flips ever faster as ``c`` approaches 0.
     """
 
     number = (1, 1, 9, 21)

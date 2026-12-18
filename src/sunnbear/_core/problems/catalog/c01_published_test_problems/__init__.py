@@ -39,27 +39,28 @@ class PublishedTestProblems(FormulaCategory):
       each parameter tuple holds the ``c_scale`` of its own interval, so that ``parametrized_fun`` does not compute
       the scale on every call.
 
-    The effects of ``c`` that a formula of category 1, in subcategory 1.99 too, may declare in its presentation's
-    `effect_of_c` are the `EffectOfC` subclasses of `effect_of_c_types`:
+    A formula of category 1, including one of subcategory 1.99, declares in its presentation's `effect_of_c` an
+    instance of 1 of the `EffectOfC` subclasses in `effect_of_c_types`:
 
-    - `ShiftsXOrY`, with a shift along x of ``c_scale`` per unit of ``c``, by the rule above, or with a shift along y of
-      1 per unit of ``c``: the formula adds ``c`` to the function's value, on its interval, and does not shift x;
+    - `ShiftsXOrY`, either with a shift along x of ``c_scale`` per unit of ``c``, by the rule above, or with a shift
+      along y of 1 per unit of ``c``, where the formula adds ``c`` to the function's value and does not shift x;
     - `ScalesX`: the formula keeps its interval ``[a, b]`` and evaluates the function at ``x*exp(-c*ln(b/a))``, so that
       the root moves by the factor ``(b/a)**c`` and never reaches 0;
     - `ShiftsSinePhase`: the formula subtracts ``c`` from the argument of the function's sine.
 
     A formula outside subcategory 1.99 declares another effect than the shift along x only where c-range calibration
-    rejects the shift along x for at least 1 of its parameter tuples. It then applies that effect to all its tuples,
-    takes no ``c_scale``, and its docstring states the effect and why the shift along x fails. At ``c = 0``, such a
-    formula is still the published function, so it is no modification, and stays outside subcategory 1.99.
+    rejects the shift along x for at least 1 of its parameter tuples. Such a formula:
+
+    - applies that effect to all its tuples, and takes no ``c_scale``;
+    - states the effect, and why the shift along x fails, in its docstring;
+    - is still the published function at ``c = 0``, so it is no modification, and stays outside subcategory 1.99.
 
     A person writes each formula module outside subcategory 1.99 from the formula's rows in the survey of published
     test problems, `data/literature_test_problems/sources/`, so a change of a formula's rows needs a change of its
     module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
-    inclusion conditions. Its formulas take their effect of ``c`` from `effect_of_c_types` too, and a formula of
-    subcategory 1.99 that shifts x follows the rules above.
+    inclusion conditions; `ModifiedPublishedTestProblems` states how its formulas apply ``c``.
     """
 
     number = (1,)
@@ -68,10 +69,9 @@ class PublishedTestProblems(FormulaCategory):
         "The test problems come from articles on root-finding methods, public benchmark suites and textbooks. A "
         r"formula that shifts its function along the x-axis evaluates the function at $\x - s \c$, with $s$ the width "
         "of each published interval, rounded to the nearest power of 10 on a log scale. Where such a shift does not "
-        r"work, $\c$ is added to the function's value, scales x or shifts the phase of a sine instead."
+        r"work, $\c$ instead adds to the function's value, scales x or shifts the phase of a sine."
     )
     is_builtin_only = True
-    # the effects of c that a formula of category 1 may declare, as the class docstring states
     effect_of_c_types: ClassVar[tuple[type[EffectOfC], ...]] = (ShiftsXOrY, ScalesX, ShiftsSinePhase)
 
     @staticmethod

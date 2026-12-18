@@ -290,8 +290,9 @@ def test_formula_applies_c_as_declared(formula):
     `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere, so it
     must judge at least 1, and each candidate that it judges must follow the declared way.
 
-    A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: that
-    declaration states no way of applying ``c`` that an evaluation could confirm.
+    A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
+    declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at
+    ``c = 0``.
     """
     # --- act --------------------------
     results = [

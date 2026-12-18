@@ -91,13 +91,13 @@ class Chandrupatla1997Function2Presentation(FormulaPresentation, formula=Chandru
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"An increasing function with 1 root, steep near the lower bound because of a pole at $\x = 0$, and within "
-        r"0.01 of 1 above 10 times that root."
+        r"0.01 of 1 for $\x$ above 10 times that root."
     )
     notes = (
         (
-            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
-            "never reaches 0: the intervals from $[10^{-4}, 10^{4}]$ up span orders of magnitude next to "
-            "the pole at 0, and a shift along x would move their lower bound across it."
+            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
+            r"A shift along x would move the lower bound of the intervals $[10^{-4}, 10^{4}]$ and wider across the "
+            "pole at 0, because these intervals span orders of magnitude next to it."
         ),
     )
     effect_of_c = ScalesX()

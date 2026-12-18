@@ -21,7 +21,7 @@ class FooTan2025Section42(Formula):
     last decimal of the roots for `y = 0.1` to `0.4` is truncated, not rounded. Starting values solve `4*x*(1 - x) = y`
     or `(4*x*(1 - x))^(1/log(4)) = y`.
 
-    The formula adds ``c`` to the function's value, on its interval, and does not shift x.
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
 
     c-range calibration rejects a shift along x, because a shift by any ``c > 0`` evaluates ``log2(x)`` left of
     ``a = 0``, outside its domain.
@@ -96,8 +96,8 @@ class FooTan2025Section42Presentation(FormulaPresentation, formula=FooTan2025Sec
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x by category 1's "
-            r"rule, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
+            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
+            r"rule asks, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
             "outside its domain."
         ),
     )

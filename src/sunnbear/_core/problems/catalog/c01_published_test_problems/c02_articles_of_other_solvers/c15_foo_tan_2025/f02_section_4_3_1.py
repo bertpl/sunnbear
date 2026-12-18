@@ -23,7 +23,7 @@ class FooTan2025Section431(Formula):
     match `q = 2^156`, not the stated `q = 2^127 - 1`; the text and Prop. 10, whose bound `0.0157` is `2/127`, confirm
     `2^127 - 1`, which the row keeps.
 
-    The formula adds ``c`` to the function's value, on its interval, and does not shift x.
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
 
     c-range calibration rejects a shift along x, because a shift in either direction evaluates a logarithm outside its
     domain, ``log(x)`` left of ``a = 0`` or ``log(1 - x)`` right of ``b = 1``.
@@ -128,8 +128,8 @@ class FooTan2025Section431Presentation(FormulaPresentation, formula=FooTan2025Se
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x by category 1's "
-            r"rule, because a shift along x in either direction evaluates a logarithm outside its "
+            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
+            r"rule asks, because a shift along x in either direction evaluates a logarithm outside its "
             r"domain, $\ln(\x)$ left of 0 or $\ln(1 - \x)$ right of 1."
         ),
     )

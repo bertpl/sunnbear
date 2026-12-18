@@ -18,7 +18,7 @@ class ChapraCanale2015Problem515(Formula):
     Unknown `H`, the initial head (m) of the cylindrical tank of Fig. P5.15; `L` is the pipe's length and `t` the
     elapsed time. Graphically, and by bisection and false position to `es = 1%`.
 
-    The formula adds ``c`` to the function's value, on its interval, and does not shift x.
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
 
     c-range calibration rejects a shift along x, because a shift by any ``c > 0`` evaluates ``sqrt(2*g*x)`` left of
     ``a = 0``, outside its domain.
@@ -82,8 +82,8 @@ class ChapraCanale2015Problem515Presentation(FormulaPresentation, formula=Chapra
     notes = (
         r"$\x$ is the source's variable $H$, the tank's initial head, in m.",
         (
-            r"$\c$ shifts the function along the y-axis, not along x by category 1's "
-            r"rule, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
+            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
+            r"rule asks, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
             "of 0, outside its domain."
         ),
     )

@@ -85,9 +85,9 @@ class Burkardt2016ProblemP06Presentation(FormulaPresentation, formula=Burkardt20
     )
     notes = (
         (
-            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
-            "never reaches 0: the intervals span orders of magnitude next to the pole at 0, and a "
-            "shift along x would move their lower bound across it."
+            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
+            "A shift along x would move the lower bound of the intervals across the pole at 0, because they span "
+            "orders of magnitude next to it."
         ),
     )
     effect_of_c = ScalesX()

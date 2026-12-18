@@ -17,7 +17,7 @@ class RootsFortran2025Case86(Formula):
 
     a different root in each bracket
 
-    The formula adds ``c`` to the function's value, on its interval, and does not shift x.
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
 
     c-range calibration rejects a shift along x on the interval ``[0, 2]``, because a shift by any ``c > 0`` evaluates
     ``sqrt(x)`` left of ``a = 0``, outside its domain.
@@ -78,7 +78,7 @@ class RootsFortran2025Case86Presentation(FormulaPresentation, formula=RootsFortr
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x by category 1's rule, because on "
+            r"$\c$ shifts the function along the y-axis, not along x as category 1's rule asks, because on "
             r"the interval $[0, 2]$ a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
             "outside its domain."
         ),

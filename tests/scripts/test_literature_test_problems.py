@@ -34,16 +34,17 @@ from tests.problems.helpers.presentations import presentation_of_shipped_formula
 def _declares_x_shift(formula) -> bool:
     """Return whether `formula`'s presentation declares a shift along x and no shift along y."""
     effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
-    return isinstance(effect_of_c, ShiftsXOrY) and effect_of_c.y_shift_per_unit_of_c is None
+    return isinstance(effect_of_c, ShiftsXOrY) and effect_of_c.is_x_shift_only
 
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
 _PUBLISHED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] != 99]
 _MODIFIED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] == 99]
-# _FORMULAS_WITH_A_DETECTABLE_EFFECT are the formulas of category 1 whose effect of c `_c_effects_followed` detects;
-# `f(x, 0)` does not show a shift of a sine's phase, so the formula's own test cases check a `ShiftsSinePhase`
-_FORMULAS_WITH_A_DETECTABLE_EFFECT = [
+# _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 with an effect of c that `_effects_of_c_followed`
+# detects; it compares each value with the formula's value at c = 0, which shows no shift of a sine's phase, so the
+# formula's own test cases check a `ShiftsSinePhase`
+_FORMULAS_WITHOUT_SINE_PHASE_SHIFT = [
     formula
     for formula in _CATEGORY_1_FORMULAS
     if not isinstance(presentation_of_shipped_formula(formula).effect_of_c, ShiftsSinePhase)
@@ -361,18 +362,18 @@ def test_category_1_formula_declares_an_effect_of_c_of_category_1(formula):
     assert isinstance(effect_of_c, PublishedTestProblems.effect_of_c_types)
 
 
-@pytest.mark.parametrize("formula", _FORMULAS_WITH_A_DETECTABLE_EFFECT, ids=lambda formula: formula.label)
+@pytest.mark.parametrize("formula", _FORMULAS_WITHOUT_SINE_PHASE_SHIFT, ids=lambda formula: formula.label)
 @pytest.mark.parametrize("c", [0.1, -0.1])
 def test_category_1_formula_applies_c_as_it_declares(formula, c):
     """A formula of category 1 applies ``c`` as its `effect_of_c` declares; a shift along x moves x by ``c_scale*c``,
     and the formula declares that shift along x and no shift along y."""
     # --- arrange ----------------------
     presentation = presentation_of_shipped_formula(formula)
-    effect_name = _c_effect_name(presentation.effect_of_c)
+    effect_name = _effect_of_c_name(presentation.effect_of_c)
 
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
-        effects = _c_effects_followed(candidate, c)
+        effects = _effects_of_c_followed(candidate, c)
         shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
 
         # --- assert -------------------
@@ -390,8 +391,9 @@ def test_published_formula_without_x_shift_fails_calibration_with_x_shift(formul
     rejects the shift along x for at least 1 of its candidates, as category 1's rule allows.
 
     At ``c = 0``, a published formula is the published function, whatever its effect of ``c``, so
-    ``f(x - c_scale*c, 0)`` is the formula's function with the shift along x. The test fails when a change of the
-    Monte Carlo tuple set or of calibration lets the shift along x pass, and the formula no longer needs its exception.
+    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x. The test fails when a
+    change of the Monte Carlo tuple set or of calibration lets the shift along x pass, and the formula no longer needs
+    its exception.
     """
     # --- arrange / act ----------------
     verdicts = []
@@ -416,19 +418,19 @@ def test_published_formula_without_x_shift_fails_calibration_with_x_shift(formul
         (ScalesX(), "scales x"),
     ],
 )
-def test_c_effect_name_names_each_effect_of_category_1(effect_of_c, expected):
-    """`_c_effect_name` gives each effect of ``c`` of `PublishedTestProblems.effect_of_c_types` its name in
-    `_c_effects_followed`."""
-    assert _c_effect_name(effect_of_c) == expected
+def test_effect_of_c_name_names_each_effect_of_category_1(effect_of_c, expected):
+    """`_effect_of_c_name` gives each effect of ``c`` of `PublishedTestProblems.effect_of_c_types` its name in
+    `_effects_of_c_followed`."""
+    assert _effect_of_c_name(effect_of_c) == expected
 
 
 @pytest.mark.parametrize("effect_of_c", [ShiftsOrStretchesX(), ShiftsSinePhase()])
-def test_c_effect_name_rejects_an_effect_that_it_does_not_detect(effect_of_c):
-    """`_c_effect_name` raises `ValueError` for `ShiftsOrStretchesX`, which `PublishedTestProblems.effect_of_c_types`
-    does not hold, and for `ShiftsSinePhase`, which `f(x, 0)` does not show."""
+def test_effect_of_c_name_rejects_an_effect_that_effects_of_c_followed_does_not_detect(effect_of_c):
+    """`_effect_of_c_name` raises `ValueError` for `ShiftsOrStretchesX`, which `PublishedTestProblems.effect_of_c_types`
+    does not hold, and for `ShiftsSinePhase`, which a comparison with the formula at ``c = 0`` does not show."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="does not detect"):
-        _c_effect_name(effect_of_c)
+        _effect_of_c_name(effect_of_c)
 
 
 @pytest.mark.parametrize("formula", _CATEGORY_1_FORMULAS, ids=lambda formula: formula.label)
@@ -867,11 +869,11 @@ def _first_run_formulas_table(script_modules):
     )
 
 
-def _c_effect_name(effect_of_c: EffectOfC) -> str:
-    """Return the name in `_c_effects_followed` of the effect of `effect_of_c`.
+def _effect_of_c_name(effect_of_c: EffectOfC) -> str:
+    """Return the name in `_effects_of_c_followed` of the effect of `effect_of_c`.
 
     Raises:
-        ValueError: If `_c_effects_followed` does not detect the effect: an effect that
+        ValueError: If `_effects_of_c_followed` does not detect the effect: an effect that
             `PublishedTestProblems.effect_of_c_types` does not hold, or `ShiftsSinePhase`.
     """
     match effect_of_c:
@@ -882,14 +884,14 @@ def _c_effect_name(effect_of_c: EffectOfC) -> str:
         case ScalesX():
             return "scales x"
         case _:
-            raise ValueError(f"_c_effects_followed does not detect {effect_of_c!r}.")
+            raise ValueError(f"_effects_of_c_followed does not detect {effect_of_c!r}.")
 
 
-def _c_effects_followed(candidate, c):
+def _effects_of_c_followed(candidate, c):
     """Return the names of the effects of ``c`` that a test problem follows at `c`.
 
-    The 3 effects are those of `PublishedTestProblems.effect_of_c_types` that `f(x, 0)` shows. For each effect,
-    `_c_effects_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0``
+    The effects are those of `PublishedTestProblems.effect_of_c_types` that `f(x, 0)` shows. For each effect,
+    `_effects_of_c_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0``
     repeats the formula's own float arithmetic, so the 2 values are equal exactly where the formula has that effect:
 
     - "shifts x": it subtracts ``c_scale*c`` from x, as the formula does;

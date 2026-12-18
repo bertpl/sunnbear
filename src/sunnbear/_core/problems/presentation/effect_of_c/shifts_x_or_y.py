@@ -42,9 +42,14 @@ class ShiftsXOrY(EffectOfC):
             raise ValueError("ShiftsXOrY needs a shift along the x-axis, the y-axis or both.")
 
     @property
+    def is_x_shift_only(self) -> bool:
+        """Return whether ``c`` shifts the function along the x-axis and not along the y-axis."""
+        return self.y_shift_per_unit_of_c is None
+
+    @property
     def sentence(self) -> str:
         """Return the way of applying ``c`` as a sentence for a reader, naming the axes that ``c`` shifts along."""
-        if self.y_shift_per_unit_of_c is None:
+        if self.is_x_shift_only:
             return "Shifts the function along the x-axis."
         elif self.x_shift_per_unit_of_c is None:
             return "Shifts the function along the y-axis."
