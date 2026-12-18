@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_tanh_topologist_s_sine
+from . import f01_tanh_topologists_sine
 
 
 class FlatIntervals(FormulaCategory):

@@ -12,13 +12,13 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
-from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum
+from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum_x
 
 
 class TanhTopologistsSine(Formula):
     """`TanhTopologistsSine` is ``tanh(s*g)``, with ``g = topologists_sine(x, c)``.
 
-    ``g`` is -1 at ``x = 0``. The interval is ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum
+    ``g`` is -1 at ``x = 0``. The interval is ``[0, topologists_sine_maximum_x(k)]``, which ends at the ``k``-th maximum
     of the sine, counted from the right. Because ``g`` is -1 at ``x = 0``, the function has opposite signs at the 2
     bounds: at the upper bound, ``g = sin(pi/2 - c)``, which is positive for every ``c`` between ``-pi/2`` and
     ``pi/2``.
@@ -46,7 +46,7 @@ class TanhTopologistsSine(Formula):
 
     def interval_bounds(self, s: float, k: float) -> tuple[float, float]:
         """Return the interval from 0 to the ``k``-th maximum of the sine, counted from the right."""
-        return (0.0, topologists_sine_maximum(k))
+        return (0.0, topologists_sine_maximum_x(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 1 recipe: a log-spaced range of ``s``, combined with a log-spaced range of ``k``."""
