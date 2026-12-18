@@ -300,8 +300,9 @@ def test_tanh_topologists_sine_agrees_with_mpmath(param_values, c):
 
 
 def test_tanh_topologists_sine_is_flat_away_from_its_roots_at_a_large_s():
-    """At ``s = 10^8``, the function is exactly 1 or -1 at every x-value where ``|sin(1/x - c)|`` is at least
-    ``2*10^-7``, so that ``s*g`` is at least 20, where tanh rounds to 1 in float64."""
+    """At ``s = 10^8`` and ``c = 0.3``, the function is exactly 1 or -1 at each of 1000 evenly spaced x-values where
+    ``|sin(1/x - c)|`` is at least ``2*10^-7``, so that ``|s*g|`` is at least 20, where tanh rounds to 1 or -1 in
+    float64."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_TANH_TOPOLOGISTS_SINE_NUMBER).build_candidate((1e8, 1.0))
     xs = np.linspace(candidate.a, candidate.b, 1001)[1:]

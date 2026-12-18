@@ -19,8 +19,9 @@ class TanhTopologistsSine(Formula):
     """`TanhTopologistsSine` is ``tanh(s*g)``, with ``g = topologists_sine(x, c)``.
 
     ``g`` is -1 at ``x = 0``. The interval is ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum
-    of the sine, counted from the right. The value -1 at ``x = 0`` gives the lower bound the sign opposite to the upper
-    bound, where ``g = sin(pi/2 - c)`` is positive for every ``c`` between ``-pi/2`` and ``pi/2``.
+    of the sine, counted from the right. Because ``g`` is -1 at ``x = 0``, the function has opposite signs at the 2
+    bounds: at the upper bound, ``g = sin(pi/2 - c)``, which is positive for every ``c`` between ``-pi/2`` and
+    ``pi/2``.
 
     A larger ``k`` moves the upper bound closer to 0, so that the sine's period near the upper bound is a smaller
     fraction of the interval's width.
@@ -28,8 +29,8 @@ class TanhTopologistsSine(Formula):
     At a large ``s``, ``tanh(s*g)`` rounds to 1 or -1 in float64 everywhere except close to the roots of ``g``. So the
     function has flat intervals between its roots, which accumulate at ``x = 0`` as the roots do.
 
-    Next to a root, ``tanh(s*g)`` is about ``s*g``, so the function is not 0 on a band around it, and needs no
-    ``tiny_linear_term``.
+    Next to a root, ``tanh(s*g)`` is about ``s*g``, so float64 does not round the function to 0 on an interval around
+    the root, and it needs no ``tiny_linear_term``.
 
     ``c`` is the phase of the sine, so it moves every root, and the roots still accumulate at ``x = 0``.
     """
@@ -118,8 +119,8 @@ class TanhTopologistsSinePresentation(FormulaPresentation, formula=TanhTopologis
         r"$\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
         r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
-        r"Next to a root, $f$ is about $\param{s} \tmp{g}$, so it is not 0 on a band around the root and needs no "
-        "tiny linear term.",
+        r"Next to a root, $f$ is about $\param{s} \tmp{g}$, so float64 does not round it to 0 on an interval around "
+        "the root, and it needs no tiny linear term.",
     )
     param_conditions = (r"$\param{s} > 0$", r"$\param{k}$ is an integer of at least 1")
     effect_of_c = ShiftsSinePhase()
