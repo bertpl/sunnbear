@@ -25,8 +25,8 @@ class GeneralizedTopologistsSine(Formula):
     The roots are simple, and accumulate at ``x = 0``. A power ``p`` above 1 spreads them over the interval, and a power
     below 1 crowds them at ``x = 0``.
 
-    As ``x`` approaches 0, ``x^p`` falls below 1e-300 far sooner than ``x`` does at a large ``p``, so ``f`` is -1 on a
-    piece next to 0, as at ``x = 0``.
+    At a large ``p``, ``x^p`` falls far sooner than ``x`` below the argument under which `topologists_sine` returns -1,
+    so ``f`` is -1 on a piece next to 0, as at ``x = 0``.
 
     ``c`` is the phase of the sine, so it moves every root, and the roots still accumulate at ``x = 0``.
     """
@@ -55,9 +55,9 @@ class GeneralizedTopologistsSine(Formula):
                 n_tuples=250,
                 summary=(
                     r"$\param{p}$ from $2^{-2}$ to $2^4$, combined with $\param{k}$ from 1 to 512, the integers "
-                    r"nearest to $2^0$ to $2^9$. Below $2^{-2}$, the roots crowd so close to $\x = 0$ that some test "
-                    r"problems are rejected. Above $2^4$, the estimated number of roots in the interval hardly "
-                    "grows."
+                    r"nearest to $2^0$ to $2^9$. Below $2^{-2}$, the roots crowd so close to $\x = 0$ that validation "
+                    r"rejects some test problems. Above $2^4$, the number of sign changes found by sampling the "
+                    "interval hardly grows."
                 ),
             ),
         )
@@ -85,6 +85,8 @@ class GeneralizedTopologistsSine(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "k": 0.0}),
         FormulaTestCase.invalid(params={"p": 2.0, "k": 1.5}),
         FormulaTestCase.interval_bounds(params={"p": 2.0, "k": 1.0}, expected=(0.0, math.sqrt(2.0 / math.pi))),
+        # topologists_sine_maximum(k) is 1/((2*k - 3/2)*pi), which is 2/(9*pi) at k = 3; at p = 1/2 the bound is its
+        # square
         FormulaTestCase.interval_bounds(params={"p": 0.5, "k": 3.0}, expected=(0.0, (2.0 / (9.0 * math.pi)) ** 2)),
     )
 
@@ -97,7 +99,7 @@ class GeneralizedTopologistsSinePresentation(FormulaPresentation, formula=Genera
 
     param_presentations = (
         ParamPresentation(
-            "p", latex_symbol="p", meaning=r"The power of $\x$ that the topologist's sine takes as its argument."
+            "p", latex_symbol="p", meaning=r"The power of $\x$ in the argument of the topologist's sine."
         ),
         ParamPresentation(
             "k",
@@ -109,15 +111,15 @@ class GeneralizedTopologistsSinePresentation(FormulaPresentation, formula=Genera
     interval = r"\left[0, \left(\left(2 \param{k} - \frac{3}{2}\right) \pi\right)^{-1/\param{p}}\right]"
     summary = (
         r"The topologist's sine of $\x^{\param{p}}$, $\sin(\x^{-\param{p}})$: its simple roots accumulate at "
-        r"$\x = 0$, spread over the interval at a large $\param{p}$, and crowded at $\x = 0$ at a small one."
+        r"$\x = 0$, spread over the interval at a large $\param{p}$, and crowd at $\x = 0$ at a small one."
     )
     notes = (
         r"A power $\param{p}$ above 1 spreads the roots over the interval, and a power below 1 crowds them at "
         r"$\x = 0$.",
         r"The interval ends where $\x^{\param{p}}$ reaches the $\param{k}$-th maximum of the sine, counted from the "
         r"right, so that at $\c = 0$, $f$ is 1 at the upper bound for every $\param{p}$ and $\param{k}$.",
-        r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), whose "
-        r"sine it is at $\param{p} = 1$, on another interval.",
+        r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021): at "
+        r"$\param{p} = 1$ it is that problem's function, on another interval.",
     )
     param_conditions = (
         r"$\param{p} > 0$ and $\param{p} \ne 1$, because $\param{p} = 1$ gives the plain topologist's sine",

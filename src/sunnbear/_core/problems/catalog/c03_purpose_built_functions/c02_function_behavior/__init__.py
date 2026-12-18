@@ -19,6 +19,6 @@ class FunctionBehavior(FormulaCategory):
     name = "Function behavior"
     description = (
         "Functions built around how they behave away from their roots or sign changes, such as values that span many "
-        "orders of magnitude, noise, a small deviation from a straight line, ripples, flat intervals, or many simple "
-        "roots."
+        "orders of magnitude, noise, a small deviation from a straight line, ripples, flat intervals, or a sine that "
+        "oscillates between many simple roots."
     )
