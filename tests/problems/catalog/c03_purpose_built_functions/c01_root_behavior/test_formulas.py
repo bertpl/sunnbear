@@ -7,7 +7,7 @@
   of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
 - the agreement of `XDependentSignedPowerSine` and `XDependentSplitPowerSine` with mpmath around their lowest, middle
-  and highest root;
+  and highest root, and of `SignedPowerTopologistsSine` around its highest root;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
   value at the jump.
 """
@@ -260,6 +260,42 @@ def test_an_x_dependent_power_sine_agrees_with_mpmath(formula_number, compute_po
         g = mpmath.sin(mpmath.mpf(0.5 * math.pi * n * float(x) - c))
         power = compute_power(g, mpmath.exp(mpmath.mpf(s) * x))
         return mpmath.sign(g) * abs(g) ** power + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * g
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.4, -1.2])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((0.0625, 1.0), id="steepest-roots"),
+        pytest.param((0.99, 3.0), id="steep-roots-power-close-to-1"),
+        pytest.param((1.5, 17.0), id="flat-roots-power-close-to-1"),
+        pytest.param((32.0, 512.0), id="flattest-roots-highest-k"),
+    ],
+)
+def test_signed_power_topologists_sine_agrees_with_mpmath(param_values, c):
+    """`SignedPowerTopologistsSine` agrees with an mpmath evaluation of the formula in its class docstring, around its
+    highest root.
+
+    The reference computes the sine's argument in float64, as the formula does: next to a root, rounding that argument
+    changes ``g`` by far more than the tolerance of `assert_agrees_with_mpmath`.
+    """
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 2, 5)).build_candidate(param_values)
+    p, k = param_values
+    # the roots of g lie where 1/x - c is a multiple of pi; at every c between -pi/2 and pi/2, the highest root in the
+    # interval is the one where 1/x - c is (2*k - 1)*pi
+    root = 1.0 / ((2.0 * k - 1.0) * math.pi + c)
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``sign(g)*abs(g)^p`` plus the linear term, with ``g = -1`` at ``x = 0``."""
+        if x > 0:
+            g = mpmath.sin(mpmath.mpf(1.0 / float(x) - c))
+        else:
+            g = mpmath.mpf(-1)
+        return mpmath.sign(g) * abs(g) ** p + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * g
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)

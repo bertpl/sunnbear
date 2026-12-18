@@ -18,6 +18,10 @@ CANDIDATE_COUNTS = [
     # a nearly plain sine share
     pytest.param((3, 1, 2, 3), 250 + 100 + 50 - 2, id="x_dependent_signed_power_sine"),
     pytest.param((3, 1, 2, 4), 250 + 100 + 50 - 2, id="x_dependent_split_power_sine"),
+    # each recipe's subset holds its grid's corners; of the 8 tuples subtracted, 4 are invalid: p = 1, at k = 1 and at
+    # k = 512, in each of the 2 recipes close to p = 1; the other 4 are duplicates that 2 recipes both hold: p = 1/2 and
+    # p = 2, each at k = 1 and at k = 512
+    pytest.param((3, 1, 2, 5), 4 * 100 - 4 - 4, id="signed_power_topologists_sine"),
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
     pytest.param((3, 1, 3, 2), 201 + 200, id="self_root_function"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),

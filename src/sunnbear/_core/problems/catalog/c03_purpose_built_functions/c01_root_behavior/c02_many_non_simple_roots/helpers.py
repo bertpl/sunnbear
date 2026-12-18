@@ -1,4 +1,4 @@
-"""This module holds the condition on ``n`` shared by the formulas of the category "Many non-simple roots"."""
+"""This module holds the condition on the root count ``n`` of the formulas that build on ``sin(0.5*pi*n*x - c)``."""
 
 
 def is_valid_root_count(n: float) -> bool:

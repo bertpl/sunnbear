@@ -51,6 +51,33 @@ def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
         return slope_neg * x
 
 
+# Below this x, 1/x exceeds 10^300, and `topologists_sine` returns -1, because at subnormal x, 1/x overflows to infinity
+# and ``sin(inf)`` is NaN; the round value 1e-300 keeps a margin above that range.
+_LOWEST_X_OF_TOPOLOGISTS_SINE = 1e-300
+
+
+@numba.njit
+def topologists_sine(x: float, phase: float) -> float:
+    """Return ``sin(1/x - phase)`` for ``x >= 1e-300``, and -1 elsewhere, which includes every ``x <= 0``.
+
+    The roots of ``sin(1/x - phase)`` accumulate at ``x = 0``. The value -1 at and below 0 lets a caller pass any float.
+    """
+    if x < _LOWEST_X_OF_TOPOLOGISTS_SINE:
+        return -1.0
+    else:
+        return math.sin(1.0 / x - phase)
+
+
+@numba.njit
+def topologists_sine_maximum_x(k: float) -> float:
+    """Return ``1/((2k - 3/2)*pi)``, the x-value of the `k`-th maximum of ``topologists_sine(x, 0)`` from the right.
+
+    `k` is a whole number of at least 1; at ``k = 1``, the result is ``2/pi``, the largest x-value at which the sine
+    is 1.
+    """
+    return 1.0 / ((2.0 * k - 1.5) * math.pi)
+
+
 # `TINY_LINEAR_TERM_SLOPE` is 2^-918, about 4.5e-277: the slope of `tiny_linear_term`, the term that a test problem adds
 # to a function that float64 makes exactly 0 on a band around its root.
 TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
