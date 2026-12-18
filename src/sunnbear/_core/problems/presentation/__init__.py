@@ -76,6 +76,7 @@ from .effect_of_c import (
     OtherEffectOfC,
     ScalesX,
     ShiftsOrStretchesX,
+    ShiftsSinePhase,
     ShiftsXOrY,
 )
 from .formula_latex import FormulaLatex

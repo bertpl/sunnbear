@@ -6,7 +6,7 @@ The formula comes from the row with the key ``2.10`` in the survey of published 
 import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
-from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsSinePhase
 
 
 class OliveiraTakahashi2021IllBehavedFunction10(Formula):
@@ -18,6 +18,11 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
     The authors' MATLAB code and sunnbear's test transcription in `tests/solvers/paper_problems/oliveira_takahashi.py`
     write the same function as `sin(1/(x + 1))` for `x > -1` and `-1` elsewhere. At `x = -1`, where the printed product
     holds `sin(1/0)`, they return `-1`, and so does the formula, which evaluates `sin(1/(x + 1))` only for `x > -1`.
+
+    The formula subtracts ``c`` from the argument of its sine, as category 1 allows where a shift along x fails c-range
+    calibration: the roots accumulate at the interval's lower bound, ``x = -1``, so a shift by a negative ``c`` puts
+    that bound on the oscillation, where the sign of ``f(a)`` flips ever faster as ``c`` approaches 0. The phase moves
+    every root, and the roots still accumulate at ``x = -1``.
     """
 
     number = (1, 1, 9, 21)
@@ -26,9 +31,8 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - 1.0 * c
-        return ((1 + math.sin(1 / (x + 1))) if (x) > (-1) else 0.0) - 1
+        """Evaluate the published function, with ``c`` subtracted from the argument of its sine."""
+        return ((1 + math.sin(1 / (x + 1) - c)) if (x) > (-1) else 0.0) - 1
 
     def interval_bounds(self) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -40,7 +44,9 @@ class OliveiraTakahashi2021IllBehavedFunction10(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={}, x=-0.4, c=0.0, expected=0.9954079577517649),
-        FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=-0.5440211108893717),
+        FormulaTestCase.value(params={}, x=-0.4, c=0.5, expected=0.9194449792537551),
+        FormulaTestCase.value(params={}, x=-0.9, c=-1.0, expected=-0.9999902065507035),
+        FormulaTestCase.value(params={}, x=-1.0, c=0.3, expected=-1.0),
         FormulaTestCase.interval_bounds(params={}, expected=(-1.0, 1.0)),
     )
 
@@ -55,14 +61,13 @@ class OliveiraTakahashi2021IllBehavedFunction10Presentation(
 
     param_presentations = ()
     location_in_publication = "Table 1, ill-behaved function 10"
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\begin{cases} 1 + \sin{\left(\frac{1}{\tmp{u} + 1} \right)} & \text{for}\: \tmp{u} > -1 "
+        r"\begin{cases} 1 + \sin{\left(\frac{1}{\x + 1} - \c \right)} & \text{for}\: \x > -1 "
         r"\\0 & \text{otherwise} \end{cases} - 1"
     )
     interval = "[-1, 1]"
     summary = (
-        r"A sine that oscillates ever faster toward $\x = \c - 1$, with roots that accumulate at that point, "
+        r"A sine that oscillates ever faster toward $\x = -1$, with roots that accumulate at that point, "
         r'referred to in the source as "Warsaw".'
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    effect_of_c = ShiftsSinePhase()

@@ -8,7 +8,7 @@ a reader, such as a website, needs a formula's presentation.
   summary, its notes and the conditions on its parameters;
 - `ParamPresentation` declares a parameter's symbol and meaning;
 - `EffectOfC` is the base class of the ways in which a formula applies `c`; a presentation declares an instance of 1 of
-  its subclasses, `ShiftsXOrY`, `ScalesX`, `ShiftsOrStretchesX` or `OtherEffectOfC`;
+  its subclasses, `ShiftsXOrY`, `ScalesX`, `ShiftsOrStretchesX`, `ShiftsSinePhase` or `OtherEffectOfC`;
 - `ShiftsXOrY` takes the amount of each shift as a number or as a function of the formula's parameters;
 - `LatexTemplate` holds 1 text in sunnbear's LaTeX notation, and `PLAIN_MARKER_MACROS` holds the KaTeX macros that
   render that notation's own commands, such as `\tmp{...}`, as plain LaTeX.
@@ -28,6 +28,7 @@ from sunnbear._core.problems.presentation import (
     ParamPresentation,
     ScalesX,
     ShiftsOrStretchesX,
+    ShiftsSinePhase,
     ShiftsXOrY,
 )
 
@@ -40,5 +41,6 @@ __all__ = [
     "ParamPresentation",
     "ScalesX",
     "ShiftsOrStretchesX",
+    "ShiftsSinePhase",
     "ShiftsXOrY",
 ]
