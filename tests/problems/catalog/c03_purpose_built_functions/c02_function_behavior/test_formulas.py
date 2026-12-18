@@ -11,7 +11,8 @@
 - the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
   root;
 - the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
-  its roots at a large ``s``.
+  its roots at a large ``s``;
+- the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root.
 """
 
 import math
@@ -31,6 +32,7 @@ _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
+_GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
 _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
@@ -312,3 +314,42 @@ def test_tanh_topologists_sine_is_flat_away_from_its_roots_at_a_large_s():
         g = math.sin(1.0 / float(x) - 0.3)
         if abs(g) >= 2e-7:
             assert candidate.xc_fun(float(x), 0.3) == math.copysign(1.0, g), x
+
+
+# ==================================================================================================
+#  Generalized topologist's sine
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.4, -1.2])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((0.25, 1.0), id="lowest-p"),
+        pytest.param((2.0, 17.0), id="middle-p-and-k"),
+        pytest.param((16.0, 512.0), id="highest-p-and-k"),
+    ],
+)
+def test_generalized_topologists_sine_agrees_with_mpmath(param_values, c):
+    """`GeneralizedTopologistsSine` agrees with an mpmath evaluation of the formula in its class docstring, around its
+    highest root.
+
+    The reference computes the sine's argument ``x^(-p) - c`` in float64, as the formula does, so that both round it the
+    same way: next to a root, rounding ``x^(-p) - c`` changes the sine by far more than the tolerance of
+    `assert_agrees_with_mpmath`.
+    """
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_GENERALIZED_TOPOLOGISTS_SINE_NUMBER).build_candidate(param_values)
+    p, k = param_values
+    # the roots lie where x^(-p) - c is a multiple of pi; at every c between -pi/2 and pi/2, the highest root in the
+    # interval is the one where x^(-p) - c is (2*k - 1)*pi
+    root = ((2.0 * k - 1.0) * math.pi + c) ** (-1.0 / p)
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``sin(x^(-p) - c)``, with -1 wherever ``x^p`` is below 1e-300."""
+        x_to_p = float(x) ** p
+        if x_to_p >= 1e-300:
+            return mpmath.sin(mpmath.mpf(1.0 / x_to_p - c))
+        else:
+            return mpmath.mpf(-1)
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
