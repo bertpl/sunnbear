@@ -24,9 +24,9 @@ interval.
 `XDependentSplitPowerSine` raises the negative half-waves of ``g`` to a power that grows with x and the positive ones
 to its reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
 
-`SignedPowerTopologistsSine` builds on the topologist's sine ``sin(1/x - c)`` instead, whose roots accumulate at
-``x = 0``. The formula raises the sine to a power ``p``, which makes each root steep or flat, on an interval that ends
-at the ``k``-th maximum of the sine.
+`SignedPowerTopologistsSine` builds on the topologist's sine ``sin(1/x - c)``, whose roots accumulate at ``x = 0``.
+The formula raises the sine to a power ``p``, which makes every root steep below ``p = 1`` and flat above it. The
+interval ends at the ``k``-th maximum of the sine, counted from the right.
 
 The ``k`` of `SignedPowerTopologistsSine` is the index of a maximum, whereas the other formulas' ``n`` counts roots.
 

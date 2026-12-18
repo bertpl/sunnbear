@@ -52,7 +52,7 @@ def split_slope(x: float, slope_neg: float, slope_pos: float) -> float:
 
 
 # Below this x, 1/x exceeds 10^300, and `topologists_sine` returns -1, because at subnormal x, 1/x overflows to infinity
-# and ``sin(inf)`` is NaN.
+# and ``sin(inf)`` is NaN; the round value 1e-300 keeps a margin above that range.
 _LOWEST_X_OF_TOPOLOGISTS_SINE = 1e-300
 
 

@@ -23,13 +23,15 @@ from sunnbear._core.utils.math_functions import (
 class SignedPowerTopologistsSine(Formula):
     """`SignedPowerTopologistsSine` is the `signed_power` of ``g`` with the power ``p``, plus a tiny linear term.
 
-    ``g`` is ``topologists_sine(x, c)``, which is ``sin(1/x - c)`` for ``x >= 1e-300`` and -1 below it, on the interval
-    ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum of the sine, counted from the right.
+    ``g`` is ``topologists_sine(x, c)``, which is ``sin(1/x - c)`` for ``x >= 1e-300`` and -1 below it. The interval is
+    ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum of the sine, counted from the right. The
+    value -1 at ``x = 0`` gives the lower bound the sign opposite to the upper bound, where ``g = sin(pi/2 - c)`` is
+    positive for every ``c`` between ``-pi/2`` and ``pi/2``.
 
     The roots of ``g`` accumulate at ``x = 0``. The power makes each of them steep below ``p = 1`` and flat above it.
 
-    Relative to the interval's width, a larger ``k`` makes the sine oscillate faster, and at ``c = 0``, ``g`` is 1 at
-    the upper bound for every ``k``.
+    A larger ``k`` moves the upper bound closer to 0, so that the sine's period near the upper bound is a smaller
+    fraction of the interval's width. At ``c = 0``, ``g`` is 1 at the upper bound for every ``k``.
 
     The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its flat roots, where a
     large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
@@ -52,11 +54,11 @@ class SignedPowerTopologistsSine(Formula):
         return (0.0, topologists_sine_maximum(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of steep and of flat roots, each far from and close to ``p = 1``.
+        """Return 4 recipes: steep roots and flat roots, each with ``p`` far from 1 and with ``p`` close to 1.
 
-        Each recipe combines its range of ``p`` with the same ``k``. Close to ``p = 1``, the difficulty changes fastest,
-        so the 2 recipes there take linear steps of ``p``; farther away, the difficulty levels off, and the steps grow
-        with ``p``.
+        Each recipe combines its range of ``p`` with the same range of ``k``. Close to ``p = 1``, the difficulty
+        changes fastest, so the 2 recipes there take linear steps of ``p``; farther away, the difficulty levels off, and
+        the steps grow with ``p``.
         """
         k_axis = ParamAxis("k", 0.0, 9.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         k_summary = r"combined with $\param{k}$ from 1 to 512, the integers nearest to $2^0$ to $2^9$"
@@ -142,9 +144,9 @@ class SignedPowerTopologistsSinePresentation(FormulaPresentation, formula=Signed
         r"and are steep below $\param{p} = 1$ and flat above it."
     )
     notes = (
-        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. Relative to the "
-        r"interval's width, a larger $\param{k}$ makes the sine oscillate faster. At $\c = 0$, $\tmp{g}$ is 1 at the "
-        r"upper bound for every $\param{k}$.",
+        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. A larger "
+        r"$\param{k}$ moves the upper bound closer to 0, so that the sine's period near the upper bound is a smaller "
+        r"fraction of the interval's width. At $\c = 0$, $\tmp{g}$ is 1 at the upper bound for every $\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
         r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
         r"$\tmp{g}$ is $-1$ wherever $1/\x$ exceeds $10^{300}$, close to where $1/\x$ overflows in float64.",

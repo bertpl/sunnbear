@@ -97,8 +97,8 @@ def test_topologists_sine_is_the_sine_of_1_over_x_minus_the_phase(x, phase):
 
 @pytest.mark.parametrize("x", [0.0, -0.0, -0.5, -math.inf, 1e-301, 5e-324])
 def test_topologists_sine_is_minus_1_at_and_below_0_and_where_1_over_x_exceeds_its_limit(x):
-    """`topologists_sine` is -1 for every ``x`` below 1e-300, which includes ``x <= 0`` and the subnormal ``x`` at which
-    ``1/x`` overflows."""
+    """`topologists_sine` is -1 for every ``x`` below 1e-300, which includes ``x <= 0`` and every ``x`` at which ``1/x``
+    overflows."""
     # --- act / assert -----------------
     assert topologists_sine(x, 0.3) == -1.0
 
