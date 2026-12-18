@@ -16,7 +16,7 @@ from sunnbear._core.utils.math_functions import (
     signed_power,
     tiny_linear_term,
     topologists_sine,
-    topologists_sine_maximum,
+    topologists_sine_maximum_x,
 )
 
 
@@ -24,7 +24,7 @@ class SignedPowerTopologistsSine(Formula):
     """`SignedPowerTopologistsSine` is the `signed_power` of ``g`` with the power ``p``, plus a tiny linear term.
 
     ``g`` is ``topologists_sine(x, c)``, which is ``sin(1/x - c)`` for ``x >= 1e-300`` and -1 below it. The interval is
-    ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum of the sine, counted from the right. The
+    ``[0, topologists_sine_maximum_x(k)]``, which ends at the ``k``-th maximum of the sine, counted from the right. The
     value -1 at ``x = 0`` gives the lower bound the sign opposite to the upper bound, where ``g = sin(pi/2 - c)`` is
     positive for every ``c`` between ``-pi/2`` and ``pi/2``.
 
@@ -51,7 +51,7 @@ class SignedPowerTopologistsSine(Formula):
 
     def interval_bounds(self, p: float, k: float) -> tuple[float, float]:
         """Return the interval from 0 to the ``k``-th maximum of the sine, counted from the right."""
-        return (0.0, topologists_sine_maximum(k))
+        return (0.0, topologists_sine_maximum_x(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: steep roots and flat roots, each with ``p`` far from 1 and with ``p`` close to 1.

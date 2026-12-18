@@ -44,7 +44,7 @@ from . import (
     f02_split_power_sine,
     f03_x_dependent_signed_power_sine,
     f04_x_dependent_split_power_sine,
-    f05_signed_power_topologist_s_sine,
+    f05_signed_power_topologists_sine,
 )
 
 

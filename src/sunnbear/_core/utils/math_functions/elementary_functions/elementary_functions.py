@@ -69,7 +69,7 @@ def topologists_sine(x: float, phase: float) -> float:
 
 
 @numba.njit
-def topologists_sine_maximum(k: float) -> float:
+def topologists_sine_maximum_x(k: float) -> float:
     """Return ``1/((2k - 3/2)*pi)``, the x-value of the `k`-th maximum of ``topologists_sine(x, 0)`` from the right.
 
     `k` is a whole number of at least 1; at ``k = 1``, the result is ``2/pi``, the largest x-value at which the sine

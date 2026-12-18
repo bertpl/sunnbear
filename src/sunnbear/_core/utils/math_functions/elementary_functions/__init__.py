@@ -12,7 +12,7 @@ from .elementary_functions import (
     split_slope,
     tiny_linear_term,
     topologists_sine,
-    topologists_sine_maximum,
+    topologists_sine_maximum_x,
 )
 
 __all__ = [
@@ -27,5 +27,5 @@ __all__ = [
     "split_slope",
     "tiny_linear_term",
     "topologists_sine",
-    "topologists_sine_maximum",
+    "topologists_sine_maximum_x",
 ]

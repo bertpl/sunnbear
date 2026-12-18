@@ -40,7 +40,7 @@ from sunnbear._core.utils.math_functions import (
     split_slope,
     tiny_linear_term,
     topologists_sine,
-    topologists_sine_maximum,
+    topologists_sine_maximum_x,
     uniform_noise,
 )
 
@@ -105,16 +105,16 @@ def test_topologists_sine_is_minus_1_at_and_below_0_and_where_1_over_x_exceeds_i
 
 @pytest.mark.parametrize("k", [1.0, 2.0, 17.0, 512.0])
 def test_topologists_sine_is_1_at_its_maximum(k):
-    """`topologists_sine` with the phase 0 is 1 at ``topologists_sine_maximum(k)``."""
+    """`topologists_sine` with the phase 0 is 1 at ``topologists_sine_maximum_x(k)``."""
     # --- act / assert -----------------
-    assert topologists_sine(topologists_sine_maximum(k), 0.0) == pytest.approx(1.0, abs=1e-12)
+    assert topologists_sine(topologists_sine_maximum_x(k), 0.0) == pytest.approx(1.0, abs=1e-12)
 
 
-def test_topologists_sine_maximum_counts_the_maxima_from_the_right():
-    """`topologists_sine_maximum` returns ``2/pi`` for the 1st maximum and ``2/(5*pi)`` for the 2nd."""
+def test_topologists_sine_maximum_x_counts_the_maxima_from_the_right():
+    """`topologists_sine_maximum_x` returns ``2/pi`` for the 1st maximum and ``2/(5*pi)`` for the 2nd."""
     # --- act / assert -----------------
-    assert topologists_sine_maximum(1.0) == pytest.approx(2.0 / math.pi, rel=1e-15)
-    assert topologists_sine_maximum(2.0) == pytest.approx(2.0 / (5.0 * math.pi), rel=1e-15)
+    assert topologists_sine_maximum_x(1.0) == pytest.approx(2.0 / math.pi, rel=1e-15)
+    assert topologists_sine_maximum_x(2.0) == pytest.approx(2.0 / (5.0 * math.pi), rel=1e-15)
 
 
 def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
