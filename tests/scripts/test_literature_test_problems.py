@@ -392,18 +392,21 @@ def test_category_1_formula_applies_c_as_it_declares(formula, c):
 
 
 @pytest.mark.parametrize("formula", _PUBLISHED_FORMULAS_WITHOUT_X_SHIFT, ids=lambda formula: formula.label)
-def test_published_formula_without_x_shift_fails_calibration_with_x_shift(formula, mc_tuples):
+def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(formula, mc_tuples):
     """A published formula declares another effect of ``c`` than the shift along x only where c-range calibration
-    rejects the shift along x for at least 1 of its candidates, as category 1's rule allows.
+    rejects the shift along x for at least 1 of its candidates and accepts the formula's own effect for that
+    candidate, as category 1's rule allows.
 
     At ``c = 0``, a published formula is the published function, whatever its effect of ``c``, so
-    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x.
+    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x. A candidate that
+    calibration rejects with either effect, such as one whose function has no sign change on its interval, does not
+    count.
 
     The test fails when a change of the Monte Carlo tuple set or of calibration lets the shift along x pass, and the
     formula no longer needs its exception.
     """
     # --- arrange / act ----------------
-    verdicts = []
+    needs_own_effect = []
     for candidate in formula.build_all_candidates():
         c_scale = PublishedTestProblems.c_scale(candidate.a, candidate.b)
 
@@ -411,10 +414,12 @@ def test_published_formula_without_x_shift_fails_calibration_with_x_shift(formul
             """Return the candidate's function at ``c = 0``, shifted along x by ``c_scale*c``."""
             return xc_fun(x - c_scale * c, 0.0)
 
-        verdicts.append(calibrate_c_range(xc_fun_with_x_shift, candidate.a, candidate.b, mc_tuples=mc_tuples))
+        verdict_with_x_shift = calibrate_c_range(xc_fun_with_x_shift, candidate.a, candidate.b, mc_tuples=mc_tuples)
+        verdict_with_own_effect = calibrate_c_range(candidate.xc_fun, candidate.a, candidate.b, mc_tuples=mc_tuples)
+        needs_own_effect.append(isinstance(verdict_with_x_shift, str) and not isinstance(verdict_with_own_effect, str))
 
     # --- assert -----------------------
-    assert any(isinstance(verdict, str) for verdict in verdicts)
+    assert any(needs_own_effect)
 
 
 @pytest.mark.parametrize(

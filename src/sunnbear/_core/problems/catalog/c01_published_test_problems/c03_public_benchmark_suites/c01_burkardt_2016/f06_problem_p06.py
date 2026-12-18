@@ -87,9 +87,8 @@ class Burkardt2016ProblemP06Presentation(FormulaPresentation, formula=Burkardt20
     notes = (
         (
             r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
-            r"A shift along x would move the lower bound of the intervals across the pole at 0, because the shift per "
-            r"unit of $\c$, each interval's width rounded to a power of 10, is orders of magnitude larger than the "
-            "lower bound's distance from 0."
+            r"On $[2 \cdot 10^{-4}, 2]$, a shift along x would move the lower bound across the function's second root, "
+            r"which lies only about $8 \cdot 10^{-10}$ below it, already at very small values of $\c$."
         ),
     )
     effect_of_c = ScalesX()

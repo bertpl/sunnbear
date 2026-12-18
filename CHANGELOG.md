@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show a formula's definitions after `f(x, c)`, in the order in which they are used, with those of its shared functions, and with those that apply `c` last
 - Change the items of `FormulaLatex.definitions` from pairs of texts to `DefinitionLatex` objects
 - Rename the category "Many asymmetric roots" to "Many non-simple roots"
-- Apply `c` in 9 published formulas by scaling x or by shifting the function along the y-axis
+- Apply `c` in 9 published formulas and 1 modified version by scaling x or by shifting the function along the y-axis
 - Let `c` shift the phase of the sine in "Ill-behaved function 10" of Oliveira, Takahashi (2021)
 
 ### Deprecated
