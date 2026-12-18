@@ -18,15 +18,16 @@ from sunnbear._core.utils.math_functions import topologists_sine, topologists_si
 class GeneralizedTopologistsSine(Formula):
     """`GeneralizedTopologistsSine` is ``topologists_sine(x^p, c)``, which is ``sin(x^(-p) - c)``, and -1 at ``x = 0``.
 
-    The interval is ``[0, topologists_sine_maximum(k)^(1/p)]``, so that ``x^p`` reaches the ``k``-th maximum of the
-    sine, counted from the right, at the upper bound. There, ``f = sin(pi/2 - c)`` is positive for every ``c`` between
-    ``-pi/2`` and ``pi/2``, the sign opposite to the value -1 at the lower bound ``x = 0``.
+    The interval is ``[0, topologists_sine_maximum(k)^(1/p)]``, so that ``x^p`` reaches the x-value of the ``k``-th
+    maximum of ``topologists_sine(x, 0)``, counted from the right, at the upper bound. There, ``f = sin(pi/2 - c)`` is
+    positive for every ``c`` between ``-pi/2`` and ``pi/2``, the sign opposite to the value -1 at the lower bound
+    ``x = 0``.
 
-    The roots are simple, and accumulate at ``x = 0``. A power ``p`` above 1 spreads them over the interval, and a power
-    below 1 crowds them at ``x = 0``.
+    The roots are simple, and accumulate at ``x = 0``. Compared with ``p = 1``, a power ``p`` above 1 moves them away
+    from ``x = 0``, over the interval, and a power below 1 moves them closer to ``x = 0``.
 
-    At a large ``p``, ``x^p`` falls far sooner than ``x`` below the argument under which `topologists_sine` returns -1,
-    so ``f`` is -1 on a piece next to 0, as at ``x = 0``.
+    `topologists_sine` returns -1 for an argument below 1e-300. At a large ``p``, ``x^p`` drops below 1e-300 at an ``x``
+    far above 1e-300, so ``f`` is -1 on a piece next to 0, as at ``x = 0``.
 
     ``c`` is the phase of the sine, so it moves every root, and the roots still accumulate at ``x = 0``.
     """
@@ -41,7 +42,7 @@ class GeneralizedTopologistsSine(Formula):
         return topologists_sine(x**p, c)
 
     def interval_bounds(self, p: float, k: float) -> tuple[float, float]:
-        """Return the interval from 0 to where ``x^p`` reaches the ``k``-th maximum of the sine."""
+        """Return the interval from 0 to where ``x^p`` reaches the x-value of the ``k``-th maximum of the sine."""
         return (0.0, topologists_sine_maximum(k) ** (1.0 / p))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -110,14 +111,14 @@ class GeneralizedTopologistsSinePresentation(FormulaPresentation, formula=Genera
     expression = r"\topologistssine{\x^{\param{p}}}{\c}"
     interval = r"\left[0, \left(\left(2 \param{k} - \frac{3}{2}\right) \pi\right)^{-1/\param{p}}\right]"
     summary = (
-        r"The topologist's sine of $\x^{\param{p}}$, $\sin(\x^{-\param{p}})$: its simple roots accumulate at "
-        r"$\x = 0$, spread over the interval at a large $\param{p}$, and crowd at $\x = 0$ at a small one."
+        r"The topologist's sine of $\x^{\param{p}}$, $\sin(\x^{-\param{p}})$: its simple roots accumulate at $\x = 0$; "
+        r"a large $\param{p}$ moves them away from $\x = 0$, over the interval, and a small one moves them closer to "
+        r"$\x = 0$."
     )
     notes = (
-        r"A power $\param{p}$ above 1 spreads the roots over the interval, and a power below 1 crowds them at "
-        r"$\x = 0$.",
-        r"The interval ends where $\x^{\param{p}}$ reaches the $\param{k}$-th maximum of the sine, counted from the "
-        r"right, so that at $\c = 0$, $f$ is 1 at the upper bound for every $\param{p}$ and $\param{k}$.",
+        r"The interval ends where $\x^{\param{p}}$ reaches the x-value of the $\param{k}$-th maximum of "
+        r"$\sin(1/\x)$, counted from the right, so that at $\c = 0$, $f$ is 1 at the upper bound for every "
+        r"$\param{p}$ and $\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021): at "
         r"$\param{p} = 1$ it is that problem's function, on another interval.",
     )

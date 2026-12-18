@@ -344,7 +344,7 @@ def test_generalized_topologists_sine_agrees_with_mpmath(param_values, c):
     root = ((2.0 * k - 1.0) * math.pi + c) ** (-1.0 / p)
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:
-        """Return ``sin(x^(-p) - c)``, with -1 wherever ``x^p`` is below 1e-300."""
+        """Return ``sin(x^(-p) - c)``, and -1 wherever `topologists_sine` returns -1 for the argument ``x^p``."""
         x_to_p = float(x) ** p
         if x_to_p >= 1e-300:
             return mpmath.sin(mpmath.mpf(1.0 / x_to_p - c))
