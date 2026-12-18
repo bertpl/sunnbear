@@ -21,9 +21,10 @@ class PublishedTestProblems(FormulaCategory):
     Each test problem of this category is a root-bracketing problem on its interval, whatever the source uses the
     function for, such as finding every root in an interval, minimizing the function, or iterating to a fixed point.
 
-    By the rule of category 1, each formula outside subcategory 1.99 evaluates its published function at
-    ``x - c_scale*c``, where ``c_scale`` is the power of 10 nearest the width of the formula's interval on a log scale,
-    so that ``c`` shifts the function along x, and at ``c = 0`` the formula is the published function.
+    Each formula outside subcategory 1.99 evaluates its published function at ``x - c_scale*c``, so that ``c`` shifts
+    the function along x, and at ``c = 0`` the formula is the published function.
+
+    ``c_scale`` is the power of 10 nearest the width of the formula's interval on a log scale.
 
     A shift along x keeps the function's shape around its root; a shift of its values, ``f(x) - c``, would turn a
     multiple root into a simple one.
@@ -53,14 +54,15 @@ class PublishedTestProblems(FormulaCategory):
 
     - applies that effect to all its tuples, and takes no ``c_scale``;
     - states the effect, and why the shift along x fails, in its docstring;
-    - is still the published function at ``c = 0``, so it is no modification, and stays outside subcategory 1.99.
+    - is still the published function at ``c = 0``, so it is not a modified test problem and stays outside subcategory
+      1.99.
 
     A person writes each formula module outside subcategory 1.99 from the formula's rows in the survey of published
     test problems, `data/literature_test_problems/sources/`, so a change of a formula's rows needs a change of its
     module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
-    inclusion conditions; `ModifiedPublishedTestProblems` states how its formulas apply ``c``.
+    inclusion conditions; a formula of subcategory 1.99 that shifts x takes ``c_scale`` from its own interval.
     """
 
     number = (1,)

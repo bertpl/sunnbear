@@ -97,7 +97,8 @@ class Chandrupatla1997Function2Presentation(FormulaPresentation, formula=Chandru
         (
             r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
             r"A shift along x would move the lower bound of the intervals $[10^{-4}, 10^{4}]$ and wider across the "
-            "pole at 0, because these intervals span orders of magnitude next to it."
+            r"pole at 0, because the shift per unit of $\c$, the interval's width rounded to a power of 10, is many "
+            "orders of magnitude larger than the lower bound's distance from 0."
         ),
     )
     effect_of_c = ScalesX()

@@ -36,8 +36,9 @@ class ModifiedPublishedTestProblems(FormulaCategory):
     tuples names them in its docstring.
 
     A formula of this subcategory declares 1 of the effects of ``c`` in `PublishedTestProblems.effect_of_c_types`, which
-    the class docstring of `PublishedTestProblems` describes, and its docstring states the effect. A shift along x
-    multiplies ``c`` by ``c_scale``, the power of 10 nearest the width of the formula's own interval on a log scale.
+    the class docstring of `PublishedTestProblems` describes, and the formula's docstring states the effect. A shift
+    along x multiplies ``c`` by ``c_scale``, the power of 10 nearest the width of the formula's own interval on a log
+    scale.
 
     A formula's presentation shows the expression that its code computes, on its own interval, and its notes tell a
     reader what the modification changes and why.

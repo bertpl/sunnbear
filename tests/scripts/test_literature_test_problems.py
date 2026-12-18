@@ -31,19 +31,22 @@ from sunnbear._core.problems.presentation import (
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
 
-def _declares_x_shift(formula) -> bool:
+def _declares_x_shift_only(formula) -> bool:
     """Return whether `formula`'s presentation declares a shift along x and no shift along y."""
     effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
-    return isinstance(effect_of_c, ShiftsXOrY) and effect_of_c.is_x_shift_only
+    if isinstance(effect_of_c, ShiftsXOrY):
+        return effect_of_c.y_shift_per_unit_of_c is None
+    else:
+        return False
 
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
 _PUBLISHED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] != 99]
 _MODIFIED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] == 99]
-# _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 with an effect of c that `_effects_of_c_followed`
-# detects; it compares each value with the formula's value at c = 0, which shows no shift of a sine's phase, so the
-# formula's own test cases check a `ShiftsSinePhase`
+# _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 whose effect of c `_effects_of_c_followed` can
+# detect: it compares the formula's value at c with its value at c = 0, and that comparison cannot show a shift of a
+# sine's phase, so only the formula's own test cases check a `ShiftsSinePhase`
 _FORMULAS_WITHOUT_SINE_PHASE_SHIFT = [
     formula
     for formula in _CATEGORY_1_FORMULAS
@@ -51,7 +54,9 @@ _FORMULAS_WITHOUT_SINE_PHASE_SHIFT = [
 ]
 # _PUBLISHED_FORMULAS_WITHOUT_X_SHIFT are the published formulas that declare another effect of c than the shift along
 # x, by the exception to category 1's rule
-_PUBLISHED_FORMULAS_WITHOUT_X_SHIFT = [formula for formula in _PUBLISHED_FORMULAS if not _declares_x_shift(formula)]
+_PUBLISHED_FORMULAS_WITHOUT_X_SHIFT = [
+    formula for formula in _PUBLISHED_FORMULAS if not _declares_x_shift_only(formula)
+]
 # _FIRST_RUN_LINES are the rows of a small survey on its first run, each as (row id, subcategory, final status).
 _FIRST_RUN_LINES = [
     ("a:1", "1.1", "new"),
@@ -70,7 +75,8 @@ _FIRST_RUN_LINES = [
 # ==================================================================================================
 @pytest.fixture(scope="module")
 def mc_tuples():
-    """Return the largest size of the shipped Monte Carlo tuple set, whose c-values c-range calibration checks."""
+    """Return the largest size of the shipped Monte Carlo tuple set, which supplies the c-values for c-range
+    calibration."""
     return load_mc_tuples(max(MCTuplesSize))
 
 
@@ -391,9 +397,10 @@ def test_published_formula_without_x_shift_fails_calibration_with_x_shift(formul
     rejects the shift along x for at least 1 of its candidates, as category 1's rule allows.
 
     At ``c = 0``, a published formula is the published function, whatever its effect of ``c``, so
-    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x. The test fails when a
-    change of the Monte Carlo tuple set or of calibration lets the shift along x pass, and the formula no longer needs
-    its exception.
+    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x.
+
+    The test fails when a change of the Monte Carlo tuple set or of calibration lets the shift along x pass, and the
+    formula no longer needs its exception.
     """
     # --- arrange / act ----------------
     verdicts = []
@@ -439,11 +446,12 @@ def test_category_1_formula_c_scale_is_power_of_10_nearest_interval_width(formul
 
     The test reads the factor from the code of ``parametrized_fun``, because a test that compares shifted values
     cannot see a number that is 1 float step off, such as ``0.09999999999999999`` for ``0.1``: the shifted x-values
-    round to the same float. A formula that declares another effect of ``c`` has no such factor.
+    round to the same float. A formula that declares another effect of ``c`` than the shift along x has no ``c_scale``
+    factor in its code.
     """
     # --- arrange ----------------------
     tree = ast.parse(textwrap.dedent(inspect.getsource(type(formula).parametrized_fun)))
-    if _declares_x_shift(formula):
+    if _declares_x_shift_only(formula):
         shifting_candidates = formula.build_all_candidates()
     else:
         shifting_candidates = []
@@ -890,7 +898,8 @@ def _effect_of_c_name(effect_of_c: EffectOfC) -> str:
 def _effects_of_c_followed(candidate, c):
     """Return the names of the effects of ``c`` that a test problem follows at `c`.
 
-    The effects are those of `PublishedTestProblems.effect_of_c_types` that `f(x, 0)` shows. For each effect,
+    The effects are those of `PublishedTestProblems.effect_of_c_types` that a comparison with the formula at ``c = 0``
+    detects, which excludes `ShiftsSinePhase`. For each effect,
     `_effects_of_c_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0``
     repeats the formula's own float arithmetic, so the 2 values are equal exactly where the formula has that effect:
 

@@ -249,8 +249,8 @@ Each active formula of `formulas.csv` is a `Formula` in sunnbear's catalog, belo
 
 - takes its function from the `f` of the formula's first row, as the source prints it, unless the formula's line in `formulas.csv` gives an `f`; where a row of the formula gives only an `f_description`, the module's author writes the function from that description and the source;
 - takes as x the variable of the formula's `variable_change`, where `formulas.csv` gives one: for `` the pH, as `f(10^-pH)` on `[2, 12]` ``, x is the pH, and the module evaluates `f(10^-x)` on `[2, 12]`;
-- evaluates that function at `x - c_scale*c`, so that the formula's `c` shifts the function along x. `c_scale` is the power of 10 nearest the width of the formula's interval on a log scale; the class docstring of `PublishedTestProblems`, the class of category 1, states the rule and its reasons:
-  - where c-range calibration rejects that shift for at least 1 of the formula's test problems, the formula instead declares 1 of the other effects of `c` in `PublishedTestProblems.effect_of_c_types`, as that class docstring states;
+- evaluates that function at `x - c_scale*c`, so that the formula's `c` shifts the function along x. `c_scale` is the power of 10 nearest the width of the formula's interval on a log scale; the class docstring of `PublishedTestProblems`, the class of category 1, states the rule and its reasons, with 1 exception:
+  - where c-range calibration rejects that shift for at least 1 of the formula's test problems, the formula instead declares 1 of the other effects of `c` in `PublishedTestProblems.effect_of_c_types`; its class docstring states the effect and why the shift along x fails, and its presentation's `notes` say the same to a reader, such as `$\c$ shifts the function along the y-axis, not along x as for most published test problems, because a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, outside its domain.`;
 - lists the formula's published test problems in a `ParamTable`: 1 tuple per combination of parameter values and interval that the rows give, and a formula with several intervals takes their bounds as 2 more parameters, `a` and `b`, and, where it shifts x, `c_scale` as a third;
 - gives a source's own parameter named `a`, `b` or `c_scale` another name and symbol in every formula, so that these 3 names, and the symbols $a$, $b$ and $s$, always mean the bounds of the interval and the scale of the shift;
 - declares the `location_in_publication` of its presentation, the `FormulaPresentation` subclass below the formula's class; `location_in_publication` names the table, section or exercise set of each of the rows' keys, and the module's author writes it from those keys and the source's `where_in_source`, such as `Table I, problem 12` for the row keyed `12`;
@@ -262,12 +262,17 @@ Each active formula of `formulas.csv` is a `Formula` in sunnbear's catalog, belo
   - the bounds of a formula with several intervals take `a` and `b`, and a catalog test checks that no other parameter has these symbols;
   - `c_scale` takes `s`, with no `meaning`: category 1 states the rule for `c_scale` once, in `PublishedTestProblems`;
 - declares the math of its presentation in up to 3 parts:
-  - where the formula shifts x, the shifted variable `\tmp{u} = \x - c_scale \c`, with `c_scale` written as its number for a formula with 1 interval, and as `\param{c_scale}` for a formula with several intervals:
-    - the shifted variable is `\tmp{u}` in every formula that shifts x, so that a reader meets the same symbol everywhere; a formula that scales x writes `\tmp{u} = \x e^{-\c \ln(\param{b}/\param{a})}`;
+  - where the formula shifts or scales x, the variable `\tmp{u}`: `\x - c_scale \c` for a shift, with `c_scale` written as its number for a formula with 1 interval and as `\param{c_scale}` for a formula with several intervals, and `\x e^{-\c \ln(\param{b}/\param{a})}` for a scaling:
+    - the variable is `\tmp{u}` in every formula that shifts or scales x, so that a reader meets the same symbol everywhere;
     - where the source's name for the function's variable is not `x`, a note in the presentation's `notes` says what `\tmp{u}` stands for, such as `$\tmp{u}$ is the source's variable $h$, the depth of the water in the tank, in m.`; the word "variable" keeps a source's symbol apart from sunnbear's own, such as `c` or `f`; or `$\tmp{u}$ is the pH of the rainwater.` where the source's name for the variable is a word;
-  - the expression: the function of `\tmp{u}`, or of `\x` where the formula defines no `\tmp{u}`, with the source's own numbers and order of terms; as in mathematical notation written for a reader, a whole number is written without a decimal point, as `2` for the source's `2.0`, and a factor of `1.0` is left out; a formula that adds `c` to the function's value or subtracts it from the argument of a sine writes `\c` where its code applies it, such as `+ \c` at the end;
+  - the expression, with the source's own numbers and order of terms:
+    - it is a function of `\tmp{u}`, or of `\x` where the formula defines no `\tmp{u}`;
+    - as in mathematical notation written for a reader, a whole number is written without a decimal point, as `2` for the source's `2.0`, and a factor of `1.0` is left out;
+    - a formula that adds `c` to the function's value or subtracts it from the argument of a sine writes `\c` where its code applies it, such as `+ \c` at the end;
   - the interval;
-- declares, in its presentation, `effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=...)` with `c_scale` as the shift along x per unit of c: the value of `c_scale` as a number for a formula with 1 interval, and `lambda c_scale: c_scale` for a formula with several intervals; a formula that does not shift x declares its own effect of `c` instead, such as `ScalesX()` or `ShiftsXOrY(y_shift_per_unit_of_c=1.0)`;
+- declares, in its presentation, its `effect_of_c`:
+  - a formula that shifts x declares `ShiftsXOrY(x_shift_per_unit_of_c=...)` with `c_scale` as the shift along x per unit of c: the value of `c_scale` as a number for a formula with 1 interval, and `lambda c_scale: c_scale` for a formula with several intervals;
+  - a formula that does not shift x declares its own effect of `c`, such as `ScalesX()` or `ShiftsXOrY(y_shift_per_unit_of_c=1.0)`;
 - gives its `ParamTable` a summary that names what the table lists:
   - "The published parameter values." where it lists only parameter values;
   - "The published parameter values and intervals." where it lists intervals too;

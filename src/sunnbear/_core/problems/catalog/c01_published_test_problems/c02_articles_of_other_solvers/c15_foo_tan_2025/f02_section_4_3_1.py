@@ -128,8 +128,8 @@ class FooTan2025Section431Presentation(FormulaPresentation, formula=FooTan2025Se
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
-            r"rule asks, because a shift along x in either direction evaluates a logarithm outside its "
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x in either direction evaluates a logarithm outside its "
             r"domain, $\ln(\x)$ left of 0 or $\ln(1 - \x)$ right of 1."
         ),
     )

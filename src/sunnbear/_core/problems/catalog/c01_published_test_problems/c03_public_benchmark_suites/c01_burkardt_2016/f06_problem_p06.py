@@ -22,10 +22,11 @@ class Burkardt2016ProblemP06(Formula):
     The formula evaluates the published function at ``x*exp(-c*ln(b/a))`` on its interval: ``c`` scales x, so that the
     root moves by the factor ``(b/a)**c`` and never reaches 0.
 
-    c-range calibration rejects a shift along x by ``c_scale*c`` on the interval ``[2e-4, 2]``: the lower bound lies
-    next to a second root and to the pole at 0, where f changes by orders of magnitude, so that the shift changes the
-    sign of ``f(a)`` at the smallest ``c`` that calibration tries, or leaves a c-range narrower than calibration
-    accepts.
+    c-range calibration rejects a shift along x by ``c_scale*c`` on the interval ``[2e-4, 2]``. The lower bound lies
+    next to a second root and to the pole at 0, where f changes by orders of magnitude, so that the shift either:
+
+    - changes the sign of ``f(a)`` at the smallest ``c`` that calibration tries;
+    - or leaves a c-range narrower than calibration accepts.
     """
 
     number = (1, 3, 1, 6)
@@ -86,8 +87,9 @@ class Burkardt2016ProblemP06Presentation(FormulaPresentation, formula=Burkardt20
     notes = (
         (
             r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
-            "A shift along x would move the lower bound of the intervals across the pole at 0, because they span "
-            "orders of magnitude next to it."
+            r"A shift along x would move the lower bound of the intervals across the pole at 0, because the shift per "
+            r"unit of $\c$, each interval's width rounded to a power of 10, is orders of magnitude larger than the "
+            "lower bound's distance from 0."
         ),
     )
     effect_of_c = ScalesX()

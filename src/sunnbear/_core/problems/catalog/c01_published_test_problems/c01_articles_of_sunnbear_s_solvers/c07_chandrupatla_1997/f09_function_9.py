@@ -21,9 +21,11 @@ class Chandrupatla1997Function9(Formula):
     root moves by the factor ``(b/a)**c`` and never reaches 0. As ``c`` goes from 0 to 1, the root moves by the
     interval's full width in log scale.
 
-    c-range calibration rejects a shift along x by ``c_scale*c`` on every published interval: the lower bound lies next
-    to a second root and to the pole at 0, where f changes by orders of magnitude, so that the shift changes the sign of
-    ``f(a)`` at the smallest ``c`` that calibration tries, or leaves a c-range narrower than calibration accepts.
+    c-range calibration rejects a shift along x by ``c_scale*c`` on every published interval. The lower bound lies next
+    to a second root and to the pole at 0, where f changes by orders of magnitude, so that the shift either:
+
+    - changes the sign of ``f(a)`` at the smallest ``c`` that calibration tries;
+    - or leaves a c-range narrower than calibration accepts.
     """
 
     number = (1, 1, 7, 9)
@@ -96,8 +98,9 @@ class Chandrupatla1997Function9Presentation(FormulaPresentation, formula=Chandru
     notes = (
         (
             r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and never reaches 0. "
-            "A shift along x would move the lower bound across the pole at 0, because the interval spans orders of "
-            "magnitude next to it."
+            r"A shift along x would move the lower bound across the pole at 0, because the shift per unit of $\c$, the "
+            "interval's width rounded to a power of 10, is orders of magnitude larger than the lower bound's distance "
+            "from 0."
         ),
     )
     effect_of_c = ScalesX()

@@ -78,7 +78,7 @@ class RootsFortran2025Case86Presentation(FormulaPresentation, formula=RootsFortr
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x as category 1's rule asks, because on "
+            r"$\c$ shifts the function along the y-axis, not along x as for most published test problems, because on "
             r"the interval $[0, 2]$ a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
             "outside its domain."
         ),

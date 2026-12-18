@@ -60,8 +60,8 @@ class BurdenFairesBurden2016Exercise211Presentation(FormulaPresentation, formula
     summary = "An increasing function with an infinite slope at the lower bound and 1 simple root."
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
-            r"rule asks, because a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
             "outside its domain."
         ),
     )

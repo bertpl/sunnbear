@@ -96,8 +96,8 @@ class FooTan2025Section42Presentation(FormulaPresentation, formula=FooTan2025Sec
     )
     notes = (
         (
-            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
-            r"rule asks, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
             "outside its domain."
         ),
     )

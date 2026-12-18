@@ -82,8 +82,8 @@ class ChapraCanale2015Problem515Presentation(FormulaPresentation, formula=Chapra
     notes = (
         r"$\x$ is the source's variable $H$, the tank's initial head, in m.",
         (
-            r"$\c$ shifts the function along the y-axis, not along x as category 1's "
-            r"rule asks, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
             "of 0, outside its domain."
         ),
     )
