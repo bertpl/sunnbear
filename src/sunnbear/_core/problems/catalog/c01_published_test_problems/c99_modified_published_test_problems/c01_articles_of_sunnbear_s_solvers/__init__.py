@@ -3,12 +3,10 @@
 from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
-    c02_dowell_jarratt_1972,
     c04_brent_1973,
     c05_ridders_1979,
     c06_alefeld_potra_shi_1995,
     c07_chandrupatla_1997,
-    c08_ford_1997,
     c09_oliveira_takahashi_2021,
     c12_gorgey_et_al_2025,
     c13_ganchovski_et_al_2026,

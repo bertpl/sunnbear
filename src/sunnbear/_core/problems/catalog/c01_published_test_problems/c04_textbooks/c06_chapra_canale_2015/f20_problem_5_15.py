@@ -17,6 +17,11 @@ class ChapraCanale2015Problem515(Formula):
 
     Unknown `H`, the initial head (m) of the cylindrical tank of Fig. P5.15; `L` is the pipe's length and `t` the
     elapsed time. Graphically, and by bisection and false position to `es = 1%`.
+
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
+
+    c-range calibration rejects a shift along x, because a shift by any ``c > 0`` evaluates ``sqrt(2*g*x)`` left of
+    ``a = 0``, outside its domain.
     """
 
     number = (1, 4, 6, 20)
@@ -25,9 +30,8 @@ class ChapraCanale2015Problem515(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, L: float, t: float, v: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - 1.0 * c
-        return (v) - (math.sqrt(2 * g * x) * math.tanh(math.sqrt(2 * g * x) / (2 * L) * t))
+        """Evaluate the published function at ``x``, and add ``c``."""
+        return (v) - (math.sqrt(2 * g * x) * math.tanh(math.sqrt(2 * g * x) / (2 * L) * t)) + c
 
     def interval_bounds(self, g: float, L: float, t: float, v: float) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -46,8 +50,9 @@ class ChapraCanale2015Problem515(Formula):
             params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, x=0.6, c=0.0, expected=2.2884942505464694
         ),
         FormulaTestCase.value(
-            params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, x=0.6, c=0.5, expected=4.423248410414592
+            params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, x=0.6, c=0.25, expected=2.5384942505464694
         ),
+        FormulaTestCase.value(params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, x=0.0, c=-0.25, expected=4.75),
         FormulaTestCase.interval_bounds(params={"g": 9.81, "L": 4.0, "t": 2.5, "v": 5.0}, expected=(0.0, 2.0)),
     )
 
@@ -65,15 +70,21 @@ class ChapraCanale2015Problem515Presentation(FormulaPresentation, formula=Chapra
         ParamPresentation("v", latex_symbol="v", meaning="The target outflow velocity, in m/s."),
     )
     location_in_publication = "Prob. 5.15"
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\param{v} - \sqrt{2 \param{g} \tmp{u}} \tanh{\left(\frac{\sqrt{2 \param{g} \tmp{u}}}{2 "
-        r"\param{L}} \param{t} \right)}"
+        r"\param{v} - \sqrt{2 \param{g} \x} \tanh{\left(\frac{\sqrt{2 \param{g} \x}}{2 \param{L}} "
+        r"\param{t} \right)} + \c"
     )
     interval = "[0, 2]"
     summary = (
         "A target velocity minus the outflow velocity of a tank drained through a long pipe, as a decreasing "
         "function of the tank's initial head with 1 simple root."
     )
-    notes = (r"$\tmp{u}$ is the source's variable $H$, the tank's initial head, in m.",)
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    notes = (
+        r"$\x$ is the source's variable $H$, the tank's initial head, in m.",
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x by any $\c > 0$ evaluates $\sqrt{2 \param{g} \x}$ left "
+            "of 0, outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

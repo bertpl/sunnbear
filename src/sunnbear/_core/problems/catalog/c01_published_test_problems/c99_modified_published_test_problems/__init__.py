@@ -35,14 +35,10 @@ class ModifiedPublishedTestProblems(FormulaCategory):
     problem satisfies the conditions, or only the tuples that need the modification; a formula that holds only some
     tuples names them in its docstring.
 
-    A formula of this subcategory applies ``c`` in 1 of 3 ways, which its `effect_of_c` declares and its docstring
-    states:
-
-    - it shifts x by ``c_scale*c``, as the published formulas do, with ``c_scale`` the power of 10 nearest the width
-      of the formula's own interval on a log scale;
-    - it adds ``c`` to the function's value, on the published interval, and does not shift x;
-    - it keeps the published interval ``[a, b]`` and evaluates the function at ``x*exp(-c*ln(b/a))``: ``c`` scales x,
-      so that the root moves by the factor ``(b/a)**c`` and never reaches 0.
+    A formula of this subcategory declares 1 of the effects of ``c`` in `PublishedTestProblems.effect_of_c_types`, which
+    the class docstring of `PublishedTestProblems` describes, and the formula's docstring states the effect. A shift
+    along x multiplies ``c`` by ``c_scale``, the power of 10 nearest the width of the formula's own interval on a log
+    scale.
 
     A formula's presentation shows the expression that its code computes, on its own interval, and its notes tell a
     reader what the modification changes and why.
@@ -60,8 +56,8 @@ class ModifiedPublishedTestProblems(FormulaCategory):
     description = (
         "The test problems are modified versions of published test problems that do not satisfy the benchmark "
         "suite inclusion conditions, each as close to the published one as the conditions allow. A modified test "
-        r"problem that shifts its function along the x-axis shifts it by $s \c$, with $s$ the width of its own "
-        "interval, rounded to the nearest power of 10 on a log scale. Where such a shift does not work, such as next "
-        r"to a pole or the end of the function's domain, $\c$ is added to the function's value or scales x instead."
+        r"problem applies $\c$ as its published test problem does; one that shifts its function along the x-axis "
+        r"shifts it by $s \c$, with $s$ the width of its own interval, rounded to the nearest power of 10 on a log "
+        "scale."
     )
     original_category_number = (1,)

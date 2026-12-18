@@ -1,8 +1,10 @@
 """This category holds the test problems of published sources, grouped by kind of source, then by source."""
 
 import math
+from typing import ClassVar
 
 from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.problems.presentation import EffectOfC, ScalesX, ShiftsSinePhase, ShiftsXOrY
 
 from . import (
     c01_articles_of_sunnbear_s_solvers,
@@ -19,9 +21,10 @@ class PublishedTestProblems(FormulaCategory):
     Each test problem of this category is a root-bracketing problem on its interval, whatever the source uses the
     function for, such as finding every root in an interval, minimizing the function, or iterating to a fixed point.
 
-    Each formula of category 1 outside subcategory 1.99 evaluates its published function at ``x - c_scale*c``, where
-    ``c_scale`` is the power of 10 nearest the width of the formula's interval on a log scale, so that ``c`` shifts
+    Each formula outside subcategory 1.99 evaluates its published function at ``x - c_scale*c``, so that ``c`` shifts
     the function along x, and at ``c = 0`` the formula is the published function.
+
+    ``c_scale`` is the power of 10 nearest the width of the formula's interval on a log scale.
 
     A shift along x keeps the function's shape around its root; a shift of its values, ``f(x) - c``, would turn a
     multiple root into a simple one.
@@ -37,13 +40,29 @@ class PublishedTestProblems(FormulaCategory):
       each parameter tuple holds the ``c_scale`` of its own interval, so that ``parametrized_fun`` does not compute
       the scale on every call.
 
+    A formula of category 1, including one of subcategory 1.99, declares in its presentation's `effect_of_c` an
+    instance of 1 of the `EffectOfC` subclasses in `effect_of_c_types`:
+
+    - `ShiftsXOrY`, either with a shift along x of ``c_scale`` per unit of ``c``, by the rule above, or with a shift
+      along y of 1 per unit of ``c``, where the formula adds ``c`` to the function's value and does not shift x;
+    - `ScalesX`: the formula keeps its interval ``[a, b]`` and evaluates the function at ``x*exp(-c*ln(b/a))``, so that
+      the root moves by the factor ``(b/a)**c`` and never reaches 0;
+    - `ShiftsSinePhase`: the formula subtracts ``c`` from the argument of the function's sine.
+
+    A formula outside subcategory 1.99 declares another effect than the shift along x only where c-range calibration
+    rejects the shift along x for at least 1 of its parameter tuples. Such a formula:
+
+    - applies that effect to all its tuples, and takes no ``c_scale``;
+    - states the effect, and why the shift along x fails, in its docstring;
+    - is still the published function at ``c = 0``, so it is not a modified test problem and stays outside subcategory
+      1.99.
+
     A person writes each formula module outside subcategory 1.99 from the formula's rows in the survey of published
     test problems, `data/literature_test_problems/sources/`, so a change of a formula's rows needs a change of its
     module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
-    inclusion conditions; the docstring of `ModifiedPublishedTestProblems` states how the formulas of subcategory 1.99
-    apply ``c``, and a formula of subcategory 1.99 that shifts x follows the rules above.
+    inclusion conditions; a formula of subcategory 1.99 that shifts x takes ``c_scale`` from its own interval.
     """
 
     number = (1,)
@@ -51,9 +70,11 @@ class PublishedTestProblems(FormulaCategory):
     description = (
         "The test problems come from articles on root-finding methods, public benchmark suites and textbooks. A "
         r"formula that shifts its function along the x-axis evaluates the function at $\x - s \c$, with $s$ the width "
-        "of each published interval, rounded to the nearest power of 10 on a log scale."
+        "of each published interval, rounded to the nearest power of 10 on a log scale. Where such a shift does not "
+        r"work, $\c$ instead adds to the function's value, scales x or shifts the phase of a sine."
     )
     is_builtin_only = True
+    effect_of_c_types: ClassVar[tuple[type[EffectOfC], ...]] = (ShiftsXOrY, ScalesX, ShiftsSinePhase)
 
     @staticmethod
     def c_scale(a: float, b: float) -> float:

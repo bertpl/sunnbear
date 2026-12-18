@@ -23,6 +23,7 @@ from sunnbear._core.problems.presentation import (
     OtherEffectOfC,
     SharedFunctionPresentation,
     SharedFunctionPresentationRegistry,
+    ShiftsSinePhase,
     ShiftsXOrY,
 )
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
@@ -59,7 +60,7 @@ _FORMULAS_WITH_CURVE_SHIFTS = [
 ]
 # _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
 # declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
-# test cases check an OtherEffectOfC
+# test cases check a ShiftsSinePhase or an OtherEffectOfC
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
@@ -67,7 +68,7 @@ _FORMULAS_TO_CHECK_FOR_C = [
     and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
-    and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, OtherEffectOfC)
+    and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, (ShiftsSinePhase, OtherEffectOfC))
 ]
 _ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
@@ -289,8 +290,9 @@ def test_formula_applies_c_as_declared(formula):
     `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere, so it
     must judge at least 1, and each candidate that it judges must follow the declared way.
 
-    A formula whose presentation declares an `OtherEffectOfC` is not checked here: that declaration states no way of
-    applying ``c`` that an evaluation could confirm.
+    A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
+    declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at
+    ``c = 0``.
     """
     # --- act --------------------------
     results = [

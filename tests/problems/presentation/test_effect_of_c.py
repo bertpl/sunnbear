@@ -10,6 +10,7 @@ from sunnbear._core.problems.presentation import (
     OtherEffectOfC,
     ScalesX,
     ShiftsOrStretchesX,
+    ShiftsSinePhase,
     ShiftsXOrY,
 )
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
@@ -34,6 +35,7 @@ _SENTENCE_CASES = [
         "Shifts the function along the x-axis, or stretches it about an end of its domain when the shift would "
         "move that end toward the nearer bound of the interval.",
     ),
+    (ShiftsSinePhase(), "Shifts the phase of the sine."),
     (OtherEffectOfC(sentence="Rotates the function."), "Rotates the function."),
 ]
 
@@ -77,6 +79,7 @@ def test_a_shift_along_neither_axis_is_rejected():
         ),
         (ScalesX(), None),
         (ShiftsOrStretchesX(), None),
+        (ShiftsSinePhase(), None),
         (OtherEffectOfC(sentence="Rotates the function."), None),
     ],
 )
@@ -259,11 +262,13 @@ def test_check_accepts_the_declared_way_and_the_way_that_includes_it(formula_cls
     "effect_of_c",
     [
         ShiftsXOrY(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=1.0),
+        ShiftsSinePhase(),
         OtherEffectOfC(sentence="Rotates the function."),
     ],
 )
 def test_check_rejects_a_way_that_it_does_not_judge(effect_of_c):
-    """`follows_effect_of_c` raises `ValueError` for a shift along both axes and for `OtherEffectOfC`."""
+    """`follows_effect_of_c` raises `ValueError` for a shift along both axes, for `ShiftsSinePhase` and for
+    `OtherEffectOfC`."""
     # --- arrange ----------------------
     candidate = ExampleCubic().build_all_candidates()[-1]
 

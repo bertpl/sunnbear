@@ -84,7 +84,7 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
 
     Raises:
         ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
-            or an `OtherEffectOfC`.
+            a `ShiftsSinePhase` or an `OtherEffectOfC`.
     """
     is_decided = False
     for step_scale in _STEP_SCALES:

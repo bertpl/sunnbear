@@ -16,19 +16,23 @@ class RootsFortran2025Case86(Formula):
     ``[0, 2] (86), [2, 6] (87), [6, 8] (88)``.
 
     a different root in each bracket
+
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
+
+    c-range calibration rejects a shift along x on the interval ``[0, 2]``, because a shift by any ``c > 0`` evaluates
+    ``sqrt(x)`` left of ``a = 0``, outside its domain.
     """
 
     number = (1, 3, 3, 30)
     name = "Case 86"
-    param_names = ("a", "b", "c_scale")
+    param_names = ("a", "b")
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - c_scale * c
-        return ((x - 13.0) * x + 47.0) * x - 36.0 - math.sqrt(x)
+    def parametrized_fun(x: float, c: float, a: float, b: float) -> float:
+        """Evaluate the published function at ``x``, and add ``c``."""
+        return ((x - 13.0) * x + 47.0) * x - 36.0 - math.sqrt(x) + c
 
-    def interval_bounds(self, a: float, b: float, c_scale: float) -> tuple[float, float]:
+    def interval_bounds(self, a: float, b: float) -> tuple[float, float]:
         """Return the interval of the tuple, its parameters ``a`` and ``b``."""
         return (a, b)
 
@@ -36,20 +40,22 @@ class RootsFortran2025Case86(Formula):
         """Return the published parameter values."""
         return (
             ParamTable(
-                names=("a", "b", "c_scale"),
-                rows=((0.0, 2.0, 1.0), (2.0, 6.0, 10.0), (6.0, 8.0, 1.0)),
+                names=("a", "b"),
+                rows=((0.0, 2.0), (2.0, 6.0), (6.0, 8.0)),
                 summary="The published intervals.",
             ),
         )
 
     test_cases = (
-        FormulaTestCase.value(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, x=0.6, c=0.0, expected=-13.038596669241484),
-        FormulaTestCase.value(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, x=0.6, c=0.5, expected=-31.74522776601684),
-        FormulaTestCase.value(params={"a": 2.0, "b": 6.0, "c_scale": 10.0}, x=3.2, c=0.0, expected=12.259145618000167),
-        FormulaTestCase.value(params={"a": 6.0, "b": 8.0, "c_scale": 1.0}, x=6.6, c=0.0, expected=-7.153046515733028),
-        FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 2.0, "c_scale": 1.0}, expected=(0.0, 2.0)),
-        FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 6.0, "c_scale": 10.0}, expected=(2.0, 6.0)),
-        FormulaTestCase.interval_bounds(params={"a": 6.0, "b": 8.0, "c_scale": 1.0}, expected=(6.0, 8.0)),
+        FormulaTestCase.value(params={"a": 0.0, "b": 2.0}, x=0.6, c=0.0, expected=-13.038596669241484),
+        FormulaTestCase.value(params={"a": 0.0, "b": 2.0}, x=0.6, c=0.25, expected=-12.788596669241484),
+        FormulaTestCase.value(params={"a": 0.0, "b": 2.0}, x=0.0, c=-0.25, expected=-36.25),
+        FormulaTestCase.value(params={"a": 2.0, "b": 6.0}, x=3.2, c=0.0, expected=12.259145618000167),
+        FormulaTestCase.value(params={"a": 2.0, "b": 6.0}, x=3.2, c=0.5, expected=12.759145618000167),
+        FormulaTestCase.value(params={"a": 6.0, "b": 8.0}, x=6.6, c=0.0, expected=-7.153046515733028),
+        FormulaTestCase.interval_bounds(params={"a": 0.0, "b": 2.0}, expected=(0.0, 2.0)),
+        FormulaTestCase.interval_bounds(params={"a": 2.0, "b": 6.0}, expected=(2.0, 6.0)),
+        FormulaTestCase.interval_bounds(params={"a": 6.0, "b": 8.0}, expected=(6.0, 8.0)),
     )
 
 
@@ -62,14 +68,19 @@ class RootsFortran2025Case86Presentation(FormulaPresentation, formula=RootsFortr
     param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
-        ParamPresentation("c_scale", latex_symbol="s"),
     )
     location_in_publication = "root_tests.f90, case 86–88"
-    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
-    expression = r"\left(\left(\tmp{u} - 13\right) \tmp{u} + 47\right) \tmp{u} - 36 - \sqrt{\tmp{u}}"
+    expression = r"\left(\left(\x - 13\right) \x + 47\right) \x - 36 - \sqrt{\x} + \c"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        r"A cubic minus $\sqrt{\tmp{u}}$, with 1 root on each published interval and an infinite slope where the "
-        r"function's domain starts."
+        r"A cubic minus $\sqrt{\x}$, with 1 root on each published interval and an infinite slope at $\x = 0$, "
+        "where the function's domain starts."
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for most published test problems, because on "
+            r"the interval $[0, 2]$ a shift along x by any $\c > 0$ evaluates $\sqrt{\x}$ left of 0, "
+            "outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

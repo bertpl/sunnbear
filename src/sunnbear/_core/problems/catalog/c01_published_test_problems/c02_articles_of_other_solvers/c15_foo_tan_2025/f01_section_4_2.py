@@ -20,6 +20,11 @@ class FooTan2025Section42(Formula):
     (21) prints the 9 roots with 14 decimals, from `0.01298686205551` (`y = 0.1`) to `0.31601934632361` (`y = 0.9`); the
     last decimal of the roots for `y = 0.1` to `0.4` is truncated, not rounded. Starting values solve `4*x*(1 - x) = y`
     or `(4*x*(1 - x))^(1/log(4)) = y`.
+
+    The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
+
+    c-range calibration rejects a shift along x, because a shift by any ``c > 0`` evaluates ``log2(x)`` left of
+    ``a = 0``, outside its domain.
     """
 
     number = (1, 2, 15, 1)
@@ -28,9 +33,8 @@ class FooTan2025Section42(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, y: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - 1.0 * c
-        return ((0) if (x) == (0) else (-x * math.log2(x))) - (1 - x) * math.log2(1 - x) - y
+        """Evaluate the published function at ``x``, and add ``c``."""
+        return ((0) if (x) == (0) else (-x * math.log2(x))) - (1 - x) * math.log2(1 - x) - y + c
 
     def interval_bounds(self, y: float) -> tuple[float, float]:
         """Return the formula's interval."""
@@ -48,7 +52,6 @@ class FooTan2025Section42(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"y": 0.1}, x=0.15, c=0.0, expected=0.5098403047164004),
-        FormulaTestCase.value(params={"y": 0.1}, x=0.15, c=0.125, expected=0.06866093149667019),
         FormulaTestCase.value(params={"y": 0.2}, x=0.15, c=0.0, expected=0.4098403047164004),
         FormulaTestCase.value(params={"y": 0.3}, x=0.15, c=0.0, expected=0.3098403047164004),
         FormulaTestCase.value(params={"y": 0.4}, x=0.15, c=0.0, expected=0.20984030471640042),
@@ -57,6 +60,8 @@ class FooTan2025Section42(Formula):
         FormulaTestCase.value(params={"y": 0.7}, x=0.15, c=0.0, expected=-0.09015969528359959),
         FormulaTestCase.value(params={"y": 0.8}, x=0.15, c=0.0, expected=-0.19015969528359958),
         FormulaTestCase.value(params={"y": 0.9}, x=0.15, c=0.0, expected=-0.2901596952835996),
+        FormulaTestCase.value(params={"y": 0.1}, x=0.15, c=0.25, expected=0.7598403047164004),
+        FormulaTestCase.value(params={"y": 0.1}, x=0.0, c=-0.25, expected=-0.35),
         FormulaTestCase.interval_bounds(params={"y": 0.1}, expected=(0.0, 0.5)),
     )
 
@@ -69,15 +74,21 @@ class FooTan2025Section42Presentation(FormulaPresentation, formula=FooTan2025Sec
 
     param_presentations = (ParamPresentation("y", latex_symbol="y"),)
     location_in_publication = "Section 4.2"
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\- \tmp{u} \log_{2}{\left(\tmp{u} \right)} & "
-        r"\text{otherwise} \end{cases} - \left(1 - \tmp{u}\right) \log_{2}{\left(1 - \tmp{u} "
-        r"\right)} - \param{y}"
+        r"\begin{cases} 0 & \text{for}\: \x = 0 \\- \x \log_{2}{\left(\x \right)} & "
+        r"\text{otherwise} \end{cases} - \left(1 - \x\right) \log_{2}{\left(1 - \x \right)} - "
+        r"\param{y} + \c"
     )
     interval = "[0, 0.5]"
     summary = (
-        r"The binary entropy function minus $\param{y}$, with 1 root, 0.013 above the lower end of the function's "
-        r"domain for $\param{y} = 0.1$, and a slope that grows like $-\log_2(\tmp{u})$ toward that end."
+        r"The binary entropy function minus $\param{y}$, with 1 root and a slope that grows like $-\log_2(\x)$ "
+        r"toward the lower bound."
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x as for most "
+            r"published test problems, because a shift along x by any $\c > 0$ evaluates $\log_2(\x)$ left of 0, "
+            "outside its domain."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

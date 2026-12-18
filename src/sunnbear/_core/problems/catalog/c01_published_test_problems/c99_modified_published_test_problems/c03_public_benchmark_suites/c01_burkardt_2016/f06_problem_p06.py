@@ -6,7 +6,7 @@ A change of formula f1.3.1.6 may need a matching change of this module.
 import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
-from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
+from sunnbear._core.problems.presentation import FormulaPresentation, ScalesX
 
 
 class ModifiedBurkardt2016ProblemP06(Formula):
@@ -22,11 +22,12 @@ class ModifiedBurkardt2016ProblemP06(Formula):
     The formula holds only the test problem on ``[1e-05, 20]``. The formula changes that interval to ``[0.08, 20]``: its
     lower bound moves right of the first root, near 0.00019, so that the interval holds 1 of the 2 roots.
 
-    ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the new interval.
+    Like the published formula, it evaluates the function at ``u = x*exp(-c*ln(b/a))`` on its interval ``[a, b]``:
+    ``c`` scales x, so that the root moves by the factor ``(b/a)**c`` and never reaches 0.
 
-    The formula returns 0 where ``|x - c_scale*c|`` is below ``1e-100``, a band around the pole of order 3 at
-    ``x = c_scale*c`` that holds every point at which the published function divides by 0 or overflows; everywhere else
-    the formula equals the published function at ``x - c_scale*c``.
+    The formula returns 0 where ``|u|`` is below ``1e-100``, a band around the pole of order 3 at ``u = 0`` that holds
+    every point at which the published function divides by 0 or overflows; everywhere else the formula equals the
+    published function at ``u``.
 
     The published test problem on ``[1e-05, 20]`` does not satisfy the benchmark suite inclusion conditions, because
     the published interval holds 2 roots, an even number, so that ``f(a)`` and ``f(b)`` have the same sign.
@@ -38,8 +39,8 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate f at ``x - c_scale*c``, with 0 around the pole; category 1 states the rule for ``c_scale``."""
-        x = x - 10.0 * c
+        """Evaluate f at ``x*exp(-c*ln(b/a))`` on the interval ``[a, b] = [0.08, 20]``, with 0 around the pole."""
+        x = x * math.exp(-c * math.log(20.0 / 0.08))
         # The term 2/(100*x)**3 overflows for |x| below about 2e-105, and divides by 0 for |x| below about 1.7e-110,
         # where (100*x)**3 underflows to 0; the guard's threshold 1e-100 lies above both.
         if abs(x) < 1e-100:
@@ -56,8 +57,9 @@ class ModifiedBurkardt2016ProblemP06(Formula):
         return ()
 
     test_cases = (
-        FormulaTestCase.value(params={}, x=6.056, c=0.4975, expected=0.9390697531278249),
-        FormulaTestCase.value(params={}, x=5.0, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={}, x=6.056, c=0.4975, expected=-0.5917466052536123),
+        FormulaTestCase.value(params={}, x=5.0, c=0.5, expected=-0.727994052479877),
+        FormulaTestCase.value(params={}, x=0.5, c=-0.25, expected=5.299678824804001),
         FormulaTestCase.value(params={}, x=1e-105, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={}, expected=(0.08, 20.0)),
     )
@@ -71,7 +73,7 @@ class ModifiedBurkardt2016ProblemP06Presentation(FormulaPresentation, formula=Mo
 
     param_presentations = ()
     location_in_publication = "Problem p06"
-    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(250)}"),)
     expression = (
         r"\begin{cases} "
         r"0 & \text{if } |\tmp{u}| < 10^{-100} \\ "
@@ -82,7 +84,7 @@ class ModifiedBurkardt2016ProblemP06Presentation(FormulaPresentation, formula=Mo
     interval = "[0.08, 20]"
     summary = (
         r"A function with a simple root and, below that root, a narrow dip to about $-3.7 \cdot 10^{4}$, a second "
-        r"root, and a pole of order 3 at $\x = 10 \c$."
+        r"root, and a pole of order 3 at $\x = 0$."
     )
     notes = (
         (
@@ -91,8 +93,12 @@ class ModifiedBurkardt2016ProblemP06Presentation(FormulaPresentation, formula=Mo
             "sign at both published bounds."
         ),
         (
+            r"$\c$ scales x, as in the published formula, so that the root moves by the factor $250^{\c}$ and never "
+            "reaches 0."
+        ),
+        (
             r"The expression is 0 for $|\tmp{u}| < 10^{-100}$, a band around the pole at $\tmp{u} = 0$ that holds "
             "every point at which the published function divides by 0 or overflows in float64."
         ),
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)
+    effect_of_c = ScalesX()
