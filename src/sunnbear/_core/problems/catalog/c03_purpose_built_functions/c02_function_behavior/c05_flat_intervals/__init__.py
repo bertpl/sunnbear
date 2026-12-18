@@ -1,8 +1,4 @@
-"""This category holds functions that are constant on intervals between their sign changes.
-
-On a flat interval, a solver's probes all return the same value, so the values tell it nothing about where the
-function changes sign.
-"""
+"""This category holds functions that are constant on intervals between their sign changes."""
 
 from sunnbear._core.problems.core import FormulaCategory
 

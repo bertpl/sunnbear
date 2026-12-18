@@ -18,14 +18,18 @@ from sunnbear._core.utils.math_functions import topologists_sine, topologists_si
 class TanhTopologistsSine(Formula):
     """`TanhTopologistsSine` is ``tanh(s*g)``, with ``g = topologists_sine(x, c)``.
 
-    ``g`` is ``sin(1/x - c)`` for ``x >= 1e-300`` and -1 below it, on the interval ``[0, topologists_sine_maximum(k)]``,
-    which ends at the ``k``-th maximum of the sine, counted from the right.
+    ``g`` is -1 at ``x = 0``. The interval is ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum
+    of the sine, counted from the right. The value -1 at ``x = 0`` gives the lower bound the sign opposite to the upper
+    bound, where ``g = sin(pi/2 - c)`` is positive for every ``c`` between ``-pi/2`` and ``pi/2``.
+
+    A larger ``k`` moves the upper bound closer to 0, so that the sine's period near the upper bound is a smaller
+    fraction of the interval's width.
 
     At a large ``s``, ``tanh(s*g)`` rounds to 1 or -1 in float64 everywhere except close to the roots of ``g``. So the
     function has flat intervals between its roots, which accumulate at ``x = 0`` as the roots do.
 
-    Next to a root, ``tanh(s*g)`` is about ``s*g``, so the function is not 0 on a band around it, and needs no tiny
-    linear term.
+    Next to a root, ``tanh(s*g)`` is about ``s*g``, so the function is not 0 on a band around it, and needs no
+    ``tiny_linear_term``.
 
     ``c`` is the phase of the sine, so it moves every root, and the roots still accumulate at ``x = 0``.
     """
@@ -44,7 +48,7 @@ class TanhTopologistsSine(Formula):
         return (0.0, topologists_sine_maximum(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of ``s`` from 10 to 10^8, combined with ``k``."""
+        """Return 1 recipe: a log-spaced range of ``s``, combined with a log-spaced range of ``k``."""
         return (
             ParamSubsetGrid(
                 axes=(
@@ -103,17 +107,19 @@ class TanhTopologistsSinePresentation(FormulaPresentation, formula=TanhTopologis
     expression = r"\tanh(\param{s} \tmp{g})"
     interval = r"\left[0, \frac{1}{\left(2 \param{k} - \frac{3}{2}\right) \pi}\right]"
     summary = (
-        r"The tanh of a multiple of the topologist's sine $\sin(1/\x)$: at a large $\param{s}$, it is flat at "
-        r"$\pm 1$ between its roots, and these flat intervals accumulate at $\x = 0$."
+        r"The tanh of a multiple of the topologist's sine $\sin(1/\x)$: at a large $\param{s}$, the function is flat "
+        r"at $\pm 1$ between its roots, and these flat intervals accumulate at $\x = 0$."
     )
     notes = (
-        r"At a large $\param{s}$, $f$ rounds to $\pm 1$ in float64 everywhere except close to its roots, so it has "
-        r"flat intervals, which accumulate at $\x = 0$ as the roots do.",
-        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. Relative to the "
-        r"interval's width, a larger $\param{k}$ makes the sine oscillate faster. At $\c = 0$, $\tmp{g}$ is 1 at the "
-        r"upper bound for every $\param{k}$.",
+        r"The flat intervals come from rounding: at a large $\param{s}$, $\tanh(\param{s} \tmp{g})$ rounds to $\pm 1$ "
+        r"in float64 everywhere except close to the roots of $\tmp{g}$.",
+        r"A larger $\param{k}$ moves the upper bound closer to 0, so that the sine's period near the upper bound is a "
+        r"smaller fraction of the interval's width. At $\c = 0$, $\tmp{g}$ is 1 at the upper bound for every "
+        r"$\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
         r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
+        r"Next to a root, $f$ is about $\param{s} \tmp{g}$, so it is not 0 on a band around the root and needs no "
+        "tiny linear term.",
     )
     param_conditions = (r"$\param{s} > 0$", r"$\param{k}$ is an integer of at least 1")
     effect_of_c = ShiftsSinePhase()

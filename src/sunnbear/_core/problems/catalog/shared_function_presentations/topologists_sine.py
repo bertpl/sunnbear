@@ -16,11 +16,8 @@ TOPOLOGISTS_SINE_PRESENTATION = SharedFunctionPresentation(
     ),
     summary=(
         r"The topologist's sine $\sin(1/\x)$, with the phase $\varphi$: it oscillates ever faster toward $\x = 0$, "
-        r"where its roots accumulate. It is $-1$ for $\x \le 0$, and wherever $1/\x$ exceeds $10^{300}$, close to "
-        r"where $1/\x$ overflows in float64."
+        r"where its roots accumulate. It switches to $-1$ close to where $1/\x$ overflows in float64, which covers "
+        r"every $\x \le 0$."
     ),
-    note=(
-        r"$\topologistssine{\x}{\varphi}$ is the topologist's sine $\sin(1/\x - \varphi)$, whose roots accumulate at "
-        r"$\x = 0$."
-    ),
+    note=r"$\topologistssine{\x}{\varphi}$ oscillates ever faster toward $\x = 0$, where its roots accumulate.",
 )

@@ -268,7 +268,7 @@ def test_line_with_ripples_changes_sign_only_at_its_root(c):
     "param_values",
     [
         pytest.param((10.0, 1.0), id="lowest-s"),
-        pytest.param((1e4, 17.0), id="flat-intervals"),
+        pytest.param((1e4, 17.0), id="middle-s-and-k"),
         pytest.param((1e8, 512.0), id="highest-s-and-k"),
     ],
 )
@@ -276,8 +276,9 @@ def test_tanh_topologists_sine_agrees_with_mpmath(param_values, c):
     """`TanhTopologistsSine` agrees with an mpmath evaluation of the formula in its class docstring, around its highest
     root.
 
-    The reference computes the sine's argument in float64, as the formula does: next to a root, rounding that argument
-    changes ``g`` by far more than the tolerance of `assert_agrees_with_mpmath`.
+    The reference computes the sine's argument ``1/x - c`` in float64, as the formula does, so that both round it the
+    same way: next to a root, rounding ``1/x - c`` changes ``g`` by far more than the tolerance of
+    `assert_agrees_with_mpmath`.
     """
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_TANH_TOPOLOGISTS_SINE_NUMBER).build_candidate(param_values)
@@ -299,7 +300,8 @@ def test_tanh_topologists_sine_agrees_with_mpmath(param_values, c):
 
 
 def test_tanh_topologists_sine_is_flat_away_from_its_roots_at_a_large_s():
-    """At ``s = 10^8``, the function is exactly 1 or -1 at every x-value whose sine is at least ``10^-7`` from 0."""
+    """At ``s = 10^8``, the function is exactly 1 or -1 at every x-value where ``|sin(1/x - c)|`` is at least
+    ``2*10^-7``, so that ``s*g`` is at least 20, where tanh rounds to 1 in float64."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_TANH_TOPOLOGISTS_SINE_NUMBER).build_candidate((1e8, 1.0))
     xs = np.linspace(candidate.a, candidate.b, 1001)[1:]
@@ -307,5 +309,5 @@ def test_tanh_topologists_sine_is_flat_away_from_its_roots_at_a_large_s():
     # --- act / assert -----------------
     for x in xs:
         g = math.sin(1.0 / float(x) - 0.3)
-        if abs(g) >= 1e-7:
+        if abs(g) >= 2e-7:
             assert candidate.xc_fun(float(x), 0.3) == math.copysign(1.0, g), x

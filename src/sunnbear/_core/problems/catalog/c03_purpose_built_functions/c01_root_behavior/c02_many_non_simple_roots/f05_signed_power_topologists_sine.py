@@ -138,9 +138,9 @@ class SignedPowerTopologistsSinePresentation(FormulaPresentation, formula=Signed
         r"and are steep below $\param{p} = 1$ and flat above it."
     )
     notes = (
-        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. A larger "
-        r"$\param{k}$ moves the upper bound closer to 0, so that the sine's period near the upper bound is a smaller "
-        r"fraction of the interval's width. At $\c = 0$, $\tmp{g}$ is 1 at the upper bound for every $\param{k}$.",
+        r"A larger $\param{k}$ moves the upper bound closer to 0, so that the sine's period near the upper bound is a "
+        r"smaller fraction of the interval's width. At $\c = 0$, $\tmp{g}$ is 1 at the upper bound for every "
+        r"$\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
         r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
