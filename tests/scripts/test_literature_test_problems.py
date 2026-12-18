@@ -30,6 +30,13 @@ from sunnbear._core.problems.presentation import (
 )
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
+
+def _declares_x_shift(formula) -> bool:
+    """Return whether `formula`'s presentation declares a shift along x and no shift along y."""
+    effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
+    return isinstance(effect_of_c, ShiftsXOrY) and effect_of_c.y_shift_per_unit_of_c is None
+
+
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 # _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
 _PUBLISHED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] != 99]
@@ -43,14 +50,7 @@ _FORMULAS_WITH_A_DETECTABLE_EFFECT = [
 ]
 # _PUBLISHED_FORMULAS_WITHOUT_X_SHIFT are the published formulas that declare another effect of c than the shift along
 # x, by the exception to category 1's rule
-_PUBLISHED_FORMULAS_WITHOUT_X_SHIFT = [
-    formula
-    for formula in _PUBLISHED_FORMULAS
-    if not (
-        isinstance(effect_of_c := presentation_of_shipped_formula(formula).effect_of_c, ShiftsXOrY)
-        and effect_of_c.y_shift_per_unit_of_c is None
-    )
-]
+_PUBLISHED_FORMULAS_WITHOUT_X_SHIFT = [formula for formula in _PUBLISHED_FORMULAS if not _declares_x_shift(formula)]
 # _FIRST_RUN_LINES are the rows of a small survey on its first run, each as (row id, subcategory, final status).
 _FIRST_RUN_LINES = [
     ("a:1", "1.1", "new"),
@@ -441,9 +441,10 @@ def test_category_1_formula_c_scale_is_power_of_10_nearest_interval_width(formul
     """
     # --- arrange ----------------------
     tree = ast.parse(textwrap.dedent(inspect.getsource(type(formula).parametrized_fun)))
-    shifting_candidates = [
-        candidate for candidate in formula.build_all_candidates() if "shifts x" in _c_effects_followed(candidate, 0.1)
-    ]
+    if _declares_x_shift(formula):
+        shifting_candidates = formula.build_all_candidates()
+    else:
+        shifting_candidates = []
 
     # --- act --------------------------
     factors = []

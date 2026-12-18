@@ -9,16 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `ShiftsSinePhase`, the effect of `c` that shifts the phase of a sine
+
 ### Changed
 
 - Define the signed power and the split power as 0 at `x = 0`
 - Show a formula's definitions after `f(x, c)`, in the order in which they are used, with those of its shared functions, and with those that apply `c` last
 - Change the items of `FormulaLatex.definitions` from pairs of texts to `DefinitionLatex` objects
 - Rename the category "Many asymmetric roots" to "Many non-simple roots"
+- Apply another effect of `c` than the shift along x in 9 published formulas whose shift along x fails, in place of their modified versions
+- Apply `c` to "Ill-behaved function 10" of Oliveira, Takahashi (2021) as the phase of its sine
 
 ### Deprecated
 
 ### Removed
+
+- Remove the modified versions of published test problems whose published version is valid
 
 ### Fixed
 

@@ -4,7 +4,6 @@ from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
     f04_section_2_2_example_1,
-    f09_exercise_2_1_1,
     f11_exercise_2_1_3,
     f19_exercise_2_1_8,
     f43_exercise_2_4_1_c,

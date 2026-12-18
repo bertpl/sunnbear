@@ -22,6 +22,11 @@ class FooTan2025Section431(Formula):
     1)/q` rounds to `1`; it keeps the rest of the function as printed. The starting value is `x0 = y`. Table 2's values
     match `q = 2^156`, not the stated `q = 2^127 - 1`; the text and Prop. 10, whose bound `0.0157` is `2/127`, confirm
     `2^127 - 1`, which the row keeps.
+
+    The formula adds ``c`` to the function's value, on its interval, and does not shift x.
+
+    c-range calibration rejects a shift along x, because a shift in either direction evaluates a logarithm outside its
+    domain, ``log(x)`` left of ``a = 0`` or ``log(1 - x)`` right of ``b = 1``.
     """
 
     number = (1, 2, 15, 2)
@@ -30,13 +35,13 @@ class FooTan2025Section431(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, y: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - 1.0 * c
+        """Evaluate the published function at ``x``, and add ``c``."""
         return (
             x * math.log(q - 1) / math.log(q)
             - ((0) if (x) == (0) else (x * math.log(x))) / math.log(q)
             - ((0) if (x) == (1) else ((1 - x) * math.log(1 - x))) / math.log(q)
             - y
+            + c
         )
 
     def interval_bounds(self, q: float, y: float) -> tuple[float, float]:
@@ -65,9 +70,6 @@ class FooTan2025Section431(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"q": 1.7014118346046923e38, "y": 0.1}, x=0.3, c=0.0, expected=0.2069392984191393),
-        FormulaTestCase.value(
-            params={"q": 1.7014118346046923e38, "y": 0.1}, x=0.3, c=0.25, expected=-0.04774490584948067
-        ),
         FormulaTestCase.value(params={"q": 1.7014118346046923e38, "y": 0.2}, x=0.3, c=0.0, expected=0.1069392984191393),
         FormulaTestCase.value(
             params={"q": 1.7014118346046923e38, "y": 0.3}, x=0.3, c=0.0, expected=0.0069392984191393005
@@ -90,6 +92,10 @@ class FooTan2025Section431(Formula):
         FormulaTestCase.value(
             params={"q": 1.7014118346046923e38, "y": 0.9}, x=0.3, c=0.0, expected=-0.5930607015808607
         ),
+        FormulaTestCase.value(
+            params={"q": 1.7014118346046923e38, "y": 0.1}, x=0.3, c=0.25, expected=0.4569392984191393
+        ),
+        FormulaTestCase.value(params={"q": 1.7014118346046923e38, "y": 0.1}, x=1.0, c=-0.25, expected=0.65),
         FormulaTestCase.interval_bounds(params={"q": 1.7014118346046923e38, "y": 0.1}, expected=(0.0, 1.0)),
     )
 
@@ -105,20 +111,26 @@ class FooTan2025Section431Presentation(FormulaPresentation, formula=FooTan2025Se
         ParamPresentation("y", latex_symbol="y"),
     )
     location_in_publication = "Section 4.3.1"
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = (
-        r"\frac{\tmp{u} \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
-        r"\frac{\begin{cases} 0 & \text{for}\: \tmp{u} = 0 \\\tmp{u} \ln{\left(\tmp{u} \right)} & "
+        r"\frac{\x \ln{\left(\param{q} - 1 \right)}}{\ln{\left(\param{q} \right)}} - "
+        r"\frac{\begin{cases} 0 & \text{for}\: \x = 0 \\\x \ln{\left(\x \right)} & "
         r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \frac{\begin{cases} 0 & "
-        r"\text{for}\: \tmp{u} = 1 \\\left(1 - \tmp{u}\right) \ln{\left(1 - \tmp{u} \right)} & "
-        r"\text{otherwise} \end{cases}}{\ln{\left(\param{q} \right)}} - \param{y}"
+        r"\text{for}\: \x = 1 \\\left(1 - \x\right) \ln{\left(1 - \x \right)} & \text{otherwise} "
+        r"\end{cases}}{\ln{\left(\param{q} \right)}} - \param{y} + \c"
     )
     interval = (
         r"\left[0, "
         r"\frac{170141183460469231731687303715884105726}{170141183460469231731687303715884105727}\right]"
     )
     summary = (
-        r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\tmp{u} - "
-        r"\param{y}$, with 1 root just below that line's root."
+        r"The $\param{q}$-ary entropy function minus $\param{y}$, at most 0.008 above the line $\x - \param{y} + "
+        r"\c$, with 1 root just below $\param{y} - \c$."
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    notes = (
+        (
+            r"$\c$ shifts the function along the y-axis, not along x by category 1's "
+            r"rule, because a shift along x in either direction evaluates a logarithm outside its "
+            r"domain, $\ln(\x)$ left of 0 or $\ln(1 - \x)$ right of 1."
+        ),
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

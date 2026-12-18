@@ -6,7 +6,7 @@ The formula comes from the row with the key ``9`` in the survey of published tes
 import math
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
-from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 
 class Chandrupatla1997Function9(Formula):
@@ -16,19 +16,27 @@ class Chandrupatla1997Function9(Formula):
     `[2E-4, 1]`; `[2E-4, 3]`; `[2E-4, 9]`; `[2E-4, 27]`; `[2E-4, 81]`.
 
     Printed zero: `x = 0.7032`.
+
+    The formula evaluates the published function at ``x*exp(-c*ln(b/a))`` on its interval: ``c`` scales x, so that the
+    root moves by the factor ``(b/a)**c`` and never reaches 0. As ``c`` goes from 0 to 1, the root moves by the
+    interval's full width in log scale.
+
+    c-range calibration rejects a shift along x by ``c_scale*c`` on every published interval: the lower bound lies next
+    to a second root and to the pole at 0, where f changes by orders of magnitude, so that the shift changes the sign of
+    ``f(a)`` at the smallest ``c`` that calibration tries, or leaves a c-range narrower than calibration accepts.
     """
 
     number = (1, 1, 7, 9)
     name = "Function 9"
-    param_names = ("a", "b", "c_scale")
+    param_names = ("a", "b")
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
-        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
-        x = x - c_scale * c
+    def parametrized_fun(x: float, c: float, a: float, b: float) -> float:
+        """Evaluate the published function at ``x*exp(-c*ln(b/a))``."""
+        x = x * math.exp(-c * math.log(b / a))
         return math.exp(x) - 2 - 0.01 / x**2 + 0.000002 / x**3
 
-    def interval_bounds(self, a: float, b: float, c_scale: float) -> tuple[float, float]:
+    def interval_bounds(self, a: float, b: float) -> tuple[float, float]:
         """Return the interval of the tuple, its parameters ``a`` and ``b``."""
         return (a, b)
 
@@ -36,42 +44,34 @@ class Chandrupatla1997Function9(Formula):
         """Return the published parameter values."""
         return (
             ParamTable(
-                names=("a", "b", "c_scale"),
+                names=("a", "b"),
                 rows=(
-                    (0.0002, 1.0, 1.0),
-                    (0.0002, 3.0, 1.0),
-                    (0.0002, 9.0, 10.0),
-                    (0.0002, 27.0, 10.0),
-                    (0.0002, 81.0, 100.0),
+                    (0.0002, 1.0),
+                    (0.0002, 3.0),
+                    (0.0002, 9.0),
+                    (0.0002, 27.0),
+                    (0.0002, 81.0),
                 ),
                 summary="The published intervals.",
             ),
         )
 
     test_cases = (
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 1.0, "c_scale": 1.0}, x=0.30014, c=0.0, expected=-0.7608857084494749
-        ),
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 1.0, "c_scale": 1.0}, x=0.30014, c=0.25, expected=-4.9104090962183635
-        ),
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 3.0, "c_scale": 1.0}, x=0.90014, c=0.0, expected=0.44760838287162796
-        ),
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 9.0, "c_scale": 10.0}, x=2.70014, c=0.0, expected=12.880443534868409
-        ),
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 27.0, "c_scale": 10.0}, x=8.10014, c=0.0, expected=3292.9291806949154
-        ),
-        FormulaTestCase.value(
-            params={"a": 0.0002, "b": 81.0, "c_scale": 100.0}, x=24.3001, c=0.0, expected=35760150646.19565
-        ),
-        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 1.0, "c_scale": 1.0}, expected=(0.0002, 1.0)),
-        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 3.0, "c_scale": 1.0}, expected=(0.0002, 3.0)),
-        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 9.0, "c_scale": 10.0}, expected=(0.0002, 9.0)),
-        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 27.0, "c_scale": 10.0}, expected=(0.0002, 27.0)),
-        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 81.0, "c_scale": 100.0}, expected=(0.0002, 81.0)),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 1.0}, x=0.30014, c=0.0, expected=-0.7608857084494749),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 1.0}, x=0.30014, c=0.25, expected=-8.769093581631264),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 3.0}, x=0.90014, c=0.0, expected=0.44760838287162796),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 3.0}, x=0.90014, c=0.25, expected=-2.423107406064466),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 9.0}, x=2.70014, c=0.0, expected=12.880443534868409),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 9.0}, x=0.123868, c=0.25, expected=-135.99740114601173),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 27.0}, x=8.10014, c=0.0, expected=3292.9291806949154),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 27.0}, x=0.239458, c=0.25, expected=-64.03944642544192),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 81.0}, x=24.3001, c=0.0, expected=35760150646.19565),
+        FormulaTestCase.value(params={"a": 0.0002, "b": 81.0}, x=0.462917, c=0.25, expected=-30.355396483422293),
+        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 1.0}, expected=(0.0002, 1.0)),
+        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 3.0}, expected=(0.0002, 3.0)),
+        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 9.0}, expected=(0.0002, 9.0)),
+        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 27.0}, expected=(0.0002, 27.0)),
+        FormulaTestCase.interval_bounds(params={"a": 0.0002, "b": 81.0}, expected=(0.0002, 81.0)),
     )
 
 
@@ -84,14 +84,20 @@ class Chandrupatla1997Function9Presentation(FormulaPresentation, formula=Chandru
     param_presentations = (
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
-        ParamPresentation("c_scale", latex_symbol="s"),
     )
     location_in_publication = "Table 1, function 9"
-    definitions = ((r"\tmp{u}", r"\x - \param{c_scale} \c"),)
+    definitions = ((r"\tmp{u}", r"\x e^{-\c \ln(\param{b}/\param{a})}"),)
     expression = r"e^{\tmp{u}} - 2 - \frac{0.01}{\tmp{u}^{2}} + \frac{2 \cdot 10^{-6}}{\tmp{u}^{3}}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        r"A function with 1 simple root on the interval and, just above a pole below the lower bound, a second root"
-        r" and a narrow dip to about $-3.7 \cdot 10^{4}$."
+        r"A function with a simple root and, below that root, a narrow dip to about $-3.7 \cdot 10^{4}$, a second "
+        r"root, and a pole of order 3 at $\x = 0$."
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda c_scale: c_scale)
+    notes = (
+        (
+            r"$\c$ scales x, so that the root moves by the factor $(\param{b}/\param{a})^{\c}$ and "
+            "never reaches 0: the interval spans orders of magnitude next to the pole at 0, and a "
+            "shift along x would move the lower bound across it."
+        ),
+    )
+    effect_of_c = ScalesX()
