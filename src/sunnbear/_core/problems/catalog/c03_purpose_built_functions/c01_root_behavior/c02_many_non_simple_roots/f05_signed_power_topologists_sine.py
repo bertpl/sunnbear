@@ -130,13 +130,7 @@ class SignedPowerTopologistsSinePresentation(FormulaPresentation, formula=Signed
             meaning="The index of the sine's maximum at which the interval ends, counted from the right.",
         ),
     )
-    definitions = (
-        (
-            r"\tmp{g}",
-            r"\begin{cases} \sin\left(\frac{1}{\x} - \c\right) & \text{if } \x \ge 10^{-300} \\ -1 & \text{otherwise} "
-            r"\end{cases}",
-        ),
-    )
+    definitions = ((r"\tmp{g}", r"\topologistssine{\x}{\c}"),)
     expression = r"\signedpower{\tmp{g}}{\param{p}} + \tinylinearterm{\tmp{g}}"
     interval = r"\left[0, \frac{1}{\left(2 \param{k} - \frac{3}{2}\right) \pi}\right]"
     summary = (
@@ -149,7 +143,6 @@ class SignedPowerTopologistsSinePresentation(FormulaPresentation, formula=Signed
         r"fraction of the interval's width. At $\c = 0$, $\tmp{g}$ is 1 at the upper bound for every $\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
         r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
-        r"$\tmp{g}$ is $-1$ wherever $1/\x$ exceeds $10^{300}$, close to where $1/\x$ overflows in float64.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
     )
