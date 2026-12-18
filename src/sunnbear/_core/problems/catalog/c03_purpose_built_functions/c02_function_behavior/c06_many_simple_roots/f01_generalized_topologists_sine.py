@@ -12,13 +12,13 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
-from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum
+from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum_x
 
 
 class GeneralizedTopologistsSine(Formula):
     """`GeneralizedTopologistsSine` is ``topologists_sine(x^p, c)``, which is ``sin(x^(-p) - c)``, and -1 at ``x = 0``.
 
-    The interval is ``[0, topologists_sine_maximum(k)^(1/p)]``, so that ``x^p`` reaches the x-value of the ``k``-th
+    The interval is ``[0, topologists_sine_maximum_x(k)^(1/p)]``, so that ``x^p`` reaches the x-value of the ``k``-th
     maximum of ``topologists_sine(x, 0)``, counted from the right, at the upper bound. There, ``f = sin(pi/2 - c)`` is
     positive for every ``c`` between ``-pi/2`` and ``pi/2``, the sign opposite to the value -1 at the lower bound
     ``x = 0``.
@@ -43,7 +43,7 @@ class GeneralizedTopologistsSine(Formula):
 
     def interval_bounds(self, p: float, k: float) -> tuple[float, float]:
         """Return the interval from 0 to where ``x^p`` reaches the x-value of the ``k``-th maximum of the sine."""
-        return (0.0, topologists_sine_maximum(k) ** (1.0 / p))
+        return (0.0, topologists_sine_maximum_x(k) ** (1.0 / p))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 1 recipe: a log-spaced range of ``p``, combined with a log-spaced range of ``k``."""
@@ -86,7 +86,7 @@ class GeneralizedTopologistsSine(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "k": 0.0}),
         FormulaTestCase.invalid(params={"p": 2.0, "k": 1.5}),
         FormulaTestCase.interval_bounds(params={"p": 2.0, "k": 1.0}, expected=(0.0, math.sqrt(2.0 / math.pi))),
-        # topologists_sine_maximum(k) is 1/((2*k - 3/2)*pi), which is 2/(9*pi) at k = 3; at p = 1/2 the bound is its
+        # topologists_sine_maximum_x(k) is 1/((2*k - 3/2)*pi), which is 2/(9*pi) at k = 3; at p = 1/2 the bound is its
         # square
         FormulaTestCase.interval_bounds(params={"p": 0.5, "k": 3.0}, expected=(0.0, (2.0 / (9.0 * math.pi)) ** 2)),
     )

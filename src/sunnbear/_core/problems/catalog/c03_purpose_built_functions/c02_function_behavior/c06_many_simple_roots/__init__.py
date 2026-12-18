@@ -7,7 +7,7 @@ with many roots at which the slope is 0, infinite, or different on the 2 sides b
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_generalized_topologist_s_sine
+from . import f01_generalized_topologists_sine
 
 
 class ManySimpleRoots(FormulaCategory):
