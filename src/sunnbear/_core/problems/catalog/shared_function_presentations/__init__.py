@@ -21,6 +21,7 @@ from .signed_power import SIGNED_POWER_PRESENTATION
 from .split_power import SPLIT_POWER_PRESENTATION
 from .split_slope import SPLIT_SLOPE_PRESENTATION
 from .tiny_linear_term import TINY_LINEAR_TERM_PRESENTATION
+from .topologists_sine import TOPOLOGISTS_SINE_PRESENTATION
 from .uniform_noise import UNIFORM_NOISE_PRESENTATION
 
 for _presentation in (
@@ -30,6 +31,7 @@ for _presentation in (
     SPLIT_POWER_PRESENTATION,
     SPLIT_SLOPE_PRESENTATION,
     TINY_LINEAR_TERM_PRESENTATION,
+    TOPOLOGISTS_SINE_PRESENTATION,
     UNIFORM_NOISE_PRESENTATION,
 ):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)
