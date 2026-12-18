@@ -1,8 +1,10 @@
 """This category holds the test problems of published sources, grouped by kind of source, then by source."""
 
 import math
+from typing import ClassVar
 
 from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.problems.presentation import EffectOfC, ScalesX, ShiftsXOrY
 
 from . import (
     c01_articles_of_sunnbear_s_solvers,
@@ -37,13 +39,21 @@ class PublishedTestProblems(FormulaCategory):
       each parameter tuple holds the ``c_scale`` of its own interval, so that ``parametrized_fun`` does not compute
       the scale on every call.
 
+    The effects of ``c`` that a formula of category 1, in subcategory 1.99 too, may declare in its presentation's
+    `effect_of_c` are the `EffectOfC` subclasses of `effect_of_c_types`:
+
+    - `ShiftsXOrY`, with a shift along x of ``c_scale`` per unit of ``c``, by the rule above, or with a shift along y of
+      1 per unit of ``c``: the formula adds ``c`` to the function's value, on its interval, and does not shift x;
+    - `ScalesX`: the formula keeps its interval ``[a, b]`` and evaluates the function at ``x*exp(-c*ln(b/a))``, so that
+      the root moves by the factor ``(b/a)**c`` and never reaches 0.
+
     A person writes each formula module outside subcategory 1.99 from the formula's rows in the survey of published
     test problems, `data/literature_test_problems/sources/`, so a change of a formula's rows needs a change of its
     module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
-    inclusion conditions; the docstring of `ModifiedPublishedTestProblems` states how the formulas of subcategory 1.99
-    apply ``c``, and a formula of subcategory 1.99 that shifts x follows the rules above.
+    inclusion conditions. Its formulas take their effect of ``c`` from `effect_of_c_types` too, and a formula of
+    subcategory 1.99 that shifts x follows the rules above.
     """
 
     number = (1,)
@@ -54,6 +64,8 @@ class PublishedTestProblems(FormulaCategory):
         "of each published interval, rounded to the nearest power of 10 on a log scale."
     )
     is_builtin_only = True
+    # the effects of c that a formula of category 1 may declare, as the class docstring states
+    effect_of_c_types: ClassVar[tuple[type[EffectOfC], ...]] = (ShiftsXOrY, ScalesX)
 
     @staticmethod
     def c_scale(a: float, b: float) -> float:

@@ -333,11 +333,11 @@ def test_published_formula_shifts_x_by_c(formula, c):
 
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
-        ways = _c_ways_followed(candidate, c)
+        effects = _c_effects_followed(candidate, c)
         shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
 
         # --- assert -------------------
-        assert "shifts x" in ways, candidate.id
+        assert "shifts x" in effects, candidate.id
         assert shifts == CurveShiftsPerUnitOfC(
             x_shift_per_unit_of_c=PublishedTestProblems.c_scale(candidate.a, candidate.b), y_shift_per_unit_of_c=0.0
         ), candidate.id
@@ -345,14 +345,14 @@ def test_published_formula_shifts_x_by_c(formula, c):
 
 @pytest.mark.parametrize("formula", _MODIFIED_FORMULAS, ids=lambda formula: formula.label)
 @pytest.mark.parametrize("c", [0.1, -0.1])
-def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
-    """A formula of subcategory 1.99 applies ``c`` in a way of `ModifiedPublishedTestProblems`, and as it declares."""
+def test_modified_formula_applies_c_as_it_declares(formula, c):
+    """A formula of subcategory 1.99 applies ``c`` as its `effect_of_c` declares."""
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
-        ways = _c_ways_followed(candidate, c)
+        effects = _c_effects_followed(candidate, c)
 
         # --- assert -------------------
-        assert _c_way_name(presentation_of_shipped_formula(formula).effect_of_c) in ways, candidate.id
+        assert _c_effect_name(presentation_of_shipped_formula(formula).effect_of_c) in effects, candidate.id
 
 
 @pytest.mark.parametrize(
@@ -363,17 +363,18 @@ def test_modified_formula_applies_c_in_a_way_of_its_subcategory(formula, c):
         (ScalesX(), "scales x"),
     ],
 )
-def test_c_way_name_names_each_way_of_the_modified_published_test_problems(effect_of_c, expected):
-    """`_c_way_name` gives each way of `ModifiedPublishedTestProblems` its name in `_c_ways_followed`."""
-    assert _c_way_name(effect_of_c) == expected
+def test_c_effect_name_names_each_effect_of_category_1(effect_of_c, expected):
+    """`_c_effect_name` gives each effect of ``c`` of `PublishedTestProblems.effect_of_c_types` its name in
+    `_c_effects_followed`."""
+    assert _c_effect_name(effect_of_c) == expected
 
 
-def test_c_way_name_rejects_a_way_that_the_modified_published_test_problems_do_not_state():
-    """`_c_way_name` raises `ValueError` for `ShiftsOrStretchesX`, which is not a way of
-    `ModifiedPublishedTestProblems`."""
+def test_c_effect_name_rejects_an_effect_that_category_1_does_not_allow():
+    """`_c_effect_name` raises `ValueError` for `ShiftsOrStretchesX`, which `PublishedTestProblems.effect_of_c_types`
+    does not hold."""
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match="ModifiedPublishedTestProblems"):
-        _c_way_name(ShiftsOrStretchesX())
+    with pytest.raises(ValueError, match="effect_of_c_types"):
+        _c_effect_name(ShiftsOrStretchesX())
 
 
 @pytest.mark.parametrize("formula", _CATEGORY_1_FORMULAS, ids=lambda formula: formula.label)
@@ -382,13 +383,12 @@ def test_category_1_formula_c_scale_is_power_of_10_nearest_interval_width(formul
 
     The test reads the factor from the code of ``parametrized_fun``, because a test that compares shifted values
     cannot see a number that is 1 float step off, such as ``0.09999999999999999`` for ``0.1``: the shifted x-values
-    round to the same float. A formula that applies ``c`` in another way, as some formulas of subcategory 1.99 do,
-    has no such factor.
+    round to the same float. A formula that declares another effect of ``c`` has no such factor.
     """
     # --- arrange ----------------------
     tree = ast.parse(textwrap.dedent(inspect.getsource(type(formula).parametrized_fun)))
     shifting_candidates = [
-        candidate for candidate in formula.build_all_candidates() if "shifts x" in _c_ways_followed(candidate, 0.1)
+        candidate for candidate in formula.build_all_candidates() if "shifts x" in _c_effects_followed(candidate, 0.1)
     ]
 
     # --- act --------------------------
@@ -812,11 +812,11 @@ def _first_run_formulas_table(script_modules):
     )
 
 
-def _c_way_name(effect_of_c: EffectOfC) -> str:
-    """Return the name in `_c_ways_followed` of the way of `effect_of_c`.
+def _c_effect_name(effect_of_c: EffectOfC) -> str:
+    """Return the name in `_c_effects_followed` of the effect of `effect_of_c`.
 
     Raises:
-        ValueError: If the way is not 1 of those that `ModifiedPublishedTestProblems` states.
+        ValueError: If the effect is not 1 of `PublishedTestProblems.effect_of_c_types`.
     """
     match effect_of_c:
         case ShiftsXOrY(y_shift_per_unit_of_c=None):
@@ -826,15 +826,15 @@ def _c_way_name(effect_of_c: EffectOfC) -> str:
         case ScalesX():
             return "scales x"
         case _:
-            raise ValueError(f"{effect_of_c!r} is not a way that ModifiedPublishedTestProblems states.")
+            raise ValueError(f"{effect_of_c!r} is not an effect of PublishedTestProblems.effect_of_c_types.")
 
 
-def _c_ways_followed(candidate, c):
-    """Return the names of the ways to apply ``c`` that a test problem follows at `c`.
+def _c_effects_followed(candidate, c):
+    """Return the names of the effects of ``c`` that a test problem follows at `c`.
 
-    The 3 ways are those that `ModifiedPublishedTestProblems` states. For each way, `_c_ways_followed` compares the
-    value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0`` repeats the formula's own float
-    arithmetic, so the 2 values are equal exactly where the formula applies ``c`` that way:
+    The 3 effects are those of `PublishedTestProblems.effect_of_c_types` that `f(x, 0)` shows. For each effect,
+    `_c_effects_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0``
+    repeats the formula's own float arithmetic, so the 2 values are equal exactly where the formula has that effect:
 
     - "shifts x": it subtracts ``c_scale*c`` from x, as the formula does;
     - "adds to f": the formula adds ``c`` as its last operation;
@@ -847,7 +847,7 @@ def _c_ways_followed(candidate, c):
     """
     a, b = candidate.a, candidate.b
     x_linear = a + 0.6 * (b - a)
-    # each way maps to a tuple of:
+    # each effect maps to a tuple of:
     # - the x-value;
     # - the x-value at c = 0 that gives the same function value;
     # - the offset to add to the value at c = 0.
