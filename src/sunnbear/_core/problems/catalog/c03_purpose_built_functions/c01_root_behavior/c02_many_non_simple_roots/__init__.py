@@ -25,8 +25,10 @@ interval.
 to its reciprocal, so each root has a steep side and a flat side, which swap at ``x = 0``.
 
 `SignedPowerTopologistsSine` builds on the topologist's sine ``sin(1/x - c)`` instead, whose roots accumulate at
-``x = 0``. It raises the sine to a power ``p``, which makes each root steep or flat, on an interval that ends at the
-``k``-th maximum of the sine. So its ``k`` is the index of a maximum, where the other formulas' ``n`` counts roots.
+``x = 0``. The formula raises the sine to a power ``p``, which makes each root steep or flat, on an interval that ends
+at the ``k``-th maximum of the sine.
+
+The ``k`` of `SignedPowerTopologistsSine` is the index of a maximum, whereas the other formulas' ``n`` counts roots.
 
 In `SplitSlopeSine` and `SplitPowerSine`, ``g`` alternates between rising and falling roots, so the larger slope or
 power lies right of the rising roots and left of the falling ones.
@@ -56,6 +58,7 @@ class ManyNonSimpleRoots(FormulaCategory):
         "formulas scale up the positive half-waves, or raise them to a different power from the negative ones. "
         "Another formula raises the whole sine to a power that grows along the interval, so that its roots go from "
         "steep to flat. Another one raises its negative half-waves to that power and its positive ones to the "
-        "reciprocal, so that each root has a steep side and a flat side. A last one raises the topologist's sine, "
-        "whose roots accumulate at 0, to a power, which makes all its roots steep or all flat."
+        "reciprocal, so that each root has a steep side and a flat side. A last one takes the topologist's sine, "
+        "whose roots accumulate at x = 0, and raises it to a power, which makes all its roots steep or all of them "
+        "flat."
     )

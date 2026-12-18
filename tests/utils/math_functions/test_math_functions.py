@@ -97,20 +97,21 @@ def test_topologists_sine_is_the_sine_of_1_over_x_minus_the_phase(x, phase):
 
 @pytest.mark.parametrize("x", [0.0, -0.0, -0.5, -math.inf, 1e-301, 5e-324])
 def test_topologists_sine_is_minus_1_at_and_below_0_and_where_1_over_x_exceeds_its_limit(x):
-    """`topologists_sine` is -1 for ``x <= 0`` and below 1e-300, where ``1/x`` overflows at subnormal ``x``."""
+    """`topologists_sine` is -1 for every ``x`` below 1e-300, which includes ``x <= 0`` and the subnormal ``x`` at which
+    ``1/x`` overflows."""
     # --- act / assert -----------------
     assert topologists_sine(x, 0.3) == -1.0
 
 
 @pytest.mark.parametrize("k", [1.0, 2.0, 17.0, 512.0])
 def test_topologists_sine_is_1_at_its_maximum(k):
-    """`topologists_sine` with the phase 0 is 1 at the x-value that `topologists_sine_maximum` returns."""
+    """`topologists_sine` with the phase 0 is 1 at ``topologists_sine_maximum(k)``."""
     # --- act / assert -----------------
     assert topologists_sine(topologists_sine_maximum(k), 0.0) == pytest.approx(1.0, abs=1e-12)
 
 
 def test_topologists_sine_maximum_counts_the_maxima_from_the_right():
-    """The 1st maximum lies at ``2/pi``, and no maximum lies right of it, where ``1/x`` stays below ``pi/2``."""
+    """`topologists_sine_maximum` returns ``2/pi`` for the 1st maximum and ``2/(5*pi)`` for the 2nd."""
     # --- act / assert -----------------
     assert topologists_sine_maximum(1.0) == pytest.approx(2.0 / math.pi, rel=1e-15)
     assert topologists_sine_maximum(2.0) == pytest.approx(2.0 / (5.0 * math.pi), rel=1e-15)

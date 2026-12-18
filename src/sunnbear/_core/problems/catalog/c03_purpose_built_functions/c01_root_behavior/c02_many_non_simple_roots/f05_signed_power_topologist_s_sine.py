@@ -23,13 +23,13 @@ from sunnbear._core.utils.math_functions import (
 class SignedPowerTopologistsSine(Formula):
     """`SignedPowerTopologistsSine` is the `signed_power` of ``g`` with the power ``p``, plus a tiny linear term.
 
-    ``g`` is ``topologists_sine(x, c)``, which is ``sin(1/x - c)`` for ``x > 0`` and -1 at ``x = 0``, on the interval
+    ``g`` is ``topologists_sine(x, c)``, which is ``sin(1/x - c)`` for ``x >= 1e-300`` and -1 below it, on the interval
     ``[0, topologists_sine_maximum(k)]``, which ends at the ``k``-th maximum of the sine, counted from the right.
 
     The roots of ``g`` accumulate at ``x = 0``. The power makes each of them steep below ``p = 1`` and flat above it.
 
-    Scaled to the interval's width, ``k`` acts as a frequency of the sine that keeps ``g = 1`` at the upper bound at
-    ``c = 0``.
+    Relative to the interval's width, a larger ``k`` makes the sine oscillate faster, and at ``c = 0``, ``g`` is 1 at
+    the upper bound for every ``k``.
 
     The linear term ``TINY_LINEAR_TERM_SLOPE*g`` keeps the function from being exactly 0 next to its flat roots, where a
     large power of ``abs(g)`` underflows, as `SignedPower1` explains for the same term.
@@ -48,7 +48,7 @@ class SignedPowerTopologistsSine(Formula):
         return signed_power(g, p) + tiny_linear_term(g)
 
     def interval_bounds(self, p: float, k: float) -> tuple[float, float]:
-        """Return the interval ``[0, topologists_sine_maximum(k)]``."""
+        """Return the interval from 0 to the ``k``-th maximum of the sine, counted from the right."""
         return (0.0, topologists_sine_maximum(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -142,13 +142,11 @@ class SignedPowerTopologistsSinePresentation(FormulaPresentation, formula=Signed
         r"and are steep below $\param{p} = 1$ and flat above it."
     )
     notes = (
-        r"Below $\param{p} = 1$, each root is steep, and above it, each root is flat. The roots accumulate at "
-        r"$\x = 0$, where the sine oscillates ever faster.",
-        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. Scaled to the "
+        r"The interval ends at the $\param{k}$-th maximum of the sine, counted from the right. Relative to the "
         r"interval's width, a larger $\param{k}$ makes the sine oscillate faster. At $\c = 0$, $\tmp{g}$ is 1 at the "
         r"upper bound for every $\param{k}$.",
-        r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), the "
-        r"same sine on $[0, 2]$, shifted along $\x$, an interval that no $\param{k}$ gives.",
+        r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021), which "
+        r"shifts the same sine along $\x$ and uses the interval $[0, 2]$; no $\param{k}$ gives that interval.",
         r"$\tmp{g}$ is $-1$ wherever $1/\x$ exceeds $10^{300}$, close to where $1/\x$ overflows in float64.",
         r"Next to a flat root, a large power of $|\tmp{g}|$ underflows to 0, so the function is "
         r"$\tinylinearterm{\tmp{g}}$ alone there.",

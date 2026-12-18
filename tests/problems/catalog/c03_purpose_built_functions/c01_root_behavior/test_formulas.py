@@ -285,8 +285,8 @@ def test_signed_power_topologists_sine_agrees_with_mpmath(param_values, c):
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((3, 1, 2, 5)).build_candidate(param_values)
     p, k = param_values
-    # the roots of g lie where 1/x - c is a multiple of pi; at every c above -pi/2, the highest root in the interval is
-    # the one where 1/x - c is (2*k - 1)*pi
+    # the roots of g lie where 1/x - c is a multiple of pi; at every c between -pi/2 and pi/2, the highest root in the
+    # interval is the one where 1/x - c is (2*k - 1)*pi
     root = 1.0 / ((2.0 * k - 1.0) * math.pi + c)
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:

@@ -18,8 +18,8 @@ CANDIDATE_COUNTS = [
     # a nearly plain sine share
     pytest.param((3, 1, 2, 3), 250 + 100 + 50 - 2, id="x_dependent_signed_power_sine"),
     pytest.param((3, 1, 2, 4), 250 + 100 + 50 - 2, id="x_dependent_split_power_sine"),
-    # the 1st subtracted 4 are the tuples with the invalid p = 1, at k = 1 and k = 512 in the 2 recipes close to 1, and
-    # the 2nd 4 are the tuples at k = 1 and k = 512 that 2 recipes share at p = 1/2 and p = 2
+    # the first 4 subtracted are the tuples with the invalid p = 1, at k = 1 and k = 512, in the 2 recipes close to
+    # p = 1; the second 4 are the tuples at k = 1 and k = 512 that 2 recipes both hold, at p = 1/2 and at p = 2
     pytest.param((3, 1, 2, 5), 4 * 100 - 4 - 4, id="signed_power_topologists_sine"),
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
     pytest.param((3, 1, 3, 2), 201 + 200, id="self_root_function"),
