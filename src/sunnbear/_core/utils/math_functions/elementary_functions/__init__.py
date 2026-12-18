@@ -11,6 +11,8 @@ from .elementary_functions import (
     split_power,
     split_slope,
     tiny_linear_term,
+    topologists_sine,
+    topologists_sine_maximum,
 )
 
 __all__ = [
@@ -24,4 +26,6 @@ __all__ = [
     "split_power",
     "split_slope",
     "tiny_linear_term",
+    "topologists_sine",
+    "topologists_sine_maximum",
 ]

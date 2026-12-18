@@ -39,6 +39,8 @@ from sunnbear._core.utils.math_functions import (
     split_power,
     split_slope,
     tiny_linear_term,
+    topologists_sine,
+    topologists_sine_maximum,
     uniform_noise,
 )
 
@@ -84,6 +86,34 @@ def test_signed_power_and_split_power_are_0_at_0_for_every_power(p):
 def test_split_slope_bends_at_0(x, expected):
     """The split slope has its 1st slope for a negative argument, its 2nd for a positive one, and is 0 at 0."""
     assert split_slope(x, slope_neg=2.0, slope_pos=3.0) == expected
+
+
+@pytest.mark.parametrize("x, phase", [(0.3, 0.0), (0.3, 1.2), (1e-299, -0.4), (2.0, 0.7)])
+def test_topologists_sine_is_the_sine_of_1_over_x_minus_the_phase(x, phase):
+    """`topologists_sine` is ``sin(1/x - phase)`` wherever ``x`` is at least 1e-300."""
+    # --- act / assert -----------------
+    assert topologists_sine(x, phase) == math.sin(1.0 / x - phase)
+
+
+@pytest.mark.parametrize("x", [0.0, -0.0, -0.5, -math.inf, 1e-301, 5e-324])
+def test_topologists_sine_is_minus_1_at_and_below_0_and_where_1_over_x_exceeds_its_limit(x):
+    """`topologists_sine` is -1 for ``x <= 0`` and below 1e-300, where ``1/x`` overflows at subnormal ``x``."""
+    # --- act / assert -----------------
+    assert topologists_sine(x, 0.3) == -1.0
+
+
+@pytest.mark.parametrize("k", [1.0, 2.0, 17.0, 512.0])
+def test_topologists_sine_is_1_at_its_maximum(k):
+    """`topologists_sine` with the phase 0 is 1 at the x-value that `topologists_sine_maximum` returns."""
+    # --- act / assert -----------------
+    assert topologists_sine(topologists_sine_maximum(k), 0.0) == pytest.approx(1.0, abs=1e-12)
+
+
+def test_topologists_sine_maximum_counts_the_maxima_from_the_right():
+    """The 1st maximum lies at ``2/pi``, and no maximum lies right of it, where ``1/x`` stays below ``pi/2``."""
+    # --- act / assert -----------------
+    assert topologists_sine_maximum(1.0) == pytest.approx(2.0 / math.pi, rel=1e-15)
+    assert topologists_sine_maximum(2.0) == pytest.approx(2.0 / (5.0 * math.pi), rel=1e-15)
 
 
 def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
