@@ -18,7 +18,7 @@ Which test problems the validation stage rejects depends on:
 
 After a change of any of them, running the pipeline, as `python -m sunnbear._core.benchmark.suites.pipeline --workspace <dir>`, shows whether this file needs an update.
 
-For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`. Where f is exactly 0 only at a few floats next to the root, neither an equivalent form without cancellation nor a tiny linear term changes the rejection, because each removes only a range of floats around the root where f is exactly 0; such a row gives the reason "f is exactly 0 at a few floats next to the root".
+For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`. Where f is exactly 0 only at a few floats next to the root, bisection stops at the float nearest the root. Neither an equivalent form without cancellation nor a tiny linear term changes that: each removes the exact zeros on a range of floats around the root, and a tiny linear term is 0 at the float nearest the root too. Such a row gives the reason "f is exactly 0 at a few floats next to the root".
 
 | Published test problem | Rejection reason | Decision | Modified test problem | Modification, or reason for no action | Changes what the test problem tests |
 |---|---|---|---|---|---|
