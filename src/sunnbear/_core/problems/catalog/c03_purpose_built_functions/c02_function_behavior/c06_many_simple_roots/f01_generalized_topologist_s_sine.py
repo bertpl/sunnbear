@@ -56,7 +56,8 @@ class GeneralizedTopologistsSine(Formula):
                 summary=(
                     r"$\param{p}$ from $2^{-2}$ to $2^4$, combined with $\param{k}$ from 1 to 512, the integers "
                     r"nearest to $2^0$ to $2^9$. Below $2^{-2}$, the roots crowd so close to $\x = 0$ that some test "
-                    r"problems are rejected. Above $2^4$, the share of roots among the probes hardly grows."
+                    r"problems are rejected. Above $2^4$, the estimated number of roots in the interval hardly "
+                    "grows."
                 ),
             ),
         )
