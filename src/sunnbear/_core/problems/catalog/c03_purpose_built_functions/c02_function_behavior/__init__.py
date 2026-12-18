@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_high_dynamic_range, c02_noise, c03_nearly_linear, c04_non_monotonic
+from . import c01_high_dynamic_range, c02_noise, c03_nearly_linear, c04_non_monotonic, c05_flat_intervals
 
 
 class FunctionBehavior(FormulaCategory):
@@ -12,5 +12,5 @@ class FunctionBehavior(FormulaCategory):
     name = "Function behavior"
     description = (
         "Functions built around how they behave away from their roots or sign changes, such as values that span many "
-        "orders of magnitude, noise, a small deviation from a straight line, or ripples."
+        "orders of magnitude, noise, a small deviation from a straight line, ripples, or flat intervals."
     )

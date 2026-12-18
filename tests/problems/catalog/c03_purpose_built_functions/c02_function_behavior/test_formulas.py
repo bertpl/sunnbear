@@ -9,7 +9,9 @@
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
 - the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
-  root.
+  root;
+- the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
+  its roots at a large ``s``.
 """
 
 import math
@@ -28,6 +30,7 @@ _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
+_TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
@@ -255,3 +258,54 @@ def test_line_with_ripples_changes_sign_only_at_its_root(c):
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
         assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
         assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
+
+
+# ==================================================================================================
+#  Tanh - topologist's sine
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.4, -1.2])
+@pytest.mark.parametrize(
+    "param_values",
+    [
+        pytest.param((10.0, 1.0), id="lowest-s"),
+        pytest.param((1e4, 17.0), id="flat-intervals"),
+        pytest.param((1e8, 512.0), id="highest-s-and-k"),
+    ],
+)
+def test_tanh_topologists_sine_agrees_with_mpmath(param_values, c):
+    """`TanhTopologistsSine` agrees with an mpmath evaluation of the formula in its class docstring, around its highest
+    root.
+
+    The reference computes the sine's argument in float64, as the formula does: next to a root, rounding that argument
+    changes ``g`` by far more than the tolerance of `assert_agrees_with_mpmath`.
+    """
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_TANH_TOPOLOGISTS_SINE_NUMBER).build_candidate(param_values)
+    s, k = param_values
+    # the roots of g lie where 1/x - c is a multiple of pi; at every c between -pi/2 and pi/2, the highest root in the
+    # interval is the one where 1/x - c is (2*k - 1)*pi
+    root = 1.0 / ((2.0 * k - 1.0) * math.pi + c)
+
+    def reference(x: mpmath.mpf) -> mpmath.mpf:
+        """Return ``tanh(s*g)``, with ``g = -1`` at ``x = 0``."""
+        if x > 0:
+            g = mpmath.sin(mpmath.mpf(1.0 / float(x) - c))
+        else:
+            g = mpmath.mpf(-1)
+        return mpmath.tanh(s * g)
+
+    # --- act / assert -----------------
+    assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+
+
+def test_tanh_topologists_sine_is_flat_away_from_its_roots_at_a_large_s():
+    """At ``s = 10^8``, the function is exactly 1 or -1 at every x-value whose sine is at least ``10^-7`` from 0."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_TANH_TOPOLOGISTS_SINE_NUMBER).build_candidate((1e8, 1.0))
+    xs = np.linspace(candidate.a, candidate.b, 1001)[1:]
+
+    # --- act / assert -----------------
+    for x in xs:
+        g = math.sin(1.0 / float(x) - 0.3)
+        if abs(g) >= 1e-7:
+            assert candidate.xc_fun(float(x), 0.3) == math.copysign(1.0, g), x
