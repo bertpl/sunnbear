@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add 3 formulas with log-scale smooth noise to the purpose-built functions (cat. 3)
 - Add the formula "Line times exponential" to the purpose-built functions (cat. 3)
 - Add the category "Jumps and staircases" to the purpose-built functions (cat. 3), with the formula "Line times stepped exponential"
+- Add the formula "Far-edge power" to the standard function families (cat. 2)
 
 ### Changed
 
@@ -23,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rename `shared_function_presentations` of `FormulaPresentation` and `FormulaInspection` to `used_shared_function_presentations`, which also lists the shared functions used through other shared functions
 - Lower the parameter limits of "Log-periodic swings", "Log-uniform noise steps" and "Signed power exponential"
 - Shorten the descriptions of the categories "Root behavior" and "Function behavior"
+- Rename the formula "Far-root power" to "Far-root reciprocal power"
 
 ### Deprecated
 
