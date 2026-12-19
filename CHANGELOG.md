@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set `is_bracketing` to `True` in `BracketingSolver`, so that a subclass no longer needs to set it
+
 ### Deprecated
 
 ### Removed

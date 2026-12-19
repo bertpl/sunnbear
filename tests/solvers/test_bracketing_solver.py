@@ -1,4 +1,5 @@
-"""2 test-local bracketing solvers exercise the loop, the stopping rule, and subclassing `SolveState`."""
+"""2 test-local bracketing solvers exercise the loop, the stopping rule, subclassing `SolveState`, and the inherited
+`is_bracketing`."""
 
 import math
 from dataclasses import dataclass
@@ -116,3 +117,15 @@ def test_a_solver_gets_a_fresh_instance_of_its_own_state_class_per_solve():
     n_steps = first.n_fevals - 2  # One evaluation per step; both solves are identical.
     assert second.n_fevals == first.n_fevals
     assert solver.n_steps_seen == list(range(n_steps)) * 2
+
+
+# ==================================================================================================
+#  Class attributes
+# ==================================================================================================
+def test_a_subclass_inherits_is_bracketing():
+    """A subclass of `BracketingSolver` that does not set `is_bracketing` inherits ``True``."""
+    # --- arrange / act ----------------
+    is_bracketing = _HalvingSolver.is_bracketing
+
+    # --- assert -----------------------
+    assert is_bracketing is True
