@@ -63,14 +63,15 @@ class SplitGrowingPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes of growth: weak, strong, close to the root, moderate, and strong at a small ``w``.
+        """Return 5 recipes of growth of the power: weak, strong, near the root, moderate, and strong at a small ``w``.
 
         - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
           linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
         - The third recipe holds the hardest test problems: the closer to the root the power starts to grow, the harder
           the test problem, until ``d`` reaches about 10^-8. Below that, the test problems get easier again.
-        - The fourth and the fifth recipe add test problems of medium difficulty: the fourth covers the larger ``w`` of
-          the first recipe, and the fifth covers the smaller ``w`` of the second.
+        - The fourth and the fifth recipe add test problems of medium difficulty: the fourth adds tuples in the first
+          recipe's range of ``w`` from 10^-5 to 10^-2, and the fifth adds tuples in the second recipe's range of ``w``
+          from 10^-2 to 10^-1.
         - ``alpha`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side
           of the root is flat.
         """
@@ -124,7 +125,7 @@ class SplitGrowingPower(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Strong growth of a small power: $\param{w}$ from $10^{-2}$ to $10^{-1}$, $\param{d}$ from "
+                    r"Strong growth at a small $\param{w}$: $\param{w}$ from $10^{-2}$ to $10^{-1}$, $\param{d}$ from "
                     r"$10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
                 ),
             ),

@@ -70,9 +70,9 @@ class XDependentSplitPowerSine(Formula):
         - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the
           catalog. At ``n`` = 5, 9, 13, …, the c-range stays wide even there: ``g`` is positive at the upper bound and
           takes the power ``exp(-s)``.
-        - In the recipe of few roots, every decade of ``s`` gets the same number of values, from ``s = 10^-3``, where
-          the powers are nearly 1 everywhere and the function is nearly a plain sine. Each decade gives test problems of
-          other difficulties.
+        - In the recipe of few roots, ``s`` runs from ``10^-3``, where the powers are nearly 1 everywhere and the
+          function is nearly a plain sine, to 10, with the same number of values in every decade, because the
+          difficulty of the test problems changes from decade to decade.
         """
         return (
             ParamSubsetGrid(

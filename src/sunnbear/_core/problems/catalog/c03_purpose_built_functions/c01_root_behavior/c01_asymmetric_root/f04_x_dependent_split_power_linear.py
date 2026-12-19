@@ -58,9 +58,12 @@ class XDependentSplitPowerLinear(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 1 recipe, from powers that stay nearly 1 to powers that change strongly along the interval.
 
-        Every decade of ``s`` gets the same number of values, because each decade gives test problems of other
-        difficulties: from ``s = 10^-3`` to ``10^-2`` the function is nearly a straight line, the test problems are
-        hardest at ``s`` of about 3, and they get easier again above that, up to `_HIGHEST_S`.
+        Every decade of ``s`` gets the same number of values, because the difficulty of the test problems changes from
+        decade to decade:
+
+        - from ``s = 10^-3`` to ``10^-2``, the function is nearly a straight line;
+        - the test problems are hardest at ``s`` of about 3;
+        - above that, up to `_HIGHEST_S`, they get easier again.
         """
         return (
             ParamProductGrid(
