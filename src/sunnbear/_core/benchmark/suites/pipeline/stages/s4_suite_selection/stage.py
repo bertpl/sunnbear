@@ -235,9 +235,8 @@ class _SuiteSelectionProgressReporter:
 
     - reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known before
       the first search;
-    - at the start of each search, logs 4 values in the progress file and prints them to stdout: the search's suite,
-      its number among the stage's searches, its modeled seconds and its expected end, so that both show which search
-      is running;
+    - at the start of each search, logs in the progress file and prints to stdout the search's suite, its number out of
+      the stage's searches, its modeled seconds and its expected end, so that both outputs show which search is running;
     - logs each search's `SearchTiming` in the progress file and prints it to stdout;
     - at the end, logs and prints the stage's totals of measured and modeled seconds, with their
       `measured_to_modeled_time_ratio`: a ratio far from 1 shows that the constants of the `SearchTimeEstimator`s no
@@ -252,9 +251,9 @@ class _SuiteSelectionProgressReporter:
     ) -> None:
         """Start at 0 modeled seconds done, and report the total to `progress_tracker`.
 
-        The total of modeled seconds is what each selector class's `SearchTimeEstimator` gives for its iteration
-        counts. Each selector class runs 1 search per suite size in its mapping; `record_search_start` logs the number
-        of searches in all with each search's number.
+        The total of modeled seconds is the sum, over the selector classes, of what each class's `SearchTimeEstimator`
+        gives for that class's iteration counts. Each selector class runs 1 search per suite size in its mapping, so the
+        mappings also give the stage's number of searches.
         """
         self.progress_tracker = progress_tracker
         self.modeled_sec_total = sum(
@@ -273,7 +272,11 @@ class _SuiteSelectionProgressReporter:
         self._report_progress()
 
     def record_search_start(self, suite_name: str, modeled_sec: float) -> None:
-        """Log the start of the search of `suite_name`, with its number, its modeled seconds and its expected end."""
+        """Log the start of the search of `suite_name` in the progress file and print it to stdout.
+
+        The line holds the search's number out of all the stage's searches, its modeled seconds and its expected end in
+        local time.
+        """
         self.n_searches_started += 1
         expected_end = (datetime.now() + timedelta(seconds=modeled_sec)).strftime("%Y-%m-%d %H:%M")
         self.progress_tracker.record_log_entry(

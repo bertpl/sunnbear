@@ -244,7 +244,7 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
 def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_its_end(monkeypatch):
     """A selector calls `on_search_start` before each search with its suite and modeled seconds, and `on_search_finish`
     after it, with a `SearchTiming` that holds the search's suite, candidates, workers and iterations per worker, its
-    measured seconds, and the seconds that its class's `SearchTimeEstimator` gives for the search's suite size."""
+    measured seconds, and the estimate of its class's `SearchTimeEstimator` for the search's suite size."""
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(

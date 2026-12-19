@@ -282,7 +282,7 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
     _check_series_and_bins(build_details)
 
 
-def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
+def test_the_stage_reports_modeled_seconds_and_logs_the_start_and_the_timing_of_each_search():
     """The stage's progress counts modeled seconds up to its total, which is about the sum of the series' hours; the
     stage logs the start and then the `SearchTiming` of each search, in the order of the searches, and then its totals
     with their ratio.

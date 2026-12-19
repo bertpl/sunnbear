@@ -159,9 +159,11 @@ class SuiteSelector(ABC):
         The problem of `_build_max_div_problem` may hold items beyond the candidates, in rows after theirs; the
         returned selection leaves those items out.
 
-        `on_search_start` is called before the search, with its suite's name and its modeled seconds; the search prints
-        max-div's tabular progress rows to stdout, and `on_search_finish` is called once it ends, with the search's
-        `SearchTiming`.
+        The search is reported in this order:
+
+        - `on_search_start` is called before the search, with its suite's name and its modeled seconds;
+        - the search prints max-div's tabular progress rows to stdout;
+        - `on_search_finish` is called once the search ends, with the search's `SearchTiming`.
 
         Args:
             candidate_pool: The candidates to select from.
