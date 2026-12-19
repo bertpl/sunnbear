@@ -10,23 +10,23 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 1, 1, 1), 201, id="split_slope_linear"),
     pytest.param((3, 1, 1, 2), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),
     pytest.param((3, 1, 1, 3), 200 + 50 + 80, id="split_power_serpentine"),
-    # the subtracted 1 is the tuple at s = 0.1 that the 2 recipes share
-    pytest.param((3, 1, 1, 4), 100 + 21 - 1, id="x_dependent_split_power_linear"),
+    pytest.param((3, 1, 1, 4), 201, id="x_dependent_split_power_linear"),
     pytest.param((3, 1, 2, 1), 7 * 33, id="split_slope_sine"),
     pytest.param((3, 1, 2, 2), 4 * 48 + 4 * 4 * 4, id="split_power_sine"),
-    # for both x-dependent power sines, the subtracted 2 are the tuples at s = 0.1 that the recipes of few roots and of
-    # a nearly plain sine share
+    # the subtracted 2 are the tuples at s = 0.1 that the recipes of few roots and of a nearly plain sine share
     pytest.param((3, 1, 2, 3), 250 + 100 + 50 - 2, id="x_dependent_signed_power_sine"),
-    pytest.param((3, 1, 2, 4), 250 + 100 + 50 - 2, id="x_dependent_split_power_sine"),
+    pytest.param((3, 1, 2, 4), 400 + 100, id="x_dependent_split_power_sine"),
     # each recipe's subset holds its grid's corners; of the 8 tuples subtracted, 4 are invalid: p = 1, at k = 1 and at
     # k = 512, in each of the 2 recipes close to p = 1; the other 4 are duplicates that 2 recipes both hold: p = 1/2 and
     # p = 2, each at k = 1 and at k = 512
     pytest.param((3, 1, 2, 5), 4 * 100 - 4 - 4, id="signed_power_topologists_sine"),
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
-    pytest.param((3, 1, 3, 2), 201 + 200, id="self_root_function"),
+    pytest.param((3, 1, 3, 2), 81 + 300, id="self_root_function"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 2, id="sawtooth_power"),
-    pytest.param((3, 1, 4, 3), 150 + 300 + 150 - 3, id="split_growing_power"),
+    # the subtracted 18 are the extra copies of the tuples that several recipes share: 2 recipes add more tuples inside
+    # the w ranges of the weak and of the strong growth, and those 2 ranges meet at w = 10^-2
+    pytest.param((3, 1, 4, 3), 150 + 300 + 150 + 50 + 100 - 18, id="split_growing_power"),
     pytest.param((3, 2, 1, 1), 111 + 101 + 101 + 100 + 160 + 24 + 24 - 4, id="double_exponential"),
     # the subtracted 4 and 6 are the tuples with the invalid p = 1 in 2 recipes
     pytest.param((3, 2, 1, 2), 120 + 80 + (200 - 4) + 80 + (200 - 6) - 3, id="signed_power_exponential"),

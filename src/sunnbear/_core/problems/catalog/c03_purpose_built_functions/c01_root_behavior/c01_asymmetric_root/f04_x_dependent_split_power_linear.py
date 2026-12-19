@@ -56,20 +56,22 @@ class XDependentSplitPowerLinear(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: 1 where the powers change strongly along the interval, and 1 where they stay nearly 1.
+        """Return 1 recipe, from powers that stay nearly 1 to powers that change strongly along the interval.
 
-        Their ``s`` values are those of the recipes of `XDependentSplitPowerSine`, so that the 2 formulas cover the same
-        rates of change of the powers. The recipes stop at ``s = 10``, below `_HIGHEST_S`, because the test problems are
-        hardest at ``s`` of about 3 and get easier above it.
+        The values of ``s`` are spaced evenly on a log scale, so that every decade of ``s`` gets the same number of
+        values, because each decade holds test problems of a different difficulty:
+
+        - from ``s = 10^-3`` to ``10^-2``, the function is nearly a straight line;
+        - the test problems are hardest at ``s`` of about 3;
+        - above that, up to `_HIGHEST_S`, they get easier again.
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("s", 0.1, 10.0, 0.1),),
-                summary=r"Strong change of the powers: $\param{s}$ from 0.1 to 10.",
-            ),
-            ParamProductGrid(
-                axes=(ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10),),
-                summary=r"Nearly a straight line: $\param{s}$ from $10^{-3}$ to $10^{-1}$.",
+                axes=(ParamAxis("s", -3.0, 2.0, 0.025, ParamNotation.POW10),),
+                summary=(
+                    r"From nearly a straight line to a strong change of the powers: $\param{s}$ from $10^{-3}$ to "
+                    r"$10^2$, 40 values per decade."
+                ),
             ),
         )
 

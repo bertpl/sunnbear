@@ -61,7 +61,7 @@ class XDependentSplitPowerSine(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of few roots, of many roots, and of powers that are nearly 1 everywhere.
+        """Return 2 recipes: 1 of few roots, and 1 of many roots.
 
         - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ in difficulty:
           the first give harder test problems, as the presentation's note on bisection explains.
@@ -70,13 +70,18 @@ class XDependentSplitPowerSine(Formula):
         - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the
           catalog. At ``n`` = 5, 9, 13, …, the c-range stays wide even there: ``g`` is positive at the upper bound and
           takes the power ``exp(-s)``.
+        - In the recipe of few roots, ``s`` runs from ``10^-3`` to 10, spaced evenly on a log scale, because each
+          decade of ``s`` holds test problems of a different difficulty. At ``s = 10^-3``, the powers are nearly 1
+          everywhere and the function is nearly a plain sine.
         """
-        few_roots_n_axis = ParamAxis("n", 3.0, 31.0, 2.0)
         return (
             ParamSubsetGrid(
-                axes=(few_roots_n_axis, ParamAxis("s", 0.1, 10.0, 0.1)),
-                n_tuples=250,
-                summary=r"Few roots: $\param{n}$ from 3 to 31, combined with $\param{s}$ from 0.1 to 10.",
+                axes=(ParamAxis("n", 3.0, 31.0, 2.0), ParamAxis("s", -3.0, 1.0, 0.025, ParamNotation.POW10)),
+                n_tuples=400,
+                summary=(
+                    r"Few roots: $\param{n}$ from 3 to 31, combined with $\param{s}$ from $10^{-3}$, where the "
+                    r"function is nearly a plain sine, to 10."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -87,14 +92,6 @@ class XDependentSplitPowerSine(Formula):
                 summary=(
                     r"Many roots: $\param{n}$ from 33 to 1025, the odd integers nearest to $2^5$ to $2^{10}$, combined "
                     r"with $\param{s}$ from 0.2 to 10."
-                ),
-            ),
-            ParamSubsetGrid(
-                axes=(few_roots_n_axis, ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10)),
-                n_tuples=50,
-                summary=(
-                    r"Nearly a plain sine: $\param{n}$ from 3 to 31, combined with $\param{s}$ from $10^{-3}$ to "
-                    r"$10^{-1}$."
                 ),
             ),
         )
