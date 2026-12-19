@@ -1,4 +1,4 @@
-"""This module holds the LaTeX common to the KaTeX macros of shared functions that take 1 value per sign."""
+"""This module holds the LaTeX common to the KaTeX macros of shared functions with 1 parameter per sign of x."""
 
 
 def value_per_sign_latex(*, negative: str, positive: str) -> str:

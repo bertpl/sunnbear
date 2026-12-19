@@ -32,8 +32,8 @@ The other names are the types of the inspections' results:
 - `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
 - `DefinitionLatex` holds 1 definition of a `FormulaLatex`, and names the shared function that it defines, if any;
 - `ParamDescription` holds what a reader sees of 1 parameter;
-- `SharedFunctionPresentation` holds what a reader sees of 1 shared function, with its `SharedFunctionGroup`, under
-  which a reader sees the function listed;
+- `SharedFunctionPresentation` holds what a reader sees of 1 shared function, including the `SharedFunctionGroup` that
+  the function is listed under, whose value is the group's name for a reader;
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
   reader sees of 1 axis of a grid recipe;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;

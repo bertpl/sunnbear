@@ -100,7 +100,7 @@ class SharedFunctionPresentation:
 
     @staticmethod
     def symbol_with_argument_latex(symbol: str) -> str:
-        """Return the KaTeX macro of a function of 1 argument: `symbol`, followed by ``#1`` in parentheses."""
+        """Return the KaTeX macro of a function of 1 argument: `symbol`, then the argument ``#1`` in parentheses."""
         # \left and \right would add a space outside the parentheses, which \mathopen{} and \mathclose{} remove
         return rf"{symbol}\mathopen{{}}\left(#1\right)\mathclose{{}}"
 

@@ -253,7 +253,7 @@ def test_every_declared_shared_function_is_registered():
 
 
 def test_each_shared_function_is_declared_in_the_subpackage_of_its_group():
-    """The module that declares a shared function's presentation sits in the subpackage named after its group."""
+    """A shared function's presentation is declared in the subpackage named after the function's group."""
     # --- act --------------------------
     misplaced = [
         (module_name, presentation.name)
