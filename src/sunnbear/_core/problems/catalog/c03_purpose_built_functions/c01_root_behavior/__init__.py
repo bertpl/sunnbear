@@ -10,8 +10,4 @@ class RootBehavior(FormulaCategory):
 
     number = (3, 1)
     name = "Root behavior"
-    description = (
-        "Functions built around how they behave at their roots. Some have roots whose 2 sides differ in slope or in "
-        "power, or many roots whose shape changes along the interval. Others have roots that are flat on both sides. "
-        "Still others are built around a jump where they cross 0."
-    )
+    description = "Functions built around how they behave at their roots."
