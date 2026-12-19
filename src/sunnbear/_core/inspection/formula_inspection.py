@@ -99,9 +99,9 @@ class FormulaInspection:
         return self._presentation.rendered_notes
 
     @property
-    def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
-        """Return the presentations of the shared functions that the formula's math uses, in the order of first use."""
-        return self._presentation.shared_function_presentations
+    def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the formula's math uses, directly or through others."""
+        return self._presentation.used_shared_function_presentations
 
     @property
     def param_conditions(self) -> tuple[str, ...]:

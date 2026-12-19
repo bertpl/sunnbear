@@ -1,15 +1,18 @@
 """This module holds the registries of the formulas' presentations and of the shared functions' presentations."""
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, ClassVar
 
 from sunnbear._core.problems.core import Formula
 
+from .latex_template import LatexTemplate
 from .shared_function_group import SharedFunctionGroup
-from .shared_function_presentation import SharedFunctionPresentation
 
-# type-only: formula_presentation imports this module at runtime, so a runtime import would be circular
+# type-only: formula_presentation and shared_function_presentation import this module at runtime, so a runtime import
+# would be circular
 if TYPE_CHECKING:
     from .formula_presentation import FormulaPresentation
+    from .shared_function_presentation import SharedFunctionPresentation
 
 
 # ==================================================================================================
@@ -57,29 +60,62 @@ class SharedFunctionPresentationRegistry:
     must be registered before the modules of the formulas that use it are imported.
     """
 
-    _presentations_by_command: ClassVar[dict[str, SharedFunctionPresentation]] = {}
+    _presentations_by_command: ClassVar[dict[str, "SharedFunctionPresentation"]] = {}
 
     @classmethod
-    def register_presentation(cls, presentation: SharedFunctionPresentation) -> None:
-        """Register the presentation of a shared function.
+    def register_presentations(cls, *presentations: "SharedFunctionPresentation") -> None:
+        """Register the presentations of 1 or more shared functions, then check how each one uses the others.
+
+        The checks run after all of them are registered, so that a definition may use a shared function that comes
+        later in the same call. The catalog registers all its shared functions in 1 call.
 
         Raises:
-            ValueError: If another registered presentation has the same command.
+            ValueError: If another registered presentation has the same command as one of `presentations`, or if
+                `SharedFunctionPresentation.validate_used_shared_functions` rejects one of them.
         """
-        if presentation.command in cls._presentations_by_command:
-            raise ValueError(
-                f"The command {presentation.command} stands for 2 shared functions: "
-                f"{cls._presentations_by_command[presentation.command].name!r} and {presentation.name!r}."
-            )
-        cls._presentations_by_command[presentation.command] = presentation
+        for presentation in presentations:
+            if presentation.command in cls._presentations_by_command:
+                raise ValueError(
+                    f"The command {presentation.command} stands for 2 shared functions: "
+                    f"{cls._presentations_by_command[presentation.command].name!r} and {presentation.name!r}."
+                )
+            cls._presentations_by_command[presentation.command] = presentation
+        for presentation in presentations:
+            presentation.validate_used_shared_functions()
 
     @classmethod
-    def presentation_of(cls, command: str) -> SharedFunctionPresentation | None:
+    def presentations_used_by(cls, latex_texts: Iterable[str]) -> tuple["SharedFunctionPresentation", ...]:
+        """Return the presentations of the shared functions that LaTeX texts use, directly or through other ones.
+
+        A text uses a shared function when it writes the function's command; a shared function uses another one when
+        its `definition` writes the other's command. The order is breadth-first: the functions that the texts write
+        come first, in the order of their first use, then the ones that their definitions write, and so on.
+        """
+        commands = list(
+            dict.fromkeys(
+                command for text in latex_texts for command, _ in LatexTemplate(text).commands_with_argument_counts
+            )
+        )
+        presentations_by_command: dict[str, SharedFunctionPresentation] = {}
+        # breadth-first: the loop also visits the commands that it appends
+        for command in commands:
+            presentation = cls.presentation_of(command)
+            if presentation is not None and command not in presentations_by_command:
+                presentations_by_command[command] = presentation
+                commands += [
+                    used_command
+                    for used_command, _ in LatexTemplate(presentation.definition).commands_with_argument_counts
+                    if used_command not in commands
+                ]
+        return tuple(presentations_by_command.values())
+
+    @classmethod
+    def presentation_of(cls, command: str) -> "SharedFunctionPresentation | None":
         r"""Return the presentation of the shared function with this command, such as ``\splitslope``, or None."""
         return cls._presentations_by_command.get(command)
 
     @classmethod
-    def presentations(cls) -> tuple[SharedFunctionPresentation, ...]:
+    def presentations(cls) -> tuple["SharedFunctionPresentation", ...]:
         """Return every registered presentation, group by group in the order of `SharedFunctionGroup`'s members.
 
         Within a group, the presentations keep the order of their registration.

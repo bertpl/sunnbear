@@ -25,14 +25,22 @@ class SharedFunctionInspection:
     presentation: SharedFunctionPresentation
 
     @property
+    def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the function's definition uses, directly or not."""
+        return self.presentation.used_shared_function_presentations
+
+    @property
     def formulas(self) -> tuple[Formula, ...]:
-        """Return the formulas whose math uses the function, in the order of `FormulaRegistry.formulas`."""
+        """Return the formulas whose math uses the function, in the order of `FormulaRegistry.formulas`.
+
+        A formula counts also when it uses the function only through another shared function.
+        """
         formulas = []
         for formula in FormulaRegistry.formulas():
             formula_presentation = FormulaPresentationRegistry.presentation_of(formula)
             if (
                 formula_presentation is not None
-                and self.presentation in formula_presentation.shared_function_presentations
+                and self.presentation in formula_presentation.used_shared_function_presentations
             ):
                 formulas.append(formula)
         return tuple(formulas)

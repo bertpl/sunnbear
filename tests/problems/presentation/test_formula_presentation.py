@@ -374,7 +374,7 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
         for name, note in (("halved", r"Halved for $\x$."), ("doubled", None), ("unused", "Never shown."))
     )
     for shared_function in (doubled, halved, unused):
-        SharedFunctionPresentationRegistry.register_presentation(shared_function)
+        SharedFunctionPresentationRegistry.register_presentations(shared_function)
 
     # --- act --------------------------
     define_presentation(
@@ -387,7 +387,7 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
 
     # --- assert -----------------------
     presentation = FormulaPresentationRegistry.presentation_of(line_cls())
-    assert presentation.shared_function_presentations == (doubled, halved)
+    assert presentation.used_shared_function_presentations == (doubled, halved)
     assert presentation.rendered_notes == (
         r"The slope is $\prm{m}{m}$, with no need for $\unused{\x}$.",
         r"Halved for $\x$.",
@@ -404,7 +404,7 @@ def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls
         for name, definition in (("halved", "#1 / 2"), ("doubled", "2 #1"))
     )
     for shared_function in (halved, doubled):
-        SharedFunctionPresentationRegistry.register_presentation(shared_function)
+        SharedFunctionPresentationRegistry.register_presentations(shared_function)
     presentation = define_presentation(
         line_cls,
         definitions=((r"\tmp{u}", r"\x - \c"), (r"\tmp{v}", r"\param{m} \halved{\tmp{u}}")),
@@ -435,7 +435,7 @@ def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls
 def test_a_shared_function_takes_each_of_its_arguments(line_cls, texts):
     """A text that gives a shared function's command more or fewer arguments than the function has is rejected."""
     # --- arrange ----------------------
-    SharedFunctionPresentationRegistry.register_presentation(build_shared_function_presentation())
+    SharedFunctionPresentationRegistry.register_presentations(build_shared_function_presentation())
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="takes 1 arguments in braces"):

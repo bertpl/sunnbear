@@ -11,7 +11,7 @@ def test_inspection_gives_the_presentation_and_the_formulas_that_use_it(isolated
     inspection of that formula gives the shared function and its note."""
     # --- arrange ----------------------
     presentation = build_shared_function_presentation(note="A note.")
-    SharedFunctionPresentationRegistry.register_presentation(presentation)
+    SharedFunctionPresentationRegistry.register_presentations(presentation)
 
     class DoubledCubic(ExampleCubic):
         """This formula gets the presentation that uses the shared function."""
@@ -32,5 +32,37 @@ def test_inspection_gives_the_presentation_and_the_formulas_that_use_it(isolated
     # --- assert -----------------------
     [formula] = inspection.formulas
     assert type(formula) is DoubledCubic
-    assert FormulaInspection(formula).shared_function_presentations == (presentation,)
+    assert FormulaInspection(formula).used_shared_function_presentations == (presentation,)
     assert FormulaInspection(formula).notes == ("A note.",)
+
+
+def test_inspection_counts_the_formulas_that_use_the_function_through_another_one(isolated_formula_registry):
+    """A formula that uses a shared function only through another one's definition counts as a formula of both, and
+    gets the definitions and notes of both."""
+    # --- arrange ----------------------
+    doubled = build_shared_function_presentation(note="A note on doubling.")
+    quadrupled = build_shared_function_presentation(
+        name="Quadrupled", command=r"\quadrupled", definition=r"\doubled{\doubled{#1}}", note="A note on quadrupling."
+    )
+    SharedFunctionPresentationRegistry.register_presentations(doubled, quadrupled)
+
+    class QuadrupledCubic(ExampleCubic):
+        """This formula gets the presentation that uses the shared function that is defined with another one."""
+
+        number = (99, 907)
+        name = "Quadrupled cubic"
+        jit = False
+
+    define_presentation(QuadrupledCubic, expression=r"\quadrupled{\x} - \param{p1} \x - \c")
+
+    # --- act --------------------------
+    inspections_by_command = {
+        inspection.presentation.command: inspection for inspection in SharedFunctionInspection.of_all_shared_functions()
+    }
+
+    # --- assert -----------------------
+    [formula] = inspections_by_command[r"\doubled"].formulas
+    assert type(formula) is QuadrupledCubic
+    assert inspections_by_command[r"\quadrupled"].used_shared_function_presentations == (doubled,)
+    assert FormulaInspection(formula).used_shared_function_presentations == (quadrupled, doubled)
+    assert FormulaInspection(formula).notes == ("A note on quadrupling.", "A note on doubling.")

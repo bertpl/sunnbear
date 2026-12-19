@@ -58,7 +58,7 @@ def test_the_registry_finds_a_presentation_by_its_command(isolated_formula_regis
     presentation = build_shared_function_presentation(command=r"\doubled")
 
     # --- act --------------------------
-    SharedFunctionPresentationRegistry.register_presentation(presentation)
+    SharedFunctionPresentationRegistry.register_presentations(presentation)
 
     # --- assert -----------------------
     assert SharedFunctionPresentationRegistry.presentation_of(r"\doubled") is presentation
@@ -84,7 +84,7 @@ def test_the_registry_lists_the_presentations_group_by_group(isolated_formula_re
 
     # --- act --------------------------
     for presentation in (in_last_group, first_in_first_group, second_in_first_group):
-        SharedFunctionPresentationRegistry.register_presentation(presentation)
+        SharedFunctionPresentationRegistry.register_presentations(presentation)
     presentations = SharedFunctionPresentationRegistry.presentations()
 
     # --- assert -----------------------
@@ -100,8 +100,72 @@ def test_a_command_stands_for_1_shared_function(isolated_formula_registry):
     """Registering a 2nd presentation with the same command is rejected, with the names of both functions."""
     # --- arrange ----------------------
     first, second = (build_shared_function_presentation(name=name) for name in ("First", "Second"))
-    SharedFunctionPresentationRegistry.register_presentation(first)
+    SharedFunctionPresentationRegistry.register_presentations(first)
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="2 shared functions: 'First' and 'Second'"):
-        SharedFunctionPresentationRegistry.register_presentation(second)
+        SharedFunctionPresentationRegistry.register_presentations(second)
+
+
+def test_the_registry_finds_the_shared_functions_that_texts_use_directly_or_through_others(isolated_formula_registry):
+    """The registry lists the shared functions that texts write, in the order of first use, then those that their
+    definitions write; a presentation lists those that its own definition uses."""
+    # --- arrange ----------------------
+    doubled = build_shared_function_presentation()
+    quadrupled = build_shared_function_presentation(
+        name="Quadrupled", command=r"\quadrupled", definition=r"\doubled{\doubled{#1}}"
+    )
+    halved = build_shared_function_presentation(name="Halved", command=r"\halved", definition="#1 / 2")
+
+    # --- act --------------------------
+    # quadrupled comes before doubled, because the checks run once all 3 are registered
+    SharedFunctionPresentationRegistry.register_presentations(quadrupled, doubled, halved)
+
+    # --- assert -----------------------
+    assert SharedFunctionPresentationRegistry.presentations_used_by([r"\halved{\x} + \quadrupled{\x}"]) == (
+        halved,
+        quadrupled,
+        doubled,
+    )
+    assert quadrupled.used_shared_function_presentations == (doubled,)
+    assert doubled.used_shared_function_presentations == ()
+
+
+@pytest.mark.parametrize(
+    "commands_and_definitions",
+    [
+        pytest.param(((r"\looped", r"\looped{#1} + 1"),), id="directly"),
+        pytest.param(((r"\first", r"\second{#1}"), (r"\second", r"\first{#1}")), id="through_another_function"),
+    ],
+)
+def test_a_definition_that_uses_its_own_function_is_rejected(isolated_formula_registry, commands_and_definitions):
+    """A shared function whose definition uses the function itself, directly or through another one, is rejected."""
+    # --- arrange ----------------------
+    presentations = [
+        build_shared_function_presentation(name=command[1:], command=command, definition=definition)
+        for command, definition in commands_and_definitions
+    ]
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="uses the function itself"):
+        SharedFunctionPresentationRegistry.register_presentations(*presentations)
+
+
+@pytest.mark.parametrize(
+    "declarations",
+    [
+        pytest.param({"definition": r"\doubled{#1}{#1}"}, id="definition"),
+        pytest.param({"summary": r"Twice $\doubled$."}, id="summary"),
+        pytest.param({"note": r"Like $\doubled{\x}{2}$."}, id="note"),
+    ],
+)
+def test_a_shared_function_in_the_texts_of_another_takes_each_of_its_arguments(isolated_formula_registry, declarations):
+    """A shared function's definition, summary or note that gives another shared function's command more or fewer
+    arguments than that function has is rejected."""
+    # --- arrange ----------------------
+    doubled = build_shared_function_presentation()
+    other = build_shared_function_presentation(name="Other", command=r"\other", **declarations)
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="takes 1 arguments in braces"):
+        SharedFunctionPresentationRegistry.register_presentations(doubled, other)
