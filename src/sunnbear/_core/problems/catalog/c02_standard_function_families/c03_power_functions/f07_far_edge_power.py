@@ -20,22 +20,24 @@ class FarEdgePower(Formula):
     """`FarEdgePower` is ``(d/p)*(1 - (1 - u/d)^p)`` with ``u = x - c``, on ``[-1, 1]``.
 
     It is the power ``t^p`` of ``t = 1 - u/d``, scaled to slope 1 at its root ``u = 0``. The edge of the power's
-    domain, ``t = 0``, lies a distance ``d`` right of the root, outside the interval at ``c = 0``. The edge lies right
-    of the root because on that side the square root needs the fewest evaluations. The related `NearEdgePower` is a
-    power on an interval that starts at or near the edge, not far from it.
+    domain, ``t = 0``, lies a distance ``d`` right of the root, outside the interval at ``c = 0``.
+
+    The edge lies right of the root because, with the edge on that side, the solvers need the fewest evaluations at
+    ``p = 1/2``, the square root. The related `NearEdgePower` is a power on an interval that starts at or near the
+    edge, not far from it.
 
     - ``p`` is the power, any value above 0 other than 1:
       - below 1, the slope of f is infinite at the edge;
       - above 1, f is flat at the edge;
       - at 1, f is the line ``u``.
-    - ``d`` is the distance from the root to the edge, above 1. At a large ``d``, f is almost a straight line on the
-      interval.
+    - ``d`` is the distance from the root to the edge, any value above 1. At a large ``d``, f is almost a straight line
+      on the interval.
 
-    At ``p = 1/2``, f equals ``2*u/(1 + sqrt(1 - u/d))``, the inverse of ``u = f - f^2/(4*d)``: a parabola that opens
-    sideways.
+    At ``p = 1/2``, f equals ``2*u/(1 + sqrt(1 - u/d))``, which solves ``u = f - f^2/(4*d)`` for f. The graph of that
+    equation is a parabola that opens sideways.
 
     f is computed as ``-(d/p)*expm1(p*log1p(-u/d))``, which keeps full precision next to the root. At and right of the
-    edge f is NaN, so for a ``d`` close to 1 the range of ``c`` that calibration finds keeps the edge outside the
+    edge, f is NaN. For a ``d`` close to 1, the calibrated range of ``c`` therefore keeps the edge outside the
     interval.
 
     ``c`` shifts x by ``c``, so the root lies at ``x = c``.
@@ -61,8 +63,8 @@ class FarEdgePower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes of the square root, 1 nearly a line and 1 visibly curved, and 1 recipe of other powers.
 
-        The recipe of nearly a line takes fine steps of ``d``, because the solvers' evaluation counts rise over a range
-        of ``d`` only a few tenths of a decade wide.
+        The recipe in which the square root is nearly a line takes fine steps of ``d``, because the solvers' evaluation
+        counts rise over a range of ``d`` only a few tenths of a decade wide.
         """
         square_root_power_axis = ParamAxis("p", 0.5, 0.5, 1.0)
         return (
@@ -137,7 +139,8 @@ class FarEdgePowerPresentation(FormulaPresentation, formula=FarEdgePower):
         r'The related formula "Near-edge power" is a power on an interval that starts at or near the edge of its '
         "domain, not far from it.",
         r"At $\param{p} = \frac{1}{2}$, $f$ equals $$\frac{2 \tmp{u}}{1 + \sqrt{1 - \tmp{u} / \param{d}}},$$ the "
-        r"inverse of $\tmp{u} = f - \frac{f^2}{4 \param{d}}$: a parabola that opens sideways.",
+        r"solution of $\tmp{u} = f - \frac{f^2}{4 \param{d}}$ for $f$. The graph of that equation is a parabola that "
+        r"opens sideways.",
         r"The formula computes $f$ as $$-\frac{\param{d}}{\param{p}} \left(\exp\left(\param{p} \ln\left(1 - "
         r"\frac{\tmp{u}}{\param{d}}\right)\right) - 1\right),$$ with $\exp(\cdot) - 1$ and $\ln(1 + \cdot)$ each "
         r"computed by a single function, so that $f$ keeps full precision next to its root.",

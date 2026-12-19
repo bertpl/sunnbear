@@ -18,9 +18,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `NearPolePower` (2.3.4) sweeps 33 powers at each of 17 distances from the pole to the lower bound, of which 67
 #   pairs have no root inside the interval.
 # - `FarRootReciprocalPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
-# - `FarEdgePower` (2.3.7) has 101 tuples of the square root nearly a line and 71 visibly curved, which share 1
-#   distance, ``d = 10^7``, and a subset of 150 tuples of other powers; its parameter conditions drop 10 tuples, at
-#   ``d = 1`` or ``p = 1``.
+# - `FarEdgePower` (2.3.7) has 101 tuples of the square root nearly a line, 71 of the square root visibly curved and a
+#   subset of 150 tuples of other powers. The 2 recipes of the square root share the tuple at ``d = 10^7``, and the
+#   parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
 # - `Sine` (2.6.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
 # - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.

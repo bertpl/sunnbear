@@ -19,8 +19,9 @@ The category's formulas come in these kinds:
     pole.
 
   `NearEdgePower` and `NearPolePower` accept only the pairs of ``p`` and ``d`` that put a root inside the interval.
-- **On ``[-1, 1]``, a power far from the edge of its domain:** `FarEdgePower` is ``t^p`` of ``t = 1 - u/d`` with
-  ``u = x - c``, scaled to slope 1 at its root ``u = 0``, with the edge a distance ``d`` right of the root.
+- **On ``[-1, 1]``, a power far from the edge of its domain:** `FarEdgePower` is the power ``t^p`` of
+  ``t = 1 - u/d``, with ``u = x - c``, scaled to slope 1 at its root ``u = 0``. The edge of its domain lies a
+  distance ``d`` right of the root.
 
 Every formula sweeps its power ``p`` on a logarithmic scale in at least 1 of its recipes. `helpers` holds what the
 formulas share.
