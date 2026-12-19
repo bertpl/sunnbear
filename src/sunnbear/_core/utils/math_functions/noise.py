@@ -41,6 +41,12 @@ def uniform_noise(x: float) -> float:
 
 
 @numba.njit
+def centered_uniform_noise(x: float) -> float:
+    """Return ``2*uniform_noise(x) - 1``, a value in [-1, 1) that depends only on x; NaN for a non-finite x."""
+    return 2.0 * uniform_noise(x) - 1.0
+
+
+@numba.njit
 def normal_noise(x: float) -> float:
     """Return a value that depends only on x, distributed as a standard normal random draw; NaN for a non-finite x."""
     if not math.isfinite(x):

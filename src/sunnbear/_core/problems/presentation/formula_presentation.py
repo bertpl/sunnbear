@@ -208,7 +208,7 @@ class FormulaPresentation:
         such as ``\tmp{v} = \tmp{u}^2``, does not apply ``c``. The definitions come in 3 groups:
 
         1. the formula's definitions that do not apply ``c``;
-        2. the definitions of the shared functions (`shared_function_presentations`);
+        2. the definitions of the shared functions (`used_shared_function_presentations`);
         3. the formula's definitions that apply ``c``.
 
         Within a group, the order is breadth-first: the names that the expression uses come first, from left to right,
@@ -224,7 +224,7 @@ class FormulaPresentation:
                 shared_function_presentation.definition_right_side,
                 shared_function_presentation=shared_function_presentation,
             )
-            for shared_function_presentation in self.shared_function_presentations
+            for shared_function_presentation in self.used_shared_function_presentations
         )
         return (
             *(DefinitionLatex(left, right) for left, right in own_definitions if not LatexTemplate(right).has_c_marker),
@@ -258,11 +258,13 @@ class FormulaPresentation:
         """Return the formula's own notes, then the note of each shared function that its math uses.
 
         In the formula's own notes, each placeholder is replaced by its parameter's symbol. The notes of the shared
-        functions follow the order of `shared_function_presentations`.
+        functions follow the order of `used_shared_function_presentations`.
         """
         own_notes = (self.render_text_with_symbols(note) for note in self.notes)
         shared_function_notes = (
-            presentation.note for presentation in self.shared_function_presentations if presentation.note is not None
+            presentation.note
+            for presentation in self.used_shared_function_presentations
+            if presentation.note is not None
         )
         return (*own_notes, *shared_function_notes)
 
@@ -272,19 +274,17 @@ class FormulaPresentation:
         return tuple(self.render_text_with_symbols(condition) for condition in self.param_conditions)
 
     @property
-    def shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
-        """Return the presentations of the shared functions that the formula's math uses, in the order of first use.
+    def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
+        """Return the presentations of the shared functions that the formula's math uses, directly or through others.
 
         The math is the expression, the formula's own definitions in the order in which a reader sees them, and the
         interval. A shared function whose command appears only in a text for a reader does not count, because such a
         text may say that the formula does not use that function.
+
+        The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`: the functions that the math
+        writes come first, in the order of first use.
         """
-        presentations_by_command = {
-            command: SharedFunctionPresentationRegistry.presentation_of(command)
-            for text in self._math_texts()
-            for command, _ in LatexTemplate(text).commands_with_argument_counts
-        }
-        return tuple(presentation for presentation in presentations_by_command.values() if presentation is not None)
+        return SharedFunctionPresentationRegistry.presentations_used_by(self._math_texts())
 
     @classmethod
     def texts_for_a_reader(cls) -> tuple[str, ...]:
@@ -329,7 +329,7 @@ class FormulaPresentation:
     def _math_texts(cls) -> tuple[str, ...]:
         """Return the presentation's LaTeX math in the order in which a reader sees it.
 
-        Their order sets the order of `shared_function_presentations`.
+        Their order sets the order of `used_shared_function_presentations`.
         """
         sides = (side for definition in cls._own_definitions_in_display_order() for side in definition)
         return (cls.expression, *sides, cls.interval)
@@ -450,10 +450,6 @@ class FormulaPresentation:
         Raises:
             ValueError: If a command has more or fewer arguments in braces than its function.
         """
-        for text in (*cls._math_texts(), *cls.texts_for_a_reader()):
-            for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
-                shared_function_presentation = SharedFunctionPresentationRegistry.presentation_of(command)
-                if shared_function_presentation is not None:
-                    shared_function_presentation.validate_argument_count(
-                        n_arguments, text=text, owner_name=cls.__name__
-                    )
+        SharedFunctionPresentationRegistry.validate_argument_counts(
+            (*cls._math_texts(), *cls.texts_for_a_reader()), owner_name=cls.__name__
+        )

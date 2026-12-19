@@ -198,7 +198,7 @@ from .elementary_functions import (
     topologists_sine,
     topologists_sine_maximum_x,
 )
-from .noise import normal_noise, uniform_noise
+from .noise import centered_uniform_noise, normal_noise, uniform_noise
 from .offset_from_root import offset_from_root
 from .special_functions import (
     bessel_i0_scaled,
@@ -249,6 +249,7 @@ __all__ = [
     "cauchy_log_density_derivative",
     "cauchy_log_density_ratio",
     "cauchy_log_normalized_density",
+    "centered_uniform_noise",
     "chi_cdf",
     "chi_cdf_complement",
     "chi_cdf_difference",

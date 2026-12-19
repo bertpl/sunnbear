@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import ClassVar
 
+from .registry import SharedFunctionPresentationRegistry
 from .shared_function_group import SharedFunctionGroup
 
 
@@ -33,7 +34,10 @@ class SharedFunctionPresentation:
         argument_symbols: The symbol of each argument in LaTeX, such as ``(r"\x", "s_{-}", "s_{+}")``, with which
             `display` shows the function.
         katex_macro: The command's expansion in LaTeX, with ``#1``, ``#2``, … in the places of the function's arguments.
-        definition: The function's value in LaTeX math, without the left side of the equation.
+        definition: The function's value in LaTeX math, without the left side of the equation. It may write the
+            command of another shared function; `used_shared_function_presentations` then lists that other function, and
+            the function's code must call that function's code. It must not use the function itself, directly or
+            through others.
         summary: What the function does, as a text for a reader. Its math writes each argument as its symbol.
             The summary leaves out what the name or the definition already shows, such as the shape of a CDF, and says
             what matters for root finding.
@@ -97,6 +101,36 @@ class SharedFunctionPresentation:
     def display(self) -> str:
         """Return the equation that defines the function, in LaTeX, with each argument's symbol."""
         return f"{self.definition_left_side} = {self.definition_right_side}"
+
+    @property
+    def used_shared_function_presentations(self) -> tuple["SharedFunctionPresentation", ...]:
+        """Return the presentations of the other shared functions that the definition uses, directly or through others.
+
+        The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`. A command that is not
+        registered yet is left out.
+        """
+        return SharedFunctionPresentationRegistry.presentations_used_by((self.definition,))
+
+    def validate_shared_function_uses(self) -> None:
+        """Check the shared functions that the presentation's texts write: their argument counts, and no recursion.
+
+        A shared function whose command is not registered at the time of the call is not checked.
+
+        Raises:
+            ValueError: If any of these holds:
+
+                - the definition, the summary or the note gives a shared function's command more or fewer arguments in
+                  braces than the function has;
+                - the definition uses the function itself, directly or through other shared functions.
+        """
+        SharedFunctionPresentationRegistry.validate_argument_counts(
+            (self.definition, self.summary, self.note or ""), owner_name=self.name
+        )
+        if self in self.used_shared_function_presentations:
+            raise ValueError(
+                f"{self.name}: the definition {self.definition!r} uses the function itself, directly or through other "
+                "shared functions."
+            )
 
     @staticmethod
     def symbol_with_argument_latex(symbol: str) -> str:

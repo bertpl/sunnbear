@@ -274,13 +274,37 @@ def test_every_group_holds_a_shared_function():
     assert groups_in_use == set(SharedFunctionGroup)
 
 
+def test_a_shared_functions_code_calls_the_shared_functions_that_its_definition_writes():
+    """The code of a shared function calls exactly the other shared functions whose commands its definition writes."""
+    # --- act --------------------------
+    violations = []
+    for presentation in SharedFunctionPresentationRegistry.presentations():
+        # with numba's JIT, the function is a dispatcher that keeps the Python function as `py_func`
+        called_names = getattr(presentation.function, "py_func", presentation.function).__code__.co_names
+        called = {
+            other.command
+            for other in SharedFunctionPresentationRegistry.presentations()
+            if other is not presentation and other.function.__name__ in called_names
+        }
+        written = {
+            command
+            for command, _ in LatexTemplate(presentation.definition).commands_with_argument_counts
+            if SharedFunctionPresentationRegistry.presentation_of(command) is not None
+        }
+        if called != written:
+            violations.append((presentation.name, sorted(called), sorted(written)))
+
+    # --- assert -----------------------
+    assert violations == []
+
+
 def test_formulas_show_each_shared_function_that_their_code_calls():
     """A formula whose code calls a shared function also shows that function's command."""
     # --- act --------------------------
     violations = []
     for formula in _SHIPPED_FORMULAS:
         called_names = type(formula).parametrized_fun.__code__.co_names
-        shown_functions = presentation_of_shipped_formula(formula).shared_function_presentations
+        shown_functions = presentation_of_shipped_formula(formula).used_shared_function_presentations
         for presentation in SharedFunctionPresentationRegistry.presentations():
             if presentation.function.__name__ in called_names and presentation not in shown_functions:
                 violations.append((formula.label, presentation.command))
@@ -301,7 +325,7 @@ def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shar
     formulas = [
         formula
         for formula in _SHIPPED_FORMULAS
-        if shared_function_presentation in presentation_of_shipped_formula(formula).shared_function_presentations
+        if shared_function_presentation in presentation_of_shipped_formula(formula).used_shared_function_presentations
     ]
 
     # --- assert -----------------------

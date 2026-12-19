@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import uniform_noise
+from sunnbear._core.utils.math_functions import centered_uniform_noise
 
 # A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
 # float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
@@ -21,11 +21,11 @@ _HIGHEST_N_DECADES = 600.0
 
 
 class LogUniformNoiseSteps(Formula):
-    """`LogUniformNoiseSteps` is ``sign(x - c)*10^(decades*(h(k) - 1/2))`` with ``k = floor(n*x)``, on ``[-1, 1]``.
+    """`LogUniformNoiseSteps` is ``sign(x - c)*10^((decades/2)*h(k))`` with ``k = floor(n*x)``, on ``[-1, 1]``.
 
-    ``h`` is `uniform_noise`, which gives every integer ``k`` its own fixed value in [0, 1). So ``abs(f)`` is constant
-    on each step, the x-values with the same ``k``, which is ``1/n`` wide. Over the steps, the base-10 logarithm of
-    ``abs(f)`` is spread evenly from ``-decades/2`` to ``decades/2``.
+    ``h`` is `centered_uniform_noise`, which gives every integer ``k`` its own fixed value in [-1, 1). So ``abs(f)``
+    is constant on each step, which is the set of x-values with the same ``k`` and is ``1/n`` wide. Over the steps,
+    the base-10 logarithm of ``abs(f)`` is spread evenly from ``-decades/2`` to ``decades/2``.
 
     A solver learns from the sign of f on which side of the sign change x lies, but ``abs(f)`` does not depend on how
     far x is from the sign change. How many different values of ``abs(f)`` a solver's evaluations return depends on
@@ -49,7 +49,7 @@ class LogUniformNoiseSteps(Formula):
     def parametrized_fun(x: float, c: float, n: float, decades: float) -> float:
         """Evaluate ``abs(f)`` on the step that holds x, with the sign of ``x - c``, which counts as positive at 0."""
         k = float(math.floor(n * x))
-        return math.copysign(10.0 ** (decades * (uniform_noise(k) - 0.5)), x - c)
+        return math.copysign(10.0 ** (decades / 2.0 * centered_uniform_noise(k)), x - c)
 
     def interval_bounds(self, n: float, decades: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -92,17 +92,17 @@ class LogUniformNoiseSteps(Formula):
 
     test_cases = (
         FormulaTestCase.value(
-            params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.0, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
+            params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.0, expected=10.0 ** (3.0 * centered_uniform_noise(1.0))
         ),
         # The next 2 cases lie on the same step, right and left of the sign change.
         FormulaTestCase.value(
-            params={"n": 4.0, "decades": 6.0}, x=0.45, c=0.4, expected=10.0 ** (6.0 * (uniform_noise(1.0) - 0.5))
+            params={"n": 4.0, "decades": 6.0}, x=0.45, c=0.4, expected=10.0 ** (3.0 * centered_uniform_noise(1.0))
         ),
         FormulaTestCase.value(
-            params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.4, expected=-(10.0 ** (6.0 * (uniform_noise(1.0) - 0.5)))
+            params={"n": 4.0, "decades": 6.0}, x=0.3, c=0.4, expected=-(10.0 ** (3.0 * centered_uniform_noise(1.0)))
         ),
         FormulaTestCase.value(
-            params={"n": 4.0, "decades": 6.0}, x=-0.3, c=0.0, expected=-(10.0 ** (6.0 * (uniform_noise(-2.0) - 0.5)))
+            params={"n": 4.0, "decades": 6.0}, x=-0.3, c=0.0, expected=-(10.0 ** (3.0 * centered_uniform_noise(-2.0)))
         ),
         FormulaTestCase.invalid(params={"n": 0.5, "decades": 1.0}),
         FormulaTestCase.invalid(params={"n": 1e16, "decades": 1.0}),
@@ -125,9 +125,7 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
         ParamPresentation("decades", latex_symbol="D", meaning=r"The number of decades that the sizes $|f|$ span."),
     )
     definitions = ((r"\tmp{k}", r"\left\lfloor \param{n} \x \right\rfloor"),)
-    expression = (
-        r"\operatorname{sgn}(\x - \c) \cdot 10^{\param{decades} \left(\uniformnoise{\tmp{k}} - \frac{1}{2}\right)}"
-    )
+    expression = r"\operatorname{sgn}(\x - \c) \cdot 10^{\frac{\param{decades}}{2} \centereduniformnoise{\tmp{k}}}"
     interval = "[-1, 1]"
     summary = (
         "Steps of pseudo-random size that change sign once, without a root: the size of each step is log-uniform, and "

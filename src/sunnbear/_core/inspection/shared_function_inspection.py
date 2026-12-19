@@ -26,13 +26,16 @@ class SharedFunctionInspection:
 
     @property
     def formulas(self) -> tuple[Formula, ...]:
-        """Return the formulas whose math uses the function, in the order of `FormulaRegistry.formulas`."""
+        """Return the formulas whose math uses the function, in the order of `FormulaRegistry.formulas`.
+
+        The formulas include those that use the function only through another shared function.
+        """
         formulas = []
         for formula in FormulaRegistry.formulas():
             formula_presentation = FormulaPresentationRegistry.presentation_of(formula)
             if (
                 formula_presentation is not None
-                and self.presentation in formula_presentation.shared_function_presentations
+                and self.presentation in formula_presentation.used_shared_function_presentations
             ):
                 formulas.append(formula)
         return tuple(formulas)
