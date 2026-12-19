@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `load_benchmark_suite`, `BenchmarkSuite.load_test_problems` and `load_test_problems`, to load a built-in benchmark suite and calibrated test problems
+
 ### Changed
 
 - Set `is_bracketing` to `True` in `BracketingSolver`, so that a subclass no longer needs to set it

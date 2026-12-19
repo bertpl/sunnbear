@@ -19,6 +19,10 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
   `n_bisection_fevals`;
 - `BenchmarkSuite` is a named selection of test problems to benchmark solvers on; `built_in_benchmark_suite_series()`
   returns the series of benchmark suites that sunnbear builds, each a `BenchmarkSuiteSeries`;
+- `load_benchmark_suite(name_or_alias)` returns a built-in benchmark suite by its name or alias, such as ``sb-128a``
+  or ``sb-default``, and `BenchmarkSuite.load_test_problems()` returns that suite's test problems, each with its range
+  of `c`, ready for `run_benchmark`;
+- `load_test_problems(problem_ids)` returns the built-in test problems with the given ids, each with its range of `c`;
 - `add_derived_results` adds the columns of `DERIVED_RESULTS_SCHEMA` to a results table; these columns hold the metrics
   for comparing solvers, such as flop costs;
 - `summarize_results` summarizes a results table per group, e.g. per solver.
@@ -40,8 +44,10 @@ from ._core.benchmark import (
     compute_xtol_range,
     generate_mc_tuples,
     is_solution_correct,
+    load_benchmark_suite,
     load_mc_tuples,
     load_results,
+    load_test_problems,
     max_fevals_for,
     run_benchmark,
     summarize_results,
@@ -63,8 +69,10 @@ __all__ = [
     "compute_xtol_range",
     "generate_mc_tuples",
     "is_solution_correct",
+    "load_benchmark_suite",
     "load_mc_tuples",
     "load_results",
+    "load_test_problems",
     "max_fevals_for",
     "run_benchmark",
     "summarize_results",
