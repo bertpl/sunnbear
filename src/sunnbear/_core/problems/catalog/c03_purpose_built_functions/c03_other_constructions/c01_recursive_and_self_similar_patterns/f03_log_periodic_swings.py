@@ -80,7 +80,7 @@ class LogPeriodicSwings(Formula):
 
     def is_param_tuple_valid(self, log_amplitude: float, beta: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor
+        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor
         # ``exp(g)`` with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and
         # ``log_amplitude``.
         return 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and beta > 0.0

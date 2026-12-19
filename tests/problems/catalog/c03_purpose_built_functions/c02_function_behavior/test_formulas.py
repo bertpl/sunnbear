@@ -43,7 +43,8 @@ _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
-# This list holds the formulas of 3.2.1 whose interval reaches ``d1`` left of the root and ``d2`` right of it.
+# The sign test below measures the interval's width as ``d1 + d2``, so it runs only on the formulas of 3.2.1 that
+# have both parameters.
 _HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2 = [
     formula
     for formula in FormulaRegistry.formulas()
@@ -56,7 +57,7 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
 @pytest.mark.parametrize("formula", _HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2, ids=lambda formula: formula.label)
-def test_high_dynamic_range_formula_has_the_sign_of_the_offset_next_to_its_root(formula, c):
+def test_high_dynamic_range_formula_with_d1_and_d2_has_the_sign_of_the_offset_next_to_its_root(formula, c):
     """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
     positive right of it, also where f is flat around the root."""
     # --- act / assert -----------------

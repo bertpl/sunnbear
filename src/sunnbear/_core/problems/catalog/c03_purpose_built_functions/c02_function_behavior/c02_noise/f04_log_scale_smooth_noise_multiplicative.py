@@ -89,7 +89,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
 
     def is_param_tuple_valid(self, w: float, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor ``exp(g)`` with
+        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*L(u, s)``, which lies between ``-w`` and ``w``.
         return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
 

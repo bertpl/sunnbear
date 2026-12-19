@@ -87,7 +87,7 @@ class LogUniformNoiseSteps(Formula):
     def is_param_tuple_valid(self, n: float, decades: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         # The limit of ``decades`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``10^g``:
-        # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so its largest and smallest g differ by
+        # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so the largest and the smallest g differ by
         # at most ``decades``.
         return 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT and 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 

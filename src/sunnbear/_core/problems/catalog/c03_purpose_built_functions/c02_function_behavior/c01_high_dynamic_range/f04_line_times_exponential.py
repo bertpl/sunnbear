@@ -25,7 +25,7 @@ class LineTimesExponential(Formula):
 
     The factor is always positive, so f changes sign only at its root ``x = c``.
 
-    ``c`` shifts the line along x, and leaves the exponential in place, as `LineWithRipples` does with its ripples.
+    ``c`` shifts the line along x, and leaves the exponential in place.
     """
 
     number = (3, 2, 1, 4)
@@ -42,7 +42,7 @@ class LineTimesExponential(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes of ``s``: nearly a line, weak growth and strong growth.
+        """Return the recipes of ``s``: nearly a line, weak growth and strong growth.
 
         The first recipe takes fine steps, because the evaluation counts of its test problems rise over a range of ``s``
         only a few tenths of a decade wide.
@@ -67,7 +67,7 @@ class LineTimesExponential(Formula):
 
     def is_param_tuple_valid(self, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor ``exp(g)`` with
+        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = s*x``, which lies between ``-s`` and ``s`` on the interval.
         return 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
@@ -109,7 +109,7 @@ class LineTimesExponentialPresentation(FormulaPresentation, formula=LineTimesExp
     notes = (
         r"The exponential is always positive, so $f$ changes sign only at its root $\x = \c$.",
         r'The formula is loosely related to the formula "Lambert W equation": with $v = \param{s} (\x - \c)$, $f$ '
-        r"equals $\frac{\exp(\param{s} \c)}{\param{s}} \, v \exp(v)$, the function of that equation. At "
+        r"equals $\frac{\exp(\param{s} \c)}{\param{s}} \, v \exp(v)$, the left-hand side of the Lambert W equation. At "
         r"$\param{s} = 1$ and $\c = 0$, $f$ equals that formula with its parameters $d = 1$ and $b = 1$.",
     )
     param_conditions = (

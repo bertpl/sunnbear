@@ -31,6 +31,7 @@ CANDIDATE_COUNTS = [
     # the subtracted 4 and 6 are the tuples with the invalid p = 1 in 2 recipes
     pytest.param((3, 2, 1, 2), 120 + 80 + (200 - 4) + 80 + (200 - 6) - 3, id="signed_power_exponential"),
     pytest.param((3, 2, 1, 3), 120 + 80 + 150 + 100 - 1, id="self_power_function"),
+    # the subtracted 2 are the values s = 10^-8 and s = 1, which 2 recipes share
     pytest.param((3, 2, 1, 4), 101 + 81 + 201 - 2, id="line_times_exponential"),
     pytest.param((3, 2, 2, 1), 160 + 100 - 3, id="log_uniform_noise_steps"),
     pytest.param((3, 2, 2, 2), 121 + 101 + 200, id="line_with_noise"),

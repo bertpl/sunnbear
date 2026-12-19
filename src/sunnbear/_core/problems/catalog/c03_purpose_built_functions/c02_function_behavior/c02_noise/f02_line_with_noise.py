@@ -84,7 +84,7 @@ class LineWithNoise(Formula):
 
     def is_param_tuple_valid(self, w1: float, w2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor ``exp(g)`` with
+        # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
         return 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and w2 >= 0.0 and w1 + w2 > 0.0
 
