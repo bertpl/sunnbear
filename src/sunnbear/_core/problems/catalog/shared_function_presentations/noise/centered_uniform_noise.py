@@ -13,6 +13,6 @@ CENTERED_UNIFORM_NOISE_PRESENTATION = SharedFunctionPresentation(
     definition=r"2 \uniformnoise{#1} - 1",
     summary=(
         r"The uniform noise $\uniformnoise{\x}$, scaled and shifted so that its values are spread evenly over "
-        r"$[-1, 1)$, around 0."
+        r"$[-1, 1)$."
     ),
 )

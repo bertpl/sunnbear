@@ -83,8 +83,9 @@ def test_the_registry_lists_the_presentations_group_by_group(isolated_formula_re
     )
 
     # --- act --------------------------
-    for presentation in (in_last_group, first_in_first_group, second_in_first_group):
-        SharedFunctionPresentationRegistry.register_presentations(presentation)
+    SharedFunctionPresentationRegistry.register_presentations(
+        in_last_group, first_in_first_group, second_in_first_group
+    )
     presentations = SharedFunctionPresentationRegistry.presentations()
 
     # --- assert -----------------------
@@ -118,7 +119,7 @@ def test_the_registry_finds_the_shared_functions_that_texts_use_directly_or_thro
     halved = build_shared_function_presentation(name="Halved", command=r"\halved", definition="#1 / 2")
 
     # --- act --------------------------
-    # quadrupled comes before doubled, because the checks run once all 3 are registered
+    # quadrupled may come before doubled, because the checks run once all 3 are registered
     SharedFunctionPresentationRegistry.register_presentations(quadrupled, doubled, halved)
 
     # --- assert -----------------------

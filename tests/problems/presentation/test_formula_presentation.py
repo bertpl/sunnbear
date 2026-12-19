@@ -373,8 +373,7 @@ def test_a_presentation_lists_the_shared_functions_of_its_math_and_adds_their_no
         build_shared_function_presentation(command=rf"\{name}", note=note)
         for name, note in (("halved", r"Halved for $\x$."), ("doubled", None), ("unused", "Never shown."))
     )
-    for shared_function in (doubled, halved, unused):
-        SharedFunctionPresentationRegistry.register_presentations(shared_function)
+    SharedFunctionPresentationRegistry.register_presentations(doubled, halved, unused)
 
     # --- act --------------------------
     define_presentation(
@@ -403,8 +402,7 @@ def test_definitions_of_shared_functions_come_before_those_that_apply_c(line_cls
         build_shared_function_presentation(command=rf"\{name}", definition=definition)
         for name, definition in (("halved", "#1 / 2"), ("doubled", "2 #1"))
     )
-    for shared_function in (halved, doubled):
-        SharedFunctionPresentationRegistry.register_presentations(shared_function)
+    SharedFunctionPresentationRegistry.register_presentations(halved, doubled)
     presentation = define_presentation(
         line_cls,
         definitions=((r"\tmp{u}", r"\x - \c"), (r"\tmp{v}", r"\param{m} \halved{\tmp{u}}")),

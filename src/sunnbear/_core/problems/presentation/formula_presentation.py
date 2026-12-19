@@ -278,9 +278,11 @@ class FormulaPresentation:
         """Return the presentations of the shared functions that the formula's math uses, directly or through others.
 
         The math is the expression, the formula's own definitions in the order in which a reader sees them, and the
-        interval. The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`: the functions that
-        the math writes come first, in the order of first use. A shared function whose command appears only in a text
-        for a reader does not count, because such a text may say that the formula does not use that function.
+        interval. A shared function whose command appears only in a text for a reader does not count, because such a
+        text may say that the formula does not use that function.
+
+        The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`: the functions that the math
+        writes come first, in the order of first use.
         """
         return SharedFunctionPresentationRegistry.presentations_used_by(self._math_texts())
 
@@ -448,10 +450,6 @@ class FormulaPresentation:
         Raises:
             ValueError: If a command has more or fewer arguments in braces than its function.
         """
-        for text in (*cls._math_texts(), *cls.texts_for_a_reader()):
-            for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
-                shared_function_presentation = SharedFunctionPresentationRegistry.presentation_of(command)
-                if shared_function_presentation is not None:
-                    shared_function_presentation.validate_argument_count(
-                        n_arguments, text=text, owner_name=cls.__name__
-                    )
+        SharedFunctionPresentationRegistry.validate_argument_counts(
+            (*cls._math_texts(), *cls.texts_for_a_reader()), owner_name=cls.__name__
+        )

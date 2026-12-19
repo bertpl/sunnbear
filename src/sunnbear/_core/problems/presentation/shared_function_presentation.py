@@ -5,7 +5,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import ClassVar
 
-from .latex_template import LatexTemplate
 from .registry import SharedFunctionPresentationRegistry
 from .shared_function_group import SharedFunctionGroup
 
@@ -109,11 +108,11 @@ class SharedFunctionPresentation:
         """
         return SharedFunctionPresentationRegistry.presentations_used_by((self.definition,))
 
-    def validate_used_shared_functions(self) -> None:
-        """Check each registered shared function that the presentation's texts write.
+    def validate_written_shared_functions(self) -> None:
+        """Check the shared functions that the presentation's texts write: their argument counts, and no self-use.
 
-        `SharedFunctionPresentationRegistry.register_presentations` calls this once a call's presentations are all
-        registered.
+        The definition must not use the function itself, directly or through others. A shared function whose command
+        is not registered at the time of the call is not checked.
 
         Raises:
             ValueError: If any of these holds:
@@ -122,11 +121,9 @@ class SharedFunctionPresentation:
                   braces than the function has;
                 - the definition uses the function itself, directly or through other shared functions.
         """
-        for text in (self.definition, self.summary, self.note or ""):
-            for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
-                used_presentation = SharedFunctionPresentationRegistry.presentation_of(command)
-                if used_presentation is not None:
-                    used_presentation.validate_argument_count(n_arguments, text=text, owner_name=self.name)
+        SharedFunctionPresentationRegistry.validate_argument_counts(
+            (self.definition, self.summary, self.note or ""), owner_name=self.name
+        )
         if self in self.used_shared_function_presentations:
             raise ValueError(
                 f"{self.name}: the definition {self.definition!r} uses the function itself, directly or through other "

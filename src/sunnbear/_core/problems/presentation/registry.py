@@ -66,12 +66,13 @@ class SharedFunctionPresentationRegistry:
     def register_presentations(cls, *presentations: "SharedFunctionPresentation") -> None:
         """Register the presentations of 1 or more shared functions, then check how each one uses the others.
 
-        The checks run after all of them are registered, so that a definition may use a shared function that comes
-        later in the same call. The catalog registers all its shared functions in 1 call.
+        The checks run after all of them are registered, so that they also cover a definition that uses a shared
+        function that comes later in the same call: a command that is not registered when the checks run is not
+        checked.
 
         Raises:
             ValueError: If another registered presentation has the same command as one of `presentations`, or if
-                `SharedFunctionPresentation.validate_used_shared_functions` rejects one of them.
+                `SharedFunctionPresentation.validate_written_shared_functions` rejects one of them.
         """
         for presentation in presentations:
             if presentation.command in cls._presentations_by_command:
@@ -81,14 +82,16 @@ class SharedFunctionPresentationRegistry:
                 )
             cls._presentations_by_command[presentation.command] = presentation
         for presentation in presentations:
-            presentation.validate_used_shared_functions()
+            presentation.validate_written_shared_functions()
 
     @classmethod
     def presentations_used_by(cls, latex_texts: Iterable[str]) -> tuple["SharedFunctionPresentation", ...]:
         """Return the presentations of the shared functions that LaTeX texts use, directly or through other ones.
 
         A text uses a shared function when it writes the function's command; a shared function uses another one when
-        its `definition` writes the other's command. The order is breadth-first: the functions that the texts write
+        its `definition` writes the other's command.
+
+        The order is breadth-first: the functions that the texts write
         come first, in the order of their first use, then the ones that their definitions write, and so on.
         """
         commands = list(
@@ -108,6 +111,19 @@ class SharedFunctionPresentationRegistry:
                     if used_command not in commands
                 ]
         return tuple(presentations_by_command.values())
+
+    @classmethod
+    def validate_argument_counts(cls, latex_texts: Iterable[str], *, owner_name: str) -> None:
+        """Check that each text gives each registered shared function's command as many arguments as the function has.
+
+        Raises:
+            ValueError: If a command has more or fewer arguments in braces than its function.
+        """
+        for text in latex_texts:
+            for command, n_arguments in LatexTemplate(text).commands_with_argument_counts:
+                presentation = cls.presentation_of(command)
+                if presentation is not None:
+                    presentation.validate_argument_count(n_arguments, text=text, owner_name=owner_name)
 
     @classmethod
     def presentation_of(cls, command: str) -> "SharedFunctionPresentation | None":
