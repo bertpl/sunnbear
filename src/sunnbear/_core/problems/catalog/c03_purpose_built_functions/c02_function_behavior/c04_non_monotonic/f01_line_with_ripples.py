@@ -11,11 +11,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-
-# The factor ``exp(w*sin(s*x))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``. Up to this ``w``, the
-# ratio of 2 values of the factor stays within float64's range, so a solver that divides 2 function values neither
-# underflows nor overflows.
-_HIGHEST_W = 300.0
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LineWithRipples(Formula):
@@ -90,7 +86,9 @@ class LineWithRipples(Formula):
 
     def is_param_tuple_valid(self, w: float, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and s > 0.0
+        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
+        return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and s > 0.0
 
     test_cases = (
         # the sine is 1, 0 and -1 at these 3 values of x

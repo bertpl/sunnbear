@@ -13,14 +13,10 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     centered_uniform_noise,
     log_scale_smooth_noise,
 )
-
-# The factor ``exp(w*L(u, s))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``. Up to this ``w``, the ratio
-# of 2 values of the factor stays within float64's range, so a solver that divides 2 function values neither underflows
-# nor overflows.
-_HIGHEST_W = 300.0
 
 
 class LogScaleSmoothNoiseMultiplicative(Formula):
@@ -93,7 +89,9 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
 
     def is_param_tuple_valid(self, w: float, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
+        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = w*L(u, s)``, which lies between ``-w`` and ``w``.
+        return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
 
     test_cases = (
         # At abs(u) = 1, the noise is the noise value of the integer 0, at every s.

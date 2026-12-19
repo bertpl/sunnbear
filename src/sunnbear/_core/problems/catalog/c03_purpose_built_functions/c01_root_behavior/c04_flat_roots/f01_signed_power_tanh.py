@@ -11,10 +11,12 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
-
-# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_HIGHEST_LOG10_OF_ABS_U_TO_THE_P = 300.0
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    TINY_LINEAR_TERM_SLOPE,
+    signed_power,
+    tiny_linear_term,
+)
 
 
 class SignedPowerTanh(Formula):
@@ -82,8 +84,9 @@ class SignedPowerTanh(Formula):
     def is_param_tuple_valid(self, p: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if p > 1.0 and b > 0.0:
-            # while the root lies on the interval, ``abs(u)`` is at most ``2*b``
-            return p * math.log10(2.0 * b) <= _HIGHEST_LOG10_OF_ABS_U_TO_THE_P
+            # While the root lies on the interval, ``abs(u)`` is at most ``2*b``. The limit of ``abs(u)^p`` comes
+            # from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, for the size of a value, so that it does not overflow.
+            return p * math.log10(2.0 * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
         else:
             return False
 

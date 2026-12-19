@@ -12,12 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import centered_uniform_noise
-
-# The random factor ``exp(w1*centered_uniform_noise(x))`` that scales the line lies within ``exp(-w1)`` and
-# ``exp(w1)``. Up to this ``w1``, the ratio of 2 values of the factor stays within float64's range, so a solver that
-# divides 2 function values neither underflows nor overflows.
-_HIGHEST_W1 = 300.0
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
 
 
 class LineWithNoise(Formula):
@@ -89,7 +84,9 @@ class LineWithNoise(Formula):
 
     def is_param_tuple_valid(self, w1: float, w2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= w1 <= _HIGHEST_W1 and w2 >= 0.0 and w1 + w2 > 0.0
+        # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
+        return 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and w2 >= 0.0 and w1 + w2 > 0.0
 
     test_cases = (
         FormulaTestCase.value(

@@ -1,7 +1,9 @@
 """These tests cover these properties of the formulas of function behavior (category 3.2):
 
-- the formulas of a high dynamic range (3.2.1) agree with mpmath across the ranges of their recipes, and keep their
-  sign and their precision next to their root;
+- the formulas of a high dynamic range (3.2.1) whose interval reaches ``d1`` left of the root and ``d2`` right of it
+  agree with mpmath across the ranges of their recipes, and keep their sign and their precision next to their root;
+- the line times exponential (3.2.1.4) agrees with mpmath across the ranges of its recipes, and changes sign only at
+  its root;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
@@ -31,6 +33,7 @@ from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
+_LINE_TIMES_EXPONENTIAL_NUMBER = (3, 2, 1, 4)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER = (3, 2, 2, 3)
@@ -40,15 +43,21 @@ _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
-_HIGH_DYNAMIC_RANGE_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (3, 2, 1)]
+# The sign test below measures the interval's width as ``d1 + d2``, so it runs only on the formulas of 3.2.1 that
+# have both parameters.
+_HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2 = [
+    formula
+    for formula in FormulaRegistry.formulas()
+    if formula.number[:3] == (3, 2, 1) and {"d1", "d2"} <= set(formula.param_names)
+]
 # The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
 # evaluates the formula at 1/16 of that narrowed width from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
-@pytest.mark.parametrize("formula", _HIGH_DYNAMIC_RANGE_FORMULAS, ids=lambda formula: formula.label)
-def test_high_dynamic_range_formula_has_the_sign_of_the_offset_next_to_its_root(formula, c):
+@pytest.mark.parametrize("formula", _HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2, ids=lambda formula: formula.label)
+def test_high_dynamic_range_formula_with_d1_and_d2_has_the_sign_of_the_offset_next_to_its_root(formula, c):
     """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
     positive right of it, also where f is flat around the root."""
     # --- act / assert -----------------
@@ -151,6 +160,38 @@ def test_self_power_function_agrees_with_mpmath(param_values, fraction_of_distan
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_times_exponential_agrees_with_mpmath(c):
+    """At every candidate, the function agrees with ``(x - c)*exp(s*x)``, computed by mpmath."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_EXPONENTIAL_NUMBER)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        (s,) = candidate.id.param_values
+
+        def reference(x: mpmath.mpf, s: float = s) -> mpmath.mpf:
+            """Return the line times the exponential."""
+            return (x - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * x)
+
+        assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_times_exponential_changes_sign_only_at_its_root(c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_EXPONENTIAL_NUMBER)
+    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
 
 
 def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
