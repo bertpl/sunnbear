@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
+from datetime import datetime, timedelta
 
 from sunnbear._core.benchmark.protocol import SeedPurpose, derive_seed
 from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES, BenchmarkSuiteSeries
@@ -101,6 +102,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle. The stage reports on its searches:
 
+        - before each search, it logs the search's suite, its number among the stage's searches, its modeled seconds
+          and its expected end in the progress file and to stdout;
         - after each search, it reports its progress to `progress_tracker` in modeled seconds, and logs the search's
           `SearchTiming` in the progress file and to stdout;
         - after the last search, it logs the totals of measured and modeled seconds and their ratio.
@@ -151,9 +154,15 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                     iterations_per_worker_by_suite_size_per_selector_cls.items()
                 )
             ),
+            # Each series runs 1 search per suite size that holds an iteration count.
+            n_searches_total=sum(
+                len(iterations_per_worker_by_suite_size)
+                for iterations_per_worker_by_suite_size in iterations_per_worker_by_suite_size_per_selector_cls.values()
+            ),
         )
 
         # --- suites -----------------------------
+        on_search_start = selection_progress_reporter.record_search_start
         on_search_finish = selection_progress_reporter.record_search_finish
         a_series_selector = SunnbearASuiteSelector(
             edi_bin_mapping=edi_bin_mapping,
@@ -161,6 +170,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
                 SunnbearASuiteSelector
             ],
+            on_search_start=on_search_start,
             on_search_finish=on_search_finish,
         )
         all_selection_details = a_series_selector.select_suite_details(
@@ -175,6 +185,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
             iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
                 SunnbearBSuiteSelector
             ],
+            on_search_start=on_search_start,
             on_search_finish=on_search_finish,
         )
         all_selection_details += b_series_selector.select_suite_details(
@@ -186,6 +197,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
                 iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size_per_selector_cls[
                     PublicationsSuiteSelector
                 ],
+                on_search_start=on_search_start,
                 on_search_finish=on_search_finish,
             )
             all_selection_details += pub_series_selector.select_suite_details(
@@ -234,19 +246,46 @@ class _SuiteSelectionProgressReporter:
 
     - reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known before
       the first search;
+    - at the start of each search, logs its suite, its number among the stage's searches, its modeled seconds and its
+      expected end in the progress file, and prints them to stdout, so that a running search can be named;
     - logs each search's `SearchTiming` in the progress file and prints it to stdout;
     - at the end, logs and prints the stage's totals of measured and modeled seconds, with their
       `measured_to_modeled_time_ratio`: a ratio far from 1 shows that the constants of the `SearchTimeEstimator`s no
       longer fit.
     """
 
-    def __init__(self, *, progress_tracker: PipelineProgressTracker, modeled_sec_total: float) -> None:
-        """Start at 0 modeled seconds done out of `modeled_sec_total`, and report the total to `progress_tracker`."""
+    def __init__(
+        self, *, progress_tracker: PipelineProgressTracker, modeled_sec_total: float, n_searches_total: int
+    ) -> None:
+        """Start at 0 modeled seconds done out of `modeled_sec_total`, and report the total to `progress_tracker`.
+
+        `n_searches_total` is the number of searches that the stage runs, which the start of each search reports.
+        """
         self.progress_tracker = progress_tracker
         self.modeled_sec_total = modeled_sec_total
+        self.n_searches_total = n_searches_total
+        self.n_searches_started = 0
         self.modeled_sec_done = 0.0
         self.measured_sec_done = 0.0
         self._report_progress()
+
+    def record_search_start(self, suite_name: str, modeled_sec: float) -> None:
+        """Log the start of the search of `suite_name`, with its number, its modeled seconds and its expected end."""
+        self.n_searches_started += 1
+        expected_end = (datetime.now() + timedelta(seconds=modeled_sec)).strftime("%Y-%m-%d %H:%M")
+        self.progress_tracker.record_log_entry(
+            {
+                "started_suite_name": suite_name,
+                "search_number": self.n_searches_started,
+                "n_searches_total": self.n_searches_total,
+                "modeled_sec": modeled_sec,
+                "expected_end": expected_end,
+            }
+        )
+        print(
+            f"search {self.n_searches_started} of {self.n_searches_total} started: {suite_name}, "
+            f"{modeled_sec:.0f} s modeled, expected end {expected_end}"
+        )
 
     def record_search_finish(self, search_timing: SearchTiming) -> None:
         """Log `search_timing`, count its modeled seconds as done, and report the stage's progress."""

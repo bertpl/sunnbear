@@ -107,6 +107,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         edi_bin_mapping: EdiBinMapping,
         seed: int,
         iterations_per_worker_by_suite_size: Mapping[int, int],
+        on_search_start: Callable[[str, float], None] | None = None,
         on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector for a pipeline run with the given suites of the a-series.
@@ -119,6 +120,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             edi_bin_mapping=edi_bin_mapping,
             seed=seed,
             iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size,
+            on_search_start=on_search_start,
             on_search_finish=on_search_finish,
         )
         self.a_series_test_problems_by_suite_size = {

@@ -37,7 +37,9 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=6.3e-3),
+                # `sec_per_worker_iteration` of size 1024 is set by hand above its measured 6.3e-3, because in build
+                # details runs, the search of sb-1024a takes longer than its calibration predicts.
+                1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=7.5e-3),
                 512: SearchTimeConstants(setup_sec=3.8, sec_per_worker_iteration=5.9e-4),
                 256: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.9e-4),
                 128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=4.4e-4),

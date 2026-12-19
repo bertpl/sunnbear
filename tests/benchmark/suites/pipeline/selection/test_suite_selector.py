@@ -56,12 +56,13 @@ _SELECTOR_CLASSES = (SunnbearASuiteSelector, SunnbearBSuiteSelector, Publication
 _EDI_BIN_MAPPING = EXAMPLE_EDI_BIN_MAPPING
 
 
-def _a_series_selector(*, seed: int, on_search_finish=None) -> SunnbearASuiteSelector:
+def _a_series_selector(*, seed: int, on_search_start=None, on_search_finish=None) -> SunnbearASuiteSelector:
     """Return a selector of the a-series, whose suites take their EDI bins from `_EDI_BIN_MAPPING`."""
     return SunnbearASuiteSelector(
         edi_bin_mapping=_EDI_BIN_MAPPING,
         seed=seed,
         iterations_per_worker_by_suite_size=_ITERATIONS_PER_WORKER_BY_SUITE_SIZE,
+        on_search_start=on_search_start,
         on_search_finish=on_search_finish,
     )
 
@@ -240,10 +241,10 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
     assert distance == pytest.approx(np.abs(a[:4].astype(np.float64) - b[:4]).sum(), rel=1e-6)
 
 
-def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
-    """A selector calls `on_search_finish` once per search, with a `SearchTiming` that holds the search's suite,
-    candidates, workers and iterations per worker, its measured seconds, and the seconds that its class's
-    `SearchTimeEstimator` gives for the search's suite size."""
+def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_its_end(monkeypatch):
+    """A selector calls `on_search_start` before each search with its suite and modeled seconds, and `on_search_finish`
+    after it, with a `SearchTiming` that holds the search's suite, candidates, workers and iterations per worker, its
+    measured seconds, and the seconds that its class's `SearchTimeEstimator` gives for the search's suite size."""
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(
@@ -251,15 +252,18 @@ def test_the_selector_reports_each_finished_search_with_its_timing(monkeypatch):
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
     pool = _example_pool([5.0] * 28, seed=5)
-    finished_search_timings = []
+    search_events = []
 
     # --- act --------------------------
-    _a_series_selector(seed=1, on_search_finish=finished_search_timings.append).select_diverse_problem_ids(
-        pool, selection_size=16
-    )
+    _a_series_selector(
+        seed=1,
+        on_search_start=lambda suite_name, modeled_sec: search_events.append((suite_name, modeled_sec)),
+        on_search_finish=search_events.append,
+    ).select_diverse_problem_ids(pool, selection_size=16)
 
     # --- assert -----------------------
-    [search_timing] = finished_search_timings
+    [search_start, search_timing] = search_events
+    assert search_start == ("sb-16a", search_timing.modeled_sec)
     iterations_per_worker = _ITERATIONS_PER_WORKER_BY_SUITE_SIZE[16]
     assert (
         search_timing.suite_name,

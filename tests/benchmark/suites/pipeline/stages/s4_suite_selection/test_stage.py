@@ -16,7 +16,7 @@
 - every suite's diversity score is the score of its own test problems, by the objective of its series;
 - the stage records each series' hours and max-div's seed in its parameters;
 - the stage reports its progress in modeled seconds, whose total is about the sum of the series' hours, and logs the
-  timing of each search and the stage's totals in the progress file.
+  start and the timing of each search and the stage's totals in the progress file.
 """
 
 from collections import Counter
@@ -284,7 +284,8 @@ def test_the_pub_series_nests_suites_of_category_1_and_the_drops_keep_its_candid
 
 def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
     """The stage's progress counts modeled seconds up to its total, which is about the sum of the series' hours; the
-    stage logs 1 `SearchTiming` per search, in the order of the searches, and then its totals with their ratio.
+    stage logs the start and then the `SearchTiming` of each search, in the order of the searches, and then its totals
+    with their ratio.
 
     Of 160 candidates, 140 of category 1, the stage runs 4 searches:
 
@@ -306,8 +307,13 @@ def test_the_stage_reports_modeled_seconds_and_logs_the_timing_of_each_search():
     # --- assert -----------------------
     [stage_progress] = progress_tracker.progress().stages
     *search_entries, totals_entry = stage_progress.log_entries
-    search_timings = [SearchTiming(**entry) for entry in search_entries]
+    start_entries = search_entries[0::2]
+    search_timings = [SearchTiming(**entry) for entry in search_entries[1::2]]
     assert [timing.suite_name for timing in search_timings] == ["sb-64a", "sb-64b", "pub-128", "pub-64"]
+    assert [
+        (entry["started_suite_name"], entry["search_number"], entry["n_searches_total"], entry["modeled_sec"])
+        for entry in start_entries
+    ] == [(timing.suite_name, i, 4, timing.modeled_sec) for i, timing in enumerate(search_timings, start=1)]
     assert [timing.n_candidates for timing in search_timings] == [160, 96, 140, 128]
     modeled_sec = sum(timing.modeled_sec for timing in search_timings)
     assert modeled_sec == pytest.approx(3600 * sum(_SELECTION_HOURS_PER_SERIES_ID.values()), rel=0.01)
