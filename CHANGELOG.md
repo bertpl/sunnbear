@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Write "Line with noise" and "Log-uniform noise steps" with the centered uniform noise, which doubles the noise of "Line with noise"
 - Rename `shared_function_presentations` of `FormulaPresentation` and `FormulaInspection` to `used_shared_function_presentations`, which also lists the shared functions used through other shared functions
-- Lower the parameter limits of "Log-periodic swings", "Log-uniform noise steps" and "Signed power exponential", which keep their values within float64's range
+- Lower the parameter limits of "Log-periodic swings", "Log-uniform noise steps" and "Signed power exponential"
 
 ### Deprecated
 

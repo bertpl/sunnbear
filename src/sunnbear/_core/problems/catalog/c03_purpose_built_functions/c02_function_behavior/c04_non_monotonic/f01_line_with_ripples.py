@@ -13,10 +13,6 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# The factor ``exp(w*sin(s*x))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``, so ``w`` takes its limit
-# from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
-_HIGHEST_W = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
 
 class LineWithRipples(Formula):
     """`LineWithRipples` is ``(x - c)*exp(w*sin(s*x))`` on ``[-1, 1]``.
@@ -90,7 +86,9 @@ class LineWithRipples(Formula):
 
     def is_param_tuple_valid(self, w: float, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and s > 0.0
+        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor ``exp(g)`` with
+        # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
+        return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and s > 0.0
 
     test_cases = (
         # the sine is 1, 0 and -1 at these 3 values of x

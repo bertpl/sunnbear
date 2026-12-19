@@ -84,11 +84,12 @@ TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 
 # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is 300: a formula that limits its parameters to keep its values within
 # float64's range can take that limit from this constant. float64 holds sizes up to about 10^308, so 300 leaves 8
-# decades to spare. A formula uses it in 1 of 2 ways, and its own comment says which one:
+# decades to spare. A formula uses `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` in 1 of 2 ways, and its own comment says
+# which one:
 #
 # - For the size of a value: the formula keeps ``abs(f)``, or 1 term of f, at or below 10^300. Where it squares that
 #   term, it keeps the term at or below 10^150.
-# - For a factor ``exp(g)``: the formula keeps g between -300 and 300. 2 values of the factor then lie at most 261
+# - For a factor ``exp(g)``: the formula keeps g between -300 and 300. Any 2 values of the factor then lie at most 261
 #   decades apart, because e^2 is below 10, so a solver that divides 2 function values neither overflows nor
 #   underflows. A factor ``10^g`` keeps the difference between its largest and its smallest g at or below 300.
 HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0

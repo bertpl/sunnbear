@@ -16,9 +16,6 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
 # float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
 _HIGHEST_N_STEPS_PER_UNIT = 1e15
-# ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so 2 of its values lie at most ``decades`` decades
-# apart, and ``decades`` takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``10^g``.
-_HIGHEST_N_DECADES = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LogUniformNoiseSteps(Formula):
@@ -89,7 +86,10 @@ class LogUniformNoiseSteps(Formula):
 
     def is_param_tuple_valid(self, n: float, decades: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT and 0.0 < decades <= _HIGHEST_N_DECADES
+        # The limit of ``decades`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``10^g``:
+        # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so its largest and smallest g differ by
+        # at most ``decades``.
+        return 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT and 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
     test_cases = (
         FormulaTestCase.value(

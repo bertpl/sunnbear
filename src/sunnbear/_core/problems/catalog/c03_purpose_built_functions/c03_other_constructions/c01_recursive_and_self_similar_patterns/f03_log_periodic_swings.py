@@ -13,10 +13,6 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# The factor lies within ``exp(-log_amplitude)`` and ``exp(log_amplitude)``, so ``log_amplitude`` takes its limit from
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
-_HIGHEST_LOG_AMPLITUDE = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
 
 class LogPeriodicSwings(Formula):
     """`LogPeriodicSwings` is ``u*exp(log_amplitude*cos(beta*ln(abs(u))))`` with ``u = x - c``, on ``[-1, 1]``.
@@ -84,7 +80,10 @@ class LogPeriodicSwings(Formula):
 
     def is_param_tuple_valid(self, log_amplitude: float, beta: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < log_amplitude <= _HIGHEST_LOG_AMPLITUDE and beta > 0.0
+        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor
+        # ``exp(g)`` with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and
+        # ``log_amplitude``.
+        return 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and beta > 0.0
 
     test_cases = (
         FormulaTestCase.value(

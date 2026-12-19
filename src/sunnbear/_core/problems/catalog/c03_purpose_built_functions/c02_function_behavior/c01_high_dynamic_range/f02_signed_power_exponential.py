@@ -14,8 +14,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
 
 # `is_param_tuple_valid` keeps the argument of ``exp`` at most `_HIGHEST_ARGUMENT_OF_EXP` across the interval at
-# ``c = 0``, so that f stays at or below 10^300: f takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the
-# size of a value.
+# ``c = 0``, so that f takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the size of a value.
 _HIGHEST_ARGUMENT_OF_EXP = HIGHEST_N_DECADES_OF_FUNCTION_VALUES * math.log(10.0)
 
 

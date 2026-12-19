@@ -13,17 +13,15 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# The factor ``exp(s*x)`` lies within ``exp(-s)`` and ``exp(s)`` on the interval, so ``s`` takes its limit from
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
-_HIGHEST_S = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
 
 class LineTimesExponential(Formula):
     """`LineTimesExponential` is ``(x - c)*exp(s*x)`` on ``[-1, 1]``.
 
     ``s`` is the steepness of the exponential: at ``c = 0``, the values of f at the 2 bounds differ in size by the
     factor ``exp(2*s)``. At a tiny ``s``, f is almost a straight line; at a large one, it spans many orders of magnitude
-    over the interval. A negative ``s`` would give the mirror image, with x, c and f negated, so ``s`` is positive.
+    over the interval.
+
+    A negative ``s`` would give the mirror image, with x, c and f negated, so ``s`` is positive.
 
     The factor is always positive, so f changes sign only at its root ``x = c``.
 
@@ -46,9 +44,8 @@ class LineTimesExponential(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes of ``s``: nearly a line, weak growth and strong growth.
 
-        The first recipe takes fine steps, because the evaluation counts of its test problems rise within a few tenths
-        of a decade of ``s``. The last recipe stops at ``s = 10^2``, because above it the test problems hardly get
-        harder.
+        The first recipe takes fine steps, because the evaluation counts of its test problems rise over a range of ``s``
+        only a few tenths of a decade wide.
         """
         return (
             ParamProductGrid(
@@ -70,7 +67,9 @@ class LineTimesExponential(Formula):
 
     def is_param_tuple_valid(self, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < s <= _HIGHEST_S
+        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for its factor ``exp(g)`` with
+        # ``g = s*x``, which lies between ``-s`` and ``s`` on the interval.
+        return 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
     test_cases = (
         FormulaTestCase.value(params={"s": 2.0}, x=1.0, c=0.0, expected=math.exp(2.0), rtol=1e-14),

@@ -23,8 +23,8 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # ``abs(t)`` is at most 10 to this power on the interval, so that ``t^2`` does not overflow. Where ``t^2`` overflows to
-# infinity, the computed f is exactly 0. ``t`` takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the
-# size of a squared term.
+# infinity, the computed f is exactly 0. The limit is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, its limit for
+# the size of a value, because ``t`` is squared.
 _MAX_LOG10_ABS_T = HIGHEST_N_DECADES_OF_FUNCTION_VALUES / 2.0
 
 
