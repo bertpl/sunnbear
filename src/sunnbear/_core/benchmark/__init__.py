@@ -10,7 +10,8 @@ It holds:
 - `aggregation`: `add_derived_results`, which adds derived columns, such as flop costs, to a results table, and
   `summarize_results`, which summarizes a results table per group;
 - `suites`: `BenchmarkSuite` and the series of benchmark suites that sunnbear builds, both of which this package
-  re-exports, and the benchmark suite pipeline, the maintainer tooling that builds those suites.
+  re-exports, the loaders of the built-in suites and test problems, which it re-exports too, and the benchmark suite
+  pipeline, the maintainer tooling that builds those suites.
 
 Importing it registers the `mc_tuples` artifact declaration with `ArtifactRegistry`.
 """
@@ -26,6 +27,7 @@ from .protocol import (
 )
 from .runner import RESULTS_SCHEMA, load_results, run_benchmark
 from .suites.benchmark_suite import BenchmarkSuite, BenchmarkSuiteSeries, built_in_benchmark_suite_series
+from .suites.built_in_loaders import load_benchmark_suite, load_test_problems
 
 __all__ = [
     "DEFAULT_N_BISECTION_FEVALS",
@@ -43,8 +45,10 @@ __all__ = [
     "compute_xtol_range",
     "generate_mc_tuples",
     "is_solution_correct",
+    "load_benchmark_suite",
     "load_mc_tuples",
     "load_results",
+    "load_test_problems",
     "max_fevals_for",
     "run_benchmark",
     "summarize_results",

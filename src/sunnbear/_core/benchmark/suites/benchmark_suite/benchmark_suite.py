@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, Self
 
-from sunnbear._core.problems.core import ProblemId
+from sunnbear._core.problems.core import ProblemId, TestProblem
 
 
 # ==================================================================================================
@@ -28,6 +28,24 @@ class BenchmarkSuite:
     name: str
     aliases: tuple[str, ...]
     problem_ids: tuple[ProblemId, ...]
+
+    # --------------------------------------------------------------------------
+    #  Test problems
+    # --------------------------------------------------------------------------
+    def load_test_problems(self) -> list[TestProblem]:
+        """Return the suite's test problems, calibrated with the c-ranges of the shipped build details.
+
+        The c-ranges come from the shipped build details also for a suite that another pipeline run built.
+
+        Raises:
+            ValueError: If a test problem of the suite has no c-range in the shipped build details.
+            ArtifactError: If the shipped build details cannot be loaded.
+        """
+        # Imported here: the loader reads the build details of the pipeline, which creates `BenchmarkSuite` objects,
+        # so a module-level import would be circular.
+        from sunnbear._core.benchmark.suites.built_in_loaders import load_test_problems
+
+        return load_test_problems(self.problem_ids)
 
     # --------------------------------------------------------------------------
     #  Files
