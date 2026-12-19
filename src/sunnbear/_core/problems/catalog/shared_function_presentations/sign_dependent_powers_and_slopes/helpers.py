@@ -1,4 +1,4 @@
-"""This module holds the LaTeX common to the KaTeX macros of the split power and the split slope."""
+"""This module holds the LaTeX common to the KaTeX macros of shared functions that take 1 value per sign."""
 
 
 def value_per_sign_latex(*, negative: str, positive: str) -> str:

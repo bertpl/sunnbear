@@ -220,7 +220,7 @@ def test_definitions_come_after_a_line_that_uses_them():
 # ==================================================================================================
 #  Shared functions
 # ==================================================================================================
-def _declared_shared_function_presentations() -> list[tuple[str, SharedFunctionPresentation]]:
+def _declared_shared_function_presentations_with_module_names() -> list[tuple[str, SharedFunctionPresentation]]:
     """Return each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares, with the
     module's name."""
     modules = [
@@ -241,7 +241,9 @@ def _declared_shared_function_presentations() -> list[tuple[str, SharedFunctionP
 def test_every_declared_shared_function_is_registered():
     """Each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares is registered."""
     # --- act --------------------------
-    declared_commands = {presentation.command for _, presentation in _declared_shared_function_presentations()}
+    declared_commands = {
+        presentation.command for _, presentation in _declared_shared_function_presentations_with_module_names()
+    }
 
     # --- assert -----------------------
     assert declared_commands
@@ -255,7 +257,7 @@ def test_each_shared_function_is_declared_in_the_subpackage_of_its_group():
     # --- act --------------------------
     misplaced = [
         (module_name, presentation.name)
-        for module_name, presentation in _declared_shared_function_presentations()
+        for module_name, presentation in _declared_shared_function_presentations_with_module_names()
         if module_name.split(".")[-2] != presentation.group.name.lower()
     ]
 

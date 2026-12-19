@@ -27,7 +27,7 @@ class SharedFunctionPresentation:
 
     Attributes:
         name: The function's name for a reader, such as "Split slope".
-        group: The group in which a reader sees the function.
+        group: The function's group; a reader sees the function listed under that group.
         function: The function that the formulas' code calls. It takes its arguments in the command's order.
         command: The function's LaTeX command, such as ``\splitslope``.
         argument_symbols: The symbol of each argument in LaTeX, such as ``(r"\x", "s_{-}", "s_{+}")``, with which
@@ -100,7 +100,7 @@ class SharedFunctionPresentation:
 
     @staticmethod
     def symbol_with_argument_latex(symbol: str) -> str:
-        """Return the KaTeX macro of a function of 1 argument that shows `symbol`, followed by ``#1`` in parentheses."""
+        """Return the KaTeX macro of a function of 1 argument: `symbol`, followed by ``#1`` in parentheses."""
         # \left and \right would add a space outside the parentheses, which \mathopen{} and \mathclose{} remove
         return rf"{symbol}\mathopen{{}}\left(#1\right)\mathclose{{}}"
 

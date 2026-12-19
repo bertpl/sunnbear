@@ -1,10 +1,12 @@
 r"""This package declares what a reader sees of each function that several of the catalog's formulas share.
 
 Each module holds 1 `SharedFunctionPresentation`, which gives the function 1 notation in every formula, through its
-LaTeX command. The modules sit in 1 subpackage per `SharedFunctionGroup`, named after the group's member in lowercase,
-and each subpackage lists its presentations in the order in which a reader sees them within the group. Importing this
-package registers each of them with `SharedFunctionPresentationRegistry`, where `FormulaPresentation` looks up the
-commands in a formula's texts.
+LaTeX command. Importing this package registers each presentation with `SharedFunctionPresentationRegistry`, where
+`FormulaPresentation` looks up the commands in a formula's texts.
+
+The modules sit in 1 subpackage per `SharedFunctionGroup`, named after the lowercase name of the group's member, such
+as ``float64_helpers``, and each subpackage lists its presentations in the order in which a reader sees them within the
+group.
 
 The declarations follow 2 conventions:
 
