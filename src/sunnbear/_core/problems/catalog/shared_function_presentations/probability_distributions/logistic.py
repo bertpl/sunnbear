@@ -1,16 +1,15 @@
 """This module declares what a reader sees of `logistic`."""
 
-from sunnbear._core.problems.presentation import SharedFunctionPresentation
+from sunnbear._core.problems.presentation import SharedFunctionGroup, SharedFunctionPresentation
 from sunnbear._core.utils.math_functions import logistic
-
-from .helpers import symbol_with_argument_latex
 
 LOGISTIC_PRESENTATION = SharedFunctionPresentation(
     name="Logistic function",
+    group=SharedFunctionGroup.PROBABILITY_DISTRIBUTIONS,
     function=logistic,
     command=r"\logistic",
     argument_symbols=(r"\x",),
-    katex_macro=symbol_with_argument_latex(r"\sigma"),
+    katex_macro=SharedFunctionPresentation.symbol_with_argument_latex(r"\sigma"),
     definition=r"\frac{1}{1 + e^{-#1}}",
     summary=(
         r"The CDF of the standard logistic distribution, and the inverse of the logit "

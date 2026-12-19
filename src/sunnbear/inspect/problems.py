@@ -18,8 +18,9 @@ A caller builds an inspection from a formula, a test problem or a shared functio
   - its presentation, with the KaTeX macro of the command that stands for it in the formulas' LaTeX;
   - the formulas whose math uses it.
 
-  ``SharedFunctionInspection.of_all_shared_functions()`` returns the inspection of every shared function. A consumer
-  that renders the formulas' LaTeX defines the shared functions' KaTeX macros, because the LaTeX keeps their commands.
+  ``SharedFunctionInspection.of_all_shared_functions()`` returns the inspection of every shared function, group by
+  group in the order of the members of `SharedFunctionGroup`. A consumer that renders the formulas' LaTeX defines the
+  shared functions' KaTeX macros, because the LaTeX keeps their commands.
 
 A formula can be inspected only if it has a presentation, which the classes of `sunnbear.inspect.presentation` declare;
 every shipped formula has one. A `CandidateTestProblem` has no c-range, so it has no inspection of its own:
@@ -31,7 +32,8 @@ The other names are the types of the inspections' results:
 - `FormulaLatex` holds a formula's math as LaTeX, with its parameters' symbols or with a test problem's values;
 - `DefinitionLatex` holds 1 definition of a `FormulaLatex`, and names the shared function that it defines, if any;
 - `ParamDescription` holds what a reader sees of 1 parameter;
-- `SharedFunctionPresentation` holds what a reader sees of 1 shared function;
+- `SharedFunctionPresentation` holds what a reader sees of 1 shared function, including the `SharedFunctionGroup` that
+  the function is listed under, whose value is the group's name for a reader;
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
   reader sees of 1 axis of a grid recipe;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;
@@ -65,6 +67,7 @@ from sunnbear._core.problems.presentation import (
     DefinitionLatex,
     FormulaLatex,
     ParamDescription,
+    SharedFunctionGroup,
     SharedFunctionPresentation,
 )
 
@@ -84,6 +87,7 @@ __all__ = [
     "ParamDescription",
     "RecipeDescription",
     "RecipeKind",
+    "SharedFunctionGroup",
     "SharedFunctionInspection",
     "SharedFunctionPresentation",
     "TestProblemInspection",

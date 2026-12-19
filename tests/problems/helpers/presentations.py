@@ -5,6 +5,7 @@ from sunnbear._core.problems.presentation import (
     FormulaPresentation,
     FormulaPresentationRegistry,
     ParamPresentation,
+    SharedFunctionGroup,
     SharedFunctionPresentation,
     ShiftsXOrY,
 )
@@ -55,6 +56,7 @@ def build_shared_function_presentation(**declarations: object) -> SharedFunction
     """
     defaults = {
         "name": "Doubled",
+        "group": SharedFunctionGroup.SIGN_DEPENDENT_POWERS_AND_SLOPES,
         "function": lambda x: 2.0 * x,
         "command": r"\doubled",
         "argument_symbols": (r"\x",),

@@ -21,6 +21,7 @@ from sunnbear._core.problems.presentation import (
     FormulaPresentationRegistry,
     LatexTemplate,
     OtherEffectOfC,
+    SharedFunctionGroup,
     SharedFunctionPresentation,
     SharedFunctionPresentationRegistry,
     ShiftsSinePhase,
@@ -219,20 +220,29 @@ def test_definitions_come_after_a_line_that_uses_them():
 # ==================================================================================================
 #  Shared functions
 # ==================================================================================================
-def test_every_declared_shared_function_is_registered():
-    """Each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares is registered."""
-    # --- arrange ----------------------
+def _declared_shared_function_presentations_with_module_names() -> list[tuple[str, SharedFunctionPresentation]]:
+    """Return each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares, with the
+    module's name."""
     modules = [
-        importlib.import_module(f"{shared_function_presentations.__name__}.{module_info.name}")
-        for module_info in pkgutil.iter_modules(shared_function_presentations.__path__)
+        importlib.import_module(module_info.name)
+        for module_info in pkgutil.walk_packages(
+            shared_function_presentations.__path__, prefix=f"{shared_function_presentations.__name__}."
+        )
+        if not module_info.ispkg
     ]
-
-    # --- act --------------------------
-    declared_commands = {
-        value.command
+    return [
+        (module.__name__, value)
         for module in modules
         for value in vars(module).values()
         if isinstance(value, SharedFunctionPresentation)
+    ]
+
+
+def test_every_declared_shared_function_is_registered():
+    """Each `SharedFunctionPresentation` that a module of `shared_function_presentations` declares is registered."""
+    # --- act --------------------------
+    declared_commands = {
+        presentation.command for _, presentation in _declared_shared_function_presentations_with_module_names()
     }
 
     # --- assert -----------------------
@@ -240,6 +250,28 @@ def test_every_declared_shared_function_is_registered():
     assert declared_commands == {
         presentation.command for presentation in SharedFunctionPresentationRegistry.presentations()
     }
+
+
+def test_each_shared_function_is_declared_in_the_subpackage_of_its_group():
+    """A shared function's presentation is declared in the subpackage named after the function's group."""
+    # --- act --------------------------
+    misplaced = [
+        (module_name, presentation.name)
+        for module_name, presentation in _declared_shared_function_presentations_with_module_names()
+        if module_name.split(".")[-2] != presentation.group.name.lower()
+    ]
+
+    # --- assert -----------------------
+    assert misplaced == []
+
+
+def test_every_group_holds_a_shared_function():
+    """Each `SharedFunctionGroup` holds at least 1 shared function, because a reader would see an empty group."""
+    # --- act --------------------------
+    groups_in_use = {presentation.group for presentation in SharedFunctionPresentationRegistry.presentations()}
+
+    # --- assert -----------------------
+    assert groups_in_use == set(SharedFunctionGroup)
 
 
 def test_formulas_show_each_shared_function_that_their_code_calls():

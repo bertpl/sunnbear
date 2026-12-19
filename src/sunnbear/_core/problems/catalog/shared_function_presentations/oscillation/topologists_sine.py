@@ -1,10 +1,11 @@
 """This module declares what a reader sees of `topologists_sine`."""
 
-from sunnbear._core.problems.presentation import SharedFunctionPresentation
+from sunnbear._core.problems.presentation import SharedFunctionGroup, SharedFunctionPresentation
 from sunnbear._core.utils.math_functions import topologists_sine
 
 TOPOLOGISTS_SINE_PRESENTATION = SharedFunctionPresentation(
     name="Topologist's sine",
+    group=SharedFunctionGroup.OSCILLATION,
     function=topologists_sine,
     command=r"\topologistssine",
     argument_symbols=(r"\x", r"\varphi"),

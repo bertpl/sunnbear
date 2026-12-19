@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `SharedFunctionGroup` and the required `SharedFunctionPresentation.group`, and list the shared functions group by group
+
 ### Changed
 
 ### Deprecated

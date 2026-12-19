@@ -23,10 +23,13 @@ def test_inspection_gives_the_presentation_and_the_formulas_that_use_it(isolated
     define_presentation(DoubledCubic, expression=r"\doubled{\x} - \param{p1} \x - \c")
 
     # --- act --------------------------
-    inspection = SharedFunctionInspection.of_all_shared_functions()[-1]
+    [inspection] = [
+        inspection
+        for inspection in SharedFunctionInspection.of_all_shared_functions()
+        if inspection.presentation is presentation
+    ]
 
     # --- assert -----------------------
-    assert inspection.presentation is presentation
     [formula] = inspection.formulas
     assert type(formula) is DoubledCubic
     assert FormulaInspection(formula).shared_function_presentations == (presentation,)

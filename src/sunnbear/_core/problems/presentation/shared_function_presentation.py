@@ -5,6 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import ClassVar
 
+from .shared_function_group import SharedFunctionGroup
+
 
 # ==================================================================================================
 #  SharedFunctionPresentation
@@ -25,6 +27,7 @@ class SharedFunctionPresentation:
 
     Attributes:
         name: The function's name for a reader, such as "Split slope".
+        group: The function's group; a reader sees the function listed under that group.
         function: The function that the formulas' code calls. It takes its arguments in the command's order.
         command: The function's LaTeX command, such as ``\splitslope``.
         argument_symbols: The symbol of each argument in LaTeX, such as ``(r"\x", "s_{-}", "s_{+}")``, with which
@@ -40,6 +43,7 @@ class SharedFunctionPresentation:
     """
 
     name: str
+    group: SharedFunctionGroup
     function: Callable[..., float]
     command: str
     argument_symbols: tuple[str, ...]
@@ -93,6 +97,12 @@ class SharedFunctionPresentation:
     def display(self) -> str:
         """Return the equation that defines the function, in LaTeX, with each argument's symbol."""
         return f"{self.definition_left_side} = {self.definition_right_side}"
+
+    @staticmethod
+    def symbol_with_argument_latex(symbol: str) -> str:
+        """Return the KaTeX macro of a function of 1 argument: `symbol`, then the argument ``#1`` in parentheses."""
+        # \left and \right would add a space outside the parentheses, which \mathopen{} and \mathclose{} remove
+        return rf"{symbol}\mathopen{{}}\left(#1\right)\mathclose{{}}"
 
     def validate_argument_count(self, n_arguments: int, *, text: str, owner_name: str) -> None:
         """Check that a text gives the command as many arguments in braces as the function has.

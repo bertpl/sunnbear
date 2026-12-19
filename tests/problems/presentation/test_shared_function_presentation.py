@@ -2,7 +2,7 @@
 
 import pytest
 
-from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
+from sunnbear._core.problems.presentation import SharedFunctionGroup, SharedFunctionPresentationRegistry
 from tests.problems.helpers.presentations import build_shared_function_presentation
 
 
@@ -53,7 +53,7 @@ def test_invalid_declarations_are_rejected(declarations, message):
 #  SharedFunctionPresentationRegistry
 # ==================================================================================================
 def test_the_registry_finds_a_presentation_by_its_command(isolated_formula_registry):
-    """The registry returns a registered presentation for its command and lists it last, and None for other commands."""
+    """The registry returns a registered presentation for its command, and None for other commands."""
     # --- arrange ----------------------
     presentation = build_shared_function_presentation(command=r"\doubled")
 
@@ -63,7 +63,37 @@ def test_the_registry_finds_a_presentation_by_its_command(isolated_formula_regis
     # --- assert -----------------------
     assert SharedFunctionPresentationRegistry.presentation_of(r"\doubled") is presentation
     assert SharedFunctionPresentationRegistry.presentation_of(r"\sin") is None
-    assert SharedFunctionPresentationRegistry.presentations()[-1] is presentation
+
+
+def test_the_registry_lists_the_presentations_group_by_group(isolated_formula_registry):
+    """The registry lists the presentations in the order of the groups, and within a group in the order of their
+    registration."""
+    # --- arrange ----------------------
+    last_group, first_group = (
+        SharedFunctionGroup.PROBABILITY_DISTRIBUTIONS,
+        SharedFunctionGroup.SIGN_DEPENDENT_POWERS_AND_SLOPES,
+    )
+    in_last_group = build_shared_function_presentation(name="In last group", command=r"\inlastgroup", group=last_group)
+    first_in_first_group, second_in_first_group = (
+        build_shared_function_presentation(name=name, command=command, group=first_group)
+        for name, command in (
+            ("First in first group", r"\firstinfirstgroup"),
+            ("Second in first group", r"\secondinfirstgroup"),
+        )
+    )
+
+    # --- act --------------------------
+    for presentation in (in_last_group, first_in_first_group, second_in_first_group):
+        SharedFunctionPresentationRegistry.register_presentation(presentation)
+    presentations = SharedFunctionPresentationRegistry.presentations()
+
+    # --- assert -----------------------
+    group_order = list(SharedFunctionGroup)
+    assert [group_order.index(presentation.group) for presentation in presentations] == sorted(
+        group_order.index(presentation.group) for presentation in presentations
+    )
+    assert presentations.index(first_in_first_group) < presentations.index(second_in_first_group)
+    assert presentations[-1] is in_last_group
 
 
 def test_a_command_stands_for_1_shared_function(isolated_formula_registry):
