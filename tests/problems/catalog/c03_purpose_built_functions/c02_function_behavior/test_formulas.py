@@ -184,10 +184,11 @@ def test_line_times_exponential_agrees_with_mpmath(c):
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_times_exponential_changes_sign_only_at_its_root(c):
+@pytest.mark.parametrize("formula_number", [_LINE_TIMES_EXPONENTIAL_NUMBER, _LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER])
+def test_a_line_times_an_exponential_changes_sign_only_at_its_root(formula_number, c):
     """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_EXPONENTIAL_NUMBER)
+    formula = FormulaRegistry.formula_from_number(formula_number)
     # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
     distances = np.geomspace(1e-12, 0.7, 60).tolist()
 
@@ -511,7 +512,8 @@ def test_line_times_stepped_exponential_agrees_with_mpmath(c):
     for candidate in formula.build_all_candidates():
         n, s = candidate.id.param_values
         for x in (-1.0, -0.3, c - 1e-9, c + 1e-9, 0.1, 0.7, 1.0):
-            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference takes the rounded step.
+            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference uses the step k that
+            # float64 computes.
             k = math.floor(n * x + 0.5)
             with mpmath.workdps(50):
                 expected = float((mpmath.mpf(x) - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * k / mpmath.mpf(n)))
@@ -527,7 +529,10 @@ def test_line_times_stepped_exponential_is_a_straight_line_on_each_step():
 
     # --- act --------------------------
     factors = [
-        [candidate.xc_fun(x, c) / (x - c) for x in ((k + share) / n for share in (-0.49, -0.2, 0.3, 0.49))]
+        [
+            candidate.xc_fun(x, c) / (x - c)
+            for x in ((k + offset_from_center) / n for offset_from_center in (-0.49, -0.2, 0.3, 0.49))
+        ]
         for k in range(-3, 4)
     ]
 
@@ -536,18 +541,3 @@ def test_line_times_stepped_exponential_is_a_straight_line_on_each_step():
         assert step_factors == pytest.approx([step_factors[0]] * len(step_factors), rel=1e-14)
     for left, right in itertools.pairwise(factors):
         assert right[0] / left[0] == pytest.approx(math.exp(s / n), rel=1e-14)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_times_stepped_exponential_changes_sign_only_at_its_root(c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER)
-    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id

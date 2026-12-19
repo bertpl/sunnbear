@@ -1,4 +1,4 @@
-"""This formula is the line ``x - c`` times an exponential of x rounded to a step, ``exp(s*floor(n*x + 1/2)/n)``."""
+"""This formula is the line ``x - c`` times ``exp(s*x)`` with x rounded to the nearest multiple of ``1/n``."""
 
 import math
 
@@ -43,10 +43,11 @@ class LineTimesSteppedExponential(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of ``s``: nearly a line, small jumps and large jumps, each across the numbers of steps.
+        """Return the recipes of ``s``: nearly a line, small jumps and large jumps, each over ``n`` from 1 to 2^10.
 
-        The jumps lie symmetric about the interval's midpoint, so on the recipe of nearly a line the solvers that fit a
-        curve through the 2 bounds and the midpoint find the root with their first fit.
+        The jumps lie symmetric about the interval's midpoint, so on the recipe "Nearly a line" the solvers that fit a
+        curve through the 2 bounds and the midpoint find the root with their first fit, which makes its test problems
+        among the easiest of the catalog.
         """
         n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)
         n_text = r"$\param{n}$ from 1 to $2^{10}$"
@@ -78,7 +79,7 @@ class LineTimesSteppedExponential(Formula):
         return n >= 1.0 and n == math.floor(n) and 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.25, c=0.0, expected=0.25),  # on the step around 0
+        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.25, c=0.0, expected=0.25),  # x lies on the step around 0
         FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.75, c=0.0, expected=0.75 * math.exp(2.0), rtol=1e-14),
         FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=-0.75, c=0.0, expected=-0.75 * math.exp(-2.0), rtol=1e-14),
         # c shifts the line, and leaves the steps in place

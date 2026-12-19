@@ -10,4 +10,6 @@ class JumpsAndStaircases(FormulaCategory):
 
     number = (3, 2, 7)
     name = "Jumps and staircases"
-    description = "Functions that jump from one piece to the next away from their roots, such as a staircase."
+    description = (
+        "Functions that jump from one piece to the next at x-values other than their roots, such as a staircase."
+    )
