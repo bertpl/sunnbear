@@ -28,7 +28,8 @@ class SharedFunctionInspection:
     def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
         """Return the presentations of the shared functions that the function's definition uses.
 
-        It also counts the shared functions that those functions' definitions use, and so on.
+        The result also holds the presentations of the shared functions that those functions' definitions use, and so
+        on.
         """
         return self.presentation.used_shared_function_presentations
 

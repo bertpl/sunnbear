@@ -35,7 +35,9 @@ class SharedFunctionPresentation:
             `display` shows the function.
         katex_macro: The command's expansion in LaTeX, with ``#1``, ``#2``, … in the places of the function's arguments.
         definition: The function's value in LaTeX math, without the left side of the equation. It may write the
-            command of another shared function, which the function then uses (`used_shared_function_presentations`).
+            command of another shared function; `used_shared_function_presentations` then lists that other function, and
+            the function's code must call that function's code. It must not use the function itself, directly or
+            through others.
         summary: What the function does, as a text for a reader. Its math writes each argument as its symbol.
             The summary leaves out what the name or the definition already shows, such as the shape of a CDF, and says
             what matters for root finding.
@@ -104,15 +106,15 @@ class SharedFunctionPresentation:
     def used_shared_function_presentations(self) -> tuple["SharedFunctionPresentation", ...]:
         """Return the presentations of the other shared functions that the definition uses, directly or through others.
 
-        The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`.
+        The order is that of `SharedFunctionPresentationRegistry.presentations_used_by`. A command that is not
+        registered yet is left out.
         """
         return SharedFunctionPresentationRegistry.presentations_used_by((self.definition,))
 
-    def validate_written_shared_functions(self) -> None:
-        """Check the shared functions that the presentation's texts write: their argument counts, and no self-use.
+    def validate_shared_function_uses(self) -> None:
+        """Check the shared functions that the presentation's texts write: their argument counts, and no recursion.
 
-        The definition must not use the function itself, directly or through others. A shared function whose command
-        is not registered at the time of the call is not checked.
+        A shared function whose command is not registered at the time of the call is not checked.
 
         Raises:
             ValueError: If any of these holds:

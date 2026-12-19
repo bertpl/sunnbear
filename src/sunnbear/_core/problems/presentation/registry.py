@@ -64,15 +64,14 @@ class SharedFunctionPresentationRegistry:
 
     @classmethod
     def register_presentations(cls, *presentations: "SharedFunctionPresentation") -> None:
-        """Register the presentations of 1 or more shared functions, then check how each one uses the others.
+        """Register the presentations of 1 or more shared functions, then check the shared functions in their texts.
 
-        The checks run after all of them are registered, so that they also cover a definition that uses a shared
-        function that comes later in the same call: a command that is not registered when the checks run is not
-        checked.
+        The checks run only after all of them are registered, because a check skips a command that is not registered
+        yet. A definition may then use a shared function that comes later in the same call.
 
         Raises:
             ValueError: If another registered presentation has the same command as one of `presentations`, or if
-                `SharedFunctionPresentation.validate_written_shared_functions` rejects one of them.
+                `SharedFunctionPresentation.validate_shared_function_uses` rejects one of them.
         """
         for presentation in presentations:
             if presentation.command in cls._presentations_by_command:
@@ -82,7 +81,7 @@ class SharedFunctionPresentationRegistry:
                 )
             cls._presentations_by_command[presentation.command] = presentation
         for presentation in presentations:
-            presentation.validate_written_shared_functions()
+            presentation.validate_shared_function_uses()
 
     @classmethod
     def presentations_used_by(cls, latex_texts: Iterable[str]) -> tuple["SharedFunctionPresentation", ...]:

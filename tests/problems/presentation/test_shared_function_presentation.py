@@ -109,8 +109,8 @@ def test_a_command_stands_for_1_shared_function(isolated_formula_registry):
 
 
 def test_the_registry_finds_the_shared_functions_that_texts_use_directly_or_through_others(isolated_formula_registry):
-    """The registry lists the shared functions that texts write, in the order of first use, then those that their
-    definitions write; a presentation lists those that its own definition uses."""
+    """The registry lists the shared functions that texts write, in the order of first use, then those that the
+    definitions of those functions write; a presentation lists those that its own definition uses."""
     # --- arrange ----------------------
     doubled = build_shared_function_presentation()
     quadrupled = build_shared_function_presentation(

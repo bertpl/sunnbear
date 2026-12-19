@@ -21,8 +21,8 @@ from sunnbear._core.problems.presentation import SharedFunctionPresentationRegis
 
 from . import float64_helpers, noise, oscillation, probability_distributions, sign_dependent_powers_and_slopes
 
-# One call registers all presentations, so that the registry checks how each one uses the others only once all
-# are registered.
+# One call registers all presentations, so that the registry checks each presentation's use of other shared
+# functions after all of them are registered.
 SharedFunctionPresentationRegistry.register_presentations(
     *sign_dependent_powers_and_slopes.PRESENTATIONS,
     *float64_helpers.PRESENTATIONS,

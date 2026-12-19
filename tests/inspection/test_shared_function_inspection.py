@@ -37,8 +37,8 @@ def test_inspection_gives_the_presentation_and_the_formulas_that_use_it(isolated
 
 
 def test_inspection_counts_the_formulas_that_use_the_function_through_another_one(isolated_formula_registry):
-    """A formula that uses a shared function only through another one's definition counts as a formula of both, and
-    gets the definitions and notes of both."""
+    """A formula that uses a shared function only through another one's definition is listed among the formulas of
+    both shared functions, and gets the definitions and notes of both."""
     # --- arrange ----------------------
     doubled = build_shared_function_presentation(note="A note on doubling.")
     quadrupled = build_shared_function_presentation(
@@ -47,7 +47,7 @@ def test_inspection_counts_the_formulas_that_use_the_function_through_another_on
     SharedFunctionPresentationRegistry.register_presentations(doubled, quadrupled)
 
     class QuadrupledCubic(ExampleCubic):
-        """This formula gets the presentation that uses the shared function that is defined with another one."""
+        r"""This formula's presentation uses ``\quadrupled``, which is defined with ``\doubled``."""
 
         number = (99, 907)
         name = "Quadrupled cubic"

@@ -127,7 +127,7 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
         ParamPresentation(
             "w2",
             latex_symbol="w_2",
-            meaning="The strength of the additive noise, which is the largest absolute value of the noise.",
+            meaning="The strength of the additive noise: the largest absolute value that the noise takes.",
         ),
     )
     expression = (

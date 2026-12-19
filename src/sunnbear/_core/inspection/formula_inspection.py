@@ -100,7 +100,10 @@ class FormulaInspection:
 
     @property
     def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
-        """Return the presentations of the shared functions that the formula's math uses, directly or through others."""
+        """Return the presentations of the shared functions that the formula's math uses, directly or through others.
+
+        The order is that of `FormulaPresentation.used_shared_function_presentations`.
+        """
         return self._presentation.used_shared_function_presentations
 
     @property

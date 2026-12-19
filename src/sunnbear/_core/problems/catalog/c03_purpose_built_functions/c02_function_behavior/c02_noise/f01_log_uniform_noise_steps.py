@@ -24,8 +24,8 @@ class LogUniformNoiseSteps(Formula):
     """`LogUniformNoiseSteps` is ``sign(x - c)*10^((decades/2)*h(k))`` with ``k = floor(n*x)``, on ``[-1, 1]``.
 
     ``h`` is `centered_uniform_noise`, which gives every integer ``k`` its own fixed value in [-1, 1). So ``abs(f)``
-    is constant on each step, the x-values with the same ``k``, which is ``1/n`` wide. Over the steps, the base-10
-    logarithm of ``abs(f)`` is spread evenly from ``-decades/2`` to ``decades/2``.
+    is constant on each step, which is the set of x-values with the same ``k`` and is ``1/n`` wide. Over the steps,
+    the base-10 logarithm of ``abs(f)`` is spread evenly from ``-decades/2`` to ``decades/2``.
 
     A solver learns from the sign of f on which side of the sign change x lies, but ``abs(f)`` does not depend on how
     far x is from the sign change. How many different values of ``abs(f)`` a solver's evaluations return depends on
