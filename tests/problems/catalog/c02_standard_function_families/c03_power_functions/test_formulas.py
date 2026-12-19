@@ -3,17 +3,22 @@
 - the linear term of `SignedPower1`;
 - the pairs of ``p`` and ``d`` that give a root inside ``[d, 1]``;
 - the finite values of `SignedReciprocalPower` at and next to its pole;
-- the root of `FarRootReciprocalPower` at the geometric middle of its interval.
+- the root of `FarRootReciprocalPower` at the geometric middle of its interval;
+- the values of `FarEdgePower`, which agree with mpmath across the ranges of its recipes, and change sign only at
+  its root.
 """
 
 import math
 
+import mpmath
+import numpy as np
 import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c03_power_functions import (
     f05_signed_reciprocal_power,
 )
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 
 @pytest.mark.parametrize("c", [0.3, -0.7])
@@ -84,8 +89,8 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
 
 
 def test_far_root_reciprocal_power_is_0_at_its_root_and_nonzero_next_to_it():
-    """At ``c = 0``, every candidate of `FarRootReciprocalPower` is exactly 0 at its root ``sqrt(d)``, and has the sign of
-    ``sqrt(d) - x`` at the floats next to the root, where ``(sqrt(d)/x)^p`` is within a few ulps of 1."""
+    """At ``c = 0``, every candidate of `FarRootReciprocalPower` is exactly 0 at its root ``sqrt(d)``, and has the sign
+    of ``sqrt(d) - x`` at the floats next to the root, where ``(sqrt(d)/x)^p`` is within a few ulps of 1."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 6))
     candidates = formula.build_all_candidates()
@@ -97,3 +102,36 @@ def test_far_root_reciprocal_power_is_0_at_its_root_and_nonzero_next_to_it():
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) > 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) < 0.0, candidate.id
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_far_edge_power_agrees_with_mpmath(c):
+    """At every candidate, the function agrees with ``(d/p)*(1 - (1 - u/d)^p)``, computed by mpmath."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 3, 7))
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        p, d = candidate.id.param_values
+
+        def reference(x: mpmath.mpf, p: float = p, d: float = d) -> mpmath.mpf:
+            """Return the power of ``1 - u/d``, scaled to slope 1 at its root."""
+            u = x - mpmath.mpf(c)
+            return (mpmath.mpf(d) / p) * (1 - (1 - u / d) ** mpmath.mpf(p))
+
+        assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_far_edge_power_changes_sign_only_at_its_root(c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 3, 7))
+    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
