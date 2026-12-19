@@ -25,15 +25,6 @@ class SharedFunctionInspection:
     presentation: SharedFunctionPresentation
 
     @property
-    def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
-        """Return the presentations of the shared functions that the function's definition uses.
-
-        The result also holds the presentations of the shared functions that those functions' definitions use, and so
-        on.
-        """
-        return self.presentation.used_shared_function_presentations
-
-    @property
     def formulas(self) -> tuple[Formula, ...]:
         """Return the formulas whose math uses the function, in the order of `FormulaRegistry.formulas`.
 

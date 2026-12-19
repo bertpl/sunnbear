@@ -63,6 +63,6 @@ def test_inspection_counts_the_formulas_that_use_the_function_through_another_on
     # --- assert -----------------------
     [formula] = inspections_by_command[r"\doubled"].formulas
     assert type(formula) is QuadrupledCubic
-    assert inspections_by_command[r"\quadrupled"].used_shared_function_presentations == (doubled,)
+    assert inspections_by_command[r"\quadrupled"].presentation.used_shared_function_presentations == (doubled,)
     assert FormulaInspection(formula).used_shared_function_presentations == (quadrupled, doubled)
     assert FormulaInspection(formula).notes == ("A note on quadrupling.", "A note on doubling.")
