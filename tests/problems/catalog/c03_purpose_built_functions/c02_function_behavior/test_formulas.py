@@ -511,13 +511,14 @@ def test_line_times_stepped_exponential_agrees_with_mpmath(c):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         n, s = candidate.id.param_values
-        for x in (-1.0, -0.3, c - 1e-9, c + 1e-9, 0.1, 0.7, 1.0):
-            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference uses the step k that
-            # float64 computes.
-            k = math.floor(n * x + 0.5)
-            with mpmath.workdps(50):
-                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * k / mpmath.mpf(n)))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
+
+        def reference(x: mpmath.mpf, n: float = n, s: float = s) -> mpmath.mpf:
+            """Return the line times the exponential of the step k that float64 computes."""
+            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference uses that step.
+            k = math.floor(n * float(x) + 0.5)
+            return (x - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * k / mpmath.mpf(n))
+
+        assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
 def test_line_times_stepped_exponential_is_a_straight_line_on_each_step():

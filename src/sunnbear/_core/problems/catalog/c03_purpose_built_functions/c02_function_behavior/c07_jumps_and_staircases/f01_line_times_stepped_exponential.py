@@ -1,4 +1,4 @@
-"""This formula is the line ``x - c`` times ``exp(s*x)`` with x rounded to the nearest multiple of ``1/n``."""
+"""This formula is the line ``x - c`` times ``exp(s*x)``, with x in the exponent rounded to a multiple of ``1/n``."""
 
 import math
 
@@ -17,14 +17,14 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 class LineTimesSteppedExponential(Formula):
     """`LineTimesSteppedExponential` is ``(x - c)*exp(s*floor(n*x + 1/2)/n)`` on ``[-1, 1]``.
 
-    It is `LineTimesExponential` with x in the exponent rounded to the nearest multiple of ``1/n``: f is a straight line
-    on each step, and jumps from one step to the next.
+    It is `LineTimesExponential` with x in the exponent rounded to the nearest multiple of ``1/n``. A step is a range
+    of x that rounds to the same multiple: f is a straight line on each step, and jumps from one step to the next.
 
     - ``n`` is the number of steps per unit of x, a whole number. The jumps lie at ``x = (k + 1/2)/n`` for whole numbers
       ``k``, so the interval holds ``2*n`` of them, none at a bound or at the midpoint.
     - ``s`` is the steepness of the exponential: at each jump, f changes by the factor ``exp(s/n)``.
 
-    The factor is always positive, so f changes sign only at its root ``x = c``.
+    The exponential is always positive, so f changes sign only at its root ``x = c``.
 
     ``c`` shifts the line along x, and leaves the steps in place.
     """
@@ -45,9 +45,8 @@ class LineTimesSteppedExponential(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes of ``s``: nearly a line, small jumps and large jumps, each over ``n`` from 1 to 2^10.
 
-        The jumps lie symmetric about the interval's midpoint, so on the recipe "Nearly a line" the solvers that fit a
-        curve through the 2 bounds and the midpoint find the root with their first fit, which makes its test problems
-        among the easiest of the catalog.
+        On the recipe "Nearly a line", f is nearly the line ``x - c``, and no jump lies at a bound or at the midpoint,
+        so the solvers that fit a curve through the 2 bounds and the midpoint find the root with their first fit.
         """
         n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)
         n_text = r"$\param{n}$ from 1 to $2^{10}$"
@@ -74,8 +73,8 @@ class LineTimesSteppedExponential(Formula):
 
     def is_param_tuple_valid(self, n: float, s: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = s*floor(n*x + 1/2)/n``, which lies between ``-s`` and ``s`` on the interval.
+        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, applied to f's factor ``exp(g)``: its
+        # exponent ``g = s*floor(n*x + 1/2)/n`` lies between ``-s`` and ``s`` on the interval.
         return n >= 1.0 and n == math.floor(n) and 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
     test_cases = (
