@@ -2,7 +2,12 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_double_exponential, f02_signed_power_exponential, f03_self_power_function
+from . import (
+    f01_double_exponential,
+    f02_signed_power_exponential,
+    f03_self_power_function,
+    f04_line_times_exponential,
+)
 
 
 class HighDynamicRange(FormulaCategory):
