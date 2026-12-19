@@ -3,7 +3,7 @@
 - the linear term of `SignedPower1`;
 - the pairs of ``p`` and ``d`` that give a root inside ``[d, 1]``;
 - the finite values of `SignedReciprocalPower` at and next to its pole;
-- the root of `FarRootPower` at the geometric middle of its interval.
+- the root of `FarRootReciprocalPower` at the geometric middle of its interval.
 """
 
 import math
@@ -83,8 +83,8 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
         assert 0.0 < value_above <= max_abs_value, candidate.id
 
 
-def test_far_root_power_is_0_at_its_root_and_nonzero_next_to_it():
-    """At ``c = 0``, every candidate of `FarRootPower` is exactly 0 at its root ``sqrt(d)``, and has the sign of
+def test_far_root_reciprocal_power_is_0_at_its_root_and_nonzero_next_to_it():
+    """At ``c = 0``, every candidate of `FarRootReciprocalPower` is exactly 0 at its root ``sqrt(d)``, and has the sign of
     ``sqrt(d) - x`` at the floats next to the root, where ``(sqrt(d)/x)^p`` is within a few ulps of 1."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 6))

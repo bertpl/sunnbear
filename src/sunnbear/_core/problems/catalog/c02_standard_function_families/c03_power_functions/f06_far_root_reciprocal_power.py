@@ -8,8 +8,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from .helpers import distance_axis, power_axis
 
 
-class FarRootPower(Formula):
-    """`FarRootPower` is the reciprocal power ``(sqrt(d)/x)^p - 1 + c`` on ``[d, 1]``.
+class FarRootReciprocalPower(Formula):
+    """`FarRootReciprocalPower` is the reciprocal power ``(sqrt(d)/x)^p - 1 + c`` on ``[d, 1]``.
 
     The reciprocal power ``x^(-p)`` has a pole at ``x = 0``. The formula
     divides ``x^(-p)`` by its value at ``sqrt(d)``, the geometric middle of the interval, and subtracts 1, so that at
@@ -28,7 +28,7 @@ class FarRootPower(Formula):
     """
 
     number = (2, 3, 6)
-    name = "Far-root power"
+    name = "Far-root reciprocal power"
     param_names = ("p", "d")
 
     @staticmethod
@@ -78,8 +78,8 @@ class FarRootPower(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class FarRootPowerPresentation(FormulaPresentation, formula=FarRootPower):
-    """This class declares what a reader sees of `FarRootPower`."""
+class FarRootReciprocalPowerPresentation(FormulaPresentation, formula=FarRootReciprocalPower):
+    """This class declares what a reader sees of `FarRootReciprocalPower`."""
 
     param_presentations = (
         ParamPresentation("p", latex_symbol="p"),

@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   interval starts near it: the pairs among its 41 powers and 9 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) sweeps 33 powers at each of 17 distances from the pole to the lower bound, of which 67
 #   pairs have no root inside the interval.
-# - `FarRootPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
+# - `FarRootReciprocalPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
 # - `Sine` (2.6.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
 # - `PulseWave` (2.7.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1 tuple.
@@ -116,7 +116,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 3, 3), 161 + 209, id="near_edge_power"),
     pytest.param((2, 3, 4), 33 * 17 - 67, id="near_pole_power"),
     pytest.param((2, 3, 5), 121, id="signed_reciprocal_power"),
-    pytest.param((2, 3, 6), 16 * 17, id="far_root_power"),
+    pytest.param((2, 3, 6), 16 * 17, id="far_root_reciprocal_power"),
     pytest.param((2, 4, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 4, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 4, 3), 161 + 514 - 4, id="hyperbolic_tangent"),

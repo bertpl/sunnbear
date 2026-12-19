@@ -15,7 +15,7 @@ The category has 2 kinds of formulas:
 - **On ``[d, 1]``, a power of a positive x,** where ``d`` is the distance from 0 to the lower bound of the interval:
   - `NearEdgePower` is ``x^p``, whose domain ends at 0;
   - `NearPolePower` is the reciprocal power, whose pole lies at 0, with its root next to the pole;
-  - `FarRootPower` is the reciprocal power with its root at the interval's geometric middle, far from the pole.
+  - `FarRootReciprocalPower` is the reciprocal power with its root at the interval's geometric middle, far from the pole.
 
   `NearEdgePower` and `NearPolePower` accept only the pairs of ``p`` and ``d`` that put a root inside the interval.
 
@@ -30,7 +30,7 @@ from . import (
     f03_near_edge_power,
     f04_near_pole_power,
     f05_signed_reciprocal_power,
-    f06_far_root_power,
+    f06_far_root_reciprocal_power,
 )
 
 
