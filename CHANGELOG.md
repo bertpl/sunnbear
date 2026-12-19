@@ -10,8 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `SharedFunctionGroup` and the required `SharedFunctionPresentation.group`, and list the shared functions group by group
+- Add the shared function "Centered uniform noise", pseudo-random noise in [-1, 1)
+- Let a shared function's definition use other shared functions, and add `SharedFunctionPresentation.used_shared_function_presentations`, which lists them
 
 ### Changed
+
+- Write "Line with noise" and "Log-uniform noise steps" with the centered uniform noise, which doubles the noise of "Line with noise"
+- Rename `shared_function_presentations` of `FormulaPresentation` and `FormulaInspection` to `used_shared_function_presentations`, which also lists the shared functions used through other shared functions
 
 ### Deprecated
 

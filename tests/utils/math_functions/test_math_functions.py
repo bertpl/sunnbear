@@ -14,6 +14,7 @@ from sunnbear._core.utils.math_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    centered_uniform_noise,
     distributions,
     elementary_functions,
     expm1_minus_argument,
@@ -342,7 +343,7 @@ def test_bessel_functions_of_the_second_kind_at_0_and_below(bessel_function):
 _NOISE_X_VALUES = [i * 1e-3 - 5.0 for i in range(10_000)]
 
 
-@pytest.mark.parametrize("noise_function", [uniform_noise, normal_noise])
+@pytest.mark.parametrize("noise_function", [uniform_noise, centered_uniform_noise, normal_noise])
 def test_noise_depends_only_on_x(noise_function):
     """A noise function returns the same value for the same x, and different values for neighboring x-values."""
     # --- arrange ----------------------
@@ -367,6 +368,16 @@ def test_uniform_noise_is_spread_as_uniform_draws():
     assert statistics.pvariance(values) == pytest.approx(1 / 12, rel=0.036)
 
 
+def test_centered_uniform_noise_is_the_uniform_noise_scaled_to_minus_1_to_1():
+    """`centered_uniform_noise` is ``2*uniform_noise(x) - 1``, so it lies in [-1, 1)."""
+    # --- act --------------------------
+    values = [centered_uniform_noise(x) for x in _NOISE_X_VALUES]
+
+    # --- assert -----------------------
+    assert values == [2.0 * uniform_noise(x) - 1.0 for x in _NOISE_X_VALUES]
+    assert all(-1.0 <= value < 1.0 for value in values)
+
+
 def test_normal_noise_is_spread_as_standard_normal_draws():
     """`normal_noise` has a standard normal draw's mean 0 and standard deviation 1, within 4 standard errors."""
     # --- act --------------------------
@@ -377,7 +388,7 @@ def test_normal_noise_is_spread_as_standard_normal_draws():
     assert statistics.pstdev(values) == pytest.approx(1.0, rel=0.03)
 
 
-@pytest.mark.parametrize("noise_function", [uniform_noise, normal_noise])
+@pytest.mark.parametrize("noise_function", [uniform_noise, centered_uniform_noise, normal_noise])
 @pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
 def test_noise_of_a_non_finite_x_is_nan(noise_function, x):
     """A noise function returns NaN for an infinite or NaN x."""

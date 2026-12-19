@@ -12,19 +12,19 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import uniform_noise
+from sunnbear._core.utils.math_functions import centered_uniform_noise
 
-# The random factor ``exp(w1*(uniform_noise(x) - 1/2))`` that scales the line lies within ``exp(-w1/2)`` and
-# ``exp(w1/2)``. Up to this ``w1``, the ratio of 2 values of the factor stays within float64's range, so a solver that
+# The random factor ``exp(w1*centered_uniform_noise(x))`` that scales the line lies within ``exp(-w1)`` and
+# ``exp(w1)``. Up to this ``w1``, the ratio of 2 values of the factor stays within float64's range, so a solver that
 # divides 2 function values neither underflows nor overflows.
-_HIGHEST_W1 = 600.0
+_HIGHEST_W1 = 300.0
 
 
 class LineWithNoise(Formula):
-    """`LineWithNoise` is ``(x - c)*exp(w1*n(x)) + w2*n(-x)``, with ``n(t) = uniform_noise(t) - 1/2``, on ``[-1, 1]``.
+    """`LineWithNoise` is ``(x - c)*exp(w1*n(x)) + w2*n(-x)``, with ``n`` = `centered_uniform_noise`, on ``[-1, 1]``.
 
-    ``n`` gives every float its own fixed pseudo-random value in [-1/2, 1/2), so ``n(x)`` and ``n(-x)`` are unrelated,
-    and f returns the same value each time that a solver evaluates it at the same x.
+    ``n`` gives every float its own fixed pseudo-random value in [-1, 1), so ``n(x)`` and ``n(-x)`` are unrelated, and f
+    returns the same value each time that a solver evaluates it at the same x.
 
     ``w1`` is the strength of the multiplicative noise, which scales the line by a random factor:
 
@@ -51,7 +51,7 @@ class LineWithNoise(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, w1: float, w2: float) -> float:
         """Evaluate the line times its random factor, plus the additive noise."""
-        return (x - c) * math.exp(w1 * (uniform_noise(x) - 0.5)) + w2 * (uniform_noise(-x) - 0.5)
+        return (x - c) * math.exp(w1 * centered_uniform_noise(x)) + w2 * centered_uniform_noise(-x)
 
     def interval_bounds(self, w1: float, w2: float) -> tuple[float, float]:
         """Return the interval ``[-1, 1]``."""
@@ -93,21 +93,21 @@ class LineWithNoise(Formula):
 
     test_cases = (
         FormulaTestCase.value(
-            params={"w1": 3.0, "w2": 0.0}, x=0.75, c=0.0, expected=0.75 * math.exp(3.0 * (uniform_noise(0.75) - 0.5))
+            params={"w1": 3.0, "w2": 0.0}, x=0.75, c=0.0, expected=0.75 * math.exp(3.0 * centered_uniform_noise(0.75))
         ),
         FormulaTestCase.value(
-            params={"w1": 0.0, "w2": 0.5}, x=0.75, c=0.0, expected=0.75 + 0.5 * (uniform_noise(-0.75) - 0.5)
+            params={"w1": 0.0, "w2": 0.5}, x=0.75, c=0.0, expected=0.75 + 0.5 * centered_uniform_noise(-0.75)
         ),
         # c shifts the line, and leaves both kinds of noise in place
         FormulaTestCase.value(
             params={"w1": 3.0, "w2": 0.5},
             x=0.75,
             c=0.25,
-            expected=0.5 * math.exp(3.0 * (uniform_noise(0.75) - 0.5)) + 0.5 * (uniform_noise(-0.75) - 0.5),
+            expected=0.5 * math.exp(3.0 * centered_uniform_noise(0.75)) + 0.5 * centered_uniform_noise(-0.75),
         ),
         FormulaTestCase.value(params={"w1": 3.0, "w2": 0.0}, x=0.25, c=0.25, expected=0.0),  # x is the root
         FormulaTestCase.invalid(params={"w1": -1.0, "w2": 1.0}),
-        FormulaTestCase.invalid(params={"w1": 700.0, "w2": 0.0}),
+        FormulaTestCase.invalid(params={"w1": 400.0, "w2": 0.0}),
         FormulaTestCase.invalid(params={"w1": 1.0, "w2": -0.5}),
         FormulaTestCase.invalid(params={"w1": 0.0, "w2": 0.0}),
         FormulaTestCase.interval_bounds(params={"w1": 3.0, "w2": 0.5}, expected=(-1.0, 1.0)),
@@ -127,11 +127,12 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
         ParamPresentation(
             "w2",
             latex_symbol="w_2",
-            meaning="The strength of the additive noise, which is the width of the noise's range.",
+            meaning="The strength of the additive noise, which is the largest size of the noise.",
         ),
     )
-    definitions = ((r"\fn{n}(\x)", r"\uniformnoise{\x} - \frac{1}{2}"),)
-    expression = r"(\x - \c) \exp\left(\param{w1} \fn{n}(\x)\right) + \param{w2} \fn{n}(-\x)"
+    expression = (
+        r"(\x - \c) \exp\left(\param{w1} \centereduniformnoise{\x}\right) + \param{w2} \centereduniformnoise{-\x}"
+    )
     interval = "[-1, 1]"
     summary = (
         "A straight line with 2 kinds of noise: multiplicative noise, which scales the line by a random positive "
@@ -140,11 +141,12 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
     notes = (
         r"Without additive noise, at $\param{w2} = 0$, $f$ changes sign only at its root $\x = \c$. Additive noise "
         r"makes $f$ change sign many times around $\x = \c$.",
-        r"At a small $\param{w1}$, the random factor is about $1 + \param{w1} \fn{n}(\x)$. The exponential keeps the "
-        r"factor positive at a large $\param{w1}$ too, where the factor spans many orders of magnitude.",
+        r"At a small $\param{w1}$, the random factor is about $1 + \param{w1} \centereduniformnoise{\x}$. The "
+        r"exponential keeps the factor positive at a large $\param{w1}$ too, where the factor spans many orders of "
+        "magnitude.",
     )
     param_conditions = (
-        r"$0 \le \param{w1} \le 600$, so that the ratio of 2 function values neither underflows nor overflows",
+        r"$0 \le \param{w1} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
         r"$\param{w2} \ge 0$",
         r"$\param{w1}$ and $\param{w2}$ are not both 0, because $f$ is then a straight line",
     )

@@ -5,7 +5,7 @@
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
-  range from ``-w2/2`` to ``w2/2`` around the line;
+  range from ``-w2`` to ``w2`` around the line;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
 - the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
@@ -199,8 +199,8 @@ def test_line_with_noise_changes_sign_only_at_its_root_without_additive_noise(c)
 
 @pytest.mark.parametrize("w2", [1e-6, 1.0])
 def test_line_with_noise_has_uniform_additive_noise(w2):
-    """Without multiplicative noise, the function's deviation from the line ``x - c`` is uniform between ``-w2/2`` and
-    ``w2/2``."""
+    """Without multiplicative noise, the function's deviation from the line ``x - c`` is uniform between ``-w2`` and
+    ``w2``."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(_LINE_WITH_NOISE_NUMBER).build_candidate((0.0, w2))
     c, n_bins = 0.25, 10
@@ -208,7 +208,7 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
 
     # --- act --------------------------
     deviations = np.array([candidate.xc_fun(x, c) - (x - c) for x in xs])
-    counts, _ = np.histogram(deviations / w2, bins=n_bins, range=(-0.5, 0.5))
+    counts, _ = np.histogram(deviations / w2, bins=n_bins, range=(-1.0, 1.0))
 
     # --- assert -----------------------
     assert counts.sum() == len(xs)
