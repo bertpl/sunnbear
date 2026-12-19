@@ -24,8 +24,8 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 1, 3, 2), 101 + 300, id="self_root_function"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 2, id="sawtooth_power"),
-    # the subtracted 18 are the extra copies of the tuples that several recipes share: the fourth recipe's w range lies
-    # inside the first's, the fifth's inside the second's, and the first and the second meet at w = 10^-2
+    # the subtracted 18 are the extra copies of the tuples that several recipes share: 2 recipes add more tuples inside
+    # the w ranges of the weak and of the strong growth, and those 2 ranges meet at w = 10^-2
     pytest.param((3, 1, 4, 3), 150 + 300 + 150 + 50 + 100 - 18, id="split_growing_power"),
     pytest.param((3, 2, 1, 1), 111 + 101 + 101 + 100 + 160 + 24 + 24 - 4, id="double_exponential"),
     # the subtracted 4 and 6 are the tuples with the invalid p = 1 in 2 recipes

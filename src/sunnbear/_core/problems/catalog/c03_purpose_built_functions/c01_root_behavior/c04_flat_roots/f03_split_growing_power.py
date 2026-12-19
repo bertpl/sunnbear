@@ -63,15 +63,14 @@ class SplitGrowingPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes of growth of the power: weak, strong, near the root, moderate, and strong at a small ``w``.
+        """Return 5 recipes of growth of the power: weak, strong, near the root, and 2 more of medium difficulty.
 
         - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
           linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
         - The third recipe holds the hardest test problems: the closer to the root the power starts to grow, the harder
           the test problem, until ``d`` reaches about 10^-8. Below that, the test problems get easier again.
-        - The fourth and the fifth recipe add test problems of medium difficulty: the fourth adds tuples in the first
-          recipe's range of ``w`` from 10^-5 to 10^-2, and the fifth adds tuples in the second recipe's range of ``w``
-          from 10^-2 to 10^-1.
+        - The fourth and the fifth recipe add test problems of medium difficulty, inside the ranges of ``w`` of the
+          first and the second recipe.
         - ``alpha`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side
           of the root is flat.
         """
@@ -113,8 +112,8 @@ class SplitGrowingPower(Formula):
                 axes=(ParamAxis("w", -5.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
                 n_tuples=50,
                 summary=(
-                    r"Moderate growth: $\param{w}$ from $10^{-5}$ to $10^{-2}$ and $\param{alpha}$ from 0.1 to 1, at "
-                    r"$\param{d} = 1$."
+                    r"More of the weak growth, at its largest values of $\param{w}$: $\param{w}$ from $10^{-5}$ to "
+                    r"$10^{-2}$ and $\param{alpha}$ from 0.1 to 1, at $\param{d} = 1$."
                 ),
             ),
             ParamSubsetGrid(
@@ -125,8 +124,8 @@ class SplitGrowingPower(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Strong growth at a small $\param{w}$: $\param{w}$ from $10^{-2}$ to $10^{-1}$, $\param{d}$ from "
-                    r"$10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
+                    r"More of the strong growth, at its smallest values of $\param{w}$: $\param{w}$ from $10^{-2}$ to "
+                    r"$10^{-1}$, $\param{d}$ from $10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
                 ),
             ),
         )
