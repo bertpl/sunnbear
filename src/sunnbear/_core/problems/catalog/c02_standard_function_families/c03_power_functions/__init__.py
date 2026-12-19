@@ -7,7 +7,7 @@ Such a power gives what no polynomial has:
 - the edge of the function's domain;
 - a pole.
 
-The category has 3 kinds of formulas:
+The category's formulas come in these kinds:
 
 - **On ``[-1, 1]``, a signed power:** `SignedPower1` and `SignedPower2` extend ``x^p`` to a negative x as
   ``sign(x)*abs(x)^p``, and differ in how ``c`` enters. `SignedReciprocalPower` extends the reciprocal power
@@ -19,10 +19,11 @@ The category has 3 kinds of formulas:
     pole.
 
   `NearEdgePower` and `NearPolePower` accept only the pairs of ``p`` and ``d`` that put a root inside the interval.
-- **On ``[-1, 1]``, a power far from the edge of its domain:** `FarEdgePower` is ``t^p`` of ``t = 1 - u/d``, scaled
-  to slope 1 at its root ``u = 0``, with the edge a distance ``d`` right of the root.
+- **On ``[-1, 1]``, a power far from the edge of its domain:** `FarEdgePower` is ``t^p`` of ``t = 1 - u/d`` with
+  ``u = x - c``, scaled to slope 1 at its root ``u = 0``, with the edge a distance ``d`` right of the root.
 
-Every formula sweeps its power ``p`` on a logarithmic scale. `helpers` holds what the formulas share.
+Every formula sweeps its power ``p`` on a logarithmic scale in at least 1 of its recipes. `helpers` holds what the
+formulas share.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

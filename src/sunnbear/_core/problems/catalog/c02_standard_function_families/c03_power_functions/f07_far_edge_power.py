@@ -1,4 +1,4 @@
-"""This formula is a power on an interval far from the edge of its domain, ``(d/p)*(1 - (1 - u/d)^p)``."""
+"""This formula is a power far from the edge of its domain, ``(d/p)*(1 - (1 - u/d)^p)`` with ``u = x - c``."""
 
 import math
 
@@ -20,11 +20,14 @@ class FarEdgePower(Formula):
     """`FarEdgePower` is ``(d/p)*(1 - (1 - u/d)^p)`` with ``u = x - c``, on ``[-1, 1]``.
 
     It is the power ``t^p`` of ``t = 1 - u/d``, scaled to slope 1 at its root ``u = 0``. The edge of the power's
-    domain, ``t = 0``, lies a distance ``d`` right of the root, outside the interval at ``c = 0``. `NearEdgePower` is a
-    power on an interval that starts at or near the edge.
+    domain, ``t = 0``, lies a distance ``d`` right of the root, outside the interval at ``c = 0``. The edge lies right
+    of the root because on that side the square root needs the fewest evaluations. The related `NearEdgePower` is a
+    power on an interval that starts at or near the edge, not far from it.
 
-    - ``p`` is the power, any value above 0 other than 1. Below 1, the slope of f is infinite at the edge; above 1, f
-      is flat there; at 1, f is the line ``u``.
+    - ``p`` is the power, any value above 0 other than 1:
+      - below 1, the slope of f is infinite at the edge;
+      - above 1, f is flat at the edge;
+      - at 1, f is the line ``u``.
     - ``d`` is the distance from the root to the edge, above 1. At a large ``d``, f is almost a straight line on the
       interval.
 
@@ -44,7 +47,7 @@ class FarEdgePower(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
-        """Evaluate ``(d/p)*(1 - (1 - u/d)^p)`` as ``-(d/p)*expm1(p*log1p(-u/d))``, and NaN at and right of the edge."""
+        """Evaluate ``(d/p)*(1 - (1 - u/d)^p)`` without cancellation next to the root; NaN at and right of the edge."""
         u_over_d = (x - c) / d
         if u_over_d >= 1.0:
             return math.nan
@@ -56,23 +59,22 @@ class FarEdgePower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of the square root, nearly a line and visibly curved, and the recipe of other powers.
+        """Return 2 recipes of the square root, 1 nearly a line and 1 visibly curved, and 1 recipe of other powers.
 
-        The square root takes the edge right of its root, where it needs the fewest evaluations: the recipe of nearly
-        a line takes fine steps, because its evaluation counts rise over a range of ``d`` only a few tenths of a decade
-        wide.
+        The recipe of nearly a line takes fine steps of ``d``, because the solvers' evaluation counts rise over a range
+        of ``d`` only a few tenths of a decade wide.
         """
-        square_root_axis = ParamAxis("p", 0.5, 0.5, 1.0)
+        square_root_power_axis = ParamAxis("p", 0.5, 0.5, 1.0)
         return (
             ParamProductGrid(
-                axes=(square_root_axis, ParamAxis("d", 7.0, 9.0, 0.02, ParamNotation.POW10)),
+                axes=(square_root_power_axis, ParamAxis("d", 7.0, 9.0, 0.02, ParamNotation.POW10)),
                 summary=(
                     r"Square root, nearly a line: $\param{p} = \frac{1}{2}$, and $\param{d}$ from $10^7$ to $10^9$ in "
                     r"steps of $10^{0.02}$."
                 ),
             ),
             ParamProductGrid(
-                axes=(square_root_axis, ParamAxis("d", 0.0, 7.0, 0.1, ParamNotation.POW10)),
+                axes=(square_root_power_axis, ParamAxis("d", 0.0, 7.0, 0.1, ParamNotation.POW10)),
                 summary=r"Square root, visibly curved: $\param{p} = \frac{1}{2}$, and $\param{d}$ from 1 to $10^7$.",
             ),
             ParamSubsetGrid(
@@ -91,11 +93,11 @@ class FarEdgePower(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"p": 0.5, "d": 2.0}, x=0.0, c=0.0, expected=0.0),  # the root
-        # at the upper bound, f is 4*(1 - sqrt(1/2))
+        # at the upper bound
         FormulaTestCase.value(
             params={"p": 0.5, "d": 2.0}, x=1.0, c=0.0, expected=4.0 * (1.0 - math.sqrt(0.5)), rtol=1e-14
         ),
-        # at the lower bound, f is 4*(1 - sqrt(3/2))
+        # at the lower bound
         FormulaTestCase.value(
             params={"p": 0.5, "d": 2.0}, x=-1.0, c=0.0, expected=4.0 * (1.0 - math.sqrt(1.5)), rtol=1e-14
         ),
@@ -132,7 +134,8 @@ class FarEdgePowerPresentation(FormulaPresentation, formula=FarEdgePower):
         "when the edge is far away."
     )
     notes = (
-        r'"Near-edge power" is a power on an interval that starts at or near the edge of its domain.',
+        r'The related formula "Near-edge power" is a power on an interval that starts at or near the edge of its '
+        "domain, not far from it.",
         r"At $\param{p} = \frac{1}{2}$, $f$ equals $$\frac{2 \tmp{u}}{1 + \sqrt{1 - \tmp{u} / \param{d}}},$$ the "
         r"inverse of $\tmp{u} = f - \frac{f^2}{4 \param{d}}$: a parabola that opens sideways.",
         r"The formula computes $f$ as $$-\frac{\param{d}}{\param{p}} \left(\exp\left(\param{p} \ln\left(1 - "

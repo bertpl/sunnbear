@@ -127,11 +127,11 @@ def test_far_edge_power_changes_sign_only_at_its_root(c):
     """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 7))
-    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+    # The offsets go up to 0.7, so that c + offset and c - offset stay inside [-1, 1] for each c
+    offsets_from_root = np.geomspace(1e-12, 0.7, 60).tolist()
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c + offset, c) > 0.0 for offset in offsets_from_root), candidate.id
+        assert all(candidate.xc_fun(c - offset, c) < 0.0 for offset in offsets_from_root), candidate.id
