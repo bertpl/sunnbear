@@ -6,6 +6,9 @@
   ``floor(n*x)``, and log-uniform over the steps;
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
   range from ``-w2`` to ``w2`` around the line;
+- the 3 formulas with log-scale smooth noise (3.2.2.3 to 3.2.2.5) agree with mpmath, given the noise's value;
+  - the additive one stays within ``w`` of the line and changes sign many times around ``x = c``;
+  - the 2 others change sign only at their root;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
 - the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
@@ -22,6 +25,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.utils.math_functions import log_scale_smooth_noise
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
@@ -29,6 +33,9 @@ _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
+_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER = (3, 2, 2, 3)
+_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER = (3, 2, 2, 4)
+_LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER = (3, 2, 2, 5)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
@@ -214,6 +221,99 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
     assert counts.sum() == len(xs)
     # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 standard deviations
     assert counts == pytest.approx(np.full(n_bins, len(xs) / n_bins), abs=200)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "formula_number, reference",
+    [
+        pytest.param(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER, lambda u, w, noise: u + w * noise, id="additive"),
+        pytest.param(
+            _LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER,
+            lambda u, w, noise: u * mpmath.exp(w * noise),
+            id="multiplicative",
+        ),
+        pytest.param(
+            _LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER,
+            lambda u, w, noise: mpmath.sign(u) * abs(u) ** mpmath.exp(w * noise),
+            id="power",
+        ),
+    ],
+)
+def test_log_scale_smooth_noise_formula_agrees_with_mpmath(formula_number, reference, c):
+    """At every candidate, the function agrees with mpmath's value of its expression, given the noise's value.
+
+    The reference takes the noise from `log_scale_smooth_noise`, whose own tests compare it with mpmath: a reference
+    that computed the noise itself would differ by the rounding of the noise's argument at a large ``s``.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        w, s = candidate.id.param_values
+        for x in (-1.0, -0.3, 0.1, 0.7, 1.0):
+            u = x - c
+            with mpmath.workdps(50):
+                expected = float(reference(mpmath.mpf(u), mpmath.mpf(w), mpmath.mpf(log_scale_smooth_noise(u, s))))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "formula_number",
+    [
+        pytest.param(_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER, id="multiplicative"),
+        pytest.param(_LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER, id="power"),
+    ],
+)
+def test_log_scale_smooth_noise_in_an_exponent_changes_sign_only_at_the_root(formula_number, c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+    # the distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_additive_log_scale_smooth_noise_stays_within_w_of_the_line(c):
+    """At every candidate, the function is 0 at ``x = c``, and deviates from the line ``x - c`` by at most ``w``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER)
+    xs = np.linspace(-1.0, 1.0, 41).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        w, _ = candidate.id.param_values
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        # the deviation is the difference of 2 values of about 1, so it carries a rounding of about 1e-16
+        assert all(abs(candidate.xc_fun(x, c) - (x - c)) <= w + 1e-15 for x in xs), candidate.id
+
+
+def test_additive_log_scale_smooth_noise_changes_sign_many_times_around_c():
+    """Where ``abs(x - c)`` is far below ``w``, the function changes sign many times, on both sides of ``x = c``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER)
+    candidate = formula.build_candidate((0.1, 10.0))
+    c = 0.25
+    # the distances span 30 factors of 2, each with 10 new noise values, and sample each noise value 10 times
+    distances = np.geomspace(1e-12, 1e-3, 3000).tolist()
+
+    # --- act --------------------------
+    n_sign_changes_per_side = []
+    for side in (1.0, -1.0):
+        signs = np.sign([candidate.xc_fun(c + side * distance, c) for distance in distances])
+        n_sign_changes_per_side.append(int((signs[1:] != signs[:-1]).sum()))
+
+    # --- assert -----------------------
+    # about 300 noise values lie in this range, and 2 unrelated ones differ in sign half of the time
+    assert all(n_sign_changes > 100 for n_sign_changes in n_sign_changes_per_side)
 
 
 def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_the_bounds():

@@ -1,0 +1,157 @@
+"""This formula is the line ``u = x - c`` times a positive factor of smooth noise that looks alike at every scale."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
+    centered_uniform_noise,
+    log_scale_smooth_noise,
+)
+
+# The factor ``exp(w*L(u, s))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``. Up to this ``w``, the ratio
+# of 2 values of the factor stays within float64's range, so a solver that divides 2 function values neither underflows
+# nor overflows.
+_HIGHEST_W = 300.0
+
+
+class LogScaleSmoothNoiseMultiplicative(Formula):
+    """`LogScaleSmoothNoiseMultiplicative` is ``u*exp(w*L(u, s))`` with ``u = x - c``, on ``[-1, 1]``.
+
+    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that goes through ``s`` new noise values each time
+    ``abs(u)`` halves, and is the same on both sides of ``u = 0``.
+
+    The factor ``exp(w*L(u, s))`` is always positive, so f changes sign only at its root ``x = c``, where f is 0
+    because the line is.
+
+    ``w`` is the strength of the noise:
+
+    - at a small ``w``, the factor is about ``1 + w*L(u, s)``, so f is close to the line;
+    - at a large ``w``, the factor spans many orders of magnitude, so ``abs(f)`` says little about how far x is from
+      the root.
+
+    ``s`` is the frequency of the noise. As x approaches the root, ``abs(f)`` falls faster than ``abs(u)`` where the
+    noise falls, and more slowly where the noise rises; from ``w*s = ln(2)/3``, about 0.23, on, ``abs(f)`` can even
+    rise where the noise rises, because there the noise's steepest rise, 3 per unit of its argument
+    ``s*log2(abs(u))``, outweighs the line's fall.
+
+    `LogPeriodicSwings` has the same form with a cosine in the place of the noise, so its factor repeats exactly from
+    scale to scale, while this factor never repeats.
+
+    ``c`` shifts x, so the root lies at ``x = c``, and the noise moves with it.
+    """
+
+    number = (3, 2, 2, 4)
+    name = "Log-scale smooth noise - multiplicative"
+    param_names = ("w", "s")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
+        """Evaluate the line times its factor of noise; the noise is 0 at ``u = 0``, where the line makes f 0."""
+        u = x - c
+        return u * math.exp(w * log_scale_smooth_noise(u, s))
+
+    def interval_bounds(self, w: float, s: float) -> tuple[float, float]:
+        """Return the interval ``[-1, 1]``."""
+        return (-1.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 2 recipes: 1 for weak noise, which gives the easiest test problems, and 1 for stronger noise.
+
+        The recipes meet at ``w = 10^-2``: below it, ``w`` changes the difficulty slowly, and above it fast, so the
+        second recipe has more tuples per decade of ``w``.
+        """
+        s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
+        return (
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", -10.0, -2.0, 0.1, ParamNotation.POW10), s_axis),
+                n_tuples=120,
+                summary=(
+                    r"Weak noise, slow to fast: $\param{w}$ from $10^{-10}$ to $10^{-2}$, and $\param{s}$ from "
+                    r"$10^{-1}$ to $10^2$. Below about $\param{w} = 5 \cdot 10^{-11}$, the function is too close to a "
+                    "straight line to be a valid test problem."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", -2.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
+                n_tuples=300,
+                summary=(
+                    r"Moderate to strong noise, slow to fast: $\param{w}$ from $10^{-2}$ to $10^2$, and $\param{s}$ "
+                    r"from $10^{-1}$ to $10^2$. Above $\param{w} = 10^2$, the test problems hardly get harder; above "
+                    r"about $\param{s} = 10$, the frequency hardly changes them."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, w: float, s: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return 0.0 < w <= _HIGHEST_W and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
+
+    test_cases = (
+        # At abs(u) = 1, the noise is the noise value of the integer 0, at every s.
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": 3.0}, x=1.0, c=0.0, expected=math.exp(2.0 * centered_uniform_noise(0.0))
+        ),
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": 3.0}, x=-1.0, c=0.0, expected=-math.exp(2.0 * centered_uniform_noise(0.0))
+        ),
+        # At u = 1/2 and s = 2, the noise is the noise value of the integer -2.
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": 2.0}, x=0.5, c=0.0, expected=0.5 * math.exp(2.0 * centered_uniform_noise(-2.0))
+        ),
+        FormulaTestCase.value(params={"w": 2.0, "s": 2.0}, x=0.25, c=0.25, expected=0.0),  # x is the root
+        FormulaTestCase.value(
+            params={"w": 2.0, "s": 2.0}, x=0.25, c=-0.25, expected=0.5 * math.exp(2.0 * centered_uniform_noise(-2.0))
+        ),  # c moves the root and the noise
+        FormulaTestCase.invalid(params={"w": 0.0, "s": 1.0}),
+        FormulaTestCase.invalid(params={"w": 400.0, "s": 1.0}),
+        FormulaTestCase.invalid(params={"w": 2.0, "s": 0.0}),
+        FormulaTestCase.invalid(params={"w": 2.0, "s": 2e9}),
+        FormulaTestCase.interval_bounds(params={"w": 2.0, "s": 2.0}, expected=(-1.0, 1.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LogScaleSmoothNoiseMultiplicativePresentation(FormulaPresentation, formula=LogScaleSmoothNoiseMultiplicative):
+    """This class declares what a reader sees of `LogScaleSmoothNoiseMultiplicative`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "w",
+            latex_symbol="w",
+            meaning=r"The strength of the noise: the factor lies within $e^{-\param{w}}$ and $e^{\param{w}}$.",
+        ),
+        ParamPresentation(
+            "s",
+            latex_symbol="s",
+            meaning=r"The frequency of the noise: the number of new noise values each time $|\x - \c|$ halves.",
+        ),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\tmp{u} \exp\left(\param{w} \logscalesmoothnoise{\tmp{u}}{\param{s}}\right)"
+    interval = "[-1, 1]"
+    summary = (
+        "A straight line times a positive factor of smooth noise, which goes up and down as x approaches the root and "
+        "looks alike at every scale."
+    )
+    notes = (
+        r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
+        r"As $\x$ approaches the root, $|f|$ falls faster than $|\tmp{u}|$ where the noise falls, and more slowly "
+        r"where the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise where the noise "
+        "rises.",
+    )
+    param_conditions = (
+        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
+        r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
