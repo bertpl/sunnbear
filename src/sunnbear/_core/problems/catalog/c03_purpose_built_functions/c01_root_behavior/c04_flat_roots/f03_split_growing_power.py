@@ -63,12 +63,14 @@ class SplitGrowingPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: a weak growth of the power, a strong one, and a growth that starts close to the root.
+        """Return 5 recipes of growth: weak, strong, close to the root, moderate, and strong at a small ``w``.
 
         - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
           linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
         - The third recipe holds the hardest test problems: the closer to the root the power starts to grow, the harder
           the test problem, until ``d`` reaches about 10^-8. Below that, the test problems get easier again.
+        - The fourth and the fifth recipe add test problems of medium difficulty: the fourth covers the larger ``w`` of
+          the first recipe, and the fifth covers the smaller ``w`` of the second.
         - ``alpha`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side
           of the root is flat.
         """
@@ -104,6 +106,26 @@ class SplitGrowingPower(Formula):
                 summary=(
                     r"Growth close to the root: $\param{w}$ from $2^{-1}$ to 2, $\param{d}$ from $10^{-8}$ to "
                     r"$10^{-3}$, and $\param{alpha}$ from 0.2 to 1. These values give the hardest test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("w", -5.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
+                n_tuples=50,
+                summary=(
+                    r"Moderate growth: $\param{w}$ from $10^{-5}$ to $10^{-2}$ and $\param{alpha}$ from 0.1 to 1, at "
+                    r"$\param{d} = 1$."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("w", -2.0, -1.0, 0.1, ParamNotation.POW10),
+                    ParamAxis("d", -8.0, 0.0, 0.2, ParamNotation.POW10),
+                    alpha_axis,
+                ),
+                n_tuples=100,
+                summary=(
+                    r"Strong growth of a small power: $\param{w}$ from $10^{-2}$ to $10^{-1}$, $\param{d}$ from "
+                    r"$10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
                 ),
             ),
         )

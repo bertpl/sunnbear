@@ -98,7 +98,7 @@ class SelfRootFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 with the root at the jump of g, and 1 with the root at its point (1, 1).
 
-        - The first recipe sweeps only ``p``, in small steps, because the hardest test problems lie near ``p = 0.04``.
+        - The first recipe sweeps only ``p``, because the hardest test problems lie near ``p = 0.04``.
         - In the second recipe, the smallest ``b`` is close to the narrowest half-width at which candidate validation
           does not reject the function as linear. On a narrow interval f is nearly ``u - p*u^2``, so how far f deviates
           from a line depends on ``p*b``, and the recipe takes a subset of the ``(p, b)`` pairs that is spread over both
@@ -107,7 +107,7 @@ class SelfRootFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("p", -3.0, 1.0, 0.02, ParamNotation.POW10),
+                    ParamAxis("p", -3.0, 1.0, 0.04, ParamNotation.POW10),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
                     ParamAxis("b", 1.0, 1.0, 1.0),
                 ),
@@ -122,7 +122,7 @@ class SelfRootFunction(Formula):
                     ParamAxis("z0", 1.0, 1.0, 1.0),
                     ParamAxis("b", -10.0, 2.0, 0.1, ParamNotation.POW10),
                 ),
-                n_tuples=200,
+                n_tuples=300,
                 summary=(
                     r"Smooth root: $\param{z0} = 1$, $\param{p}$ from $10^{-2}$ to $10^2$, and $\param{b}$ from "
                     r"$10^{-10}$, where the function is almost a straight line, to $10^2$, where the interval also "
