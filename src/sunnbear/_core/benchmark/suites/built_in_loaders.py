@@ -4,8 +4,9 @@
 - `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range.
 
 `load_test_problems` reads the c-ranges from the shipped build details, even for ids that another build of the
-benchmark suites selected. The first call in a process downloads the build details unless the cache holds them, and
-later calls reuse them.
+benchmark suites selected, so such an id raises `ValueError` when the shipped build details hold no c-range for it. The
+first call in a process downloads the build details unless the local artifact cache holds them, and later calls in the
+same process reuse the loaded build details.
 """
 
 from collections.abc import Iterable
@@ -23,6 +24,8 @@ from .pipeline import BenchmarkSuitesBuildDetails, load_benchmark_suites_build_d
 # ==================================================================================================
 def load_benchmark_suite(name_or_alias: str) -> BenchmarkSuite:
     """Return the built-in benchmark suite with `name_or_alias` as name or alias, from the shipped build details.
+
+    The first call in a process may download the build details, which takes seconds.
 
     Raises:
         ValueError: If no built-in benchmark suite has `name_or_alias` as its name or 1 of its aliases.
@@ -48,6 +51,8 @@ def load_benchmark_suite(name_or_alias: str) -> BenchmarkSuite:
 # ==================================================================================================
 def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProblem]:
     """Return the built-in test problems of `problem_ids`, calibrated with the c-ranges of the shipped build details.
+
+    The first call in a process may download the build details, which takes seconds.
 
     Args:
         problem_ids: The ids of the test problems, as `ProblemId` or as canonical strings, such as
@@ -84,7 +89,7 @@ def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProbl
 def _load_shipped_build_details() -> BenchmarkSuitesBuildDetails:
     """Return the shipped build details, loaded once per process.
 
-    Loading them takes seconds, and loading a suite and then its test problems would load them twice. Their accessors
-    return copies, so a caller cannot change the cached object.
+    Loading them takes seconds, and loading a suite and then its test problems would load them twice. The build
+    details' accessors return copies, so a caller cannot change the cached object.
     """
     return load_benchmark_suites_build_details()

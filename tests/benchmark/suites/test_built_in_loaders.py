@@ -1,5 +1,6 @@
 """The loaders of `built_in_loaders` find a built-in benchmark suite by its name or alias, and calibrate built-in test
-problems with the c-ranges of the shipped build details, which the tests replace with example build details."""
+problems with the c-ranges of the shipped build details. The tests replace the shipped build details with example build
+details."""
 
 import pytest
 
@@ -22,7 +23,8 @@ class _ExampleBuildDetails:
     """`_ExampleBuildDetails` implements `suite_selection_details` and `c_ranges`, with `_SUITE` as its only suite."""
 
     def __init__(self, *, is_finished: bool = True) -> None:
-        """Store whether the accessors return their data, or ``None``, as build details do for an unfinished stage."""
+        """Store whether the stages are finished; for an unfinished stage, the accessors return ``None``, as real build
+        details do."""
         self.is_finished = is_finished
 
     def suite_selection_details(self) -> dict[str, SuiteSelectionDetails] | None:

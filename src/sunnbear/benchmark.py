@@ -22,7 +22,7 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
 - `load_benchmark_suite(name_or_alias)` returns a built-in benchmark suite by its name or alias, such as ``sb-128a``
   or ``sb-default``, and `BenchmarkSuite.load_test_problems()` returns that suite's test problems, each with its range
   of `c`, ready for `run_benchmark`;
-- `load_test_problems(problem_ids)` returns the built-in test problems of any ids, each with its range of `c`;
+- `load_test_problems(problem_ids)` returns the built-in test problems with the given ids, each with its range of `c`;
 - `add_derived_results` adds the columns of `DERIVED_RESULTS_SCHEMA` to a results table; these columns hold the metrics
   for comparing solvers, such as flop costs;
 - `summarize_results` summarizes a results table per group, e.g. per solver.
