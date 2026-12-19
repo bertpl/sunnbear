@@ -45,8 +45,9 @@ class Solver(ABC, Generic[StateT]):
         is_bracketing: Whether the solver keeps an interval around a root;
             false for an open solver, whose iterates may leave the initial
             interval. A concrete solver sets it or inherits it from a solver
-            class that does; `BracketingSolver` does not set it, because a
-            solver with its own loop, such as `Brent`, can bracket too.
+            class that does: `BracketingSolver` sets `is_bracketing` to true,
+            and a solver with its own loop, such as `Brent`, sets
+            `is_bracketing` itself.
         version: Bumped on any behavior change, so results from different
             versions of one solver are never combined unknowingly.
         state_cls: The `SolveState` class that `solve` instantiates. A `BracketingSolver` subclass that carries
@@ -205,6 +206,8 @@ class BracketingSolver(Solver[StateT]):
     - it updates the interval in its own way, or keeps x-values besides the interval bounds;
     - its stopping criterion is its own.
     """
+
+    is_bracketing = True
 
     def _solve(self, state: StateT) -> float:
         """Split the interval at `_next_x` until `Interval.is_converged` holds; return `Interval.root`."""
