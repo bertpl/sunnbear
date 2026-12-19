@@ -262,8 +262,8 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     ).select_diverse_problem_ids(pool, selection_size=16)
 
     # --- assert -----------------------
-    [search_start, search_timing] = search_events
-    assert search_start == ("sb-16a", search_timing.modeled_sec)
+    [search_start_args, search_timing] = search_events
+    assert search_start_args == ("sb-16a", search_timing.modeled_sec)
     iterations_per_worker = _ITERATIONS_PER_WORKER_BY_SUITE_SIZE[16]
     assert (
         search_timing.suite_name,

@@ -111,8 +111,8 @@ class SuiteSelector(ABC):
                 budget in hours. Each search starts `n_search_workers` worker processes, whatever the machine. The
                 mapping holds a count for every suite size that `select_suite_details` searches; the search of a
                 missing size raises `KeyError`.
-            on_search_start: Called before each search with its suite's name and its modeled seconds, as the
-                class's `SearchTimeEstimator` gives them; ``None`` for no call.
+            on_search_start: Called before each search with its suite's name and its modeled seconds, which the class's
+                `SearchTimeEstimator` gives; ``None`` for no call.
             on_search_finish: Called after each search with its `SearchTiming`; ``None`` for no call.
         """
         self.seed = seed

@@ -102,8 +102,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
         workers stay idle. The stage reports on its searches:
 
-        - before each search, it logs the search's suite, its number among the stage's searches, its modeled seconds
-          and its expected end in the progress file and to stdout;
+        - before each search, it logs the search's start, with its expected end, in the progress file and to stdout;
         - after each search, it reports its progress to `progress_tracker` in modeled seconds, and logs the search's
           `SearchTiming` in the progress file and to stdout;
         - after the last search, it logs the totals of measured and modeled seconds and their ratio.
@@ -148,17 +147,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
         }
         selection_progress_reporter = _SuiteSelectionProgressReporter(
             progress_tracker=progress_tracker,
-            modeled_sec_total=sum(
-                selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
-                for selector_cls, iterations_per_worker_by_suite_size in (
-                    iterations_per_worker_by_suite_size_per_selector_cls.items()
-                )
-            ),
-            # Each series runs 1 search per suite size that holds an iteration count.
-            n_searches_total=sum(
-                len(iterations_per_worker_by_suite_size)
-                for iterations_per_worker_by_suite_size in iterations_per_worker_by_suite_size_per_selector_cls.values()
-            ),
+            iterations_per_worker_by_suite_size_per_selector_cls=iterations_per_worker_by_suite_size_per_selector_cls,
         )
 
         # --- suites -----------------------------
@@ -246,8 +235,9 @@ class _SuiteSelectionProgressReporter:
 
     - reports the modeled seconds done to the run's `PipelineProgressTracker`, out of a total that is known before
       the first search;
-    - at the start of each search, logs its suite, its number among the stage's searches, its modeled seconds and its
-      expected end in the progress file, and prints them to stdout, so that a running search can be named;
+    - at the start of each search, logs 4 values in the progress file and prints them to stdout: the search's suite,
+      its number among the stage's searches, its modeled seconds and its expected end, so that both show which search
+      is running;
     - logs each search's `SearchTiming` in the progress file and prints it to stdout;
     - at the end, logs and prints the stage's totals of measured and modeled seconds, with their
       `measured_to_modeled_time_ratio`: a ratio far from 1 shows that the constants of the `SearchTimeEstimator`s no
@@ -255,15 +245,28 @@ class _SuiteSelectionProgressReporter:
     """
 
     def __init__(
-        self, *, progress_tracker: PipelineProgressTracker, modeled_sec_total: float, n_searches_total: int
+        self,
+        *,
+        progress_tracker: PipelineProgressTracker,
+        iterations_per_worker_by_suite_size_per_selector_cls: Mapping[type[SuiteSelector], Mapping[int, int]],
     ) -> None:
-        """Start at 0 modeled seconds done out of `modeled_sec_total`, and report the total to `progress_tracker`.
+        """Start at 0 modeled seconds done, and report the total to `progress_tracker`.
 
-        `n_searches_total` is the number of searches that the stage runs, which the start of each search reports.
+        The total of modeled seconds is what each selector class's `SearchTimeEstimator` gives for its iteration
+        counts. Each selector class runs 1 search per suite size in its mapping; `record_search_start` logs the number
+        of searches in all with each search's number.
         """
         self.progress_tracker = progress_tracker
-        self.modeled_sec_total = modeled_sec_total
-        self.n_searches_total = n_searches_total
+        self.modeled_sec_total = sum(
+            selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
+            for selector_cls, iterations_per_worker_by_suite_size in (
+                iterations_per_worker_by_suite_size_per_selector_cls.items()
+            )
+        )
+        self.n_searches_total = sum(
+            len(iterations_per_worker_by_suite_size)
+            for iterations_per_worker_by_suite_size in iterations_per_worker_by_suite_size_per_selector_cls.values()
+        )
         self.n_searches_started = 0
         self.modeled_sec_done = 0.0
         self.measured_sec_done = 0.0
