@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.47 (2026-12-19)
 
 ### Added
 
@@ -21,15 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apply `c` in 9 published formulas and 1 modified version by scaling x or by shifting the function along the y-axis
 - Let `c` shift the phase of the sine in "Ill-behaved function 10" of Oliveira, Takahashi (2021)
 
-### Deprecated
-
 ### Removed
 
 - Remove the modified versions of the published test problems that are valid
-
-### Fixed
-
-### Security
 
 ## 0.4.46 (2026-12-17)
 
