@@ -8,7 +8,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #
 # - A simple polynomial (2.1) other than `Quintic` (2.1.6) combines every value of its first parameter, a power or a
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.1) and
-#   `LinearPlusSumOfEvenPowers` (2.1.3) come in 2 sweeps, of 31 and 12 values.
+#   `LinearPlusSumOfEvenPowers` (2.1.3) come in 2 sweeps, of 31 and 12 values. `LinearPlusEvenPower` adds 101 weights
+#   at ``p = 2``, of which 3 are in the sweep of 12 already.
 # - `Quintic` (2.1.6) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
 # - A named polynomial (2.2) leaves out the parameter tuples with degree 1 that its recipes generate: 1 per formula,
 #   except `GegenbauerPolynomial` (2.2.4) and `JacobiPolynomial` (2.2.5), whose subset grids hold 4 of them each.
@@ -94,7 +95,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
 CANDIDATE_COUNTS = [
-    pytest.param((2, 1, 1), 5 * (31 + 12), id="linear_plus_even_power"),
+    pytest.param((2, 1, 1), 5 * (31 + 12) + 101 - 3, id="linear_plus_even_power"),
     pytest.param((2, 1, 2), 4 * 43, id="linear_plus_odd_power"),
     pytest.param((2, 1, 3), 4 * (31 + 12), id="linear_plus_sum_of_even_powers"),
     pytest.param((2, 1, 4), 3 * 43, id="linear_plus_sum_of_odd_powers"),

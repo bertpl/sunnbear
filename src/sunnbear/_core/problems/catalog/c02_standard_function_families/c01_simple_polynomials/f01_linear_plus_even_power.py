@@ -1,6 +1,13 @@
 """This formula is a line plus an even power, ``x + w*(x^p - 1) + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamProductGrid,
+    ParamRecipe,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_power, power_axis, weight_recipes
@@ -38,8 +45,23 @@ class LinearPlusEvenPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes that combine every even power with every weight."""
-        return weight_recipes(power_axis(LOWEST_POWER))
+        """Return the recipes that combine every even power with every weight, and 1 of nearly linear functions.
+
+        The last recipe sweeps tiny weights at ``p = 2`` in fine steps: a line plus a small parabola is one of the few
+        shapes whose test problems need the fewest evaluations, and the evaluation counts rise from that level between
+        about ``w = 3*10^-9`` and ``w = 10^-8``.
+        """
+        nearly_linear_recipe = ParamProductGrid(
+            axes=(
+                ParamAxis("p", float(LOWEST_POWER), float(LOWEST_POWER), 1.0),
+                ParamAxis("w", -10.0, -8.0, 0.02, ParamNotation.POW10),
+            ),
+            summary=(
+                r"$\param{p} = 2$, combined with $\param{w}$ from $10^{-10}$ to $10^{-8}$ in fine steps, "
+                "which adds test problems of the lowest difficulty."
+            ),
+        )
+        return (*weight_recipes(power_axis(LOWEST_POWER)), nearly_linear_recipe)
 
     def is_param_tuple_valid(self, p: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
