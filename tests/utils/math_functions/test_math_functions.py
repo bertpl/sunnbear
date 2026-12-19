@@ -392,7 +392,16 @@ def test_normal_noise_is_spread_as_standard_normal_draws():
     assert statistics.pstdev(values) == pytest.approx(1.0, rel=0.03)
 
 
-@pytest.mark.parametrize("noise_function", [uniform_noise, centered_uniform_noise, normal_noise, smooth_uniform_noise])
+@pytest.mark.parametrize(
+    "noise_function",
+    [
+        uniform_noise,
+        centered_uniform_noise,
+        normal_noise,
+        smooth_uniform_noise,
+        pytest.param(lambda x: log_scale_smooth_noise(x, 1.0), id="log_scale_smooth_noise"),
+    ],
+)
 @pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
 def test_noise_of_a_non_finite_x_is_nan(noise_function, x):
     """A noise function returns NaN for an infinite or NaN x."""
@@ -436,7 +445,7 @@ def test_smooth_uniform_noise_runs_monotonically_and_flat_at_its_ends_between_2_
     # --- act --------------------------
     values = [smooth_uniform_noise(lower_integer + k / 64) for k in range(65)]
     steps = [direction * (after - before) for before, after in itertools.pairwise(values)]
-    change_next_to_the_ends = [
+    changes_next_to_the_ends = [
         abs(smooth_uniform_noise(lower_integer + 1e-4) - lower_value),
         abs(smooth_uniform_noise(lower_integer + 1.0 - 1e-4) - upper_value),
     ]
@@ -446,7 +455,7 @@ def test_smooth_uniform_noise_runs_monotonically_and_flat_at_its_ends_between_2_
     assert values[-1] == upper_value
     assert all(step > 0.0 for step in steps)
     # a slope of 0 leaves a change of at most 3*(y_upper - y_lower)*t^2, and 2 noise values differ by less than 2
-    assert max(change_next_to_the_ends) < 6e-8
+    assert max(changes_next_to_the_ends) < 6e-8
 
 
 @pytest.mark.parametrize("frequency", [0.3, 1.0, 7.0, 1000.0])
@@ -465,17 +474,11 @@ def test_log_scale_smooth_noise_agrees_with_mpmath(x, frequency):
 
 @pytest.mark.parametrize("frequency", [0.1, 1.0, 100.0, HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY])
 def test_log_scale_smooth_noise_is_0_at_0_and_the_same_on_both_sides(frequency):
-    """`log_scale_smooth_noise` is 0 at ``x = 0``, has the same value at x and -x, and 1 fixed value at ``x = 1``."""
+    """`log_scale_smooth_noise` is 0 at ``x = 0``, the same at x and -x, and the noise value of 0 at ``x = 1``."""
     assert log_scale_smooth_noise(0.0, frequency) == 0.0
     assert log_scale_smooth_noise(-0.0, frequency) == 0.0
     assert log_scale_smooth_noise(-0.37, frequency) == log_scale_smooth_noise(0.37, frequency)
     assert log_scale_smooth_noise(1.0, frequency) == centered_uniform_noise(0.0)
-
-
-@pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
-def test_log_scale_smooth_noise_of_a_non_finite_x_is_nan(x):
-    """`log_scale_smooth_noise` returns NaN for an infinite or NaN x."""
-    assert math.isnan(log_scale_smooth_noise(x, 1.0))
 
 
 @pytest.mark.parametrize("x", [0.0, -0.0, 1.5, -3.3e-200, 1.5 * 2.0**512, 1.7976931348623157e308, 5e-324, -2.2e-308])

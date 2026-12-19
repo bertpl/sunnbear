@@ -1,4 +1,4 @@
-"""This formula is the line ``u = x - c`` times a positive factor of smooth noise, alike at every scale of ``u``."""
+"""This formula is the line ``u = x - c`` times a positive factor of smooth noise that looks alike at every scale."""
 
 import math
 
@@ -26,7 +26,7 @@ _HIGHEST_W = 300.0
 class LogScaleSmoothNoiseMultiplicative(Formula):
     """`LogScaleSmoothNoiseMultiplicative` is ``u*exp(w*L(u, s))`` with ``u = x - c``, on ``[-1, 1]``.
 
-    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that passes ``s`` new noise values each time
+    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that goes through ``s`` new noise values each time
     ``abs(u)`` halves, and is the same on both sides of ``u = 0``.
 
     The factor is always positive, so f changes sign only at its root ``x = c``, where f is 0 because the line is.
@@ -38,10 +38,11 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
       the root.
 
     ``s`` is the frequency of the noise. As x approaches the root, ``abs(f)`` falls faster than the line where the
-    noise falls, and more slowly where the noise rises; from about ``w*s = 0.23`` on, ``abs(f)`` can even rise there.
+    noise falls, and more slowly where the noise rises; from about ``w*s = 0.23`` on, ``abs(f)`` can even rise where
+    the noise rises.
 
     `LogPeriodicSwings` has the same form with a cosine in the place of the noise, so its factor repeats exactly from
-    scale to scale, where this factor never repeats.
+    scale to scale, while this factor never repeats.
 
     ``c`` shifts x, so the root lies at ``x = c``, and the noise moves with it.
     """
@@ -138,13 +139,13 @@ class LogScaleSmoothNoiseMultiplicativePresentation(FormulaPresentation, formula
     expression = r"\tmp{u} \exp\left(\param{w} \logscalesmoothnoise{\tmp{u}}{\param{s}}\right)"
     interval = "[-1, 1]"
     summary = (
-        "A straight line times a positive factor of smooth noise, which goes up and down as x approaches the root, "
-        "alike at every scale."
+        "A straight line times a positive factor of smooth noise, which goes up and down as x approaches the root and "
+        "looks alike at every scale."
     )
     notes = (
         r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
         r"As $\x$ approaches the root, $|f|$ falls faster than the line where the noise falls, and more slowly where "
-        r"the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise there.",
+        r"the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise where the noise rises.",
     )
     param_conditions = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",

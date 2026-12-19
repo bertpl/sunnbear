@@ -223,28 +223,21 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
     assert counts == pytest.approx(np.full(n_bins, len(xs) / n_bins), abs=200)
 
 
-def _additive_reference(u: mpmath.mpf, w: mpmath.mpf, noise: mpmath.mpf) -> mpmath.mpf:
-    """Return the line plus the noise term."""
-    return u + w * noise
-
-
-def _multiplicative_reference(u: mpmath.mpf, w: mpmath.mpf, noise: mpmath.mpf) -> mpmath.mpf:
-    """Return the line times its factor of noise."""
-    return u * mpmath.exp(w * noise)
-
-
-def _power_reference(u: mpmath.mpf, w: mpmath.mpf, noise: mpmath.mpf) -> mpmath.mpf:
-    """Return the signed power of the line with its power of noise."""
-    return mpmath.sign(u) * abs(u) ** mpmath.exp(w * noise)
-
-
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 @pytest.mark.parametrize(
     "formula_number, reference",
     [
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER, _additive_reference, id="additive"),
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER, _multiplicative_reference, id="multiplicative"),
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER, _power_reference, id="power"),
+        pytest.param(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER, lambda u, w, noise: u + w * noise, id="additive"),
+        pytest.param(
+            _LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER,
+            lambda u, w, noise: u * mpmath.exp(w * noise),
+            id="multiplicative",
+        ),
+        pytest.param(
+            _LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER,
+            lambda u, w, noise: mpmath.sign(u) * abs(u) ** mpmath.exp(w * noise),
+            id="power",
+        ),
     ],
 )
 def test_log_scale_smooth_noise_formula_agrees_with_mpmath(formula_number, reference, c):
@@ -278,7 +271,7 @@ def test_log_scale_smooth_noise_in_an_exponent_changes_sign_only_at_the_root(for
     """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    # up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    # the distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
     distances = np.geomspace(1e-12, 0.7, 60).tolist()
 
     # --- act / assert -----------------
@@ -309,7 +302,7 @@ def test_additive_log_scale_smooth_noise_changes_sign_many_times_around_c():
     formula = FormulaRegistry.formula_from_number(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER)
     candidate = formula.build_candidate((0.1, 10.0))
     c = 0.25
-    # 30 factors of 2 in the distance to c, each with 10 new noise values, sampled 10 times per noise value
+    # the distances span 30 factors of 2, each with 10 new noise values, and sample each noise value 10 times
     distances = np.geomspace(1e-12, 1e-3, 3000).tolist()
 
     # --- act --------------------------

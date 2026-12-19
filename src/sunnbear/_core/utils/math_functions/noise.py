@@ -77,8 +77,11 @@ def smooth_uniform_noise(x: float) -> float:
 
     At an integer ``i``, the value is ``y_i = centered_uniform_noise(i)``. Between ``i`` and ``i + 1``, with
     ``t = x - i``, the value is ``y_i + (y_(i+1) - y_i)*(3*t^2 - 2*t^3)``, which runs monotonically from 1 noise value
-    to the next. So the values stay within [-1, 1], the slope is continuous, and each piece between 2 integers depends
-    only on the noise values at its 2 ends.
+    to the next. So:
+
+    - the values stay within [-1, 1];
+    - the slope is continuous;
+    - each piece between 2 integers depends only on the noise values at its 2 ends.
     """
     if not math.isfinite(x):
         return math.nan
@@ -96,8 +99,8 @@ def log_scale_smooth_noise(x: float, frequency: float) -> float:
     """Return ``smooth_uniform_noise(frequency*log2(abs(x)))``, and 0 at ``x = 0``; NaN for a non-finite x.
 
     `frequency` is the number of new noise values per factor 2 in ``abs(x)``, so the noise looks alike at every scale
-    of x. It depends only on ``abs(x)``, so it is the same on both sides of ``x = 0``. The logarithm is undefined at
-    ``x = 0``, where the value is 0, the middle of the noise's range.
+    of x. The noise depends only on ``abs(x)``, so it is the same on both sides of ``x = 0``. The logarithm is
+    undefined at ``x = 0``, where the value is 0, the middle of the noise's range.
 
     A caller keeps `frequency` at or below `HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY`, above which float64 rounds the
     argument of `smooth_uniform_noise` too coarsely.

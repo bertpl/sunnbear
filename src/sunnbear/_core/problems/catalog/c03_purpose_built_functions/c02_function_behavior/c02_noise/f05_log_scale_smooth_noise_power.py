@@ -1,4 +1,4 @@
-"""This formula is the signed power of ``u = x - c``, with smooth noise as its power, alike at every scale of ``u``."""
+"""This formula is the signed power of ``u = x - c``, whose power follows smooth noise, alike at every scale."""
 
 import math
 
@@ -26,7 +26,7 @@ _HIGHEST_W = 3.0
 class LogScaleSmoothNoisePower(Formula):
     """`LogScaleSmoothNoisePower` is ``signed_power(u, exp(w*L(u, s)))`` with ``u = x - c``, on ``[-1, 1]``.
 
-    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that passes ``s`` new noise values each time
+    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that goes through ``s`` new noise values each time
     ``abs(u)`` halves, and is the same on both sides of ``u = 0``.
 
     The power is positive, and the signed power keeps the sign of ``u``, so f changes sign only at its root ``x = c``.
@@ -38,7 +38,7 @@ class LogScaleSmoothNoisePower(Formula):
     ``abs(u)``.
 
     `LogScaleSmoothNoiseMultiplicative` puts the same noise in a factor of the line. Its factor stays within fixed
-    limits, where this formula's deviation from the line grows as ``abs(u)`` shrinks, so this formula gets harder at
+    limits, while this formula's deviation from the line grows as ``abs(u)`` shrinks, so this formula gets harder at
     a much smaller ``w``.
 
     ``c`` shifts x, so the root lies at ``x = c``, and the noise moves with it.
@@ -50,7 +50,7 @@ class LogScaleSmoothNoisePower(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
-        """Evaluate the signed power of ``u`` with its power of noise; the signed power is 0 at ``u = 0``."""
+        """Evaluate the signed power of ``u`` with the power ``exp(w*L(u, s))``; the signed power is 0 at ``u = 0``."""
         u = x - c
         return signed_power(u, math.exp(w * log_scale_smooth_noise(u, s)))
 
@@ -59,12 +59,12 @@ class LogScaleSmoothNoisePower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: 1 that sweeps ``w`` up to 1 in powers of 10, and 1 for the strongest noise.
+        """Return 2 recipes: 1 that sweeps ``w`` on a logarithmic scale up to 1, and 1 for the strongest noise.
 
         - The first recipe starts at ``w = 10^-3``: with weaker noise, the formula gives nearly the same test problems
           as `LogScaleSmoothNoiseMultiplicative`, whose first recipe covers that range.
-        - The second recipe sweeps ``w`` linearly, because the largest valid ``w`` is 3, less than half a decade above
-          1. It holds the hardest test problems.
+        - The second recipe sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies less than half a
+          decade above 1. It holds the hardest test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
         return (
@@ -151,8 +151,8 @@ class LogScaleSmoothNoisePowerPresentation(FormulaPresentation, formula=LogScale
     expression = r"\signedpower{\tmp{u}}{\tmp{p}}"
     interval = "[-1, 1]"
     summary = (
-        "A root whose power goes up and down as x approaches it, alike at every scale: flat at some scales and steep "
-        "at others."
+        "A root whose power goes up and down as x approaches it and looks alike at every scale: flat at some scales "
+        "and steep at others."
     )
     notes = (
         r"Where the power $\tmp{p}$ is above 1, the root looks flat at that scale, and where it is below 1, the root "

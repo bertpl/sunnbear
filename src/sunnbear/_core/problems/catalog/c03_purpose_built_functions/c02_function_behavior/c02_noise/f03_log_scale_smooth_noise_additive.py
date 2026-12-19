@@ -23,11 +23,12 @@ _HIGHEST_W = 1.0
 class LogScaleSmoothNoiseAdditive(Formula):
     """`LogScaleSmoothNoiseAdditive` is ``u + w*L(u, s)`` with ``u = x - c``, on ``[-1, 1]``.
 
-    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that passes ``s`` new noise values each time
+    ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that goes through ``s`` new noise values each time
     ``abs(u)`` halves, and is the same on both sides of ``u = 0``.
 
     ``w`` is the strength of the noise. Where ``abs(u)`` is large compared with ``w``, f is close to the line. Where
     ``abs(u)`` is below about ``w``, the noise is larger than the line, so f changes sign many times around ``x = c``.
+
     The noise keeps its size as ``abs(u)`` shrinks, so these sign changes continue down to the smallest ``abs(u)``, and
     f has no limit at ``x = c``. Its value there is 0, the value of ``L`` at 0.
 
@@ -121,8 +122,9 @@ class LogScaleSmoothNoiseAdditivePresentation(FormulaPresentation, formula=LogSc
     summary = "A straight line plus smooth noise that looks alike at every scale around the line's root."
     notes = (
         r"Where $|\tmp{u}|$ is below about $\param{w}$, the noise is larger than the line, so $f$ changes sign many "
-        r"times around $\x = \c$. The noise keeps its size as $|\tmp{u}|$ shrinks, so the sign changes continue down "
-        r"to the smallest $|\tmp{u}|$, and $f$ has no limit at $\x = \c$, where its value is 0.",
+        r"times around $\x = \c$.",
+        r"The noise keeps its size as $|\tmp{u}|$ shrinks, so the sign changes continue down to the smallest "
+        r"$|\tmp{u}|$, and $f$ has no limit at $\x = \c$, where its value is 0.",
     )
     param_conditions = (
         r"$0 < \param{w} \le 1$, so that $f$ keeps its signs at both bounds at $\c = 0$",
