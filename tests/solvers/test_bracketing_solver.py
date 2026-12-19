@@ -1,5 +1,4 @@
-"""2 test-local bracketing solvers exercise the loop, the stopping rule, subclassing `SolveState`, and the inherited
-`is_bracketing`."""
+"""Test `BracketingSolver` through 2 test-local bracketing solvers."""
 
 import math
 from dataclasses import dataclass
