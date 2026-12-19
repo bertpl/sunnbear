@@ -1,3 +1,4 @@
+import itertools
 import math
 import statistics
 import struct
@@ -7,6 +8,7 @@ import pytest
 
 from sunnbear._core.utils import math_functions
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     bessel_i0_scaled,
@@ -19,6 +21,7 @@ from sunnbear._core.utils.math_functions import (
     elementary_functions,
     expm1_minus_argument,
     log1p_minus_argument,
+    log_scale_smooth_noise,
     logistic,
     noise,
     normal_cdf,
@@ -34,6 +37,7 @@ from sunnbear._core.utils.math_functions import (
     real_root,
     sign,
     signed_power,
+    smooth_uniform_noise,
     softplus,
     softplus_difference,
     special_functions,
@@ -388,11 +392,90 @@ def test_normal_noise_is_spread_as_standard_normal_draws():
     assert statistics.pstdev(values) == pytest.approx(1.0, rel=0.03)
 
 
-@pytest.mark.parametrize("noise_function", [uniform_noise, centered_uniform_noise, normal_noise])
+@pytest.mark.parametrize("noise_function", [uniform_noise, centered_uniform_noise, normal_noise, smooth_uniform_noise])
 @pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
 def test_noise_of_a_non_finite_x_is_nan(noise_function, x):
     """A noise function returns NaN for an infinite or NaN x."""
     assert math.isnan(noise_function(x))
+
+
+def _smooth_uniform_noise_at_60_digits(argument: mpmath.mpf) -> mpmath.mpf:
+    """Return the smooth uniform noise's definition at 60 digits, from the code's noise values of the 2 integers."""
+    lower_integer = mpmath.floor(argument)
+    t = argument - lower_integer
+    lower_value = mpmath.mpf(centered_uniform_noise(float(lower_integer) + 0.0))
+    upper_value = mpmath.mpf(centered_uniform_noise(float(lower_integer) + 1.0))
+    return lower_value + (upper_value - lower_value) * (3 * t**2 - 2 * t**3)
+
+
+@pytest.mark.parametrize("x", [-1074.25, -37.999, -1.5, -0.25, 0.0, 0.5, 0.999999, 3.75, 1e6 + 0.125, 2.0**60])
+def test_smooth_uniform_noise_agrees_with_mpmath(x):
+    """`smooth_uniform_noise` equals its definition, evaluated with mpmath at 60 digits."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        expected = float(_smooth_uniform_noise_at_60_digits(mpmath.mpf(x)))
+
+    # --- act / assert -----------------
+    assert smooth_uniform_noise(x) == pytest.approx(expected, rel=1e-14, abs=1e-15)
+
+
+@pytest.mark.parametrize("integer", [-1074.0, -3.0, -1.0, 0.0, -0.0, 1.0, 7.0, 2.0**60])
+def test_smooth_uniform_noise_is_the_centered_uniform_noise_at_an_integer(integer):
+    """At an integer, `smooth_uniform_noise` is `centered_uniform_noise` of that integer, with -0.0 taken as 0.0."""
+    assert smooth_uniform_noise(integer) == centered_uniform_noise(integer + 0.0)
+
+
+@pytest.mark.parametrize("lower_integer", [-40.0, -2.0, -1.0, 0.0, 5.0])
+def test_smooth_uniform_noise_runs_monotonically_and_flat_at_its_ends_between_2_integers(lower_integer):
+    """Between 2 integers, `smooth_uniform_noise` runs monotonically from 1 noise value to the next, flat at both."""
+    # --- arrange ----------------------
+    lower_value = centered_uniform_noise(lower_integer)
+    upper_value = centered_uniform_noise(lower_integer + 1.0)
+    direction = math.copysign(1.0, upper_value - lower_value)
+
+    # --- act --------------------------
+    values = [smooth_uniform_noise(lower_integer + k / 64) for k in range(65)]
+    steps = [direction * (after - before) for before, after in itertools.pairwise(values)]
+    change_next_to_the_ends = [
+        abs(smooth_uniform_noise(lower_integer + 1e-4) - lower_value),
+        abs(smooth_uniform_noise(lower_integer + 1.0 - 1e-4) - upper_value),
+    ]
+
+    # --- assert -----------------------
+    assert values[0] == lower_value
+    assert values[-1] == upper_value
+    assert all(step > 0.0 for step in steps)
+    # a slope of 0 leaves a change of at most 3*(y_upper - y_lower)*t^2, and 2 noise values differ by less than 2
+    assert max(change_next_to_the_ends) < 6e-8
+
+
+@pytest.mark.parametrize("frequency", [0.3, 1.0, 7.0, 1000.0])
+@pytest.mark.parametrize("x", [-1.0, -0.73, -1e-3, 1e-300, 1e-9, 0.2, 0.9, 1.0, 37.5])
+def test_log_scale_smooth_noise_agrees_with_mpmath(x, frequency):
+    """`log_scale_smooth_noise` is the smooth uniform noise of ``frequency*log2(abs(x))``, by mpmath at 60 digits."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        argument = mpmath.mpf(frequency) * mpmath.log(abs(mpmath.mpf(x)), 2)
+        expected = float(_smooth_uniform_noise_at_60_digits(argument))
+
+    # --- act / assert -----------------
+    # the argument reaches 10^6 here, so 1 ulp of another platform's log2 moves the noise by up to about 1e-9
+    assert log_scale_smooth_noise(x, frequency) == pytest.approx(expected, abs=1e-8)
+
+
+@pytest.mark.parametrize("frequency", [0.1, 1.0, 100.0, HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY])
+def test_log_scale_smooth_noise_is_0_at_0_and_the_same_on_both_sides(frequency):
+    """`log_scale_smooth_noise` is 0 at ``x = 0``, has the same value at x and -x, and 1 fixed value at ``x = 1``."""
+    assert log_scale_smooth_noise(0.0, frequency) == 0.0
+    assert log_scale_smooth_noise(-0.0, frequency) == 0.0
+    assert log_scale_smooth_noise(-0.37, frequency) == log_scale_smooth_noise(0.37, frequency)
+    assert log_scale_smooth_noise(1.0, frequency) == centered_uniform_noise(0.0)
+
+
+@pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
+def test_log_scale_smooth_noise_of_a_non_finite_x_is_nan(x):
+    """`log_scale_smooth_noise` returns NaN for an infinite or NaN x."""
+    assert math.isnan(log_scale_smooth_noise(x, 1.0))
 
 
 @pytest.mark.parametrize("x", [0.0, -0.0, 1.5, -3.3e-200, 1.5 * 2.0**512, 1.7976931348623157e308, 5e-324, -2.2e-308])

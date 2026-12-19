@@ -3,9 +3,12 @@
 A formula is a pure function of x, c and its parameters, so a published function with random noise takes its noise
 from x itself.
 
-The noise functions mix the 64 bits of x with splitmix64's finalizer (Sebastiano Vigna,
+The functions of the section "Noise" mix the 64 bits of x with splitmix64's finalizer (Sebastiano Vigna,
 https://prng.di.unimi.it/splitmix64.c), whose output bits each depend on every input bit, so neighboring x-values get
 unrelated noise, distributed like independent random draws.
+
+The functions of the section "Smooth noise" take such noise values only at the integers and join them by a smooth
+curve, so neighboring x-values get nearly the same value.
 """
 
 import math
@@ -13,6 +16,7 @@ import re
 import warnings
 
 import numba
+import numpy as np
 from numpy import uint64
 
 # With numba's JIT disabled, the mixing runs as numpy scalar arithmetic, which warns on every uint64 overflow;
@@ -26,6 +30,11 @@ warnings.filterwarnings(
 
 # _UNIT_SCALE maps the top 53 bits of a mixed integer to a float in [0, 1), each value a multiple of 2^-53
 _UNIT_SCALE = 2.0**-53
+
+# Up to this frequency, float64 rounds the argument ``frequency*log2(abs(x))`` that `log_scale_smooth_noise` passes to
+# `smooth_uniform_noise` by less than 1/1000 of the distance between 2 integers, at every float x: ``abs(log2(abs(x)))``
+# is at most 1074, so the rounding of the logarithm and of the product stays below ``3e-13*frequency``.
+HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY = 1e9
 
 
 # ==================================================================================================
@@ -57,6 +66,46 @@ def normal_noise(x: float) -> float:
         angle_unit_value = _unit_value(_splitmix64(mixed_integer))
         # the Box-Muller transform turns the 2 uniform values into 1 standard normal value
         return math.sqrt(-2.0 * math.log(radius_unit_value)) * math.cos(2.0 * math.pi * angle_unit_value)
+
+
+# ==================================================================================================
+#  Smooth noise
+# ==================================================================================================
+@numba.njit
+def smooth_uniform_noise(x: float) -> float:
+    """Return the noise values of the integers, joined by cubics with slope 0 at each integer; NaN for a non-finite x.
+
+    At an integer ``i``, the value is ``y_i = centered_uniform_noise(i)``. Between ``i`` and ``i + 1``, with
+    ``t = x - i``, the value is ``y_i + (y_(i+1) - y_i)*(3*t^2 - 2*t^3)``, which runs monotonically from 1 noise value
+    to the next. So the values stay within [-1, 1], the slope is continuous, and each piece between 2 integers depends
+    only on the noise values at its 2 ends.
+    """
+    if not math.isfinite(x):
+        return math.nan
+    else:
+        # floor returns -0.0 for x = -0.0, whose noise value differs from that of 0.0; adding 0.0 turns -0.0 into 0.0
+        lower_integer = np.floor(x) + 0.0
+        t = x - lower_integer
+        lower_value = centered_uniform_noise(lower_integer)
+        upper_value = centered_uniform_noise(lower_integer + 1.0)
+        return lower_value + (upper_value - lower_value) * t * t * (3.0 - 2.0 * t)
+
+
+@numba.njit
+def log_scale_smooth_noise(x: float, frequency: float) -> float:
+    """Return ``smooth_uniform_noise(frequency*log2(abs(x)))``, and 0 at ``x = 0``; NaN for a non-finite x.
+
+    `frequency` is the number of new noise values per factor 2 in ``abs(x)``, so the noise looks alike at every scale
+    of x. It depends only on ``abs(x)``, so it is the same on both sides of ``x = 0``. The logarithm is undefined at
+    ``x = 0``, where the value is 0, the middle of the noise's range.
+
+    A caller keeps `frequency` at or below `HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY`, above which float64 rounds the
+    argument of `smooth_uniform_noise` too coarsely.
+    """
+    if x == 0.0:
+        return 0.0
+    else:
+        return smooth_uniform_noise(frequency * math.log2(abs(x)))
 
 
 # ==================================================================================================

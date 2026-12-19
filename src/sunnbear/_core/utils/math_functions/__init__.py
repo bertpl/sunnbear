@@ -198,7 +198,14 @@ from .elementary_functions import (
     topologists_sine,
     topologists_sine_maximum_x,
 )
-from .noise import centered_uniform_noise, normal_noise, uniform_noise
+from .noise import (
+    HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
+    centered_uniform_noise,
+    log_scale_smooth_noise,
+    normal_noise,
+    smooth_uniform_noise,
+    uniform_noise,
+)
 from .offset_from_root import offset_from_root
 from .special_functions import (
     bessel_i0_scaled,
@@ -225,6 +232,7 @@ from .special_functions import (
 )
 
 __all__ = [
+    "HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY",
     "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
     "bessel_i0_scaled",
@@ -349,6 +357,7 @@ __all__ = [
     "log_normal_log_density_derivative",
     "log_normal_log_density_ratio",
     "log_normal_log_normalized_density",
+    "log_scale_smooth_noise",
     "logistic",
     "logistic_cdf_difference",
     "logistic_log_density",
@@ -394,6 +403,7 @@ __all__ = [
     "skew_normal_log_density_derivative",
     "skew_normal_log_density_ratio",
     "skew_normal_log_normalized_density",
+    "smooth_uniform_noise",
     "softplus",
     "softplus_difference",
     "split_power",
