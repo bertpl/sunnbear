@@ -19,10 +19,10 @@ _SUITE = BenchmarkSuite(series_id="sb-a", name="sb-2a", aliases=("sb-small",), p
 #  Example build details
 # ==================================================================================================
 class _ExampleBuildDetails:
-    """`_ExampleBuildDetails` answers the 2 accessors that the loaders read, with 1 suite of 2 test problems."""
+    """`_ExampleBuildDetails` implements `suite_selection_details` and `c_ranges`, with `_SUITE` as its only suite."""
 
     def __init__(self, *, is_finished: bool = True) -> None:
-        """Store whether the accessors return their information, or ``None`` as for stages that did not finish."""
+        """Store whether the accessors return their data, or ``None``, as build details do for an unfinished stage."""
         self.is_finished = is_finished
 
     def suite_selection_details(self) -> dict[str, SuiteSelectionDetails] | None:
@@ -51,7 +51,7 @@ def _example_build_details(monkeypatch):
 # ==================================================================================================
 @pytest.mark.parametrize("name_or_alias", ["sb-2a", "sb-small"])
 def test_a_suite_loads_by_its_name_or_its_alias(name_or_alias):
-    """`load_benchmark_suite` returns the suite whose name or 1 of whose aliases is the given text."""
+    """`load_benchmark_suite` finds the suite by its name and by each of its aliases."""
     # --- arrange / act ----------------
     suite = load_benchmark_suite(name_or_alias)
 
@@ -70,7 +70,8 @@ def test_an_unknown_suite_name_raises_with_the_known_names():
 #  load_test_problems
 # ==================================================================================================
 def test_test_problems_load_calibrated_in_the_order_of_their_ids():
-    """`load_test_problems` takes ids as `ProblemId` or as strings, and calibrates each with its c-range."""
+    """`load_test_problems` takes ids as `ProblemId` or as strings, and returns each calibrated with its c-range, in the
+    order of the ids."""
     # --- arrange ----------------------
     problem_ids = [str(_PROBLEM_IDS[1]), _PROBLEM_IDS[0]]
 

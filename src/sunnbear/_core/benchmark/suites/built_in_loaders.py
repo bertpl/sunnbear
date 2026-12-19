@@ -1,19 +1,21 @@
 """This module loads the built-in benchmark suites and test problems from the shipped build details.
 
 - `load_benchmark_suite` returns a built-in benchmark suite by its name or 1 of its aliases;
-- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range;
-- `BenchmarkSuite.load_test_problems` calls `load_test_problems` with the suite's problem ids.
+- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range.
 
-Both functions read the shipped build details, whatever build created the ids they get.
+`load_test_problems` reads the c-ranges from the shipped build details, even for ids that another build of the
+benchmark suites selected. The first call in a process downloads the build details unless the cache holds them, and
+later calls reuse them.
 """
 
 from collections.abc import Iterable
 from functools import cache
 
 from sunnbear._core.artifacts import ArtifactError
-from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
-from sunnbear._core.benchmark.suites.pipeline import BenchmarkSuitesBuildDetails, load_benchmark_suites_build_details
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId, TestProblem
+
+from .benchmark_suite import BenchmarkSuite
+from .pipeline import BenchmarkSuitesBuildDetails, load_benchmark_suites_build_details
 
 
 # ==================================================================================================
@@ -34,9 +36,10 @@ def load_benchmark_suite(name_or_alias: str) -> BenchmarkSuite:
     if matching_suites:
         return matching_suites[0]
     else:
-        known_names = ", ".join(name for suite in suites for name in (suite.name, *suite.aliases))
+        known_names_and_aliases = ", ".join(name for suite in suites for name in (suite.name, *suite.aliases))
         raise ValueError(
-            f"No built-in benchmark suite is called {name_or_alias!r}; the known names are: {known_names}."
+            f"No built-in benchmark suite is called {name_or_alias!r}; the known names and aliases are: "
+            f"{known_names_and_aliases}."
         )
 
 
@@ -51,8 +54,8 @@ def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProbl
             ``"f2.1.5[p1=2^1.2,p2=0.4]"``; the returned test problems follow their order.
 
     Raises:
-        ValueError: If an id has no c-range in the shipped build details, as for a candidate that the pipeline
-            dropped before its c-range was calibrated.
+        ValueError: If an id has no c-range in the shipped build details, as for a test problem that the pipeline
+            dropped before calibrating its c-range.
         ArtifactError: If the shipped build details cannot be loaded, or hold no c-ranges.
     """
     c_ranges = _load_shipped_build_details().c_ranges()

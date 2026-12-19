@@ -35,14 +35,14 @@ class BenchmarkSuite:
     def load_test_problems(self) -> list[TestProblem]:
         """Return the suite's test problems, calibrated with the c-ranges of the shipped build details.
 
-        The c-ranges come from the shipped build details also for a suite that another pipeline run built.
+        The c-ranges always come from the shipped build details, even for a suite that a different pipeline run built.
 
         Raises:
             ValueError: If a test problem of the suite has no c-range in the shipped build details.
             ArtifactError: If the shipped build details cannot be loaded.
         """
-        # Imported here: the loader reads the build details of the pipeline, which creates `BenchmarkSuite` objects,
-        # so a module-level import would be circular.
+        # The loader is imported here, because a module-level import would be circular: `built_in_loaders` imports the
+        # pipeline, and the pipeline imports this module to create `BenchmarkSuite` objects.
         from sunnbear._core.benchmark.suites.built_in_loaders import load_test_problems
 
         return load_test_problems(self.problem_ids)
