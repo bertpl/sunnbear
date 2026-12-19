@@ -107,7 +107,7 @@ class SelfRootFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("p", -3.0, 1.0, 0.04, ParamNotation.POW10),
+                    ParamAxis("p", -3.0, 1.0, 0.05, ParamNotation.POW10),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
                     ParamAxis("b", 1.0, 1.0, 1.0),
                 ),

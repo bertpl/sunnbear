@@ -21,7 +21,7 @@ CANDIDATE_COUNTS = [
     # p = 2, each at k = 1 and at k = 512
     pytest.param((3, 1, 2, 5), 4 * 100 - 4 - 4, id="signed_power_topologists_sine"),
     pytest.param((3, 1, 3, 1), 111 + 100 + 111 + 200 - 4, id="line_with_discontinuous_root"),
-    pytest.param((3, 1, 3, 2), 101 + 300, id="self_root_function"),
+    pytest.param((3, 1, 3, 2), 81 + 300, id="self_root_function"),
     pytest.param((3, 1, 4, 1), 100 + 70 - 3, id="signed_power_tanh"),
     pytest.param((3, 1, 4, 2), 100 + 50 - 2, id="sawtooth_power"),
     # the subtracted 18 are the extra copies of the tuples that several recipes share: 2 recipes add more tuples inside
