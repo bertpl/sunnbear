@@ -1,0 +1,133 @@
+"""This formula is the line ``x - c`` times an exponential of x rounded to a step, ``exp(s*floor(n*x + 1/2)/n)``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class LineTimesSteppedExponential(Formula):
+    """`LineTimesSteppedExponential` is ``(x - c)*exp(s*floor(n*x + 1/2)/n)`` on ``[-1, 1]``.
+
+    It is `LineTimesExponential` with x in the exponent rounded to the nearest multiple of ``1/n``: f is a straight line
+    on each step, and jumps from one step to the next.
+
+    - ``n`` is the number of steps per unit of x, a whole number. The jumps lie at ``x = (k + 1/2)/n`` for whole numbers
+      ``k``, so the interval holds ``2*n`` of them, none at a bound or at the midpoint.
+    - ``s`` is the steepness of the exponential: at each jump, f changes by the factor ``exp(s/n)``.
+
+    The factor is always positive, so f changes sign only at its root ``x = c``.
+
+    ``c`` shifts the line along x, and leaves the steps in place.
+    """
+
+    number = (3, 2, 7, 1)
+    name = "Line times stepped exponential"
+    param_names = ("n", "s")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
+        """Evaluate the line times the exponential of the rounded x."""
+        return (x - c) * math.exp(s * math.floor(n * x + 0.5) / n)
+
+    def interval_bounds(self, n: float, s: float) -> tuple[float, float]:
+        """Return the interval ``[-1, 1]``."""
+        return (-1.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the recipes of ``s``: nearly a line, small jumps and large jumps, each across the numbers of steps.
+
+        The jumps lie symmetric about the interval's midpoint, so on the recipe of nearly a line the solvers that fit a
+        curve through the 2 bounds and the midpoint find the root with their first fit.
+        """
+        n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)
+        n_text = r"$\param{n}$ from 1 to $2^{10}$"
+        return (
+            ParamSubsetGrid(
+                axes=(n_axis, ParamAxis("s", -10.0, -8.0, 0.05, ParamNotation.POW10)),
+                n_tuples=100,
+                summary=r"Nearly a line: " + n_text + r", and $\param{s}$ from $10^{-10}$ to $10^{-8}$.",
+            ),
+            ParamSubsetGrid(
+                axes=(n_axis, ParamAxis("s", -8.0, 0.0, 0.1, ParamNotation.POW10)),
+                n_tuples=100,
+                summary=r"Small jumps: " + n_text + r", and $\param{s}$ from $10^{-8}$ to 1.",
+            ),
+            ParamSubsetGrid(
+                axes=(n_axis, ParamAxis("s", 0.0, 2.0, 0.01, ParamNotation.POW10)),
+                n_tuples=300,
+                summary=(
+                    r"Large jumps: " + n_text + r", and $\param{s}$ from 1 to $10^2$. Above $\param{s} = 10^2$, the "
+                    "test problems get no harder."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, n: float, s: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = s*floor(n*x + 1/2)/n``, which lies between ``-s`` and ``s`` on the interval.
+        return n >= 1.0 and n == math.floor(n) and 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+    test_cases = (
+        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.25, c=0.0, expected=0.25),  # on the step around 0
+        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.75, c=0.0, expected=0.75 * math.exp(2.0), rtol=1e-14),
+        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=-0.75, c=0.0, expected=-0.75 * math.exp(-2.0), rtol=1e-14),
+        # c shifts the line, and leaves the steps in place
+        FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.75, c=0.25, expected=0.5 * math.exp(2.0), rtol=1e-14),
+        # 4 steps per unit of x put x = 0.3 on the step of 1/4
+        FormulaTestCase.value(params={"n": 4.0, "s": 2.0}, x=0.3, c=0.0, expected=0.3 * math.exp(0.5), rtol=1e-14),
+        FormulaTestCase.value(params={"n": 4.0, "s": 2.0}, x=0.25, c=0.25, expected=0.0),  # x is the root
+        FormulaTestCase.invalid(params={"n": 0.0, "s": 1.0}),
+        FormulaTestCase.invalid(params={"n": 1.5, "s": 1.0}),
+        FormulaTestCase.invalid(params={"n": 1.0, "s": 0.0}),
+        FormulaTestCase.invalid(params={"n": 1.0, "s": 400.0}),
+        FormulaTestCase.interval_bounds(params={"n": 4.0, "s": 2.0}, expected=(-1.0, 1.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LineTimesSteppedExponentialPresentation(FormulaPresentation, formula=LineTimesSteppedExponential):
+    """This class declares what a reader sees of `LineTimesSteppedExponential`."""
+
+    param_presentations = (
+        ParamPresentation("n", latex_symbol="n", meaning=r"The number of steps per unit of $\x$."),
+        ParamPresentation(
+            "s",
+            latex_symbol="s",
+            meaning=(
+                r"The steepness of the exponential: at each jump, $f$ changes by the factor "
+                r"$\exp\left(\frac{\param{s}}{\param{n}}\right)$."
+            ),
+        ),
+    )
+    expression = (
+        r"(\x - \c) \exp\left(\frac{\param{s}}{\param{n}} \left\lfloor \param{n} \x + \frac{1}{2} \right\rfloor\right)"
+    )
+    interval = "[-1, 1]"
+    summary = (
+        "A straight line times an exponential that grows in steps: a straight line on each step, and a jump from one "
+        "step to the next."
+    )
+    notes = (
+        r'It is the formula "Line times exponential" with $\x$ in the exponent rounded to the nearest multiple of '
+        r"$\frac{1}{\param{n}}$.",
+        r"The jumps lie at $\x = \frac{k + 1/2}{\param{n}}$ for whole numbers $k$: $2 \param{n}$ of them in the "
+        "interval, none at a bound or at the midpoint.",
+        r"The exponential is always positive, so $f$ changes sign only at its root $\x = \c$.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
+    )
+    effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the steps in place.")

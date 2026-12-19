@@ -45,6 +45,9 @@ CANDIDATE_COUNTS = [
     pytest.param((3, 2, 5, 1), 300, id="tanh_topologists_sine"),
     # the subtracted 2 are the tuples with the invalid p = 1
     pytest.param((3, 2, 6, 1), 250 - 2, id="generalized_topologists_sine"),
+    # each recipe's subset holds its grid's corners, so 2 neighboring recipes share the 2 tuples at the s where they
+    # meet, at n = 1 and at n = 1024
+    pytest.param((3, 2, 7, 1), 100 + 100 + 300 - 2 - 2, id="line_times_stepped_exponential"),
     pytest.param((3, 3, 1, 1), 1 + 130 + 143 + 44 - 2, id="recursive_wobble_1"),
     pytest.param((3, 3, 1, 2), 28 + 213 + 125, id="recursive_wobble_2"),
     pytest.param((3, 3, 1, 3), 120 + 100 - 11, id="log_periodic_swings"),

@@ -17,9 +17,12 @@
   root;
 - the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
   its roots at a large ``s``;
-- the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root.
+- the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root;
+- the line times stepped exponential (3.2.7.1) agrees with mpmath across the ranges of its recipes, is a straight
+  line on each step, and changes sign only at its root.
 """
 
+import itertools
 import math
 
 import mpmath
@@ -43,6 +46,7 @@ _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
+_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER = (3, 2, 7, 1)
 # The sign test below measures the interval's width as ``d1 + d2``, so it runs only on the formulas of 3.2.1 that
 # have both parameters.
 _HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2 = [
@@ -494,3 +498,56 @@ def test_generalized_topologists_sine_agrees_with_mpmath(param_values, c):
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_times_stepped_exponential_agrees_with_mpmath(c):
+    """At every candidate, the function agrees with ``(x - c)*exp(s*k/n)``, computed by mpmath from the float64 step
+    ``k = floor(n*x + 1/2)``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        n, s = candidate.id.param_values
+        for x in (-1.0, -0.3, c - 1e-9, c + 1e-9, 0.1, 0.7, 1.0):
+            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference takes the rounded step.
+            k = math.floor(n * x + 0.5)
+            with mpmath.workdps(50):
+                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * k / mpmath.mpf(n)))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
+
+
+def test_line_times_stepped_exponential_is_a_straight_line_on_each_step():
+    """On each step, the function divided by ``x - c`` is constant, and it changes by ``exp(s/n)`` from one step to the
+    next."""
+    # --- arrange ----------------------
+    n, s, c = 4.0, 2.0, 0.1
+    candidate = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER).build_candidate((n, s))
+
+    # --- act --------------------------
+    factors = [
+        [candidate.xc_fun(x, c) / (x - c) for x in ((k + share) / n for share in (-0.49, -0.2, 0.3, 0.49))]
+        for k in range(-3, 4)
+    ]
+
+    # --- assert -----------------------
+    for step_factors in factors:
+        assert step_factors == pytest.approx([step_factors[0]] * len(step_factors), rel=1e-14)
+    for left, right in itertools.pairwise(factors):
+        assert right[0] / left[0] == pytest.approx(math.exp(s / n), rel=1e-14)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_line_times_stepped_exponential_changes_sign_only_at_its_root(c):
+    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER)
+    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
+    distances = np.geomspace(1e-12, 0.7, 60).tolist()
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        assert candidate.xc_fun(c, c) == 0.0, candidate.id
+        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
+        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
