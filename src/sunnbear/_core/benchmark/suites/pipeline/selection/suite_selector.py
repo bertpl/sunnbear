@@ -99,6 +99,7 @@ class SuiteSelector(ABC):
         *,
         seed: int,
         iterations_per_worker_by_suite_size: Mapping[int, int],
+        on_search_start: Callable[[str, float], None] | None = None,
         on_search_finish: Callable[[SearchTiming], None] | None = None,
     ) -> None:
         """Create the selector, whose max-div searches all use `seed`.
@@ -110,10 +111,13 @@ class SuiteSelector(ABC):
                 budget in hours. Each search starts `n_search_workers` worker processes, whatever the machine. The
                 mapping holds a count for every suite size that `select_suite_details` searches; the search of a
                 missing size raises `KeyError`.
+            on_search_start: Called before each search with its suite's name and its modeled seconds, which the class's
+                `SearchTimeEstimator` gives; ``None`` for no call.
             on_search_finish: Called after each search with its `SearchTiming`; ``None`` for no call.
         """
         self.seed = seed
         self.iterations_per_worker_by_suite_size = iterations_per_worker_by_suite_size
+        self.on_search_start = on_search_start
         self.on_search_finish = on_search_finish
 
     # --------------------------------------------------------------------------
@@ -155,8 +159,11 @@ class SuiteSelector(ABC):
         The problem of `_build_max_div_problem` may hold items beyond the candidates, in rows after theirs; the
         returned selection leaves those items out.
 
-        The search prints max-div's tabular progress rows to stdout, and `on_search_finish` is called once it ends, with
-        the search's `SearchTiming`.
+        The search is reported in this order:
+
+        - `on_search_start` is called before the search, with its suite's name and its modeled seconds;
+        - the search prints max-div's tabular progress rows to stdout;
+        - `on_search_finish` is called once the search ends, with the search's `SearchTiming`.
 
         Args:
             candidate_pool: The candidates to select from.
@@ -177,8 +184,14 @@ class SuiteSelector(ABC):
             raise ValueError(f"A pool of {len(problem_ids)} candidates cannot fill a selection of {selection_size}.")
         else:
             # --- search -------------------------
-            t_start = time.perf_counter()
             iterations_per_worker = self.iterations_per_worker_by_suite_size[selection_size]
+            suite_name = self.series.name_format.format(size=selection_size)
+            modeled_sec = self.search_time_estimator.estimate_search_sec(
+                selection_size, iterations_per_worker=iterations_per_worker
+            )
+            if self.on_search_start is not None:
+                self.on_search_start(suite_name, modeled_sec)
+            t_start = time.perf_counter()
             max_div_problem = self._build_max_div_problem(candidate_pool, k=selection_size, constraints=constraints)
             with warnings.catch_warnings():
                 # max-div warns when the workers outnumber the cores, and `n_search_workers` may set more workers than
@@ -194,14 +207,12 @@ class SuiteSelector(ABC):
             if self.on_search_finish is not None:
                 self.on_search_finish(
                     SearchTiming(
-                        suite_name=self.series.name_format.format(size=selection_size),
+                        suite_name=suite_name,
                         n_candidates=len(problem_ids),
                         n_workers=self.n_search_workers,
                         iterations_per_worker=iterations_per_worker,
                         measured_sec=time.perf_counter() - t_start,
-                        modeled_sec=self.search_time_estimator.estimate_search_sec(
-                            selection_size, iterations_per_worker=iterations_per_worker
-                        ),
+                        modeled_sec=modeled_sec,
                     )
                 )
 
