@@ -56,8 +56,9 @@ The LaTeX of both kinds uses this notation:
     parameter's name, such as ``c_scale``, so that a consumer can tell which parameter each replacement belongs to,
     even where 2 parameters have the same value;
 - **a command per shared function,** such as ``\splitslope{…}{…}{…}``, for a function that several formulas use. Like
-  the markers, the command stays in the LaTeX. A `SharedFunctionPresentation` declares its KaTeX macro, its definition
-  and its texts for a reader, and `SharedFunctionPresentationRegistry` finds that declaration by the command.
+  the markers, the command stays in the LaTeX. A `SharedFunctionPresentation` declares its KaTeX macro, its definition,
+  its texts for a reader and its `SharedFunctionGroup`, and `SharedFunctionPresentationRegistry` finds that declaration
+  by the command.
 
 A consumer that renders the LaTeX defines each marker as a macro, such as one that colors its last argument.
 `PLAIN_MARKER_MACROS` holds plain definitions, in the form of the ``macros`` option of KaTeX, so that a consumer that
@@ -85,4 +86,5 @@ from .latex_template import PLAIN_MARKER_MACROS, LatexTemplate
 from .param_description import ParamDescription
 from .param_presentation import ParamPresentation
 from .registry import FormulaPresentationRegistry, SharedFunctionPresentationRegistry
+from .shared_function_group import SharedFunctionGroup
 from .shared_function_presentation import SharedFunctionPresentation

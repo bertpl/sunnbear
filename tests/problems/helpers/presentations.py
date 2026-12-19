@@ -5,6 +5,7 @@ from sunnbear._core.problems.presentation import (
     FormulaPresentation,
     FormulaPresentationRegistry,
     ParamPresentation,
+    SharedFunctionGroup,
     SharedFunctionPresentation,
     ShiftsXOrY,
 )
@@ -48,13 +49,15 @@ def presentation_of_shipped_formula(formula: Formula) -> FormulaPresentation:
 def build_shared_function_presentation(**declarations: object) -> SharedFunctionPresentation:
     r"""Return a shared function's presentation, which the caller registers if a test needs it.
 
-    Each attribute that the test does not pass describes the function ``2*x``, with the command ``\doubled``.
+    Each attribute that the test does not pass describes the function ``2*x``, with the command ``\doubled``, in the
+    group of the sign-dependent powers and slopes.
 
     Args:
         **declarations: The attributes of the presentation that the test sets.
     """
     defaults = {
         "name": "Doubled",
+        "group": SharedFunctionGroup.SIGN_DEPENDENT_POWERS_AND_SLOPES,
         "function": lambda x: 2.0 * x,
         "command": r"\doubled",
         "argument_symbols": (r"\x",),

@@ -42,5 +42,5 @@ class SharedFunctionInspection:
     # --------------------------------------------------------------------------
     @classmethod
     def of_all_shared_functions(cls) -> tuple[Self, ...]:
-        """Return the inspection of each registered shared function, in the order of their registration."""
+        """Return the inspection of each registered shared function, group by group."""
         return tuple(cls(presentation) for presentation in SharedFunctionPresentationRegistry.presentations())

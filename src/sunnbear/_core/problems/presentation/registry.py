@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from sunnbear._core.problems.core import Formula
 
+from .shared_function_group import SharedFunctionGroup
 from .shared_function_presentation import SharedFunctionPresentation
 
 # type-only: formula_presentation imports this module at runtime, so a runtime import would be circular
@@ -79,5 +80,14 @@ class SharedFunctionPresentationRegistry:
 
     @classmethod
     def presentations(cls) -> tuple[SharedFunctionPresentation, ...]:
-        """Return every registered presentation, in the order of registration."""
-        return tuple(cls._presentations_by_command.values())
+        """Return every registered presentation, group by group in the order of `SharedFunctionGroup`'s members.
+
+        Within a group, the presentations keep the order of their registration.
+        """
+        group_order = list(SharedFunctionGroup)
+        # the sort is stable, so each group keeps the order of registration
+        return tuple(
+            sorted(
+                cls._presentations_by_command.values(), key=lambda presentation: group_order.index(presentation.group)
+            )
+        )

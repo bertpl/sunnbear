@@ -1,8 +1,10 @@
 r"""This package declares what a reader sees of each function that several of the catalog's formulas share.
 
 Each module holds 1 `SharedFunctionPresentation`, which gives the function 1 notation in every formula, through its
-LaTeX command. Importing this package registers each of them with `SharedFunctionPresentationRegistry`, where
-`FormulaPresentation` looks up the commands in a formula's texts.
+LaTeX command. The modules sit in 1 subpackage per `SharedFunctionGroup`, named after the group's member in lowercase,
+and each subpackage lists its presentations in the order in which a reader sees them within the group. Importing this
+package registers each of them with `SharedFunctionPresentationRegistry`, where `FormulaPresentation` looks up the
+commands in a formula's texts.
 
 The declarations follow 2 conventions:
 
@@ -15,23 +17,13 @@ The declarations follow 2 conventions:
 
 from sunnbear._core.problems.presentation import SharedFunctionPresentationRegistry
 
-from .logistic import LOGISTIC_PRESENTATION
-from .normal_cdf import NORMAL_CDF_PRESENTATION
-from .signed_power import SIGNED_POWER_PRESENTATION
-from .split_power import SPLIT_POWER_PRESENTATION
-from .split_slope import SPLIT_SLOPE_PRESENTATION
-from .tiny_linear_term import TINY_LINEAR_TERM_PRESENTATION
-from .topologists_sine import TOPOLOGISTS_SINE_PRESENTATION
-from .uniform_noise import UNIFORM_NOISE_PRESENTATION
+from . import float64_helpers, noise, oscillation, probability_distributions, sign_dependent_powers_and_slopes
 
 for _presentation in (
-    LOGISTIC_PRESENTATION,
-    NORMAL_CDF_PRESENTATION,
-    SIGNED_POWER_PRESENTATION,
-    SPLIT_POWER_PRESENTATION,
-    SPLIT_SLOPE_PRESENTATION,
-    TINY_LINEAR_TERM_PRESENTATION,
-    TOPOLOGISTS_SINE_PRESENTATION,
-    UNIFORM_NOISE_PRESENTATION,
+    *sign_dependent_powers_and_slopes.PRESENTATIONS,
+    *float64_helpers.PRESENTATIONS,
+    *noise.PRESENTATIONS,
+    *oscillation.PRESENTATIONS,
+    *probability_distributions.PRESENTATIONS,
 ):
     SharedFunctionPresentationRegistry.register_presentation(_presentation)

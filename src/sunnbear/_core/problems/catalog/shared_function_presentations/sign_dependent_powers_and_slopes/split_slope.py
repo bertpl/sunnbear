@@ -1,12 +1,13 @@
 """This module declares what a reader sees of `split_slope`."""
 
-from sunnbear._core.problems.presentation import SharedFunctionPresentation
+from sunnbear._core.problems.presentation import SharedFunctionGroup, SharedFunctionPresentation
 from sunnbear._core.utils.math_functions import split_slope
 
 from .helpers import value_per_sign_latex
 
 SPLIT_SLOPE_PRESENTATION = SharedFunctionPresentation(
     name="Split slope",
+    group=SharedFunctionGroup.SIGN_DEPENDENT_POWERS_AND_SLOPES,
     function=split_slope,
     command=r"\splitslope",
     argument_symbols=(r"\x", "s_{-}", "s_{+}"),
