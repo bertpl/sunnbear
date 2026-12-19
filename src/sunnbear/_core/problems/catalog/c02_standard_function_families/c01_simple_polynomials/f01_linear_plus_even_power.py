@@ -45,11 +45,10 @@ class LinearPlusEvenPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes that combine every even power with every weight, and 1 of nearly linear functions.
+        """Return the recipes that combine every even power with every weight, and 1 recipe of nearly linear functions.
 
-        The last recipe sweeps tiny weights at ``p = 2`` in fine steps: a line plus a small parabola is one of the few
-        shapes whose test problems need the fewest evaluations, and the evaluation counts rise from that level between
-        about ``w = 3*10^-9`` and ``w = 10^-8``.
+        A line plus a small parabola is one of the few shapes whose test problems need the fewest evaluations. The
+        weights stop at ``w = 10^-8``, where larger weights start to raise the evaluation counts.
         """
         nearly_linear_recipe = ParamProductGrid(
             axes=(
