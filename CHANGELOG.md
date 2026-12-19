@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add 8 formulas to the purpose-built functions (cat. 3)
 - Add `ShiftsSinePhase`, the effect of `c` that shifts the phase of a sine
 
 ### Changed
