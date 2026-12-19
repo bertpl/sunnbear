@@ -16,13 +16,13 @@ LOG_SCALE_SMOOTH_NOISE_PRESENTATION = SharedFunctionPresentation(
     ),
     summary=(
         r"The smooth uniform noise on a logarithmic scale of $\x$, with the frequency $s$: each time $|\x|$ halves, "
-        r"the noise goes through $s$ new noise values, so it looks alike at every scale around $\x = 0$. The noise is "
-        r"0 at $\x = 0$, where the logarithm is undefined. $s$ is at most $10^9$: above that, float64 rounds "
-        r"$s \log_2(|\x|)$ too coarsely."
+        r"the noise goes through $s$ new noise values, so it looks alike at every scale around $\x = 0$. $s$ is at "
+        r"most $10^9$: above that, float64 rounds $s \log_2(|\x|)$ too coarsely."
     ),
     note=(
         r"$\logscalesmoothnoise{\x}{s}$ depends only on $|\x|$, so the noise is the same on both sides of $\x = 0$. "
-        r"Its noise values are fixed, so every test problem uses the same sequence of them, which $s$ stretches or "
+        r"Its noise values depend only on the integers, not on the test problem, so every test problem uses the same "
+        r"sequence of them, which $s$ stretches or "
         "compresses."
     ),
 )

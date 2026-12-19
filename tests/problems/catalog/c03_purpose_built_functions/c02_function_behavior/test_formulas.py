@@ -6,9 +6,9 @@
   ``floor(n*x)``, and log-uniform over the steps;
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
   range from ``-w2`` to ``w2`` around the line;
-- the 3 formulas with log-scale smooth noise (3.2.2.3 to 3.2.2.5) agree with mpmath, given the noise's value; the
-  additive one stays within ``w`` of the line and changes sign many times around ``x = c``, and the 2 others change
-  sign only at their root;
+- the 3 formulas with log-scale smooth noise (3.2.2.3 to 3.2.2.5) agree with mpmath, given the noise's value;
+  - the additive one stays within ``w`` of the line and changes sign many times around ``x = c``;
+  - the 2 others change sign only at their root;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
 - the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its

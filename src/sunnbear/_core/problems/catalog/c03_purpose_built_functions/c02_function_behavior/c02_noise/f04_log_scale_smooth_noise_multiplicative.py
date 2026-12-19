@@ -29,7 +29,8 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
     ``L`` is `log_scale_smooth_noise`: smooth noise within [-1, 1] that goes through ``s`` new noise values each time
     ``abs(u)`` halves, and is the same on both sides of ``u = 0``.
 
-    The factor is always positive, so f changes sign only at its root ``x = c``, where f is 0 because the line is.
+    The factor ``exp(w*L(u, s))`` is always positive, so f changes sign only at its root ``x = c``, where f is 0
+    because the line is.
 
     ``w`` is the strength of the noise:
 
@@ -37,9 +38,10 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
     - at a large ``w``, the factor spans many orders of magnitude, so ``abs(f)`` says little about how far x is from
       the root.
 
-    ``s`` is the frequency of the noise. As x approaches the root, ``abs(f)`` falls faster than the line where the
-    noise falls, and more slowly where the noise rises; from about ``w*s = 0.23`` on, ``abs(f)`` can even rise where
-    the noise rises.
+    ``s`` is the frequency of the noise. As x approaches the root, ``abs(f)`` falls faster than ``abs(u)`` where the
+    noise falls, and more slowly where the noise rises; from ``w*s = ln(2)/3``, about 0.23, on, ``abs(f)`` can even
+    rise where the noise rises, because there the noise's steepest rise, 3 per unit of its argument
+    ``s*log2(abs(u))``, outweighs the line's fall.
 
     `LogPeriodicSwings` has the same form with a cosine in the place of the noise, so its factor repeats exactly from
     scale to scale, while this factor never repeats.
@@ -144,8 +146,9 @@ class LogScaleSmoothNoiseMultiplicativePresentation(FormulaPresentation, formula
     )
     notes = (
         r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
-        r"As $\x$ approaches the root, $|f|$ falls faster than the line where the noise falls, and more slowly where "
-        r"the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise where the noise rises.",
+        r"As $\x$ approaches the root, $|f|$ falls faster than $|\tmp{u}|$ where the noise falls, and more slowly "
+        r"where the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise where the noise "
+        "rises.",
     )
     param_conditions = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",

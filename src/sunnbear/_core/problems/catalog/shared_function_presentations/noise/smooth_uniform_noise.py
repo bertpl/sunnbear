@@ -19,7 +19,6 @@ SMOOTH_UNIFORM_NOISE_PRESENTATION = SharedFunctionPresentation(
     summary=(
         r"Noise that changes smoothly with $\x$. At every integer $i$ it takes the centered uniform noise's value "
         r"$\centereduniformnoise{i}$, and between 2 integers it runs monotonically from 1 noise value to the next, "
-        r"with slope 0 at both integers. Its values lie within $[-1, 1]$, and its slope is continuous, while its "
-        "curvature jumps at the integers."
+        r"with slope 0 at both integers. Its values lie within $[-1, 1]$, and its curvature jumps at the integers."
     ),
 )

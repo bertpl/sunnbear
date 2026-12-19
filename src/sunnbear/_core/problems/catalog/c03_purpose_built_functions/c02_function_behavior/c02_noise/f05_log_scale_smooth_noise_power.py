@@ -1,4 +1,4 @@
-"""This formula is the signed power of ``u = x - c``, whose power follows smooth noise, alike at every scale."""
+"""This formula is the signed power of ``u = x - c``; its power follows smooth noise that looks alike at every scale."""
 
 import math
 
@@ -37,9 +37,9 @@ class LogScaleSmoothNoisePower(Formula):
     close to the line. ``s`` is the frequency of the noise: how often the power changes between 2 values of
     ``abs(u)``.
 
-    `LogScaleSmoothNoiseMultiplicative` puts the same noise in a factor of the line. Its factor stays within fixed
-    limits, while this formula's deviation from the line grows as ``abs(u)`` shrinks, so this formula gets harder at
-    a much smaller ``w``.
+    `LogScaleSmoothNoiseMultiplicative` puts the same noise in a factor of the line. Its factor stays within
+    ``exp(-w)`` and ``exp(w)``, while the ratio of this formula to the line, ``abs(u)**(p - 1)`` with ``p`` the power,
+    has no bound as ``abs(u)`` shrinks, so this formula gets harder at a much smaller ``w``.
 
     ``c`` shifts x, so the root lies at ``x = c``, and the noise moves with it.
     """
@@ -64,7 +64,7 @@ class LogScaleSmoothNoisePower(Formula):
         - The first recipe starts at ``w = 10^-3``: with weaker noise, the formula gives nearly the same test problems
           as `LogScaleSmoothNoiseMultiplicative`, whose first recipe covers that range.
         - The second recipe sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies less than half a
-          decade above 1. It holds the hardest test problems.
+          decade above 1. The second recipe holds the hardest test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
         return (
@@ -151,8 +151,8 @@ class LogScaleSmoothNoisePowerPresentation(FormulaPresentation, formula=LogScale
     expression = r"\signedpower{\tmp{u}}{\tmp{p}}"
     interval = "[-1, 1]"
     summary = (
-        "A root whose power goes up and down as x approaches it and looks alike at every scale: flat at some scales "
-        "and steep at others."
+        "A root whose power goes up and down as x approaches it, in a pattern that looks alike at every scale, so the "
+        "root is flat at some scales and steep at others."
     )
     notes = (
         r"Where the power $\tmp{p}$ is above 1, the root looks flat at that scale, and where it is below 1, the root "

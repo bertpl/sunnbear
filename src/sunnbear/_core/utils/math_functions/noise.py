@@ -32,8 +32,9 @@ warnings.filterwarnings(
 _UNIT_SCALE = 2.0**-53
 
 # Up to this frequency, float64 rounds the argument ``frequency*log2(abs(x))`` that `log_scale_smooth_noise` passes to
-# `smooth_uniform_noise` by less than 1/1000 of the distance between 2 integers, at every float x: ``abs(log2(abs(x)))``
-# is at most 1074, so the rounding of the logarithm and of the product stays below ``3e-13*frequency``.
+# `smooth_uniform_noise` by less than 1/1000 of the distance between 2 consecutive integers, at every float x:
+# ``abs(log2(abs(x)))`` is at most 1074, so the rounding of the logarithm and of the product stays below
+# ``3e-13*frequency``.
 HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY = 1e9
 
 
@@ -98,7 +99,7 @@ def smooth_uniform_noise(x: float) -> float:
 def log_scale_smooth_noise(x: float, frequency: float) -> float:
     """Return ``smooth_uniform_noise(frequency*log2(abs(x)))``, and 0 at ``x = 0``; NaN for a non-finite x.
 
-    `frequency` is the number of new noise values per factor 2 in ``abs(x)``, so the noise looks alike at every scale
+    `frequency` is the number of new noise values each time ``abs(x)`` halves, so the noise looks alike at every scale
     of x. The noise depends only on ``abs(x)``, so it is the same on both sides of ``x = 0``. The logarithm is
     undefined at ``x = 0``, where the value is 0, the middle of the noise's range.
 
