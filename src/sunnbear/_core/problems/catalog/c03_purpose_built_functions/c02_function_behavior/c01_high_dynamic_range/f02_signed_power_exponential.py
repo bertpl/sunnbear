@@ -11,11 +11,12 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
 
-# ``exp`` overflows float64 above about 709.78, so `is_param_tuple_valid` keeps the argument of ``exp`` at
-# most `_HIGHEST_ARGUMENT_OF_EXP` across the interval at ``c = 0``.
-_HIGHEST_ARGUMENT_OF_EXP = 700.0
+# `is_param_tuple_valid` keeps the argument of ``exp`` at most `_HIGHEST_ARGUMENT_OF_EXP` across the interval at
+# ``c = 0``, so that f stays at or below 10^300: f takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the
+# size of a value.
+_HIGHEST_ARGUMENT_OF_EXP = HIGHEST_N_DECADES_OF_FUNCTION_VALUES * math.log(10.0)
 
 
 class SignedPowerExponential(Formula):
@@ -231,6 +232,7 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
         r"$\param{p} > 1$, because $\param{p} = 1$ would give a plain exponential",
         r"$\param{z0} \ge 0$",
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$(\param{z0} + \param{d2})^{\param{p}} \le 700$, so that $f$ stays finite on the interval at $\c = 0$",
+        r"$(\param{z0} + \param{d2})^{\param{p}} \le 300 \ln(10)$, so that $f$ stays below $10^{300}$ on the "
+        r"interval at $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

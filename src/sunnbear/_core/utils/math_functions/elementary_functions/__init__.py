@@ -1,6 +1,7 @@
 """This package holds the elementary functions that `math` lacks."""
 
 from .elementary_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     expm1_minus_argument,
@@ -16,6 +17,7 @@ from .elementary_functions import (
 )
 
 __all__ = [
+    "HIGHEST_N_DECADES_OF_FUNCTION_VALUES",
     "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
     "expm1_minus_argument",

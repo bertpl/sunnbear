@@ -11,9 +11,11 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# The factor lies within ``exp(-log_amplitude)`` and ``exp(log_amplitude)``, which stay far from underflow and overflow.
-_HIGHEST_LOG_AMPLITUDE = 600.0
+# The factor lies within ``exp(-log_amplitude)`` and ``exp(log_amplitude)``, so ``log_amplitude`` takes its limit from
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
+_HIGHEST_LOG_AMPLITUDE = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LogPeriodicSwings(Formula):
@@ -104,7 +106,7 @@ class LogPeriodicSwings(Formula):
             params={"log_amplitude": 2.0, "beta": 3.0}, x=0.5, c=-0.5, expected=math.exp(2.0), rtol=1e-14
         ),  # c moves the root
         FormulaTestCase.invalid(params={"log_amplitude": 0.0, "beta": 1.0}),
-        FormulaTestCase.invalid(params={"log_amplitude": 700.0, "beta": 1.0}),
+        FormulaTestCase.invalid(params={"log_amplitude": 400.0, "beta": 1.0}),
         FormulaTestCase.invalid(params={"log_amplitude": 1.0, "beta": 0.0}),
         FormulaTestCase.interval_bounds(params={"log_amplitude": 2.0, "beta": 3.0}, expected=(-1.0, 1.0)),
     )
@@ -145,7 +147,8 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
         r"the same factor, so zooming in by that factor shows the same curve.",
     )
     param_conditions = (
-        r"$0 < \param{log_amplitude} \le 600$, so that $f$ neither underflows nor overflows",
+        r"$0 < \param{log_amplitude} \le 300$, so that the ratio of 2 function values neither underflows nor "
+        r"overflows",
         r"$\param{beta} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

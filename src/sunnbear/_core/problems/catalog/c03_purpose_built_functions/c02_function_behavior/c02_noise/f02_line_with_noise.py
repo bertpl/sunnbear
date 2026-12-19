@@ -12,12 +12,11 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import centered_uniform_noise
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
 
 # The random factor ``exp(w1*centered_uniform_noise(x))`` that scales the line lies within ``exp(-w1)`` and
-# ``exp(w1)``. Up to this ``w1``, the ratio of 2 values of the factor stays within float64's range, so a solver that
-# divides 2 function values neither underflows nor overflows.
-_HIGHEST_W1 = 300.0
+# ``exp(w1)``, so ``w1`` takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
+_HIGHEST_W1 = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LineWithNoise(Formula):

@@ -15,11 +15,17 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    TINY_LINEAR_TERM_SLOPE,
+    split_power,
+    tiny_linear_term,
+)
 
 # ``abs(t)`` is at most 10 to this power on the interval, so that ``t^2`` does not overflow. Where ``t^2`` overflows to
-# infinity, the computed f is exactly 0.
-_MAX_LOG10_ABS_T = 150.0
+# infinity, the computed f is exactly 0. ``t`` takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the
+# size of a squared term.
+_MAX_LOG10_ABS_T = HIGHEST_N_DECADES_OF_FUNCTION_VALUES / 2.0
 
 
 class SplitPowerSerpentine(Formula):

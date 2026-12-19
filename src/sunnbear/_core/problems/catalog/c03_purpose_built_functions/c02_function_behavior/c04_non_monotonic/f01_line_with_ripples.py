@@ -11,11 +11,11 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# The factor ``exp(w*sin(s*x))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``. Up to this ``w``, the
-# ratio of 2 values of the factor stays within float64's range, so a solver that divides 2 function values neither
-# underflows nor overflows.
-_HIGHEST_W = 300.0
+# The factor ``exp(w*sin(s*x))`` that scales the line lies within ``exp(-w)`` and ``exp(w)``, so ``w`` takes its limit
+# from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``exp(g)``.
+_HIGHEST_W = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LineWithRipples(Formula):

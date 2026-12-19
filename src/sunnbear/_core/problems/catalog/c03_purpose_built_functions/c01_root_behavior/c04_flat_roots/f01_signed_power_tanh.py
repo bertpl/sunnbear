@@ -11,10 +11,16 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    TINY_LINEAR_TERM_SLOPE,
+    signed_power,
+    tiny_linear_term,
+)
 
-# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_HIGHEST_LOG10_OF_ABS_U_TO_THE_P = 300.0
+# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow: the term takes its limit
+# from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` for the size of a value.
+_HIGHEST_LOG10_OF_ABS_U_TO_THE_P = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class SignedPowerTanh(Formula):

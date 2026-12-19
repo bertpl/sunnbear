@@ -11,13 +11,14 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import centered_uniform_noise
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
 
 # A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
 # float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
 _HIGHEST_N_STEPS_PER_UNIT = 1e15
-# ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, which stay far from underflow and overflow.
-_HIGHEST_N_DECADES = 600.0
+# ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so 2 of its values lie at most ``decades`` decades
+# apart, and ``decades`` takes its limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` as a factor ``10^g``.
+_HIGHEST_N_DECADES = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LogUniformNoiseSteps(Formula):
@@ -107,7 +108,7 @@ class LogUniformNoiseSteps(Formula):
         FormulaTestCase.invalid(params={"n": 0.5, "decades": 1.0}),
         FormulaTestCase.invalid(params={"n": 1e16, "decades": 1.0}),
         FormulaTestCase.invalid(params={"n": 10.0, "decades": 0.0}),
-        FormulaTestCase.invalid(params={"n": 10.0, "decades": 700.0}),
+        FormulaTestCase.invalid(params={"n": 10.0, "decades": 400.0}),
         FormulaTestCase.interval_bounds(params={"n": 4.0, "decades": 6.0}, expected=(-1.0, 1.0)),
     )
 
@@ -133,6 +134,6 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
     )
     param_conditions = (
         r"$1 \le \param{n} \le 10^{15}$",
-        r"$0 < \param{decades} \le 600$, so that $f$ neither underflows nor overflows",
+        r"$0 < \param{decades} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the change of sign along the x-axis, and leaves the steps in place.")
