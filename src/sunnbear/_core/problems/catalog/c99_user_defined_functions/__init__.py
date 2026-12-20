@@ -1,7 +1,7 @@
 """This package holds the top-level category under which a user registers formulas in their own code.
 
 A user's own categories go under this top-level category too, e.g. a category numbered
-``(USER_DEFINED_FORMULA_CATEGORY_NUMBER, 1)``; `UserDefinedFunctions.description` states what the category holds.
+``(USER_DEFINED_FORMULA_CATEGORY_NUMBER, 1)``.
 """
 
 from sunnbear._core.problems.core import USER_DEFINED_FORMULA_CATEGORY_NUMBER, FormulaCategory

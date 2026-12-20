@@ -4,7 +4,7 @@ A category is an inner node of the formula taxonomy (see `taxonomy`). It holds e
 subcategories or formulas, never both, and may be empty.
 
 The top-level categories are fixed: only sunnbear defines them. A user who registers formulas in their own code
-puts those formulas and any categories of their own under the user-defined top level,
+puts those formulas and any categories of their own under the user-defined top-level category, numbered
 `USER_DEFINED_FORMULA_CATEGORY_NUMBER`; such formulas never become part of sunnbear's catalog.
 """
 
