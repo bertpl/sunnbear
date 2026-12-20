@@ -154,10 +154,11 @@ class CharacterizationResults:
         The rows follow the candidates' order, and within a candidate the order of `solver_ids`.
         """
         problem_ids = self.raw_feature_matrix.problem_ids
+        solver_ids = self.solver_ids
         return pl.DataFrame(
             {
-                "problem_id": [str(problem_id) for problem_id in problem_ids for _ in self.solver_ids],
-                "solver_id": [solver_id for _ in problem_ids for solver_id in self.solver_ids],
+                "problem_id": [str(problem_id) for problem_id in problem_ids for _ in solver_ids],
+                "solver_id": [solver_id for _ in problem_ids for solver_id in solver_ids],
                 "geomean_n_fevals_eff": DiversityFeatureFactory()
                 .geomean_columns(self.raw_feature_matrix)
                 .ravel()
