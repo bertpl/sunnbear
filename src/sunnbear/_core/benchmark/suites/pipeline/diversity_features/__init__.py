@@ -6,16 +6,16 @@ of the pub-series. The package holds:
 
 - `DiversityFeatureFactory` computes the features: 1 candidate's raw features, and the scaled matrix of a set of
   candidates;
-- `FeatureBlock` names a block of a feature vector;
-- `FeatureBlockScales` holds the scale of each `FeatureBlock` over a set of candidates;
+- `FeatureBlock` names a block of a feature vector, and `FeatureSubBlock` a group of features of the scaled feature
+  vector that is scaled as a whole;
+- `FeatureSubBlockScales` holds the scale of each `FeatureSubBlock` over a set of candidates;
 - `FeatureMatrix` holds 1 feature vector per candidate, paired with the candidate's id;
 - `compute_edi` computes a candidate's empirical difficulty index (EDI) from its solves;
 - `CharacterizationSettings` sets how much work goes into each feature vector.
 """
 
 from .characterization_settings import CharacterizationSettings
-from .diversity_feature_factory import DiversityFeatureFactory, FeatureBlockScales
+from .diversity_feature_factory import DiversityFeatureFactory, FeatureSubBlockScales
 from .edi import EDI_GPQ_LEVEL, compute_edi
 from .feature_matrix import FeatureMatrix
-from .feature_vector import SNUFFLED_PROPERTIES, SOLVERS_GPQ_LEVELS, FeatureBlock
-from .fevals_mapping import map_fevals_to_feature
+from .feature_vector import SNUFFLED_PROPERTIES, SOLVERS_GPQ_LEVELS, FeatureBlock, FeatureSubBlock

@@ -3,8 +3,9 @@
 - characterizes with the registered configs whose role marks them for characterization;
 - names its features;
 - computes a candidate's raw features in natural units;
-- fits 1 scale per block on the log scale of the solvers block;
-- builds the matrix with each block divided by its scale.
+- takes the EDI's sub-block from the gpq at the EDI's level;
+- fits 1 scale per sub-block, on the log of the EDI, the logs of the ratios to the EDI and the raw properties;
+- builds the matrix with each sub-block divided by its scale times the number of sub-blocks of its block.
 """
 
 import numpy as np
@@ -13,13 +14,14 @@ from snuffled import FunctionProperty, RootProperty
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_fevals_for
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
+    EDI_GPQ_LEVEL,
     SNUFFLED_PROPERTIES,
     SOLVERS_GPQ_LEVELS,
     DiversityFeatureFactory,
     FeatureBlock,
-    FeatureBlockScales,
     FeatureMatrix,
-    map_fevals_to_feature,
+    FeatureSubBlock,
+    FeatureSubBlockScales,
 )
 from sunnbear._core.problems.core import ProblemId
 from sunnbear._core.solvers.core import SolverConfigRegistry
@@ -134,54 +136,123 @@ def test_the_raw_features_refuse_arrays_with_the_wrong_columns(n_configs: int, n
         )
 
 
-@pytest.mark.usefixtures("patched_solver_ids")
-def test_each_blocks_scale_is_its_mean_pairwise_l1_distance_on_the_log_scale():
-    """The solvers block's scale is computed after `map_fevals_to_feature`, the snuffled block's on its raw values."""
-    # --- arrange ----------------------
-    raw_feature_matrix = _raw_feature_matrix(5)
+def test_the_gpq_levels_hold_the_edis_level():
+    """The scaled features take the EDI from the raw gpq at `EDI_GPQ_LEVEL`, so the gpq levels hold that level."""
+    # --- act / assert -----------------
+    assert EDI_GPQ_LEVEL in SOLVERS_GPQ_LEVELS
 
+
+@pytest.mark.parametrize(
+    "sub_block, block",
+    [
+        (FeatureSubBlock.EDI, FeatureBlock.SOLVERS),
+        (FeatureSubBlock.GEOMEAN_RATIOS, FeatureBlock.SOLVERS),
+        (FeatureSubBlock.GPQ_RATIOS, FeatureBlock.SOLVERS),
+        (FeatureSubBlock.ROOT_PROPERTIES, FeatureBlock.SNUFFLED),
+        (FeatureSubBlock.FUNCTION_PROPERTIES, FeatureBlock.SNUFFLED),
+    ],
+)
+def test_each_sub_block_belongs_to_its_block(sub_block: FeatureSubBlock, block: FeatureBlock):
+    """The 3 solver sub-blocks belong to the solvers block, and the 2 sub-blocks of properties to the snuffled block."""
+    # --- act / assert -----------------
+    assert sub_block.block == block
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
+def test_the_sub_block_slices_cover_the_scaled_columns_in_the_order_of_the_sub_blocks():
+    """For 2 configs, the scaled matrix holds 1 EDI column, 2 geomean ratios, 8 gpq ratios, and 1 column per root and
+    function property, in the order of `FeatureSubBlock`."""
     # --- act --------------------------
-    block_scales = _FACTORY.fit_block_scales(raw_feature_matrix)
+    sub_block_slices = _FACTORY.sub_block_slices
 
     # --- assert -----------------------
-    solvers_values = map_fevals_to_feature(raw_feature_matrix.values[:, :_N_SOLVERS_FEATURES], max_fevals=_MAX_FEVALS)
-    assert block_scales == FeatureBlockScales(
-        scale_per_block={
-            FeatureBlock.SOLVERS: mean_pairwise_l1(solvers_values),
-            FeatureBlock.SNUFFLED: mean_pairwise_l1(raw_feature_matrix.values[:, _N_SOLVERS_FEATURES:]),
-        }
+    n_root_properties = len(RootProperty)
+    assert sub_block_slices == {
+        FeatureSubBlock.EDI: slice(0, 1),
+        FeatureSubBlock.GEOMEAN_RATIOS: slice(1, 3),
+        FeatureSubBlock.GPQ_RATIOS: slice(3, 11),
+        FeatureSubBlock.ROOT_PROPERTIES: slice(11, 11 + n_root_properties),
+        FeatureSubBlock.FUNCTION_PROPERTIES: slice(11 + n_root_properties, 11 + len(SNUFFLED_PROPERTIES)),
+    }
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
+def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_scaling():
+    """The solver sub-blocks' scales are computed on the log of the EDI and the logs of the ratios to the EDI, the
+    snuffled sub-blocks' on the raw properties."""
+    # --- arrange ----------------------
+    raw_feature_matrix = _raw_feature_matrix(5)
+    raw_values = raw_feature_matrix.values
+    log_edis = np.log(raw_values[:, [2 + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)]])
+    other_gpq_columns = [2 + idx for idx, level in enumerate(SOLVERS_GPQ_LEVELS) if level != EDI_GPQ_LEVEL]
+    n_root_properties = len(RootProperty)
+
+    # --- act --------------------------
+    sub_block_scales = _FACTORY.fit_sub_block_scales(raw_feature_matrix)
+
+    # --- assert -----------------------
+    expected_values = {
+        FeatureSubBlock.EDI: log_edis,
+        FeatureSubBlock.GEOMEAN_RATIOS: np.log(raw_values[:, :2]) - log_edis,
+        FeatureSubBlock.GPQ_RATIOS: np.log(raw_values[:, other_gpq_columns]) - log_edis,
+        FeatureSubBlock.ROOT_PROPERTIES: raw_values[:, _N_SOLVERS_FEATURES : _N_SOLVERS_FEATURES + n_root_properties],
+        FeatureSubBlock.FUNCTION_PROPERTIES: raw_values[:, _N_SOLVERS_FEATURES + n_root_properties :],
+    }
+    assert sub_block_scales.scale_per_sub_block.keys() == expected_values.keys()
+    for sub_block, values in expected_values.items():
+        assert sub_block_scales.scale_per_sub_block[sub_block] == pytest.approx(mean_pairwise_l1(values))
+
+
+def test_each_sub_blocks_divisor_is_its_scale_times_the_number_of_sub_blocks_of_its_block():
+    """The solvers block has 3 sub-blocks and the snuffled block 2, so the divisors are the scales times 3 and 2."""
+    # --- arrange ----------------------
+    sub_block_scales = FeatureSubBlockScales(
+        scale_per_sub_block={sub_block: float(idx + 1) for idx, sub_block in enumerate(FeatureSubBlock)}
     )
+
+    # --- act --------------------------
+    divisor_per_sub_block = sub_block_scales.divisor_per_sub_block
+
+    # --- assert -----------------------
+    assert divisor_per_sub_block == {
+        FeatureSubBlock.EDI: 3.0,
+        FeatureSubBlock.GEOMEAN_RATIOS: 6.0,
+        FeatureSubBlock.GPQ_RATIOS: 9.0,
+        FeatureSubBlock.ROOT_PROPERTIES: 8.0,
+        FeatureSubBlock.FUNCTION_PROPERTIES: 10.0,
+    }
 
 
 def test_fewer_than_2_candidates_have_no_scales():
-    """One candidate has no pair, so `fit_block_scales` returns `None`."""
+    """One candidate has no pair, so `fit_sub_block_scales` returns `None`."""
     # --- act / assert -----------------
-    assert _FACTORY.fit_block_scales(_raw_feature_matrix(1)) is None
+    assert _FACTORY.fit_sub_block_scales(_raw_feature_matrix(1)) is None
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
-def test_the_scaled_feature_matrix_divides_each_block_on_the_log_scale_by_its_scale():
-    """The scaled feature matrix keeps the ids and leaves the raw features unmodified; each of its blocks has a mean
-    pairwise L1 distance of 1, because the scales were fitted on the same candidates."""
+def test_the_scaled_matrix_gives_each_sub_block_an_equal_share_of_its_block():
+    """The scaled matrix keeps the ids and leaves the raw features unmodified. Over the candidates that the scales were
+    fitted on, each solver sub-block has a mean pairwise L1 distance of 1/3 and each snuffled sub-block 1/2, so each
+    block has 1; the EDI's column is the log of the EDI, divided by its divisor."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values.copy()
-    block_scales = _FACTORY.fit_block_scales(raw_feature_matrix)
+    sub_block_scales = _FACTORY.fit_sub_block_scales(raw_feature_matrix)
+    sub_block_slices = _FACTORY.sub_block_slices
 
     # --- act --------------------------
-    scaled_feature_matrix = _FACTORY.build_scaled_matrix(raw_feature_matrix, block_scales)
+    scaled_feature_matrix = _FACTORY.build_scaled_matrix(raw_feature_matrix, sub_block_scales)
 
     # --- assert -----------------------
     assert scaled_feature_matrix.problem_ids == raw_feature_matrix.problem_ids
     np.testing.assert_array_equal(raw_feature_matrix.values, raw_values)
-    solvers_values = map_fevals_to_feature(raw_values[:, :_N_SOLVERS_FEATURES], max_fevals=_MAX_FEVALS)
+    scaled_values = scaled_feature_matrix.values
+    assert scaled_values.shape == raw_values.shape
+    for sub_block, sub_block_slice in sub_block_slices.items():
+        expected = 1 / 3 if sub_block.block == FeatureBlock.SOLVERS else 1 / 2
+        assert mean_pairwise_l1(scaled_values[:, sub_block_slice]) == pytest.approx(expected)
     np.testing.assert_allclose(
-        scaled_feature_matrix.values[:, :_N_SOLVERS_FEATURES],
-        solvers_values / block_scales.scale_per_block[FeatureBlock.SOLVERS],
+        scaled_values[:, sub_block_slices[FeatureSubBlock.EDI]][:, 0]
+        * sub_block_scales.divisor_per_sub_block[FeatureSubBlock.EDI],
+        np.log(raw_values[:, 2 + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)]),
     )
-    np.testing.assert_allclose(
-        scaled_feature_matrix.values[:, _N_SOLVERS_FEATURES:],
-        raw_values[:, _N_SOLVERS_FEATURES:] / block_scales.scale_per_block[FeatureBlock.SNUFFLED],
-    )
-    assert mean_pairwise_l1(scaled_feature_matrix.values[:, :_N_SOLVERS_FEATURES]) == pytest.approx(1.0)
-    assert mean_pairwise_l1(scaled_feature_matrix.values[:, _N_SOLVERS_FEATURES:]) == pytest.approx(1.0)

@@ -36,8 +36,9 @@ from .diversity_features import (
     CharacterizationSettings,
     DiversityFeatureFactory,
     FeatureBlock,
-    FeatureBlockScales,
     FeatureMatrix,
+    FeatureSubBlock,
+    FeatureSubBlockScales,
 )
 from .fidelity import PipelineFidelity
 from .runner import PipelineRunResult, run_pipeline, run_stages

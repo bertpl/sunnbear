@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that candidate validation accepts
 - Add `CharacterizationResults.max_resulting_n_fevals_eff_per_config` and the column `max_resulting_n_fevals_eff` of `n_fevals_table`: each core solver config's largest `n_fevals_eff` on each candidate
 - Add `CharacterizationResults.solver_ids`, which gives the order of the core solver configs in `n_incorrect_solves_per_config` and `max_resulting_n_fevals_eff_per_config`
+- Add `FeatureSubBlock`, the sub-blocks of diversity features that are scaled together, and `DiversityFeatureFactory.sub_block_slices`, their columns in the scaled matrix
 
 ### Changed
 
@@ -20,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Limit the parameters of "Recursive wobble 2" so that its values span at most about 300 decades
 - Raise `MAX_FEVALS_FACTOR`, the evaluation budget of every solve in multiples of bisection's evaluation count, from 4 to 8
 - Remove the upper bound of the EDI range of `DifficultyTier.D`
+- Change the diversity features that suite selection compares: the solver features become ratios to the EDI, which keeps a feature of its own, and each sub-block of features gets an equal share of its block
+- Rename `FeatureBlockScales` to `FeatureSubBlockScales`, which holds 1 scale per `FeatureSubBlock`, with `DiversityFeatureFactory.fit_sub_block_scales` and `CharacterizationResults.sub_block_scales`
 
 ### Deprecated
 
