@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `max_benchmarkable_bound_to_width_ratio_for`, which returns the largest bound-to-width ratio of an interval that `compute_xtol_range` accepts
 - Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that candidate validation accepts
 - Add `CharacterizationResults.max_resulting_n_fevals_eff_per_config` and the column `max_resulting_n_fevals_eff` of `n_fevals_table`: each core solver config's largest `n_fevals_eff` on each candidate
-- Add `CharacterizationResults.solver_ids`, the order of the core solver configs in its tuples per candidate
+- Add `CharacterizationResults.solver_ids`, which gives the order of the core solver configs in `n_incorrect_solves_per_config` and `max_resulting_n_fevals_eff_per_config`
 
 ### Changed
 

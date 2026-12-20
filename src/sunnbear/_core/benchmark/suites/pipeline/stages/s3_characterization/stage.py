@@ -33,7 +33,8 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
       candidates;
     - their empirical difficulty index (EDI), computed from the same solves as the raw features;
     - their incorrect solves per core solver config;
-    - the largest ``n_fevals_eff`` of each core solver config's solves of them.
+    - their largest ``n_fevals_eff`` per core solver config, where ``n_fevals_eff`` is a solve's number of function
+      evaluations, or `max_fevals` for an incorrect solve.
 
     An incorrect solve counts as `max_fevals` in `n_fevals_eff`, from which the solvers block is computed. The counts of
     incorrect solves therefore show how much each config's incorrect solves affect the features; the counts never
@@ -105,6 +106,5 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
                     problem_id: result.max_resulting_n_fevals_eff_per_config
                     for problem_id, result in kept_results.items()
                 },
-                solver_ids=DiversityFeatureFactory().solver_ids,
             )
         )

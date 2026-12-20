@@ -103,8 +103,8 @@ def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff
     isolated_formula_registry, monkeypatch
 ):
     """The test runs 2 candidates: a simple root, and (x - c - 1/3)^21, whose flat root makes every Illinois solve
-    incorrect and every other core config's solve correct; the 2 candidates have scales. A config's largest
-    ``n_fevals_eff`` on a candidate is the full budget exactly when the config has an incorrect solve on it."""
+    incorrect and every other core config's solve correct; the 2 candidates have scales. On these 2 candidates, a
+    config's largest ``n_fevals_eff`` is the full budget exactly when the config has an incorrect solve on it."""
     # --- arrange ----------------------
     define_formula_cls((99, 973), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 974), lambda x, c: (x - c - 1 / 3) ** 21, -1.0, 1.0)

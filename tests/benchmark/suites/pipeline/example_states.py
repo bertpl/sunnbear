@@ -82,7 +82,6 @@ def example_characterization_results(
         max_resulting_n_fevals_eff_per_config=dict.fromkeys(
             raw_feature_matrix.problem_ids, (DEFAULT_N_BISECTION_FEVALS,) * len(DiversityFeatureFactory().solver_ids)
         ),
-        solver_ids=DiversityFeatureFactory().solver_ids,
     )
 
 

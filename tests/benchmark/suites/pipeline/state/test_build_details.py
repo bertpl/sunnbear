@@ -77,7 +77,6 @@ def _finished_state() -> PipelineState:
             max_resulting_n_fevals_eff_per_config={
                 problem_id: (40 + idx,) for idx, problem_id in enumerate(problem_ids)
             },
-            solver_ids=DiversityFeatureFactory().solver_ids,
         )
     )
     state.finish_stage(PipelineStageId.CHARACTERIZATION)
@@ -202,7 +201,7 @@ def test_the_build_details_count_each_configs_incorrect_solves():
 
 def test_the_build_details_give_each_configs_geomean_and_largest_n_fevals_eff_per_candidate():
     """Over the candidates that characterization kept, the table gives 1 row per candidate and config, with the value
-    of that config's geomean feature and its largest ``n_fevals_eff``, which is 40, 41 and 42 for the 3 candidates."""
+    of that config's geomean feature and its largest ``n_fevals_eff``."""
     # --- arrange ----------------------
     build_details = _finished_state().create_build_details()
     results = build_details.characterization_results()

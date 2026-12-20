@@ -57,10 +57,9 @@ class CharacterizationResults:
         max_resulting_n_fevals_eff_per_config: For each kept candidate, 1 value per core solver config, in the order
             of `solver_ids`: the largest ``n_fevals_eff`` over that config's solves of the candidate. ``n_fevals_eff``
             is a solve's number of function evaluations, except that an incorrect solve counts as its full budget.
-            So a value below the budget means that every solve was correct, and a value at the budget comes from an
-            incorrect solve unless the config's count in `n_incorrect_solves_per_config` is 0.
-        solver_ids: The ids of the core solver configs, in the order of the tuples of `n_incorrect_solves_per_config`
-            and `max_resulting_n_fevals_eff_per_config`.
+            So a value below the budget means that every solve was correct. A value at the budget means that a solve
+            was incorrect, or, when the config's count in `n_incorrect_solves_per_config` is 0, that a correct solve
+            used the full budget.
     """
 
     settings: CharacterizationSettings
@@ -68,12 +67,16 @@ class CharacterizationResults:
     edis: Mapping[ProblemId, float]
     n_incorrect_solves_per_config: Mapping[ProblemId, tuple[int, ...]]
     max_resulting_n_fevals_eff_per_config: Mapping[ProblemId, tuple[int, ...]]
-    solver_ids: tuple[str, ...]
 
     @cached_property
     def block_scales(self) -> FeatureBlockScales | None:
         """Return the scale of each block over the kept candidates; ``None`` when the stage keeps fewer than 2."""
         return DiversityFeatureFactory().fit_block_scales(self.raw_feature_matrix)
+
+    @property
+    def solver_ids(self) -> tuple[str, ...]:
+        """Return the ids of the core solver configs, in the order of the tuples of the 2 ``_per_config`` attributes."""
+        return DiversityFeatureFactory().solver_ids
 
     def build_scaled_feature_matrix(self, problem_ids: Sequence[ProblemId]) -> FeatureMatrix | None:
         """Return the scaled features of the candidates `problem_ids`; ``None`` when the stage has no block scales."""
@@ -155,9 +158,9 @@ class CharacterizationResults:
                 .ravel()
                 .tolist(),
                 "max_resulting_n_fevals_eff": [
-                    n_fevals_eff
+                    max_resulting_n_fevals_eff
                     for problem_id in problem_ids
-                    for n_fevals_eff in self.max_resulting_n_fevals_eff_per_config[problem_id]
+                    for max_resulting_n_fevals_eff in self.max_resulting_n_fevals_eff_per_config[problem_id]
                 ],
             },
             schema={
@@ -226,5 +229,4 @@ class CharacterizationResults:
             max_resulting_n_fevals_eff_per_config=dict(
                 zip(problem_ids, max_resulting_n_fevals_eff_per_config, strict=True)
             ),
-            solver_ids=solver_ids,
         )
