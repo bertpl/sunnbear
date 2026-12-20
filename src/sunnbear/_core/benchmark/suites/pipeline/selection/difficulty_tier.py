@@ -8,10 +8,11 @@ configs. Relative to `n_bisection_fevals`, the evaluation count that bisection s
 - C: from 1/2 to 1, comparable to bisection but still better;
 - D: from 1 up, worse than bisection.
 
-A has no lower bound and D has no upper bound, so every EDI falls in a tier, whatever the evaluation budget. D is not
-split at 2, as B and C each span a factor 2, because an EDI above twice `n_bisection_fevals` is rare, so a separate tier
-above 2 would hold few candidates: of the core solver configs, ITP spends at most about `n_bisection_fevals`
-evaluations, and Ridders at most about twice that.
+A's range starts at 0, below every EDI, and D's has no upper bound, so every EDI falls in a tier, whatever the
+evaluation budget `max_fevals`.
+
+B and C each span a factor 2, but D is not split at twice `n_bisection_fevals`, because an EDI above twice
+`n_bisection_fevals` is rare, so a separate tier for those EDIs would hold few candidates.
 """
 
 import math
