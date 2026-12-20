@@ -6,7 +6,7 @@ from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracke
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateValidationStateAccessor
 from sunnbear._core.utils.worker_pool import WorkerPool
 
-from .check1_bound_to_width_ratio import exceeds_max_bound_to_width_ratio
+from .check1_bound_to_width_ratio import exceeds_max_valid_interval_bound_to_width_ratio
 from .function_evaluating_checks_task import FunctionEvaluatingChecksTask
 
 if TYPE_CHECKING:
@@ -38,7 +38,7 @@ class CandidateValidationStage(PipelineStage[CandidateValidationStateAccessor]):
         results_by_problem_id: dict[ProblemId, CRange | str] = {
             problem_id: "bound_to_width_ratio"
             for problem_id, bounds in interval_bounds.items()
-            if exceeds_max_bound_to_width_ratio(bounds.a, bounds.b)
+            if exceeds_max_valid_interval_bound_to_width_ratio(bounds.a, bounds.b)
         }
 
         # --- the checks that evaluate f ---------

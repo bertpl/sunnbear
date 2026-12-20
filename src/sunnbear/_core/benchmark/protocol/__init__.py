@@ -3,8 +3,8 @@
 - `compute_xtol_range` and `max_fevals_for` derive a solve's tolerance range and evaluation budget
   from bisection's evaluation count, `n_bisection_fevals`, whose default in `run_benchmark` is
   `DEFAULT_N_BISECTION_FEVALS`; the budget is `MAX_FEVALS_FACTOR` times `n_bisection_fevals`;
-- `max_benchmarkable_bound_to_width_ratio_for` returns the largest bound-to-width ratio of an interval that
-  `compute_xtol_range` accepts;
+- `max_benchmarkable_bound_to_width_ratio_for` returns the largest bound-to-width ratio
+  ``max(abs(a), abs(b)) / (b - a)`` of an interval that `compute_xtol_range` accepts;
 - `MCSolveSettings` maps the tuples of a Monte Carlo tuple set onto the `xtol` and the ``c`` of a test problem's
   solves, with ``c`` within the test problem's `CRange`, and gives those solves their evaluation budget;
 - `compute_c_values_of_mc_tuples` returns a benchmark run's ``c`` for each tuple of the shipped tuple set, and

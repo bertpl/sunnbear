@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `max_benchmarkable_bound_to_width_ratio_for`, which returns the largest bound-to-width ratio of an interval that `compute_xtol_range` accepts
-- Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that the pipeline's validation accepts
+- Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that candidate validation accepts
 
 ### Changed
 

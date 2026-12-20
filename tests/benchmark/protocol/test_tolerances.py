@@ -137,14 +137,16 @@ def test_compute_xtol_range_rejects_an_interval_too_far_from_0_for_its_width(a, 
 def test_the_largest_benchmarkable_bound_to_width_ratio_halves_with_each_extra_evaluation(
     n_bisection_fevals, ratio_expected
 ):
-    """The largest benchmarkable ratio is `2^(53 - n_bisection_fevals) / 8`: 1024 at the default count."""
+    """The largest benchmarkable ratio is `2^(53 - n_bisection_fevals) / 8`, with 8 the value of
+    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`: 1024 at the default `n_bisection_fevals`."""
     # --- act / assert -----------------
     assert max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=n_bisection_fevals) == ratio_expected
 
 
 @pytest.mark.parametrize("n_bisection_fevals", [10, DEFAULT_N_BISECTION_FEVALS, 50])
 def test_compute_xtol_range_accepts_an_interval_exactly_up_to_the_largest_benchmarkable_ratio(n_bisection_fevals):
-    """`compute_xtol_range` accepts an interval of width 1 whose ratio equals the limit, and rejects the next one."""
+    """`compute_xtol_range` accepts an interval of width 1 whose bound-to-width ratio equals
+    `max_benchmarkable_bound_to_width_ratio_for`, and rejects one whose ratio is 1 larger."""
     # --- arrange ----------------------
     max_ratio = max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=n_bisection_fevals)
 

@@ -13,14 +13,15 @@ which that quotient is close to a power of 2, the change in width can shift the 
 `compute_xtol_range` keeps ``xtol`` away from those values by a margin that grows with the bound-to-width ratio, so a
 larger ratio narrows the benchmark's sampled range of ``xtol`` values; the check keeps that margin small.
 
-`MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` is stricter than `max_benchmarkable_bound_to_width_ratio_for` at the default
-`n_bisection_fevals`, the largest bound-to-width ratio that `compute_xtol_range` accepts for users' own functions.
+`MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` is stricter than the largest bound-to-width ratio that `compute_xtol_range`
+accepts for users' own functions, which `max_benchmarkable_bound_to_width_ratio_for` returns for the default
+`n_bisection_fevals`.
 """
 
 # A candidate whose bound-to-width ratio exceeds this limit is rejected by the bound-to-width ratio check.
 MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO = 100.0
 
 
-def exceeds_max_bound_to_width_ratio(a: float, b: float) -> bool:
+def exceeds_max_valid_interval_bound_to_width_ratio(a: float, b: float) -> bool:
     """Return whether the bound-to-width ratio of ``[a, b]`` exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`."""
     return max(abs(a), abs(b)) / (b - a) > MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO

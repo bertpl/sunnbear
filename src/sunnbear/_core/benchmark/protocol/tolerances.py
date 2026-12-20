@@ -102,7 +102,9 @@ def max_benchmarkable_bound_to_width_ratio_for(*, n_bisection_fevals: int) -> fl
     `compute_xtol_range` rejects an interval above this ratio: its smallest `xtol` in exact arithmetic,
     `(b - a) * 2^(1 - n_bisection_fevals)`, would be below
     `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND * FLOAT64_EPS * max(|a|, |b|)`. With `FLOAT64_EPS`
-    equal to `2^-52`, the ratio at which the 2 are equal is `2^(53 - n_bisection_fevals) / k`, with `k` that constant.
+    equal to `2^-52`, the smallest `xtol` in exact arithmetic equals that lower limit at the ratio
+    `2^(53 - n_bisection_fevals) / k`, with `k` the constant
+    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`.
 
     Raises:
         ValueError: If `n_bisection_fevals` is below 2 (bisection always evaluates both interval bounds).
