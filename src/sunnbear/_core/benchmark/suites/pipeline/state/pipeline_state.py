@@ -119,14 +119,14 @@ class PipelineState:
                 storage=self._storage, finished_stage_ids=self.finished_stage_ids, stop=stop
             )
 
-    def suite_detailed_results(self) -> dict[str, BenchmarkSuiteDetailedResults] | None:
+    def suite_detailed_results_per_series(self) -> dict[str, BenchmarkSuiteDetailedResults] | None:
         """Return the detailed results of the largest suite of each series, keyed by the series' `series_id`.
 
-        The detailed results are not part of the build details, because each series' results are files of their own.
+        The detailed results are not part of the build details, because each series' results have files of their own.
         Return ``None`` when the suite detailed results stage did not finish.
         """
         if PipelineStageId.SUITE_DETAILED_RESULTS in self._finished_stage_ids:
-            return dict(self._storage.suite_detailed_results or {})
+            return dict(self._storage.suite_detailed_results_per_series or {})
         else:
             return None
 

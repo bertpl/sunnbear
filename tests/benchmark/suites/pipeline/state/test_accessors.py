@@ -87,7 +87,7 @@ _OTHER_WRITES: dict[str, tuple[PipelineStageId, Callable[[PipelineStateAccessor,
             dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0))
         ),
     ),
-    "suite_detailed_results": (
+    "suite_detailed_results_per_series": (
         PipelineStageId.SUITE_DETAILED_RESULTS,
         lambda accessor, problem_ids: accessor.set_suite_detailed_results(
             {

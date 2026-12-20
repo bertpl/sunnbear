@@ -17,8 +17,9 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 def test_the_tasks_solves_are_those_of_characterization(isolated_formula_registry):
-    """At the fidelity LOW, the task solves each of 2 candidates 64 times per core solver config, and the solves give
-    characterization's incorrect solves and largest ``n_fevals_eff`` per config. The candidates are a simple root and
+    """At the fidelity LOW, the task solves each of 2 candidates characterization's number of times per core solver
+    config, and the solves' number of incorrect solves and largest ``n_fevals_eff`` per config equal
+    characterization's. The candidates are a simple root and
     (x - c - 1/3)^21, whose flat root makes every Illinois solve incorrect."""
     # --- arrange ----------------------
     define_formula_cls((99, 981), lambda x, c: x - c - 1 / 3, -1.0, 1.0)

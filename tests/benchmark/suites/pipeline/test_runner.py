@@ -59,7 +59,7 @@ def test_the_pipeline_runs_every_stage_on_the_candidates_of_the_given_formulas(t
     assert sorted(path.name for path in (tmp_path / "manifests").iterdir()) == [
         f"{stage_id}.json" for stage_id in stages_before_suite_selection
     ]
-    assert result.suite_detailed_results is None
+    assert result.suite_detailed_results_per_series is None
 
 
 @pytest.mark.parametrize("fidelity", list(PipelineFidelity), ids=lambda fidelity: fidelity.name)
@@ -76,7 +76,7 @@ def test_a_draft_selection_divides_every_series_hours_by_10(
     def record_stages(_workspace, stages, **_kwargs) -> PipelineRunResult:
         received_stages.extend(stages)
         return PipelineRunResult(
-            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results=None
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
         )
 
     monkeypatch.setattr(runner, "run_stages", record_stages)

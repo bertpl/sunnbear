@@ -79,8 +79,8 @@ class PipelineWorkspace:
     def write_suite_detailed_results_files(self, files_per_series_id: Mapping[str, Mapping[str, bytes]]) -> None:
         """Write the files of a run's suite detailed results, given per `series_id` as file names mapped to contents.
 
-        The files replace those of an earlier run, as in `write_build_details_files`: a run whose suite detailed results
-        stage did not finish passes no series, and leaves no files of an earlier run.
+        The files replace those of an earlier run, as in `write_build_details_files`, so an empty `files_per_series_id`
+        leaves no suite detailed results files.
         """
         detailed_results_dir = self.path / _DETAILED_RESULTS_DIR_NAME
         shutil.rmtree(detailed_results_dir, ignore_errors=True)

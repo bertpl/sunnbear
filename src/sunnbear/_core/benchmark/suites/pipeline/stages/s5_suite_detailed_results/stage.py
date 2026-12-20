@@ -1,5 +1,7 @@
 """`SuiteDetailedResultsStage` stores every solve of the core solver configs on the largest suite of each series."""
 
+import polars as pl
+
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
@@ -15,8 +17,10 @@ from .task import SuiteDetailedResultsTask
 class SuiteDetailedResultsStage(PipelineStage[SuiteDetailedResultsStateAccessor]):
     """`SuiteDetailedResultsStage` stores every solve of the core solver configs on the largest suite of each series.
 
-    The suites of a series are nested, so the solves on its largest suite are those on every suite of the series. The
-    stage solves each test problem once, also when it lies in the suites of 2 series, and stores per series a
+    The suites of a series are nested, so the solves on its largest suite include the solves on every other suite of the
+    series.
+
+    The stage solves each test problem once, also when it lies in the suites of 2 series, and stores per series a
     `BenchmarkSuiteDetailedResults` whose rows follow the order of the suite's test problems. The stage drops no
     candidate.
     """
@@ -39,7 +43,7 @@ class SuiteDetailedResultsStage(PipelineStage[SuiteDetailedResultsStateAccessor]
         worker_pool: WorkerPool,
         progress_tracker: PipelineProgressTracker,
     ) -> None:
-        """Solve the test problems of each series' largest suite in `SuiteDetailedResultsTask` tasks, and store them."""
+        """Solve each series' largest suite in `SuiteDetailedResultsTask` tasks, and store the solves."""
         # --- solve, in the worker pool ----------
         largest_suite_per_series = state_accessor.largest_suite_per_series()
         c_ranges = state_accessor.c_ranges()
@@ -57,8 +61,8 @@ class SuiteDetailedResultsStage(PipelineStage[SuiteDetailedResultsStateAccessor]
         # --- 1 table per series -----------------
         state_accessor.set_suite_detailed_results(
             {
-                series_id: BenchmarkSuiteDetailedResults.from_parts(
-                    results_by_problem_id[problem_id] for problem_id in suite.problem_ids
+                series_id: BenchmarkSuiteDetailedResults(
+                    pl.concat([results_by_problem_id[problem_id].solve_results for problem_id in suite.problem_ids])
                 )
                 for series_id, suite in largest_suite_per_series.items()
             }

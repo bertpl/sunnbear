@@ -18,8 +18,11 @@ class SuiteDetailedResultsTask:
     """A `SuiteDetailedResultsTask` returns the detailed results of the core solver configs' solves of each candidate.
 
     The solves run with the run settings of `CandidateCharacterizationTask`: the same core solver configs, bisection's
-    count `DEFAULT_N_BISECTION_FEVALS` and the seed `PIPELINE_ROOT_SEED`. At characterization's `solver_mc_size`, the
-    task's solves of a candidate are therefore characterization's solves of it.
+    count `DEFAULT_N_BISECTION_FEVALS` and the seed `PIPELINE_ROOT_SEED`. With `mc_size` equal to characterization's
+    `solver_mc_size`, the task therefore repeats exactly the solves that characterization ran on each candidate.
+
+    The pipeline sets no flop weights, so ``solver_flop_cost`` weighs the flop counts with counted-float's default
+    consensus flop weights.
 
     Attributes:
         candidates: The id and the c-range of each candidate; the task rebuilds each calibrated test problem from them.

@@ -88,7 +88,7 @@ def test_the_command_exits_normally_when_no_stage_stops_the_run(tmp_path, monkey
         runner,
         "run_pipeline",
         lambda **_kwargs: PipelineRunResult(
-            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results=None
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
         ),
     )
 
@@ -113,7 +113,7 @@ def test_the_command_passes_the_draft_selection_on(
     def record_run(**kwargs) -> PipelineRunResult:
         received_run_kwargs.update(kwargs)
         return PipelineRunResult(
-            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results=None
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
         )
 
     monkeypatch.setattr(runner, "run_pipeline", record_run)

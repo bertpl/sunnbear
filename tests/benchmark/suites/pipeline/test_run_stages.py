@@ -255,13 +255,13 @@ def test_a_run_whose_every_stage_finishes_writes_the_suite_detailed_results(tmp_
 
     # --- assert -----------------------
     assert result.build_details.finished_stage_ids == tuple(PipelineStageId)
-    assert result.suite_detailed_results is not None
+    assert result.suite_detailed_results_per_series is not None
     assert (
         {
             series_id: BenchmarkSuiteDetailedResults.from_files(files).problem_ids
             for series_id, files in PipelineWorkspace(tmp_path).read_suite_detailed_results_files().items()
         }
-        == {series_id: results.problem_ids for series_id, results in result.suite_detailed_results.items()}
+        == {series_id: results.problem_ids for series_id, results in result.suite_detailed_results_per_series.items()}
         == {
             "sb-a": frozenset(_PROBLEM_IDS[:1]),
             "sb-b": frozenset(_PROBLEM_IDS[1:]),

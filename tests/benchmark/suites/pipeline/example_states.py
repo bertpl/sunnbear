@@ -2,8 +2,8 @@
 
 `build_state_before` runs the state accessors of every stage before a given stage, writes example information through
 them, and returns the state, which then creates the given stage's accessor; `build_finished_state` does the same for
-every stage. `ExampleStage` writes the same example information as a stage of a run. `record_calls` records the
-information that a stage writes through 1 method of its accessor.
+every stage. `ExampleStage` writes the example information of `build_state_before` as a stage, so that a run of stages
+can write it. `record_calls` records the information that a stage writes through 1 method of its accessor.
 """
 
 from collections.abc import Mapping, Sequence
@@ -99,8 +99,8 @@ def example_characterization_results(
 
 
 def example_suite_detailed_results(problem_ids: Sequence[ProblemId]) -> BenchmarkSuiteDetailedResults:
-    """Return detailed results with 1 correct solve of bisection per test problem of `problem_ids`, at 40 evaluations
-    and no flop."""
+    """Return detailed results with 1 correct solve of bisection per test problem of `problem_ids`, at
+    `DEFAULT_N_BISECTION_FEVALS` evaluations and no flop."""
     rows = [
         {
             "problem_id": str(problem_id),
@@ -139,7 +139,9 @@ def build_state_before(
     state = PipelineState()
     for earlier_stage_id in list(PipelineStageId)[: list(PipelineStageId).index(stage_id)]:
         accessor = state.create_state_accessor(earlier_stage_id)
-        _write_example_stage_information(accessor, problem_ids, raw_feature_matrix, edis, c_range)
+        _write_example_stage_information(
+            accessor, problem_ids, raw_feature_matrix=raw_feature_matrix, edis=edis, c_range=c_range
+        )
         state.finish_stage(earlier_stage_id)
     return state
 
@@ -154,14 +156,18 @@ def build_finished_state(
     last_stage_id = list(PipelineStageId)[-1]
     state = build_state_before(last_stage_id, problem_ids, edis=edis)
     _write_example_stage_information(
-        state.create_state_accessor(last_stage_id), problem_ids, None, edis, _DEFAULT_C_RANGE
+        state.create_state_accessor(last_stage_id),
+        problem_ids,
+        raw_feature_matrix=None,
+        edis=edis,
+        c_range=_DEFAULT_C_RANGE,
     )
     state.finish_stage(last_stage_id)
     return state
 
 
 class ExampleStage(PipelineStage[PipelineStateAccessor]):
-    """An `ExampleStage` writes the example information of its stage that `build_state_before` describes.
+    """An `ExampleStage` writes, for its `stage_id`, the example information that `build_state_before` describes.
 
     It writes the information on the candidates `problem_ids`, with the defaults of `build_state_before`.
     """
@@ -179,7 +185,9 @@ class ExampleStage(PipelineStage[PipelineStateAccessor]):
         progress_tracker: PipelineProgressTracker,
     ) -> None:
         """Write the stage's example information through `state_accessor`."""
-        _write_example_stage_information(state_accessor, self.problem_ids, None, None, _DEFAULT_C_RANGE)
+        _write_example_stage_information(
+            state_accessor, self.problem_ids, raw_feature_matrix=None, edis=None, c_range=_DEFAULT_C_RANGE
+        )
 
 
 def record_calls(monkeypatch: pytest.MonkeyPatch, accessor_cls: type, method_name: str) -> list[tuple]:
@@ -205,6 +213,7 @@ def record_calls(monkeypatch: pytest.MonkeyPatch, accessor_cls: type, method_nam
 def _write_example_stage_information(
     accessor: PipelineStateAccessor,
     problem_ids: Sequence[ProblemId],
+    *,
     raw_feature_matrix: FeatureMatrix | None,
     edis: Mapping[ProblemId, float] | None,
     c_range: CRange,

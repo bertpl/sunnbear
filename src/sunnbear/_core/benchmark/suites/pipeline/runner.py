@@ -120,6 +120,7 @@ def run_stages(
     open.
 
     A stage that raises `PipelineStopError` stops the run: it writes no manifest, and the stages after it do not run.
+
     Whether a stage stops the run or not, the run then creates its build details and writes their files to `workspace`,
     and writes the files of the suite detailed results, if any; the files of each replace those of an earlier run.
 
@@ -161,12 +162,17 @@ def run_stages(
         progress_tracker.record_stage_finish(manifest)
     build_details = state.create_build_details(stop=stop)
     workspace.write_build_details_files(build_details.to_files())
-    suite_detailed_results = state.suite_detailed_results()
+    suite_detailed_results_per_series = state.suite_detailed_results_per_series()
     workspace.write_suite_detailed_results_files(
-        {series_id: results.to_files() for series_id, results in (suite_detailed_results or {}).items()}
+        {
+            series_id: detailed_results.to_files()
+            for series_id, detailed_results in (suite_detailed_results_per_series or {}).items()
+        }
     )
     return PipelineRunResult(
-        manifests=tuple(manifests), build_details=build_details, suite_detailed_results=suite_detailed_results
+        manifests=tuple(manifests),
+        build_details=build_details,
+        suite_detailed_results_per_series=suite_detailed_results_per_series,
     )
 
 
@@ -180,10 +186,10 @@ class PipelineRunResult:
     Attributes:
         manifests: The manifest of each stage that ran to its end, in run order.
         build_details: The run's `BenchmarkSuitesBuildDetails`, which hold the stage that stopped the run, if any.
-        suite_detailed_results: The `BenchmarkSuiteDetailedResults` of the largest suite of each series, keyed by the
-            series' `series_id`; ``None`` when the suite detailed results stage did not finish.
+        suite_detailed_results_per_series: The `BenchmarkSuiteDetailedResults` of the largest suite of each series,
+            keyed by the series' `series_id`; ``None`` when the suite detailed results stage did not finish.
     """
 
     manifests: tuple[PipelineStageManifest, ...]
     build_details: BenchmarkSuitesBuildDetails
-    suite_detailed_results: dict[str, BenchmarkSuiteDetailedResults] | None
+    suite_detailed_results_per_series: dict[str, BenchmarkSuiteDetailedResults] | None

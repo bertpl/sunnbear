@@ -43,8 +43,8 @@ class PipelineStateStorage:
         edi_bin_mapping: Suite selection's `EdiBinMapping`, which gives the EDI bins of the run's suites.
         suite_selection_details: Suite selection's `SuiteSelectionDetails` of each suite that it selects, keyed by the
             suite's name, in the order that `SuiteSelectionStateAccessor.set_suite_selection_details` states.
-        suite_detailed_results: The suite detailed results stage's `BenchmarkSuiteDetailedResults` of the largest suite
-            of each series, keyed by the series' `series_id`.
+        suite_detailed_results_per_series: The suite detailed results stage's `BenchmarkSuiteDetailedResults` of the
+            largest suite of each series, keyed by the series' `series_id`.
     """
 
     candidate_registry: CandidateRegistry = field(default_factory=CandidateRegistry)
@@ -54,7 +54,7 @@ class PipelineStateStorage:
     difficulty_tiers: dict[ProblemId, DifficultyTier] | None = None
     edi_bin_mapping: EdiBinMapping | None = None
     suite_selection_details: dict[str, SuiteSelectionDetails] | None = None
-    suite_detailed_results: dict[str, BenchmarkSuiteDetailedResults] | None = None
+    suite_detailed_results_per_series: dict[str, BenchmarkSuiteDetailedResults] | None = None
 
     def unwritten_structure_names(self, stage_id: PipelineStageId) -> list[str]:
         """Return the names of the structures of the stage `stage_id` that the stage has not written yet."""
@@ -68,7 +68,7 @@ class PipelineStateStorage:
                 "suite_selection_details": self.suite_selection_details is not None,
             },
             PipelineStageId.SUITE_DETAILED_RESULTS: {
-                "suite_detailed_results": self.suite_detailed_results is not None,
+                "suite_detailed_results_per_series": self.suite_detailed_results_per_series is not None,
             },
         }
         is_written_by_name = is_written_by_name_per_stage[stage_id]
@@ -80,9 +80,7 @@ class PipelineStateStorage:
     def to_files(self) -> dict[str, bytes]:
         """Return the storage's contents as files, each file name mapped to its content.
 
-        `BenchmarkSuitesBuildDetails.to_files` describes the files, which are all its files except ``run.json``. The
-        suite detailed results are not part of these files: each series' results are files of their own, those of
-        `BenchmarkSuiteDetailedResults.to_files`.
+        `BenchmarkSuitesBuildDetails.to_files` describes the files, which are all its files except ``run.json``.
         """
         tables = {"candidate_registry": self.candidate_registry.to_columns()}
         if self.interval_bounds is not None:

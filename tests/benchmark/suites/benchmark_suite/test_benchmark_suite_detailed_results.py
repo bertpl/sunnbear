@@ -78,19 +78,6 @@ def test_the_detailed_results_read_back_from_their_files():
     assert read_back.solve_results.equals(detailed_results.solve_results)
 
 
-def test_the_detailed_results_of_parts_hold_their_solves_in_order():
-    """The detailed results of 2 parts hold the solves of the first part, then those of the second."""
-    # --- arrange ----------------------
-    problem_ids = example_problem_ids(3)
-    parts = [example_suite_detailed_results(problem_ids[:1]), example_suite_detailed_results(problem_ids[1:])]
-
-    # --- act --------------------------
-    detailed_results = BenchmarkSuiteDetailedResults.from_parts(parts)
-
-    # --- assert -----------------------
-    assert detailed_results.solve_results["problem_id"].to_list() == list(map(str, problem_ids))
-
-
 def test_filtering_to_a_suite_keeps_the_solves_of_its_test_problems():
     """Filtered to a suite of 2 of its 3 test problems, the detailed results keep the solves of those 2, in the order
     of the rows."""

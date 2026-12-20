@@ -86,8 +86,8 @@ class PipelineFidelity(Enum):
     def suite_detailed_results_mc_size(self) -> MCTuplesSize:
         """Return the number of solves per core solver config and test problem of the suite detailed results stage.
 
-        It is characterization's `solver_mc_size`, so that the stage's solves of a test problem are characterization's
-        solves of it.
+        It equals characterization's `solver_mc_size`, so that the stage repeats exactly the solves that
+        characterization ran on each test problem.
         """
         return self.characterization_settings.solver_mc_size
 

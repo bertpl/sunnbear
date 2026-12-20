@@ -3,7 +3,7 @@
 `SOLVE_RESULTS_SCHEMA` defines the columns of its table of solves.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Self
 
@@ -17,12 +17,14 @@ from sunnbear._core.utils.parquet import parquet_file_content
 
 from .benchmark_suite import BenchmarkSuite
 
-# The table of solves stores only the columns that do not follow from others, under the names of `RESULTS_SCHEMA` and
-# `DERIVED_RESULTS_SCHEMA`:
+# The table of solves keeps the columns of `RESULTS_SCHEMA` under their names, except these:
 # - `u`, `v`, `xtol` and `c` follow from the sample's index, the shipped Monte Carlo tuples and the test problem's
-#   c-range; `mc_size`, `max_fevals` and `solver_version` are the same on every row, or on every row of 1 config;
-# - `wall_time_ns` is not reproducible, and `is_correct` holds what a statistic needs of `x_found` and `status`;
-# - `solver_flop_cost` is stored beside the raw flop counts, so that a reader needs no flop weights to read the cost.
+#   c-range;
+# - `mc_size`, `max_fevals` and `solver_version` are the same on every row, or on every row of 1 config;
+# - `wall_time_ns` is not reproducible;
+# - `x_found` and `status` are dropped because `is_correct` holds all that the statistics use of them.
+# The table adds `solver_flop_cost` of `DERIVED_RESULTS_SCHEMA` beside the raw flop counts, so that a reader needs no
+# flop weights to read the cost.
 SOLVE_RESULTS_SCHEMA: dict[str, pl.DataType] = {
     **{name: RESULTS_SCHEMA[name] for name in ("problem_id", "solver_id", "mc_sample_idx", "n_fevals", "is_correct")},
     **{
@@ -87,10 +89,7 @@ class BenchmarkSuiteDetailedResults:
     #  Files
     # --------------------------------------------------------------------------
     def to_files(self) -> dict[str, bytes]:
-        """Return the detailed results as files, each file name mapped to its content.
-
-        The only file is the Parquet table ``solve_results.parquet``, which holds `solve_results`.
-        """
+        """Return the detailed results as files, each file name mapped to its content."""
         return {_SOLVE_RESULTS_FILE_NAME: parquet_file_content(self.solve_results)}
 
     # --------------------------------------------------------------------------
@@ -101,15 +100,9 @@ class BenchmarkSuiteDetailedResults:
         """Return the detailed results of the solves of `results`, a table with the columns of `RESULTS_SCHEMA`.
 
         ``solver_flop_cost`` weighs the flop counts with counted-float's active flop weights, as `add_derived_results`
-        does; the benchmark suite pipeline sets no flop weights, so in its worker processes these are counted-float's
-        default consensus flop weights.
+        does.
         """
         return cls(add_derived_results(results).select(list(SOLVE_RESULTS_SCHEMA)))
-
-    @classmethod
-    def from_parts(cls, parts: Iterable["BenchmarkSuiteDetailedResults"]) -> Self:
-        """Return the detailed results that hold the solves of each of `parts`, in their order."""
-        return cls(pl.concat([part.solve_results for part in parts]))
 
     @classmethod
     def from_files(cls, files: Mapping[str, bytes]) -> Self:
@@ -117,6 +110,7 @@ class BenchmarkSuiteDetailedResults:
 
         Raises:
             KeyError: If `files` lacks the table of solves.
-            ValueError: If the table of solves lacks a column of `SOLVE_RESULTS_SCHEMA`, or has another one.
+            ValueError: If the table of solves does not have the columns of `SOLVE_RESULTS_SCHEMA`, with their types, in
+                that order.
         """
         return cls(pl.read_parquet(files[_SOLVE_RESULTS_FILE_NAME]))

@@ -319,7 +319,7 @@ def test_the_build_details_rebuilt_from_their_files_equal_the_original():
     for read_method in [
         field.name
         for field in dataclasses.fields(PipelineStateStorage)
-        if field.name not in ("candidate_registry", "characterization_results", "suite_detailed_results")
+        if field.name not in ("candidate_registry", "characterization_results", "suite_detailed_results_per_series")
     ]:
         assert getattr(read_back, read_method)() == getattr(build_details, read_method)()
     results, read_back_results = (details.characterization_results() for details in (build_details, read_back))
