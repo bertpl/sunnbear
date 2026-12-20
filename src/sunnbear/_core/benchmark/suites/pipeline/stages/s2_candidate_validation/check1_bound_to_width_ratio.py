@@ -14,8 +14,8 @@ which that quotient is close to a power of 2, the change in width can shift the 
 larger ratio narrows the benchmark's sampled range of ``xtol`` values; the check keeps that margin small.
 
 `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` is stricter than the largest bound-to-width ratio that `compute_xtol_range`
-accepts for users' own functions, which `max_benchmarkable_bound_to_width_ratio_for` returns for the default
-`n_bisection_fevals`.
+accepts for users' own functions at the default `n_bisection_fevals`; `max_benchmarkable_bound_to_width_ratio_for`
+returns that ratio.
 """
 
 # A candidate whose bound-to-width ratio exceeds this limit is rejected by the bound-to-width ratio check.

@@ -99,12 +99,12 @@ def compute_xtol_range(*, a: float, b: float, n_bisection_fevals: int) -> tuple[
 def max_benchmarkable_bound_to_width_ratio_for(*, n_bisection_fevals: int) -> float:
     """Return the largest bound-to-width ratio `max(|a|, |b|) / (b - a)` of an interval that can be benchmarked.
 
-    `compute_xtol_range` rejects an interval above this ratio: its smallest `xtol` in exact arithmetic,
+    `compute_xtol_range` rejects an interval above this ratio: the interval's smallest `xtol` in exact arithmetic,
     `(b - a) * 2^(1 - n_bisection_fevals)`, would be below
-    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND * FLOAT64_EPS * max(|a|, |b|)`. With `FLOAT64_EPS`
-    equal to `2^-52`, the smallest `xtol` in exact arithmetic equals that lower limit at the ratio
-    `2^(53 - n_bisection_fevals) / k`, with `k` the constant
-    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`.
+    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND * FLOAT64_EPS * max(|a|, |b|)`.
+
+    The ratio is `2^(53 - n_bisection_fevals) / MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`, so it
+    halves with each extra evaluation.
 
     Raises:
         ValueError: If `n_bisection_fevals` is below 2 (bisection always evaluates both interval bounds).

@@ -70,7 +70,7 @@ def test_the_xtol_range_lies_just_inside_its_exact_arithmetic_range_on_an_interv
     assert (xtol_min, xtol_max) == pytest.approx((0.25, 0.5), rel=1e-14)
 
 
-def test_the_margin_is_largest_and_below_one_half_at_the_largest_accepted_bound_to_width_ratio():
+def test_the_margin_is_largest_and_below_one_half_at_the_largest_benchmarkable_bound_to_width_ratio():
     """On [1023, 1024], whose ratio `max(|a|, |b|) / (b - a)` is the largest that the default `n_bisection_fevals`
     accepts, the margin in log2(xtol) is `XTOL_RANGE_MARGIN_SAFETY_FACTOR / (2*k*ln(2))`, with `k` the constant
     `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`, so the range is never empty."""
