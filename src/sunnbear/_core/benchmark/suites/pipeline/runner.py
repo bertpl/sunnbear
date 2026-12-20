@@ -122,7 +122,7 @@ def run_stages(
     A stage that raises `PipelineStopError` stops the run: it writes no manifest, and the stages after it do not run.
 
     Whether a stage stops the run or not, the run then creates its build details and writes their files to `workspace`,
-    and writes the files of the suite detailed results, if any; the files of each replace those of an earlier run.
+    and writes the files of the suite detailed results, if any; the files of both replace those of an earlier run.
 
     While the run goes on, a `PipelineProgressTracker` keeps the progress file of `workspace` up to date:
     `PipelineState.run_stage` reports each stage's start to it, and `run_stages` each stage's finish or stop. The

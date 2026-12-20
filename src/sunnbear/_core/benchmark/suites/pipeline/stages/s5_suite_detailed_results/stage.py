@@ -20,7 +20,8 @@ class SuiteDetailedResultsStage(PipelineStage[SuiteDetailedResultsStateAccessor]
     The suites of a series are nested, so the solves on its largest suite include the solves on every other suite of the
     series.
 
-    The stage solves each test problem once, also when it lies in the suites of 2 series, and stores per series a
+    The stage runs the solves of a test problem only once, also when the test problem lies in the suites of 2 series,
+    and stores per series a
     `BenchmarkSuiteDetailedResults` whose rows follow the order of the suite's test problems. The stage drops no
     candidate.
     """

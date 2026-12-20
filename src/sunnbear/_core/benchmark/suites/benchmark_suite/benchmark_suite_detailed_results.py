@@ -20,9 +20,9 @@ from .benchmark_suite import BenchmarkSuite
 # The table of solves keeps the columns of `RESULTS_SCHEMA` under their names, except these:
 # - `u`, `v`, `xtol` and `c` follow from the sample's index, the shipped Monte Carlo tuples and the test problem's
 #   c-range;
-# - `mc_size`, `max_fevals` and `solver_version` are the same on every row, or on every row of 1 config;
+# - `mc_size` and `max_fevals` are the same on every row, and `solver_version` is the same on every row of 1 config;
 # - `wall_time_ns` is not reproducible;
-# - `x_found` and `status` are dropped because `is_correct` holds all that the statistics use of them.
+# - `x_found` and `status` are dropped because the statistics use them only through `is_correct`.
 # The table adds `solver_flop_cost` of `DERIVED_RESULTS_SCHEMA` beside the raw flop counts, so that a reader needs no
 # flop weights to read the cost.
 SOLVE_RESULTS_SCHEMA: dict[str, pl.DataType] = {

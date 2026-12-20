@@ -100,7 +100,7 @@ def example_characterization_results(
 
 def example_suite_detailed_results(problem_ids: Sequence[ProblemId]) -> BenchmarkSuiteDetailedResults:
     """Return detailed results with 1 correct solve of bisection per test problem of `problem_ids`, at
-    `DEFAULT_N_BISECTION_FEVALS` evaluations and no flop."""
+    `DEFAULT_N_BISECTION_FEVALS` evaluations and all flop counts 0."""
     rows = [
         {
             "problem_id": str(problem_id),
@@ -167,7 +167,7 @@ def build_finished_state(
 
 
 class ExampleStage(PipelineStage[PipelineStateAccessor]):
-    """An `ExampleStage` writes, for its `stage_id`, the example information that `build_state_before` describes.
+    """An `ExampleStage` writes, for its `stage_id`, the example information of `build_state_before`.
 
     It writes the information on the candidates `problem_ids`, with the defaults of `build_state_before`.
     """

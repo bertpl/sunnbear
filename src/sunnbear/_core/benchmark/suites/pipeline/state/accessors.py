@@ -255,7 +255,10 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
 #  SuiteDetailedResultsStateAccessor
 # ==================================================================================================
 class SuiteDetailedResultsStateAccessor(PipelineStateAccessor):
-    """`SuiteDetailedResultsStateAccessor` gives each series' largest suite and its c-ranges, and takes the solves."""
+    """`SuiteDetailedResultsStateAccessor` gives each series' largest suite, and takes the solves on those suites.
+
+    It also gives the c-range of each candidate that no stage has dropped.
+    """
 
     stage_id = PipelineStageId.SUITE_DETAILED_RESULTS
 

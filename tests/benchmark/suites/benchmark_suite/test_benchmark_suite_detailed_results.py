@@ -32,7 +32,7 @@ def _benchmark_results() -> pl.DataFrame:
 
 def test_the_detailed_results_keep_the_stored_columns_of_the_results():
     """The detailed results of a benchmark run's results hold 1 row per solve, with the columns of
-    `SOLVE_RESULTS_SCHEMA`, whose values equal those of the results with `add_derived_results`' columns."""
+    `SOLVE_RESULTS_SCHEMA`, whose values equal those of the same columns of `add_derived_results(results)`."""
     # --- arrange ----------------------
     results = _benchmark_results()
 
@@ -56,8 +56,8 @@ def test_the_detailed_results_keep_the_stored_columns_of_the_results():
     ids=["missing_column", "other_type", "other_order", "extra_column"],
 )
 def test_the_detailed_results_refuse_other_columns(build_table):
-    """A table without a column of `SOLVE_RESULTS_SCHEMA`, with another type, in another order, or with another column
-    is refused."""
+    """A table that lacks a column of `SOLVE_RESULTS_SCHEMA`, gives a column another type, orders the columns
+    differently, or adds a column is refused."""
     # --- arrange ----------------------
     table = example_suite_detailed_results(example_problem_ids(2)).solve_results
 
