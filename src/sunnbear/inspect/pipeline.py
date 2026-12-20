@@ -10,6 +10,8 @@
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate, and `FeatureBlockScales` holds the scale of each `FeatureBlock`, the part
   of a feature vector that comes from 1 source;
+- `CharacterizationResults` also holds, per candidate, each core solver config's number of incorrect solves and
+  largest number of function evaluations, where an incorrect solve counts as its full budget;
 - `DiversityFeatureFactory` computes the features and names them;
 - `SOLVERS_GPQ_LEVELS` lists the quantile levels of the geometric pseudo-quantile (gpq) features;
 - `SNUFFLED_PROPERTIES` lists the root and function properties of the snuffled package that the features use;

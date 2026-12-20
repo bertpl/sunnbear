@@ -163,13 +163,14 @@ class CharacterizationStateAccessor(PipelineStateAccessor):
         The stage calls this after it has recorded its rejections.
 
         Raises:
-            ValueError: If the results were stored before, or their raw features, empirical difficulty indices (EDIs)
-                or incorrect solves do not cover exactly those candidates.
+            ValueError: If the results were stored before, or their raw features, empirical difficulty indices (EDIs),
+                incorrect solves or largest ``n_fevals_eff`` values do not cover exactly those candidates.
         """
         self._check_not_written(is_written=self._storage.characterization_results is not None)
         self._check_covers(results.raw_feature_matrix.problem_ids, self.remaining_problem_ids)
         self._check_covers(results.edis.keys(), self.remaining_problem_ids)
         self._check_covers(results.n_incorrect_solves_per_config.keys(), self.remaining_problem_ids)
+        self._check_covers(results.max_resulting_n_fevals_eff_per_config.keys(), self.remaining_problem_ids)
         self._storage.characterization_results = results
 
 

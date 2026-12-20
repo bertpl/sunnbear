@@ -67,7 +67,8 @@ def example_characterization_results(
 ) -> CharacterizationResults:
     """Return the results of a characterization that keeps every candidate of the matrix, at LOW fidelity.
 
-    The candidates have the EDIs `edis`, by default 10 each.
+    The candidates have the EDIs `edis`, by default 10 each; every config has no incorrect solve on them, and
+    `DEFAULT_N_BISECTION_FEVALS` as its largest ``n_fevals_eff``.
     """
     if edis is None:
         edis = dict.fromkeys(raw_feature_matrix.problem_ids, 10.0)
@@ -77,6 +78,9 @@ def example_characterization_results(
         edis=edis,
         n_incorrect_solves_per_config=dict.fromkeys(
             raw_feature_matrix.problem_ids, (0,) * len(DiversityFeatureFactory().solver_ids)
+        ),
+        max_resulting_n_fevals_eff_per_config=dict.fromkeys(
+            raw_feature_matrix.problem_ids, (DEFAULT_N_BISECTION_FEVALS,) * len(DiversityFeatureFactory().solver_ids)
         ),
     )
 

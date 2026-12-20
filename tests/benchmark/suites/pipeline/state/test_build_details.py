@@ -2,8 +2,8 @@
 
 - `PipelineState.create_build_details` refuses a finished stage that did not write its information;
 - the build details give only the information of the finished stages;
-- they count the drops and the incorrect solves, and give each config's geometric mean of function evaluations per
-  candidate;
+- they count the drops and the incorrect solves, and give each config's geometric mean and largest number of function
+  evaluations per candidate;
 - they list the rejections per formula, and give, per difficulty tier, each suite's number of test problems and of EDI
   bins without a candidate or without a test problem, and each suite's diversities and formula counts;
 - the build details that are read back from their own files equal the ones that wrote them;
@@ -11,8 +11,10 @@
 """
 
 import dataclasses
+import io
 
 import numpy as np
+import polars as pl
 import pytest
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
@@ -48,7 +50,7 @@ _PROBLEM_IDS = [*example_problem_ids(3, formula_index=1), *example_problem_ids(2
 @pytest.fixture(autouse=True)
 def _characterize_with_bisection_only(monkeypatch: pytest.MonkeyPatch) -> None:
     """Patch `DiversityFeatureFactory.solver_ids` to bisection alone, so that each candidate has 1 count of incorrect
-    solves."""
+    solves and 1 largest ``n_fevals_eff``."""
     monkeypatch.setattr(DiversityFeatureFactory, "solver_ids", property(lambda self: ("bisection",)))
 
 
@@ -72,6 +74,9 @@ def _finished_state() -> PipelineState:
             raw_feature_matrix=example_raw_feature_matrix(problem_ids),
             edis=dict.fromkeys(problem_ids, 10.0),
             n_incorrect_solves_per_config={problem_id: (idx,) for idx, problem_id in enumerate(problem_ids)},
+            max_resulting_n_fevals_eff_per_config={
+                problem_id: (40 + idx,) for idx, problem_id in enumerate(problem_ids)
+            },
         )
     )
     state.finish_stage(PipelineStageId.CHARACTERIZATION)
@@ -194,9 +199,9 @@ def test_the_build_details_count_each_configs_incorrect_solves():
     assert table.rows() == [("bisection", 192, 3, 3 / 192)]
 
 
-def test_the_build_details_give_each_configs_geomean_of_n_fevals_eff_per_candidate():
+def test_the_build_details_give_each_configs_geomean_and_largest_n_fevals_eff_per_candidate():
     """Over the candidates that characterization kept, the table gives 1 row per candidate and config, with the value
-    of that config's geomean feature."""
+    of that config's geomean feature and its largest ``n_fevals_eff``."""
     # --- arrange ----------------------
     build_details = _finished_state().create_build_details()
     results = build_details.characterization_results()
@@ -206,7 +211,7 @@ def test_the_build_details_give_each_configs_geomean_of_n_fevals_eff_per_candida
 
     # --- assert -----------------------
     assert table.rows() == [
-        (str(problem_id), "bisection", results.raw_feature_matrix.values[idx, 0])
+        (str(problem_id), "bisection", results.raw_feature_matrix.values[idx, 0], 40 + idx)
         for idx, problem_id in enumerate(results.raw_feature_matrix.problem_ids)
     ]
 
@@ -323,6 +328,8 @@ def test_the_build_details_rebuilt_from_their_files_equal_the_original():
     assert read_back_results.edis == results.edis
     assert read_back.edis() == build_details.edis() == dict(results.edis)
     assert read_back_results.n_incorrect_solves_per_config == results.n_incorrect_solves_per_config
+    assert read_back_results.max_resulting_n_fevals_eff_per_config == results.max_resulting_n_fevals_eff_per_config
+    assert read_back_results.solver_ids == results.solver_ids == ("bisection",)
 
 
 @pytest.mark.parametrize("n_finished_stages", [0, 2])
@@ -355,6 +362,23 @@ def test_the_build_details_refuse_files_written_with_other_solver_configs(monkey
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"computed with the solver configs \['bisection'\], not with \['illinois'\]"):
+        BenchmarkSuitesBuildDetails.from_files(files)
+
+
+def test_the_build_details_refuse_characterization_results_that_lack_a_column():
+    """Build details whose characterization results lack the column of a config's largest ``n_fevals_eff``, as an
+    older sunnbear wrote them, are refused with an error that names the missing column."""
+    # --- arrange ----------------------
+    files = (
+        build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(3)).create_build_details().to_files()
+    )
+    table = pl.read_parquet(files["characterization_results.parquet"]).drop("max_resulting_n_fevals_eff_bisection")
+    buffer = io.BytesIO()
+    table.write_parquet(buffer)
+    files["characterization_results.parquet"] = buffer.getvalue()
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=r"lack the columns \['max_resulting_n_fevals_eff_bisection'\]"):
         BenchmarkSuitesBuildDetails.from_files(files)
 
 

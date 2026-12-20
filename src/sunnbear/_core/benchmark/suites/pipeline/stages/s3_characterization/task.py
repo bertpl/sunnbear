@@ -4,8 +4,12 @@ For each candidate, the task first runs the solves of the core solver configs th
 then snuffled's analyses, in the same worker, so that the worker compiles the candidate's formula once for the solves
 and the analyses.
 
-Besides the raw features, the task computes the candidate's EDI and counts its incorrect solves for each core solver
-config.
+Besides the raw features, the task computes:
+
+- the candidate's EDI;
+- for each core solver config, the number of the config's incorrect solves;
+- for each core solver config, the largest ``n_fevals_eff`` of the config's solves, where ``n_fevals_eff`` is a solve's
+  number of function evaluations, with an incorrect solve counted as its full budget of function evaluations.
 """
 
 from dataclasses import dataclass
@@ -80,6 +84,7 @@ class CandidateCharacterizationTask:
             n_incorrect_solves_per_config = (
                 (~solve_results["is_correct"]).to_numpy().reshape(-1, len(solver_ids)).sum(axis=0)
             )
+            max_resulting_n_fevals_eff_per_config = n_fevals_eff.max(axis=0)
 
             # --- snuffled's analyses ------------
             problem = FormulaRegistry.candidate_from_id(problem_id).calibrated(c_range)
@@ -104,6 +109,9 @@ class CandidateCharacterizationTask:
                 ),
                 edi=compute_edi(n_fevals_eff),
                 n_incorrect_solves_per_config=tuple(int(count) for count in n_incorrect_solves_per_config),
+                max_resulting_n_fevals_eff_per_config=tuple(
+                    int(value) for value in max_resulting_n_fevals_eff_per_config
+                ),
             )
 
 
@@ -112,15 +120,19 @@ class CandidateCharacterizationTask:
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class CandidateCharacterizationResult:
-    """A `CandidateCharacterizationResult` holds 1 candidate's raw features, EDI and counts of incorrect solves.
+    """A `CandidateCharacterizationResult` holds what the characterization task computed for 1 candidate.
 
     Attributes:
         raw_features: The raw features, in the order of `DiversityFeatureFactory.feature_names`.
         edi: The candidate's empirical difficulty index (EDI).
         n_incorrect_solves_per_config: For each core solver config, in the order of
             `DiversityFeatureFactory.solver_ids`, the number of its solves without a correct answer.
+        max_resulting_n_fevals_eff_per_config: For each core solver config, in the same order, the largest
+            ``n_fevals_eff`` over its solves; ``n_fevals_eff`` counts an incorrect solve as its full budget of function
+            evaluations.
     """
 
     raw_features: np.ndarray
     edi: float
     n_incorrect_solves_per_config: tuple[int, ...]
+    max_resulting_n_fevals_eff_per_config: tuple[int, ...]
