@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 _PIPELINE_PACKAGE = "sunnbear._core.benchmark.suites.pipeline"
 # Suite selection stops the run of the first test, so these stages are the ones that run to their end.
-_FINISHED_STAGE_IDS = list(PipelineStageId)[:-1]
+_FINISHED_STAGE_IDS = list(PipelineStageId)[: list(PipelineStageId).index(PipelineStageId.SUITE_SELECTION)]
 
 
 def _run_pipeline_command(monkeypatch: pytest.MonkeyPatch, args: list[str]) -> None:
@@ -87,7 +87,9 @@ def test_the_command_exits_normally_when_no_stage_stops_the_run(tmp_path, monkey
     monkeypatch.setattr(
         runner,
         "run_pipeline",
-        lambda **_kwargs: PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details()),
+        lambda **_kwargs: PipelineRunResult(
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
+        ),
     )
 
     # --- act --------------------------
@@ -110,7 +112,9 @@ def test_the_command_passes_the_draft_selection_on(
 
     def record_run(**kwargs) -> PipelineRunResult:
         received_run_kwargs.update(kwargs)
-        return PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details())
+        return PipelineRunResult(
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
+        )
 
     monkeypatch.setattr(runner, "run_pipeline", record_run)
 

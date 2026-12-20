@@ -17,3 +17,4 @@ class PipelineStageId(StrEnum):
     CANDIDATE_VALIDATION = "s2_candidate_validation"
     CHARACTERIZATION = "s3_characterization"
     SUITE_SELECTION = "s4_suite_selection"
+    SUITE_DETAILED_RESULTS = "s5_suite_detailed_results"

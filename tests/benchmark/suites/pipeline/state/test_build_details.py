@@ -315,10 +315,11 @@ def test_the_build_details_rebuilt_from_their_files_equal_the_original():
     assert (read_back.finished_stage_ids, read_back.stop) == (build_details.finished_stage_ids, build_details.stop)
     assert read_back.problem_ids == build_details.problem_ids
     assert [read_back.drop_of(p) for p in _PROBLEM_IDS] == [build_details.drop_of(p) for p in _PROBLEM_IDS]
+    # The suite detailed results are not part of the build details, so they have no read method.
     for read_method in [
         field.name
         for field in dataclasses.fields(PipelineStateStorage)
-        if field.name not in ("candidate_registry", "characterization_results")
+        if field.name not in ("candidate_registry", "characterization_results", "suite_detailed_results_per_series")
     ]:
         assert getattr(read_back, read_method)() == getattr(build_details, read_method)()
     results, read_back_results = (details.characterization_results() for details in (build_details, read_back))

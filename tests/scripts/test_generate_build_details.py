@@ -31,7 +31,9 @@ def test_the_manifest_records_the_fidelity_and_the_draft_selection(
 
     def record_run(**kwargs) -> PipelineRunResult:
         received_run_kwargs.update(kwargs)
-        return PipelineRunResult(manifests=(), build_details=PipelineState().create_build_details())
+        return PipelineRunResult(
+            manifests=(), build_details=PipelineState().create_build_details(), suite_detailed_results_per_series=None
+        )
 
     def record_save(cls, declaration_cls, data, *, generated_by, **_kwargs) -> SimpleNamespace:
         received_generated_by.update(generated_by)

@@ -53,6 +53,7 @@ from .stages import (
     CandidateGenerationStage,
     CandidateValidationStage,
     CharacterizationStage,
+    SuiteDetailedResultsStage,
     SuiteSelectionStage,
 )
 from .state import (

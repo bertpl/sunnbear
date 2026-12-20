@@ -10,6 +10,7 @@ from typing import Any, Self
 
 import polars as pl
 
+from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, ProblemId
@@ -42,6 +43,8 @@ class PipelineStateStorage:
         edi_bin_mapping: Suite selection's `EdiBinMapping`, which gives the EDI bins of the run's suites.
         suite_selection_details: Suite selection's `SuiteSelectionDetails` of each suite that it selects, keyed by the
             suite's name, in the order that `SuiteSelectionStateAccessor.set_suite_selection_details` states.
+        suite_detailed_results_per_series: The suite detailed results stage's `BenchmarkSuiteDetailedResults` of the
+            largest suite of each series, keyed by the series' `series_id`.
     """
 
     candidate_registry: CandidateRegistry = field(default_factory=CandidateRegistry)
@@ -51,6 +54,7 @@ class PipelineStateStorage:
     difficulty_tiers: dict[ProblemId, DifficultyTier] | None = None
     edi_bin_mapping: EdiBinMapping | None = None
     suite_selection_details: dict[str, SuiteSelectionDetails] | None = None
+    suite_detailed_results_per_series: dict[str, BenchmarkSuiteDetailedResults] | None = None
 
     def unwritten_structure_names(self, stage_id: PipelineStageId) -> list[str]:
         """Return the names of the structures of the stage `stage_id` that the stage has not written yet."""
@@ -62,6 +66,9 @@ class PipelineStateStorage:
                 "difficulty_tiers": self.difficulty_tiers is not None,
                 "edi_bin_mapping": self.edi_bin_mapping is not None,
                 "suite_selection_details": self.suite_selection_details is not None,
+            },
+            PipelineStageId.SUITE_DETAILED_RESULTS: {
+                "suite_detailed_results_per_series": self.suite_detailed_results_per_series is not None,
             },
         }
         is_written_by_name = is_written_by_name_per_stage[stage_id]

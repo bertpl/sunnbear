@@ -24,6 +24,7 @@ from tests.benchmark.suites.pipeline.example_states import (
     example_characterization_results,
     example_problem_ids,
     example_raw_feature_matrix,
+    example_suite_detailed_results,
 )
 
 _PROBLEM_IDS = example_problem_ids(3)
@@ -84,6 +85,15 @@ _OTHER_WRITES: dict[str, tuple[PipelineStageId, Callable[[PipelineStateAccessor,
         PipelineStageId.CANDIDATE_GENERATION,
         lambda accessor, problem_ids: accessor.add_candidates(
             dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0))
+        ),
+    ),
+    "suite_detailed_results_per_series": (
+        PipelineStageId.SUITE_DETAILED_RESULTS,
+        lambda accessor, problem_ids: accessor.set_suite_detailed_results(
+            {
+                series_id: example_suite_detailed_results(suite.problem_ids)
+                for series_id, suite in accessor.largest_suite_per_series().items()
+            }
         ),
     ),
 }
@@ -186,3 +196,61 @@ def test_the_candidate_pool_needs_the_results_and_scales_of_characterization(bui
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=message):
         accessor.candidate_pool()
+
+
+def test_the_largest_suite_of_each_series_is_given():
+    """When suite selection selected 2 nested suites of the a-series and 1 of the b-series, the accessor of the suite
+    detailed results gives the larger a-series suite and the b-series suite."""
+    # --- arrange ----------------------
+    state = build_state_before(PipelineStageId.SUITE_SELECTION, _PROBLEM_IDS)
+    accessor = state.create_state_accessor(PipelineStageId.SUITE_SELECTION)
+    accessor.set_difficulty_tiers(dict.fromkeys(_PROBLEM_IDS, DifficultyTier.A))
+    accessor.set_edi_bin_mapping(EdiBinMapping(edi_lower_end=4.0, edi_upper_end=90.0, n_bisection_fevals=40))
+    accessor.set_suite_selection_details(
+        [
+            _selection_details("sb-a", "sb-2a", _PROBLEM_IDS[:2]),
+            _selection_details("sb-a", "sb-1a", _PROBLEM_IDS[:1]),
+            _selection_details("sb-b", "sb-1b", _PROBLEM_IDS[2:]),
+        ]
+    )
+    state.finish_stage(PipelineStageId.SUITE_SELECTION)
+
+    # --- act --------------------------
+    largest_suite_per_series = state.create_state_accessor(
+        PipelineStageId.SUITE_DETAILED_RESULTS
+    ).largest_suite_per_series()
+
+    # --- assert -----------------------
+    assert {series_id: suite.name for series_id, suite in largest_suite_per_series.items()} == {
+        "sb-a": "sb-2a",
+        "sb-b": "sb-1b",
+    }
+
+
+@pytest.mark.parametrize(
+    "build_problem_ids_per_series, message",
+    [
+        (lambda suites: {"sb-a": suites["sb-a"].problem_ids}, "takes detailed results of the series"),
+        (
+            lambda suites: {"sb-a": suites["sb-a"].problem_ids, "sb-b": suites["sb-b"].problem_ids[:1]},
+            "0 other candidates given, 1 missing",
+        ),
+    ],
+    ids=["missing_series", "missing_test_problem"],
+)
+def test_the_suite_detailed_results_cover_exactly_the_largest_suite_of_each_series(
+    build_problem_ids_per_series, message
+):
+    """Detailed results without the b-series, or without 1 test problem of its suite, are refused."""
+    # --- arrange ----------------------
+    accessor = _accessor(PipelineStageId.SUITE_DETAILED_RESULTS)
+    problem_ids_per_series = build_problem_ids_per_series(accessor.largest_suite_per_series())
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=message):
+        accessor.set_suite_detailed_results(
+            {
+                series_id: example_suite_detailed_results(problem_ids)
+                for series_id, problem_ids in problem_ids_per_series.items()
+            }
+        )

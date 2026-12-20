@@ -406,9 +406,12 @@ class BenchmarkSuitesBuildDetails:
           `DiversityFeatureFactory.feature_names`, the column ``edi`` with the stage's EDIs, and 2 columns per core
           solver config: ``n_incorrect_solves_<solver id>`` and ``max_resulting_n_fevals_eff_<solver id>``.
 
-        A structure that its stage has not written has no file. The files also hold what a stage that stopped the run
-        wrote before it stopped; the read methods of build details rebuilt from these files still return ``None`` for
-        that stage.
+        The suite detailed results stage writes no file here: `PipelineState.suite_detailed_results_per_series` gives
+        each series' `BenchmarkSuiteDetailedResults`, whose `to_files` returns that series' own files.
+
+        A structure that its stage has not written has no file. The files also hold what a stage that stopped
+        the run wrote before it stopped; the read methods of build details rebuilt from these files still return
+        ``None`` for that stage.
         """
         if self.stop is not None:
             stop = dataclasses.asdict(self.stop)

@@ -45,3 +45,10 @@ def test_each_fidelity_gives_hours_to_exactly_the_built_in_series():
     # --- act / assert -----------------
     for fidelity in PipelineFidelity:
         assert set(fidelity.selection_hours_per_series_id) == {series.series_id for series in BUILT_IN_SERIES}
+
+
+def test_the_suite_detailed_results_solve_as_often_as_characterization():
+    """Each fidelity's number of solves of the suite detailed results stage is characterization's number of solves."""
+    # --- act / assert -----------------
+    for fidelity in PipelineFidelity:
+        assert fidelity.suite_detailed_results_mc_size == fidelity.characterization_settings.solver_mc_size

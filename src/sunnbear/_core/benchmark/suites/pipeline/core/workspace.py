@@ -5,6 +5,8 @@ The workspace directory holds:
 - under ``manifests``, the `PipelineStageManifest` of each stage that ran, as a JSON file named after the stage's
   `PipelineStageId`;
 - under ``benchmark_suites_build_details``, the files of the run's build details;
+- under ``benchmark_suites_detailed_results``, 1 directory per series, named after its `series_id`, with the files of
+  the series' `BenchmarkSuiteDetailedResults`;
 - ``progress.json``, the run's latest `PipelineProgress`, rewritten while the run goes on.
 
 Every file is written under a temporary name and then renamed, so a file under its final name is always complete.
@@ -20,6 +22,7 @@ from .stage_manifest import PipelineStageManifest
 
 _MANIFESTS_DIR_NAME = "manifests"
 _BUILD_DETAILS_DIR_NAME = "benchmark_suites_build_details"
+_SUITE_DETAILED_RESULTS_DIR_NAME = "benchmark_suites_detailed_results"
 _PROGRESS_FILE_NAME = "progress.json"
 _MANIFEST_FILE_SUFFIX = ".json"
 _TEMPORARY_FILE_SUFFIX = ".tmp"
@@ -29,10 +32,7 @@ _TEMPORARY_FILE_SUFFIX = ".tmp"
 #  PipelineWorkspace
 # ==================================================================================================
 class PipelineWorkspace:
-    """`PipelineWorkspace` writes the workspace's manifests, progress file and build details.
-
-    `PipelineWorkspace` also reads back the progress file and the build details.
-    """
+    """`PipelineWorkspace` writes the files that the module docstring lists, and reads back all but the manifests."""
 
     def __init__(self, path: Path) -> None:
         """Create a workspace for the directory at `path`, which need not exist yet."""
@@ -72,6 +72,32 @@ class PipelineWorkspace:
         """Return the workspace's build details files, each file name mapped to its content."""
         build_details_dir = self.path / _BUILD_DETAILS_DIR_NAME
         return {file.name: file.read_bytes() for file in sorted(build_details_dir.iterdir())}
+
+    def write_suite_detailed_results_files(self, files_per_series_id: Mapping[str, Mapping[str, bytes]]) -> None:
+        """Write the files of a run's suite detailed results, given per `series_id` as file names mapped to contents.
+
+        The files replace those of an earlier run, as in `write_build_details_files`, so an empty `files_per_series_id`
+        leaves no suite detailed results files.
+        """
+        suite_detailed_results_dir = self.path / _SUITE_DETAILED_RESULTS_DIR_NAME
+        shutil.rmtree(suite_detailed_results_dir, ignore_errors=True)
+        for series_id, files in files_per_series_id.items():
+            for name, content in files.items():
+                self._write_atomically(suite_detailed_results_dir / series_id / name, content)
+
+    def read_suite_detailed_results_files(self) -> dict[str, dict[str, bytes]]:
+        """Return the workspace's suite detailed results files per `series_id`, each file name mapped to its content.
+
+        Return an empty mapping when the workspace holds no suite detailed results.
+        """
+        suite_detailed_results_dir = self.path / _SUITE_DETAILED_RESULTS_DIR_NAME
+        if suite_detailed_results_dir.is_dir():
+            return {
+                series_dir.name: {file.name: file.read_bytes() for file in sorted(series_dir.iterdir())}
+                for series_dir in sorted(suite_detailed_results_dir.iterdir())
+            }
+        else:
+            return {}
 
     # --------------------------------------------------------------------------
     #  Helpers
