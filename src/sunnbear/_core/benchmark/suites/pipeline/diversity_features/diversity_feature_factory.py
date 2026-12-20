@@ -42,17 +42,17 @@ class DiversityFeatureFactory:
     - `fit_sub_block_scales` computes the scale of each `FeatureSubBlock` over a set of candidates;
     - `build_scaled_matrix` builds the input matrix of max-div.
 
-    The scaled matrix has 1 group of columns per `FeatureSubBlock`, at the columns of `sub_block_slices`:
+    The scaled matrix has 1 group of columns per `FeatureSubBlock`, at the positions that `sub_block_slices` gives:
 
     - the solver features become the log of the EDI and the logs of their ratios to the EDI, so that the EDI, which
-      drives every evaluation count, does not dominate the differences between the solvers;
+      all of a candidate's evaluation counts rise and fall with, does not dominate the differences between the solvers;
     - the snuffled properties stay as they are;
-    - each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`, so that, over the
-      candidates that the scales were fitted on, the sub-blocks of a block add equal parts to that block's mean
-      pairwise L1 distance, and each block's mean pairwise L1 distance is 1.
+    - each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`. Over the
+      candidates that the scales were fitted on, each block then has a mean pairwise L1 distance of 1, and the
+      sub-blocks of a block add equal parts to it.
 
-    Within a sub-block, no feature is scaled on its own: the features of a sub-block all have the same unit, log ratios
-    of evaluation counts or property scores, so a difference of 1 means the same in each of its features.
+    Within a sub-block, no feature is scaled on its own: the features of a sub-block all have the same unit, either a
+    log ratio of evaluation counts or a property score, so a difference of 1 means the same in each of its features.
 
     The factory holds no state, so a worker task can carry it.
     """
@@ -98,7 +98,7 @@ class DiversityFeatureFactory:
 
     @property
     def sub_block_slices(self) -> Mapping[FeatureSubBlock, slice]:
-        """Return the columns of each `FeatureSubBlock` in the scaled matrix, which follow the order of the members."""
+        """Return the columns of each `FeatureSubBlock` in the scaled matrix, in the order of the enum's members."""
         n_columns_per_sub_block = {
             FeatureSubBlock.EDI: 1,
             FeatureSubBlock.GEOMEAN_RATIOS: len(self.solver_ids),
@@ -151,9 +151,9 @@ class DiversityFeatureFactory:
     def fit_sub_block_scales(self, raw_feature_matrix: FeatureMatrix) -> "FeatureSubBlockScales | None":
         """Return each sub-block's scale over the candidates of `raw_feature_matrix`; ``None`` if they are fewer than 2.
 
-        A sub-block's scale is its mean pairwise L1 distance, computed on the values of the scaled matrix's columns
-        before they are divided. A sub-block whose values are the same for all the candidates gets a scale of 0, which
-        `build_scaled_matrix` cannot divide by.
+        A sub-block's scale is its mean pairwise L1 distance, computed on the sub-block's columns of the scaled matrix
+        before those columns are divided by the sub-block's divisor. A sub-block whose values are the same for all the
+        candidates gets a scale of 0, which `build_scaled_matrix` cannot divide by.
         """
         if len(raw_feature_matrix.problem_ids) < 2:
             return None
@@ -192,8 +192,9 @@ class DiversityFeatureFactory:
     def _compute_sub_block_values_before_division(self, raw_values: np.ndarray) -> np.ndarray:
         """Return the values of the scaled matrix's columns before each sub-block is divided by its divisor.
 
-        The EDI's column is the log of the raw gpq at `EDI_GPQ_LEVEL`, which equals the EDI. The solver sub-blocks use
-        the natural log: another base would only multiply a sub-block's values by 1 factor, which its scale divides out.
+        The EDI's column is the log of the raw gpq at `EDI_GPQ_LEVEL`; that gpq equals the EDI. The solver sub-blocks
+        use the natural log: another base would only multiply a sub-block's values by a constant, which dividing by the
+        sub-block's scale cancels.
         """
         n_configs = len(self.solver_ids)
         gpq_values = raw_values[:, n_configs : n_configs + len(SOLVERS_GPQ_LEVELS)]

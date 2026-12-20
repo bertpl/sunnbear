@@ -28,7 +28,7 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
     The stage runs on every candidate that validation keeps, and stores, as `CharacterizationResults`, for the
     candidates that the stage keeps:
 
-    - their raw features; suite selection selects from these same candidates;
+    - their raw features;
     - their empirical difficulty index (EDI), computed from the same solves as the raw features;
     - their incorrect solves per core solver config;
     - their largest ``n_fevals_eff`` per core solver config, where ``n_fevals_eff`` is a solve's number of function

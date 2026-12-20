@@ -7,7 +7,7 @@ A candidate's raw feature vector has 1 block per `FeatureBlock`:
 - the snuffled block, from snuffled's analyses: the mean of each of `SNUFFLED_PROPERTIES` over the analyses.
 
 The scaled feature vector, which suite selection compares, splits each block into the sub-blocks of `FeatureSubBlock`,
-each divided by 1 divisor of its own; `DiversityFeatureFactory` defines their values.
+each divided by a divisor of its own; `DiversityFeatureFactory` computes the sub-blocks' values.
 """
 
 from enum import StrEnum
@@ -43,9 +43,11 @@ class FeatureSubBlock(StrEnum):
 
     The members are in the order of their columns in the scaled feature vector:
 
-    - `EDI`: the log of the EDI;
-    - `GEOMEAN_RATIOS`: per core solver config, the log of its geometric mean of `n_fevals_eff` divided by the EDI;
-    - `GPQ_RATIOS`: per level of `SOLVERS_GPQ_LEVELS` other than `EDI_GPQ_LEVEL`, the log of the gpq divided by the EDI;
+    - `EDI`: the log of the candidate's empirical difficulty index (EDI), the gpq at `EDI_GPQ_LEVEL`;
+    - `GEOMEAN_RATIOS`: per core solver config, the log of the ratio of its geometric mean of `n_fevals_eff` to the
+      EDI;
+    - `GPQ_RATIOS`: per level of `SOLVERS_GPQ_LEVELS` other than `EDI_GPQ_LEVEL`, the log of the ratio of the gpq to the
+      EDI;
     - `ROOT_PROPERTIES` and `FUNCTION_PROPERTIES`: snuffled's root and function properties, as they are.
     """
 

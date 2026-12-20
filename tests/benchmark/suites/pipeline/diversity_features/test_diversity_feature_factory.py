@@ -4,8 +4,8 @@
 - names its features;
 - computes a candidate's raw features in natural units;
 - takes the EDI's sub-block from the gpq at the EDI's level;
-- fits 1 scale per sub-block, on the log of the EDI, the logs of the geomeans' and gpqs' ratios to the EDI and the raw
-  properties;
+- fits 1 scale per sub-block: on the log of the EDI, on the logs of the geomeans' and gpqs' ratios to the EDI, and on
+  the raw properties;
 - builds the matrix with each sub-block divided by its scale times the number of sub-blocks of its block.
 """
 

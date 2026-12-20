@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that candidate validation accepts
 - Add `CharacterizationResults.max_resulting_n_fevals_eff_per_config` and the column `max_resulting_n_fevals_eff` of `n_fevals_table`: each core solver config's largest `n_fevals_eff` on each candidate
 - Add `CharacterizationResults.solver_ids`, which gives the order of the core solver configs in `n_incorrect_solves_per_config` and `max_resulting_n_fevals_eff_per_config`
-- Add `FeatureSubBlock`, which names the groups of diversity features that share 1 divisor in the scaled matrix, and `DiversityFeatureFactory.sub_block_slices`, which gives each group's columns there
+- Add `FeatureSubBlock`, which names the groups of diversity features that share 1 divisor in the scaled matrix, and `DiversityFeatureFactory.sub_block_slices`, which gives each group's columns in that matrix
 
 ### Changed
 
@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Limit the parameters of "Recursive wobble 2" so that its values span at most about 300 decades
 - Raise `MAX_FEVALS_FACTOR`, the evaluation budget of every solve in multiples of bisection's evaluation count, from 4 to 8
 - Remove the upper bound of the EDI range of `DifficultyTier.D`
-- Change the diversity features that suite selection compares: the solver features become log ratios to the EDI, which keeps a feature of its own, and the features are scaled per `FeatureSubBlock`
+- Change the diversity features that suite selection compares: the EDI stays a feature, the other solver features become log ratios to the EDI, and the features are scaled per `FeatureSubBlock`
 - Replace `FeatureBlockScales` with `FeatureSubBlockScales`, which holds 1 scale per `FeatureSubBlock`, and rename `DiversityFeatureFactory.fit_block_scales` and `CharacterizationResults.block_scales` to `fit_sub_block_scales` and `sub_block_scales`
 
 ### Deprecated
