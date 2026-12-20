@@ -1,8 +1,9 @@
-"""Run the benchmark suite pipeline over the shipped test problems, and save and publish its build details.
+"""Run the benchmark suite pipeline over the shipped test problems, and save and publish its artifacts.
 
-The artifact is `benchmark_suites_build_details`. The maintainer runs this script, through
+The artifacts are `benchmark_suites_build_details` and, per series of benchmark suites, the detailed results of its
+largest suite, `benchmark_suites_detailed_results_<series id>`. The maintainer runs this script, through
 ``make benchmark-suites-build-details``, when the release script reports that the shipped build details are stale, and
-then commits the artifact's manifest. The script:
+then commits the artifacts' manifests. The script:
 
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
@@ -18,7 +19,9 @@ then commits the artifact's manifest. The script:
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest from which `mc_tuples`
   artifact and how they were built, including the fidelity and whether the selection was a draft;
-- publishes the artifact's data release, unless ``--no-publish`` is given for a trial run.
+- saves each series' detailed results the same way, with the build details' content hash as their input artifact hash
+  and counted-float's version, whose flop weights give their `solver_flop_cost`;
+- publishes the artifacts' data releases, unless ``--no-publish`` is given for a trial run.
 
 Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical
 CPU:
@@ -36,6 +39,7 @@ from pathlib import Path
 from sunnbear._core.artifacts import ArtifactStore
 from sunnbear._core.benchmark.mc_tuples import MCTuplesDeclaration
 from sunnbear._core.benchmark.suites.pipeline import (
+    DETAILED_RESULTS_DECLARATION_PER_SERIES,
     BenchmarkSuitesBuildDetailsDeclaration,
     PipelineFidelity,
     run_pipeline,
@@ -50,7 +54,7 @@ from sunnbear._core.utils.stdout import use_line_buffered_stdout
 
 
 def main() -> None:
-    """Run the pipeline, then save and publish its build details as the `benchmark_suites_build_details` artifact."""
+    """Run the pipeline, then save and publish its build details and each series' detailed results as artifacts."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workspace", type=Path, required=True, help="directory for the outputs of the stages")
     parser.add_argument("--n-workers", type=int, help="number of worker processes (default: 1 per logical CPU)")
@@ -79,26 +83,42 @@ def main() -> None:
         print("Not saved: the run stopped.")
         raise SystemExit(1)
 
-    manifest = ArtifactStore.save(
+    generated_by = {
+        "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline",
+        "arguments": {
+            "fidelity": fidelity.name,
+            "use_draft_selection": args.use_draft_selection,
+            "n_workers": args.n_workers,
+        },
+    }
+    build_details_manifest = ArtifactStore.save(
         BenchmarkSuitesBuildDetailsDeclaration,
         result.build_details,
         built_with={package: importlib.metadata.version(package) for package in ("max-div", "snuffled")},
         input_artifact_hashes={MCTuplesDeclaration.name: ArtifactStore.load_manifest(MCTuplesDeclaration).content_hash},
-        generated_by={
-            "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline",
-            "arguments": {
-                "fidelity": fidelity.name,
-                "use_draft_selection": args.use_draft_selection,
-                "n_workers": args.n_workers,
-            },
-        },
+        generated_by=generated_by,
     )
-    print(f"Saved {manifest.short_identity}.")
+    print(f"Saved {build_details_manifest.short_identity}.")
+    for series_id, detailed_results in (result.suite_detailed_results_per_series or {}).items():
+        manifest = ArtifactStore.save(
+            DETAILED_RESULTS_DECLARATION_PER_SERIES[series_id],
+            detailed_results,
+            built_with={
+                package: importlib.metadata.version(package) for package in ("counted-float", "max-div", "snuffled")
+            },
+            input_artifact_hashes={BenchmarkSuitesBuildDetailsDeclaration.name: build_details_manifest.content_hash},
+            generated_by=generated_by,
+        )
+        print(f"Saved {manifest.short_identity}.")
     if args.is_publish_skipped:
         print("Not published (--no-publish).")
     else:
-        manifest = ArtifactStore.publish(BenchmarkSuitesBuildDetailsDeclaration)
-        print(f"Published {manifest.short_identity}; commit its manifest.")
+        for declaration_cls in (
+            BenchmarkSuitesBuildDetailsDeclaration,
+            *DETAILED_RESULTS_DECLARATION_PER_SERIES.values(),
+        ):
+            manifest = ArtifactStore.publish(declaration_cls)
+            print(f"Published {manifest.short_identity}; commit its manifest.")
 
 
 if __name__ == "__main__":

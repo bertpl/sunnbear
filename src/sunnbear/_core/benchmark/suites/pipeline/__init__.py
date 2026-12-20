@@ -12,6 +12,8 @@ information on the candidates that no stage before it dropped, and drops candida
 - `stages` holds the stages, 1 module or subpackage per stage, whose names sort in run order;
 - `BenchmarkSuitesBuildDetailsDeclaration` declares the build details of a run over the shipped test problems as a
   data artifact, which `load_benchmark_suites_build_details` loads as `BenchmarkSuitesBuildDetails`;
+- `DETAILED_RESULTS_DECLARATION_PER_SERIES` declares, per series, the detailed results of its largest suite as a data
+  artifact;
 - `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
   `PipelineFidelity` that sets how much work the stages do.
 
@@ -21,7 +23,11 @@ Every run recomputes every stage. Maintainers run the pipeline from the command 
 writes its outputs to the workspace directory given there, outside the package.
 """
 
-from .artifact import BenchmarkSuitesBuildDetailsDeclaration, load_benchmark_suites_build_details
+from .artifact import (
+    DETAILED_RESULTS_DECLARATION_PER_SERIES,
+    BenchmarkSuitesBuildDetailsDeclaration,
+    load_benchmark_suites_build_details,
+)
 from .core import (
     PipelineStage,
     PipelineStageId,
