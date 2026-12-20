@@ -125,9 +125,9 @@ class RecursiveWobble2(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 0.0}),
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 1.0}),  # p = 1 gives recursive wobble 1
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 400.0}),
-        # The values of f span about 310 decades, more than 300.
+        # The values of f span about 310 decades, more than `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
         FormulaTestCase.invalid(params={"n": 40.0, "q": 3.0, "p": 16.0}),
-        # The values of f span about 238 decades; the center is a root.
+        # Valid below the limit: the values of f span about 238 decades, and the center is a root.
         FormulaTestCase.value(params={"n": 31.0, "q": 2.95, "p": 16.0}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "q": 2.0, "p": 2.0}, expected=(-3.0, 3.0)),
     )
@@ -152,12 +152,12 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
         *RECURSIVE_WOBBLE_NOTES,
         r"$\param{p} = 1$ would give recursive wobble 1, so it is not a valid value.",
         r"The condition on $\param{p}$ keeps the values of $f$ within about 300 decades of each other, so that a "
-        r"solver that divides 1 value of $f$ by another, such as Ridders' method, does not overflow. Away from the "
-        r"roots, recursive wobble 1 is at most the width of the interval and at least about "
+        r"solver that divides 1 value of $f$ by another, such as Ridders' method, does not overflow.",
+        r"Away from the roots, recursive wobble 1 is at most the width of the interval and at least about "
         r"$\param{q}^{1-\param{n}}$, the size of the last step's wobble, and the power multiplies the decades between "
-        r"the 2 by $\param{p}$.",
-        r"Under that condition, $f$ underflows to 0 only next to each root, on a band far narrower than the solvers' "
-        r"tolerance, so $f$ needs no tiny linear term there.",
+        r"the largest and the smallest value of recursive wobble 1 by $\param{p}$.",
+        r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only next to each root, on a "
+        r"band far narrower than the solvers' tolerance, so $f$ needs no tiny linear term there.",
     )
     param_conditions = (
         *RECURSIVE_WOBBLE_PARAM_CONDITIONS,
