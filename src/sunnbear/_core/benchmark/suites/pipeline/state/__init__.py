@@ -20,6 +20,7 @@ from .accessors import (
     CandidateValidationStateAccessor,
     CharacterizationStateAccessor,
     PipelineStateAccessor,
+    SuiteDetailedResultsStateAccessor,
     SuiteSelectionStateAccessor,
 )
 from .build_details import BenchmarkSuitesBuildDetails

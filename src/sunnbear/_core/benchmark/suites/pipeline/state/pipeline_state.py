@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineProgressTracker,
     PipelineStage,
@@ -16,6 +17,7 @@ from .accessors import (
     CandidateValidationStateAccessor,
     CharacterizationStateAccessor,
     PipelineStateAccessor,
+    SuiteDetailedResultsStateAccessor,
     SuiteSelectionStateAccessor,
 )
 from .build_details import BenchmarkSuitesBuildDetails
@@ -29,6 +31,7 @@ _ACCESSOR_CLASSES: dict[PipelineStageId, type[PipelineStateAccessor]] = {
         CandidateValidationStateAccessor,
         CharacterizationStateAccessor,
         SuiteSelectionStateAccessor,
+        SuiteDetailedResultsStateAccessor,
     )
 }
 
@@ -115,6 +118,17 @@ class PipelineState:
             return BenchmarkSuitesBuildDetails(
                 storage=self._storage, finished_stage_ids=self.finished_stage_ids, stop=stop
             )
+
+    def suite_detailed_results(self) -> dict[str, BenchmarkSuiteDetailedResults] | None:
+        """Return the detailed results of the largest suite of each series, keyed by the series' `series_id`.
+
+        The detailed results are not part of the build details, because each series' results are files of their own.
+        Return ``None`` when the suite detailed results stage did not finish.
+        """
+        if PipelineStageId.SUITE_DETAILED_RESULTS in self._finished_stage_ids:
+            return dict(self._storage.suite_detailed_results or {})
+        else:
+            return None
 
     def run_stage(
         self, stage: PipelineStage[Any], *, worker_pool: WorkerPool, progress_tracker: PipelineProgressTracker

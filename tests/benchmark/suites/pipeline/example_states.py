@@ -2,17 +2,28 @@
 
 `build_state_before` runs the state accessors of every stage before a given stage, writes example information through
 them, and returns the state, which then creates the given stage's accessor; `build_finished_state` does the same for
-every stage. `record_calls` records the information that a stage writes through 1 method of its accessor.
+every stage. `ExampleStage` writes the same example information as a stage of a run. `record_calls` records the
+information that a stage writes through 1 method of its accessor.
 """
 
 from collections.abc import Mapping, Sequence
 
 import numpy as np
+import polars as pl
 import pytest
+from counted_float import FlopType
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_fevals_for
-from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES, SB_A_SERIES, SB_B_SERIES, BenchmarkSuite
-from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
+from sunnbear._core.benchmark.runner import solver_flop_count_column_name
+from sunnbear._core.benchmark.suites.benchmark_suite import (
+    PUB_SERIES,
+    SB_A_SERIES,
+    SB_B_SERIES,
+    SOLVE_RESULTS_SCHEMA,
+    BenchmarkSuite,
+    BenchmarkSuiteDetailedResults,
+)
+from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
     DiversityFeatureFactory,
@@ -29,8 +40,10 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     CharacterizationResults,
     IntervalBounds,
     PipelineState,
+    PipelineStateAccessor,
 )
 from sunnbear._core.problems.core import CRange, ProblemId
+from sunnbear._core.utils.worker_pool import WorkerPool
 
 _MAX_FEVALS = max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
 _DEFAULT_C_RANGE = CRange(c_min=-1.0, c_max=1.0)
@@ -85,6 +98,24 @@ def example_characterization_results(
     )
 
 
+def example_suite_detailed_results(problem_ids: Sequence[ProblemId]) -> BenchmarkSuiteDetailedResults:
+    """Return detailed results with 1 correct solve of bisection per test problem of `problem_ids`, at 40 evaluations
+    and no flop."""
+    rows = [
+        {
+            "problem_id": str(problem_id),
+            "solver_id": "bisection",
+            "mc_sample_idx": 0,
+            "n_fevals": DEFAULT_N_BISECTION_FEVALS,
+            "is_correct": True,
+            **{solver_flop_count_column_name(flop_type): 0 for flop_type in FlopType},
+            "solver_flop_cost": 0.0,
+        }
+        for problem_id in problem_ids
+    ]
+    return BenchmarkSuiteDetailedResults(pl.DataFrame(rows, schema=SOLVE_RESULTS_SCHEMA))
+
+
 def build_state_before(
     stage_id: PipelineStageId,
     problem_ids: Sequence[ProblemId],
@@ -102,11 +133,14 @@ def build_state_before(
       their block scales, the EDIs `edis` (by default 10 for each candidate), and no incorrect solve;
     - suite selection: each candidate's tier from its EDI, the `EdiBinMapping` that `EdiBinMapping.from_edis` builds
       from the EDIs, and 2 suites that no max-div run selected, without bins and a diversity score of 1:
-      `sb-<size>a` holds the first half of the candidates, rounded down, and `sb-<size>b` the others.
+      `sb-<size>a` holds the first half of the candidates, rounded down, and `sb-<size>b` the others;
+    - suite detailed results: the `example_suite_detailed_results` of each of those 2 suites.
     """
     state = PipelineState()
     for earlier_stage_id in list(PipelineStageId)[: list(PipelineStageId).index(stage_id)]:
-        _write_example_stage_information(state, earlier_stage_id, problem_ids, raw_feature_matrix, edis, c_range)
+        accessor = state.create_state_accessor(earlier_stage_id)
+        _write_example_stage_information(accessor, problem_ids, raw_feature_matrix, edis, c_range)
+        state.finish_stage(earlier_stage_id)
     return state
 
 
@@ -119,8 +153,33 @@ def build_finished_state(
     """
     last_stage_id = list(PipelineStageId)[-1]
     state = build_state_before(last_stage_id, problem_ids, edis=edis)
-    _write_example_stage_information(state, last_stage_id, problem_ids, None, edis, _DEFAULT_C_RANGE)
+    _write_example_stage_information(
+        state.create_state_accessor(last_stage_id), problem_ids, None, edis, _DEFAULT_C_RANGE
+    )
+    state.finish_stage(last_stage_id)
     return state
+
+
+class ExampleStage(PipelineStage[PipelineStateAccessor]):
+    """An `ExampleStage` writes the example information of its stage that `build_state_before` describes.
+
+    It writes the information on the candidates `problem_ids`, with the defaults of `build_state_before`.
+    """
+
+    def __init__(self, stage_id: PipelineStageId, problem_ids: Sequence[ProblemId]) -> None:
+        """Create the example stage of the stage `stage_id`, for the candidates `problem_ids`."""
+        self.stage_id = stage_id
+        self.problem_ids = problem_ids
+
+    def run(
+        self,
+        state_accessor: PipelineStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
+        """Write the stage's example information through `state_accessor`."""
+        _write_example_stage_information(state_accessor, self.problem_ids, None, None, _DEFAULT_C_RANGE)
 
 
 def record_calls(monkeypatch: pytest.MonkeyPatch, accessor_cls: type, method_name: str) -> list[tuple]:
@@ -144,22 +203,20 @@ def record_calls(monkeypatch: pytest.MonkeyPatch, accessor_cls: type, method_nam
 #  Helpers
 # ==================================================================================================
 def _write_example_stage_information(
-    state: PipelineState,
-    stage_id: PipelineStageId,
+    accessor: PipelineStateAccessor,
     problem_ids: Sequence[ProblemId],
     raw_feature_matrix: FeatureMatrix | None,
     edis: Mapping[ProblemId, float] | None,
     c_range: CRange,
 ) -> None:
-    """Write the example information of the stage `stage_id` through its accessor, then finish the stage.
+    """Write the example information of the accessor's stage through `accessor`.
 
     `raw_feature_matrix` and `edis` default as `build_state_before` describes.
     """
     if raw_feature_matrix is None:
         raw_feature_matrix = example_raw_feature_matrix(problem_ids)
     edis = edis if edis is not None else dict.fromkeys(problem_ids, 10.0)
-    accessor = state.create_state_accessor(stage_id)
-    match stage_id:
+    match accessor.stage_id:
         case PipelineStageId.CANDIDATE_GENERATION:
             accessor.add_candidates(dict.fromkeys(problem_ids, IntervalBounds(a=-1.0, b=1.0)))
         case PipelineStageId.CANDIDATE_VALIDATION:
@@ -196,7 +253,13 @@ def _write_example_stage_information(
                     )
                 ]
             )
-    state.finish_stage(stage_id)
+        case PipelineStageId.SUITE_DETAILED_RESULTS:
+            accessor.set_suite_detailed_results(
+                {
+                    series_id: example_suite_detailed_results(suite.problem_ids)
+                    for series_id, suite in accessor.largest_suite_per_series().items()
+                }
+            )
 
 
 # The mapping's ends, 4.3 and 83.0, lie beyond the EDIs of 5 and 80 that the line of tiers B and C reaches at x = 0

@@ -15,6 +15,7 @@ from collections.abc import Collection, Mapping, Sequence
 from typing import ClassVar
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
+from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite, BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
@@ -248,3 +249,47 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
         self._storage.suite_selection_details = {
             details.benchmark_suite.name: details for details in suite_selection_details
         }
+
+
+# ==================================================================================================
+#  SuiteDetailedResultsStateAccessor
+# ==================================================================================================
+class SuiteDetailedResultsStateAccessor(PipelineStateAccessor):
+    """`SuiteDetailedResultsStateAccessor` gives each series' largest suite, and takes the solves on those suites."""
+
+    stage_id = PipelineStageId.SUITE_DETAILED_RESULTS
+
+    def c_ranges(self) -> dict[ProblemId, CRange]:
+        """Return the c-range of each candidate that no stage has dropped."""
+        return self._restrict_to_remaining(self._storage.c_ranges or {})
+
+    def largest_suite_per_series(self) -> dict[str, BenchmarkSuite]:
+        """Return the largest suite of each series that suite selection selected suites of, keyed by its `series_id`.
+
+        The suites of a series are nested, so the largest suite holds the test problems of every suite of its series.
+        """
+        largest_suite_per_series: dict[str, BenchmarkSuite] = {}
+        for details in (self._storage.suite_selection_details or {}).values():
+            suite = details.benchmark_suite
+            largest_suite = largest_suite_per_series.get(suite.series_id)
+            if largest_suite is None or len(suite.problem_ids) > len(largest_suite.problem_ids):
+                largest_suite_per_series[suite.series_id] = suite
+        return largest_suite_per_series
+
+    def set_suite_detailed_results(self, suite_detailed_results: Mapping[str, BenchmarkSuiteDetailedResults]) -> None:
+        """Store the detailed results of the largest suite of each series, keyed by the series' `series_id`.
+
+        Raises:
+            ValueError: If the detailed results were stored before, are keyed by other series than those of
+                `largest_suite_per_series`, or the results of a series do not cover exactly its largest suite.
+        """
+        self._check_not_written(is_written=self._storage.suite_detailed_results is not None)
+        largest_suite_per_series = self.largest_suite_per_series()
+        if set(suite_detailed_results) != set(largest_suite_per_series):
+            raise ValueError(
+                f"{type(self).__name__} takes detailed results of the series {sorted(largest_suite_per_series)}; got "
+                f"those of {sorted(suite_detailed_results)}."
+            )
+        for series_id, results in suite_detailed_results.items():
+            self._check_covers(results.problem_ids, largest_suite_per_series[series_id].problem_ids)
+        self._storage.suite_detailed_results = dict(suite_detailed_results)

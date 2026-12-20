@@ -1,4 +1,5 @@
-"""`PipelineWorkspace` replaces an earlier run's build details files and progress file, and reads both back."""
+"""`PipelineWorkspace` replaces an earlier run's build details files, suite detailed results files and progress file,
+and reads them back."""
 
 import datetime
 
@@ -23,6 +24,25 @@ def test_the_build_details_files_replace_those_of_an_earlier_run_and_read_back(t
 
     # --- assert -----------------------
     assert workspace.read_build_details_files() == {"run.json": b"second\n"}
+
+
+def test_the_suite_detailed_results_files_replace_those_of_an_earlier_run_and_read_back(tmp_path):
+    """After a run with the files of 2 series, a run with 1 series leaves only that series' files, which the workspace
+    reads back; a run without series leaves none."""
+    # --- arrange ----------------------
+    workspace = PipelineWorkspace(tmp_path)
+    workspace.write_suite_detailed_results_files(
+        {"sb-a": {"solve_results.parquet": b"first a"}, "sb-b": {"solve_results.parquet": b"first b"}}
+    )
+
+    # --- act --------------------------
+    workspace.write_suite_detailed_results_files({"sb-a": {"solve_results.parquet": b"second a"}})
+    files_after_second_run = workspace.read_suite_detailed_results_files()
+    workspace.write_suite_detailed_results_files({})
+
+    # --- assert -----------------------
+    assert files_after_second_run == {"sb-a": {"solve_results.parquet": b"second a"}}
+    assert workspace.read_suite_detailed_results_files() == {}
 
 
 def test_the_progress_file_holds_the_latest_progress_and_reads_back(tmp_path):

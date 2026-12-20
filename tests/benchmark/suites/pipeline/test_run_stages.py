@@ -7,13 +7,15 @@
 - a stage that raises `PipelineStopError` ends the run, which returns the stop with the earlier stages' manifests;
 - the progress file records each finished stage and the stage that stopped the run, and each finished stage's
   manifest reaches `on_stage_finished` before the next stage starts;
-- a stage that runs tasks in the worker pool gives the same information with 1 or 2 workers.
+- a stage that runs tasks in the worker pool gives the same information with 1 or 2 workers;
+- a run whose every stage finishes writes the suite detailed results of each series into the workspace.
 """
 
 from dataclasses import dataclass
 
 import pytest
 
+from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import (
     PipelineProgressTracker,
     PipelineStage,
@@ -33,7 +35,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
 )
 from sunnbear._core.problems.core import CRange
 from sunnbear._core.utils.worker_pool import WorkerPool
-from tests.benchmark.suites.pipeline.example_states import example_problem_ids
+from tests.benchmark.suites.pipeline.example_states import ExampleStage, example_problem_ids
 
 # A pool with 1 worker runs its tasks in this process and needs no with block.
 _IN_PROCESS_WORKER_POOL = WorkerPool(n_workers=1)
@@ -239,3 +241,29 @@ def test_a_stage_that_runs_tasks_in_the_worker_pool_gives_the_same_information_w
     c_ranges = [result.build_details.c_ranges() for result in results]
     assert c_ranges[0] == c_ranges[1]
     assert (in_process_result.manifests[-1].n_workers, worker_processes_result.manifests[-1].n_workers) == (1, 2)
+
+
+def test_a_run_whose_every_stage_finishes_writes_the_suite_detailed_results(tmp_path):
+    """When every stage writes its example information, the run's result holds the detailed results of the a-series
+    and the b-series, and the workspace holds their files, besides the build details."""
+    # --- act --------------------------
+    result = run_stages(
+        PipelineWorkspace(tmp_path),
+        [ExampleStage(stage_id, _PROBLEM_IDS) for stage_id in PipelineStageId],
+        worker_pool=_IN_PROCESS_WORKER_POOL,
+    )
+
+    # --- assert -----------------------
+    assert result.build_details.finished_stage_ids == tuple(PipelineStageId)
+    assert result.suite_detailed_results is not None
+    assert (
+        {
+            series_id: BenchmarkSuiteDetailedResults.from_files(files).problem_ids
+            for series_id, files in PipelineWorkspace(tmp_path).read_suite_detailed_results_files().items()
+        }
+        == {series_id: results.problem_ids for series_id, results in result.suite_detailed_results.items()}
+        == {
+            "sb-a": frozenset(_PROBLEM_IDS[:1]),
+            "sb-b": frozenset(_PROBLEM_IDS[1:]),
+        }
+    )

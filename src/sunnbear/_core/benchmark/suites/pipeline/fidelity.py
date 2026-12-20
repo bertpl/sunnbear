@@ -83,6 +83,15 @@ class PipelineFidelity(Enum):
         self.selection_hours_per_series_id = selection_hours_per_series_id
 
     @property
+    def suite_detailed_results_mc_size(self) -> MCTuplesSize:
+        """Return the number of solves per core solver config and test problem of the suite detailed results stage.
+
+        It is characterization's `solver_mc_size`, so that the stage's solves of a test problem are characterization's
+        solves of it.
+        """
+        return self.characterization_settings.solver_mc_size
+
+    @property
     def draft_selection_hours_per_series_id(self) -> Mapping[str, float]:
         """Return each series' hours of suite selection for a run with a draft selection.
 

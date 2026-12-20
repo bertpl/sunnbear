@@ -29,7 +29,10 @@ def test_the_state_creates_each_stages_accessor_in_run_order():
     # --- assert -----------------------
     assert type(first_accessor) is CandidateGenerationStateAccessor
     assert type(last_accessor) is SuiteSelectionStateAccessor
-    assert state.finished_stage_ids == tuple(PipelineStageId)[:-1]
+    assert (
+        state.finished_stage_ids
+        == tuple(PipelineStageId)[: list(PipelineStageId).index(PipelineStageId.SUITE_SELECTION)]
+    )
 
 
 def test_the_state_has_an_accessor_class_for_each_stage():

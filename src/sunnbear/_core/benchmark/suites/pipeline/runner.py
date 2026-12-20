@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteDetailedResults
 from sunnbear._core.problems.core import Formula
 from sunnbear._core.utils.module_imports import worker_pool_for_modules
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -26,7 +27,13 @@ from .core import (
 )
 from .diversity_features import DiversityFeatureFactory
 from .fidelity import PipelineFidelity
-from .stages import CandidateGenerationStage, CandidateValidationStage, CharacterizationStage, SuiteSelectionStage
+from .stages import (
+    CandidateGenerationStage,
+    CandidateValidationStage,
+    CharacterizationStage,
+    SuiteDetailedResultsStage,
+    SuiteSelectionStage,
+)
 from .state import BenchmarkSuitesBuildDetails, PipelineState
 
 
@@ -48,7 +55,8 @@ def run_pipeline(
     workers start only when a stage first runs tasks in it.
 
     Args:
-        workspace_dir: The directory for the manifests of the stages and the build details of the run.
+        workspace_dir: The directory for the manifests of the stages, and the build details and suite detailed results
+            of the run.
         formulas: The formulas whose candidates the pipeline builds.
         n_workers: The number of worker processes; ``None`` for 1 per logical CPU. Each worker imports the modules that
             define `formulas` and `DiversityFeatureFactory.solver_configs`, so with more than 1 worker, no formula may
@@ -78,6 +86,7 @@ def run_pipeline(
         CandidateValidationStage(),
         CharacterizationStage(fidelity.characterization_settings),
         SuiteSelectionStage(selection_hours_per_series_id=selection_hours_per_series_id),
+        SuiteDetailedResultsStage(fidelity.suite_detailed_results_mc_size),
     ]
     module_names = {type(formula).__module__ for formula in formulas} | {
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs
@@ -98,7 +107,10 @@ def run_stages(
     worker_pool: WorkerPool,
     on_stage_finished: Callable[[PipelineStageManifest], None] | None = None,
 ) -> "PipelineRunResult":
-    """Run `stages` in order on 1 new `PipelineState`; write each stage's manifest and the build details to `workspace`.
+    """Run `stages` in order on 1 new `PipelineState`; write each stage's manifest and the run's outcome to `workspace`.
+
+    The run's outcome is its build details and, when the suite detailed results stage finishes, each series' suite
+    detailed results.
 
     Each stage runs on the state accessor that the state creates for it, so `stages` must follow the run order of
     `PipelineStageId`, starting at its first member; the list may stop before its last member.
@@ -108,7 +120,8 @@ def run_stages(
     open.
 
     A stage that raises `PipelineStopError` stops the run: it writes no manifest, and the stages after it do not run.
-    Whether a stage stops the run or not, the run then creates its build details and writes their files to `workspace`.
+    Whether a stage stops the run or not, the run then creates its build details and writes their files to `workspace`,
+    and writes the files of the suite detailed results, if any; the files of each replace those of an earlier run.
 
     While the run goes on, a `PipelineProgressTracker` keeps the progress file of `workspace` up to date:
     `PipelineState.run_stage` reports each stage's start to it, and `run_stages` each stage's finish or stop. The
@@ -148,7 +161,13 @@ def run_stages(
         progress_tracker.record_stage_finish(manifest)
     build_details = state.create_build_details(stop=stop)
     workspace.write_build_details_files(build_details.to_files())
-    return PipelineRunResult(manifests=tuple(manifests), build_details=build_details)
+    suite_detailed_results = state.suite_detailed_results()
+    workspace.write_suite_detailed_results_files(
+        {series_id: results.to_files() for series_id, results in (suite_detailed_results or {}).items()}
+    )
+    return PipelineRunResult(
+        manifests=tuple(manifests), build_details=build_details, suite_detailed_results=suite_detailed_results
+    )
 
 
 # ==================================================================================================
@@ -156,12 +175,15 @@ def run_stages(
 # ==================================================================================================
 @dataclass(frozen=True)
 class PipelineRunResult:
-    """A `PipelineRunResult` holds the manifests of a run's stages, and the run's build details.
+    """A `PipelineRunResult` holds the manifests of a run's stages, the run's build details and suite detailed results.
 
     Attributes:
         manifests: The manifest of each stage that ran to its end, in run order.
         build_details: The run's `BenchmarkSuitesBuildDetails`, which hold the stage that stopped the run, if any.
+        suite_detailed_results: The `BenchmarkSuiteDetailedResults` of the largest suite of each series, keyed by the
+            series' `series_id`; ``None`` when the suite detailed results stage did not finish.
     """
 
     manifests: tuple[PipelineStageManifest, ...]
     build_details: BenchmarkSuitesBuildDetails
+    suite_detailed_results: dict[str, BenchmarkSuiteDetailedResults] | None
