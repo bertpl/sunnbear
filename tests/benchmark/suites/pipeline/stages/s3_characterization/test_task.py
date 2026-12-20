@@ -23,8 +23,9 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_formula_registry, monkeypatch):
-    """A candidate with a simple root gets its raw features and EDI, with the evaluation counts in [2, 160], and no
-    incorrect solve; f that is NaN around its root fails the solves; f that is exactly 0 around its root passes the
+    """A candidate with a simple root gets its raw features and EDI, with the evaluation counts in [2, 160], no
+    incorrect solve, and for each config a largest ``n_fevals_eff`` between its geomean and the budget of 160; f that
+    is NaN around its root fails the solves; f that is exactly 0 around its root passes the
     solves and is rejected for its zero width; the task solves with the 2 configs that the patched
     `DiversityFeatureFactory.solver_ids` gives."""
     # --- arrange ----------------------
@@ -59,6 +60,10 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
     )
     assert characterization.edi == characterization.raw_features[2 + 4]
     assert characterization.n_incorrect_solves_per_config == (0, 0)
+    for geomean, max_resulting_n_fevals_eff in zip(
+        characterization.raw_features[:2], characterization.max_resulting_n_fevals_eff_per_config, strict=True
+    ):
+        assert geomean <= max_resulting_n_fevals_eff < 160
     assert reason_of_nan == "function_error"
     assert reason_of_zeros == "snuffled_max_zero_width_too_large"
 

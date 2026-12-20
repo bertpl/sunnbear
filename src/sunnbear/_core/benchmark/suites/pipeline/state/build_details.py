@@ -248,7 +248,7 @@ class BenchmarkSuitesBuildDetails:
             return results.incorrect_solves_table()
 
     def n_fevals_table(self) -> pl.DataFrame | None:
-        """Return each core solver config's geometric mean of ``n_fevals_eff`` per candidate that characterization kept.
+        """Return each core solver config's geometric mean and largest ``n_fevals_eff`` per kept candidate.
 
         The columns are those of `CharacterizationResults.n_fevals_table`. Return ``None`` when characterization did not
         finish.
@@ -403,8 +403,8 @@ class BenchmarkSuitesBuildDetails:
           ``problem_id``. The table ``candidate_registry`` holds every candidate, with the stage and reason of its drop
           and whether the drop is a rejection, which are null for a candidate that no stage dropped;
         - characterization's results are the Parquet table ``characterization_results``, with 1 column per name of
-          `DiversityFeatureFactory.feature_names`, the column ``edi`` with the stage's EDIs, and 1 column
-          ``n_incorrect_solves_<solver id>`` per core solver config.
+          `DiversityFeatureFactory.feature_names`, the column ``edi`` with the stage's EDIs, and 2 columns per core
+          solver config: ``n_incorrect_solves_<solver id>`` and ``max_resulting_n_fevals_eff_<solver id>``.
 
         A structure that its stage has not written has no file. The files also hold what a stage that stopped the run
         wrote before it stopped; the read methods of build details rebuilt from these files still return ``None`` for
@@ -465,7 +465,7 @@ class BenchmarkSuitesBuildDetails:
         """Rebuild the build details from the output of `to_files`.
 
         Raises:
-            ValueError: If the characterization results record core solver configs other than
+            ValueError: If the characterization results lack a column, or record core solver configs other than
                 `DiversityFeatureFactory.solver_ids`, or the files hold a stage id or a `DifficultyTier` value that
                 this sunnbear does not define.
             KeyError: If `files` lacks a file or a field of the `to_files` output.

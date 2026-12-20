@@ -13,6 +13,7 @@ import math
 import numpy as np
 import pytest
 
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_fevals_for
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     EDI_GPQ_LEVEL,
@@ -98,9 +99,12 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
     assert (drop.stage_id, drop.reason, drop.is_rejection) == (stage.stage_id, "function_error", True)
 
 
-def test_the_stage_stores_each_configs_incorrect_solves_per_candidate(isolated_formula_registry, monkeypatch):
+def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff_per_candidate(
+    isolated_formula_registry, monkeypatch
+):
     """The test runs 2 candidates: a simple root, and (x - c - 1/3)^21, whose flat root makes every Illinois solve
-    incorrect and every other core config's solve correct; the 2 candidates have scales."""
+    incorrect and every other core config's solve correct; the 2 candidates have scales. A config's largest
+    ``n_fevals_eff`` on a candidate is the full budget exactly when the config has an incorrect solve on it."""
     # --- arrange ----------------------
     define_formula_cls((99, 973), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 974), lambda x, c: (x - c - 1 / 3) ** 21, -1.0, 1.0)
@@ -118,6 +122,14 @@ def test_the_stage_stores_each_configs_incorrect_solves_per_candidate(isolated_f
         ),
     }
     assert all(scale > 0.0 for scale in results.block_scales.scale_per_block.values())
+    assert results.solver_ids == DiversityFeatureFactory().solver_ids
+    max_fevals = max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
+    for problem_id, n_incorrect_solves_per_config in results.n_incorrect_solves_per_config.items():
+        for n_incorrect_solves, max_resulting_n_fevals_eff in zip(
+            n_incorrect_solves_per_config, results.max_resulting_n_fevals_eff_per_config[problem_id], strict=True
+        ):
+            assert (max_resulting_n_fevals_eff == max_fevals) == (n_incorrect_solves > 0)
+            assert 2 <= max_resulting_n_fevals_eff <= max_fevals
 
 
 @pytest.mark.only_with_numba_jit

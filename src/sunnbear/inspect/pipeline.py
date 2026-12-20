@@ -7,7 +7,8 @@
 - `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` is the largest bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of
   an interval that candidate validation accepts;
 - characterization gives each candidate a feature vector and an empirical difficulty index (EDI), held in
-  `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
+  `CharacterizationResults` with the `CharacterizationSettings` that produced them, and with each core solver config's
+  number of incorrect solves and largest number of function evaluations on the candidate; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate, and `FeatureBlockScales` holds the scale of each `FeatureBlock`, the part
   of a feature vector that comes from 1 source;
 - `DiversityFeatureFactory` computes the features and names them;
