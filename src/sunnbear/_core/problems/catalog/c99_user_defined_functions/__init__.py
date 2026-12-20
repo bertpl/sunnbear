@@ -1,6 +1,6 @@
-"""This package holds the top-level category for user formulas, empty in sunnbear itself.
+"""This package holds the top-level category under which a user registers formulas in their own code.
 
-Users register their own categories and formulas under it, e.g. a category numbered
+A user's own categories go under this top-level category too, e.g. a category numbered
 ``(USER_DEFINED_FORMULA_CATEGORY_NUMBER, 1)``.
 """
 
@@ -8,8 +8,11 @@ from sunnbear._core.problems.core import USER_DEFINED_FORMULA_CATEGORY_NUMBER, F
 
 
 class UserDefinedFunctions(FormulaCategory):
-    """`UserDefinedFunctions` is the top-level category of formulas defined outside sunnbear."""
+    """`UserDefinedFunctions` is the top-level category under which a user registers formulas in their own code."""
 
     number = (USER_DEFINED_FORMULA_CATEGORY_NUMBER,)
     name = "User-defined functions"
-    description = "The category is reserved for test problems that users define; sunnbear itself ships none."
+    description = (
+        "Formulas that a user registers in their own code, for their own benchmarks. They never become part of "
+        "sunnbear's catalog or of its benchmark suites, and sunnbear ships none."
+    )

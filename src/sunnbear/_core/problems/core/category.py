@@ -1,9 +1,11 @@
 """`FormulaCategory` is the base class of a formula category.
 
 A category is an inner node of the formula taxonomy (see `taxonomy`). It holds either
-subcategories or formulas, never both, and may be empty. The top-level categories are fixed: only
-sunnbear defines them, and a user's categories and formulas go under the user-defined top level,
-`USER_DEFINED_FORMULA_CATEGORY_NUMBER`.
+subcategories or formulas, never both, and may be empty.
+
+The top-level categories are fixed: only sunnbear defines them. A user who registers formulas in their own code
+puts those formulas and any categories of their own under the user-defined top-level category, numbered
+`USER_DEFINED_FORMULA_CATEGORY_NUMBER`; such formulas never become part of sunnbear's catalog.
 """
 
 from typing import ClassVar
@@ -14,7 +16,7 @@ from .publication import Publication
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
 
-# The number of the top-level category under which users register their own categories and formulas.
+# A user's code registers its own formulas and categories under the top-level category with this number.
 USER_DEFINED_FORMULA_CATEGORY_NUMBER = 99
 
 
