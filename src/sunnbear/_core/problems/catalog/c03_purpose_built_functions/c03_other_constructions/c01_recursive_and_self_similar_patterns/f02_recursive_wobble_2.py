@@ -127,7 +127,8 @@ class RecursiveWobble2(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 400.0}),
         # The values of f span about 310 decades, more than `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
         FormulaTestCase.invalid(params={"n": 40.0, "q": 3.0, "p": 16.0}),
-        # Valid below the limit: the values of f span about 238 decades, and the center is a root.
+        # The values of f span about 238 decades, below the limit, so this tuple is valid; the center is a root, so f is
+        # 0 there.
         FormulaTestCase.value(params={"n": 31.0, "q": 2.95, "p": 16.0}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "q": 2.0, "p": 2.0}, expected=(-3.0, 3.0)),
     )
@@ -151,11 +152,12 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     notes = (
         *RECURSIVE_WOBBLE_NOTES,
         r"$\param{p} = 1$ would give recursive wobble 1, so it is not a valid value.",
-        r"The condition on $\param{p}$ keeps the values of $f$ within about 300 decades of each other, so that a "
+        r"The upper limit on $\param{p}$ keeps the values of $f$ within about 300 decades of each other, so that a "
         r"solver that divides 1 value of $f$ by another, such as Ridders' method, does not overflow.",
         r"Away from the roots, recursive wobble 1 is at most the width of the interval and at least about "
-        r"$\param{q}^{1-\param{n}}$, the size of the last step's wobble, and the power multiplies the decades between "
-        r"the largest and the smallest value of recursive wobble 1 by $\param{p}$.",
+        r"$\param{q}^{1-\param{n}}$, the size of the last step's wobble.",
+        r"The power multiplies the number of decades between the largest and the smallest value of recursive wobble 1 "
+        r"by $\param{p}$.",
         r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only next to each root, on a "
         r"band far narrower than the solvers' tolerance, so $f$ needs no tiny linear term there.",
     )
