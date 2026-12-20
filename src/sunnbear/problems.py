@@ -6,8 +6,8 @@
   `TestProblem.xc_fun`, `f(x, c)`;
 - `Formula` is the base class of the formulas, each a parametrized `f(x, c)`, and `FormulaCategory` is the base class
   of the categories that group them;
-- `FormulaRegistry` finds every formula and category, both the shipped ones and a user's own; a user's own formulas
-  go under the top-level category numbered `USER_DEFINED_FORMULA_CATEGORY_NUMBER`;
+- `FormulaRegistry` finds every formula and category, both the shipped ones and those that a user registers in their
+  own code, under the top-level category numbered `USER_DEFINED_FORMULA_CATEGORY_NUMBER`;
 - the recipe classes, `ParamRecipe` and its subclasses, list a formula's parameter values; `ParamNotation` writes each
   value as text, and `deduplicate_param_tuples` removes duplicate parameter tuples;
 - the other names are the types of the fields of the classes named above and of their methods' results, and 2 constants:

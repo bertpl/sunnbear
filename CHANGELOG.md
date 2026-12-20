@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reword the description of the category "User-defined functions": it holds the formulas that a user registers in their own code, none of sunnbear's
+
 ### Deprecated
 
 ### Removed
