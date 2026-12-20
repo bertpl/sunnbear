@@ -14,9 +14,9 @@ from .function_evaluation_error import FunctionEvaluationError
 # snuffled's `MAX_ZERO_WIDTH` is 1 float spacing at a root without an exact 0, and 2 at a root with 1 float where f is
 # exactly 0.
 #
-# At `MAX_BOUND_TO_WIDTH_RATIO`, the largest bound-to-width ratio that validation accepts, `xtol` spans the fewest float
-# spacings at the root. At that ratio, this fraction of `xtol` stays well above 2 float spacings, so that a root with 1
-# float where f is exactly 0 is not rejected.
+# At `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`, the largest bound-to-width ratio that validation accepts, `xtol` spans
+# the fewest float spacings at the root. At that ratio, this fraction of `xtol` stays well above 2 float spacings, so
+# that a root with 1 float where f is exactly 0 is not rejected.
 MAX_ZERO_WIDTH_IN_XTOL = 1 / 16
 # Each flag of snuffled's diagnostics maps to the reason that rejects a test problem when the flag is above 0. The
 # rules test the flags in this order, NaN first, because snuffled leaves its other diagnostics unspecified when f

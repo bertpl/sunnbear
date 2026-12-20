@@ -16,7 +16,7 @@ The checks run in sequence, cheapest first, and a candidate is rejected by its f
 stores the c-range of each valid candidate.
 """
 
-from .check1_bound_to_width_ratio import MAX_BOUND_TO_WIDTH_RATIO
+from .check1_bound_to_width_ratio import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from .check2_c_range_calibration import calibrate_c_range
 from .check3_linearity import exceeds_max_share_of_c_values_with_linear_f
 from .check4_bisection_count import is_bisection_count_exact

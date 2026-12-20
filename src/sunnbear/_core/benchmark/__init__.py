@@ -24,6 +24,7 @@ from .protocol import (
     MAX_FEVALS_FACTOR,
     compute_xtol_range,
     is_solution_correct,
+    max_benchmarkable_bound_to_width_ratio_for,
     max_fevals_for,
 )
 from .runner import RESULTS_SCHEMA, load_results, run_benchmark
@@ -50,6 +51,7 @@ __all__ = [
     "load_mc_tuples",
     "load_results",
     "load_test_problems",
+    "max_benchmarkable_bound_to_width_ratio_for",
     "max_fevals_for",
     "run_benchmark",
     "summarize_results",
