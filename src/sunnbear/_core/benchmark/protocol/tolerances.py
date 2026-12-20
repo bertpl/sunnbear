@@ -15,9 +15,9 @@ from sunnbear._core.utils.floats import FLOAT64_EPS
 # The shipped default of `n_bisection_fevals`.
 DEFAULT_N_BISECTION_FEVALS = 40
 
-# A solve's evaluation budget is this many times bisection's evaluation count. An incorrect solve counts as the whole
-# budget in `n_fevals_eff`, so the factor sets what an incorrect solve costs, as a multiple of bisection's evaluation
-# count.
+# A solve's evaluation budget is this many times bisection's evaluation count. A solve's effective evaluation count,
+# `n_fevals_eff`, counts an incorrect solve as the whole budget, so this factor also sets the effective evaluation
+# count of an incorrect solve, as a multiple of bisection's evaluation count.
 MAX_FEVALS_FACTOR = 8
 
 # Every `xtol` in the range from `compute_xtol_range` must be at least this many times

@@ -9,7 +9,7 @@ configs. Relative to `n_bisection_fevals`, the evaluation count that bisection s
 - D: from 1 up, worse than bisection.
 
 A's range starts at 0, below every EDI, and D's has no upper bound, so every EDI falls in a tier, whatever the
-evaluation budget `max_fevals`.
+evaluation budget `max_fevals` that bounds the EDI from above.
 
 B and C each span a factor 2, but D is not split at twice `n_bisection_fevals`, because an EDI above twice
 `n_bisection_fevals` is rare, so a separate tier for those EDIs would hold few candidates.
