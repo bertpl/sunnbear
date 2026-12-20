@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Reword the description of the category "User-defined functions"
+- Limit the parameters of "Recursive wobble 2" so that its values span at most about 300 decades
 
 ### Deprecated
 
