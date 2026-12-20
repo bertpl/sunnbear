@@ -15,6 +15,8 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
   function evaluations, and `is_solution_correct` checks whether a root lies within `xtol` of a solver's answer;
 - `DEFAULT_N_BISECTION_FEVALS` is the default of `run_benchmark`'s `n_bisection_fevals`, the number of function
   evaluations that bisection spends to reach each solve's `xtol`;
+- `max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=...)` returns the largest bound-to-width ratio
+  ``max(abs(a), abs(b)) / (b - a)`` of an interval that `compute_xtol_range` accepts;
 - `max_fevals_for(n_bisection_fevals=...)` returns every solve's evaluation budget, `MAX_FEVALS_FACTOR` times
   `n_bisection_fevals`;
 - `BenchmarkSuite` is a named selection of test problems to benchmark solvers on; `built_in_benchmark_suite_series()`
@@ -48,6 +50,7 @@ from ._core.benchmark import (
     load_mc_tuples,
     load_results,
     load_test_problems,
+    max_benchmarkable_bound_to_width_ratio_for,
     max_fevals_for,
     run_benchmark,
     summarize_results,
@@ -73,6 +76,7 @@ __all__ = [
     "load_mc_tuples",
     "load_results",
     "load_test_problems",
+    "max_benchmarkable_bound_to_width_ratio_for",
     "max_fevals_for",
     "run_benchmark",
     "summarize_results",

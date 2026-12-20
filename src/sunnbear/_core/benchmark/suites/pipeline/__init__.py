@@ -49,7 +49,7 @@ from .selection import (
     SuiteSeparationInfo,
 )
 from .stages import (
-    MAX_BOUND_TO_WIDTH_RATIO,
+    MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO,
     CandidateGenerationStage,
     CandidateValidationStage,
     CharacterizationStage,

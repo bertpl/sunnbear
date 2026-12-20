@@ -13,6 +13,7 @@ from sunnbear._core.benchmark.protocol.tolerances import (
     MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND,
     XTOL_RANGE_MARGIN_SAFETY_FACTOR,
     compute_xtol_range,
+    max_benchmarkable_bound_to_width_ratio_for,
     max_fevals_for,
 )
 from sunnbear.solvers import Bisection, SolveStatus
@@ -69,7 +70,7 @@ def test_the_xtol_range_lies_just_inside_its_exact_arithmetic_range_on_an_interv
     assert (xtol_min, xtol_max) == pytest.approx((0.25, 0.5), rel=1e-14)
 
 
-def test_the_margin_is_largest_and_below_one_half_at_the_largest_accepted_bound_to_width_ratio():
+def test_the_margin_is_largest_and_below_one_half_at_the_largest_benchmarkable_bound_to_width_ratio():
     """On [1023, 1024], whose ratio `max(|a|, |b|) / (b - a)` is the largest that the default `n_bisection_fevals`
     accepts, the margin in log2(xtol) is `XTOL_RANGE_MARGIN_SAFETY_FACTOR / (2*k*ln(2))`, with `k` the constant
     `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`, so the range is never empty."""
@@ -112,16 +113,54 @@ def test_compute_xtol_range_rejects_an_ill_ordered_interval_or_too_few_evaluatio
     ],
 )
 def test_compute_xtol_range_rejects_an_interval_too_far_from_0_for_its_width(a, b, is_accepted):
-    """With the default `n_bisection_fevals`, `compute_xtol_range` accepts an interval with
-    `max(|a|, |b|) <= 1024 * (b - a)`, where 1024 =
-    `2^(53 - DEFAULT_N_BISECTION_FEVALS) / MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`, and raises
-    `ValueError` beyond that."""
+    """With the default `n_bisection_fevals`, `compute_xtol_range` accepts an interval whose bound-to-width ratio is at
+    most 1024, the value of `max_benchmarkable_bound_to_width_ratio_for`, and raises `ValueError` beyond that."""
     # --- act / assert -----------------
     if is_accepted:
         compute_xtol_range(a=a, b=b, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
     else:
         with pytest.raises(ValueError, match="too far from 0"):
             compute_xtol_range(a=a, b=b, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
+
+
+# ==================================================================================================
+#  max_benchmarkable_bound_to_width_ratio_for
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "n_bisection_fevals, ratio_expected",
+    [
+        (DEFAULT_N_BISECTION_FEVALS, 1024.0),
+        (50, 1.0),
+        (53, 0.125),
+    ],
+)
+def test_the_largest_benchmarkable_bound_to_width_ratio_halves_with_each_extra_evaluation(
+    n_bisection_fevals, ratio_expected
+):
+    """The largest benchmarkable ratio is `2^(53 - n_bisection_fevals) / 8`, with 8 the value of
+    `MIN_ALLOWED_XTOL_IN_FLOAT64_EPS_OF_MAX_ABS_INTERVAL_BOUND`: 1024 at the default `n_bisection_fevals`."""
+    # --- act / assert -----------------
+    assert max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=n_bisection_fevals) == ratio_expected
+
+
+@pytest.mark.parametrize("n_bisection_fevals", [10, DEFAULT_N_BISECTION_FEVALS, 50])
+def test_compute_xtol_range_accepts_an_interval_exactly_up_to_the_largest_benchmarkable_ratio(n_bisection_fevals):
+    """`compute_xtol_range` accepts an interval of width 1 whose bound-to-width ratio equals
+    `max_benchmarkable_bound_to_width_ratio_for`, and rejects one whose ratio is 1 larger."""
+    # --- arrange ----------------------
+    max_ratio = max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=n_bisection_fevals)
+
+    # --- act / assert -----------------
+    compute_xtol_range(a=max_ratio - 1.0, b=max_ratio, n_bisection_fevals=n_bisection_fevals)
+    with pytest.raises(ValueError, match="too far from 0"):
+        compute_xtol_range(a=max_ratio, b=max_ratio + 1.0, n_bisection_fevals=n_bisection_fevals)
+
+
+def test_max_benchmarkable_bound_to_width_ratio_for_rejects_too_few_evaluations():
+    """`max_benchmarkable_bound_to_width_ratio_for` raises `ValueError` when `n_bisection_fevals` is below 2."""
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="at least 2"):
+        max_benchmarkable_bound_to_width_ratio_for(n_bisection_fevals=1)
 
 
 # ==================================================================================================

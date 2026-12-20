@@ -60,7 +60,7 @@ class DoubleExponential(Formula):
           - Their smallest distance from the root to a bound is 10^-11, because at a smaller one candidate validation
             rejects the function as linear.
           - They need ``r = 0``, because away from 0 validation rejects a narrow interval: its bound-to-width ratio
-            exceeds `MAX_BOUND_TO_WIDTH_RATIO`.
+            exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`.
         - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
           orders of magnitude within the interval.
         - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The

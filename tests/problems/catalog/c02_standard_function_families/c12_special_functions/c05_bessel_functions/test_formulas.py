@@ -5,7 +5,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check1_bound_to_width_ratio import (
-    exceeds_max_bound_to_width_ratio,
+    exceeds_max_valid_interval_bound_to_width_ratio,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.c12_special_functions.c05_bessel_functions import (
     bessel_function_zeros_and_extrema,
@@ -50,7 +50,7 @@ def test_formula_changes_sign_next_to_its_root(c):
     candidates = [
         candidate
         for candidate in formula.build_all_candidates()
-        if not exceeds_max_bound_to_width_ratio(candidate.a, candidate.b)
+        if not exceeds_max_valid_interval_bound_to_width_ratio(candidate.a, candidate.b)
     ]
 
     # --- act / assert -----------------
