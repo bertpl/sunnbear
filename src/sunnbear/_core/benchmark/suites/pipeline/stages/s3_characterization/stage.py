@@ -29,8 +29,6 @@ class CharacterizationStage(PipelineStage[CharacterizationStateAccessor]):
     candidates that the stage keeps:
 
     - their raw features;
-    - the scale of each feature block, fitted on the kept candidates; suite selection selects from these same
-      candidates;
     - their empirical difficulty index (EDI), computed from the same solves as the raw features;
     - their incorrect solves per core solver config;
     - their largest ``n_fevals_eff`` per core solver config, where ``n_fevals_eff`` is a solve's number of function

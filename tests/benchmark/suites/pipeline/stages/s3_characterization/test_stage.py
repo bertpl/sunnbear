@@ -1,7 +1,7 @@
 """`CharacterizationStage` stores, for the kept candidates:
 
 - their raw features;
-- the block scales;
+- the scale of each feature sub-block;
 - their EDIs;
 - their incorrect solves.
 
@@ -56,8 +56,8 @@ def _characterize(
 @pytest.mark.only_with_numba_jit
 def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formula_registry, monkeypatch):
     """On 2 candidates with a simple root and at the settings of `PipelineFidelity.HIGH`, the stage stores their raw
-    features, a positive scale per block, and each candidate's EDI, which equals its feature of the solvers block at the
-    geometric pseudo-quantile (gpq) level `EDI_GPQ_LEVEL`."""
+    features, a positive scale per feature sub-block, and each candidate's EDI, which equals its feature of the solvers
+    block at the geometric pseudo-quantile (gpq) level `EDI_GPQ_LEVEL`."""
     # --- arrange ----------------------
     define_formula_cls((99, 981), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 982), lambda x, c: (x - c - 1 / 3) ** 3 + 0.1 * (x - c - 1 / 3), -1.0, 1.0)
@@ -71,7 +71,7 @@ def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formul
     # --- assert -----------------------
     assert results.settings == PipelineFidelity.HIGH.characterization_settings
     assert results.raw_feature_matrix.problem_ids == tuple(problem_ids)
-    assert all(scale > 0.0 for scale in results.block_scales.scale_per_block.values())
+    assert all(scale > 0.0 for scale in results.sub_block_scales.scale_per_sub_block.values())
     edi_column = len(DiversityFeatureFactory().solver_ids) + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)
     np.testing.assert_allclose(
         [results.edis[problem_id] for problem_id in problem_ids], results.raw_feature_matrix.values[:, edi_column]
@@ -94,7 +94,7 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
     assert results.settings == PipelineFidelity.LOW.characterization_settings
     assert results.raw_feature_matrix.problem_ids == (ProblemId.from_string("f99.971"),)
     assert results.raw_feature_matrix.values.shape == (1, 25)
-    assert results.block_scales is None
+    assert results.sub_block_scales is None
     drop = state.drop_of(ProblemId.from_string("f99.972"))
     assert (drop.stage_id, drop.reason, drop.is_rejection) == (stage.stage_id, "function_error", True)
 
@@ -121,7 +121,7 @@ def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff
             n_solves if solver_id == "illinois" else 0 for solver_id in DiversityFeatureFactory().solver_ids
         ),
     }
-    assert all(scale > 0.0 for scale in results.block_scales.scale_per_block.values())
+    assert all(scale > 0.0 for scale in results.sub_block_scales.scale_per_sub_block.values())
     assert results.solver_ids == DiversityFeatureFactory().solver_ids
     max_fevals = max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
     for problem_id, n_incorrect_solves_per_config in results.n_incorrect_solves_per_config.items():

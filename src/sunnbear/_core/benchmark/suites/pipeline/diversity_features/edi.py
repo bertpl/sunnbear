@@ -4,8 +4,8 @@ A candidate's EDI is the geometric pseudo-quantile (`gpq`) at `EDI_GPQ_LEVEL` of
 with the core solver configs, each incorrect solve counting as `max_fevals`, the evaluation budget of a solve. At level
 0.5, the gpq is the geometric mean.
 
-The EDI is stored apart from the feature vector, so that the EDI does not depend on which gpq levels the feature
-vector holds. A feature vector that holds the gpq at `EDI_GPQ_LEVEL` holds the same value there.
+`EDI_GPQ_LEVEL` must be 1 of `SOLVERS_GPQ_LEVELS`, because the scaled feature vector takes the EDI from the raw
+feature at that level.
 """
 
 import numpy as np
