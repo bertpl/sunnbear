@@ -367,7 +367,7 @@ def test_the_build_details_refuse_files_written_with_other_solver_configs(monkey
 
 def test_the_build_details_refuse_characterization_results_that_lack_a_column():
     """Build details whose characterization results lack the column of a config's largest ``n_fevals_eff``, as an
-    older sunnbear wrote them, are refused with the column's name."""
+    older sunnbear wrote them, are refused with an error that names the missing column."""
     # --- arrange ----------------------
     files = (
         build_state_before(PipelineStageId.SUITE_SELECTION, example_problem_ids(3)).create_build_details().to_files()

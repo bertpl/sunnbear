@@ -4,9 +4,12 @@ For each candidate, the task first runs the solves of the core solver configs th
 then snuffled's analyses, in the same worker, so that the worker compiles the candidate's formula once for the solves
 and the analyses.
 
-Besides the raw features, the task computes the candidate's EDI and, for each core solver config, the number of the
-config's incorrect solves and the largest ``n_fevals_eff`` of the config's solves; ``n_fevals_eff`` is a solve's number
-of function evaluations, with an incorrect solve counted as its full budget.
+Besides the raw features, the task computes:
+
+- the candidate's EDI;
+- for each core solver config, the number of the config's incorrect solves;
+- for each core solver config, the largest ``n_fevals_eff`` of the config's solves, where ``n_fevals_eff`` is a solve's
+  number of function evaluations, with an incorrect solve counted as its full budget of function evaluations.
 """
 
 from dataclasses import dataclass
@@ -117,9 +120,7 @@ class CandidateCharacterizationTask:
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class CandidateCharacterizationResult:
-    """A `CandidateCharacterizationResult` holds 1 candidate's raw features, EDI and 2 results per core solver config.
-
-    The 2 results are the config's number of incorrect solves and its largest ``n_fevals_eff``.
+    """A `CandidateCharacterizationResult` holds what the characterization task computed for 1 candidate.
 
     Attributes:
         raw_features: The raw features, in the order of `DiversityFeatureFactory.feature_names`.

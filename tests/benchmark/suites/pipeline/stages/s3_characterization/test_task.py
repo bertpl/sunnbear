@@ -23,8 +23,8 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_formula_registry, monkeypatch):
-    """The task characterizes, fails or rejects each candidate by its f, with the 2 configs that the patched
-    `DiversityFeatureFactory.solver_ids` gives:
+    """The task characterizes, fails or rejects each candidate by its f, with the 2 configs of the patched
+    `DiversityFeatureFactory.solver_ids`:
 
     - a simple root gets its raw features and EDI, with the evaluation counts in [2, 160], no incorrect solve, and for
       each config a largest ``n_fevals_eff`` between the config's geometric mean of ``n_fevals_eff`` and the budget of

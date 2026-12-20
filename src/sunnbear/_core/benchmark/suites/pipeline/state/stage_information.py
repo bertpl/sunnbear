@@ -23,8 +23,8 @@ from sunnbear._core.problems.core import ProblemId
 # In a characterization's table of raw features, each config's column of incorrect solves is named with this prefix and
 # the config's solver id.
 _N_INCORRECT_SOLVES_PREFIX = "n_incorrect_solves_"
-# In the same table, each config's column of its largest ``n_fevals_eff`` is named with this prefix and the config's
-# solver id.
+# In the same table, each config's column of its `max_resulting_n_fevals_eff_per_config` values is named with this
+# prefix and the config's solver id.
 _MAX_RESULTING_N_FEVALS_EFF_PREFIX = "max_resulting_n_fevals_eff_"
 # In the same table, this column holds each candidate's empirical difficulty index (EDI).
 _EDI_COLUMN_NAME = "edi"
@@ -57,9 +57,11 @@ class CharacterizationResults:
         max_resulting_n_fevals_eff_per_config: For each kept candidate, 1 value per core solver config, in the order
             of `solver_ids`: the largest ``n_fevals_eff`` over that config's solves of the candidate. ``n_fevals_eff``
             is a solve's number of function evaluations, except that an incorrect solve counts as its full budget.
-            So a value below the budget means that every solve was correct. A value at the budget means that a solve
-            was incorrect, or, when the config's count in `n_incorrect_solves_per_config` is 0, that a correct solve
-            used the full budget.
+
+            - A value below the budget means that every solve was correct.
+            - A value at the budget means that a solve was incorrect if the config's count in
+              `n_incorrect_solves_per_config` is above 0, and that a correct solve used the full budget if that count
+              is 0.
     """
 
     settings: CharacterizationSettings
@@ -75,7 +77,10 @@ class CharacterizationResults:
 
     @property
     def solver_ids(self) -> tuple[str, ...]:
-        """Return the ids of the core solver configs, in the order of the tuples of the 2 ``_per_config`` attributes."""
+        """Return the ids of the core solver configs.
+
+        The tuples of `n_incorrect_solves_per_config` and `max_resulting_n_fevals_eff_per_config` follow this order.
+        """
         return DiversityFeatureFactory().solver_ids
 
     def build_scaled_feature_matrix(self, problem_ids: Sequence[ProblemId]) -> FeatureMatrix | None:
