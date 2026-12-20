@@ -49,7 +49,8 @@ CANDIDATE_COUNTS = [
     # their ranges meet, at n = 1 and at n = 1024
     pytest.param((3, 2, 7, 1), 100 + 100 + 300 - 2 - 2, id="line_times_stepped_exponential"),
     pytest.param((3, 3, 1, 1), 1 + 130 + 143 + 44 - 2, id="recursive_wobble_1"),
-    pytest.param((3, 3, 1, 2), 28 + 213 + 125, id="recursive_wobble_2"),
+    # the subtracted 1 is the tuple n = 40, q = 3, p = 2^4, whose values span more than 300 decades
+    pytest.param((3, 3, 1, 2), 28 + 213 + 125 - 1, id="recursive_wobble_2"),
     pytest.param((3, 3, 1, 3), 120 + 100 - 11, id="log_periodic_swings"),
 ]
 

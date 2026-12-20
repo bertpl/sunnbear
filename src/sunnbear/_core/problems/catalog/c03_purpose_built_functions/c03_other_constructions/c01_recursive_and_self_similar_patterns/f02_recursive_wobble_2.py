@@ -1,5 +1,7 @@
 """This formula is a signed power of recursive wobble 1, so that the formula's roots are all steep or all flat."""
 
+import math
+
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -10,7 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import signed_power
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
 
 from .helpers import (
     RECURSIVE_WOBBLE_EXPRESSION,
@@ -22,11 +24,6 @@ from .helpers import (
     is_recursive_wobble_param_tuple_valid,
 )
 
-# ``abs(g_n(x - c))`` is at most ``abs(x - c)``, which is at most 6 while the center ``x = c`` lies on the interval.
-# 6^300 is about 10^233, below float64's largest value of about 10^308, so f does not overflow for a power up to
-# `_HIGHEST_POWER`.
-_HIGHEST_POWER = 300.0
-
 
 class RecursiveWobble2(Formula):
     """`RecursiveWobble2` is ``sign(g)*abs(g)^p`` on ``[-3, 3]``, with ``g = g_n(x - c)`` as in `RecursiveWobble1`.
@@ -35,7 +32,7 @@ class RecursiveWobble2(Formula):
     how `RecursiveWobble2` crosses 0 at each of them:
 
     - for ``0 < p < 1``, its slope is infinite at every root;
-    - for ``p > 1``, up to `_HIGHEST_POWER`, it is flat at every root;
+    - for ``p > 1``, it is flat at every root;
     - ``p = 1`` would give `RecursiveWobble1` itself, so it is not a valid value.
 
     ``n`` and ``q`` are the parameters of `RecursiveWobble1`: the number of steps, an integer of at least 1, and the
@@ -95,7 +92,17 @@ class RecursiveWobble2(Formula):
 
     def is_param_tuple_valid(self, n: float, q: float, p: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_recursive_wobble_param_tuple_valid(n, q) and 0.0 < p <= _HIGHEST_POWER and p != 1.0
+        if is_recursive_wobble_param_tuple_valid(n, q) and p > 0.0 and p != 1.0:
+            # A solver that divides 1 value of f by another, such as Ridders' method, overflows once 2 values lie more
+            # than about 308 decades apart. So the values of f may span at most HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+            # decades. They span about p*log10((b - a)*q^(n-1)) decades, because:
+            # - the largest abs(g) is at most b - a, the interval's width, while the center x = c lies on the interval;
+            # - away from the roots, the smallest abs(g) is about 1/q^(n-1), the size of the last step's wobble;
+            # - f = sign(g)*abs(g)^p multiplies the decades that g spans by p.
+            a, b = self.interval_bounds(n, q, p)
+            return p * math.log10((b - a) * q ** (n - 1.0)) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+        else:
+            return False
 
     test_cases = (
         FormulaTestCase.value(
@@ -118,6 +125,10 @@ class RecursiveWobble2(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 0.0}),
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 1.0}),  # p = 1 gives recursive wobble 1
         FormulaTestCase.invalid(params={"n": 2.0, "q": 2.0, "p": 400.0}),
+        # The values of f span about 310 decades, more than 300.
+        FormulaTestCase.invalid(params={"n": 40.0, "q": 3.0, "p": 16.0}),
+        # The values of f span about 238 decades; the center is a root.
+        FormulaTestCase.value(params={"n": 31.0, "q": 2.95, "p": 16.0}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "q": 2.0, "p": 2.0}, expected=(-3.0, 3.0)),
     )
 
@@ -140,13 +151,18 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
     notes = (
         *RECURSIVE_WOBBLE_NOTES,
         r"$\param{p} = 1$ would give recursive wobble 1, so it is not a valid value.",
-        r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only where recursive wobble 1 "
-        r"is smaller than about $10^{-20}$. Next to each root, that band is far narrower than the solvers' tolerance, "
-        r"so $f$ needs no tiny linear term there.",
+        r"The condition on $\param{p}$ keeps the values of $f$ within about 300 decades of each other, so that a "
+        r"solver that divides 1 value of $f$ by another, such as Ridders' method, does not overflow. Away from the "
+        r"roots, recursive wobble 1 is at most the width of the interval and at least about "
+        r"$\param{q}^{1-\param{n}}$, the size of the last step's wobble, and the power multiplies the decades between "
+        r"the 2 by $\param{p}$.",
+        r"Under that condition, $f$ underflows to 0 only next to each root, on a band far narrower than the solvers' "
+        r"tolerance, so $f$ needs no tiny linear term there.",
     )
     param_conditions = (
         *RECURSIVE_WOBBLE_PARAM_CONDITIONS,
-        r"$0 < \param{p} \le 300$, so that $f$ stays finite",
+        r"$0 < \param{p}$ and $\param{p} \log_{10}(w \, \param{q}^{\param{n}-1}) \le 300$, with $w$ the width of the "
+        r"interval, so that the values of $f$ span at most about 300 decades",
         r"$\param{p} \ne 1$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
