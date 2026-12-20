@@ -15,8 +15,9 @@ from sunnbear._core.utils.floats import FLOAT64_EPS
 # The shipped default of `n_bisection_fevals`.
 DEFAULT_N_BISECTION_FEVALS = 40
 
-# A solve's evaluation budget is this many times bisection's evaluation count.
-MAX_FEVALS_FACTOR = 4
+# A solve's evaluation budget is this many times bisection's evaluation count. An incorrect solve counts as the whole
+# budget in `n_fevals_eff`, so the factor sets how much more a failed solve costs than a correct one.
+MAX_FEVALS_FACTOR = 8
 
 # Every `xtol` in the range from `compute_xtol_range` must be at least this many times
 # `FLOAT64_EPS * max(|a|, |b|)`, so that `xtol` spans at least this many float64 spacings at the interval bounds:

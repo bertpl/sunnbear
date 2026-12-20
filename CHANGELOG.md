@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Reword the description of the category "User-defined functions"
 - Limit the parameters of "Recursive wobble 2" so that its values span at most about 300 decades
+- Raise `MAX_FEVALS_FACTOR`, the evaluation budget of every solve in multiples of bisection's evaluation count, from 4 to 8
+- Remove the upper bound of the EDI range of `DifficultyTier.D`, which now holds every EDI at or above bisection's evaluation count
 
 ### Deprecated
 

@@ -6,14 +6,15 @@ configs. Relative to `n_bisection_fevals`, the evaluation count that bisection s
 - A: below 1/4, far better than bisection;
 - B: from 1/4 to 1/2;
 - C: from 1/2 to 1, comparable to bisection but still better;
-- D: from 1 up to 4, worse than bisection; 4 is the ratio of `max_fevals` to `n_bisection_fevals`, so every EDI falls
-  in a tier.
+- D: from 1 up, worse than bisection.
 
-D spans a factor 4, where B and C each span a factor 2, because an EDI above twice `n_bisection_fevals` is rare, so a
-separate tier from 2 to 4 would hold few candidates: of the core solver configs, ITP spends at most about
-`n_bisection_fevals` evaluations, and Ridders at most about twice that.
+A has no lower bound and D has no upper bound, so every EDI falls in a tier, whatever the evaluation budget. D is not
+split at 2, as B and C each span a factor 2, because an EDI above twice `n_bisection_fevals` is rare, so a separate tier
+above 2 would hold few candidates: of the core solver configs, ITP spends at most about `n_bisection_fevals`
+evaluations, and Ridders at most about twice that.
 """
 
+import math
 from enum import StrEnum
 
 
@@ -35,7 +36,7 @@ class DifficultyTier(StrEnum):
     def edi_range(self, n_bisection_fevals: int) -> tuple[float, float]:
         """Return the tier's range of the EDI, `(lower, upper)`, for solves with `n_bisection_fevals`.
 
-        The range holds its lower bound and excludes its upper bound; A's range starts at 0.
+        The range holds its lower bound and excludes its upper bound; A's range starts at 0, and D's ends at infinity.
         """
         lower_ratio, upper_ratio = _EDI_RATIO_RANGES[self]
         return lower_ratio * n_bisection_fevals, upper_ratio * n_bisection_fevals
@@ -45,8 +46,8 @@ class DifficultyTier(StrEnum):
     # --------------------------------------------------------------------------
     @classmethod
     def from_edi(cls, edi: float, *, n_bisection_fevals: int) -> "DifficultyTier":
-        """Return the tier whose EDI range holds `edi`; an EDI at or above the upper end of D's range falls in D."""
-        for difficulty_tier in cls:
+        """Return the tier whose EDI range holds `edi`."""
+        for difficulty_tier in list(cls)[:-1]:
             if edi < difficulty_tier.edi_range(n_bisection_fevals)[1]:
                 return difficulty_tier
         return cls.D
@@ -57,5 +58,5 @@ _EDI_RATIO_RANGES = {
     DifficultyTier.A: (0, 1 / 4),
     DifficultyTier.B: (1 / 4, 1 / 2),
     DifficultyTier.C: (1 / 2, 1),
-    DifficultyTier.D: (1, 4),
+    DifficultyTier.D: (1, math.inf),
 }

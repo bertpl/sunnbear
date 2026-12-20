@@ -166,10 +166,10 @@ def test_max_benchmarkable_bound_to_width_ratio_for_rejects_too_few_evaluations(
 # ==================================================================================================
 #  max_fevals_for
 # ==================================================================================================
-def test_the_default_evaluation_budget_is_160_evaluations():
-    """The default `n_bisection_fevals` gives a budget of 160 evaluations."""
+def test_the_default_evaluation_budget_is_320_evaluations():
+    """The default `n_bisection_fevals` gives a budget of 320 evaluations, 8 times bisection's count."""
     # --- act / assert -----------------
-    assert max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS) == 160
+    assert max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS) == 320
 
 
 def test_max_fevals_for_rejects_too_few_evaluations():

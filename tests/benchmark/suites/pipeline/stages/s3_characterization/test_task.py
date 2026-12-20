@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.benchmark.mc_tuples import load_mc_tuples
-from sunnbear._core.benchmark.protocol import MCSolveSettings
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings, max_fevals_for
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     SNUFFLED_PROPERTIES,
     DiversityFeatureFactory,
@@ -26,9 +26,9 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
     """The task characterizes, fails or rejects each candidate by its f, with the 2 configs of the patched
     `DiversityFeatureFactory.solver_ids`:
 
-    - a simple root gets its raw features and EDI, with the evaluation counts in [2, 160], no incorrect solve, and for
-      each config a largest ``n_fevals_eff`` between the config's geometric mean of ``n_fevals_eff`` and the budget of
-      160;
+    - a simple root gets its raw features and EDI, with the evaluation counts in [2, `max_fevals`], no incorrect solve,
+      and for each config a largest ``n_fevals_eff`` between the config's geometric mean of ``n_fevals_eff`` and the
+      budget `max_fevals`;
     - f that is NaN around its root fails the solves;
     - f that is exactly 0 around its root passes the solves and is rejected for its zero width.
     """
@@ -58,16 +58,17 @@ def test_the_task_returns_a_characterization_or_a_reason_per_candidate(isolated_
     assert isinstance(characterization, CandidateCharacterizationResult)
     assert characterization.raw_features.shape == (len(DiversityFeatureFactory().feature_names),)
     n_solvers_features = 2 + 9
+    max_fevals = max_fevals_for(n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
     assert np.all(
         (characterization.raw_features[:n_solvers_features] >= 2.0)
-        & (characterization.raw_features[:n_solvers_features] <= 160.0)
+        & (characterization.raw_features[:n_solvers_features] <= max_fevals)
     )
     assert characterization.edi == characterization.raw_features[2 + 4]
     assert characterization.n_incorrect_solves_per_config == (0, 0)
     for geomean, max_resulting_n_fevals_eff in zip(
         characterization.raw_features[:2], characterization.max_resulting_n_fevals_eff_per_config, strict=True
     ):
-        assert geomean <= max_resulting_n_fevals_eff < 160
+        assert geomean <= max_resulting_n_fevals_eff < max_fevals
     assert reason_of_nan == "function_error"
     assert reason_of_zeros == "snuffled_max_zero_width_too_large"
 
