@@ -72,7 +72,10 @@ class CharacterizationResults:
 
     @cached_property
     def sub_block_scales(self) -> FeatureSubBlockScales | None:
-        """Return the scale of each feature sub-block over the kept candidates; ``None`` when they are fewer than 2."""
+        """Return the scale of each feature sub-block over the kept candidates; ``None`` when they are fewer than 2.
+
+        Suite selection selects from these same candidates, so the scales are fitted on the pool that it selects from.
+        """
         return DiversityFeatureFactory().fit_sub_block_scales(self.raw_feature_matrix)
 
     @property
@@ -84,7 +87,7 @@ class CharacterizationResults:
         return DiversityFeatureFactory().solver_ids
 
     def build_scaled_feature_matrix(self, problem_ids: Sequence[ProblemId]) -> FeatureMatrix | None:
-        """Return the scaled features of the candidates `problem_ids`; ``None`` when the stage has no scales."""
+        """Return the scaled features of the candidates `problem_ids`; ``None`` when `sub_block_scales` is ``None``."""
         if self.sub_block_scales is None:
             return None
         else:

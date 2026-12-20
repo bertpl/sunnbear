@@ -34,19 +34,25 @@ class DiversityFeatureFactory:
     - the snuffled block, from snuffled's analyses: the mean of each property of `SNUFFLED_PROPERTIES`.
 
     A raw feature is a feature in natural units, untransformed: the solvers block holds evaluation counts in
-    [2, max_fevals], and the snuffled block mean property scores in [0, 1]. The factory computes them in 3 steps:
+    [2, max_fevals], and the snuffled block holds mean property scores in [0, 1]. The factory computes the features in 3
+    steps:
 
     - `compute_raw_feature_row` computes 1 candidate's raw features, in the worker that solves and analyzes it, so that
       the solves need not be kept;
     - `fit_sub_block_scales` computes the scale of each `FeatureSubBlock` over a set of candidates;
-    - `build_scaled_matrix` builds the matrix that max-div takes.
+    - `build_scaled_matrix` builds the input matrix of max-div.
 
-    The scaled matrix has 1 group of columns per `FeatureSubBlock`, at the columns of `sub_block_slices`. The solver
-    features become the log of the EDI and the logs of their ratios to the EDI, so that the differences between the
-    solvers are not hidden behind the EDI, which drives every evaluation count; the snuffled properties stay as they
-    are. Each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`, which gives
-    every sub-block an equal share of its block, and both blocks an equal share of an average distance. Within a
-    sub-block, no feature is scaled on its own: its features share 1 unit, so a difference of 1 means the same in each.
+    The scaled matrix has 1 group of columns per `FeatureSubBlock`, at the columns of `sub_block_slices`:
+
+    - the solver features become the log of the EDI and the logs of their ratios to the EDI, so that the EDI, which
+      drives every evaluation count, does not dominate the differences between the solvers;
+    - the snuffled properties stay as they are;
+    - each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`, so that, over the
+      candidates that the scales were fitted on, the sub-blocks of a block add equal parts to that block's mean
+      pairwise L1 distance, and each block's mean pairwise L1 distance is 1.
+
+    Within a sub-block, no feature is scaled on its own: the features of a sub-block all have the same unit, log ratios
+    of evaluation counts or property scores, so a difference of 1 means the same in each of its features.
 
     The factory holds no state, so a worker task can carry it.
     """
@@ -143,7 +149,7 @@ class DiversityFeatureFactory:
     #  Over a set of candidates
     # --------------------------------------------------------------------------
     def fit_sub_block_scales(self, raw_feature_matrix: FeatureMatrix) -> "FeatureSubBlockScales | None":
-        """Return each sub-block's scale over the candidates of `raw_feature_matrix`; ``None`` for fewer than 2.
+        """Return each sub-block's scale over the candidates of `raw_feature_matrix`; ``None`` if they are fewer than 2.
 
         A sub-block's scale is its mean pairwise L1 distance, computed on the values of the scaled matrix's columns
         before they are divided. A sub-block whose values are the same for all the candidates gets a scale of 0, which
@@ -152,7 +158,7 @@ class DiversityFeatureFactory:
         if len(raw_feature_matrix.problem_ids) < 2:
             return None
         else:
-            values = self._compute_unscaled_sub_block_values(raw_feature_matrix.values)
+            values = self._compute_sub_block_values_before_division(raw_feature_matrix.values)
             return FeatureSubBlockScales(
                 scale_per_sub_block={
                     sub_block: mean_pairwise_l1(values[:, sub_block_slice])
@@ -165,12 +171,11 @@ class DiversityFeatureFactory:
     ) -> FeatureMatrix:
         """Return the scaled matrix of the candidates of `raw_feature_matrix`, for max-div.
 
-        The solver features become the log of the EDI and the logs of their ratios to the EDI; then each sub-block is
-        divided by its divisor in `sub_block_scales.divisor_per_sub_block`. The columns are those of
-        `sub_block_slices`. It does not check `sub_block_scales`: a sub-block with a scale of 0 gives infinite or NaN
-        values.
+        Each sub-block's columns hold the values that `FeatureSubBlock` describes, divided by the sub-block's divisor in
+        `sub_block_scales.divisor_per_sub_block`. The columns are those of `sub_block_slices`. The method does not check
+        `sub_block_scales`: a sub-block with a scale of 0 gives infinite or NaN values.
         """
-        values = self._compute_unscaled_sub_block_values(raw_feature_matrix.values)
+        values = self._compute_sub_block_values_before_division(raw_feature_matrix.values)
         divisor_per_sub_block = sub_block_scales.divisor_per_sub_block
         for sub_block, sub_block_slice in self.sub_block_slices.items():
             values[:, sub_block_slice] /= divisor_per_sub_block[sub_block]
@@ -184,24 +189,25 @@ class DiversityFeatureFactory:
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _compute_unscaled_sub_block_values(self, raw_values: np.ndarray) -> np.ndarray:
+    def _compute_sub_block_values_before_division(self, raw_values: np.ndarray) -> np.ndarray:
         """Return the values of the scaled matrix's columns before each sub-block is divided by its divisor.
 
-        The EDI's column takes the raw gpq at `EDI_GPQ_LEVEL`, which equals the EDI. The solver sub-blocks use the
-        natural log: a log's base, and any constant factor of the evaluation counts, would divide out with the scales.
+        The EDI's column is the log of the raw gpq at `EDI_GPQ_LEVEL`, which equals the EDI. The solver sub-blocks use
+        the natural log: another base would only multiply a sub-block's values by 1 factor, which its scale divides out.
         """
         n_configs = len(self.solver_ids)
         gpq_values = raw_values[:, n_configs : n_configs + len(SOLVERS_GPQ_LEVELS)]
         log_edis = np.log(gpq_values[:, [SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)]])
         other_gpq_columns = [idx for idx, level in enumerate(SOLVERS_GPQ_LEVELS) if level != EDI_GPQ_LEVEL]
-        return np.hstack(
-            [
-                log_edis,
-                np.log(raw_values[:, :n_configs]) - log_edis,
-                np.log(gpq_values[:, other_gpq_columns]) - log_edis,
-                raw_values[:, n_configs + len(SOLVERS_GPQ_LEVELS) :],
-            ]
-        )
+        snuffled_values = raw_values[:, n_configs + len(SOLVERS_GPQ_LEVELS) :]
+        values_per_sub_block = {
+            FeatureSubBlock.EDI: log_edis,
+            FeatureSubBlock.GEOMEAN_RATIOS: np.log(raw_values[:, :n_configs]) - log_edis,
+            FeatureSubBlock.GPQ_RATIOS: np.log(gpq_values[:, other_gpq_columns]) - log_edis,
+            FeatureSubBlock.ROOT_PROPERTIES: snuffled_values[:, : len(RootProperty)],
+            FeatureSubBlock.FUNCTION_PROPERTIES: snuffled_values[:, len(RootProperty) :],
+        }
+        return np.hstack([values_per_sub_block[sub_block] for sub_block in FeatureSubBlock])
 
 
 # ==================================================================================================
@@ -220,11 +226,10 @@ class FeatureSubBlockScales:
 
     @property
     def divisor_per_sub_block(self) -> Mapping[FeatureSubBlock, float]:
-        """Return the number by which `DiversityFeatureFactory.build_scaled_matrix` divides each sub-block.
+        """Return each sub-block's divisor in `DiversityFeatureFactory.build_scaled_matrix`.
 
-        It is the sub-block's scale times the number of sub-blocks of its block. Over the candidates that the scales
-        were fitted on, each sub-block then has a mean pairwise L1 distance of 1 divided by that number, and each block
-        a mean pairwise L1 distance of 1.
+        Each scale is multiplied by the number of sub-blocks of its block, so that over the candidates that the scales
+        were fitted on, each block has a mean pairwise L1 distance of 1, shared equally by its sub-blocks.
         """
         n_sub_blocks_per_block = Counter(sub_block.block for sub_block in FeatureSubBlock)
         return {

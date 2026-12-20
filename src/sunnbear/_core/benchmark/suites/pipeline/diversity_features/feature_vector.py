@@ -1,4 +1,4 @@
-"""`FeatureBlock` and `FeatureSubBlock` name the parts of a feature vector, and the constants set their contents.
+"""`FeatureBlock` and `FeatureSubBlock` name the parts of a feature vector; this module's constants set their contents.
 
 A candidate's raw feature vector has 1 block per `FeatureBlock`:
 
@@ -7,7 +7,7 @@ A candidate's raw feature vector has 1 block per `FeatureBlock`:
 - the snuffled block, from snuffled's analyses: the mean of each of `SNUFFLED_PROPERTIES` over the analyses.
 
 The scaled feature vector, which suite selection compares, splits each block into the sub-blocks of `FeatureSubBlock`,
-each scaled as a whole; `DiversityFeatureFactory` defines their values.
+each divided by 1 divisor of its own; `DiversityFeatureFactory` defines their values.
 """
 
 from enum import StrEnum
@@ -39,13 +39,13 @@ class FeatureBlock(StrEnum):
 #  FeatureSubBlock
 # ==================================================================================================
 class FeatureSubBlock(StrEnum):
-    """A `FeatureSubBlock` names a group of features of the scaled feature vector that is scaled as a whole.
+    """A `FeatureSubBlock` names a group of features of the scaled feature vector that share 1 divisor.
 
     The members are in the order of their columns in the scaled feature vector:
 
     - `EDI`: the log of the EDI;
     - `GEOMEAN_RATIOS`: per core solver config, the log of its geometric mean of `n_fevals_eff` divided by the EDI;
-    - `GPQ_RATIOS`: per level of `SOLVERS_GPQ_LEVELS` but `EDI_GPQ_LEVEL`, the log of the gpq divided by the EDI;
+    - `GPQ_RATIOS`: per level of `SOLVERS_GPQ_LEVELS` other than `EDI_GPQ_LEVEL`, the log of the gpq divided by the EDI;
     - `ROOT_PROPERTIES` and `FUNCTION_PROPERTIES`: snuffled's root and function properties, as they are.
     """
 
@@ -57,7 +57,7 @@ class FeatureSubBlock(StrEnum):
 
     @property
     def block(self) -> FeatureBlock:
-        """Return the block that the sub-block is part of."""
+        """Return the `FeatureBlock` of the sub-block."""
         if self in (FeatureSubBlock.EDI, FeatureSubBlock.GEOMEAN_RATIOS, FeatureSubBlock.GPQ_RATIOS):
             return FeatureBlock.SOLVERS
         else:

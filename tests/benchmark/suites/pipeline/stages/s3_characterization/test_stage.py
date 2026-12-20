@@ -1,7 +1,7 @@
 """`CharacterizationStage` stores, for the kept candidates:
 
 - their raw features;
-- the block scales;
+- the scale of each feature sub-block;
 - their EDIs;
 - their incorrect solves.
 

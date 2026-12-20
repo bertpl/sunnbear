@@ -130,7 +130,7 @@ def build_state_before(
 
     - generation and validation: the interval ``[-1, 1]`` and the c-range `c_range` of each candidate;
     - characterization: the raw features `raw_feature_matrix` (by default those of `example_raw_feature_matrix`) with
-      their block scales, the EDIs `edis` (by default 10 for each candidate), and no incorrect solve;
+      their sub-block scales, the EDIs `edis` (by default 10 for each candidate), and no incorrect solve;
     - suite selection: each candidate's tier from its EDI, the `EdiBinMapping` that `EdiBinMapping.from_edis` builds
       from the EDIs, and 2 suites that no max-div run selected, without bins and a diversity score of 1:
       `sb-<size>a` holds the first half of the candidates, rounded down, and `sb-<size>b` the others;

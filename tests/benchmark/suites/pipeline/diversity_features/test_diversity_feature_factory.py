@@ -4,7 +4,8 @@
 - names its features;
 - computes a candidate's raw features in natural units;
 - takes the EDI's sub-block from the gpq at the EDI's level;
-- fits 1 scale per sub-block, on the log of the EDI, the logs of the ratios to the EDI and the raw properties;
+- fits 1 scale per sub-block, on the log of the EDI, the logs of the geomeans' and gpqs' ratios to the EDI and the raw
+  properties;
 - builds the matrix with each sub-block divided by its scale times the number of sub-blocks of its block.
 """
 
@@ -142,20 +143,16 @@ def test_the_gpq_levels_hold_the_edis_level():
     assert EDI_GPQ_LEVEL in SOLVERS_GPQ_LEVELS
 
 
-@pytest.mark.parametrize(
-    "sub_block, block",
-    [
-        (FeatureSubBlock.EDI, FeatureBlock.SOLVERS),
-        (FeatureSubBlock.GEOMEAN_RATIOS, FeatureBlock.SOLVERS),
-        (FeatureSubBlock.GPQ_RATIOS, FeatureBlock.SOLVERS),
-        (FeatureSubBlock.ROOT_PROPERTIES, FeatureBlock.SNUFFLED),
-        (FeatureSubBlock.FUNCTION_PROPERTIES, FeatureBlock.SNUFFLED),
-    ],
-)
-def test_each_sub_block_belongs_to_its_block(sub_block: FeatureSubBlock, block: FeatureBlock):
+def test_each_sub_block_belongs_to_its_block():
     """The 3 solver sub-blocks belong to the solvers block, and the 2 sub-blocks of properties to the snuffled block."""
     # --- act / assert -----------------
-    assert sub_block.block == block
+    assert {sub_block: sub_block.block for sub_block in FeatureSubBlock} == {
+        FeatureSubBlock.EDI: FeatureBlock.SOLVERS,
+        FeatureSubBlock.GEOMEAN_RATIOS: FeatureBlock.SOLVERS,
+        FeatureSubBlock.GPQ_RATIOS: FeatureBlock.SOLVERS,
+        FeatureSubBlock.ROOT_PROPERTIES: FeatureBlock.SNUFFLED,
+        FeatureSubBlock.FUNCTION_PROPERTIES: FeatureBlock.SNUFFLED,
+    }
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
@@ -177,9 +174,9 @@ def test_the_sub_block_slices_cover_the_scaled_columns_in_the_order_of_the_sub_b
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
-def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_scaling():
-    """The solver sub-blocks' scales are computed on the log of the EDI and the logs of the ratios to the EDI, the
-    snuffled sub-blocks' on the raw properties."""
+def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_division():
+    """The solver sub-blocks' scales are computed on the log of the EDI and the logs of the geomeans' and gpqs' ratios
+    to the EDI, the snuffled sub-blocks' on the raw properties."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values
