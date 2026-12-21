@@ -29,7 +29,7 @@ def test_the_evaluation_counts_of_tables_ii_to_vii_of_the_paper_are_reproduced(
     """On every row of the paper's Tables II to VII, `LZ4` with the paper's stopping criterion takes the published
     count of evaluations, within the row's allowed deviation."""
     # --- act --------------------------
-    result = _solve_as_the_paper_s_program(problem.f, problem.a, problem.b, delta)
+    result = _LZ4WithPaperStoppingCriterion(delta).solve_as_the_paper_s_program(problem.f, problem.a, problem.b)
 
     # --- assert -----------------------
     problem.assert_reproduced_by(result)
@@ -49,7 +49,9 @@ def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_po
             return fx
 
     # --- act --------------------------
-    result = _solve_as_the_paper_s_program(f_with_cdc_underflow, problem.a, problem.b, CRITERION_D)
+    result = _LZ4WithPaperStoppingCriterion(CRITERION_D).solve_as_the_paper_s_program(
+        f_with_cdc_underflow, problem.a, problem.b
+    )
 
     # --- assert -----------------------
     problem.assert_reproduced_by(result)
@@ -71,25 +73,22 @@ def test_the_first_iterates_are_those_of_table_i_of_the_paper():
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-def _solve_as_the_paper_s_program(
-    f: Callable[[float], float], a: float, b: float, delta: ToleranceFunction
-) -> SolveResult:
-    """Solve with `LZ4` and the stopping criterion of the paper's tolerance function ``delta``, on the interval on which
-    the paper's program starts: ``[a, (a + b)/2]`` where that half brackets the root, and ``[a, b]`` otherwise."""
-    midpoint = 0.5 * (a + b)
-    if f(a) * f(midpoint) <= 0.0:
-        b = midpoint
-    # `_LZ4WithPaperStoppingCriterion` ignores xtol.
-    return _LZ4WithPaperStoppingCriterion(delta).solve(f, a, b, xtol=1e-14, max_fevals=200)
-
-
 class _LZ4WithPaperStoppingCriterion(LZ4):
-    """`_LZ4WithPaperStoppingCriterion` is `LZ4` with a tolerance function ``delta`` of the paper, and with the paper's
-    stopping criterion and return value at ``eps_y = 0``."""
+    """`_LZ4WithPaperStoppingCriterion` is `LZ4` with a tolerance function ``delta`` of the paper, with the paper's
+    stopping criterion and return value at ``eps_y = 0``, and with the paper's program's choice of starting interval."""
 
     def __init__(self, delta: ToleranceFunction) -> None:
         """Use ``delta`` for the stopping criterion and the smallest step."""
         self._paper_delta = delta
+
+    def solve_as_the_paper_s_program(self, f: Callable[[float], float], a: float, b: float) -> SolveResult:
+        """Solve on the interval on which the paper's program starts: ``[a, (a + b)/2]`` where that half brackets the
+        root, and ``[a, b]`` otherwise."""
+        midpoint = 0.5 * (a + b)
+        if f(a) * f(midpoint) <= 0.0:
+            b = midpoint
+        # The stopping criterion uses delta, so the solve ignores xtol.
+        return self.solve(f, a, b, xtol=1e-14, max_fevals=200)
 
     def _delta(self, u: float, xtol: float) -> float:
         """Return the paper's ``delta(u)``."""

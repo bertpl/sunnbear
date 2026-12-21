@@ -21,8 +21,8 @@ class LZ4Presentation(SolverPresentation, solver=LZ4):
         SolverConfigPresentation(
             readable_name="LZ4",
             summary=(
-                "Le's algorithm LZ4 (Le, 1985): a third-order step whose first and second derivatives are estimated "
-                "from 3 function values, with a Newton step or bisection where that step is unsuitable."
+                "Le's algorithm LZ4 (Le, 1985): a third-order step that uses the first and second derivatives of "
+                "f, estimated from 3 function values, with a Newton step or bisection where that step is unsuitable."
             ),
         ),
     )

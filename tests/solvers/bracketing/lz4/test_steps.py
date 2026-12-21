@@ -22,7 +22,7 @@ def test_the_second_step_is_the_third_order_step():
     assert x2 == 1.5
     slope_12 = (f2 - f1) / (x2 - x1)
     h = 2.0 * ((f2 - f3) / (x2 - x3) - slope_12) / (x3 - x1)
-    # The parabola's slope at x2, from its slope at the middle of x1 and x2.
+    # g is the parabola's slope at x2, computed from its slope at the middle of x1 and x2.
     g = slope_12 + h * (x2 - 0.5 * (x1 + x2))
     assert w == pytest.approx(x2 - f2 / g - h * f2**2 / (2.0 * g**3), rel=1e-15)
 
@@ -46,7 +46,7 @@ def test_a_parabola_with_an_extremum_in_the_interval_leads_to_bisection():
 )
 def test_a_step_shorter_than_xtol_is_lengthened_to_xtol(f, a, b, sign):
     """On `cubic` and its mirror image, the 3rd step after the midpoint is shorter than ``xtol = 1e-3``, so `LZ4`
-    evaluates at a distance of ``xtol`` from the better interval bound, toward the other bound."""
+    evaluates at a distance of ``xtol`` from the interval bound with the smaller ``|f|``, toward the other bound."""
     # --- arrange ----------------------
     xtol = 1e-3
 
@@ -80,10 +80,11 @@ def test_an_interval_that_shrinks_slowly_is_bisected():
     # --- assert -----------------------
     steps = _intervals_and_steps(result.history)
     widths = [b - a for (a, b), _ in steps]
-    # The first step evaluates the midpoint of [a, b], and the paper's widths start after it.
-    slow_steps = [i for i in range(4, len(steps)) if widths[i] > 0.595 * widths[i - 3]]
-    assert slow_steps
-    for i in slow_steps:
+    # steps[0] evaluates the midpoint of [a, b], and the widths before the first iteration are set large, so the test
+    # first compares 2 real widths at steps[4], against the width at steps[1].
+    slow_step_indices = [i for i in range(4, len(steps)) if widths[i] > 0.595 * widths[i - 3]]
+    assert slow_step_indices
+    for i in slow_step_indices:
         (a, b), x = steps[i]
         assert x == pytest.approx(0.5 * (a + b), rel=1e-12, abs=1e-15)
 

@@ -1,6 +1,6 @@
 """This module holds the problems of Tables II to VII of Le (1985), each with the paper's evaluation count for LZ4.
 
-`ROWS` pairs each row with the tolerance function of its table's stopping criterion.
+`ROWS` pairs each problem with the tolerance function of its table's stopping criterion.
 """
 
 from dataclasses import dataclass
@@ -8,11 +8,11 @@ from dataclasses import dataclass
 from tests.solvers.paper_problems import UNSTATED_RUN_DETAILS, PaperProblem
 from tests.solvers.paper_problems.le import LeFunctions1To12Problem
 
-_STEP_OUT_OF_THE_INTERVAL = (
+_STEP_OUT_OF_THE_INTERVAL_DEVIATION_REASON = (
     "`LZ4` bisects where a Newton step points out of the interval, which the paper's step 4.3 does not test; without "
     "that test, the solve takes the published 79 evaluations"
 )
-_UNDERFLOW = (
+_UNDERFLOW_DEVIATION_REASON = (
     "the paper's computer, a CDC Cyber 171, underflows to 0 below about 3e-294, where float64 does not; the paper "
     "mentions underflows on this problem, and with that underflow the solve takes the published 41 evaluations"
 )
@@ -40,9 +40,9 @@ TABLE_II = [
 ]
 
 TABLE_III = [
-    LeFunctions1To12Problem.F2_A40.with_n_fevals(12),
-    LeFunctions1To12Problem.F2_A100.with_n_fevals(14),
-    LeFunctions1To12Problem.F2_A200.with_n_fevals(14),
+    LeFunctions1To12Problem.F2_AM40_BM1.with_n_fevals(12),
+    LeFunctions1To12Problem.F2_AM100_BM2.with_n_fevals(14),
+    LeFunctions1To12Problem.F2_AM200_BM3.with_n_fevals(14),
 ]
 
 TABLE_IV = [
@@ -116,7 +116,7 @@ TABLE_VI = [
     LeFunctions1To12Problem.F11_N5.with_n_fevals(
         79,
         deviation=4,
-        reason=_STEP_OUT_OF_THE_INTERVAL,
+        reason=_STEP_OUT_OF_THE_INTERVAL_DEVIATION_REASON,
         observation="the solve takes 4 evaluations fewer",
     ),
     LeFunctions1To12Problem.F11_N7.with_n_fevals(50),
@@ -125,7 +125,7 @@ TABLE_VI = [
     LeFunctions1To12Problem.F11_N25.with_n_fevals(
         41,
         deviation=5,
-        reason=_UNDERFLOW,
+        reason=_UNDERFLOW_DEVIATION_REASON,
         observation="the solve takes 5 evaluations more",
     ),
 ]

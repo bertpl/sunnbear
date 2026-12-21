@@ -6,7 +6,7 @@ from .solver import LZ4
 
 
 class LZ4ConfigsDeclaration(SolverConfigsDeclaration):
-    """`LZ4ConfigsDeclaration` declares `LZ4`'s only config, named ``lz4``, a secondary config."""
+    """`LZ4ConfigsDeclaration` declares `LZ4`'s only config, named ``lz4``."""
 
     configs = (
         SolverConfig(
