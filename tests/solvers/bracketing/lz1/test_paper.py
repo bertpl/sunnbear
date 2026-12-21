@@ -1,5 +1,5 @@
 """These tests assert that `LZ1` reproduces the evaluation counts of Tables 1 to 6 of its paper, when it runs with the
-tolerances, the linear interpolation, the stopping criterion and the starting interval behind those counts."""
+tolerances, the linear interpolation, the stopping criterion and the starting interval of the paper's program."""
 
 from dataclasses import replace
 
@@ -11,7 +11,7 @@ from tests.solvers.paper_problems.le import LeFunctions1To12Problem, ToleranceFu
 
 from .paper_problems import CRITERION_D, ROWS
 
-# 2^-975 is the smallest positive number of the paper's computer, a CDC Cyber 72.
+# The smallest positive number of the paper's computer, a CDC Cyber 72, is 2^-975.
 _CDC_SMALLEST_POSITIVE_NUMBER = 2.0**-975
 
 
@@ -28,7 +28,7 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
     """On every row of the paper's Tables 1 to 6, `LZ1` with the details of the paper's program takes the published
     count of evaluations, within the row's allowed deviation."""
     # --- act --------------------------
-    result = _solve_with_the_largest_sufficient_eps_y(problem, tolerance_function)
+    result = _LZ1WithPaperProgramDetails.solve_with_the_largest_sufficient_eps_y(problem, tolerance_function)
 
     # --- assert -----------------------
     problem.assert_reproduced_by(result)
@@ -48,7 +48,9 @@ def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_po
             return fx
 
     # --- act --------------------------
-    result = _solve_with_the_largest_sufficient_eps_y(replace(problem, f=f_with_cdc_underflow), CRITERION_D)
+    result = _LZ1WithPaperProgramDetails.solve_with_the_largest_sufficient_eps_y(
+        replace(problem, f=f_with_cdc_underflow), CRITERION_D
+    )
 
     # --- assert -----------------------
     problem.assert_reproduced_by(result)
@@ -57,31 +59,12 @@ def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_po
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-def _solve_with_the_largest_sufficient_eps_y(
-    problem: PaperProblem, tolerance_function: ToleranceFunction
-) -> SolveResult:
-    """Return the solve with the largest power of 10 as ``eps_y`` for which the paper's program ends within the
-    tolerance of the problem's root, or where ``f`` is 0.
-
-    The paper does not state its values of ``eps_y``. It states that its results were chosen such that the final
-    estimate lies within the tolerance.
-    """
-    root = problem.find_root()
-    # The exponents run from above the largest |f| of all problems, about 2e30, down to the smallest power of 10 that
-    # float64 represents.
-    for exponent in range(31, -324, -1):
-        result = _LZ1WithPaperProgramDetails(problem, eps_y=10.0**exponent).solve_as_the_paper_s_program()
-        if abs(result.x - root) <= tolerance_function(root) or problem.f(result.x) == 0.0:
-            return result
-    raise AssertionError(f"{problem.name}: no eps_y ends the solve within the tolerance.")
-
-
 class _LZ1WithPaperProgramDetails(LZ1):
     """`_LZ1WithPaperProgramDetails` is `LZ1` with the paper's ``delta_0``, linear interpolation, tolerance of a good
     fit and stopping criterion; `solve_as_the_paper_s_program` adds the starting interval of the paper's program."""
 
     def __init__(self, problem: PaperProblem, *, eps_y: float) -> None:
-        """Solve ``problem`` with the paper's tolerance ``eps_y`` on function values."""
+        """Configure a solve of ``problem`` with the paper's tolerance ``eps_y`` on function values."""
         self._problem = problem
         self._eps_y = eps_y
         self._n_good_fits_in_a_row = 0
@@ -96,7 +79,26 @@ class _LZ1WithPaperProgramDetails(LZ1):
         # The stopping criterion and the tolerances are the paper's, so the solve ignores xtol.
         return self.solve(f, a, b, xtol=1e-14, max_fevals=200)
 
-    def _first_r(self, midpoint: float) -> float:
+    @classmethod
+    def solve_with_the_largest_sufficient_eps_y(
+        cls, problem: PaperProblem, tolerance_function: ToleranceFunction
+    ) -> SolveResult:
+        """Return the solve with ``eps_y`` set to the largest power of 10 for which the final estimate lies within the
+        tolerance of the problem's root, or is an x-value where ``f`` is 0.
+
+        The paper does not state its values of ``eps_y``. It states that its results were chosen such that the final
+        estimate lies within the tolerance.
+        """
+        root = problem.find_root()
+        # The exponents run from above the largest |f| of all problems, about 2e30, down to the smallest power of 10
+        # that float64 represents.
+        for exponent in range(31, -324, -1):
+            result = cls(problem, eps_y=10.0**exponent).solve_as_the_paper_s_program()
+            if abs(result.x - root) <= tolerance_function(root) or problem.f(result.x) == 0.0:
+                return result
+        raise AssertionError(f"{problem.name}: no eps_y ends the solve within the tolerance.")
+
+    def _initial_r(self, midpoint: float) -> float:
         """Return the midpoint of the problem's whole interval, also where the solve starts on the first half."""
         return 0.5 * (self._problem.a + self._problem.b)
 
@@ -135,7 +137,8 @@ class _LZ1WithPaperProgramDetails(LZ1):
         """Return the coefficients of the line through ``x1`` and ``x2`` where the parabola's quadratic coefficient is
         below 1e-10 in magnitude, as the paper's step 1.2 does, and else the coefficients that `LZ1` computes.
 
-        The paper prints that limit as ``a < 1e-10``, without the absolute value, which reproduces fewer of its counts.
+        The paper prints that limit as ``a < 1e-10``, without the absolute value, which would also replace every
+        parabola with a negative quadratic coefficient by a line.
         """
         a, b, c = LZ1._parabola_coefficients(x1, f1, x2, f2, x3, f3)
         # The coefficient in terms of x is the one in terms of t, divided by the squared width.

@@ -14,9 +14,12 @@ class LZ1(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    Each iteration computes ``r``, the root in the interval of ``g``, the parabola through the 3 x-values. The
-    iteration also tests for a failure, which is an iteration that leaves the interval wider than 2/3 of its previous
-    width, and counts the good fits in a row, where a fit is good if ``g`` predicts ``f`` well at the new x-value.
+    With ``g`` the parabola through the 3 x-values, each iteration determines:
+
+    - ``r``, the root of ``g`` that lies in the interval;
+    - whether the previous iteration was a failure, which is an iteration that leaves the interval wider than 2/3 of
+      its previous width;
+    - the number of good fits in a row, where a fit is good if ``g`` predicts ``f`` well at the new x-value.
 
     With ``u`` the interval bound with the smaller ``|f|``, and ``z`` the interval's midpoint, each iteration then
     evaluates:
@@ -38,8 +41,8 @@ class LZ1(Solver):
     interval bound. The solve returns that bound, or else the interval's midpoint, which then lies within ``xtol`` of a
     root.
 
-    Each new x-value lies at least a distance ``delta_0`` from ``u``, and in cushion interpolation also at least 1/10
-    of the interval's width.
+    Each new x-value lies at least a distance ``delta_0 = xtol`` from ``u``, and in cushion interpolation also at least
+    1/10 of the interval's width.
 
     `LZ1` deviates from the paper as follows:
 
@@ -67,10 +70,11 @@ class LZ1(Solver):
       x-value ``w``, and leaves the value of ``eps_y`` to the user. `LZ1` uses ``xtol`` times the slope of the line
       through the interval bounds, so that the error of a good fit shifts the root by at most about ``xtol``.
     - **The first 3 x-values:** `LZ1` starts from the interval bounds and the midpoint.
-    - **The first cushion** needs an ``r`` from before the first iteration. `LZ1` uses the midpoint of the initial
-      interval, which reproduces more of the paper's evaluation counts than an interval bound or no cushion does.
-    - **The cushion's direction where r equals u:** the paper's ``sign(r - u)`` gives no direction there; `LZ1` steps
-      toward ``z``.
+    - **The previous r at the first iteration:** cushion interpolation needs an ``r`` from before the first iteration.
+      `LZ1` uses the midpoint of the initial interval, because the paper's evaluation counts indicate that its program
+      does too.
+    - **The direction of cushion interpolation where r equals u:** the paper takes the direction from ``sign(r - u)``,
+      which is 0 there; `LZ1` steps toward ``z``.
     - **The formula for the parabola's root:** `_root_in_unit_interval` avoids cancellation and overflow.
 
     `LZ1` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
@@ -88,9 +92,13 @@ class LZ1(Solver):
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
         """Run the paper's steps 1.1 to 1.5 until `_root_if_converged` returns a root estimate, and return it.
 
-        Each iteration tests the stopping criterion and the last iteration's failure, computes the parabola's root
-        ``r``, evaluates ``f`` at the new x-value ``w``, updates the number of good fits in a row, and updates the 3
-        x-values, so that ``x1`` and ``x2`` are the bounds of the smaller interval.
+        Each iteration:
+
+        - tests the stopping criterion, and whether the last iteration was a failure;
+        - computes the parabola's root ``r``;
+        - evaluates ``f`` at the new x-value ``w``;
+        - updates the number of good fits in a row;
+        - updates the 3 x-values, so that ``x1`` and ``x2`` are the bounds of the smaller interval.
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
@@ -120,7 +128,7 @@ class LZ1(Solver):
             x3, f3 = b, fb
         # The midpoint halved the interval, so the first iteration follows no failure.
         d = abs(a - b)
-        r = self._first_r(x2)
+        r = self._initial_r(x2)
         l = 0  # noqa: E741 — the paper's name
 
         while True:
@@ -149,13 +157,13 @@ class LZ1(Solver):
             if l == 2 or (l > 2 and k == 0):
                 w = r
                 smallest_step = self._delta_0(u, state.xtol)
-                is_bisection = False
+                is_bisection_after_failure = False
             else:
                 w = r + math.copysign(0.5 * (r - s), z - u)
                 smallest_step = max(d / 10.0, self._delta_0(u, state.xtol))
-                is_bisection = k == 1
+                is_bisection_after_failure = k == 1
             # If r lies at z or past it, so does w, because w is never closer to u than r is.
-            if is_bisection or abs(w - u) >= 0.5 * d:
+            if is_bisection_after_failure or abs(w - u) >= 0.5 * d:
                 w = z
             elif abs(w - u) < smallest_step:
                 w = u + math.copysign(smallest_step, z - u)
@@ -207,10 +215,10 @@ class LZ1(Solver):
         """
         # The coefficients are divided by the largest one, so that the products in the discriminant neither overflow nor
         # all underflow to 0.
-        largest_coefficient = max(abs(a), abs(b), abs(c))
-        a = a / largest_coefficient
-        b = b / largest_coefficient
-        c = c / largest_coefficient
+        largest_abs_coefficient = max(abs(a), abs(b), abs(c))
+        a = a / largest_abs_coefficient
+        b = b / largest_abs_coefficient
+        c = c / largest_abs_coefficient
         t = 0.5
         discriminant = b * b - 4.0 * a * c
         if discriminant >= 0.0:
@@ -245,10 +253,11 @@ class LZ1(Solver):
         return interval_root_if_converged(x1, f1, x2, f2, xtol_doubled)
 
     @staticmethod
-    def _first_r(midpoint: float) -> float:
+    def _initial_r(midpoint: float) -> float:
         """Return ``r`` before the first iteration, from the midpoint of the initial interval.
 
-        The test suite overrides this method, because the paper's program can start from half of its interval.
+        The test suite overrides this method, because the paper's program can solve on half of the problem's interval,
+        and still takes this ``r`` from the midpoint of the whole interval.
         """
         return midpoint
 
