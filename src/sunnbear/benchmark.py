@@ -24,6 +24,8 @@ each tuple mapped to a tolerance `xtol` and a value of the test problem's parame
 - `load_benchmark_suite(name_or_alias)` returns a built-in benchmark suite by its name or alias, such as ``sb-128a``
   or ``sb-default``, and `BenchmarkSuite.load_test_problems()` returns that suite's test problems, each with its range
   of `c`, ready for `run_benchmark`;
+- `BenchmarkSuite.load_detailed_results()` returns every solve of the core solver configs on a built-in suite as
+  `BenchmarkSuiteDetailedResults`, whose `build_results()` gives them as a results table;
 - `load_test_problems(problem_ids)` returns the built-in test problems with the given ids, each with its range of `c`;
 - `add_derived_results` adds the columns of `DERIVED_RESULTS_SCHEMA` to a results table; these columns hold the metrics
   for comparing solvers, such as flop costs;
@@ -36,6 +38,7 @@ from ._core.benchmark import (
     MAX_FEVALS_FACTOR,
     RESULTS_SCHEMA,
     BenchmarkSuite,
+    BenchmarkSuiteDetailedResults,
     BenchmarkSuiteSeries,
     MCTuples,
     MCTuplesEntropyStats,
@@ -62,6 +65,7 @@ __all__ = [
     "MAX_FEVALS_FACTOR",
     "RESULTS_SCHEMA",
     "BenchmarkSuite",
+    "BenchmarkSuiteDetailedResults",
     "BenchmarkSuiteSeries",
     "MCTuples",
     "MCTuplesEntropyStats",

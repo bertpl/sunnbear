@@ -1,7 +1,8 @@
 """This module loads the built-in benchmark suites and test problems from the shipped build details.
 
 - `load_benchmark_suite` returns a built-in benchmark suite by its name or 1 of its aliases;
-- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range.
+- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range;
+- `load_detailed_results` returns the detailed results of a built-in benchmark suite.
 
 `load_test_problems` reads the c-ranges from the shipped build details, even for ids that another build of the
 benchmark suites selected, so such an id raises `ValueError` when the shipped build details hold no c-range for it. The
@@ -12,11 +13,16 @@ same process reuse the loaded build details.
 from collections.abc import Iterable
 from functools import cache
 
-from sunnbear._core.artifacts import ArtifactError
+from sunnbear._core.artifacts import ArtifactError, ArtifactStore
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId, TestProblem
 
-from .benchmark_suite import BenchmarkSuite
-from .pipeline import BenchmarkSuitesBuildDetails, load_benchmark_suites_build_details
+from .benchmark_suite import BenchmarkSuite, BenchmarkSuiteDetailedResults
+from .pipeline import (
+    DETAILED_RESULTS_DECLARATION_PER_SERIES,
+    BenchmarkSuitesBuildDetails,
+    check_detailed_results_match_build_details,
+    load_benchmark_suites_build_details,
+)
 
 
 # ==================================================================================================
@@ -83,6 +89,24 @@ def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProbl
 
 
 # ==================================================================================================
+#  load_detailed_results
+# ==================================================================================================
+def load_detailed_results(suite: BenchmarkSuite) -> BenchmarkSuiteDetailedResults:
+    """Return the detailed results of the built-in suite `suite`: every solve of the core solver configs on it.
+
+    The detailed results are those of the largest suite of `suite`'s series, filtered to `suite`'s test problems. The
+    first call per series in a process may download the series' artifact, which takes seconds.
+
+    Raises:
+        ValueError: If a test problem of `suite` has no solves in its series' detailed results, as for a suite that
+            another build of the benchmark suites selected.
+        ArtifactError: If the series has no detailed results, they do not come from the run of the shipped build
+            details, or they cannot be loaded.
+    """
+    return _load_shipped_detailed_results(suite.series_id).filtered_to(suite)
+
+
+# ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @cache
@@ -93,3 +117,18 @@ def _load_shipped_build_details() -> BenchmarkSuitesBuildDetails:
     details' accessors return copies, so a caller cannot change the cached object.
     """
     return load_benchmark_suites_build_details()
+
+
+@cache
+def _load_shipped_detailed_results(series_id: str) -> BenchmarkSuiteDetailedResults:
+    """Return the shipped detailed results of the series with `series_id`, loaded once per process.
+
+    Raises:
+        ArtifactError: If the series has no detailed results artifact, its artifact does not come from the run of the
+            shipped build details, or it cannot be loaded.
+    """
+    if series_id not in DETAILED_RESULTS_DECLARATION_PER_SERIES:
+        raise ArtifactError(f"The series {series_id!r} has no shipped detailed results.")
+    else:
+        check_detailed_results_match_build_details(series_id)
+        return ArtifactStore.load(DETAILED_RESULTS_DECLARATION_PER_SERIES[series_id])

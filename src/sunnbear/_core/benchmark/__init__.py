@@ -28,7 +28,12 @@ from .protocol import (
     max_fevals_for,
 )
 from .runner import RESULTS_SCHEMA, load_results, run_benchmark
-from .suites.benchmark_suite import BenchmarkSuite, BenchmarkSuiteSeries, built_in_benchmark_suite_series
+from .suites.benchmark_suite import (
+    BenchmarkSuite,
+    BenchmarkSuiteDetailedResults,
+    BenchmarkSuiteSeries,
+    built_in_benchmark_suite_series,
+)
 from .suites.built_in_loaders import load_benchmark_suite, load_test_problems
 
 __all__ = [
@@ -37,6 +42,7 @@ __all__ = [
     "MAX_FEVALS_FACTOR",
     "RESULTS_SCHEMA",
     "BenchmarkSuite",
+    "BenchmarkSuiteDetailedResults",
     "BenchmarkSuiteSeries",
     "MCTuples",
     "MCTuplesEntropyStats",

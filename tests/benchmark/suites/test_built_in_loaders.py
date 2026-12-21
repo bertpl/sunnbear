@@ -4,12 +4,17 @@ details."""
 
 import pytest
 
-from sunnbear._core.artifacts import ArtifactError
+from sunnbear._core.artifacts import ArtifactError, ArtifactStore
 from sunnbear._core.benchmark.suites import built_in_loaders
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite
-from sunnbear._core.benchmark.suites.built_in_loaders import load_benchmark_suite, load_test_problems
+from sunnbear._core.benchmark.suites.built_in_loaders import (
+    load_benchmark_suite,
+    load_detailed_results,
+    load_test_problems,
+)
 from sunnbear._core.benchmark.suites.pipeline.selection import SuiteSelectionDetails
 from sunnbear._core.problems.core import CRange, ProblemId
+from tests.benchmark.suites.pipeline.example_states import example_suite_detailed_results
 
 _PROBLEM_IDS = (ProblemId.from_string("f99.801[p1=0.2]"), ProblemId.from_string("f99.802[p1=3]"))
 _C_RANGES = {_PROBLEM_IDS[0]: CRange(c_min=-0.5, c_max=0.5), _PROBLEM_IDS[1]: CRange(c_min=0.0, c_max=1.0)}
@@ -142,3 +147,37 @@ def test_the_shipped_build_details_load_once_per_process(monkeypatch):
     # --- assert -----------------------
     assert first is second
     assert loaded_build_details == [first]
+
+
+# ==================================================================================================
+#  load_detailed_results
+# ==================================================================================================
+def test_a_suites_detailed_results_are_its_series_detailed_results_filtered_to_the_suite(monkeypatch):
+    """`BenchmarkSuite.load_detailed_results` loads the detailed results of the suite's series once per process,
+    after checking that they come from the run of the shipped build details, and keeps the solves of the suite's test
+    problems."""
+    # --- arrange ----------------------
+    checked_series_ids = []
+    series_detailed_results = example_suite_detailed_results([*_PROBLEM_IDS, ProblemId.from_string("f99.801[p1=9]")])
+    monkeypatch.setattr(built_in_loaders, "check_detailed_results_match_build_details", checked_series_ids.append)
+    monkeypatch.setattr(ArtifactStore, "load", classmethod(lambda cls, declaration_cls: series_detailed_results))
+    built_in_loaders._load_shipped_detailed_results.cache_clear()
+
+    # --- act --------------------------
+    detailed_results = _SUITE.load_detailed_results()
+    load_detailed_results(_SUITE)
+    built_in_loaders._load_shipped_detailed_results.cache_clear()
+
+    # --- assert -----------------------
+    assert detailed_results.problem_ids == frozenset(_PROBLEM_IDS)
+    assert checked_series_ids == ["sb-a"]
+
+
+def test_a_suite_of_a_series_without_detailed_results_is_refused():
+    """A suite whose series is not built in has no detailed results."""
+    # --- arrange ----------------------
+    suite = BenchmarkSuite(series_id="other", name="other-2", aliases=(), problem_ids=_PROBLEM_IDS)
+
+    # --- act / assert -----------------
+    with pytest.raises(ArtifactError, match="'other' has no shipped detailed results"):
+        load_detailed_results(suite)
