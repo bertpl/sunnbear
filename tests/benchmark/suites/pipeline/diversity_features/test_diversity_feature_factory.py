@@ -4,10 +4,14 @@
 - names its features;
 - computes a candidate's raw features in natural units;
 - takes the EDI's sub-block from the gpq at the EDI's level;
-- fits 1 scale per sub-block: on the log of the EDI, on the logs of the geomeans' and gpqs' ratios to the EDI, and on
-  the raw properties;
-- builds the matrix with each sub-block divided by its scale times the number of sub-blocks of its block.
+- fits 1 scale per feature: its mean pairwise L1 distance for the geomean ratios, and 1.0 for every other feature;
+- fits 1 scale per sub-block, each on the sub-block's columns after the feature scales;
+- builds the matrix with each column divided by its feature's scale, then each sub-block divided by its scale times
+  the number of sub-blocks of its block;
+- refuses feature scales whose features differ from the matrix's.
 """
+
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -26,7 +30,7 @@ from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
 )
 from sunnbear._core.problems.core import ProblemId
 from sunnbear._core.solvers.core import SolverConfigRegistry
-from sunnbear._core.stats import gpq, mean_pairwise_l1
+from sunnbear._core.stats import gini_mean_difference, gpq, mean_pairwise_l1
 
 _SOLVER_IDS = ("regula_falsi", "bisection")
 _FACTORY = DiversityFeatureFactory()
@@ -155,6 +159,18 @@ def test_each_sub_block_belongs_to_its_block():
     }
 
 
+def test_only_the_geomean_ratios_have_equal_feature_weights():
+    """Only the geomean ratios scale each feature on its own, so that each core solver config weighs the same."""
+    # --- act / assert -----------------
+    assert {sub_block: sub_block.has_equal_feature_weights for sub_block in FeatureSubBlock} == {
+        FeatureSubBlock.EDI: False,
+        FeatureSubBlock.GEOMEAN_RATIOS: True,
+        FeatureSubBlock.GPQ_RATIOS: False,
+        FeatureSubBlock.ROOT_PROPERTIES: False,
+        FeatureSubBlock.FUNCTION_PROPERTIES: False,
+    }
+
+
 @pytest.mark.usefixtures("patched_solver_ids")
 def test_the_sub_block_slices_cover_the_scaled_columns_in_the_order_of_the_sub_blocks():
     """For 2 configs, the scaled matrix holds 1 EDI column, 2 geomean ratios, 8 gpq ratios, and 1 column per root and
@@ -174,9 +190,30 @@ def test_the_sub_block_slices_cover_the_scaled_columns_in_the_order_of_the_sub_b
 
 
 @pytest.mark.usefixtures("patched_solver_ids")
-def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_division():
-    """The solver sub-blocks' scales are computed on the log of the EDI and the logs of the geomeans' and gpqs' ratios
-    to the EDI, the snuffled sub-blocks' on the raw properties."""
+def test_each_geomean_ratio_is_scaled_by_its_spread_and_every_other_feature_by_1():
+    """Each geomean ratio's scale is the mean pairwise L1 distance of the log of its ratio to the EDI; every other
+    feature, the EDI's column from the gpq at the EDI's level included, has a scale of 1.0."""
+    # --- arrange ----------------------
+    raw_feature_matrix = _raw_feature_matrix(5)
+    raw_values = raw_feature_matrix.values
+    log_edis = np.log(raw_values[:, 2 + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)])
+
+    # --- act --------------------------
+    scale_per_feature = _FACTORY.fit_sub_block_scales(raw_feature_matrix).scale_per_feature
+
+    # --- assert -----------------------
+    assert scale_per_feature.keys() == set(_FACTORY.feature_names)
+    for idx, feature_name in enumerate(_FACTORY.geomean_feature_names):
+        assert scale_per_feature[feature_name] == pytest.approx(
+            gini_mean_difference(np.log(raw_values[:, idx]) - log_edis)
+        )
+    other_feature_names = set(_FACTORY.feature_names) - set(_FACTORY.geomean_feature_names)
+    assert {scale_per_feature[name] for name in other_feature_names} == {1.0}
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
+def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_after_its_feature_scales():
+    """Each sub-block's scale is its mean pairwise L1 distance after its features' scales."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values
@@ -188,9 +225,10 @@ def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_division(
     sub_block_scales = _FACTORY.fit_sub_block_scales(raw_feature_matrix)
 
     # --- assert -----------------------
+    geomean_ratios = np.log(raw_values[:, :2]) - log_edis
     expected_values = {
         FeatureSubBlock.EDI: log_edis,
-        FeatureSubBlock.GEOMEAN_RATIOS: np.log(raw_values[:, :2]) - log_edis,
+        FeatureSubBlock.GEOMEAN_RATIOS: geomean_ratios / [gini_mean_difference(column) for column in geomean_ratios.T],
         FeatureSubBlock.GPQ_RATIOS: np.log(raw_values[:, other_gpq_columns]) - log_edis,
         FeatureSubBlock.ROOT_PROPERTIES: raw_values[:, _N_SOLVERS_FEATURES : _N_SOLVERS_FEATURES + n_root_properties],
         FeatureSubBlock.FUNCTION_PROPERTIES: raw_values[:, _N_SOLVERS_FEATURES + n_root_properties :],
@@ -198,13 +236,15 @@ def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_before_division(
     assert sub_block_scales.scale_per_sub_block.keys() == expected_values.keys()
     for sub_block, values in expected_values.items():
         assert sub_block_scales.scale_per_sub_block[sub_block] == pytest.approx(mean_pairwise_l1(values))
+    assert sub_block_scales.scale_per_sub_block[FeatureSubBlock.GEOMEAN_RATIOS] == pytest.approx(2.0)
 
 
 def test_each_sub_blocks_divisor_is_its_scale_times_the_number_of_sub_blocks_of_its_block():
     """The solvers block has 3 sub-blocks and the snuffled block 2, so the divisors are the scales times 3 and 2."""
     # --- arrange ----------------------
     sub_block_scales = FeatureSubBlockScales(
-        scale_per_sub_block={sub_block: float(idx + 1) for idx, sub_block in enumerate(FeatureSubBlock)}
+        scale_per_feature={},
+        scale_per_sub_block={sub_block: float(idx + 1) for idx, sub_block in enumerate(FeatureSubBlock)},
     )
 
     # --- act --------------------------
@@ -230,7 +270,8 @@ def test_fewer_than_2_candidates_have_no_scales():
 def test_the_scaled_matrix_gives_each_sub_block_an_equal_share_of_its_block():
     """The scaled matrix keeps the ids and leaves the raw features unmodified. Over the candidates that the scales were
     fitted on, each solver sub-block has a mean pairwise L1 distance of 1/3 and each snuffled sub-block 1/2, so each
-    block has 1; the EDI's column is the log of the EDI, divided by its divisor."""
+    block has 1, and each of the 2 geomean ratios has a mean pairwise L1 distance of 1/6; the EDI's column is the log of
+    the EDI, divided by its divisor."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values.copy()
@@ -248,8 +289,26 @@ def test_the_scaled_matrix_gives_each_sub_block_an_equal_share_of_its_block():
     for sub_block, sub_block_slice in sub_block_slices.items():
         expected = 1 / 3 if sub_block.block == FeatureBlock.SOLVERS else 1 / 2
         assert mean_pairwise_l1(scaled_values[:, sub_block_slice]) == pytest.approx(expected)
+    for column in scaled_values[:, sub_block_slices[FeatureSubBlock.GEOMEAN_RATIOS]].T:
+        assert gini_mean_difference(column) == pytest.approx(1 / 6)
     np.testing.assert_allclose(
         scaled_values[:, sub_block_slices[FeatureSubBlock.EDI]][:, 0]
         * sub_block_scales.divisor_per_sub_block[FeatureSubBlock.EDI],
         np.log(raw_values[:, 2 + SOLVERS_GPQ_LEVELS.index(EDI_GPQ_LEVEL)]),
     )
+
+
+@pytest.mark.usefixtures("patched_solver_ids")
+def test_the_scaled_matrix_refuses_feature_scales_of_other_features():
+    """Feature scales whose features differ from the matrix's, as when they were fitted with another core solver
+    config, raise a `ValueError`."""
+    # --- arrange ----------------------
+    raw_feature_matrix = _raw_feature_matrix(5)
+    sub_block_scales = _FACTORY.fit_sub_block_scales(raw_feature_matrix)
+    scale_per_feature = dict(sub_block_scales.scale_per_feature)
+    scale_per_feature["solvers_geomean_illinois"] = scale_per_feature.pop("solvers_geomean_bisection")
+    other_sub_block_scales = replace(sub_block_scales, scale_per_feature=scale_per_feature)
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="solvers_geomean_illinois"):
+        _FACTORY.build_scaled_matrix(raw_feature_matrix, other_sub_block_scales)

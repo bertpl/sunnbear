@@ -8,11 +8,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
-from snuffled import FunctionProperty, RootProperty
+from snuffled import RootProperty
 
 from sunnbear._core.solvers import bracketing  # noqa: F401 - importing the shipped solvers registers their configs
 from sunnbear._core.solvers.core import SolverConfig, SolverConfigRegistry
-from sunnbear._core.stats import gpq, mean_pairwise_l1
+from sunnbear._core.stats import gini_mean_difference, gpq, mean_pairwise_l1
 
 from .edi import EDI_GPQ_LEVEL
 from .feature_matrix import FeatureMatrix
@@ -39,7 +39,7 @@ class DiversityFeatureFactory:
 
     - `compute_raw_feature_row` computes 1 candidate's raw features, in the worker that solves and analyzes it, so that
       the solves need not be kept;
-    - `fit_sub_block_scales` computes the scale of each `FeatureSubBlock` over a set of candidates;
+    - `fit_sub_block_scales` computes the scale of each feature and of each `FeatureSubBlock` over a set of candidates;
     - `build_scaled_matrix` builds the input matrix of max-div.
 
     The scaled matrix has 1 group of columns per `FeatureSubBlock`, at the positions that `sub_block_slices` gives:
@@ -47,12 +47,17 @@ class DiversityFeatureFactory:
     - the solver features become the log of the EDI and the logs of their ratios to the EDI, so that the EDI, which
       all of a candidate's evaluation counts rise and fall with, does not dominate the differences between the solvers;
     - the snuffled properties stay as they are;
+    - each column is divided by its feature's scale in `FeatureSubBlockScales.scale_per_feature`, which is 1.0 except
+      in a sub-block with `FeatureSubBlock.has_equal_feature_weights`;
     - each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`. Over the
       candidates that the scales were fitted on, each block then has a mean pairwise L1 distance of 1, and the
       sub-blocks of a block add equal parts to it.
 
-    Within a sub-block, no feature is scaled on its own: the features of a sub-block all have the same unit, either a
-    log ratio of evaluation counts or a property score, so a difference of 1 means the same in each of its features.
+    Within a sub-block, the features keep their natural units: they all have the same unit, either a log ratio of
+    evaluation counts or a property score, so a difference of 1 means the same in each of them.
+
+    The exception is a sub-block whose `FeatureSubBlock.has_equal_feature_weights` is true: each of its features is
+    scaled on its own, so that each adds an equal part to the sub-block's mean pairwise L1 distance.
 
     The factory holds no state, so a worker task can carry it.
     """
@@ -99,18 +104,11 @@ class DiversityFeatureFactory:
     @property
     def sub_block_slices(self) -> Mapping[FeatureSubBlock, slice]:
         """Return the columns of each `FeatureSubBlock` in the scaled matrix, in the order of the enum's members."""
-        n_columns_per_sub_block = {
-            FeatureSubBlock.EDI: 1,
-            FeatureSubBlock.GEOMEAN_RATIOS: len(self.solver_ids),
-            FeatureSubBlock.GPQ_RATIOS: len(SOLVERS_GPQ_LEVELS) - 1,
-            FeatureSubBlock.ROOT_PROPERTIES: len(RootProperty),
-            FeatureSubBlock.FUNCTION_PROPERTIES: len(FunctionProperty),
-        }
         slices = {}
         start = 0
-        for sub_block in FeatureSubBlock:
-            slices[sub_block] = slice(start, start + n_columns_per_sub_block[sub_block])
-            start += n_columns_per_sub_block[sub_block]
+        for sub_block, feature_names in self._feature_names_per_sub_block.items():
+            slices[sub_block] = slice(start, start + len(feature_names))
+            start += len(feature_names)
         return slices
 
     # --------------------------------------------------------------------------
@@ -149,21 +147,38 @@ class DiversityFeatureFactory:
     #  Over a set of candidates
     # --------------------------------------------------------------------------
     def fit_sub_block_scales(self, raw_feature_matrix: FeatureMatrix) -> "FeatureSubBlockScales | None":
-        """Return each sub-block's scale over the candidates of `raw_feature_matrix`; ``None`` if they are fewer than 2.
+        """Return the feature and sub-block scales over `raw_feature_matrix`; ``None`` if it has under 2 candidates.
 
-        A sub-block's scale is its mean pairwise L1 distance, computed on the sub-block's columns of the scaled matrix
-        before those columns are divided by the sub-block's divisor. A sub-block whose values are the same for all the
-        candidates gets a scale of 0, which `build_scaled_matrix` cannot divide by.
+        The scales are fitted in 2 steps, in the order in which `build_scaled_matrix` divides by them:
+
+        - a feature's scale is its mean pairwise L1 distance if its sub-block has `has_equal_feature_weights`, and 1.0
+          otherwise;
+        - a sub-block's scale is its mean pairwise L1 distance, computed on the sub-block's columns of the scaled matrix
+          after they are divided by their features' scales, and before they are divided by the sub-block's divisor.
+
+        A sub-block whose values are the same for all the candidates gets a scale of 0, and so does a feature of a
+        sub-block with `has_equal_feature_weights` whose values are the same for all the candidates;
+        `build_scaled_matrix` cannot divide by a scale of 0.
         """
         if len(raw_feature_matrix.problem_ids) < 2:
             return None
         else:
             values = self._compute_sub_block_values_before_division(raw_feature_matrix.values)
+            scale_per_feature = {}
+            for sub_block, sub_block_slice in self.sub_block_slices.items():
+                feature_names = self._feature_names_per_sub_block[sub_block]
+                for feature_name, column in zip(feature_names, values[:, sub_block_slice].T, strict=True):
+                    if sub_block.has_equal_feature_weights:
+                        scale_per_feature[feature_name] = gini_mean_difference(column)
+                    else:
+                        scale_per_feature[feature_name] = 1.0
+            values = self._divide_by_feature_scales(values, scale_per_feature)
             return FeatureSubBlockScales(
+                scale_per_feature=scale_per_feature,
                 scale_per_sub_block={
                     sub_block: mean_pairwise_l1(values[:, sub_block_slice])
                     for sub_block, sub_block_slice in self.sub_block_slices.items()
-                }
+                },
             )
 
     def build_scaled_matrix(
@@ -171,11 +186,17 @@ class DiversityFeatureFactory:
     ) -> FeatureMatrix:
         """Return the scaled matrix of the candidates of `raw_feature_matrix`, for max-div.
 
-        Each sub-block's columns hold the values that `FeatureSubBlock` describes, divided by the sub-block's divisor in
-        `sub_block_scales.divisor_per_sub_block`. The columns are those of `sub_block_slices`. The method does not check
-        `sub_block_scales`: a sub-block with a scale of 0 gives infinite or NaN values.
+        Each sub-block's columns hold the values that `FeatureSubBlock` describes, each divided by its feature's scale
+        in `sub_block_scales.scale_per_feature`, then by the sub-block's divisor in
+        `sub_block_scales.divisor_per_sub_block`. The columns are those of `sub_block_slices`. A feature or sub-block
+        with a scale of 0 gives infinite or NaN values.
+
+        Raises:
+            ValueError: If the features of `sub_block_scales.scale_per_feature` differ from the scaled matrix's, as when
+                the scales were fitted with other core solver configs.
         """
         values = self._compute_sub_block_values_before_division(raw_feature_matrix.values)
+        values = self._divide_by_feature_scales(values, sub_block_scales.scale_per_feature)
         divisor_per_sub_block = sub_block_scales.divisor_per_sub_block
         for sub_block, sub_block_slice in self.sub_block_slices.items():
             values[:, sub_block_slice] /= divisor_per_sub_block[sub_block]
@@ -189,8 +210,42 @@ class DiversityFeatureFactory:
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    @property
+    def _feature_names_per_sub_block(self) -> Mapping[FeatureSubBlock, tuple[str, ...]]:
+        """Return, per sub-block, the raw feature name of each of its columns in the scaled matrix, in column order.
+
+        The sub-blocks are in the order of the enum's members. The EDI's column comes from the gpq at `EDI_GPQ_LEVEL`,
+        which equals the EDI.
+        """
+        gpq_feature_name_per_level = dict(zip(SOLVERS_GPQ_LEVELS, self.gpq_feature_names, strict=True))
+        feature_names_per_sub_block = {
+            FeatureSubBlock.EDI: (gpq_feature_name_per_level[EDI_GPQ_LEVEL],),
+            FeatureSubBlock.GEOMEAN_RATIOS: self.geomean_feature_names,
+            FeatureSubBlock.GPQ_RATIOS: tuple(
+                name for level, name in gpq_feature_name_per_level.items() if level != EDI_GPQ_LEVEL
+            ),
+            FeatureSubBlock.ROOT_PROPERTIES: self.snuffled_feature_names[: len(RootProperty)],
+            FeatureSubBlock.FUNCTION_PROPERTIES: self.snuffled_feature_names[len(RootProperty) :],
+        }
+        return {sub_block: feature_names_per_sub_block[sub_block] for sub_block in FeatureSubBlock}
+
+    def _divide_by_feature_scales(self, values: np.ndarray, scale_per_feature: Mapping[str, float]) -> np.ndarray:
+        """Return the scaled matrix's `values` with each column divided by its feature's scale in `scale_per_feature`.
+
+        Raises:
+            ValueError: If the features of `scale_per_feature` differ from the scaled matrix's.
+        """
+        column_feature_names = [name for names in self._feature_names_per_sub_block.values() for name in names]
+        if set(scale_per_feature) != set(column_feature_names):
+            raise ValueError(
+                f"The feature scales hold the features {sorted(scale_per_feature)}, but the scaled matrix has the "
+                f"features {sorted(column_feature_names)}."
+            )
+        else:
+            return values / np.array([scale_per_feature[name] for name in column_feature_names])
+
     def _compute_sub_block_values_before_division(self, raw_values: np.ndarray) -> np.ndarray:
-        """Return the values of the scaled matrix's columns before each sub-block is divided by its divisor.
+        """Return the values of the scaled matrix's columns before they are divided by any scale.
 
         The EDI's column is the log of the raw gpq at `EDI_GPQ_LEVEL`; that gpq equals the EDI. The solver sub-blocks
         use the natural log: another base would only multiply a sub-block's values by a constant, which dividing by the
@@ -216,13 +271,19 @@ class DiversityFeatureFactory:
 # ==================================================================================================
 @dataclass(frozen=True)
 class FeatureSubBlockScales:
-    """A `FeatureSubBlockScales` holds the scale of each `FeatureSubBlock` over a set of candidates.
+    """A `FeatureSubBlockScales` holds the scale of each feature and of each `FeatureSubBlock` over a set of candidates.
+
+    `DiversityFeatureFactory.fit_sub_block_scales` computes both.
 
     Attributes:
-        scale_per_sub_block: Each sub-block's mean pairwise L1 distance, as
-            `DiversityFeatureFactory.fit_sub_block_scales` computes it.
+        scale_per_feature: Each feature's scale, keyed by the name of the raw feature of its column in the scaled
+            matrix. A scale of 1.0 means that the feature is not scaled on its own, not that its spread is 1.
+        scale_per_sub_block: Each sub-block's mean pairwise L1 distance, computed after its columns are divided by
+            `scale_per_feature`. For a sub-block whose features are scaled on their own, this scale therefore equals
+            the number of its features, up to rounding, and is not the spread of its values.
     """
 
+    scale_per_feature: Mapping[str, float]
     scale_per_sub_block: Mapping[FeatureSubBlock, float]
 
     @property

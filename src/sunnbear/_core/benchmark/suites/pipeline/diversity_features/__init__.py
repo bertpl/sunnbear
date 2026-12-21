@@ -7,8 +7,8 @@ of the pub-series. The package holds:
 - `DiversityFeatureFactory` computes the features: 1 candidate's raw features, and the scaled matrix of a set of
   candidates;
 - `FeatureBlock` names a block of a feature vector, and `FeatureSubBlock` a group of features of the scaled feature
-  vector that share 1 divisor;
-- `FeatureSubBlockScales` holds the scale of each `FeatureSubBlock` over a set of candidates;
+  vector; the sub-blocks of a block add equal parts to the block's mean pairwise L1 distance;
+- `FeatureSubBlockScales` holds the scale of each feature and of each `FeatureSubBlock` over a set of candidates;
 - `FeatureMatrix` holds 1 feature vector per candidate, paired with the candidate's id;
 - `compute_edi` computes a candidate's empirical difficulty index (EDI) from its solves;
 - `CharacterizationSettings` sets how much work goes into each feature vector.

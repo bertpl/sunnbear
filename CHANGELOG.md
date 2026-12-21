@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `FeatureSubBlock.has_equal_feature_weights` and `FeatureSubBlockScales.scale_per_feature`
+
 ### Changed
+
+- Give each core solver config's geomean ratio an equal weight in the diversity features that suite selection compares
 
 ### Deprecated
 
