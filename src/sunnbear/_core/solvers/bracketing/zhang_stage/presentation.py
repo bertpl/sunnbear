@@ -37,7 +37,7 @@ class ZhangStagePresentation(SolverPresentation, solver=ZhangStage):
             summary=(
                 "Zhang's method (Zhang, 2011) as corrected by Stage (2013): each iteration evaluates the midpoint, and "
                 "then an x-value from inverse quadratic interpolation. Where that x-value lies outside the interval, "
-                "the iteration bisects the half that holds the root instead."
+                "the iteration instead bisects the half that holds the root."
             ),
         ),
         SolverConfigPresentation(
@@ -46,7 +46,7 @@ class ZhangStagePresentation(SolverPresentation, solver=ZhangStage):
             summary=(
                 "Zhang's method (Zhang, 2011) as corrected by Stage (2013): each iteration evaluates the midpoint, and "
                 "then an x-value from inverse quadratic interpolation. Where that x-value lies outside the interval, "
-                "the iteration takes a secant step on the half that holds the root instead."
+                "the iteration instead takes a secant step on the half that holds the root."
             ),
         ),
     )

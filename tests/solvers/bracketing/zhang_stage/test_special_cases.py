@@ -1,5 +1,9 @@
-"""These tests assert how `ZhangStage` handles a root at an x-value that it evaluates, function values whose products
-float64 cannot represent, and rounding next to an interval bound."""
+"""These tests assert how `ZhangStage` handles these special cases:
+
+- a root at an x-value that it evaluates;
+- function values whose products float64 cannot represent;
+- rounding next to an interval bound.
+"""
 
 import math
 
@@ -65,15 +69,15 @@ def test_scaling_f_by_a_power_of_2_changes_no_step(exponent, variant):
     the function values overflow or underflow."""
     # --- arrange ----------------------
     solver = ZhangStage(variant=variant)
-    solve_args = {"xtol": 1e-10, "max_fevals": 100, "history_enabled": True}
-    expected = solver.solve(cubic, -3.0, 7.0, **solve_args)
+    solve_kwargs = {"xtol": 1e-10, "max_fevals": 100, "history_enabled": True}
+    expected_result = solver.solve(cubic, -3.0, 7.0, **solve_kwargs)
 
     # --- act --------------------------
-    result = solver.solve(lambda x: 2.0**exponent * cubic(x), -3.0, 7.0, **solve_args)
+    result = solver.solve(lambda x: 2.0**exponent * cubic(x), -3.0, 7.0, **solve_kwargs)
 
     # --- assert -----------------------
     assert result.status is SolveStatus.CONVERGED
-    assert result.evaluated_x_values == expected.evaluated_x_values
+    assert result.evaluated_x_values == expected_result.evaluated_x_values
 
 
 @pytest.mark.parametrize("variant", ZhangStageVariant)
@@ -94,19 +98,19 @@ def test_the_secant_rule_does_not_overflow_on_large_function_values(variant):
     """On a function that takes only the values -8e307 and 8e307, whose products with the interval's width overflow,
     the secant rule still gives midpoints, so the solve evaluates the same x-values as `Bisection`."""
     # --- arrange ----------------------
-    solve_args = {"xtol": 1.0, "max_fevals": 100, "history_enabled": True}
+    solve_kwargs = {"xtol": 1.0, "max_fevals": 100, "history_enabled": True}
 
     def f(x: float) -> float:
-        """Return a function that jumps from -8e307 to 8e307 at 300."""
+        """Return -8e307 up to ``x = 300``, and 8e307 above it."""
         if x <= 300.0:
             return -8e307
         else:
             return 8e307
 
-    bisection_x_values = Bisection().solve(f, 0.0, 1024.0, **solve_args).evaluated_x_values
+    bisection_x_values = Bisection().solve(f, 0.0, 1024.0, **solve_kwargs).evaluated_x_values
 
     # --- act --------------------------
-    x_values = ZhangStage(variant=variant).solve(f, 0.0, 1024.0, **solve_args).evaluated_x_values
+    x_values = ZhangStage(variant=variant).solve(f, 0.0, 1024.0, **solve_kwargs).evaluated_x_values
 
     # --- assert -----------------------
     # An iteration evaluates 2 x-values before it checks the width, so `ZhangStage` can take 1 evaluation more.
@@ -120,7 +124,7 @@ def test_the_secant_rule_does_not_leave_the_interval_through_rounding():
     a, b = 1.151024984279273, 13.186980197824958
 
     def f(x: float) -> float:
-        """Return a tiny negative value at ``a``, and 1 constant positive value above it."""
+        """Return a tiny negative value at ``a``, and 50 above it."""
         assert a <= x <= b
         if x == a:
             return -1e-20

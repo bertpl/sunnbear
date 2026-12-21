@@ -71,17 +71,17 @@ def test_every_step_bisects_on_the_heaviside_function_of_section_3_11(variant):
 
     # --- arrange ----------------------
     def heaviside(x: float) -> float:
-        """Return Stage's function, which jumps from -0.5 to 0.5 at 1/3."""
+        """Return the value of Stage's function: -0.5 up to ``x = 1/3``, and 0.5 above it."""
         if x <= 1.0 / 3.0:
             return -0.5
         else:
             return 0.5
 
-    solve_args = {"xtol": 1e-4, "max_fevals": 100, "history_enabled": True}
-    bisection_x_values = Bisection().solve(heaviside, -10.0, 10.0, **solve_args).evaluated_x_values
+    solve_kwargs = {"xtol": 1e-4, "max_fevals": 100, "history_enabled": True}
+    bisection_x_values = Bisection().solve(heaviside, -10.0, 10.0, **solve_kwargs).evaluated_x_values
 
     # --- act --------------------------
-    x_values = ZhangStage(variant=variant).solve(heaviside, -10.0, 10.0, **solve_args).evaluated_x_values
+    x_values = ZhangStage(variant=variant).solve(heaviside, -10.0, 10.0, **solve_kwargs).evaluated_x_values
 
     # --- assert -----------------------
     # An iteration evaluates 2 x-values before it checks the width, so `ZhangStage` can take 1 evaluation more.

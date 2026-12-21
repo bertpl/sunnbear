@@ -4,7 +4,7 @@ from enum import StrEnum
 
 
 class ZhangStageVariant(StrEnum):
-    """`ZhangStageVariant` names the variants of `ZhangStage`, 1 per option of Stage (2013); see `ZhangStage`."""
+    """`ZhangStageVariant` names the ways in which `ZhangStage` handles an interpolated x-value outside the interval."""
 
     MIDPOINT_ONLY = "midpoint_only"
     BISECTION = "bisection"

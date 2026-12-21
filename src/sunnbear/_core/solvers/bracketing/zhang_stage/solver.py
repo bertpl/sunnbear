@@ -9,7 +9,7 @@ from .variant import ZhangStageVariant
 class ZhangStage(Solver):
     """`ZhangStage` implements the method of Zhang (2011) as corrected by Stage (2013), in 3 variants.
 
-    Zhang proposed the method as a simpler alternative to Brent's. Each iteration works on the interval ``[a, b]``:
+    Each iteration works on the interval ``[a, b]``:
 
     - it evaluates the midpoint ``c``;
     - it evaluates an interpolated x-value ``s``:
@@ -35,7 +35,7 @@ class ZhangStage(Solver):
 
     Stage corrects Zhang's description of the method in these places:
 
-    - **The part that is kept:** Zhang assumes ``a < b``, but his rules select the right part only for ``b < a``.
+    - **The part that is kept:** Zhang assumes ``a < b``, but his rules select the correct part only for ``b < a``.
     - **An s outside the interval:** Zhang does not handle it, and his rules can then lose the root.
     - **The secant rule:** Zhang does not state which 2 x-values it uses.
     - **A zero at c or s:** Zhang's rules do not always keep it as an interval bound.
@@ -55,9 +55,10 @@ class ZhangStage(Solver):
     - **The option for an s outside the interval:** the paper recommends none of its 3 options, so each is a variant.
     - **The formula for inverse quadratic interpolation:** `ZhangStage` computes the weight of each x-value as a
       product of 2 quotients. The usual form divides products of function values, which can underflow to 0 where ``f``
-      is flat.
-    - **The formula for the secant rule:** `ZhangStage` steps from the interval bound toward ``c``, by a fraction of
-      their distance. Rounding and overflow then cannot place ``s`` outside the interval.
+      is close to 0.
+    - **The formula for the secant rule:** `ZhangStage` starts at the interval bound of the half that holds the root,
+      ``a`` or ``b``, and steps toward ``c`` by a fraction of the distance between that bound and ``c``. Rounding and
+      overflow then cannot place ``s`` outside the interval.
 
     An iteration evaluates 2 x-values before it updates the interval, so `ZhangStage` writes its own loop, not
     `BracketingSolver`'s.
@@ -108,9 +109,10 @@ class ZhangStage(Solver):
             # --- interpolated x-value -----------
             has_second_evaluation = True
             if fa != fc and fb != fc:
-                s = self._apply_inverse_quadratic_interpolation(a, fa, b, fb, c, fc)
+                s = self._inverse_quadratic_zero(a, fa, b, fb, c, fc)
                 if not a < s < b:
                     if self.variant is ZhangStageVariant.MIDPOINT_ONLY:
+                        # With s = c, the interval reduction below is a bisection.
                         s = c
                         has_second_evaluation = False
                     elif self.variant is ZhangStageVariant.BISECTION:
@@ -119,9 +121,9 @@ class ZhangStage(Solver):
                         else:
                             s = 0.5 * (c + b)
                     else:
-                        s = self._apply_secant_rule(a, fa, b, fb, c, fc)
+                        s = self._secant_zero_on_half_with_root(a, fa, b, fb, c, fc)
             else:
-                s = self._apply_secant_rule(a, fa, b, fb, c, fc)
+                s = self._secant_zero_on_half_with_root(a, fa, b, fb, c, fc)
             if has_second_evaluation:
                 fs = state.f(s)
                 state.x_best = s
@@ -145,7 +147,7 @@ class ZhangStage(Solver):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _apply_inverse_quadratic_interpolation(a: float, fa: float, b: float, fb: float, c: float, fc: float) -> float:
+    def _inverse_quadratic_zero(a: float, fa: float, b: float, fb: float, c: float, fc: float) -> float:
         """Return the value at 0 of the quadratic through ``(fa, a)``, ``(fb, b)`` and ``(fc, c)``.
 
         The 3 function values must differ. The result can lie outside ``[a, b]``.
@@ -157,11 +159,12 @@ class ZhangStage(Solver):
         return a * weight_a + b * weight_b + c * weight_c
 
     @staticmethod
-    def _apply_secant_rule(a: float, fa: float, b: float, fb: float, c: float, fc: float) -> float:
+    def _secant_zero_on_half_with_root(a: float, fa: float, b: float, fb: float, c: float, fc: float) -> float:
         """Return the root of a straight line through ``f`` at the bounds of 1 half of the interval.
 
         The half is ``[a, c]`` or ``[c, b]``, the one where ``f`` changes sign.
         """
+        # The step is a fraction of the distance to c, so rounding and overflow cannot place s outside the interval.
         if (fa > 0.0) != (fc > 0.0):
             return a + (fa / (fa - fc)) * (c - a)
         else:
