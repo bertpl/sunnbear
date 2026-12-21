@@ -1,8 +1,7 @@
 """This category holds the formulas of Burkardt (2016)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_problem_p01,
@@ -35,4 +34,4 @@ class Burkardt2016(FormulaCategory):
         "The test problems come from TEST_ZERO, John Burkardt's collection of functions for testing"
         " root finders, in its Python version."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Burkardt16")

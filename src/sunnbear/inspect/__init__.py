@@ -6,10 +6,13 @@ A user who benchmarks a solver needs none of this package. Its modules are:
   as a `BenchmarkSuitesBuildDetails`, and the types that the methods of `BenchmarkSuitesBuildDetails` return;
 - `presentation` holds the classes that declare what a reader sees of a formula: `FormulaPresentation`, which
   declares a formula's math in LaTeX and its texts for a reader, and the classes of its class attributes, such as
-  `ParamPresentation` and `EffectOfC`;
+  `ParamPresentation` and `EffectOfC`; and of a solver: `SolverPresentation`, which declares a solver's names and
+  citations, with 1 `SolverConfigPresentation` per config;
 - `problems` holds `FormulaInspection`, `TestProblemInspection` and `SharedFunctionInspection`, and the types of their
   results; the 3 classes give what a reader sees of a formula, of a test problem and of a function that several formulas
-  share, such as the formula's math in LaTeX and the description of the test problem's curve.
+  share, such as the formula's math in LaTeX and the description of the test problem's curve;
+- `solvers` holds `SolverConfigInspection`, which gives what a reader sees of a solver config, such as its name and the
+  publications that it cites.
 """
 
 __all__: list[str] = []

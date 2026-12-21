@@ -145,7 +145,6 @@ class CARF(Solver):
     """
 
     name = "carf"
-    readable_name = "CARF"
     is_bracketing = True
     version = 3
 

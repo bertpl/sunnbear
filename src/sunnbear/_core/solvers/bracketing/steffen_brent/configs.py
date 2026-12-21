@@ -16,7 +16,5 @@ class SteffenBrentConfigsDeclaration(SolverConfigsDeclaration):
         SolverConfig(
             solver_cls=SteffenBrent,
             role=SolverRole.BUILTIN_SECONDARY,
-            readable_name="Steffen-Brent",
-            summary=("The modified Brent method of Steffen et al. (2025), as the article's Algorithm 2."),
         ),
     )

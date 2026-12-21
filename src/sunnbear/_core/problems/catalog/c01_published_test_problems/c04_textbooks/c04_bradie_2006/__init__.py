@@ -1,8 +1,7 @@
 """This category holds the formulas of Bradie (2006)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_section_2_page_55,
@@ -45,4 +44,4 @@ class Bradie2006(FormulaCategory):
         "The test problems come from chapter 2, on rootfinding, of the textbook A Friendly "
         "Introduction to Numerical Analysis."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Bradie06")

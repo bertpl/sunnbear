@@ -1,0 +1,23 @@
+{
+  "id": "Harris02",
+  "type": "software",
+  "author": [
+    {
+      "family": "Harris",
+      "given": "C."
+    }
+  ],
+  "title": "SciPy",
+  "issued": {
+    "date-parts": [
+      [
+        2002,
+        4,
+        15
+      ]
+    ]
+  },
+  "version": "ba5207cabf41db45bf03f70b0724f3e7e376a60a",
+  "URL": "https://github.com/scipy/scipy/blob/ba5207cabf41db45bf03f70b0724f3e7e376a60a/Lib/optimize/Zeros/brenth.c",
+  "note": "The file Lib/optimize/Zeros/brenth.c, at the first commit that holds it."
+}

@@ -1,8 +1,7 @@
 """This category holds the formulas of roots-fortran (2025)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_case_13,
@@ -58,4 +57,4 @@ class RootsFortran2025(FormulaCategory):
     number = (1, 3, 3)
     name = "roots-fortran (2025)"
     description = "The test problems come from the test program of roots-fortran, a Fortran library of root finders."
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Williams25")

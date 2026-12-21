@@ -16,11 +16,5 @@ class IllinoisConfigsDeclaration(SolverConfigsDeclaration):
         SolverConfig(
             solver_cls=Illinois,
             role=SolverRole.BUILTIN_CORE,
-            readable_name="Illinois",
-            core_short_name="Illinois",
-            summary=(
-                "The Illinois method of Dowell and Jarratt (1971): regula falsi that halves the function value of "
-                "an interval bound that it keeps twice in a row."
-            ),
         ),
     )

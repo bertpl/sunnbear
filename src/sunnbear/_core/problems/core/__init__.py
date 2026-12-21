@@ -59,7 +59,6 @@ from .param_values import (
     ParamNotation,
     deduplicate_param_tuples,
 )
-from .publication import Publication
 from .recipes import (
     ParamAxis,
     ParamCoupledGrid,

@@ -1,8 +1,7 @@
 """This category holds the formulas of Oliveira, Takahashi (2021)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_well_behaved_function_2,
@@ -41,4 +40,4 @@ class OliveiraTakahashi2021(FormulaCategory):
         "The test problems come from the article that introduces the ITP method, which improves the"
         " average performance of bisection and keeps bisection's worst-case number of iterations."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Oliveira21")

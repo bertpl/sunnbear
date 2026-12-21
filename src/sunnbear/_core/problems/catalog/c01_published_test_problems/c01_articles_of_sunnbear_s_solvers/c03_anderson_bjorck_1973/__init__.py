@@ -1,8 +1,7 @@
 """This category holds the formulas of Anderson, Björck (1973)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import f01_exercise_6
 
@@ -16,4 +15,4 @@ class AndersonBjorck1973(FormulaCategory):
         "The test problems come from the article that introduces the Anderson–Björck method, a "
         "regula falsi method of high order."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Anderson73")

@@ -1,8 +1,7 @@
 """This category holds the formulas of Chandrupatla (1997)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_1,
@@ -26,4 +25,4 @@ class Chandrupatla1997(FormulaCategory):
         "The test problems come from the article that introduces Chandrupatla's method, a hybrid of"
         " quadratic interpolation and bisection."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Chandrupatla97")

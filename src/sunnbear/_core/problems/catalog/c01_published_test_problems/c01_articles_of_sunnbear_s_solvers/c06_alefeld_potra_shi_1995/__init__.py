@@ -1,8 +1,7 @@
 """This category holds the formulas of Alefeld, Potra, Shi (1995)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import f01_problem_4, f02_problem_6, f03_problem_12
 
@@ -16,4 +15,4 @@ class AlefeldPotraShi1995(FormulaCategory):
         "The test problems come from the article that introduces Algorithm 748, which encloses "
         "zeros of continuous functions."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Alefeld95")

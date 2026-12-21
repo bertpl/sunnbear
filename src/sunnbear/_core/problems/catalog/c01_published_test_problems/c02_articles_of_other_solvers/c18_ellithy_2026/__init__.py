@@ -1,8 +1,7 @@
 """This category holds the formulas of Ellithy (2026)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_problem_1,
@@ -45,4 +44,4 @@ class Ellithy2026(FormulaCategory):
         "The test problems come from the data set of the article that introduces 4 multi-phase "
         "hybrid bracketing methods."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Ellithy26")

@@ -31,11 +31,11 @@ The registry itself imports nothing: the shipped formulas and categories are reg
 
 from typing import TYPE_CHECKING, ClassVar
 
+from sunnbear._core.publications import Publication
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 
 from .exceptions import FormulaTaxonomyError, InvalidParamsError, UnknownFormulaError
 from .identity import ProblemId
-from .publication import Publication
 from .taxonomy import FormulaTaxonomyNode
 from .test_problem import CandidateTestProblem
 

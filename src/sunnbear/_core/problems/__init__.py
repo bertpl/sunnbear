@@ -29,7 +29,6 @@ from .core import (
     ParamSubsetGrid,
     ParamTable,
     ProblemId,
-    Publication,
     TestProblem,
     XCFun,
     XFun,

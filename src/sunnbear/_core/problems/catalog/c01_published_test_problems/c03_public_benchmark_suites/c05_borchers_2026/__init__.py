@@ -1,8 +1,7 @@
 """This category holds the formulas of Borchers (2026)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_f1,
@@ -30,4 +29,4 @@ class Borchers2026(FormulaCategory):
         "The test problems come from the chapter on root finding of the pracma Handbook, which "
         "documents the R package pracma."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Borchers26")

@@ -1,8 +1,7 @@
 """This category holds the formulas of Moler (2004)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_section_1_1,
@@ -32,4 +31,4 @@ class Moler2004(FormulaCategory):
         "The test problems come from the textbook Numerical Computing with MATLAB: from chapter 4, "
         "on zeros and roots, and from 2 examples of chapter 1."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Moler04")

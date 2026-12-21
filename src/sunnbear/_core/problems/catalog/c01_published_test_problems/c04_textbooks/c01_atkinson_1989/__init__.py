@@ -1,8 +1,7 @@
 """This category holds the formulas of Atkinson (1989)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_equation_2_1_2,
@@ -24,4 +23,4 @@ class Atkinson1989(FormulaCategory):
     description = (
         "The test problems come from chapter 2, on rootfinding, of the textbook An Introduction to Numerical Analysis."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Atkinson89")

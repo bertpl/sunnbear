@@ -1,8 +1,7 @@
 """This category holds the formulas of Gao (2026)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_section_3_function_1,
@@ -22,4 +21,4 @@ class Gao2026(FormulaCategory):
         "The test problems come from the article that introduces CARF, a root-finding method that "
         "interpolates with clipped powers."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Gao26")

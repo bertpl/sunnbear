@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from sunnbear._core.problems.core import Publication
+from sunnbear._core.publications import Publication
 
 _ITEM = {
     "id": "Dowell71",

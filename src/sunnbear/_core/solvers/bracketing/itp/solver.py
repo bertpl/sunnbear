@@ -72,7 +72,6 @@ class ITP(BracketingSolver[ITPState]):
     """
 
     name = "itp"
-    readable_name = "ITP"
     version = 2
     state_cls = ITPState
 
