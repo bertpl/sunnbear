@@ -1,0 +1,34 @@
+{
+  "archive": {
+    "sha256": "1261c693c252c06520b0c68a66b3204fb6305755b7ac9d11e5780bb805a569cb",
+    "size_bytes": 10911687,
+    "url": "https://github.com/bertpl/sunnbear/releases/download/data-benchmark_suites_detailed_results_sb_b-375ff1e5/benchmark_suites_detailed_results_sb_b.tar.zst"
+  },
+  "build_date": "2026-12-21",
+  "built_with": {
+    "counted-float": "2.8.0",
+    "max-div": "0.23.0",
+    "snuffled": "0.1.12",
+    "sunnbear": "0.4.49+dev"
+  },
+  "content_hash": "375ff1e5f04323656f2cf9749a63b2384d9af19a80fb838f0fd38eaae6e43f2a",
+  "files": [
+    {
+      "path": "solve_results.parquet",
+      "sha256": "f42205cf5668810b7a7b1aec5326078c8c05d308c1c84a278a803280a54a0d04",
+      "size_bytes": 11240104
+    }
+  ],
+  "generated_by": {
+    "arguments": {
+      "fidelity": "MEDIUM",
+      "n_workers": 16,
+      "use_draft_selection": false
+    },
+    "function": "sunnbear._core.benchmark.suites.pipeline.run_pipeline"
+  },
+  "input_artifact_hashes": {
+    "benchmark_suites_build_details": "7e1dc7e6e34f08738bac1cf1c165be7b7c79f04ddcdaa9593ab858e7d00c06d0"
+  },
+  "name": "benchmark_suites_detailed_results_sb_b"
+}

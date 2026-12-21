@@ -1,9 +1,13 @@
 """`BenchmarkSuite` is a named selection of test problems to benchmark solvers on."""
 
 from dataclasses import dataclass
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 from sunnbear._core.problems.core import ProblemId, TestProblem
+
+# `BenchmarkSuiteDetailedResults` is imported for type checking only: its module imports this one.
+if TYPE_CHECKING:
+    from .benchmark_suite_detailed_results import BenchmarkSuiteDetailedResults
 
 
 # ==================================================================================================
@@ -48,6 +52,23 @@ class BenchmarkSuite:
         from sunnbear._core.benchmark.suites.built_in_loaders import load_test_problems
 
         return load_test_problems(self.problem_ids)
+
+    def load_detailed_results(self) -> "BenchmarkSuiteDetailedResults":
+        """Return every solve of the core solver configs on the suite's test problems, from the shipped artifacts.
+
+        The suite must be a built-in suite, because the shipped artifacts hold only the solves that the pipeline run
+        behind the shipped build details made on the largest suite of each series; this method keeps the solves on the
+        suite's test problems. The first call per series in a process may download its artifact, which takes seconds.
+
+        Raises:
+            ValueError: If a test problem of the suite has no solves in its series' detailed results.
+            ArtifactError: If the series has no detailed results, they do not come from the pipeline run behind the
+                shipped build details, or they cannot be loaded.
+        """
+        # The import sits here for the same reason as in `load_test_problems`.
+        from sunnbear._core.benchmark.suites.built_in_loaders import load_shipped_detailed_results
+
+        return load_shipped_detailed_results(self.series_id).filtered_to(self)
 
     # --------------------------------------------------------------------------
     #  Files

@@ -1,7 +1,9 @@
 """This module loads the built-in benchmark suites and test problems from the shipped build details.
 
 - `load_benchmark_suite` returns a built-in benchmark suite by its name or 1 of its aliases;
-- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range.
+- `load_test_problems` returns built-in test problems by their ids, each calibrated with its c-range;
+- `load_shipped_detailed_results` returns the shipped detailed results of a built-in series of benchmark suites, loaded
+  once per process.
 
 `load_test_problems` reads the c-ranges from the shipped build details, even for ids that another build of the
 benchmark suites selected, so such an id raises `ValueError` when the shipped build details hold no c-range for it. The
@@ -15,8 +17,12 @@ from functools import cache
 from sunnbear._core.artifacts import ArtifactError
 from sunnbear._core.problems.core import FormulaRegistry, ProblemId, TestProblem
 
-from .benchmark_suite import BenchmarkSuite
-from .pipeline import BenchmarkSuitesBuildDetails, load_benchmark_suites_build_details
+from .benchmark_suite import BenchmarkSuite, BenchmarkSuiteDetailedResults
+from .pipeline import (
+    BenchmarkSuitesBuildDetails,
+    load_benchmark_suites_build_details,
+    load_benchmark_suites_detailed_results,
+)
 
 
 # ==================================================================================================
@@ -80,6 +86,22 @@ def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProbl
             FormulaRegistry.candidate_from_id(problem_id).calibrated(c_ranges[problem_id])
             for problem_id in parsed_problem_ids
         ]
+
+
+# ==================================================================================================
+#  load_shipped_detailed_results
+# ==================================================================================================
+@cache
+def load_shipped_detailed_results(series_id: str) -> BenchmarkSuiteDetailedResults:
+    """Return the shipped detailed results of the series with `series_id`, loaded once per process.
+
+    The first call per series may download the series' artifact, which takes seconds.
+
+    Raises:
+        ArtifactError: If the series has no detailed results artifact, its artifact does not come from the pipeline
+            run behind the shipped build details, or it cannot be loaded.
+    """
+    return load_benchmark_suites_detailed_results(series_id)
 
 
 # ==================================================================================================

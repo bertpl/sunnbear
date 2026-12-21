@@ -1,4 +1,5 @@
-"""The release script stops when the shipped benchmark suites build details cannot be read or are stale."""
+"""The release script stops when the shipped benchmark suites build details cannot be read or are stale, or when a
+series' detailed results come from another pipeline run than the shipped build details."""
 
 import re
 from collections.abc import Callable
@@ -50,3 +51,25 @@ def test_the_release_goes_on_with_build_details_that_fit(release, monkeypatch):
 
     # --- act / assert -----------------
     release.step_9_check_artifacts_staleness()
+
+
+def test_the_release_stops_on_detailed_results_of_another_run(release, monkeypatch, capsys):
+    """Detailed results whose recorded build details hash differs from the content hash of the shipped build details
+    stop the release."""
+    # --- arrange ----------------------
+    build_details = SimpleNamespace(staleness_reasons=list)
+    monkeypatch.setattr(ArtifactStore, "load", classmethod(lambda cls, declaration_cls: build_details))
+
+    def raise_for_other_run(series_id: str) -> None:
+        raise ArtifactError("but the shipped build details have content hash 0")
+
+    monkeypatch.setattr(release, "load_benchmark_suites_detailed_results", raise_for_other_run)
+
+    # --- act --------------------------
+    with pytest.raises(SystemExit):
+        release.step_9_check_artifacts_staleness()
+
+    # --- assert -----------------------
+    error = capsys.readouterr().err
+    assert re.search(r"detailed results of sb-a cannot be used \(but the shipped build details", error)
+    assert "make benchmark-suites-build-details" in error

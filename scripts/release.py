@@ -33,7 +33,11 @@ from pathlib import Path
 
 from sunnbear._core.artifacts import ArtifactError, ArtifactManifest, ArtifactStore
 from sunnbear._core.artifacts.store import UNRELEASED_SUNNBEAR_VERSION_SUFFIX
-from sunnbear._core.benchmark.suites.pipeline import BenchmarkSuitesBuildDetailsDeclaration
+from sunnbear._core.benchmark.suites.pipeline import (
+    DETAILED_RESULTS_DECLARATION_PER_SERIES,
+    BenchmarkSuitesBuildDetailsDeclaration,
+    load_benchmark_suites_detailed_results,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = REPO_ROOT / "pyproject.toml"
@@ -234,17 +238,22 @@ def step_8_check_stamping_inputs(last_release_version: str) -> None:
 def step_9_check_artifacts_staleness() -> None:
     """Check that no built-in artifact is stale for the release.
 
-    The benchmark suites build details are the only built-in artifact that can go stale: they must fit the release's
-    test problems and core solver configs. A consumer of the build details looks up each of their candidates and solver
-    configs in the installed sunnbear, so build details that no longer fit the installed sunnbear would break that
-    consumer.
+    The benchmark suites build details can go stale: they must fit the release's test problems and core solver
+    configs.
+
+    A consumer of the build details looks up each of their candidates and solver configs in the installed sunnbear, so
+    build details that no longer fit the installed sunnbear would break that consumer.
+
+    The detailed results of each series must come from the same run as the build details, and be readable.
 
     `BenchmarkSuitesBuildDetails.staleness_reasons` reports candidates that differ from the registered ones, and the
-    artifact's `from_files` refuses core solver configs other than `DiversityFeatureFactory.solver_ids`. Loading the
-    artifact downloads its data files, unless the cache holds them.
+    artifact's `from_files` refuses core solver configs other than `DiversityFeatureFactory.solver_ids`;
+    `load_benchmark_suites_detailed_results` checks that each series' detailed results record the content hash of the
+    shipped build details. Loading
+    an artifact downloads its data files, unless the cache holds them.
     """
     print_step(9, "built-in artifacts are not stale")
-    rebuild_hint = "rebuild them with 'make benchmark-suites-build-details' and commit the new manifest"
+    rebuild_hint = "rebuild them with 'make benchmark-suites-build-details' and commit the new manifests"
     try:
         build_details = ArtifactStore.load(BenchmarkSuitesBuildDetailsDeclaration)
     except ArtifactError as error:
@@ -253,6 +262,11 @@ def step_9_check_artifacts_staleness() -> None:
         reasons = build_details.staleness_reasons()
         if reasons:
             fail_with_message(f"the benchmark suites build details are stale ({'; '.join(reasons)}); {rebuild_hint}")
+    for series_id in DETAILED_RESULTS_DECLARATION_PER_SERIES:
+        try:
+            load_benchmark_suites_detailed_results(series_id)
+        except ArtifactError as error:
+            fail_with_message(f"the detailed results of {series_id} cannot be used ({error}); {rebuild_hint}")
 
 
 # warn if the number of distinct tests across all CI matrix combos exceeds this multiple of the

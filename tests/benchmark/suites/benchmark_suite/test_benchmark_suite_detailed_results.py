@@ -1,11 +1,19 @@
-"""`BenchmarkSuiteDetailedResults` keeps the columns of `SOLVE_RESULTS_SCHEMA` of a benchmark run's results, refuses
-other columns, reads back its files, and filters its solves to a suite."""
+"""`BenchmarkSuiteDetailedResults` holds the solves of a benchmark run's results:
+
+- it keeps the columns of `SOLVE_RESULTS_SCHEMA` and refuses other columns;
+- it reads back its files;
+- it filters its solves to a suite;
+- it rebuilds a results table from its solves.
+"""
+
+from types import SimpleNamespace
 
 import polars as pl
 import pytest
 
-from sunnbear._core.benchmark.aggregation import add_derived_results
+from sunnbear._core.benchmark.aggregation import DERIVED_RESULTS_SCHEMA, add_derived_results
 from sunnbear._core.benchmark.runner import BenchmarkRunSettings, BenchmarkTask
+from sunnbear._core.benchmark.suites import built_in_loaders
 from sunnbear._core.benchmark.suites.benchmark_suite import (
     SOLVE_RESULTS_SCHEMA,
     BenchmarkSuite,
@@ -15,6 +23,7 @@ from sunnbear._core.problems.core import CRange, ProblemId
 from tests.benchmark.suites.pipeline.example_states import example_problem_ids, example_suite_detailed_results
 
 _EXAMPLE_PROBLEM_IDS = ("f99.801[p1=0.4]", "f99.802[p1=3]")
+_C_RANGE = CRange(c_min=-0.1, c_max=0.1)
 
 
 def _benchmark_results() -> pl.DataFrame:
@@ -22,7 +31,7 @@ def _benchmark_results() -> pl.DataFrame:
     return pl.concat(
         BenchmarkTask(
             problem_id=problem_id,
-            c_range=CRange(c_min=-0.1, c_max=0.1),
+            c_range=_C_RANGE,
             solver_ids=("bisection", "illinois"),
             run_settings=BenchmarkRunSettings(mc_size=16, n_bisection_fevals=40, root_seed=1),
         ).run()
@@ -103,3 +112,22 @@ def test_filtering_to_a_suite_with_a_test_problem_without_solves_is_refused():
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"no solves of 1 test problems of sb-2a, e\.g\. f99\.1\[p=2\]"):
         detailed_results.filtered_to(suite)
+
+
+def test_the_results_table_restores_the_columns_missing_from_the_detailed_results(monkeypatch):
+    """With the test problems calibrated as in `_benchmark_results`, `to_results` returns that function's results
+    without ``x_found``, ``status`` and ``wall_time_ns``, adds ``solver_flop_cost``, and keeps the order of the rows."""
+    # --- arrange ----------------------
+    c_ranges = dict.fromkeys(map(ProblemId.from_string, _EXAMPLE_PROBLEM_IDS), _C_RANGE)
+    monkeypatch.setattr(
+        built_in_loaders, "_load_shipped_build_details", lambda: SimpleNamespace(c_ranges=lambda: c_ranges)
+    )
+    results = _benchmark_results()
+
+    # --- act --------------------------
+    results_table = BenchmarkSuiteDetailedResults.from_results(results).to_results()
+
+    # --- assert -----------------------
+    expected = add_derived_results(results).drop("x_found", "status", "wall_time_ns")
+    assert results_table.equals(expected.select(results_table.columns))
+    assert set(expected.columns) - set(results_table.columns) == set(DERIVED_RESULTS_SCHEMA) - {"solver_flop_cost"}
