@@ -7,8 +7,8 @@ from tests.solvers.paper_problems import UNSTATED_RUN_DETAILS, PaperProblem
 from tests.solvers.paper_problems.le import LeFunctions1To12Problem, ToleranceFunction
 
 _UNKNOWN_DEVIATION_REASON = (
-    "the cause is unknown: for every value of eps_y, the paper's tolerance on function values, with which the solve "
-    "ends within the table's tolerance, the count differs from the published one"
+    "the cause is unknown: eps_y is the paper's tolerance on function values, and every value of eps_y that ends the "
+    "solve within the table's tolerance of the root gives a count that differs from the published one"
 )
 _UNDERFLOW_DEVIATION_REASON = (
     "the paper's computer, a CDC Cyber 72, underflows to 0 below about 3e-294, where float64 does not; the paper "

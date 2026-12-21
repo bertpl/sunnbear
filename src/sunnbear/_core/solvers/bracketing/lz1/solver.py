@@ -1,4 +1,4 @@
-"""`LZ1` implements Le's algorithm LZ1: steps past the root of an interpolating parabola, and bisection."""
+"""`LZ1` implements Le's algorithm LZ1, which steps past the root of an interpolating parabola, or bisects."""
 
 import math
 
@@ -19,14 +19,16 @@ class LZ1(Solver):
     - ``r``, the root of ``g`` that lies in the interval;
     - whether the previous iteration was a failure, which is an iteration that leaves the interval wider than 2/3 of
       its previous width;
-    - the number of good fits in a row, where a fit is good if ``g`` predicts ``f`` well at the new x-value.
+    - the number of good fits in a row in the previous iterations, where an iteration has a good fit if its ``g``
+      predicts ``f`` at its new x-value to within a tolerance.
 
     With ``u`` the interval bound with the smaller ``|f|``, and ``z`` the interval's midpoint, each iteration then
     evaluates:
 
     - **by default,** an x-value that lies farther from ``u`` than ``r`` does, by half the distance between ``r`` and
       the ``r`` of the previous iteration, which the paper calls cushion interpolation;
-    - **after 2 good fits,** ``r`` itself, which the paper calls direct interpolation;
+    - **after exactly 2 good fits in a row,** whether or not the previous iteration was a failure, ``r`` itself, which
+      the paper calls direct interpolation;
     - **after 3 or more good fits,** also ``r``, but ``z`` after a failure;
     - **after a failure with fewer than 2 good fits,** or where the x-value of any case above lies at ``z`` or past it,
       the midpoint ``z``.
@@ -46,15 +48,16 @@ class LZ1(Solver):
 
     `LZ1` deviates from the paper as follows:
 
-    - **Stopping criterion:** the paper also stops after the third good fit in a row, or once ``|f(u)|`` is at most
-      ``min(eps_y, eps)``, with tolerances ``eps_y`` and ``eps``, and advises against relying on the interval's width.
-      `LZ1` stops only on the width, or where ``f`` is 0 at an interval bound, because only these guarantee a result
-      within ``xtol`` of a root.
-    - **After the third good fit,** the paper's solve has ended. `LZ1` continues with direct interpolation as long as
-      the fits stay good, and bisects after a failure.
+    - **Stopping criterion:** the paper advises against stopping on the interval's width, particularly for LZ1. `LZ1`
+      stops only on the width, or where ``f`` is 0 at an interval bound, because only these guarantee a result within
+      ``xtol`` of a root.
+    - **After the third good fit in a row,** the paper's solve ends. `LZ1` continues with direct interpolation as long
+      as the fits stay good, and bisects after a failure.
+    - **Small function values:** the paper also stops once ``|f(u)|`` is at most ``min(eps_y, eps)``, with ``eps_y`` a
+      tolerance on function values and ``eps`` a machine-dependent tolerance. `LZ1` has no such tolerance.
     - **Direct interpolation past the midpoint:** the paper evaluates ``r`` wherever it lies in the interval. `LZ1`
       evaluates ``z`` where ``r`` lies at ``z`` or past it, because ``r`` can coincide with the interval bound that is
-      not ``u``, and 2 of the parabola's x-values would then be equal.
+      not ``u``, and evaluating ``r`` there would make 2 of the next parabola's x-values equal.
     - **Smallest step:** the paper sets ``delta_0 = eps*(1 + |u|)``; `LZ1` sets ``delta_0 = xtol``, half the width at
       which the solve ends.
     - **No linear interpolation:** the paper interpolates linearly where the parabola's quadratic coefficient is below
@@ -66,23 +69,23 @@ class LZ1(Solver):
 
     The paper leaves these details open, and `LZ1` fills them in as follows:
 
-    - **The tolerance of a good fit:** the paper calls a fit good if ``|f(w) - g(w)|`` is at most ``eps_y`` at the new
-      x-value ``w``, and leaves the value of ``eps_y`` to the user. `LZ1` uses ``xtol`` times the slope of the line
-      through the interval bounds, so that the error of a good fit shifts the root by at most about ``xtol``.
+    - **The tolerance of a good fit:** the paper calls a fit good if ``|f(w) - g(w)| <= eps_y`` at the new x-value
+      ``w``, and leaves ``eps_y`` to the user. `LZ1` uses ``xtol`` times the slope of the line through the interval
+      bounds, so that the error of a good fit shifts the root by at most about ``xtol``.
     - **The first 3 x-values:** `LZ1` starts from the interval bounds and the midpoint.
     - **The previous r at the first iteration:** cushion interpolation needs an ``r`` from before the first iteration.
       `LZ1` uses the midpoint of the initial interval, because the paper's evaluation counts indicate that its program
       does too.
     - **The direction of cushion interpolation where r equals u:** the paper takes the direction from ``sign(r - u)``,
       which is 0 there; `LZ1` steps toward ``z``.
-    - **The formula for the parabola's root:** `_root_in_unit_interval` avoids cancellation and overflow.
+    - **The formula for the parabola's root:** `_parabola_root` avoids cancellation and overflow.
 
     `LZ1` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
 
     References:
         - Le, D. (1985). Three new rapidly convergent algorithms for finding a zero of a function. SIAM Journal on
-          Scientific and Statistical Computing 6(1), 193-208. `LZ1` follows its description of the algorithm, and the
-          test suite compares `LZ1` with its Tables 1 to 6. https://doi.org/10.1137/0906016
+          Scientific and Statistical Computing 6(1), 193-208. `LZ1` follows the paper's description of the algorithm,
+          and the test suite compares `LZ1` with the paper's Tables 1 to 6. https://doi.org/10.1137/0906016
     """
 
     name = "lz1"
@@ -102,9 +105,8 @@ class LZ1(Solver):
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
-        The 3 x-values of the parabola are distinct, because every new x-value ``w`` lies inside the interval, at least
-        ``delta_0`` away from its bounds. The x-values stay distinct as long as ``xtol`` exceeds the float
-        spacing at the bounds.
+        The 3 x-values of the parabola are distinct as long as ``xtol`` exceeds the float spacing at the interval
+        bounds, because every new x-value ``w`` lies inside the interval, at least ``delta_0`` away from its bounds.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -151,19 +153,21 @@ class LZ1(Solver):
             # --- step 1.2: interpolation --------
             # The parabola is g = ga*t^2 + gb*t + gc, where t runs from 0 at x2 to 1 at x1.
             ga, gb, gc = self._parabola_coefficients(x1, f1, x2, f2, x3, f3)
-            r = x2 + self._root_in_unit_interval(ga, gb, gc) * (x1 - x2)
+            r = self._parabola_root(x1, x2, ga, gb, gc)
 
             # --- step 1.3: new x-value w --------
             if l == 2 or (l > 2 and k == 0):
+                # Direct interpolation evaluates the parabola's root itself.
                 w = r
                 smallest_step = self._delta_0(u, state.xtol)
-                is_bisection_after_failure = False
+                is_bisection_due_to_failure = False
             else:
+                # Cushion interpolation steps past the parabola's root, by half the change in r.
                 w = r + math.copysign(0.5 * (r - s), z - u)
                 smallest_step = max(d / 10.0, self._delta_0(u, state.xtol))
-                is_bisection_after_failure = k == 1
+                is_bisection_due_to_failure = k == 1
             # If r lies at z or past it, so does w, because w is never closer to u than r is.
-            if is_bisection_after_failure or abs(w - u) >= 0.5 * d:
+            if is_bisection_due_to_failure or abs(w - u) >= 0.5 * d:
                 w = z
             elif abs(w - u) < smallest_step:
                 w = u + math.copysign(smallest_step, z - u)
@@ -207,11 +211,12 @@ class LZ1(Solver):
         return a, f1_minus_f2 - a, f2
 
     @staticmethod
-    def _root_in_unit_interval(a: float, b: float, c: float) -> float:
-        """Return the root between 0 and 1 of the parabola ``a*t^2 + b*t + c``.
+    def _parabola_root(x1: float, x2: float, a: float, b: float, c: float) -> float:
+        """Return the root between ``x1`` and ``x2`` of the parabola with the given `_parabola_coefficients`.
 
-        Exactly 1 of the parabola's roots lies there, because its values at 0 and 1 have opposite signs. Where rounding
-        leaves no root there, the method returns 0.5, the interval's midpoint, as the paper's step 1.2 does.
+        Exactly 1 of the parabola's roots lies there, because its values at ``x1`` and ``x2`` have opposite signs. Where
+        rounding leaves no root there, the method returns the midpoint of ``x1`` and ``x2``, as the paper's step 1.2
+        does.
         """
         # The coefficients are divided by the largest one, so that the products in the discriminant neither overflow nor
         # all underflow to 0.
@@ -231,17 +236,18 @@ class LZ1(Solver):
                 t = c / q
             elif abs(q) <= abs(a) and q * a >= 0.0:
                 t = q / a
-        return t
+        return x2 + t * (x1 - x2)
 
     @staticmethod
     def _is_good_fit(fw: float, gw: float, f1: float, f2: float, d: float, xtol: float) -> bool:
         """Return whether the parabola's value ``gw`` is close enough to ``fw``, the value of ``f`` at the new x-value.
 
         The tolerance is ``xtol`` times the slope of the line through the interval bounds, ``|f1 - f2| / d``, with ``d``
-        the interval's width. The division of ``xtol`` by ``d`` comes first, because the slope can overflow.
+        the interval's width.
 
         The test suite overrides this method with the paper's fixed tolerance ``eps_y``.
         """
+        # The division of xtol by d comes first, because the slope |f1 - f2| / d can overflow.
         return abs(fw - gw) <= (xtol / d) * abs(f1 - f2)
 
     @staticmethod
