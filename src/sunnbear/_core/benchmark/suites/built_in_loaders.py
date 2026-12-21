@@ -98,8 +98,8 @@ def load_shipped_detailed_results(series_id: str) -> BenchmarkSuiteDetailedResul
     The first call per series may download the series' artifact, which takes seconds.
 
     Raises:
-        ArtifactError: If the series has no detailed results artifact, its artifact does not come from the run of the
-            shipped build details, or it cannot be loaded.
+        ArtifactError: If the series has no detailed results artifact, its artifact does not come from the pipeline
+            run behind the shipped build details, or it cannot be loaded.
     """
     return load_benchmark_suites_detailed_results(series_id)
 

@@ -1,7 +1,11 @@
-"""The loaders of `built_in_loaders` find a built-in benchmark suite by its name or alias, calibrate built-in test
-problems with the c-ranges of the shipped build details, and give a built-in suite's detailed results, filtered from
-those of its series. The tests replace the shipped build details with example build
-details."""
+"""The loaders of `built_in_loaders` give built-in data from the shipped artifacts:
+
+- they find a built-in benchmark suite by its name or alias;
+- they calibrate built-in test problems with the c-ranges of the shipped build details;
+- they give a built-in suite's detailed results, filtered from those of its series.
+
+The tests replace the shipped build details and the shipped detailed results with example ones.
+"""
 
 import pytest
 

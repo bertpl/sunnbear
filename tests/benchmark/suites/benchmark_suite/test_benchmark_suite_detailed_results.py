@@ -1,5 +1,12 @@
-"""`BenchmarkSuiteDetailedResults` keeps the columns of `SOLVE_RESULTS_SCHEMA` of a benchmark run's results, refuses
-other columns, reads back its files, filters its solves to a suite, and rebuilds a results table from its solves."""
+"""`BenchmarkSuiteDetailedResults` holds the solves of a benchmark run's results:
+
+- it keeps the columns of `SOLVE_RESULTS_SCHEMA` and refuses other columns;
+- it reads back its files;
+- it filters its solves to a suite;
+- it rebuilds a results table from its solves.
+"""
+
+from types import SimpleNamespace
 
 import polars as pl
 import pytest
@@ -17,14 +24,6 @@ from tests.benchmark.suites.pipeline.example_states import example_problem_ids, 
 
 _EXAMPLE_PROBLEM_IDS = ("f99.801[p1=0.4]", "f99.802[p1=3]")
 _C_RANGE = CRange(c_min=-0.1, c_max=0.1)
-
-
-class _BuildDetailsWithTheRunsCRanges:
-    """`_BuildDetailsWithTheRunsCRanges` stands in for the shipped build details, with every c-range `_C_RANGE`."""
-
-    def c_ranges(self) -> dict[ProblemId, CRange]:
-        """Return the c-range of each example test problem, as `_benchmark_results` calibrates it."""
-        return dict.fromkeys(map(ProblemId.from_string, _EXAMPLE_PROBLEM_IDS), _C_RANGE)
 
 
 def _benchmark_results() -> pl.DataFrame:
@@ -119,7 +118,10 @@ def test_the_results_table_restores_the_columns_missing_from_the_detailed_result
     """With the test problems calibrated as in `_benchmark_results`, `to_results` returns that function's results
     without ``x_found``, ``status`` and ``wall_time_ns``, adds ``solver_flop_cost``, and keeps the order of the rows."""
     # --- arrange ----------------------
-    monkeypatch.setattr(built_in_loaders, "_load_shipped_build_details", _BuildDetailsWithTheRunsCRanges)
+    c_ranges = dict.fromkeys(map(ProblemId.from_string, _EXAMPLE_PROBLEM_IDS), _C_RANGE)
+    monkeypatch.setattr(
+        built_in_loaders, "_load_shipped_build_details", lambda: SimpleNamespace(c_ranges=lambda: c_ranges)
+    )
     results = _benchmark_results()
 
     # --- act --------------------------

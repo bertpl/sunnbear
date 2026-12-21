@@ -1,6 +1,7 @@
 """`BenchmarkSuitesBuildDetailsDeclaration` saves the build details as a data artifact,
 `load_benchmark_suites_build_details` loads them back, and the declaration refuses an artifact that this sunnbear cannot
-read; each built-in series has a detailed results artifact, which must come from the run of the build details."""
+read; each built-in series has a detailed results artifact, which must come from the pipeline run behind the build
+details."""
 
 import pytest
 
@@ -89,7 +90,7 @@ def test_the_detailed_results_must_come_from_the_run_of_the_build_details(is_of_
     if is_of_the_same_run:
         assert load_benchmark_suites_detailed_results("sb-a").solve_results.equals(detailed_results.solve_results)
     else:
-        with pytest.raises(ArtifactError, match="not from that of the shipped build details"):
+        with pytest.raises(ArtifactError, match="but the shipped build details have content hash"):
             load_benchmark_suites_detailed_results("sb-a")
 
 

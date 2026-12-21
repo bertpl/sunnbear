@@ -89,17 +89,19 @@ class BenchmarkSuiteDetailedResults:
             return type(self)(self.solve_results.filter(pl.col("problem_id").is_in(list(map(str, suite.problem_ids)))))
 
     def to_results(self) -> pl.DataFrame:
-        """Return the solves as a results table: the restorable columns of `RESULTS_SCHEMA`, and ``solver_flop_cost``.
+        """Return the solves as a results table: the `RESULTS_SCHEMA` columns it can rebuild, and ``solver_flop_cost``.
 
         The table adds the columns missing from the detailed results, as `run_benchmark` writes them:
 
         - ``solver_version``, of the installed solver config;
         - ``mc_size``, the number of solves per test problem and config;
         - ``u``, ``v``, ``xtol``, ``c`` and ``max_fevals``, which `MCSolveSettings` computes from the shipped tuples and
-          from each test problem's c-range in the shipped build details; it uses `DEFAULT_N_BISECTION_FEVALS` for them,
-          as the pipeline's solves did.
+          from each test problem's c-range in the shipped build details; `MCSolveSettings` computes these values with
+          `DEFAULT_N_BISECTION_FEVALS`, as the pipeline's solves did.
 
         ``x_found``, ``status`` and ``wall_time_ns`` are not stored, so the table lacks them. The rows keep their order.
+        The added columns describe the solves only for detailed results of a run over the shipped tuples, with the
+        c-ranges of the shipped build details and `DEFAULT_N_BISECTION_FEVALS`, such as the shipped detailed results.
 
         Raises:
             ValueError: If a test problem has no c-range in the shipped build details.
@@ -137,14 +139,16 @@ class BenchmarkSuiteDetailedResults:
             },
             schema_overrides={"solver_version": RESULTS_SCHEMA["solver_version"]},
         )
-        table = (
+        results_table = (
             self.solve_results.with_row_index("_row")
             .join(pl.concat(sample_tables), on=["problem_id", "mc_sample_idx"], how="left")
             .join(solver_versions, on="solver_id", how="left")
             .with_columns(pl.lit(mc_size, dtype=RESULTS_SCHEMA["mc_size"]).alias("mc_size"))
             .sort("_row")
         )
-        return table.select([name for name in RESULTS_SCHEMA if name in table.columns] + ["solver_flop_cost"])
+        return results_table.select(
+            [name for name in RESULTS_SCHEMA if name in results_table.columns] + ["solver_flop_cost"]
+        )
 
     # --------------------------------------------------------------------------
     #  Files

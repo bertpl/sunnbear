@@ -22,8 +22,8 @@ manifests. The script:
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest from which `mc_tuples`
   artifact and how they were built, including the fidelity and whether the selection was a draft;
 - saves each series' detailed results the same way; their manifest records the build details' content hash as an input
-  artifact hash, and counted-float's version among the package versions, because counted-float's flop weights give the
-  detailed results' `solver_flop_cost`;
+  artifact hash, and counted-float's version among the package versions, because the detailed results'
+  `solver_flop_cost` is computed with counted-float's flop weights;
 - publishes the artifacts' data releases, unless ``--no-publish`` is given for a trial run.
 
 Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical
@@ -103,7 +103,7 @@ def main() -> None:
     )
     print(f"Saved {build_details_manifest.short_identity}.")
     for series_id, detailed_results in (result.suite_detailed_results_per_series or {}).items():
-        manifest = ArtifactStore.save(
+        detailed_results_manifest = ArtifactStore.save(
             DETAILED_RESULTS_DECLARATION_PER_SERIES[series_id],
             detailed_results,
             built_with={
@@ -112,7 +112,7 @@ def main() -> None:
             input_artifact_hashes={BenchmarkSuitesBuildDetailsDeclaration.name: build_details_manifest.content_hash},
             generated_by=generated_by,
         )
-        print(f"Saved {manifest.short_identity}.")
+        print(f"Saved {detailed_results_manifest.short_identity}.")
     if args.is_publish_skipped:
         print("Not published (--no-publish).")
     else:

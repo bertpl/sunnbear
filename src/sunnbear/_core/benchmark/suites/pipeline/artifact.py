@@ -111,9 +111,9 @@ DETAILED_RESULTS_DECLARATION_PER_SERIES: dict[str, type[ArtifactDeclaration[Benc
 def load_benchmark_suites_detailed_results(series_id: str) -> BenchmarkSuiteDetailedResults:
     """Return the shipped detailed results of the series with `series_id`, checked against the build details.
 
-    The detailed results artifact records the content hash of the build details artifact of its run; a cache or a
-    checkout that mixes the artifacts of 2 runs fails here, before a reader combines their values. Loading the artifact
-    downloads its data files, unless the cache holds them.
+    The detailed results artifact records the content hash of the build details artifact of its run; when a cache or a
+    checkout mixes the artifacts of 2 runs, this function raises before a reader combines their values. Loading the
+    artifact downloads its data files, unless the cache holds them.
 
     Raises:
         ArtifactError: If the series has no detailed results artifact, its recorded content hash differs from that of
@@ -128,9 +128,9 @@ def load_benchmark_suites_detailed_results(series_id: str) -> BenchmarkSuiteDeta
         shipped_hash = ArtifactStore.load_manifest(BenchmarkSuitesBuildDetailsDeclaration).content_hash
         if recorded_hash != shipped_hash:
             raise ArtifactError(
-                f"The detailed results {detailed_results_manifest.short_identity} come from the run of the build "
-                f"details with content hash {recorded_hash}, not from that of the shipped build details, "
-                f"{shipped_hash}."
+                f"The detailed results {detailed_results_manifest.short_identity} come from the pipeline run that "
+                f"built the build details with content hash {recorded_hash}, but the shipped build details have "
+                f"content hash {shipped_hash}."
             )
         else:
             return ArtifactStore.load(declaration_cls)
