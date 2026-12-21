@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.50 (2026-12-21)
 
 ### Added
 
@@ -24,14 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove the upper bound of the EDI range of `DifficultyTier.D`
 - Change the diversity features that suite selection compares: the EDI stays a feature, the other solver features become log ratios to the EDI, and the features are scaled per `FeatureSubBlock`
 - Replace `FeatureBlockScales` with `FeatureSubBlockScales`, which holds 1 scale per `FeatureSubBlock`, and rename `DiversityFeatureFactory.fit_block_scales` and `CharacterizationResults.block_scales` to `fit_sub_block_scales` and `sub_block_scales`
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.49 (2026-12-20)
 
