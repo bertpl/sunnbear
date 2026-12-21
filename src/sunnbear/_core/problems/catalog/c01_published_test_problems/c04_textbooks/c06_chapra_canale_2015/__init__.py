@@ -1,8 +1,7 @@
 """This category holds the formulas of Chapra, Canale (2015)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_equation_pt2_3,
@@ -45,4 +44,4 @@ class ChapraCanale2015(FormulaCategory):
     description = (
         "The test problems come from Part Two, on roots of equations, of the textbook Numerical Methods for Engineers."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Chapra15")

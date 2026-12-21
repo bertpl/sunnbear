@@ -15,7 +15,5 @@ class BisectionConfigsDeclaration(SolverConfigsDeclaration):
         SolverConfig(
             solver_cls=Bisection,
             role=SolverRole.BUILTIN_BASELINE,
-            readable_name="Bisection",
-            summary=("Bisection, which splits the interval at its midpoint in every iteration."),
         ),
     )

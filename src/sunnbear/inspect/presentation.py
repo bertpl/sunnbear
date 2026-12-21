@@ -1,7 +1,7 @@
-r"""This module re-exports the classes that declare what a reader sees of a formula.
+r"""This module re-exports the classes that declare what a reader sees of a formula or a solver.
 
-A formula needs no presentation to build test problems and to be benchmarked. Only a consumer that shows formulas to
-a reader, such as a website, needs a formula's presentation.
+A formula needs no presentation to build test problems and to be benchmarked, and a solver needs none to be
+benchmarked. Only a consumer that shows formulas or solvers to a reader, such as a website, needs their presentations.
 
 - `FormulaPresentation` is the base class of a formula's presentation: a subclass names its formula, as in
   ``class OddPowerPresentation(FormulaPresentation, formula=OddPower)``, and declares the formula's math in LaTeX, its
@@ -15,8 +15,19 @@ a reader, such as a website, needs a formula's presentation.
 
 The notation is described in the docstring of the implementation package, `sunnbear._core.problems.presentation`.
 
+A solver's presentation declares its names and the publications that it cites:
+
+- `SolverPresentation` is the base class of a solver's presentation: a subclass names its solver, as in
+  ``class TOMS748Presentation(SolverPresentation, solver=TOMS748)``, and declares the solver's readable name, its
+  citations and 1 `SolverConfigPresentation` per config;
+- `SolverConfigPresentation` declares a config's readable name, summary and core short name, and the config's own
+  citations where they replace its solver's;
+- `SolverCitation` names 1 publication that a solver cites, by its citation key, with the publication's
+  `PublicationRole`s.
+
 A consumer reads a formula's presentation through `FormulaInspection`. The module `sunnbear.inspect.problems` exports
-that class, and also re-exports the types of a presentation's rendered results, such as `FormulaLatex`.
+that class, and also re-exports the types of a presentation's rendered results, such as `FormulaLatex`. A consumer reads
+a solver config's presentation through `SolverConfigInspection`, from the module `sunnbear.inspect.solvers`.
 """
 
 from sunnbear._core.problems.presentation import (
@@ -31,6 +42,12 @@ from sunnbear._core.problems.presentation import (
     ShiftsSinePhase,
     ShiftsXOrY,
 )
+from sunnbear._core.solvers.presentation import (
+    PublicationRole,
+    SolverCitation,
+    SolverConfigPresentation,
+    SolverPresentation,
+)
 
 __all__ = [
     "PLAIN_MARKER_MACROS",
@@ -39,8 +56,12 @@ __all__ = [
     "LatexTemplate",
     "OtherEffectOfC",
     "ParamPresentation",
+    "PublicationRole",
     "ScalesX",
     "ShiftsOrStretchesX",
     "ShiftsSinePhase",
     "ShiftsXOrY",
+    "SolverCitation",
+    "SolverConfigPresentation",
+    "SolverPresentation",
 ]

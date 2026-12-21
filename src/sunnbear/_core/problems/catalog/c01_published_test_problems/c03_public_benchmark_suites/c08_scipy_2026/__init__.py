@@ -1,8 +1,7 @@
 """This category holds the formulas of SciPy (2026)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_f1,
@@ -22,4 +21,4 @@ class Scipy2026(FormulaCategory):
     number = (1, 3, 8)
     name = "SciPy (2026)"
     description = "The test problems come from the module of test problems for SciPy's root finders, release 1.18.1."
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("SciPy26")

@@ -1,8 +1,7 @@
 """This category holds the formulas of Epperson (2013)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_example_3_1,
@@ -40,4 +39,4 @@ class Epperson2013(FormulaCategory):
         "The test problems come from chapter 3, on root-finding, of the textbook An Introduction to"
         " Numerical Methods and Analysis."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Epperson13")

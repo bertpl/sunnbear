@@ -1,4 +1,4 @@
-"""`Publication` holds a category's publication as 1 item of CSL-JSON, the data model of the Citation Style Language."""
+"""`Publication` holds a publication as 1 item of CSL-JSON, the data model of the Citation Style Language."""
 
 import json
 import re
@@ -17,7 +17,7 @@ _CITATION_KEY_PATTERN = re.compile(r"[A-Z][A-Za-z]*(?P<year_digits>[0-9]{2})[a-z
 class Publication:
     """`Publication` holds a publication as 1 CSL-JSON item, from which a citation processor renders its citation.
 
-    A publication is any kind of source of formulas:
+    A publication is any kind of source that a formula category or a solver cites:
 
     - an article or a book;
     - a web page;
@@ -37,10 +37,11 @@ class Publication:
     - ``note`` holds a remark for a reader of the publication, such as where the authors' code is.
 
     A remark about 1 formula goes in the ``notes`` of that formula's presentation, and a remark for the maintainers of
-    the catalog goes in the ``notes`` of the publication's source file in the survey of published test problems.
+    the catalog about a formula category's publication goes in the ``notes`` of the publication's source file in the
+    survey of published test problems.
 
-    Building a publication does not check its item against the published CSL-JSON schema; the catalog's tests check
-    every shipped item against it.
+    Building a publication does not check its item against the published CSL-JSON schema; the tests check every
+    shipped item against it.
 
     Attributes:
         csl_item: The publication as 1 CSL-JSON item, a plain dict that `json.dumps` can serialize. Its ``id`` is the

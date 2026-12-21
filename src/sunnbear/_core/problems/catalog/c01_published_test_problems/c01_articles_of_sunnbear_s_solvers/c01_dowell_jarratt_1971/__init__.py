@@ -1,8 +1,7 @@
 """This category holds the formulas of Dowell, Jarratt (1971)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import f01_table_1, f02_table_2, f03_table_3, f04_table_4, f05_table_5, f06_table_6, f07_table_7
 
@@ -15,4 +14,4 @@ class DowellJarratt1971(FormulaCategory):
     description = (
         "The test problems come from the article that introduces the Illinois method, a modified regula falsi method."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Dowell71")

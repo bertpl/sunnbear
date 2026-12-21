@@ -10,10 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `FeatureSubBlock.has_equal_feature_weights` and `FeatureSubBlockScales.scale_per_feature`
+- Add `SolverPresentation`, `SolverConfigPresentation`, `SolverCitation` and `PublicationRole` to `sunnbear.inspect.presentation`, which declare a solver's names and citations and each config's summary
+- Add `SolverConfigInspection` to `sunnbear.inspect.solvers`, which gives a solver config's names, summary and cited publications
 
 ### Changed
 
 - Give each core solver config's geomean ratio an equal weight in the diversity features that suite selection compares
+- Move `readable_name`, `summary` and `core_short_name` from `Solver` and `SolverConfig` to `SolverPresentation` and `SolverConfigPresentation`
+- Move `Publication` from `sunnbear.problems` to `sunnbear.publications`
 
 ### Deprecated
 

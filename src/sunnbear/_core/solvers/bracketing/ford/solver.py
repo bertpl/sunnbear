@@ -103,7 +103,6 @@ class Ford(BracketingSolver[FordState]):
     """
 
     name = "ford"
-    readable_name = "Ford"
     version = 1
     state_cls = FordState
 

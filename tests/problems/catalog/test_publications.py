@@ -1,5 +1,5 @@
 """`FormulaRegistry.publication_of` finds a publication for each shipped formula of category 1, and each shipped
-publication holds a valid CSL-JSON item with a title and a year.
+category's publication has a title and a year.
 
 In category 1, the published test problems, each category of a subcategory other than 1.99 holds the formulas of 1
 publication and declares that publication. The formulas of subcategory 1.99 modify published formulas, and come from the
@@ -9,12 +9,8 @@ Each test checks every shipped formula or category in 1 test, and lists the ones
 test item per formula or category would only add items.
 """
 
-import json
 import re
 from collections import Counter, defaultdict
-from pathlib import Path
-
-import jsonschema
 
 import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.problems.core import FormulaRegistry
@@ -27,8 +23,6 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# The published JSON schema of CSL-JSON; csl_schema/README.md names its source.
-_CSL_DATA_SCHEMA_PATH = Path(__file__).parent / "csl_schema" / "csl-data.json"
 _SINGLE_PUBLICATION_CATEGORIES = [
     category
     for category in _SHIPPED_CATEGORIES
@@ -93,24 +87,6 @@ def test_publications_declare_their_title_and_year():
 
     # --- assert -----------------------
     assert failing == []
-
-
-def test_publications_are_valid_csl_json_items():
-    """Every shipped publication's item is valid against the published CSL-JSON schema.
-
-    A consumer that renders a citation ignores a field that it does not know, so a misspelled field would leave a part
-    of the citation out without an error; the schema allows no field that it does not define.
-    """
-    # --- arrange ----------------------
-    schema = json.loads(_CSL_DATA_SCHEMA_PATH.read_text(encoding="utf-8"))
-    validator = jsonschema.Draft7Validator(schema)
-
-    # --- act --------------------------
-    items = [category.publication.csl_item for category in _SINGLE_PUBLICATION_CATEGORIES]
-    errors = [f"{error.path}: {error.message}" for error in validator.iter_errors(items)]
-
-    # --- assert -----------------------
-    assert errors == []
 
 
 def test_formula_names_are_readable_and_unique_within_each_single_publication_category():

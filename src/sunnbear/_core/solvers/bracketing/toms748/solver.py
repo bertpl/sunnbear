@@ -130,7 +130,6 @@ class TOMS748(Solver):
     """
 
     name = "toms748"
-    readable_name = "TOMS 748"
     is_bracketing = True
     version = 3
 

@@ -1,8 +1,7 @@
 """This category holds the formulas of Suhadolnik (2012)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_2,
@@ -28,4 +27,4 @@ class Suhadolnik2012(FormulaCategory):
     number = (1, 2, 11)
     name = "Suhadolnik (2012)"
     description = "The test problems come from the article that introduces combined bracketing methods."
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Suhadolnik12")

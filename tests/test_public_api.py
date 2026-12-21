@@ -13,10 +13,12 @@ import sunnbear._core.function_curve
 import sunnbear._core.inspection
 import sunnbear._core.problems.core
 import sunnbear._core.problems.presentation
+import sunnbear._core.publications
 import sunnbear._core.solvers.bracketing
 import sunnbear._core.solvers.core
 import sunnbear._core.solvers.core.exceptions
 import sunnbear._core.solvers.open
+import sunnbear._core.solvers.presentation
 import sunnbear.benchmark
 import sunnbear.data
 import sunnbear.exceptions
@@ -24,7 +26,9 @@ import sunnbear.inspect
 import sunnbear.inspect.pipeline
 import sunnbear.inspect.presentation
 import sunnbear.inspect.problems
+import sunnbear.inspect.solvers
 import sunnbear.problems
+import sunnbear.publications
 import sunnbear.solvers
 
 
@@ -57,12 +61,14 @@ PUBLIC_AND_IMPLEMENTATION_MODULES = [
     (sunnbear.data, (sunnbear._core.artifacts.listing,)),
     (sunnbear.inspect, ()),
     (sunnbear.inspect.pipeline, (sunnbear._core.benchmark.suites.pipeline,)),
-    (sunnbear.inspect.presentation, (sunnbear._core.problems.presentation,)),
+    (sunnbear.inspect.presentation, (sunnbear._core.problems.presentation, sunnbear._core.solvers.presentation)),
     (
         sunnbear.inspect.problems,
         (sunnbear._core.function_curve, sunnbear._core.inspection, sunnbear._core.problems.presentation),
     ),
+    (sunnbear.inspect.solvers, (sunnbear._core.inspection,)),
     (sunnbear.problems, (sunnbear._core.problems.core,)),
+    (sunnbear.publications, (sunnbear._core.publications,)),
     (sunnbear.solvers, (sunnbear._core.solvers.core, sunnbear._core.solvers.bracketing, sunnbear._core.solvers.open)),
     (
         sunnbear.exceptions,
@@ -105,13 +111,16 @@ def test_public_module_has_no_public_attribute_beyond_its_all(public_module):
 
 
 @pytest.mark.parametrize(
-    "public_module, implementation_module",
+    "public_modules, implementation_module",
     [
-        (sunnbear.problems, sunnbear._core.problems.core),
-        (sunnbear.inspect.problems, sunnbear._core.inspection),
+        ((sunnbear.problems,), sunnbear._core.problems.core),
+        ((sunnbear.inspect.problems, sunnbear.inspect.solvers), sunnbear._core.inspection),
     ],
 )
-def test_public_module_exports_every_name_of_its_implementation_module(public_module, implementation_module):
-    """Each public module listed here exports every public name of its implementation module."""
-    # --- act / assert -----------------
-    assert set(public_module.__all__) >= _public_names(implementation_module)
+def test_public_modules_export_every_name_of_their_implementation_module(public_modules, implementation_module):
+    """The public modules listed together export every public name of their implementation module."""
+    # --- act --------------------------
+    exported_names = {name for public_module in public_modules for name in public_module.__all__}
+
+    # --- assert -----------------------
+    assert exported_names >= _public_names(implementation_module)

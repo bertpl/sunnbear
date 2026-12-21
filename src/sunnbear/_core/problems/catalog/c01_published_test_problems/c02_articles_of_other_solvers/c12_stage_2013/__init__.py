@@ -1,8 +1,7 @@
 """This category holds the formulas of Stage (2013)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_section_3_4,
@@ -26,4 +25,4 @@ class Stage2013(FormulaCategory):
         "The test problems come from an article that comments on an improvement to Brent's method "
         "and compares 7 methods."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Stage13")

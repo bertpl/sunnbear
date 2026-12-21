@@ -4,8 +4,11 @@ A solver whose iteration evaluates 1 x-value and splits the interval there subcl
 the iteration loop and the stopping criterion. Any other solver subclasses `Solver` and writes its own loop; the
 docstring of `BracketingSolver` lists when that applies.
 
-Each solver is a package of its own, holding its solver module, its built-in configs, and any helper
-modules. Importing this package registers the built-in configs.
+Each solver is a package of its own, holding its solver module, its built-in configs, its presentation, and any
+helper modules.
+
+Importing this package registers the built-in configs and their solvers' presentations; each presentation module
+imports its configs module, because defining a presentation checks it against the registered configs.
 
 ``SOLVER_IMPLEMENTATIONS.md`` in the parent package states the solvers' shared implementation choices, and why
 each solver class holds its whole algorithm.

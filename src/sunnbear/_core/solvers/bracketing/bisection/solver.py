@@ -49,7 +49,6 @@ class Bisection(BracketingSolver):
     """
 
     name = "bisection"
-    readable_name = "Bisection"
     version = 1
 
     def _next_x(self, state: SolveState, interval: Interval) -> float:

@@ -117,7 +117,6 @@ class Ellithy(Solver):
     """
 
     name = "ellithy"
-    readable_name = "Ellithy"
     is_bracketing = True
     version = 1
 

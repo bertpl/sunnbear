@@ -54,7 +54,6 @@ class Illinois(BracketingSolver[IllinoisState]):
     """
 
     name = "illinois"
-    readable_name = "Illinois"
     version = 2
     state_cls = IllinoisState
 

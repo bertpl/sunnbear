@@ -1,8 +1,7 @@
 """This category holds the formulas of Norton (1985)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_2,
@@ -24,4 +23,4 @@ class Norton1985(FormulaCategory):
         "The test problems come from the article that introduces Algorithm 631, which finds a "
         "bracketed zero by Larkin's method of rational interpolation."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Norton85")

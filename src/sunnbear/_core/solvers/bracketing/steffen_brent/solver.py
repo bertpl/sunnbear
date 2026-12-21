@@ -81,7 +81,6 @@ class SteffenBrent(Solver):
     """
 
     name = "steffen_brent"
-    readable_name = "Steffen-Brent"
     is_bracketing = True
     version = 4
 

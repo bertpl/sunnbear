@@ -1,8 +1,7 @@
 """This category holds the formulas of Burden, Faires, Burden (2016)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_section_2_pages_4748,
@@ -66,4 +65,4 @@ class BurdenFairesBurden2016(FormulaCategory):
     description = (
         "The test problems come from chapter 2, on equations in 1 variable, of the textbook Numerical Analysis."
     )
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Burden16")

@@ -1,0 +1,23 @@
+{
+  "id": "Harris26",
+  "type": "software",
+  "author": [
+    {
+      "family": "Harris",
+      "given": "C."
+    }
+  ],
+  "title": "SciPy",
+  "issued": {
+    "date-parts": [
+      [
+        2026,
+        8,
+        21
+      ]
+    ]
+  },
+  "version": "1.18.1",
+  "URL": "https://github.com/scipy/scipy/blob/v1.18.1/scipy/optimize/Zeros/brenth.c",
+  "note": "The file scipy/optimize/Zeros/brenth.c."
+}

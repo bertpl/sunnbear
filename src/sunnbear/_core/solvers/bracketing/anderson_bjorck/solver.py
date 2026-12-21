@@ -108,7 +108,6 @@ class AndersonBjorck(BracketingSolver[AndersonBjorckState]):
     """
 
     name = "anderson_bjorck"
-    readable_name = "Anderson-Björck"
     version = 4
     state_cls = AndersonBjorckState
 

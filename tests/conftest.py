@@ -26,6 +26,7 @@ import pytest
 import sunnbear
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry, SharedFunctionPresentationRegistry
+from sunnbear._core.solvers.presentation import SolverPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
 
@@ -64,9 +65,15 @@ def isolated_formula_registry(monkeypatch):
 
 
 @pytest.fixture
-def isolated_solver_config_registry(monkeypatch):
-    """Give the test its own copy of the registry, so a test's own configs don't stay registered after the test."""
+def isolated_solver_registries(monkeypatch):
+    """Give the test its own copy of the registries of solver configs and solver presentations, so the configs and
+    presentations that a test defines don't stay registered after the test."""
     monkeypatch.setattr(SolverConfigRegistry, "_configs_by_id", dict(SolverConfigRegistry._configs_by_id))
+    monkeypatch.setattr(
+        SolverPresentationRegistry,
+        "_presentations_by_solver_cls",
+        dict(SolverPresentationRegistry._presentations_by_solver_cls),
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:

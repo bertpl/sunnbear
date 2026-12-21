@@ -70,7 +70,6 @@ class Pegasus(BracketingSolver[PegasusState]):
     """
 
     name = "pegasus"
-    readable_name = "Pegasus"
     version = 2
     state_cls = PegasusState
 

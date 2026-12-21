@@ -1,6 +1,6 @@
 """`FormulaInspection` gathers what a reader sees of 1 formula."""
 
-from sunnbear._core.problems.core import Formula, FormulaCategory, FormulaRegistry, Publication
+from sunnbear._core.problems.core import Formula, FormulaCategory, FormulaRegistry
 from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
     FormulaLatex,
@@ -8,6 +8,7 @@ from sunnbear._core.problems.presentation import (
     ParamDescription,
     SharedFunctionPresentation,
 )
+from sunnbear._core.publications import Publication
 
 from .recipe_description import RecipeDescription
 

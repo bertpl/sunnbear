@@ -1,8 +1,7 @@
 """This category holds the formulas of Ganchovski et al. (2026)."""
 
-from pathlib import Path
-
-from sunnbear._core.problems.core import FormulaCategory, Publication
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
 
 from . import (
     f01_function_f24,
@@ -44,4 +43,4 @@ class GanchovskiEtAl2026(FormulaCategory):
     number = (1, 1, 13)
     name = "Ganchovski et al. (2026)"
     description = "The test problems come from the article that improves the modified Anderson–Björck method."
-    publication = Publication.from_csl_json_file(Path(__file__).parent / "publication.csl.json")
+    publication = PublicationRegistry.publication_of("Ganchovski26a")

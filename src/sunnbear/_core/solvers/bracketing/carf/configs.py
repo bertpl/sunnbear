@@ -16,9 +16,5 @@ class CARFConfigsDeclaration(SolverConfigsDeclaration):
         SolverConfig(
             solver_cls=CARF,
             role=SolverRole.BUILTIN_SECONDARY,
-            readable_name="CARF",
-            summary=(
-                "The Curvature-Adaptive Root Finder of Gao (2026), reconstructed from the article and its results."
-            ),
         ),
     )

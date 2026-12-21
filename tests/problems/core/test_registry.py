@@ -12,9 +12,9 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ProblemId,
-    Publication,
 )
 from sunnbear._core.problems.core.exceptions import InvalidParamsError, UnknownFormulaError
+from sunnbear._core.publications import Publication
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 from tests.problems.helpers.example_taxonomy_nodes import define_category_cls, define_formula_cls
 

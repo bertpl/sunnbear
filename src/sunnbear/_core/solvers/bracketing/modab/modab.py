@@ -84,7 +84,6 @@ class ModAB(Solver):
     """
 
     name = "modab"
-    readable_name = "modAB"
     is_bracketing = True
     version = 3
 
