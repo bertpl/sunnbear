@@ -8,18 +8,18 @@ import pytest
 
 from sunnbear.solvers import LZ4, SolveResult
 from tests.solvers.paper_problems import PaperProblem
-from tests.solvers.paper_problems.le import LeTablesIIToVIIProblem
+from tests.solvers.paper_problems.le import LeFunctions1To12Problem, ToleranceFunction
 
-from .paper_problems import CRITERION_D, ROWS, ToleranceFunction
+from .paper_problems import CRITERION_D, ROWS
 
 # 2^-975 is the smallest positive single-precision number of the paper's computer, a CDC Cyber 171.
 _CDC_SMALLEST_POSITIVE_NUMBER = 2.0**-975
 
 
 def test_the_rows_of_tables_ii_to_vii_name_every_problem_of_the_tables():
-    """The rows of Tables II to VII cover every member of `LeTablesIIToVIIProblem`."""
+    """The rows of Tables II to VII cover every member of `LeFunctions1To12Problem`."""
     # --- assert -----------------------
-    assert {problem.name for problem, _ in ROWS} == {member.value.name for member in LeTablesIIToVIIProblem}
+    assert {problem.name for problem, _ in ROWS} == {member.value.name for member in LeFunctions1To12Problem}
 
 
 @pytest.mark.parametrize("problem, delta", ROWS, ids=str)
@@ -38,7 +38,7 @@ def test_the_evaluation_counts_of_tables_ii_to_vii_of_the_paper_are_reproduced(
 def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_power_25():
     """Where ``x^25`` underflows to 0 as on the paper's computer, `LZ4` takes exactly the published 41 evaluations."""
     # --- arrange ----------------------
-    problem = LeTablesIIToVIIProblem.F11_N25.with_n_fevals(41)
+    problem = LeFunctions1To12Problem.F11_N25.with_n_fevals(41)
 
     def f_with_cdc_underflow(x: float) -> float:
         """Return ``x^25``, or 0 where the paper's computer cannot represent it."""

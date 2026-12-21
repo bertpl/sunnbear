@@ -18,12 +18,12 @@ A **core principle of the scientific approach is reproducibility** of results.  
 
 Some domains have inherent challenges in this area (e.g., non-exact sciences or studies that involve exceptionally expensive equipment), but numerical algorithms and especially **root-finding algorithms seem well-suited**: digitally shareable, self-contained algorithms that can run on essentially any off-the-shelf computer.
 
-However, reproducing results can be challenging.  **Out of the 15 references** in section II...
-- **7** publish no code of the method, neither in the article nor as a separate download
+However, reproducing results can be challenging.  **Out of the 16 references** in section II...
+- **8** publish no code of the method, neither in the article nor as a separate download
 - **3** give evaluation or iteration counts for fewer than 10 runs of the method
-- **8** contain apparent typos in the algorithm description
-- **3** state that their experiments ran on a machine without IEEE 754 (64-bit) floating point
-- **3** publish results that reproduce only with a detail that the article leaves out
+- **9** contain apparent typos in the algorithm description
+- **4** state that their experiments ran on a machine without IEEE 754 (64-bit) floating point
+- **4** publish results that reproduce only with a detail that the article leaves out
 - **4** print a test problem that does not reproduce their own published results
 
 These counts are a lower bound: an article counts only where the evidence ties a discrepancy to 1 of the causes above, and every discrepancy whose cause we could not establish is left out.
@@ -37,7 +37,7 @@ Due to the goals of section I.a and the challenges of section I.b, we...
 
 ## II. Solvers Overview
 
-The `sunnbear` package implements **18 solver algorithms**, several provided in different flavors and settings, totaling **29 solver configurations**.
+The `sunnbear` package implements **19 solver algorithms**, several provided in different flavors and settings, totaling **30 solver configurations**.
 
 | Algorithm | Type | Configs | core config? | Year | Reference |
 | --------- | ---- | ------- | ------------ | ---- | --------- |
@@ -49,7 +49,8 @@ The `sunnbear` package implements **18 solver algorithms**, several provided in 
 | `Pegasus` | bracketing | 1 | | 1972 | Dowell and Jarratt (1972) |
 | `AndersonBjorck` | bracketing | 1 | | 1973 | Anderson and Björck (1973) |
 | `Ridders` | bracketing | 3 | ✓ | 1979 | Ridders (1979) |
-| `LZ4` | bracketing | 1 | | 1985 | Le (1985) |
+| `LZ2` | bracketing | 1 | | 1985 | Le (1985a) |
+| `LZ4` | bracketing | 1 | | 1985 | Le (1985b) |
 | `TOMS748` | bracketing | 2 | ✓ | 1995 | Alefeld, Potra and Shi (1995) |
 | `Chandrupatla` | bracketing | 1 | ✓ | 1997 | Chandrupatla (1997) |
 | `Ford` | bracketing | 3 | | 1997 | Ford (1997) |
@@ -140,6 +141,7 @@ The table lists what each source states, and what the `sunnbear` solver implemen
 | `Pegasus` | none; experiments: `\|f\|` below a threshold | not stated | – |
 | `AndersonBjorck` | `\|x1 - x0\| < δ`, or `f = 0` | the bound with the smaller `\|f\|` | step of `δ`, with `δ = xtol` |
 | `Ridders` | none | not stated | – |
+| `LZ2` | width ≤ `2*δ_0`, or `\|f(u)\| <= ε_y`, with `δ_0 = ε*(1 + \|u\|)` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ_0`, with `δ_0 = xtol`; after an iteration that shrinks the interval too little, also at least 1/100 of the width |
 | `LZ4` | width ≤ `2*δ(u)`, or `\|f(u)\| <= ε_y`, with `δ(x) = ε_1*\|x\| + ε_2` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ(u)`, with `ε_1 = 0` and `ε_2 = xtol` |
 | `TOMS748` | width ≤ `2*tole`, or `f(c) = 0` at the new x-value `c`, with `tole = 2*\|u\|*macheps + tol` and `u` the bound with the smaller `\|f\|` | not stated | every new x-value kept `2*delta` inside the interval, with `delta = 0.7*tole` and `tol = xtol` |
 | `Chandrupatla` | half-width < `TOL`, or `f = 0`, with `TOL = 2*ε_R*\|x\| + 0.5*ε_A` | the bound with the smaller `\|f\|` | distance `TOL` from the interval bounds, with `ε_A = 2*xtol` and `ε_R = 0` |
@@ -302,7 +304,8 @@ The tests compare each solver with the published results and reference implement
 - **Ford, J. A. (1997)**. Improved Illinois-type methods for the solution of nonlinear equations. Scientia Iranica 4(1&2), 28–34. https://scientiairanica.sharif.edu/article_21758.html
 - **Ganchovski, N., Smith, O., Rackauckas, C., Tomov, L. and Traykov, A. (2026)**. Improvements to the modified Anderson-Björck (modAB) root-finding algorithm. Algorithms 19(5), 332. https://doi.org/10.3390/a19050332
 - **Gao, F. (2026)**. Fast and stable root-finding using clipped power interpolations. Applied Mathematics Letters 178, 109928. https://doi.org/10.1016/j.aml.2026.109928
-- **Le, D. (1985)**. An efficient derivative-free method for solving nonlinear equations. ACM Transactions on Mathematical Software 11(3), 250–262. https://doi.org/10.1145/214408.214416
+- **Le, D. (1985a)**. Three new rapidly convergent algorithms for finding a zero of a function. SIAM Journal on Scientific and Statistical Computing 6(1), 193–208. https://doi.org/10.1137/0906016
+- **Le, D. (1985b)**. An efficient derivative-free method for solving nonlinear equations. ACM Transactions on Mathematical Software 11(3), 250–262. https://doi.org/10.1145/214408.214416
 - **Oliveira, I. F. D. and Takahashi, R. H. C. (2020)**. An enhancement of the bisection method average performance preserving minmax optimality. ACM Transactions on Mathematical Software 47(1), Article 5. https://doi.org/10.1145/3423597
 - **Ridders, C. J. F. (1979)**. A new algorithm for computing a single root of a real continuous function. IEEE Transactions on Circuits and Systems 26(11), 979–980. https://doi.org/10.1109/TCS.1979.1084580
 - **Steffen, V., Della Pasqua, C. C., de Oliveira, M. S. and da Silva, E. A. (2025)**. Halving interval guaranteed for Dekker and Brent root finding methods. Examples and Counterexamples 7, 100173. https://doi.org/10.1016/j.exco.2024.100173
