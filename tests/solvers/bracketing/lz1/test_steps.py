@@ -146,26 +146,25 @@ def _line_with_a_kink(x: float) -> float:
         pytest.param(
             cubic, 1.0, 2.0, 1e-2, 2, 1, False, lambda step: step.x_at_distance_from_u(step.xtol), id="cushion_of_xtol"
         ),
-        # This step's 1 good fit follows 3 good fits in a row and then a fit that is not good.
+        # The fits before this step are good, not good, not good and good.
         pytest.param(
-            cubic,
-            1.0,
-            2.0,
-            1e-12,
-            11,
+            _line_with_a_kink,
+            -3.0,
+            7.0,
+            0.2,
+            4,
             1,
             False,
-            lambda step: step.x_at_distance_from_u(step.interval.width / 10.0),
+            _Step.x_of_cushion_interpolation,
             id="cushion_after_a_bad_fit_and_a_good_fit",
         ),
         # These cases take direct interpolation, also at its minimum distance.
         pytest.param(cubic, 1.0, 2.0, 1e-6, 5, 2, False, lambda step: step.r, id="direct_after_2_good_fits"),
-        # Every fit of a parabola is good on x^2 - 2.
         pytest.param(
-            lambda x: x * x - 2.0,
+            _line_with_a_kink,
             0.0,
-            2.0,
-            1e-3,
+            10.0,
+            0.5,
             2,
             2,
             True,
