@@ -4,6 +4,7 @@ import pytest
 
 from sunnbear.solvers import LZ4, SolveStatus
 from tests.solvers.example_functions import cubic
+from tests.solvers.solve_history import intervals_and_steps
 
 
 def test_the_second_step_is_the_third_order_step():
@@ -63,7 +64,7 @@ def test_every_x_value_lies_inside_the_interval():
 
     # --- assert -----------------------
     assert result.status is SolveStatus.CONVERGED
-    for (a, b), x in _intervals_and_steps(result.history):
+    for (a, b), x in intervals_and_steps(result.history):
         assert a < x < b
 
 
@@ -74,7 +75,7 @@ def test_an_interval_that_shrinks_slowly_is_bisected():
     result = LZ4().solve(lambda x: x**3, -1.0, 10.0, xtol=1e-14, max_fevals=300, history_enabled=True)
 
     # --- assert -----------------------
-    steps = _intervals_and_steps(result.history)
+    steps = intervals_and_steps(result.history)
     widths = [b - a for (a, b), _ in steps]
     # steps[0] evaluates the midpoint of [a, b], and `LZ4` starts with large placeholder widths, so its check
     # `d <= 0.595 * d3` first compares 2 measured widths at steps[4], with the width at steps[1].
@@ -83,23 +84,3 @@ def test_an_interval_that_shrinks_slowly_is_bisected():
     for i in slow_step_indices:
         (a, b), x = steps[i]
         assert x == pytest.approx(0.5 * (a + b), rel=1e-12, abs=1e-15)
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-def _intervals_and_steps(history: list[tuple[float, float]]) -> list[tuple[tuple[float, float], float]]:
-    """Return, for each evaluation after the 2 interval bounds, the interval before it and its x-value.
-
-    Args:
-        history: The ``(x, f(x))`` pairs of a solve of an increasing function, starting with the 2 interval bounds.
-    """
-    a, b = history[0][0], history[1][0]
-    steps = []
-    for x, fx in history[2:]:
-        steps.append(((a, b), x))
-        if fx > 0.0:
-            b = x
-        else:
-            a = x
-    return steps

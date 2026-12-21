@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 import pytest
+import scipy.optimize
 
 from sunnbear.solvers import SolveResult, SolveStatus
 
@@ -99,6 +100,18 @@ class PaperProblem:
         after ``solve_n_fevals`` evaluations reproduces it, for the given ``reason``."""
         assert self.n_fevals is not None
         return replace(self, n_fevals_tol=abs(solve_n_fevals - self.n_fevals), deviation_reason=reason)
+
+    def find_root(self) -> float:
+        """Return the root of ``f`` in ``[a, b]`` to within a few float spacings, by bisection unless ``f(0) = 0``.
+
+        A root at 0 is returned directly, because ``f`` can underflow to 0 on a band around it, and bisection would
+        then end anywhere in that band.
+        """
+        if self.a <= 0.0 <= self.b and self.f(0.0) == 0.0:
+            return 0.0
+        else:
+            # SciPy's default relative tolerance, 4 times the float64 epsilon, is the smallest that it accepts.
+            return scipy.optimize.bisect(self.f, self.a, self.b, xtol=1e-16)
 
     # --------------------------------------------------------------------------
     #  Factory methods

@@ -110,7 +110,7 @@ TABLE_5 = [
     LeFunctions1To12Problem.F11_N3.with_n_fevals(92),
     LeFunctions1To12Problem.F11_N5.with_n_fevals(100, deviation=6, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N7.with_n_fevals(122),
-    # This solve takes 121 evaluations, but between 110 and 123 where the values of f change by 1 ulp, so the allowed
+    # The count on the next problem changes by several evaluations where the values of f change by 1 ulp, so the allowed
     # deviation leaves room for another math library.
     LeFunctions1To12Problem.F11_N9.with_n_fevals(96, deviation=29, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N19.with_n_fevals(127),

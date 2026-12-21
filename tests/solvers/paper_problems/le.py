@@ -1,14 +1,15 @@
 """This module holds `LeFunctions1To12Problem`, the test problems that come with an interval in 2 papers of Le (1985),
-and `ToleranceFunction`, the form of the tolerances in those papers. Each solver's tests add the evaluation counts of
+and `ToleranceFunction`, the formula of the tolerances in those papers. Each solver's tests add the evaluation counts of
 its own paper.
 
 The 2 papers define the same functions 1 to 12 with the same intervals:
 
-- Le, D. (1985). Three new rapidly convergent algorithms for finding a zero of a function. SIAM Journal on Scientific
-  and Statistical Computing 6(1), 193-208. Its section 5 defines the functions, and its Tables 1 to 6 give the counts
-  of LZ1, LZ2 and LZ3.
-- Le, D. (1985). An efficient derivative-free method for solving nonlinear equations. ACM Transactions on Mathematical
-  Software 11(3), 250-262. Its section 3 defines the functions, and its Tables II to VII give the counts of LZ4.
+- The SIAM paper: Le, D. (1985). Three new rapidly convergent algorithms for finding a zero of a function. SIAM
+  Journal on Scientific and Statistical Computing 6(1), 193-208. Its section 5 defines the functions, and its Tables
+  1 to 6 give the counts of LZ1, LZ2 and LZ3.
+- The TOMS paper: Le, D. (1985). An efficient derivative-free method for solving nonlinear equations. ACM
+  Transactions on Mathematical Software 11(3), 250-262. Its section 3 defines the functions, and its Tables II to VII
+  give the counts of LZ4.
 
 A problem's name holds the function's number and its parameters, e.g. ``5[n=15]``.
 """
@@ -110,7 +111,7 @@ def _function_problem_for_parameter_n(
 #  The problems, in the order of the papers' functions
 # ==================================================================================================
 class LeFunctions1To12Problem(PaperProblemEnum):
-    """`LeFunctions1To12Problem` holds the problems of the papers' functions 1 to 12, grouped by the table that gives
+    """`LeFunctions1To12Problem` holds the problems of the papers' functions 1 to 12, grouped by the tables that give
     their evaluation counts.
 
     A member's name holds the function's number and its parameters, e.g. ``F5_N15``, with ``M`` for a minus

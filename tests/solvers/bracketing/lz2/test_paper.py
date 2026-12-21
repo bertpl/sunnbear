@@ -25,8 +25,7 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
     """On every row of the paper's Tables 1 to 6, `LZ2` with the details of the paper's program takes the published
     count of evaluations, within the row's allowed deviation."""
     # --- arrange ----------------------
-    root = _find_root(problem)
-    solver = _LZ2AsThePaperSProgram(root=root, root_tolerance=tolerance(root))
+    solver = _LZ2WithPaperProgramDetails(root=problem.find_root(), tolerance=tolerance)
 
     # --- act --------------------------
     result = solver.solve_as_the_paper_s_program(problem.f, problem.a, problem.b)
@@ -38,15 +37,15 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-class _LZ2AsThePaperSProgram(LZ2):
-    """`_LZ2AsThePaperSProgram` is `LZ2` with the paper's ``delta_0`` and limit for linear interpolation, and with the
+class _LZ2WithPaperProgramDetails(LZ2):
+    """`_LZ2WithPaperProgramDetails` is `LZ2` with the paper's ``delta_0`` and linear interpolation, and with the
     stopping criterion of its published counts; `solve_as_the_paper_s_program` adds the starting interval of the
     paper's program."""
 
-    def __init__(self, *, root: float, root_tolerance: float) -> None:
-        """End a solve once its estimate lies within ``root_tolerance`` of ``root``."""
+    def __init__(self, *, root: float, tolerance: ToleranceFunction) -> None:
+        """End a solve once its estimate lies within ``tolerance(root)`` of ``root``."""
         self._root = root
-        self._root_tolerance = root_tolerance
+        self._root_tolerance = tolerance(root)
 
     def solve_as_the_paper_s_program(self, f: Callable[[float], float], a: float, b: float) -> SolveResult:
         """Solve on the starting interval of the paper's program: ``[a, (a + b)/2]`` where ``f`` has opposite signs
@@ -79,7 +78,7 @@ class _LZ2AsThePaperSProgram(LZ2):
         """Return the root of the line through ``x1`` and ``x2`` where the parabola's quadratic coefficient is below
         1e-10 in magnitude, as the paper's step 1.2 does, and else the root that `LZ2` computes.
 
-        The paper prints that limit as ``a < 1e-10``, without the absolute value, which reproduces only 38 counts.
+        The paper prints that limit as ``a < 1e-10``, without the absolute value, which does not reproduce its counts.
         """
         slope_12 = (f1 - f2) / (x1 - x2)
         a = (slope_12 - (f2 - f3) / (x2 - x3)) / (x1 - x3)
@@ -87,19 +86,3 @@ class _LZ2AsThePaperSProgram(LZ2):
             return x2 - f2 / slope_12
         else:
             return LZ2._parabola_root(x1, f1, x2, f2, x3, f3)
-
-
-def _find_root(problem: PaperProblem) -> float:
-    """Return the problem's root to within the float spacing: 0 where ``f(0) = 0``, as on functions 2, 11 and 12, and
-    else the x-value that bisection narrows the interval down to."""
-    a, b = problem.a, problem.b
-    if a <= 0.0 <= b and problem.f(0.0) == 0.0:
-        return 0.0
-    is_positive_at_a = problem.f(a) > 0.0
-    while a < 0.5 * (a + b) < b:
-        midpoint = 0.5 * (a + b)
-        if (problem.f(midpoint) > 0.0) == is_positive_at_a:
-            a = midpoint
-        else:
-            b = midpoint
-    return 0.5 * (a + b)
