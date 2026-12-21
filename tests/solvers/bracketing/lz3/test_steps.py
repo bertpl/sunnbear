@@ -63,14 +63,14 @@ class _Step:
             return self.x1
 
     def x_at_xtol_from(self, bound: float) -> float:
-        """Return the x-value at ``xtol`` from an interval bound, inside the interval."""
+        """Return the x-value inside the interval at a distance ``xtol`` from an interval bound."""
         return bound + math.copysign(self.xtol, self.midpoint - bound)
 
     def middle_of_p_and_q(self) -> float:
         """Return the middle of ``p`` and ``q``."""
         return 0.5 * (self.p + self.q)
 
-    def shows_inflection(self, fx: float) -> bool:
+    def has_inflection(self, fx: float) -> bool:
         """Return whether the step shows an inflection point, with ``fx`` the value of ``f`` at ``x``.
 
         Only a step that replaces ``x1`` can show one: the line through ``f`` at the 2 new interval bounds then has its
@@ -90,45 +90,48 @@ class _Step:
         """Return the root of the line through 2 points."""
         return x_a - f_a * (x_b - x_a) / (f_b - f_a)
 
-
-def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, xtol: float) -> list[_Step]:
-    """Solve ``f`` on ``[a, b]`` with `LZ3` and return the steps after the evaluation of the midpoint."""
-    result = LZ3().solve(f, a, b, xtol=xtol, max_fevals=500, history_enabled=True)
-    (x_a, f_a), (x_b, f_b), (x2, f2), *evaluations = result.history
-    if (f2 > 0.0) == (f_a > 0.0):
-        x1, f1, x3, f3 = x_b, f_b, x_a, f_a
-    else:
-        x1, f1, x3, f3 = x_a, f_a, x_b, f_b
-    steps: list[_Step] = []
-    n_failures_in_a_row = 0
-    is_after_step_with_inflection = False
-    for x, fx in evaluations:
-        step = _Step(
-            x1=x1,
-            x2=x2,
-            x3=x3,
-            f1=f1,
-            f2=f2,
-            f3=f3,
-            x=x,
-            xtol=xtol,
-            n_failures_in_a_row=n_failures_in_a_row,
-            is_after_step_with_inflection=is_after_step_with_inflection,
-        )
-        steps.append(step)
-        is_after_step_with_inflection = step.shows_inflection(fx)
-        # The new x-value replaces the bound where f has the same sign.
-        if (fx > 0.0) == (f2 > 0.0):
-            x3, f3 = x2, f2
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def for_each_step_of_solve(cls, f: Callable[[float], float], a: float, b: float, *, xtol: float) -> list["_Step"]:
+        """Solve ``f`` on ``[a, b]`` with `LZ3` and return the steps after the evaluation of the midpoint."""
+        result = LZ3().solve(f, a, b, xtol=xtol, max_fevals=500, history_enabled=True)
+        (x_a, f_a), (x_b, f_b), (x2, f2), *evaluations = result.history
+        if (f2 > 0.0) == (f_a > 0.0):
+            x1, f1, x3, f3 = x_b, f_b, x_a, f_a
         else:
-            x3, f3 = x1, f1
-            x1, f1 = x2, f2
-        x2, f2 = x, fx
-        if abs(x1 - x2) > 0.6 * abs(step.x1 - step.x2):
-            n_failures_in_a_row += 1
-        else:
-            n_failures_in_a_row = 0
-    return steps
+            x1, f1, x3, f3 = x_a, f_a, x_b, f_b
+        steps: list[_Step] = []
+        n_failures_in_a_row = 0
+        is_after_step_with_inflection = False
+        for x, fx in evaluations:
+            step = cls(
+                x1=x1,
+                x2=x2,
+                x3=x3,
+                f1=f1,
+                f2=f2,
+                f3=f3,
+                x=x,
+                xtol=xtol,
+                n_failures_in_a_row=n_failures_in_a_row,
+                is_after_step_with_inflection=is_after_step_with_inflection,
+            )
+            steps.append(step)
+            is_after_step_with_inflection = step.has_inflection(fx)
+            # The new x-value replaces the bound where f has the same sign.
+            if (fx > 0.0) == (f2 > 0.0):
+                x3, f3 = x2, f2
+            else:
+                x3, f3 = x1, f1
+                x1, f1 = x2, f2
+            x2, f2 = x, fx
+            if abs(x1 - x2) > 0.6 * abs(step.x1 - step.x2):
+                n_failures_in_a_row += 1
+            else:
+                n_failures_in_a_row = 0
+        return steps
 
 
 # ==================================================================================================
@@ -150,7 +153,6 @@ def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, 
             id="middle_without_extrapolation",
         ),
         pytest.param(cubic, -1.0, 2.0, 1e-6, 1, 1, False, _Step.middle_of_p_and_q, id="middle_after_1_failure"),
-        # These cases evaluate an x-value at the minimum distance from an interval bound.
         pytest.param(
             line_with_a_kink, -3.0, 7.0, 0.2, 4, 0, False, lambda step: step.x_at_xtol_from(step.x1), id="xtol_from_x1"
         ),
@@ -182,7 +184,7 @@ def test_the_failures_and_inflections_before_a_step_decide_its_x_value(
     """Each case reaches 1 step with the given number of failures in a row and the given outcome of the inflection test
     before it, and that step evaluates the x-value that the algorithm prescribes there."""
     # --- act --------------------------
-    step = _solve_and_return_steps(f, a, b, xtol=xtol)[i_step]
+    step = _Step.for_each_step_of_solve(f, a, b, xtol=xtol)[i_step]
 
     # --- assert -----------------------
     assert (step.n_failures_in_a_row, step.is_after_step_with_inflection) == (

@@ -25,9 +25,9 @@ class LZ3(Solver):
 
     - **after 2 failures in a row,** where a failure is an iteration that leaves the interval wider than 0.6 times its
       previous width. Bisecting then limits a solve to about 3 times bisection's evaluations.
-    - **after an iteration that shows an inflection point of f near the root.** That iteration replaced ``x1``, and the
-      line through ``f`` at the 2 new interval bounds has its root outside the range from that iteration's ``p`` to its
-      ``q``, which cannot happen where ``f`` is convex or concave.
+    - **after an iteration that shows an inflection point of f near the root.** An iteration shows one if it
+      replaced ``x1`` and the line through ``f`` at the 2 new interval bounds has its root outside the range between
+      that iteration's ``p`` and ``q``. Where ``f`` is convex or concave, this cannot happen.
     - **where rounding or overflow** places the middle of ``p`` and ``q`` outside the interval, or makes it NaN.
 
     After each iteration, the solve ends once the interval is at most ``2*xtol`` wide, or once ``f`` is 0 at an
@@ -79,10 +79,12 @@ class LZ3(Solver):
         No division is by 0, as long as ``xtol`` exceeds the float spacing at the interval bounds:
 
         - the 3 x-values are distinct, because every ``w`` lies at least ``delta_0`` inside the interval;
-        - the 2 function values that define ``p``, and those that define ``h``, the root of the line through ``f`` at
-          ``x2`` and ``w``, have opposite signs;
-        - ``q`` is computed from ``f2`` and ``f3`` only where ``|f3| > |f2|``: the condition in step 3.2 implies this,
-          because ``x3`` lies farther from ``x1`` than ``x2`` does.
+        - ``p`` is computed from the values of ``f`` at ``x1`` and ``x2``, which have opposite signs;
+        - ``h``, the root of the line through ``f`` at ``x2`` and ``w``, is computed only where ``f`` has opposite signs
+          there;
+        - ``q`` is computed from ``f2`` and ``f3``, the values of ``f`` at ``x2`` and ``x3``, only where
+          ``|f3| > |f2|``: the condition in step 3.2 implies this, because ``x3`` lies farther from ``x1`` than ``x2``
+          does.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -154,6 +156,8 @@ class LZ3(Solver):
                 x3, f3 = x2, f2
             else:
                 h = x2 - f2 * (w - x2) / (fw - f2)
+                # Where f is convex or concave, h lies between p and q, so an h outside that range shows an inflection
+                # point.
                 if h < min(p, q) or h > max(p, q):
                     j = 1
                 x3, f3 = x1, f1
@@ -167,7 +171,7 @@ class LZ3(Solver):
     def _root_if_converged(x1: float, f1: float, x2: float, f2: float, xtol_doubled: float) -> float | None:
         """Return the root estimate if the solve ends at these interval bounds, or ``None`` if it continues.
 
-        The test suite overrides this method with the stopping criterion of the paper's published counts.
+        The test suite overrides this method with the stopping criterion behind the paper's published evaluation counts.
         """
         return interval_root_if_converged(x1, f1, x2, f2, xtol_doubled)
 

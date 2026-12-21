@@ -36,9 +36,8 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
 #  Helpers
 # ==================================================================================================
 class _LZ3WithPaperProgramDetails(LZ3):
-    """`_LZ3WithPaperProgramDetails` is `LZ3` with the paper's ``delta_0``, and with the stopping criterion of its
-    published counts; `solve_as_the_paper_s_program` adds the starting interval of the
-    paper's program."""
+    """`_LZ3WithPaperProgramDetails` is `LZ3` with the paper's ``delta_0``, and with the stopping criterion behind the
+    paper's published counts; `solve_as_the_paper_s_program` adds the starting interval of the paper's program."""
 
     def __init__(self, problem: PaperProblem, tolerance_function: ToleranceFunction) -> None:
         """Create a solver that ends a solve of ``problem`` once the estimate lies within the tolerance of its root."""

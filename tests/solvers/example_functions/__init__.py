@@ -21,7 +21,7 @@ def quintic(x: float) -> float:
 
 
 def line_with_a_kink(x: float) -> float:
-    """Return a function that rises with slope 1 below its root at 0.9, and with slope 10 above it."""
+    """Return ``f(x)``, where ``f`` rises with slope 1 below its root at 0.9, and with slope 10 above it."""
     if x < 0.9:
         return x - 0.9
     else:

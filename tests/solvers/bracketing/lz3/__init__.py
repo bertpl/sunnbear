@@ -7,7 +7,7 @@ Published results:
   those 3; the cause of the other one is unknown.
 
   - A published count is the number of evaluations until the estimate, which is the interval bound with the smaller
-    ``|f|``, lies within a tolerance of the true root. This is not the paper's own stopping criterion.
+    ``|f|``, lies within a tolerance of the true root. The paper's own stopping criterion is different.
   - The tests run a test-only subclass of `LZ3` that stops once its estimate lies within that tolerance.
   - The counts show a detail that the paper does not state: where ``f`` has opposite signs at the bounds of the first
     half of the interval, the paper's program solves on that half, and never evaluates ``f`` at the
