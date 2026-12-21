@@ -21,10 +21,10 @@ class LZ3Presentation(SolverPresentation, solver=LZ3):
         SolverConfigPresentation(
             readable_name="LZ3",
             summary=(
-                "Le's algorithm LZ3 (Le, 1985): the middle of the roots of 2 straight lines, 1 through the interval "
-                "bounds and 1 through the newest bound and the bound that it replaced, and bisection after 2 "
-                "iterations in a row that leave the interval wider than 0.6 times its previous width, or near an "
-                "inflection point."
+                "Le's algorithm LZ3 (Le, 1985): a step to the middle between the roots of 2 straight lines, one "
+                "through the function values at the interval bounds and the other through those at the newest bound "
+                "and at the bound that it replaced; bisection after 2 iterations in a row that leave the interval "
+                "wider than 0.6 times its previous width, or near an inflection point."
             ),
         ),
     )

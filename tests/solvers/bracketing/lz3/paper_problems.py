@@ -8,8 +8,8 @@ from tests.solvers.paper_problems.le import LeFunctions1To12Problem, ToleranceFu
 
 _UNKNOWN_DEVIATION_REASON = "the cause is unknown"
 _ROUNDING_DEVIATION_REASON = (
-    "the count depends on the last digits of x^n: random changes of f by 1 ulp move it over a range of this size, so "
-    "the paper's 48-bit arithmetic and other math libraries give other counts"
+    "the count depends on the last digits of x^n: random changes of f by 1 ulp move the count by up to the allowed "
+    "deviation, so the paper's 48-bit arithmetic and other math libraries give other counts"
 )
 
 TABLE_1 = [
@@ -124,7 +124,8 @@ TABLE_6 = [
 # ==================================================================================================
 #  The tolerance functions of the paper's stopping criteria
 # ==================================================================================================
-# A published count is the number of evaluations until the estimate lies within this tolerance of the root.
+# A published count is the number of evaluations until the interval bound with the smaller |f| lies within this
+# tolerance of the root.
 CRITERION_A = ToleranceFunction(eps_1=1e-8, eps_2=1e-10)
 CRITERION_B = ToleranceFunction(eps_1=2e-8, eps_2=1e-8)
 CRITERION_C = ToleranceFunction(eps_1=2e-7, eps_2=1e-7)

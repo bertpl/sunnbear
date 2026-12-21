@@ -21,13 +21,14 @@ class LZ3(Solver):
       interval.
 
     Where ``f`` is convex or concave, its root lies between ``p`` and ``q``, so the iteration evaluates the middle of
-    ``p`` and ``q``. It evaluates the interval's midpoint ``z`` instead in 2 cases:
+    ``p`` and ``q``. It evaluates the interval's midpoint ``z`` instead in 3 cases:
 
     - **after 2 failures in a row,** where a failure is an iteration that leaves the interval wider than 0.6 times its
-      previous width. This limits a solve to about 3 times bisection's evaluations.
+      previous width. Bisecting then limits a solve to about 3 times bisection's evaluations.
     - **after an iteration that shows an inflection point of f near the root.** That iteration replaced ``x1``, and the
-      line through ``f`` at the 2 new interval bounds has its root outside the range from ``p`` to ``q``, which cannot
-      happen where ``f`` is convex or concave.
+      line through ``f`` at the 2 new interval bounds has its root outside the range from that iteration's ``p`` to its
+      ``q``, which cannot happen where ``f`` is convex or concave.
+    - **where rounding or overflow** places the middle of ``p`` and ``q`` outside the interval, or makes it NaN.
 
     After each iteration, the solve ends once the interval is at most ``2*xtol`` wide, or once ``f`` is 0 at an
     interval bound. The solve returns that bound, or else the interval's midpoint, which then lies within ``xtol`` of a
@@ -40,9 +41,9 @@ class LZ3(Solver):
     - **Stopping criterion:** the paper also stops once ``|f|`` at an interval bound is at most a tolerance ``eps_y``,
       and advises against stopping on the interval's width. `LZ3` stops only on the width, or where ``f`` is 0 at an
       interval bound, because only these guarantee a result within ``xtol`` of a root.
-    - **Smallest step:** the paper sets ``delta_0 = eps*(1 + |u|)``, with ``u`` the interval bound with the smaller
-      ``|f|`` and ``eps`` a machine-dependent tolerance; `LZ3` sets ``delta_0 = xtol``, half the width at which the
-      solve ends.
+    - **Minimum distance from the interval bounds:** the paper sets ``delta_0 = eps*(1 + |u|)``, with
+      ``u`` the interval bound with the smaller ``|f|`` and ``eps`` a machine-dependent tolerance; `LZ3` sets
+      ``delta_0 = xtol``, half the width at which the solve ends.
     - **Return value:** the paper returns ``u``; `LZ3` returns the interval's midpoint, unless ``f`` is 0 at an
       interval bound.
 
@@ -78,8 +79,10 @@ class LZ3(Solver):
         No division is by 0, as long as ``xtol`` exceeds the float spacing at the interval bounds:
 
         - the 3 x-values are distinct, because every ``w`` lies at least ``delta_0`` inside the interval;
-        - the 2 function values that define ``p``, and those that define ``h``, have opposite signs;
-        - ``q`` is computed only where ``|f3| > |f2|``.
+        - the 2 function values that define ``p``, and those that define ``h``, the root of the line through ``f`` at
+          ``x2`` and ``w``, have opposite signs;
+        - ``q`` is computed from ``f2`` and ``f3`` only where ``|f3| > |f2|``: the condition in step 3.2 implies this,
+          because ``x3`` lies farther from ``x1`` than ``x2`` does.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -170,9 +173,9 @@ class LZ3(Solver):
 
     @staticmethod
     def _delta_0(v: float, xtol: float) -> float:
-        """Return ``delta_0``, the smallest distance between a new x-value and the closest interval bound ``v``.
+        """Return ``delta_0``, the minimum distance between a new x-value and the closest interval bound ``v``.
 
         The test suite overrides this method with a value that grows with the magnitude of the bound, as the paper's
-        does.
+        ``delta_0`` does.
         """
         return xtol

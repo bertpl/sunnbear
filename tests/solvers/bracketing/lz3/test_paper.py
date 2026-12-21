@@ -1,5 +1,5 @@
 """These tests assert that `LZ3` reproduces the evaluation counts of Tables 1 to 6 of its paper, when it runs with the
-minimum step, the stopping criterion and the starting interval behind those counts."""
+minimum distance from the interval bounds, the stopping criterion and the starting interval behind those counts."""
 
 import pytest
 
@@ -41,7 +41,7 @@ class _LZ3WithPaperProgramDetails(LZ3):
     paper's program."""
 
     def __init__(self, problem: PaperProblem, tolerance_function: ToleranceFunction) -> None:
-        """End a solve of ``problem`` once its estimate lies within the tolerance of the problem's root."""
+        """Create a solver that ends a solve of ``problem`` once the estimate lies within the tolerance of its root."""
         self._problem = problem
         self._root = problem.find_root()
         self._root_tolerance = tolerance_function(self._root)
@@ -58,8 +58,9 @@ class _LZ3WithPaperProgramDetails(LZ3):
 
     @staticmethod
     def _delta_0(v: float, xtol: float) -> float:
-        """Return the paper's ``delta_0 = eps*(1 + |u|)`` at ``v`` instead of ``u``, with ``eps = 1e-14`` as in the
-        paper's runs; both bounds give the same counts."""
+        """Return ``delta_0 = eps*(1 + |v|)``, with ``v`` the interval bound closest to the new x-value, and with
+        ``eps = 1e-14`` as in the paper's runs; the paper uses the bound with the smaller ``|f|``, which gives the same
+        counts."""
         return 1e-14 * (1.0 + abs(v))
 
     def _root_if_converged(self, x1: float, f1: float, x2: float, f2: float, xtol_doubled: float) -> float | None:

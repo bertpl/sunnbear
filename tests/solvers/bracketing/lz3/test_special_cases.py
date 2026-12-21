@@ -35,7 +35,7 @@ def test_scaling_f_by_a_power_of_2_changes_no_step(exponent):
 
 
 def test_a_product_that_overflows_leads_to_bisection():
-    """Where the products in the formulas for ``p`` and ``q`` overflow, the first step after the midpoint of
+    """Where the products in the formulas for the roots of the 2 lines overflow, the first step after the midpoint of
     ``[0, 1000]`` evaluates the midpoint of the remaining interval, and the solve still converges."""
     # --- act --------------------------
     result = LZ3().solve(lambda x: 1e305 * (x - 130.0), 0.0, 1000.0, xtol=1e-6, max_fevals=200, history_enabled=True)

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import pytest
 
 from sunnbear.solvers import LZ3
-from tests.solvers.example_functions import cubic
+from tests.solvers.example_functions import cubic, line_with_a_kink
 
 
 # ==================================================================================================
@@ -21,14 +21,12 @@ class _Step:
         x1: The older interval bound.
         x2: The newest x-value, which is the other interval bound.
         x3: The interval bound that ``x2`` replaced.
-        f1: The value of ``f`` at ``x1``.
-        f2: The value of ``f`` at ``x2``.
-        f3: The value of ``f`` at ``x3``.
+        f1, f2, f3: The values of ``f`` at ``x1``, ``x2`` and ``x3``.
         x: The x-value that the step evaluates.
         xtol: The solve's tolerance.
         n_failures_in_a_row: The number of steps in a row before this one that left the interval wider than 0.6
             times its previous width.
-        is_after_inflection: Whether the previous step showed an inflection point.
+        is_after_step_with_inflection: Whether the previous step showed an inflection point.
     """
 
     x1: float
@@ -40,12 +38,7 @@ class _Step:
     x: float
     xtol: float
     n_failures_in_a_row: int
-    is_after_inflection: bool
-
-    @property
-    def width(self) -> float:
-        """Return the interval's width."""
-        return abs(self.x1 - self.x2)
+    is_after_step_with_inflection: bool
 
     @property
     def midpoint(self) -> float:
@@ -55,28 +48,47 @@ class _Step:
     @property
     def p(self) -> float:
         """Return the root of the line through ``f`` at the interval bounds."""
-        return _root_of_line(self.x1, self.f1, self.x2, self.f2)
+        return self._root_of_line(self.x1, self.f1, self.x2, self.f2)
 
     @property
     def q(self) -> float:
-        """Return the root of the line through ``f`` at ``x2`` and ``x3``, or ``x1`` where it lies outside the
-        interval."""
+        """Return the root of the line through ``f`` at ``x2`` and ``x3``, or ``x1`` where that root lies
+        outside the interval."""
         if self.f3 == self.f2:
             return self.x1
-        root = _root_of_line(self.x2, self.f2, self.x3, self.f3)
+        root = self._root_of_line(self.x2, self.f2, self.x3, self.f3)
         if min(self.x1, self.x2) < root < max(self.x1, self.x2):
             return root
         else:
             return self.x1
 
-    def x_near(self, bound: float) -> float:
+    def x_at_xtol_from(self, bound: float) -> float:
         """Return the x-value at ``xtol`` from an interval bound, inside the interval."""
         return bound + math.copysign(self.xtol, self.midpoint - bound)
 
+    def middle_of_p_and_q(self) -> float:
+        """Return the middle of ``p`` and ``q``."""
+        return 0.5 * (self.p + self.q)
 
-def _root_of_line(x_a: float, f_a: float, x_b: float, f_b: float) -> float:
-    """Return the root of the line through 2 points."""
-    return x_a - f_a * (x_b - x_a) / (f_b - f_a)
+    def shows_inflection(self, fx: float) -> bool:
+        """Return whether the step shows an inflection point, with ``fx`` the value of ``f`` at ``x``.
+
+        Only a step that replaces ``x1`` can show one: the line through ``f`` at the 2 new interval bounds then has its
+        root outside the range from ``p`` to ``q``.
+        """
+        if (fx > 0.0) == (self.f2 > 0.0):
+            return False
+        else:
+            h = self._root_of_line(self.x2, self.f2, self.x, fx)
+            return not min(self.p, self.q) <= h <= max(self.p, self.q)
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _root_of_line(x_a: float, f_a: float, x_b: float, f_b: float) -> float:
+        """Return the root of the line through 2 points."""
+        return x_a - f_a * (x_b - x_a) / (f_b - f_a)
 
 
 def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, xtol: float) -> list[_Step]:
@@ -89,7 +101,7 @@ def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, 
         x1, f1, x3, f3 = x_a, f_a, x_b, f_b
     steps: list[_Step] = []
     n_failures_in_a_row = 0
-    is_after_inflection = False
+    is_after_step_with_inflection = False
     for x, fx in evaluations:
         step = _Step(
             x1=x1,
@@ -101,20 +113,18 @@ def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, 
             x=x,
             xtol=xtol,
             n_failures_in_a_row=n_failures_in_a_row,
-            is_after_inflection=is_after_inflection,
+            is_after_step_with_inflection=is_after_step_with_inflection,
         )
         steps.append(step)
+        is_after_step_with_inflection = step.shows_inflection(fx)
         # The new x-value replaces the bound where f has the same sign.
         if (fx > 0.0) == (f2 > 0.0):
             x3, f3 = x2, f2
-            is_after_inflection = False
         else:
             x3, f3 = x1, f1
             x1, f1 = x2, f2
-            h = _root_of_line(x1, f1, x, fx)
-            is_after_inflection = not min(step.p, step.q) <= h <= max(step.p, step.q)
         x2, f2 = x, fx
-        if abs(x1 - x2) > 0.6 * step.width:
+        if abs(x1 - x2) > 0.6 * abs(step.x1 - step.x2):
             n_failures_in_a_row += 1
         else:
             n_failures_in_a_row = 0
@@ -124,29 +134,10 @@ def _solve_and_return_steps(f: Callable[[float], float], a: float, b: float, *, 
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
-def _cube(x: float) -> float:
-    """Return ``x^3``, computed without the math library, whose rounding differs between platforms."""
-    return x * x * x
-
-
-def _line_with_a_kink(x: float) -> float:
-    """Return a function that rises with slope 1 below its root at 0.9, and with slope 10 above it."""
-    if x < 0.9:
-        return x - 0.9
-    else:
-        return 10.0 * (x - 0.9)
-
-
-def _middle_of_p_and_q(step: _Step) -> float:
-    """Return the middle of ``p`` and ``q``."""
-    return 0.5 * (step.p + step.q)
-
-
 @pytest.mark.parametrize(
-    "f, a, b, xtol, i_step, n_failures_in_a_row, is_after_inflection, compute_expected_x",
+    "f, a, b, xtol, i_step, n_failures_in_a_row, is_after_step_with_inflection, compute_expected_x",
     [
-        # These cases evaluate the middle of p and q.
-        pytest.param(cubic, 1.0, 2.0, 1e-6, 0, 0, False, _middle_of_p_and_q, id="middle_with_extrapolation"),
+        pytest.param(cubic, 1.0, 2.0, 1e-6, 0, 0, False, _Step.middle_of_p_and_q, id="middle_with_extrapolation"),
         pytest.param(
             cubic,
             -1.0,
@@ -158,13 +149,22 @@ def _middle_of_p_and_q(step: _Step) -> float:
             lambda step: 0.5 * (step.p + step.x1),
             id="middle_without_extrapolation",
         ),
-        pytest.param(cubic, -1.0, 2.0, 1e-6, 1, 1, False, _middle_of_p_and_q, id="middle_after_1_failure"),
+        pytest.param(cubic, -1.0, 2.0, 1e-6, 1, 1, False, _Step.middle_of_p_and_q, id="middle_after_1_failure"),
         # These cases evaluate an x-value at the minimum distance from an interval bound.
         pytest.param(
-            _line_with_a_kink, -3.0, 7.0, 0.2, 4, 0, False, lambda step: step.x_near(step.x1), id="xtol_from_x1"
+            line_with_a_kink, -3.0, 7.0, 0.2, 4, 0, False, lambda step: step.x_at_xtol_from(step.x1), id="xtol_from_x1"
         ),
-        pytest.param(_cube, -1.0, 2.0, 0.2, 0, 0, False, lambda step: step.x_near(step.x2), id="xtol_from_x2"),
-        # These cases bisect.
+        pytest.param(
+            lambda x: x * x * x,
+            -1.0,
+            2.0,
+            0.2,
+            0,
+            0,
+            False,
+            lambda step: step.x_at_xtol_from(step.x2),
+            id="xtol_from_x2",
+        ),
         pytest.param(cubic, -3.0, 7.0, 1e-6, 2, 2, False, lambda step: step.midpoint, id="bisection_after_2_failures"),
         pytest.param(cubic, -3.0, 7.0, 1e-3, 3, 0, True, lambda step: step.midpoint, id="bisection_after_inflection"),
     ],
@@ -176,7 +176,7 @@ def test_the_failures_and_inflections_before_a_step_decide_its_x_value(
     xtol: float,
     i_step: int,
     n_failures_in_a_row: int,
-    is_after_inflection: bool,
+    is_after_step_with_inflection: bool,
     compute_expected_x: Callable[[_Step], float],
 ):
     """Each case reaches 1 step with the given number of failures in a row and the given outcome of the inflection test
@@ -185,5 +185,8 @@ def test_the_failures_and_inflections_before_a_step_decide_its_x_value(
     step = _solve_and_return_steps(f, a, b, xtol=xtol)[i_step]
 
     # --- assert -----------------------
-    assert (step.n_failures_in_a_row, step.is_after_inflection) == (n_failures_in_a_row, is_after_inflection)
+    assert (step.n_failures_in_a_row, step.is_after_step_with_inflection) == (
+        n_failures_in_a_row,
+        is_after_step_with_inflection,
+    )
     assert step.x == pytest.approx(compute_expected_x(step), rel=1e-13)

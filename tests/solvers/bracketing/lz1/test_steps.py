@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import pytest
 
 from sunnbear.solvers import LZ1, Interval
-from tests.solvers.example_functions import cubic, decreasing_cubic, quintic
+from tests.solvers.example_functions import cubic, decreasing_cubic, line_with_a_kink, quintic
 from tests.solvers.solve_history import intervals_and_x_values
 
 
@@ -104,14 +104,6 @@ class _RecordingLZ1(LZ1):
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
-def _line_with_a_kink(x: float) -> float:
-    """Return a function that rises with slope 1 below its root at 0.9, and with slope 10 above it."""
-    if x < 0.9:
-        return x - 0.9
-    else:
-        return 10.0 * (x - 0.9)
-
-
 @pytest.mark.parametrize(
     "f, a, b, xtol, i_step, n_good_fits_in_a_row, is_after_failure, compute_expected_x",
     [
@@ -122,7 +114,7 @@ def _line_with_a_kink(x: float) -> float:
         pytest.param(cubic, 1.0, 2.0, 1e-3, 1, 0, False, _Step.x_of_cushion_interpolation, id="cushion_by_default"),
         # The step before leaves 0.63 of the interval's width, which is less than 2/3.
         pytest.param(
-            _line_with_a_kink,
+            line_with_a_kink,
             -1.0,
             11.0,
             1e-6,
@@ -148,7 +140,7 @@ def _line_with_a_kink(x: float) -> float:
         ),
         # The fits before this step are good, not good, not good and good.
         pytest.param(
-            _line_with_a_kink,
+            line_with_a_kink,
             -3.0,
             7.0,
             0.2,
@@ -161,7 +153,7 @@ def _line_with_a_kink(x: float) -> float:
         # These cases take direct interpolation, also at its minimum distance.
         pytest.param(cubic, 1.0, 2.0, 1e-6, 5, 2, False, lambda step: step.r, id="direct_after_2_good_fits"),
         pytest.param(
-            _line_with_a_kink,
+            line_with_a_kink,
             0.0,
             10.0,
             0.5,
@@ -217,7 +209,7 @@ def _line_with_a_kink(x: float) -> float:
             id="bisection_for_a_far_cushion_step",
         ),
         pytest.param(
-            _line_with_a_kink,
+            line_with_a_kink,
             0.0,
             10.0,
             0.2,
