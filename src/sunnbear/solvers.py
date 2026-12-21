@@ -8,6 +8,7 @@ Importing this module registers the built-in solver configs with `SolverConfigRe
 from ._core.solvers.bracketing import (
     CARF,
     ITP,
+    LZ1,
     LZ2,
     LZ4,
     TOMS748,
@@ -50,6 +51,7 @@ from ._core.solvers.open import Secant
 __all__ = [
     "CARF",
     "ITP",
+    "LZ1",
     "LZ2",
     "LZ4",
     "TOMS748",

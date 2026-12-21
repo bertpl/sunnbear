@@ -37,7 +37,7 @@ Due to the goals of section I.a and the challenges of section I.b, we...
 
 ## II. Solvers Overview
 
-The `sunnbear` package implements **19 solver algorithms**, several provided in different flavors and settings, totaling **30 solver configurations**.
+The `sunnbear` package implements **20 solver algorithms**, several provided in different flavors and settings, totaling **31 solver configurations**.
 
 | Algorithm | Type | Configs | core config? | Year | Reference |
 | --------- | ---- | ------- | ------------ | ---- | --------- |
@@ -49,6 +49,7 @@ The `sunnbear` package implements **19 solver algorithms**, several provided in 
 | `Pegasus` | bracketing | 1 | | 1972 | Dowell and Jarratt (1972) |
 | `AndersonBjorck` | bracketing | 1 | | 1973 | Anderson and Björck (1973) |
 | `Ridders` | bracketing | 3 | ✓ | 1979 | Ridders (1979) |
+| `LZ1` | bracketing | 1 | | 1985 | Le (1985a) |
 | `LZ2` | bracketing | 1 | | 1985 | Le (1985a) |
 | `LZ4` | bracketing | 1 | | 1985 | Le (1985b) |
 | `TOMS748` | bracketing | 2 | ✓ | 1995 | Alefeld, Potra and Shi (1995) |
@@ -141,6 +142,7 @@ The table lists what each source states, and what the `sunnbear` solver implemen
 | `Pegasus` | none; experiments: `\|f\|` below a threshold | not stated | – |
 | `AndersonBjorck` | `\|x1 - x0\| < δ`, or `f = 0` | the bound with the smaller `\|f\|` | step of `δ`, with `δ = xtol` |
 | `Ridders` | none | not stated | – |
+| `LZ1` | width ≤ `2*δ_0`, or `\|f(u)\| <= min(ε_y, ε)`, or 3 iterations in a row in which the interpolating parabola predicts `f` at the new x-value to within `ε_y`, with `δ_0 = ε*(1 + \|u\|)` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ_0`, with `δ_0 = xtol`; a step past the parabola's root is also at least 1/10 of the width; the tolerance on the parabola's prediction, `ε_y`, is `xtol` times the slope of the line through the interval bounds |
 | `LZ2` | width ≤ `2*δ_0`, or `\|f(u)\| <= ε_y`, with `δ_0 = ε*(1 + \|u\|)` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ_0`, with `δ_0 = xtol`; after an iteration that leaves the interval wider than 0.6 times its previous width, also at least 1/100 of the width |
 | `LZ4` | width ≤ `2*δ(u)`, or `\|f(u)\| <= ε_y`, with `δ(x) = ε_1*\|x\| + ε_2` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ(u)`, with `ε_1 = 0` and `ε_2 = xtol` |
 | `TOMS748` | width ≤ `2*tole`, or `f(c) = 0` at the new x-value `c`, with `tole = 2*\|u\|*macheps + tol` and `u` the bound with the smaller `\|f\|` | not stated | every new x-value kept `2*delta` inside the interval, with `delta = 0.7*tole` and `tol = xtol` |

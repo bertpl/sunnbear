@@ -53,6 +53,8 @@ class LZ2(Solver):
     The paper leaves these details open:
 
     - **The first 3 x-values:** `LZ2` starts from the interval bounds and the midpoint.
+    - **The cushion's direction where r equals u:** the paper's ``sign(r - u)`` gives no direction there; `LZ2` steps
+      toward ``z``.
     - **The formula for the parabola's root:** `_parabola_root` avoids cancellation and overflow.
 
     `LZ2` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
