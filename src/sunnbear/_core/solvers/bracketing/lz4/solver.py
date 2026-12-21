@@ -13,8 +13,9 @@ class LZ4(Solver):
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
     Each iteration starts from ``u``, the interval bound with the smaller ``|f|``, and estimates the first and second
-    derivatives of ``f`` there, ``g(u)`` and ``h``, from the parabola through 3 x-values. It then evaluates the first
-    x-value of this list that lies between ``u`` and the interval's midpoint ``z``:
+    derivatives of ``f`` there, ``g(u)`` and ``h``, from the parabola through ``x2``, ``x3`` and a third x-value ``c``,
+    which is ``x1`` or the previous iteration's ``x3``. It then evaluates the first x-value of this list that lies
+    between ``u`` and the interval's midpoint ``z``:
 
     - the third-order step, ``u - f(u)/g(u) - h*f(u)^2 / (2*g(u)^3)``;
     - the Newton step, ``u - f(u)/g(u)``;
@@ -27,7 +28,8 @@ class LZ4(Solver):
     - the parabola has an extremum between ``x1`` and ``x3``.
 
     After each iteration, the solve ends once the interval is at most ``2*xtol`` wide, or once ``f`` is 0 at an
-    interval bound. It returns that bound, or else the interval's midpoint, which then lies within ``xtol`` of a root.
+    interval bound. The solve returns that bound, or else the interval's midpoint, which then lies within
+    ``xtol`` of a root.
 
     The paper's tolerance function is ``delta(x) = eps_1*|x| + eps_2``, with a relative tolerance ``eps_1`` and an
     absolute tolerance ``eps_2``. A step closer than ``delta(u)`` to ``u`` is lengthened to ``delta(u)``. `LZ4` sets
@@ -40,8 +42,8 @@ class LZ4(Solver):
     - **Return value:** the paper returns ``u``, which then lies within ``2*delta(u)`` of a root; `LZ4`
       returns the interval's midpoint, unless ``f`` is 0 at an interval bound.
     - **A Newton step outside the interval:** where ``g(u)`` has the wrong sign, the Newton step points out of the
-      interval. The paper's introduction to step 4 bisects then, and so does `LZ4`; the paper's step 4.3 has no test
-      for it.
+      interval. The paper's introduction to step 4 bisects in that case, and so does `LZ4`; the paper's step 4.3 has
+      no test for it.
     - **The end of an iteration:** the paper's step 5 continues with step 4.1, which would reuse the previous
       iteration's interval width and derivatives; `LZ4` continues with step 1.
     - **Step 5, not 4.5:** the paper's step 3 refers to a step 4.5, which its corrigendum corrects to step 5;
@@ -54,7 +56,7 @@ class LZ4(Solver):
           Mathematical Software 11(3), 250-262. `LZ4` follows its description of the algorithm, and the test suite
           compares `LZ4` with its Tables I to VII. https://doi.org/10.1145/214408.214416
         - Le, D. (1989). Corrigenda: "An efficient derivative-free method for solving nonlinear equations". ACM
-          Transactions on Mathematical Software 15(3), 287. It corrects the reference to a step 4.5.
+          Transactions on Mathematical Software 15(3), 287. The corrigendum corrects the reference to a step 4.5.
           https://doi.org/10.1145/66888.356283
     """
 
@@ -67,16 +69,17 @@ class LZ4(Solver):
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
-        The 3 x-values of the parabola differ, because every ``w`` lies inside the interval, at least ``delta(u)``
-        away from its bounds.
+        The 3 x-values of the parabola are distinct, so the divisions of step 3 never divide by 0, because every new
+        x-value ``w`` lies inside the interval, at least ``delta(u)`` away from its bounds. This holds as long as
+        ``xtol`` exceeds the float spacing at the bounds.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
         # - f1, f2, f3, fu, fc and fw, the values of f at x1, x2, x3, u, c and w;
         # - d, the interval's width, and d1, d2 and d3, its widths 1, 2 and 3 iterations earlier;
         # - c, the x-value that, with x2 and x3, defines the parabola;
-        # - is_interpolation, the paper's int: true where c is x1, so that the root lies between the parabola's
-        #   x-values, and false where c is the previous iteration's x3, so that the root lies beyond them;
+        # - is_interpolation, the paper's variable `int`: true where c is x1, so the root lies between the parabola's
+        #   x-values, and false where c is the previous iteration's x3, so the root lies beyond them;
         # - ge, the parabola's slope at e, the middle of x2 and c;
         # - w, the new x-value.
         interval = state.interval
@@ -131,8 +134,8 @@ class LZ4(Solver):
                 gu_cubed = gu * gu * gu
                 delta = self._delta(u, state.xtol)
                 is_step_usable = False
-                # Both conditions on the step's length are the paper's, multiplied out so that no division overflows
-                # or divides by 0.
+                # Both conditions on the step's length are the paper's, with both sides multiplied by their
+                # denominators, so that no division overflows or divides by 0.
                 if abs(2.0 * fu * (gu * gu) + h * (fu * fu)) < abs(d * gu_cubed):
                     w = u - fu / gu - h * (fu * fu) / (2.0 * gu_cubed)
                     is_step_usable = z <= w <= u or u <= w <= z
@@ -154,7 +157,7 @@ class LZ4(Solver):
             is_x3_far_from_w = d <= abs(x3 - w)
             is_interpolation = is_w_on_side_of_x1 or is_x3_far_from_w
             if is_w_on_side_of_x1 and is_x3_far_from_w:
-                # x1 is closer to w than x3 is, so x1 becomes x3, the old x2 becomes x1, and w becomes x2.
+                # x1 is closer to w than x3 is, so x1 replaces x3 as the third x-value.
                 x3, f3 = x1, f1
                 x1, f1 = x2, f2
                 x2, f2 = w, fw

@@ -1,5 +1,5 @@
-"""This module holds `LeFunctions1To12Problem`, the test problems of Le (1985) that come with an interval,
-without their published results.
+"""This module holds `LeTablesIIToVIIProblem`, the test problems of Le (1985) that come with an interval;
+each solver's tests add the paper's evaluation counts for that solver.
 
 The paper is Le, D. (1985), An efficient derivative-free method for solving nonlinear equations, ACM Transactions on
 Mathematical Software 11(3), 250-262. Its section 3 defines functions 1 to 12 with their intervals, and Tables II to
@@ -95,14 +95,14 @@ def _function_problem_for_parameter_n(
     function_number: int, function: Callable[..., float], *, n: int, a: float, b: float
 ) -> PaperProblem:
     """Return the problem of ``function`` for the parameter ``n``, on ``[a, b]``."""
-    return PaperProblem(name=f"{function_number}[n={n}]", f=functools.partial(function, n=float(n)), a=a, b=b)
+    return PaperProblem.for_each_n(function_number, function, a, b, ns=[n])[0]
 
 
 # ==================================================================================================
 #  The problems, in the order of the paper's functions
 # ==================================================================================================
-class LeFunctions1To12Problem(PaperProblemEnum):
-    """`LeFunctions1To12Problem` holds the problems of the paper's functions 1 to 12, grouped by the table that gives
+class LeTablesIIToVIIProblem(PaperProblemEnum):
+    """`LeTablesIIToVIIProblem` holds the problems of the paper's functions 1 to 12, grouped by the table that gives
     their evaluation counts.
 
     A member's name holds the function's number and its parameters, e.g. ``F5_N15``, with ``M`` for a minus

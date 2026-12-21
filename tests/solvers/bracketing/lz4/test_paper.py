@@ -8,18 +8,18 @@ import pytest
 
 from sunnbear.solvers import LZ4, SolveResult
 from tests.solvers.paper_problems import PaperProblem
-from tests.solvers.paper_problems.le import LeFunctions1To12Problem
+from tests.solvers.paper_problems.le import LeTablesIIToVIIProblem
 
 from .paper_problems import CRITERION_D, ROWS, ToleranceFunction
 
-# The smallest positive number of the paper's computer, a CDC Cyber 171, in single precision.
+# 2^-975 is the smallest positive single-precision number of the paper's computer, a CDC Cyber 171.
 _CDC_SMALLEST_POSITIVE_NUMBER = 2.0**-975
 
 
-def test_the_rows_name_every_problem_of_the_paper():
-    """The rows of Tables II to VII cover every member of `LeFunctions1To12Problem`."""
+def test_the_rows_of_tables_ii_to_vii_name_every_problem_of_the_tables():
+    """The rows of Tables II to VII cover every member of `LeTablesIIToVIIProblem`."""
     # --- assert -----------------------
-    assert {problem.name for problem, _ in ROWS} == {member.value.name for member in LeFunctions1To12Problem}
+    assert {problem.name for problem, _ in ROWS} == {member.value.name for member in LeTablesIIToVIIProblem}
 
 
 @pytest.mark.parametrize("problem, delta", ROWS, ids=str)
@@ -38,7 +38,7 @@ def test_the_evaluation_counts_of_tables_ii_to_vii_of_the_paper_are_reproduced(
 def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_power_25():
     """Where ``x^25`` underflows to 0 as on the paper's computer, `LZ4` takes exactly the published 41 evaluations."""
     # --- arrange ----------------------
-    problem = LeFunctions1To12Problem.F11_N25.with_n_fevals(41)
+    problem = LeTablesIIToVIIProblem.F11_N25.with_n_fevals(41)
 
     def f_with_cdc_underflow(x: float) -> float:
         """Return ``x^25``, or 0 where the paper's computer cannot represent it."""
@@ -74,15 +74,16 @@ def test_the_first_iterates_are_those_of_table_i_of_the_paper():
 #  Helpers
 # ==================================================================================================
 class _LZ4WithPaperStoppingCriterion(LZ4):
-    """`_LZ4WithPaperStoppingCriterion` is `LZ4` with a tolerance function ``delta`` of the paper, with the paper's
-    stopping criterion and return value at ``eps_y = 0``, and with the paper's program's choice of starting interval."""
+    """`_LZ4WithPaperStoppingCriterion` is `LZ4` with a tolerance function ``delta`` of the paper, and with the paper's
+    stopping criterion and return value at ``eps_y = 0``; `solve_as_the_paper_s_program` adds the starting interval of
+    the paper's program."""
 
     def __init__(self, delta: ToleranceFunction) -> None:
         """Use ``delta`` for the stopping criterion and the smallest step."""
         self._paper_delta = delta
 
     def solve_as_the_paper_s_program(self, f: Callable[[float], float], a: float, b: float) -> SolveResult:
-        """Solve on the interval on which the paper's program starts: ``[a, (a + b)/2]`` where that half brackets the
+        """Solve on the starting interval of the paper's program: ``[a, (a + b)/2]`` where that half brackets the
         root, and ``[a, b]`` otherwise."""
         midpoint = 0.5 * (a + b)
         if f(a) * f(midpoint) <= 0.0:

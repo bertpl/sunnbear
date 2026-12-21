@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `FeatureSubBlock.has_equal_feature_weights` and `FeatureSubBlockScales.scale_per_feature`
 - Add `SolverPresentation`, `SolverConfigPresentation`, `SolverCitation` and `PublicationRole` to `sunnbear.inspect.presentation`, which declare a solver's names and citations and each config's summary
 - Add `SolverConfigInspection` to `sunnbear.inspect.solvers`, which gives a solver config's names, summary and cited publications
-- Add Le's algorithm LZ4 of 1985, `sunnbear.solvers.LZ4`
+- Add Le's algorithm LZ4 (1985), `sunnbear.solvers.LZ4`
 
 ### Changed
 

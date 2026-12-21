@@ -6,11 +6,6 @@ from sunnbear.solvers import LZ4, SolveStatus
 from tests.solvers.example_functions import cubic
 
 
-def _cubic_with_a_local_maximum(x: float) -> float:
-    """Return ``x^3 - 2x + 2``, whose root is near -1.77 and which has a local maximum near -0.82."""
-    return x**3 - 2.0 * x + 2.0
-
-
 def test_the_second_step_is_the_third_order_step():
     """On `cubic` over ``[1, 2]``, `LZ4` evaluates the midpoint first, and then takes the third-order step from it, with
     the slope and the second derivative of the parabola through the 3 x-values."""
@@ -28,10 +23,11 @@ def test_the_second_step_is_the_third_order_step():
 
 
 def test_a_parabola_with_an_extremum_in_the_interval_leads_to_bisection():
-    """On `_cubic_with_a_local_maximum` over ``[-3, 0]``, the first parabola has its maximum between -3 and 0, so the
-    step after the midpoint is the midpoint of ``[-3, -1.5]``, the half with the root."""
+    """On ``x^3 - 2x + 2`` over ``[-3, 0]``, whose root is near -1.77 and which has a local maximum near -0.82, the
+    first parabola has its maximum between -3 and 0, so the step after the midpoint is the midpoint of ``[-3, -1.5]``,
+    the half with the root."""
     # --- act --------------------------
-    result = LZ4().solve(_cubic_with_a_local_maximum, -3.0, 0.0, xtol=1e-9, max_fevals=60, history_enabled=True)
+    result = LZ4().solve(lambda x: x**3 - 2.0 * x + 2.0, -3.0, 0.0, xtol=1e-9, max_fevals=60, history_enabled=True)
 
     # --- assert -----------------------
     assert result.evaluated_x_values[2:4] == (-1.5, -2.25)
@@ -80,8 +76,8 @@ def test_an_interval_that_shrinks_slowly_is_bisected():
     # --- assert -----------------------
     steps = _intervals_and_steps(result.history)
     widths = [b - a for (a, b), _ in steps]
-    # steps[0] evaluates the midpoint of [a, b], and the widths before the first iteration are set large, so the test
-    # first compares 2 real widths at steps[4], against the width at steps[1].
+    # steps[0] evaluates the midpoint of [a, b], and `LZ4` starts with large placeholder widths, so its check
+    # `d <= 0.595 * d3` first compares 2 measured widths at steps[4], with the width at steps[1].
     slow_step_indices = [i for i in range(4, len(steps)) if widths[i] > 0.595 * widths[i - 3]]
     assert slow_step_indices
     for i in slow_step_indices:
