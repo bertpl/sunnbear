@@ -4,7 +4,8 @@ A caller builds an inspection from a solver config, as in ``SolverConfigInspecti
 
 - `SolverConfigInspection` gives, of a solver config:
   - its name, its solver's name, its summary, and its core short name if it is a core config;
-  - the publications that it cites, each a `CitedPublication`: a `Publication` with the roles that it plays;
+  - the publications that it cites, in `cited_publications`, each a `CitedPublication`: a `Publication` with the roles
+    that the publication plays;
   - the publication that introduces its method, if any.
 
 A config can be inspected only if its solver has a presentation, which the classes of `sunnbear.inspect.presentation`

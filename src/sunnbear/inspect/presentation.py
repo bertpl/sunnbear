@@ -21,7 +21,7 @@ A solver's presentation declares its names and the publications that it cites:
   ``class TOMS748Presentation(SolverPresentation, solver=TOMS748)``, and declares the solver's readable name, its
   citations and 1 `SolverConfigPresentation` per config;
 - `SolverConfigPresentation` declares a config's readable name, summary, core short name and, where they differ from
-  its solver's, its citations;
+  its solver's citations, its own citations;
 - `SolverCitation` names 1 publication that a solver cites, by its citation key, with its `PublicationRole`s.
 
 A consumer reads a formula's presentation through `FormulaInspection`. The module `sunnbear.inspect.problems` exports

@@ -1,6 +1,6 @@
 """This package gathers what a reader sees of formulas, test problems, shared functions and solver configs.
 
-It gives them 1 access path.
+A consumer, such as a website, reads all of these through this 1 package.
 
 - `FormulaInspection` is built from a formula;
 - `TestProblemInspection` is built from a calibrated test problem;

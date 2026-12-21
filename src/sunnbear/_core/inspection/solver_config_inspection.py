@@ -28,14 +28,14 @@ class SolverConfigInspection:
         Raises:
             ValueError: If the config's solver has no presentation.
         """
-        presentation = SolverPresentationRegistry.presentation_of(config.solver_cls)
-        if presentation is None:
+        solver_presentation = SolverPresentationRegistry.presentation_of(config.solver_cls)
+        if solver_presentation is None:
             raise ValueError(
                 f"{config.solver_cls.__name__} has no presentation, so {config.solver_id} cannot be inspected."
             )
         self._config = config
-        self._presentation: SolverPresentation = presentation
-        self._config_presentation: SolverConfigPresentation = presentation.config_presentation_of(config)
+        self._solver_presentation: SolverPresentation = solver_presentation
+        self._config_presentation: SolverConfigPresentation = solver_presentation.config_presentation_of(config)
 
     # --------------------------------------------------------------------------
     #  The config and its texts
@@ -48,7 +48,7 @@ class SolverConfigInspection:
     @property
     def solver_readable_name(self) -> str:
         """Return the name of the config's solver for a reader, such as "TOMS 748"."""
-        return self._presentation.readable_name
+        return self._solver_presentation.readable_name
 
     @property
     def readable_name(self) -> str:
@@ -64,7 +64,8 @@ class SolverConfigInspection:
     def core_short_name(self) -> str | None:
         """Return the config's short name for lists of the core configs, such as "TOMS 748", or None.
 
-        A config that is not a core config has no core short name.
+        A core config is a config whose role is used to characterize the test problems; any other config has no core
+        short name.
         """
         return self._config_presentation.core_short_name
 
@@ -72,10 +73,10 @@ class SolverConfigInspection:
     #  Publications
     # --------------------------------------------------------------------------
     @property
-    def publications(self) -> tuple["CitedPublication", ...]:
+    def cited_publications(self) -> tuple["CitedPublication", ...]:
         """Return the publications that the config cites, each with its roles, in the order of the citations.
 
-        A config cites its own citations where its presentation declares them, and its solver's otherwise.
+        A config cites its solver's citations, or its own where its `SolverConfigPresentation` declares them.
 
         Raises:
             KeyError: If a citation's key names no shipped publication.
@@ -84,7 +85,7 @@ class SolverConfigInspection:
             CitedPublication(
                 publication=PublicationRegistry.publication_of(citation.citation_key), roles=citation.roles
             )
-            for citation in self._presentation.citations_of(self._config)
+            for citation in self._solver_presentation.citations_of(self._config)
         )
 
     @property
@@ -94,7 +95,7 @@ class SolverConfigInspection:
         A method that no cited publication introduces, such as bisection, has None.
         """
         return next(
-            (cited.publication for cited in self.publications if PublicationRole.INTRODUCES in cited.roles), None
+            (cited.publication for cited in self.cited_publications if PublicationRole.INTRODUCES in cited.roles), None
         )
 
 
@@ -103,7 +104,7 @@ class SolverConfigInspection:
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class CitedPublication:
-    """`CitedPublication` holds 1 publication that a solver config cites, with the roles that it plays for the config.
+    """`CitedPublication` holds 1 publication that a solver config cites, and the roles that the publication plays.
 
     Attributes:
         publication: The cited publication.

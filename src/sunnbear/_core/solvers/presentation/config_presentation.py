@@ -23,7 +23,7 @@ class SolverConfigPresentation:
             solver with 1 config without arguments.
         readable_name: The config's short name for a reader, such as "TOMS 748 (k=1)", unique among the built-in
             configs. The name need not explain the config: `summary` explains the config.
-        summary: 1 sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
+        summary: One sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
             (`LatexTemplate`), with its math as ``$…$``.
         core_short_name: The config's short name for a reader, such as "TOMS 748", for plots and lists that show only
             the core configs: the configs whose role is used to characterize the test problems. Set exactly on the
@@ -39,6 +39,6 @@ class SolverConfigPresentation:
     core_short_name: str | None = None
     citations: tuple[SolverCitation, ...] | None = None
 
-    def presents(self, config: SolverConfig) -> bool:
-        """Return whether this config presentation presents `config`: whether their `solver_kwargs` are equal."""
+    def is_presentation_of(self, config: SolverConfig) -> bool:
+        """Return whether `config` is the config of this presentation: whether their `solver_kwargs` are equal."""
         return dict(self.solver_kwargs) == dict(config.solver_kwargs)

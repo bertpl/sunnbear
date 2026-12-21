@@ -5,7 +5,7 @@ from typing import Any, ClassVar
 
 from sunnbear._core.solvers.core import Solver, SolverConfig, SolverConfigRegistry
 
-from .citation import SolverCitation
+from .citation import PublicationRole, SolverCitation
 from .config_presentation import SolverConfigPresentation
 from .registry import SolverPresentationRegistry
 
@@ -46,10 +46,10 @@ class SolverPresentation:
     citations: ClassVar[tuple[SolverCitation, ...]]
     config_presentations: ClassVar[tuple[SolverConfigPresentation, ...]]
 
+    _REQUIRED_DECLARATIONS: ClassVar[tuple[str, ...]] = ("readable_name", "citations", "config_presentations")
+
     def __init_subclass__(cls, *, solver: type[Solver[Any]], **kwargs: object) -> None:
         """Validate the subclass against its solver's registered configs, and register it.
-
-        Defining the subclass registers it with `SolverPresentationRegistry`.
 
         Args:
             solver: The class of the solver that the subclass presents.
@@ -85,12 +85,18 @@ class SolverPresentation:
         """Return the presentation of `config`, 1 of the solver's configs.
 
         Raises:
-            ValueError: If `config` is not a config of this presentation's solver.
+            ValueError: If `config` is not a config of this presentation's solver, or no config presentation presents
+                it, as for a config registered after this presentation was defined.
         """
+        matching_presentations = [
+            presentation for presentation in self.config_presentations if presentation.is_presentation_of(config)
+        ]
         if config.solver_cls is not self.solver_cls:
             raise ValueError(f"{config.solver_id} is not a config of {self.solver_cls.__name__}.")
+        elif not matching_presentations:
+            raise ValueError(f"{type(self).__name__} has no presentation of {config.solver_id}.")
         else:
-            return next(presentation for presentation in self.config_presentations if presentation.presents(config))
+            return matching_presentations[0]
 
     def citations_of(self, config: SolverConfig) -> tuple[SolverCitation, ...]:
         """Return the citations of `config`: its own where its presentation declares them, else its solver's."""
@@ -105,42 +111,48 @@ class SolverPresentation:
     # --------------------------------------------------------------------------
     @classmethod
     def _validate_required_declarations(cls) -> None:
-        """Raise ValueError if the subclass leaves out `readable_name`, `citations` or `config_presentations`."""
-        missing = [name for name in ("readable_name", "citations", "config_presentations") if not hasattr(cls, name)]
+        """Raise ValueError if the subclass leaves out a declaration that `_REQUIRED_DECLARATIONS` names."""
+        missing = [name for name in cls._REQUIRED_DECLARATIONS if not hasattr(cls, name)]
         if missing:
             raise ValueError(f"{cls.__name__} must declare {', '.join(missing)}.")
 
     @staticmethod
-    def _validate_citations(citations: tuple[SolverCitation, ...], owner: str) -> None:
+    def _validate_citations(citations: tuple[SolverCitation, ...], owner_name: str) -> None:
         """Raise ValueError if `citations` cites a publication twice, or cites more than 1 that introduces the method.
 
         Args:
             citations: A solver's citations, or a config's own.
-            owner: The name of the solver or config, for the error message.
+            owner_name: The name of the solver or config, for the error message.
         """
         repeated_keys = [key for key, count in Counter(c.citation_key for c in citations).items() if count > 1]
         if repeated_keys:
-            raise ValueError(f"The citations of {owner} cite {', '.join(repeated_keys)} more than once.")
-        introducing_keys = [citation.citation_key for citation in citations if citation.introduces]
+            raise ValueError(f"The citations of {owner_name} cite {', '.join(repeated_keys)} more than once.")
+        introducing_keys = [
+            citation.citation_key for citation in citations if PublicationRole.INTRODUCES in citation.roles
+        ]
         if len(introducing_keys) > 1:
             raise ValueError(
-                f"The citations of {owner} cite more than 1 publication that introduces it: "
+                f"The citations of {owner_name} cite more than 1 publication that introduces it: "
                 f"{', '.join(introducing_keys)}."
             )
 
     @classmethod
     def _validate_config_presentations(cls) -> None:
-        """Raise ValueError unless the config presentations present each registered config once, and core configs only.
+        """Raise ValueError unless the config presentations present each registered config once, and no other config.
 
         A config presentation must set ``core_short_name`` exactly where its config is a core config.
         """
         configs = [config for config in SolverConfigRegistry.configs() if config.solver_cls is cls.solver_cls]
         for config in configs:
-            matching = [presentation for presentation in cls.config_presentations if presentation.presents(config)]
-            if len(matching) != 1:
-                raise ValueError(f"{cls.__name__} presents {config.solver_id} {len(matching)} times, not once.")
+            matching_presentations = [
+                presentation for presentation in cls.config_presentations if presentation.is_presentation_of(config)
+            ]
+            if len(matching_presentations) != 1:
+                raise ValueError(
+                    f"{cls.__name__} presents {config.solver_id} {len(matching_presentations)} times, not once."
+                )
             is_core = config.role.is_used_for_problem_characterization
-            core_short_name = matching[0].core_short_name
+            core_short_name = matching_presentations[0].core_short_name
             if is_core and not (core_short_name or "").strip():
                 raise ValueError(f"{cls.__name__}: the core config {config.solver_id} needs a core_short_name.")
             elif not is_core and core_short_name is not None:
@@ -148,7 +160,7 @@ class SolverPresentation:
         unmatched = [
             presentation.readable_name
             for presentation in cls.config_presentations
-            if not any(presentation.presents(config) for config in configs)
+            if not any(presentation.is_presentation_of(config) for config in configs)
         ]
         if unmatched:
             raise ValueError(f"{cls.__name__} presents configs that are not registered: {', '.join(unmatched)}.")

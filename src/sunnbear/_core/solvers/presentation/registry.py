@@ -16,8 +16,7 @@ class SolverPresentationRegistry:
     """`SolverPresentationRegistry` finds the presentation of a solver class.
 
     `SolverPresentation.__init_subclass__` calls `register_presentation`, so the registry holds a solver's presentation
-    as soon as the module that defines the presentation is imported. A shipped solver's package imports its
-    presentation module after its configs module.
+    as soon as the module that defines the presentation is imported.
     """
 
     _presentations_by_solver_cls: ClassVar[dict[type[Solver[Any]], "SolverPresentation"]] = {}

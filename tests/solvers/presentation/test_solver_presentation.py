@@ -13,8 +13,8 @@ from sunnbear._core.solvers.presentation import (
 from sunnbear.solvers import Bisection, SolverConfig, SolverConfigRegistry, SolverRole
 from tests.solvers.example_solvers import WeightedSplitSolver, define_configs_declaration
 
-_INTRODUCES = SolverCitation("Ridders79", {PublicationRole.INTRODUCES})
-_DESCRIBES = SolverCitation("Press07", {PublicationRole.DESCRIBES})
+_INTRODUCING_CITATION = SolverCitation("Ridders79", {PublicationRole.INTRODUCES})
+_DESCRIBING_CITATION = SolverCitation("Press07", {PublicationRole.DESCRIBES})
 
 
 # ==================================================================================================
@@ -40,7 +40,7 @@ def _define_presentation(*, left_out: tuple[str, ...] = (), **namespace: object)
     defaults, and without the class attributes named in `left_out`."""
     attributes = {
         "readable_name": "Weighted split",
-        "citations": (_INTRODUCES,),
+        "citations": (_INTRODUCING_CITATION,),
         "config_presentations": (_config_presentation(),),
         **namespace,
     }
@@ -64,7 +64,7 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
     define_configs_declaration({"configs": configs})
     config_presentations = (
         _config_presentation(solver_kwargs={"weight": 0.25}),
-        _config_presentation(solver_kwargs={"weight": 0.75}, citations=(_DESCRIBES,)),
+        _config_presentation(solver_kwargs={"weight": 0.75}, citations=(_DESCRIBING_CITATION,)),
     )
 
     # --- act --------------------------
@@ -73,7 +73,10 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
 
     # --- assert -----------------------
     assert presentation in SolverPresentationRegistry.presentations()
-    assert [presentation.citations_of(config) for config in configs] == [(_INTRODUCES,), (_DESCRIBES,)]
+    assert [presentation.citations_of(config) for config in configs] == [
+        (_INTRODUCING_CITATION,),
+        (_DESCRIBING_CITATION,),
+    ]
 
 
 @pytest.mark.usefixtures("isolated_solver_config_registry")
@@ -81,15 +84,19 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
     "role, namespace, message",
     [
         (SolverRole.USER_ACTIVE, {"left_out": ("citations",)}, "must declare citations"),
-        (SolverRole.USER_ACTIVE, {"citations": (_INTRODUCES, _INTRODUCES)}, "cite Ridders79 more than once"),
         (
             SolverRole.USER_ACTIVE,
-            {"citations": (_INTRODUCES, SolverCitation("Brent71", {PublicationRole.INTRODUCES}))},
+            {"citations": (_INTRODUCING_CITATION, _INTRODUCING_CITATION)},
+            "cite Ridders79 more than once",
+        ),
+        (
+            SolverRole.USER_ACTIVE,
+            {"citations": (_INTRODUCING_CITATION, SolverCitation("Brent71", {PublicationRole.INTRODUCES}))},
             "more than 1 publication that introduces it: Ridders79, Brent71",
         ),
         (
             SolverRole.USER_ACTIVE,
-            {"config_presentations": (_config_presentation(citations=(_DESCRIBES, _DESCRIBES)),)},
+            {"config_presentations": (_config_presentation(citations=(_DESCRIBING_CITATION, _DESCRIBING_CITATION)),)},
             "The citations of Weighted split cite Press07 more than once",
         ),
         (SolverRole.USER_ACTIVE, {"config_presentations": ()}, "presents weighted_split\\[weight=0.5\\] 0 times"),
@@ -109,12 +116,17 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
             {"config_presentations": (_config_presentation(core_short_name="Split"),)},
             "only a core config sets core_short_name",
         ),
+        (
+            SolverRole.BUILTIN_CORE,
+            {"config_presentations": (_config_presentation(core_short_name="Brent"),)},
+            "already has the core_short_name 'Brent'",
+        ),
     ],
 )
 def test_malformed_presentation_is_rejected_at_class_definition(role, namespace, message):
     """Defining a presentation that leaves out a declaration, cites a publication twice, cites 2 publications that
-    introduce the method, does not present each registered config once, or misplaces ``core_short_name`` raises
-    ``ValueError`` that names the defect."""
+    introduce the method, does not present each registered config once, misplaces ``core_short_name``, or repeats
+    another solver's ``core_short_name`` raises ``ValueError`` that names the defect."""
     # --- arrange ----------------------
     _declare_weighted_split_config(role)
 
@@ -135,16 +147,33 @@ def test_a_second_presentation_of_a_solver_is_rejected():
         _define_presentation()
 
 
+def test_required_declarations_are_the_class_attributes_without_a_default():
+    """`_REQUIRED_DECLARATIONS` names each class attribute of `SolverPresentation` without a default, except
+    `solver_cls`."""
+    # --- arrange / act ----------------
+    without_default = {name for name in SolverPresentation.__annotations__ if not hasattr(SolverPresentation, name)}
+
+    # --- assert -----------------------
+    assert set(SolverPresentation._REQUIRED_DECLARATIONS) == without_default - {"solver_cls"}
+
+
 @pytest.mark.usefixtures("isolated_solver_config_registry")
-def test_a_core_short_name_of_another_solver_is_rejected():
-    """Defining a presentation whose core config has the ``core_short_name`` of another solver's core config raises
+def test_config_presentation_of_rejects_a_config_registered_after_the_presentation():
+    """Asking a presentation for a config of its solver that was registered after the presentation was defined raises
     ``ValueError``."""
     # --- arrange ----------------------
-    _declare_weighted_split_config(SolverRole.BUILTIN_CORE)
+    _declare_weighted_split_config()
+    presentation_cls = _define_presentation()
+    later_config = SolverConfig(
+        solver_cls=WeightedSplitSolver, role=SolverRole.USER_ACTIVE, solver_kwargs={"weight": 0.9}
+    )
+    define_configs_declaration({"configs": (later_config,)})
 
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match="already has the core_short_name 'Brent'"):
-        _define_presentation(config_presentations=(_config_presentation(core_short_name="Brent"),))
+    with pytest.raises(ValueError, match=r"has no presentation of weighted_split\[weight=0\.9\]"):
+        SolverPresentationRegistry.presentation_of(presentation_cls.solver_cls).config_presentation_of(
+            SolverConfigRegistry.config_from_id("weighted_split[weight=0.9]")
+        )
 
 
 def test_config_presentation_of_rejects_a_config_of_another_solver():
@@ -161,15 +190,13 @@ def test_config_presentation_of_rejects_a_config_of_another_solver():
 # ==================================================================================================
 #  SolverCitation
 # ==================================================================================================
-def test_a_citation_stores_its_roles_as_a_frozenset_and_says_whether_it_introduces():
-    """A citation built with a set of roles holds them as a frozenset, and `introduces` says whether 1 of them is
-    ``INTRODUCES``."""
+def test_a_citation_stores_its_roles_as_a_frozenset():
+    """A citation built with a set of roles holds them as a frozenset."""
     # --- act --------------------------
     citation = SolverCitation("Ridders79", {PublicationRole.INTRODUCES, PublicationRole.REPORTS_RESULTS})
 
     # --- assert -----------------------
     assert citation.roles == frozenset({PublicationRole.INTRODUCES, PublicationRole.REPORTS_RESULTS})
-    assert (citation.introduces, _DESCRIBES.introduces) == (True, False)
 
 
 def test_a_citation_without_a_role_is_rejected():

@@ -5,7 +5,9 @@ may leave the initial interval, and the solve's result is not guaranteed to lie 
 `SolveStatus` lists when such a solve is recorded as ``DIVERGED``.
 
 Each solver is a package of its own, holding its solver module, its built-in configs and its presentation. Importing
-this package registers the built-in configs and their solvers' presentations.
+this package registers the built-in configs and their solvers' presentations; each solver's package imports its
+presentation module after its configs module, because defining a presentation checks it against the registered
+configs.
 """
 
 from .secant import Secant

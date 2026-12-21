@@ -22,7 +22,7 @@ def test_the_inspection_of_a_core_config_gives_its_texts_and_publications():
         "TOMS 748",
     )
     assert inspection.summary
-    assert [cited.publication.citation_key for cited in inspection.publications] == ["Alefeld95"]
+    assert [cited.publication.citation_key for cited in inspection.cited_publications] == ["Alefeld95"]
     assert inspection.introducing_publication.year == 1995
 
 
@@ -33,7 +33,7 @@ def test_the_inspection_of_a_config_with_its_own_citations_gives_those():
     inspection = SolverConfigInspection(SolverConfigRegistry.config_from_id("brent[variant='hyperbolic']"))
 
     # --- assert -----------------------
-    assert [cited.publication.citation_key for cited in inspection.publications] == [
+    assert [cited.publication.citation_key for cited in inspection.cited_publications] == [
         "Harris02",
         "Brent71",
         "Bus75",
@@ -49,7 +49,7 @@ def test_a_config_of_a_method_that_no_publication_introduces_has_no_introducing_
     inspection = SolverConfigInspection(SolverConfigRegistry.config_from_id("bisection"))
 
     # --- assert -----------------------
-    assert inspection.publications
+    assert inspection.cited_publications
     assert inspection.introducing_publication is None
 
 

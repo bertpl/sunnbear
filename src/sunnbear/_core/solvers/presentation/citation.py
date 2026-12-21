@@ -1,4 +1,4 @@
-"""`SolverCitation` names 1 publication that a solver cites, by its citation key, with the roles that it plays."""
+"""`SolverCitation` names 1 publication that a solver cites, by its citation key, with the publication's roles."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -11,11 +11,15 @@ from enum import StrEnum
 class PublicationRole(StrEnum):
     """`PublicationRole` says why a solver cites a publication; a citation has 1 or more roles."""
 
-    # The publication presents the method that the solver implements; its own results of the method need no second
-    # role. A solver, or a config with its own citations, has at most 1 such publication.
+    # The publication presents the method that the solver implements; a citation with this role does not add
+    # REPORTS_RESULTS for the results that the same publication reports. A solver, or a config with its own citations,
+    # has at most 1 such publication.
     INTRODUCES = "introduces"
-    # The publication states the method or a part of it: a textbook that the solver follows, an earlier version of
-    # the method, a step that the method borrows, or code that the solver ports.
+    # The publication states the method or a part of it:
+    # - a textbook that the solver follows;
+    # - an earlier version of the method;
+    # - a step that the method borrows;
+    # - code that the solver ports.
     DESCRIBES = "describes"
     # The publication gives results of the method, such as evaluation counts.
     REPORTS_RESULTS = "reports results"
@@ -26,7 +30,7 @@ class PublicationRole(StrEnum):
 # ==================================================================================================
 @dataclass(frozen=True, init=False)
 class SolverCitation:
-    """`SolverCitation` names 1 publication that a solver cites, by its citation key, and the roles that it plays.
+    """`SolverCitation` names 1 publication that a solver cites, by its citation key, and the publication's roles.
 
     The citation holds the key only: `SolverConfigInspection` finds the publication itself, a `Publication`, through
     `PublicationRegistry`, so the solvers depend on no publication's file.
@@ -49,8 +53,3 @@ class SolverCitation:
         object.__setattr__(self, "roles", frozenset(roles))
         if not self.roles:
             raise ValueError(f"SolverCitation: the citation of {self.citation_key!r} has no role.")
-
-    @property
-    def introduces(self) -> bool:
-        """Return whether the cited publication introduces the solver's method."""
-        return PublicationRole.INTRODUCES in self.roles

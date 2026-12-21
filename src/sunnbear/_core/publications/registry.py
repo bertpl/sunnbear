@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from .publication import Publication
 
-# The folder of the shipped CSL-JSON items: 1 file per publication, named after its citation key.
+# The folder csl_items holds the shipped CSL-JSON items: 1 file per publication, named after its citation key.
 _CSL_ITEMS_DIR = Path(__file__).parent / "csl_items"
 _CSL_ITEM_SUFFIX = ".csl.json"
 
@@ -29,7 +29,7 @@ class PublicationRegistry:
         Raises:
             KeyError: If no shipped publication has this citation key.
         """
-        publications_by_citation_key = cls._load()
+        publications_by_citation_key = cls._loaded_publications_by_citation_key()
         publication = publications_by_citation_key.get(citation_key)
         if publication is None:
             raise KeyError(f"No shipped publication has the citation key {citation_key!r}.")
@@ -39,14 +39,14 @@ class PublicationRegistry:
     @classmethod
     def publications(cls) -> tuple[Publication, ...]:
         """Return every shipped publication, sorted by citation key."""
-        publications_by_citation_key = cls._load()
+        publications_by_citation_key = cls._loaded_publications_by_citation_key()
         return tuple(publications_by_citation_key[key] for key in sorted(publications_by_citation_key))
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
     @classmethod
-    def _load(cls) -> dict[str, Publication]:
+    def _loaded_publications_by_citation_key(cls) -> dict[str, Publication]:
         """Return the shipped publications by citation key, loading the folder ``csl_items`` on the first call.
 
         Raises:
