@@ -20,6 +20,14 @@ def quintic(x: float) -> float:
     return x**5 - 2.0 * x + 0.5
 
 
+def line_with_a_kink(x: float) -> float:
+    """Return ``f(x)``, where ``f`` rises with slope 1 below its root at 0.9, and with slope 10 above it."""
+    if x < 0.9:
+        return x - 0.9
+    else:
+        return 10.0 * (x - 0.9)
+
+
 CUBIC_ROOT = 1.324717957244746
 
 

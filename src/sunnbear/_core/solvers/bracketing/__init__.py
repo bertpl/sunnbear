@@ -25,6 +25,7 @@ from .illinois import Illinois
 from .itp import ITP, ITPVariant
 from .lz1 import LZ1
 from .lz2 import LZ2
+from .lz3 import LZ3
 from .lz4 import LZ4
 from .modab import ModAB, ModABSafeguarded
 from .pegasus import Pegasus
