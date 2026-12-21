@@ -42,8 +42,6 @@ class FeatureBlock(StrEnum):
 class FeatureSubBlock(StrEnum):
     """A `FeatureSubBlock` names a group of features of the scaled feature vector.
 
-    In the scaled feature vector, the sub-blocks of a block add equal parts to the block's mean pairwise L1 distance.
-
     The members are in the order of their columns in the scaled feature vector:
 
     - `EDI`: the log of the candidate's empirical difficulty index (EDI), the gpq at `EDI_GPQ_LEVEL`;

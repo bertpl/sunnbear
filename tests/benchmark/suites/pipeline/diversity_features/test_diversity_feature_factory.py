@@ -6,8 +6,9 @@
 - takes the EDI's sub-block from the gpq at the EDI's level;
 - fits 1 scale per feature: its mean pairwise L1 distance for the geomean ratios, and 1.0 for every other feature;
 - fits 1 scale per sub-block, each on the sub-block's columns after the feature scales;
-- builds the matrix with each column divided by its feature's scale, then each sub-block by its scale times the number
-  of sub-blocks of its block, and refuses feature scales whose features differ from the matrix's.
+- builds the matrix with each column divided by its feature's scale, then each sub-block divided by its scale times
+  the number of sub-blocks of its block;
+- refuses feature scales whose features differ from the matrix's.
 """
 
 from dataclasses import replace
@@ -212,14 +213,7 @@ def test_each_geomean_ratio_is_scaled_by_its_spread_and_every_other_feature_by_1
 
 @pytest.mark.usefixtures("patched_solver_ids")
 def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_after_its_feature_scales():
-    """The sub-blocks' scales are their mean pairwise L1 distances, computed on:
-
-    - the log of the EDI;
-    - the logs of the geomeans' ratios to the EDI, divided by their features' scales;
-    - the logs of the gpqs' ratios to the EDI;
-    - the raw properties, for the snuffled sub-blocks.
-
-    The geomean ratios' scale therefore equals their number of features."""
+    """Each sub-block's scale is its mean pairwise L1 distance after its features' scales."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values
@@ -276,8 +270,8 @@ def test_fewer_than_2_candidates_have_no_scales():
 def test_the_scaled_matrix_gives_each_sub_block_an_equal_share_of_its_block():
     """The scaled matrix keeps the ids and leaves the raw features unmodified. Over the candidates that the scales were
     fitted on, each solver sub-block has a mean pairwise L1 distance of 1/3 and each snuffled sub-block 1/2, so each
-    block has 1, and each of the 2 geomean ratios has 1/6; the EDI's column is the log of the EDI, divided by its
-    divisor."""
+    block has 1, and each of the 2 geomean ratios has a mean pairwise L1 distance of 1/6; the EDI's column is the log of
+    the EDI, divided by its divisor."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values.copy()

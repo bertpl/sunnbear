@@ -47,7 +47,8 @@ class DiversityFeatureFactory:
     - the solver features become the log of the EDI and the logs of their ratios to the EDI, so that the EDI, which
       all of a candidate's evaluation counts rise and fall with, does not dominate the differences between the solvers;
     - the snuffled properties stay as they are;
-    - each column is divided by its feature's scale in `FeatureSubBlockScales.scale_per_feature`;
+    - each column is divided by its feature's scale in `FeatureSubBlockScales.scale_per_feature`, which is 1.0 except
+      in a sub-block with `FeatureSubBlock.has_equal_feature_weights`;
     - each sub-block is then divided by its divisor in `FeatureSubBlockScales.divisor_per_sub_block`. Over the
       candidates that the scales were fitted on, each block then has a mean pairwise L1 distance of 1, and the
       sub-blocks of a block add equal parts to it.
@@ -155,8 +156,9 @@ class DiversityFeatureFactory:
         - a sub-block's scale is its mean pairwise L1 distance, computed on the sub-block's columns of the scaled matrix
           after they are divided by their features' scales, and before they are divided by the sub-block's divisor.
 
-        A sub-block, or a feature of a sub-block with `has_equal_feature_weights`, whose values are the same for all the
-        candidates gets a scale of 0, which `build_scaled_matrix` cannot divide by.
+        A sub-block whose values are the same for all the candidates gets a scale of 0, and so does a feature of a
+        sub-block with `has_equal_feature_weights` whose values are the same for all the candidates;
+        `build_scaled_matrix` cannot divide by a scale of 0.
         """
         if len(raw_feature_matrix.problem_ids) < 2:
             return None
@@ -210,7 +212,7 @@ class DiversityFeatureFactory:
     # --------------------------------------------------------------------------
     @property
     def _feature_names_per_sub_block(self) -> Mapping[FeatureSubBlock, tuple[str, ...]]:
-        """Return the names of the raw features of each sub-block's columns of the scaled matrix, in column order.
+        """Return, per sub-block, the raw feature name of each of its columns in the scaled matrix, in column order.
 
         The sub-blocks are in the order of the enum's members. The EDI's column comes from the gpq at `EDI_GPQ_LEVEL`,
         which equals the EDI.
@@ -274,9 +276,8 @@ class FeatureSubBlockScales:
     `DiversityFeatureFactory.fit_sub_block_scales` computes both.
 
     Attributes:
-        scale_per_feature: Each feature's scale, keyed by the name of its column's raw feature in the scaled matrix,
-            as `DiversityFeatureFactory.fit_sub_block_scales` computes it. A scale of 1.0 means that the feature is not
-            scaled on its own, not that its spread is 1.
+        scale_per_feature: Each feature's scale, keyed by the name of the raw feature of its column in the scaled
+            matrix. A scale of 1.0 means that the feature is not scaled on its own, not that its spread is 1.
         scale_per_sub_block: Each sub-block's mean pairwise L1 distance, computed after its columns are divided by
             `scale_per_feature`. For a sub-block whose features are scaled on their own, this scale therefore equals
             the number of its features, up to rounding, and is not the spread of its values.
