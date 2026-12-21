@@ -6,7 +6,7 @@ import pytest
 
 from sunnbear.solvers import LZ2, SolveStatus
 from tests.solvers.example_functions import cubic
-from tests.solvers.solve_history import intervals_and_steps
+from tests.solvers.solve_history import intervals_and_x_values
 
 
 def test_the_steps_after_0_1_and_2_failures_are_direct_interpolation_a_cushion_step_and_bisection():
@@ -32,26 +32,26 @@ def test_2_failures_in_a_row_are_followed_by_bisection():
     result = LZ2().solve(lambda x: x**3, -1.0, 10.0, xtol=1e-14, max_fevals=300, history_enabled=True)
 
     # --- assert -----------------------
-    steps = intervals_and_steps(result.history)
-    widths = [b - a for (a, b), _ in steps]
+    steps = intervals_and_x_values(result.history)
+    widths = [interval.width for interval, _ in steps]
     is_failure = [False] + [width > 0.6 * previous for previous, width in itertools.pairwise(widths)]
     steps_after_2_failures = [steps[i] for i in range(1, len(steps)) if is_failure[i - 1] and is_failure[i]]
     assert steps_after_2_failures
-    for (a, b), x in steps_after_2_failures:
-        assert x == pytest.approx(0.5 * (a + b), rel=1e-12, abs=1e-15)
+    for interval, x in steps_after_2_failures:
+        assert x == pytest.approx(interval.midpoint, rel=1e-12, abs=1e-15)
 
 
-def test_a_cushion_step_is_at_least_a_hundredth_of_the_interval_s_width():
-    """On `cubic` over ``[1, 2]``, the 5th step after the midpoint is a cushion step that would be shorter than
-    1/100 of the interval's width, so `LZ2` evaluates at 1/100 of the width from the upper bound, which has the smaller
-    ``|f|``."""
+def test_a_step_after_1_failure_is_at_least_a_hundredth_of_the_interval_s_width():
+    """On `cubic` over ``[1, 2]``, the 5th step after the midpoint follows 1 failure, and would be shorter than
+    1/100 of the interval's width. `LZ2` therefore evaluates at 1/100 of the width from the upper bound, which has the
+    smaller ``|f|``."""
     # --- act --------------------------
     result = LZ2().solve(cubic, 1.0, 2.0, xtol=1e-9, max_fevals=60, history_enabled=True)
 
     # --- assert -----------------------
-    (a, b), x = intervals_and_steps(result.history)[5]
-    assert abs(cubic(b)) < abs(cubic(a))
-    assert x == pytest.approx(b - (b - a) / 100.0, rel=1e-15)
+    interval, x = intervals_and_x_values(result.history)[5]
+    assert abs(interval.fb) < abs(interval.fa)
+    assert x == pytest.approx(interval.b - interval.width / 100.0, rel=1e-15)
 
 
 @pytest.mark.parametrize(

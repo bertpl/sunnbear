@@ -1,4 +1,4 @@
-"""`LZ2` implements Le's algorithm LZ2: quadratic interpolation, with longer steps or bisection where it is slow."""
+"""`LZ2` implements Le's algorithm LZ2: quadratic interpolation, with bisection where the interval shrinks slowly."""
 
 import math
 
@@ -14,19 +14,20 @@ class LZ2(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    Each iteration computes ``r``, the root of the parabola through the 3 x-values that lies in the interval. It counts
-    the failures in a row, where a failure is an iteration that leaves the interval wider than 0.6 times its previous
-    width.
+    Each iteration computes ``r``, the root of the parabola through the 3 x-values that lies in the interval. The
+    iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider than 0.6
+    times its previous width.
 
     With ``u`` the interval bound with the smaller ``|f|``, and ``z`` the interval's midpoint, each iteration then
     evaluates:
 
     - **after no failure,** ``r`` itself, which the paper calls direct interpolation;
-    - **after 1 failure,** an x-value farther from ``u`` than ``r``, by half the distance between ``r`` and its previous
-      value. The paper calls this cushion interpolation: the root of ``f`` then more likely lies between ``u`` and the
-      new x-value, so that the next interval is the smaller of the 2 parts into which the new x-value splits the
-      current one;
-    - **after 2 failures,** or where the x-value of the 2 cases above lies at ``z`` or past it, the midpoint ``z``.
+    - **after 1 failure,** an x-value that lies farther from ``u`` than ``r`` does, by half the distance between ``r``
+      and the ``r`` of the previous iteration, which the paper calls cushion interpolation;
+    - **after 2 failures,** or where the x-value of either case above lies at ``z`` or past it, the midpoint ``z``.
+
+    The longer step after 1 failure makes it more likely that the root of ``f`` lies between ``u`` and the new x-value.
+    Where it does, the next interval is less than half as wide as the current one.
 
     The bisection after 2 failures limits a solve to about 3 times bisection's evaluations.
 
@@ -45,9 +46,9 @@ class LZ2(Solver):
     - **Return value:** the paper returns ``u``, which then lies within ``2*delta_0`` of a root; `LZ2` returns the
       interval's midpoint, unless ``f`` is 0 at an interval bound.
     - **No linear interpolation:** the paper interpolates linearly where the parabola's quadratic coefficient is below
-      1e-10, because its computed root is then unreliable. Whether a coefficient falls below that fixed limit depends on
-      the scale of ``f`` and ``x``. `LZ2` computes the root in a form that stays accurate for a nearly straight
-      parabola.
+      1e-10, because the computed root of the parabola is then unreliable. Whether a coefficient falls below that fixed
+      limit depends on the scale of ``f`` and ``x``. `LZ2` computes the root in a form that stays accurate for a nearly
+      straight parabola.
 
     The paper leaves these details open:
 
@@ -67,12 +68,17 @@ class LZ2(Solver):
     version = 1
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
-        """Run the steps of the paper's section 3 and return the root estimate of `_root_if_converged`.
+        """Run the paper's steps 2.1 to 2.4 until `_root_if_converged` returns a root estimate, and return it.
+
+        Each iteration tests the stopping criterion, updates the number of failures in a row, computes the parabola's
+        root ``r``, evaluates ``f`` at the new x-value ``w``, and updates the 3 x-values, so that ``x1`` and ``x2`` are
+        the bounds of the smaller interval.
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
         The 3 x-values of the parabola are distinct, because every new x-value ``w`` lies inside the interval, at least
-        ``delta_0`` away from its bounds. This holds as long as ``xtol`` exceeds the float spacing at the bounds.
+        ``delta_0`` away from its bounds. The x-values stay distinct as long as ``xtol`` exceeds the float
+        spacing at the bounds.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -155,20 +161,18 @@ class LZ2(Solver):
 
         Exactly 1 of the parabola's roots lies there, because ``f1`` and ``f2`` have opposite signs. Where rounding
         leaves no root there, the method returns the midpoint of ``x1`` and ``x2``, as the paper's step 1.2 does.
-
-        The test suite overrides this method to interpolate linearly where the parabola's quadratic coefficient is below
-        1e-10, as the paper does.
         """
-        # The function values are divided by the largest |f|, so that no product of 2 of them overflows.
+        # The function values are divided by the largest |f|, so that the products in the discriminant neither overflow
+        # nor all underflow to 0.
         largest_abs_f = max(abs(f1), abs(f2), abs(f3))
         f1 = f1 / largest_abs_f
         f2 = f2 / largest_abs_f
         f3 = f3 / largest_abs_f
         # The parabola is a*t^2 + b*t + c, where t runs from 0 at x2 to 1 at x1.
         width = x1 - x2
-        f12 = f1 - f2
-        a = width * (f12 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
-        b = f12 - a
+        f1_minus_f2 = f1 - f2
+        a = width * (f1_minus_f2 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
+        b = f1_minus_f2 - a
         c = f2
         t = 0.5
         discriminant = b * b - 4.0 * a * c

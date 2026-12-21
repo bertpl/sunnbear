@@ -22,7 +22,8 @@ class LZ2Presentation(SolverPresentation, solver=LZ2):
             readable_name="LZ2",
             summary=(
                 "Le's algorithm LZ2 (Le, 1985): quadratic interpolation, with a step past the interpolated x-value "
-                "after 1 iteration that shrinks the interval too little, and bisection after 2 in a row."
+                "after 1 iteration that leaves the interval wider than 0.6 times its previous width, and bisection "
+                "after 2 such iterations in a row."
             ),
         ),
     )

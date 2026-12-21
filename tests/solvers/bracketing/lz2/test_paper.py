@@ -1,7 +1,5 @@
-"""These tests assert that `LZ2`, with the details of its paper's program, reproduces the evaluation counts of Tables 1
-to 6 of its paper."""
-
-from collections.abc import Callable
+"""These tests assert that `LZ2` reproduces the evaluation counts of Tables 1 to 6 of its paper, when it runs with the
+minimum step, the linear interpolation, the stopping criterion and the starting interval behind those counts."""
 
 import pytest
 
@@ -18,17 +16,17 @@ def test_the_rows_of_tables_1_to_6_name_every_problem_of_the_tables():
     assert {problem.name for problem, _ in ROWS} == {member.value.name for member in LeFunctions1To12Problem}
 
 
-@pytest.mark.parametrize("problem, tolerance", ROWS, ids=str)
+@pytest.mark.parametrize("problem, tolerance_function", ROWS, ids=str)
 def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
-    problem: PaperProblem, tolerance: ToleranceFunction
+    problem: PaperProblem, tolerance_function: ToleranceFunction
 ):
     """On every row of the paper's Tables 1 to 6, `LZ2` with the details of the paper's program takes the published
     count of evaluations, within the row's allowed deviation."""
     # --- arrange ----------------------
-    solver = _LZ2WithPaperProgramDetails(root=problem.find_root(), tolerance=tolerance)
+    solver = _LZ2WithPaperProgramDetails(problem, tolerance_function)
 
     # --- act --------------------------
-    result = solver.solve_as_the_paper_s_program(problem.f, problem.a, problem.b)
+    result = solver.solve_as_the_paper_s_program()
 
     # --- assert -----------------------
     problem.assert_reproduced_by(result)
@@ -42,14 +40,16 @@ class _LZ2WithPaperProgramDetails(LZ2):
     stopping criterion of its published counts; `solve_as_the_paper_s_program` adds the starting interval of the
     paper's program."""
 
-    def __init__(self, *, root: float, tolerance: ToleranceFunction) -> None:
-        """End a solve once its estimate lies within ``tolerance(root)`` of ``root``."""
-        self._root = root
-        self._root_tolerance = tolerance(root)
+    def __init__(self, problem: PaperProblem, tolerance_function: ToleranceFunction) -> None:
+        """End a solve of ``problem`` once its estimate lies within the tolerance of the problem's root."""
+        self._problem = problem
+        self._root = problem.find_root()
+        self._root_tolerance = tolerance_function(self._root)
 
-    def solve_as_the_paper_s_program(self, f: Callable[[float], float], a: float, b: float) -> SolveResult:
-        """Solve on the starting interval of the paper's program: ``[a, (a + b)/2]`` where ``f`` has opposite signs
-        at its bounds, and ``[a, b]`` otherwise, also where ``f`` is 0 at the midpoint."""
+    def solve_as_the_paper_s_program(self) -> SolveResult:
+        """Solve the problem on the starting interval of the paper's program: ``[a, (a + b)/2]`` where ``f`` has
+        opposite signs at its bounds, and ``[a, b]`` otherwise, also where ``f`` is 0 at the midpoint."""
+        f, a, b = self._problem.f, self._problem.a, self._problem.b
         midpoint = 0.5 * (a + b)
         if f(a) * f(midpoint) < 0.0:
             b = midpoint

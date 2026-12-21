@@ -1,6 +1,6 @@
 """This module holds the problems of Tables 1 to 6 of Le (1985), each with the paper's evaluation count for LZ2.
 
-`ROWS` pairs each problem with the tolerance of its table's stopping criterion.
+`ROWS` pairs each problem with the tolerance function of its table's stopping criterion.
 """
 
 from tests.solvers.paper_problems import UNSTATED_RUN_DETAILS, PaperProblem
@@ -111,7 +111,7 @@ TABLE_5 = [
     LeFunctions1To12Problem.F11_N5.with_n_fevals(100, deviation=6, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N7.with_n_fevals(122),
     # The count on the next problem changes by several evaluations where the values of f change by 1 ulp, so the allowed
-    # deviation leaves room for another math library.
+    # deviation also covers the counts that other math libraries give.
     LeFunctions1To12Problem.F11_N9.with_n_fevals(96, deviation=29, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N19.with_n_fevals(127),
     LeFunctions1To12Problem.F11_N25.with_n_fevals(115, deviation=10, reason=_UNKNOWN_DEVIATION_REASON),
@@ -123,7 +123,7 @@ TABLE_6 = [
 
 
 # ==================================================================================================
-#  The tolerances of the paper's stopping criteria
+#  The tolerance functions of the paper's stopping criteria
 # ==================================================================================================
 # A published count is the number of evaluations until the estimate lies within this tolerance of the root.
 CRITERION_A = ToleranceFunction(eps_1=1e-8, eps_2=1e-10)

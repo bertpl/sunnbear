@@ -1,18 +1,18 @@
 """This package holds the helper that the solver tests share to read a solve's history."""
 
+from sunnbear.solvers import Interval
 
-def intervals_and_steps(history: tuple[tuple[float, float], ...]) -> list[tuple[tuple[float, float], float]]:
+
+def intervals_and_x_values(history: tuple[tuple[float, float], ...]) -> list[tuple[Interval, float]]:
     """Return, for each evaluation after the 2 interval bounds, the interval before it and its x-value.
 
     Args:
-        history: The ``(x, f(x))`` pairs of a solve of an increasing function, starting with the 2 interval bounds.
+        history: The ``(x, f(x))`` pairs of a solve, starting with the lower and then the upper interval bound.
     """
-    a, b = history[0][0], history[1][0]
+    (a, fa), (b, fb), *evaluations = history
+    interval = Interval.from_interval_bounds(a, b, fa, fb)
     steps = []
-    for x, fx in history[2:]:
-        steps.append(((a, b), x))
-        if fx > 0.0:
-            b = x
-        else:
-            a = x
+    for x, fx in evaluations:
+        steps.append((interval, x))
+        interval = interval.split_at(x, fx)
     return steps

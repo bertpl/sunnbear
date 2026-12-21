@@ -141,7 +141,7 @@ The table lists what each source states, and what the `sunnbear` solver implemen
 | `Pegasus` | none; experiments: `\|f\|` below a threshold | not stated | – |
 | `AndersonBjorck` | `\|x1 - x0\| < δ`, or `f = 0` | the bound with the smaller `\|f\|` | step of `δ`, with `δ = xtol` |
 | `Ridders` | none | not stated | – |
-| `LZ2` | width ≤ `2*δ_0`, or `\|f(u)\| <= ε_y`, with `δ_0 = ε*(1 + \|u\|)` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ_0`, with `δ_0 = xtol`; after an iteration that shrinks the interval too little, also at least 1/100 of the width |
+| `LZ2` | width ≤ `2*δ_0`, or `\|f(u)\| <= ε_y`, with `δ_0 = ε*(1 + \|u\|)` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ_0`, with `δ_0 = xtol`; after an iteration that leaves the interval wider than 0.6 times its previous width, also at least 1/100 of the width |
 | `LZ4` | width ≤ `2*δ(u)`, or `\|f(u)\| <= ε_y`, with `δ(x) = ε_1*\|x\| + ε_2` and `ε_y` a tolerance on `\|f\|` | `u`, the bound with the smaller `\|f\|` | minimum step `δ(u)`, with `ε_1 = 0` and `ε_2 = xtol` |
 | `TOMS748` | width ≤ `2*tole`, or `f(c) = 0` at the new x-value `c`, with `tole = 2*\|u\|*macheps + tol` and `u` the bound with the smaller `\|f\|` | not stated | every new x-value kept `2*delta` inside the interval, with `delta = 0.7*tole` and `tol = xtol` |
 | `Chandrupatla` | half-width < `TOL`, or `f = 0`, with `TOL = 2*ε_R*\|x\| + 0.5*ε_A` | the bound with the smaller `\|f\|` | distance `TOL` from the interval bounds, with `ε_A = 2*xtol` and `ε_R = 0` |
