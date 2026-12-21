@@ -7,6 +7,8 @@ from sunnbear._core.solvers.presentation import (
     SolverPresentation,
 )
 
+# Defining a presentation checks it against its solver's registered configs, so they are registered first
+from . import configs  # noqa: F401
 from .solver import Bisection
 
 

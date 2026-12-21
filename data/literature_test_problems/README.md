@@ -311,10 +311,12 @@ The class docstring of `ModifiedPublishedTestProblems` describes subcategory 1.9
 4. Add a line to `formula_decisions.csv` for each set of the source's `new` rows that are obviously 1 function, with `f` and `parameters` where each row gives its own values of a parameter, and for each row whose formula takes another variable (§ Formulas). Restore `formulas.csv` from git, because the regenerations above already appended the source's formulas without these decisions, then regenerate.
 5. Write the source's package and its formula modules (§ Formula modules), and import the package in its subcategory's `__init__.py`. The package's `FormulaCategory` subclass gives:
    - a `description` that says what the source is, such as "The test problems come from the article that introduces Ridders' method.";
-   - a `publication`, taken by its citation key from `PublicationRegistry`, as in `PublicationRegistry.publication_of("Ridders79")`. The source's CSL-JSON item is the file `<citation key>.csl.json` in `src/sunnbear/_core/publications/csl_items/`; the `Publication` docstring describes the item. The year of the item's `issued`, or of its `accessed` for an item without `issued`, is the year at the end of the source's package name, which can differ from the source's `year`.
+   - a `publication`, taken by its citation key from `PublicationRegistry`, as in `PublicationRegistry.publication_of("Ridders79")`. The source's CSL-JSON item is the file `<citation key>.csl.json` in `src/sunnbear/_core/publications/csl_items/`; the `Publication` docstring describes the item.
+
+     The year of the item's `issued`, or of its `accessed` for an item without `issued`, is the year at the end of the source's package name, which can differ from the source's `year`.
 
      Where the source has a DOI, start the item from the CSL-JSON that doi.org returns for that DOI when asked with the header `Accept: application/vnd.citationstyles.csl+json`, and check each field of that CSL-JSON.
-6. Commit the source file, `decisions.csv`, `formula_decisions.csv`, the generated files and the formula modules together.
+6. Commit the source file, `decisions.csv`, `formula_decisions.csv`, the source's CSL-JSON item, the generated files and the formula modules together.
 
 ## Regenerating
 

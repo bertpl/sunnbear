@@ -26,9 +26,10 @@ class SolverConfigPresentation:
         summary: One sentence that tells a reader exactly what the config is, in sunnbear's LaTeX notation
             (`LatexTemplate`), with its math as ``$…$``.
         core_short_name: The config's short name for a reader, such as "TOMS 748", for plots and lists that show only
-            the core configs: the configs whose role is used to characterize the test problems. Set exactly on the
-            core configs, and unique among them. The name can leave out the part of `readable_name` that tells the
-            config apart from the solver's other configs, as "TOMS 748" leaves out the "(k=1)" of "TOMS 748 (k=1)".
+            the core configs: the configs whose role is used to characterize the test problems. Every core config
+            sets it, and no other config does; the name is unique among the core configs. The name can leave out the
+            part of `readable_name` that tells the config apart from the solver's other configs, as "TOMS 748" leaves
+            out the "(k=1)" of "TOMS 748 (k=1)".
         citations: The config's own citations, which replace its solver's, or None (default) for a config whose
             citations are its solver's.
     """
@@ -39,6 +40,19 @@ class SolverConfigPresentation:
     core_short_name: str | None = None
     citations: tuple[SolverCitation, ...] | None = None
 
-    def is_presentation_of(self, config: SolverConfig) -> bool:
-        """Return whether `config` is the config of this presentation: whether their `solver_kwargs` are equal."""
+    def has_solver_kwargs_of(self, config: SolverConfig) -> bool:
+        """Return whether this config presentation and `config` have equal `solver_kwargs`.
+
+        A `SolverPresentation` matches its config presentations to its solver's configs by this test.
+        """
         return dict(self.solver_kwargs) == dict(config.solver_kwargs)
+
+    def validate_core_short_name(self, config: SolverConfig) -> None:
+        """Raise ValueError unless ``core_short_name`` is set and not empty exactly where `config` is a core config."""
+        is_core = config.role.is_used_for_problem_characterization
+        if is_core and not (self.core_short_name or "").strip():
+            raise ValueError(f"SolverConfigPresentation: the core config {config.solver_id} needs a core_short_name.")
+        elif not is_core and self.core_short_name is not None:
+            raise ValueError(
+                f"SolverConfigPresentation: only a core config sets core_short_name, not {config.solver_id}."
+            )

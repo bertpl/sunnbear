@@ -66,7 +66,7 @@ def test_instantiate_passes_the_init_arguments():
     assert (solver.weight, solver.n_warmup) == (0.25, 3)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_every_config_of_a_declaration_is_registered_with_its_own_solver_class_and_the_module():
     """Each config of a `SolverConfigsDeclaration` subclass is registered with its own ``solver_cls``, so 1 subclass can
     declare configs of 2 solver classes, and with the subclass's module, which a benchmark worker imports."""
@@ -119,7 +119,7 @@ def test_malformed_config_is_rejected_when_built(solver_cls, solver_kwargs, mess
         SolverConfig(solver_cls=solver_cls, role=SolverRole.USER_ACTIVE, solver_kwargs=solver_kwargs)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 @pytest.mark.parametrize(
     "namespace, message",
     [
@@ -148,7 +148,7 @@ def test_malformed_declaration_is_rejected_at_class_definition(namespace, messag
         define_configs_declaration(namespace)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_a_malformed_declaration_registers_none_of_its_configs():
     """When 1 entry of a `SolverConfigsDeclaration` subclass's ``configs`` is malformed, no config of that subclass is
     registered."""
@@ -170,7 +170,7 @@ def test_a_malformed_declaration_registers_none_of_its_configs():
     assert "weighted_split[weight=0.5]" not in {config.solver_id for config in SolverConfigRegistry.configs()}
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 @pytest.mark.parametrize("role", [role for role in SolverRole if role.is_builtin_only])
 def test_builtin_only_role_outside_sunnbear_is_rejected(role):
     """Declaring a config outside the sunnbear package with a built-in-only role raises ``ValueError``."""
@@ -190,7 +190,7 @@ def test_builtin_only_role_outside_sunnbear_is_rejected(role):
         define_configs_declaration(namespace)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_builtin_only_role_inside_sunnbear_is_accepted():
     """A config declared inside the sunnbear package can take a built-in-only role, and is registered with it."""
     # --- arrange ----------------------

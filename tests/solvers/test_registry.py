@@ -92,7 +92,7 @@ def test_the_built_in_config_rows_name_every_built_in_config():
 # ==================================================================================================
 #  Enumeration and lookup
 # ==================================================================================================
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_configs_are_sorted_by_solver_id_and_solver_classes_are_unique():
     """`SolverConfigRegistry.configs` lists every config sorted by ``solver_id``, and
     `SolverConfigRegistry.solver_classes` lists each solver class once, in that order."""
@@ -177,7 +177,7 @@ def test_config_from_id_rejects_an_unknown_id():
 # ==================================================================================================
 #  Checks across configs
 # ==================================================================================================
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_duplicate_solver_id_is_rejected():
     """Declaring a config with the ``solver_id`` of a registered config raises ``ValueError``."""
     # --- arrange ----------------------
@@ -188,7 +188,7 @@ def test_duplicate_solver_id_is_rejected():
         define_configs_declaration(namespace)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_second_baseline_is_rejected():
     """Declaring a second config with role ``BUILTIN_BASELINE`` raises ``ValueError``."""
     # --- arrange ----------------------

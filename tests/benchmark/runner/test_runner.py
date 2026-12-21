@@ -96,7 +96,7 @@ def test_a_run_in_worker_processes_gives_the_results_of_a_run_in_this_process(fi
     assert _results_without_wall_time(tmp_path).equals(_results_without_wall_time(finished_run_dir))
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_a_run_in_worker_processes_imports_the_module_that_defines_a_solver_config(tmp_path):
     """A solver config that no sunnbear module defines runs in a worker, which imports the config's module."""
     # --- arrange ----------------------

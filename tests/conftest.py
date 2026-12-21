@@ -65,7 +65,7 @@ def isolated_formula_registry(monkeypatch):
 
 
 @pytest.fixture
-def isolated_solver_config_registry(monkeypatch):
+def isolated_solver_registries(monkeypatch):
     """Give the test its own copy of the registries of solver configs and solver presentations, so the configs and
     presentations that a test defines don't stay registered after the test."""
     monkeypatch.setattr(SolverConfigRegistry, "_configs_by_id", dict(SolverConfigRegistry._configs_by_id))

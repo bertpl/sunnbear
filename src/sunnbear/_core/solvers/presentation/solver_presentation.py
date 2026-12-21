@@ -29,8 +29,8 @@ class SolverPresentation:
             )
 
     A solver needs no presentation to be benchmarked, as a formula needs none; only a consumer that shows solvers to a
-    reader, such as a website, needs it. A presentation is defined after its solver's configs are registered, because
-    defining it checks that it presents each of them.
+    reader, such as a website, needs it. A presentation class is defined after its solver's configs are registered,
+    because defining the class checks that it presents each registered config.
 
     Class attributes:
         solver_cls: The class of the presented solver, taken from the class keyword ``solver``.
@@ -59,8 +59,8 @@ class SolverPresentation:
             ValueError: If any of these holds:
 
                 - the subclass leaves out a required declaration;
-                - a list of citations cites a publication twice, or cites more than 1 publication that introduces the
-                  solver's method;
+                - the solver's citations, or a config's own citations, cite a publication twice, or cite more than 1
+                  publication that introduces the solver's method;
                 - the config presentations do not present each registered config of the solver exactly once, or
                   present a config that is not registered;
                 - a config presentation sets ``core_short_name`` where its config is not a core config, or leaves it
@@ -89,7 +89,7 @@ class SolverPresentation:
                 it, as for a config registered after this presentation was defined.
         """
         matching_presentations = [
-            presentation for presentation in self.config_presentations if presentation.is_presentation_of(config)
+            presentation for presentation in self.config_presentations if presentation.has_solver_kwargs_of(config)
         ]
         if config.solver_cls is not self.solver_cls:
             raise ValueError(f"{config.solver_id} is not a config of {self.solver_cls.__name__}.")
@@ -112,13 +112,13 @@ class SolverPresentation:
     @classmethod
     def _validate_required_declarations(cls) -> None:
         """Raise ValueError if the subclass leaves out a declaration that `_REQUIRED_DECLARATIONS` names."""
-        missing = [name for name in cls._REQUIRED_DECLARATIONS if not hasattr(cls, name)]
-        if missing:
-            raise ValueError(f"{cls.__name__} must declare {', '.join(missing)}.")
+        missing_declarations = [name for name in cls._REQUIRED_DECLARATIONS if not hasattr(cls, name)]
+        if missing_declarations:
+            raise ValueError(f"{cls.__name__} must declare {', '.join(missing_declarations)}.")
 
     @staticmethod
     def _validate_citations(citations: tuple[SolverCitation, ...], owner_name: str) -> None:
-        """Raise ValueError if `citations` cites a publication twice, or cites more than 1 that introduces the method.
+        """Raise ValueError if `citations` cites a publication twice, or more than 1 publication that introduces it.
 
         Args:
             citations: A solver's citations, or a config's own.
@@ -132,7 +132,7 @@ class SolverPresentation:
         ]
         if len(introducing_keys) > 1:
             raise ValueError(
-                f"The citations of {owner_name} cite more than 1 publication that introduces it: "
+                f"The citations of {owner_name} cite more than 1 publication that introduces the method: "
                 f"{', '.join(introducing_keys)}."
             )
 
@@ -140,27 +140,24 @@ class SolverPresentation:
     def _validate_config_presentations(cls) -> None:
         """Raise ValueError unless the config presentations present each registered config once, and no other config.
 
-        A config presentation must set ``core_short_name`` exactly where its config is a core config.
+        Each config presentation also checks its ``core_short_name`` against its config.
         """
         configs = [config for config in SolverConfigRegistry.configs() if config.solver_cls is cls.solver_cls]
         for config in configs:
             matching_presentations = [
-                presentation for presentation in cls.config_presentations if presentation.is_presentation_of(config)
+                presentation for presentation in cls.config_presentations if presentation.has_solver_kwargs_of(config)
             ]
             if len(matching_presentations) != 1:
                 raise ValueError(
                     f"{cls.__name__} presents {config.solver_id} {len(matching_presentations)} times, not once."
                 )
-            is_core = config.role.is_used_for_problem_characterization
-            core_short_name = matching_presentations[0].core_short_name
-            if is_core and not (core_short_name or "").strip():
-                raise ValueError(f"{cls.__name__}: the core config {config.solver_id} needs a core_short_name.")
-            elif not is_core and core_short_name is not None:
-                raise ValueError(f"{cls.__name__}: only a core config sets core_short_name, not {config.solver_id}.")
-        unmatched = [
+            matching_presentations[0].validate_core_short_name(config)
+        unregistered_config_names = [
             presentation.readable_name
             for presentation in cls.config_presentations
-            if not any(presentation.is_presentation_of(config) for config in configs)
+            if not any(presentation.has_solver_kwargs_of(config) for config in configs)
         ]
-        if unmatched:
-            raise ValueError(f"{cls.__name__} presents configs that are not registered: {', '.join(unmatched)}.")
+        if unregistered_config_names:
+            raise ValueError(
+                f"{cls.__name__} presents configs that are not registered: {', '.join(unregistered_config_names)}."
+            )

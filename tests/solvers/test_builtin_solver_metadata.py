@@ -3,6 +3,7 @@ name and a summary."""
 
 import pytest
 
+from sunnbear._core.inspection import SolverConfigInspection
 from sunnbear._core.solvers.presentation import SolverPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
@@ -30,20 +31,17 @@ def test_a_builtin_solver_has_a_presentation_and_brackets_exactly_in_the_bracket
 def test_a_builtin_config_has_a_readable_name_and_a_summary(config):
     """A built-in config's presentation has a readable name and a summary that is not empty."""
     # --- act --------------------------
-    config_presentation = SolverPresentationRegistry.presentation_of(config.solver_cls).config_presentation_of(config)
+    config_inspection = SolverConfigInspection(config)
 
     # --- assert -----------------------
-    assert config_presentation.readable_name
-    assert config_presentation.summary
+    assert config_inspection.readable_name
+    assert config_inspection.summary
 
 
 def test_the_readable_names_of_the_builtin_configs_are_unique():
     """No 2 built-in configs share a readable name."""
     # --- act --------------------------
-    readable_names = [
-        SolverPresentationRegistry.presentation_of(config.solver_cls).config_presentation_of(config).readable_name
-        for config in _BUILTIN_CONFIGS
-    ]
+    readable_names = [SolverConfigInspection(config).readable_name for config in _BUILTIN_CONFIGS]
 
     # --- assert -----------------------
     assert len(set(readable_names)) == len(readable_names)

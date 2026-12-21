@@ -59,7 +59,7 @@ def cubic() -> problems.TestProblem:
 
 
 @pytest.fixture
-def unevaluated_midpoint_and_stalling_configs(isolated_solver_config_registry) -> tuple[SolverConfig, SolverConfig]:
+def unevaluated_midpoint_and_stalling_configs(isolated_solver_registries) -> tuple[SolverConfig, SolverConfig]:
     """Return configs of `_UnevaluatedMidpointSolver` and `_StallingSolver`, registered only for the test."""
 
     class _UnevaluatedMidpointConfigsDeclaration(SolverConfigsDeclaration):

@@ -1,5 +1,5 @@
-"""`PublicationRegistry` loads every shipped publication from its folder, and every shipped publication is cited and
-holds a valid CSL-JSON item."""
+"""`PublicationRegistry` loads every shipped publication from the folder ``csl_items``, and every shipped publication is
+cited and holds a valid CSL-JSON item."""
 
 import json
 from pathlib import Path
@@ -54,7 +54,7 @@ def test_a_file_named_after_another_citation_key_is_rejected(tmp_path, monkeypat
 # ==================================================================================================
 def test_every_shipped_publication_is_cited_by_a_category_or_a_solver():
     """Every shipped publication is the publication of a formula category, or cited by a built-in solver or config, and
-    every key that they name is shipped."""
+    every citation key that a category, solver or config names is shipped."""
     # --- arrange ----------------------
     category_keys = {
         category.publication.citation_key for category in FormulaRegistry.categories() if category.publication

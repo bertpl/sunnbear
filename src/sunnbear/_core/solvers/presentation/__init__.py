@@ -1,8 +1,8 @@
 """This package holds the classes that declare what a reader sees of a solver and of its configs.
 
 A solver class carries only its algorithm, and a `SolverConfig` only what decides a solve: its solver class, role and
-init arguments. What a reader sees of them is declared in separate classes, as a formula's is declared in a
-`FormulaPresentation`:
+init arguments. What a reader sees of them is declared in separate classes, as what a reader sees of a
+formula is declared in a `FormulaPresentation`:
 
 - the public module `sunnbear.inspect.presentation` describes `SolverPresentation`, `SolverConfigPresentation` and
   `SolverCitation`;

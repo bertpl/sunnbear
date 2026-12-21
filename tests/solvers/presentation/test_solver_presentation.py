@@ -1,5 +1,5 @@
-"""A `SolverPresentation` subclass registers when it presents each of its solver's configs once, and a malformed one
-fails when it is defined; a config's citations are its own where it declares them, else its solver's."""
+"""A `SolverPresentation` subclass that presents each of its solver's configs once is registered, and a malformed one
+raises when it is defined; a config's citations are its own where it declares them, else its solver's."""
 
 import pytest
 
@@ -35,16 +35,16 @@ def _config_presentation(**fields: object) -> SolverConfigPresentation:
     )
 
 
-def _define_presentation(*, left_out: tuple[str, ...] = (), **namespace: object) -> type[SolverPresentation]:
+def _define_presentation(*, left_out_attributes: tuple[str, ...] = (), **namespace: object) -> type[SolverPresentation]:
     """Define, and so register, a presentation of `WeightedSplitSolver` with the given class attributes replacing the
-    defaults, and without the class attributes named in `left_out`."""
+    defaults, and without the class attributes named in `left_out_attributes`."""
     attributes = {
         "readable_name": "Weighted split",
         "citations": (_INTRODUCING_CITATION,),
         "config_presentations": (_config_presentation(),),
         **namespace,
     }
-    for name in left_out:
+    for name in left_out_attributes:
         del attributes[name]
     return type("WeightedSplitPresentation", (SolverPresentation,), attributes, solver=WeightedSplitSolver)
 
@@ -52,7 +52,7 @@ def _define_presentation(*, left_out: tuple[str, ...] = (), **namespace: object)
 # ==================================================================================================
 #  Registration and citations
 # ==================================================================================================
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_a_presentation_is_registered_and_gives_each_configs_citations():
     """A valid presentation is registered for its solver, and a config's citations are its own where its presentation
     declares them, else its solver's."""
@@ -79,11 +79,11 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
     ]
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 @pytest.mark.parametrize(
     "role, namespace, message",
     [
-        (SolverRole.USER_ACTIVE, {"left_out": ("citations",)}, "must declare citations"),
+        (SolverRole.USER_ACTIVE, {"left_out_attributes": ("citations",)}, "must declare citations"),
         (
             SolverRole.USER_ACTIVE,
             {"citations": (_INTRODUCING_CITATION, _INTRODUCING_CITATION)},
@@ -92,7 +92,7 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
         (
             SolverRole.USER_ACTIVE,
             {"citations": (_INTRODUCING_CITATION, SolverCitation("Brent71", {PublicationRole.INTRODUCES}))},
-            "more than 1 publication that introduces it: Ridders79, Brent71",
+            "more than 1 publication that introduces the method: Ridders79, Brent71",
         ),
         (
             SolverRole.USER_ACTIVE,
@@ -135,7 +135,7 @@ def test_malformed_presentation_is_rejected_at_class_definition(role, namespace,
         _define_presentation(**namespace)
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_a_second_presentation_of_a_solver_is_rejected():
     """Defining a second presentation of a solver raises ``ValueError``."""
     # --- arrange ----------------------
@@ -157,7 +157,7 @@ def test_required_declarations_are_the_class_attributes_without_a_default():
     assert set(SolverPresentation._REQUIRED_DECLARATIONS) == without_default - {"solver_cls"}
 
 
-@pytest.mark.usefixtures("isolated_solver_config_registry")
+@pytest.mark.usefixtures("isolated_solver_registries")
 def test_config_presentation_of_rejects_a_config_registered_after_the_presentation():
     """Asking a presentation for a config of its solver that was registered after the presentation was defined raises
     ``ValueError``."""

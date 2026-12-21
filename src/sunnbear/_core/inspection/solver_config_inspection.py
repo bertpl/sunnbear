@@ -26,7 +26,7 @@ class SolverConfigInspection:
         """Build the inspection of `config`.
 
         Raises:
-            ValueError: If the config's solver has no presentation.
+            ValueError: If the config's solver has no presentation, or that presentation presents no such config.
         """
         solver_presentation = SolverPresentationRegistry.presentation_of(config.solver_cls)
         if solver_presentation is None:
@@ -76,7 +76,7 @@ class SolverConfigInspection:
     def cited_publications(self) -> tuple["CitedPublication", ...]:
         """Return the publications that the config cites, each with its roles, in the order of the citations.
 
-        A config cites its solver's citations, or its own where its `SolverConfigPresentation` declares them.
+        A config's citations are its solver's, or its own where its `SolverConfigPresentation` declares them.
 
         Raises:
             KeyError: If a citation's key names no shipped publication.
@@ -93,10 +93,14 @@ class SolverConfigInspection:
         """Return the publication that introduces the config's method, or None.
 
         A method that no cited publication introduces, such as bisection, has None.
+
+        Raises:
+            KeyError: If a citation's key names no shipped publication.
         """
-        return next(
-            (cited.publication for cited in self.cited_publications if PublicationRole.INTRODUCES in cited.roles), None
-        )
+        for cited in self.cited_publications:
+            if PublicationRole.INTRODUCES in cited.roles:
+                return cited.publication
+        return None
 
 
 # ==================================================================================================
@@ -104,11 +108,11 @@ class SolverConfigInspection:
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class CitedPublication:
-    """`CitedPublication` holds 1 publication that a solver config cites, and the roles that the publication plays.
+    """`CitedPublication` holds 1 publication that a solver config cites, and the publication's roles.
 
     Attributes:
         publication: The cited publication.
-        roles: The roles that the publication plays for the config, at least 1.
+        roles: The publication's roles for the config, at least 1.
     """
 
     publication: Publication

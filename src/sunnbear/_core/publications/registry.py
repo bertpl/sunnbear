@@ -5,7 +5,6 @@ from typing import ClassVar
 
 from .publication import Publication
 
-# The folder csl_items holds the shipped CSL-JSON items: 1 file per publication, named after its citation key.
 _CSL_ITEMS_DIR = Path(__file__).parent / "csl_items"
 _CSL_ITEM_SUFFIX = ".csl.json"
 
@@ -16,8 +15,8 @@ _CSL_ITEM_SUFFIX = ".csl.json"
 class PublicationRegistry:
     """`PublicationRegistry` holds the shipped publications, which formula categories and solvers cite by key.
 
-    The registry loads every file of the folder ``csl_items`` the first time that it is asked for a publication, so
-    neither a category nor a solver needs to know where a publication's file lives.
+    The registry loads every file of the folder ``csl_items`` the first time that the registry is asked for a
+    publication, so neither a category nor a solver needs to know where a publication's file lives.
     """
 
     _publications_by_citation_key: ClassVar[dict[str, Publication] | None] = None
