@@ -9,8 +9,8 @@
 - characterization gives each candidate a feature vector and an empirical difficulty index (EDI), held in
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate; a `FeatureBlock` is the part of a feature vector that comes from 1 source,
-  and `FeatureSubBlockScales` holds the scale of each `FeatureSubBlock`, a group of features of the scaled feature
-  vector that share 1 divisor;
+  and `FeatureSubBlockScales` holds the scale of each feature and of each `FeatureSubBlock`, a group of features of the
+  scaled feature vector that holds an equal share of its block's distance, as each other sub-block of that block does;
 - `CharacterizationResults` also holds, per candidate, each core solver config's number of incorrect solves and
   largest number of function evaluations, where an incorrect solve counts as its full budget;
 - `DiversityFeatureFactory` computes the features and names them;

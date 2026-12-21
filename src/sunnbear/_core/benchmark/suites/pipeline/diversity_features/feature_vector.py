@@ -7,7 +7,7 @@ A candidate's raw feature vector has 1 block per `FeatureBlock`:
 - the snuffled block, from snuffled's analyses: the mean of each of `SNUFFLED_PROPERTIES` over the analyses.
 
 The scaled feature vector, which suite selection compares, splits each block into the sub-blocks of `FeatureSubBlock`,
-each divided by a divisor of its own; `DiversityFeatureFactory` computes the sub-blocks' values.
+each scaled to hold an equal share of its block's distance; `DiversityFeatureFactory` computes the sub-blocks' values.
 """
 
 from enum import StrEnum
@@ -39,7 +39,9 @@ class FeatureBlock(StrEnum):
 #  FeatureSubBlock
 # ==================================================================================================
 class FeatureSubBlock(StrEnum):
-    """A `FeatureSubBlock` names a group of features of the scaled feature vector that share 1 divisor.
+    """A `FeatureSubBlock` names a group of features of the scaled feature vector.
+
+    A sub-block holds an equal share of its block's distance, as each other sub-block of that block does.
 
     The members are in the order of their columns in the scaled feature vector:
 
@@ -64,3 +66,12 @@ class FeatureSubBlock(StrEnum):
             return FeatureBlock.SOLVERS
         else:
             return FeatureBlock.SNUFFLED
+
+    @property
+    def has_equal_feature_weights(self) -> bool:
+        """Return whether each feature of the sub-block is scaled on its own, to hold an equal share of the sub-block.
+
+        Only the geomean ratios are, so that each core solver config weighs the same in suite selection's distances,
+        whatever the spread of its evaluation counts. The features of every other sub-block keep their natural units.
+        """
+        return self == FeatureSubBlock.GEOMEAN_RATIOS

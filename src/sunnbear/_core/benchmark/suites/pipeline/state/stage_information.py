@@ -72,7 +72,7 @@ class CharacterizationResults:
 
     @cached_property
     def sub_block_scales(self) -> FeatureSubBlockScales | None:
-        """Return the scale of each feature sub-block over the kept candidates; ``None`` when they are fewer than 2.
+        """Return the scale of each feature and feature sub-block over the kept candidates; ``None`` if fewer than 2.
 
         Suite selection selects from these same candidates, so the scales are fitted on suite selection's own pool.
         """
