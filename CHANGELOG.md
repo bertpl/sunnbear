@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` to `sunnbear.inspect.pipeline`: the largest bound-to-width ratio of an interval that candidate validation accepts
 - Add `CharacterizationResults.max_resulting_n_fevals_eff_per_config` and the column `max_resulting_n_fevals_eff` of `n_fevals_table`: each core solver config's largest `n_fevals_eff` on each candidate
 - Add `CharacterizationResults.solver_ids`, which gives the order of the core solver configs in `n_incorrect_solves_per_config` and `max_resulting_n_fevals_eff_per_config`
-- Add `BenchmarkSuite.load_detailed_results`, which loads every solve of the core solver configs on a built-in benchmark suite as `BenchmarkSuiteDetailedResults`, and `BenchmarkSuiteDetailedResults.build_results`, which gives them as a results table
+- Add `BenchmarkSuite.load_detailed_results`, which loads every solve of the core solver configs on a built-in benchmark suite as `BenchmarkSuiteDetailedResults`, and `BenchmarkSuiteDetailedResults.to_results`, which gives those solves as a results table
 - Add `FeatureSubBlock`, which names the groups of diversity features that share 1 divisor in the scaled matrix, and `DiversityFeatureFactory.sub_block_slices`, which gives each group's columns in that matrix
 
 ### Changed

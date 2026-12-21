@@ -3,14 +3,17 @@
 - `BenchmarkSuitesBuildDetailsDeclaration` declares `benchmark_suites_build_details`: the run's build details, as the
   files of `BenchmarkSuitesBuildDetails.to_files`;
 - `DETAILED_RESULTS_DECLARATION_PER_SERIES` holds, per built-in series of benchmark suites, the declaration of the
-  artifact `benchmark_suites_detailed_results_<series id>`: the `BenchmarkSuiteDetailedResults` of the series' largest
-  suite, with the series id's hyphens written as underscores, because an artifact's name holds none.
+  artifact `benchmark_suites_detailed_results_<series id>`, which holds the `BenchmarkSuiteDetailedResults` of the
+  series' largest suite. The artifact's name writes the series id's hyphens as underscores, because an artifact's name
+  holds no hyphens.
 
-The files of each artifact are downloaded from a data release, and the artifact's manifest ships in the package. The
-manifest of a detailed results artifact records the content hash of the build details artifact of the same run under
-its input artifact hashes, so that a reader can check that both artifacts come from 1 run.
+The files of each artifact are downloaded from a data release, and the artifact's manifest ships in the package.
 
-A consumer reads the artifacts through their loaders and the read methods of the values that those return, not by
+The manifest of a detailed results artifact records the content hash of the build details artifact of the same run
+under its input artifact hashes, so that `load_benchmark_suites_detailed_results` can check that both artifacts come
+from 1 run.
+
+A consumer reads the artifacts through their loaders and the read methods of the values that the loaders return, not by
 parsing the files: the layout of the files may change between sunnbear versions.
 """
 
@@ -68,8 +71,8 @@ def load_benchmark_suites_build_details() -> BenchmarkSuitesBuildDetails:
 def _declare_detailed_results_artifact(series_id: str) -> type[ArtifactDeclaration[BenchmarkSuiteDetailedResults]]:
     """Return the declaration of the detailed results artifact of the series with `series_id`."""
 
-    class DetailedResultsDeclaration(ArtifactDeclaration[BenchmarkSuiteDetailedResults]):
-        """The declaration of 1 series' `benchmark_suites_detailed_results_<series id>` artifact."""
+    class BenchmarkSuitesDetailedResultsDeclaration(ArtifactDeclaration[BenchmarkSuiteDetailedResults]):
+        """`BenchmarkSuitesDetailedResultsDeclaration` declares 1 series' detailed results artifact."""
 
         name = f"benchmark_suites_detailed_results_{series_id.replace('-', '_')}"
         source = ArtifactSource.DOWNLOAD
@@ -94,7 +97,7 @@ def _declare_detailed_results_artifact(series_id: str) -> type[ArtifactDeclarati
                     f"This sunnbear cannot read the detailed results of {series_id}: {error}"
                 ) from error
 
-    return DetailedResultsDeclaration
+    return BenchmarkSuitesDetailedResultsDeclaration
 
 
 DETAILED_RESULTS_DECLARATION_PER_SERIES: dict[str, type[ArtifactDeclaration[BenchmarkSuiteDetailedResults]]] = {
@@ -103,23 +106,31 @@ DETAILED_RESULTS_DECLARATION_PER_SERIES: dict[str, type[ArtifactDeclaration[Benc
 
 
 # ==================================================================================================
-#  check_detailed_results_match_build_details
+#  load_benchmark_suites_detailed_results
 # ==================================================================================================
-def check_detailed_results_match_build_details(series_id: str) -> None:
-    """Check that the shipped detailed results of the series with `series_id` come from the shipped build details' run.
+def load_benchmark_suites_detailed_results(series_id: str) -> BenchmarkSuiteDetailedResults:
+    """Return the shipped detailed results of the series with `series_id`, checked against the build details.
 
     The detailed results artifact records the content hash of the build details artifact of its run; a cache or a
-    checkout that mixes the artifacts of 2 runs fails here, before a reader combines their values.
+    checkout that mixes the artifacts of 2 runs fails here, before a reader combines their values. Loading the artifact
+    downloads its data files, unless the cache holds them.
 
     Raises:
-        ArtifactError: If the recorded content hash differs from that of the shipped build details, or a manifest
-            cannot be read.
+        ArtifactError: If the series has no detailed results artifact, its recorded content hash differs from that of
+            the shipped build details, a manifest cannot be read, or the artifact cannot be loaded.
     """
-    detailed_results_manifest = ArtifactStore.load_manifest(DETAILED_RESULTS_DECLARATION_PER_SERIES[series_id])
-    recorded_hash = detailed_results_manifest.input_artifact_hashes.get(BenchmarkSuitesBuildDetailsDeclaration.name)
-    shipped_hash = ArtifactStore.load_manifest(BenchmarkSuitesBuildDetailsDeclaration).content_hash
-    if recorded_hash != shipped_hash:
-        raise ArtifactError(
-            f"The detailed results {detailed_results_manifest.short_identity} come from the run of the build details "
-            f"with content hash {recorded_hash}, not from that of the shipped build details, {shipped_hash}."
-        )
+    if series_id not in DETAILED_RESULTS_DECLARATION_PER_SERIES:
+        raise ArtifactError(f"The series {series_id!r} has no shipped detailed results.")
+    else:
+        declaration_cls = DETAILED_RESULTS_DECLARATION_PER_SERIES[series_id]
+        detailed_results_manifest = ArtifactStore.load_manifest(declaration_cls)
+        recorded_hash = detailed_results_manifest.input_artifact_hashes.get(BenchmarkSuitesBuildDetailsDeclaration.name)
+        shipped_hash = ArtifactStore.load_manifest(BenchmarkSuitesBuildDetailsDeclaration).content_hash
+        if recorded_hash != shipped_hash:
+            raise ArtifactError(
+                f"The detailed results {detailed_results_manifest.short_identity} come from the run of the build "
+                f"details with content hash {recorded_hash}, not from that of the shipped build details, "
+                f"{shipped_hash}."
+            )
+        else:
+            return ArtifactStore.load(declaration_cls)

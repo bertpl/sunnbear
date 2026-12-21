@@ -11,8 +11,8 @@ from sunnbear._core.benchmark.suites.pipeline import (
     BenchmarkSuitesBuildDetailsDeclaration,
     DiversityFeatureFactory,
     PipelineStageId,
-    check_detailed_results_match_build_details,
     load_benchmark_suites_build_details,
+    load_benchmark_suites_detailed_results,
 )
 from tests.benchmark.suites.pipeline.example_states import (
     build_state_before,
@@ -71,28 +71,33 @@ def test_each_built_in_series_has_a_detailed_results_artifact_named_after_it():
 
 @pytest.mark.parametrize("is_of_the_same_run", [True, False], ids=["same run", "other run"])
 def test_the_detailed_results_must_come_from_the_run_of_the_build_details(is_of_the_same_run: bool):
-    """Detailed results that record the content hash of the saved build details pass the check, and load back; those
-    that record another hash are refused."""
+    """Detailed results that record the content hash of the saved build details load back; those that record another
+    hash are refused."""
     # --- arrange ----------------------
     problem_ids = example_problem_ids(3)
     build_details = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids).create_build_details()
     build_details_hash = ArtifactStore.save(BenchmarkSuitesBuildDetailsDeclaration, build_details).content_hash
     detailed_results = example_suite_detailed_results(problem_ids)
-    declaration_cls = DETAILED_RESULTS_DECLARATION_PER_SERIES["sb-a"]
     recorded_hash = build_details_hash if is_of_the_same_run else "0" * 64
     ArtifactStore.save(
-        declaration_cls,
+        DETAILED_RESULTS_DECLARATION_PER_SERIES["sb-a"],
         detailed_results,
         input_artifact_hashes={BenchmarkSuitesBuildDetailsDeclaration.name: recorded_hash},
     )
 
     # --- act / assert -----------------
     if is_of_the_same_run:
-        check_detailed_results_match_build_details("sb-a")
-        assert ArtifactStore.load(declaration_cls).solve_results.equals(detailed_results.solve_results)
+        assert load_benchmark_suites_detailed_results("sb-a").solve_results.equals(detailed_results.solve_results)
     else:
         with pytest.raises(ArtifactError, match="not from that of the shipped build details"):
-            check_detailed_results_match_build_details("sb-a")
+            load_benchmark_suites_detailed_results("sb-a")
+
+
+def test_a_series_without_detailed_results_is_refused():
+    """A series that is not built in has no detailed results artifact."""
+    # --- act / assert -----------------
+    with pytest.raises(ArtifactError, match="'other' has no shipped detailed results"):
+        load_benchmark_suites_detailed_results("other")
 
 
 def test_the_detailed_results_artifact_refuses_files_that_this_sunnbear_cannot_read():

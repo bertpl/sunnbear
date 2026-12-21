@@ -56,8 +56,9 @@ class BenchmarkSuite:
     def load_detailed_results(self) -> "BenchmarkSuiteDetailedResults":
         """Return every solve of the core solver configs on the suite's test problems, from the shipped artifacts.
 
-        The suite must be a built-in suite: its solves are those of the largest suite of its series, which the shipped
-        build details' run solved. The first call per series in a process may download its artifact, which takes
+        The suite must be a built-in suite, because the shipped artifacts hold only the solves that the run of the
+        shipped build details made on the largest suite of each series; this method returns those of the solves that
+        are on the suite's test problems. The first call per series in a process may download its artifact, which takes
         seconds.
 
         Raises:
@@ -65,10 +66,10 @@ class BenchmarkSuite:
             ArtifactError: If the series has no detailed results, they do not come from the run of the shipped build
                 details, or they cannot be loaded.
         """
-        # Imported here for the same reason as in `load_test_problems`.
-        from sunnbear._core.benchmark.suites.built_in_loaders import load_detailed_results
+        # The import sits here for the same reason as in `load_test_problems`.
+        from sunnbear._core.benchmark.suites.built_in_loaders import load_shipped_detailed_results
 
-        return load_detailed_results(self)
+        return load_shipped_detailed_results(self.series_id).filtered_to(self)
 
     # --------------------------------------------------------------------------
     #  Files

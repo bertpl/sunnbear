@@ -88,16 +88,16 @@ class BenchmarkSuiteDetailedResults:
         else:
             return type(self)(self.solve_results.filter(pl.col("problem_id").is_in(list(map(str, suite.problem_ids)))))
 
-    def build_results(self) -> pl.DataFrame:
-        """Return the solves as a results table: the columns of `RESULTS_SCHEMA` that it can hold, and the cost.
+    def to_results(self) -> pl.DataFrame:
+        """Return the solves as a results table: the restorable columns of `RESULTS_SCHEMA`, and ``solver_flop_cost``.
 
-        The table adds the columns that the detailed results do not store, as `run_benchmark` writes them:
+        The table adds the columns missing from the detailed results, as `run_benchmark` writes them:
 
         - ``solver_version``, of the installed solver config;
         - ``mc_size``, the number of solves per test problem and config;
-        - ``u``, ``v``, ``xtol``, ``c`` and ``max_fevals``, which `MCSolveSettings` maps from the shipped tuples and
-          each test problem's c-range in the shipped build details, at `DEFAULT_N_BISECTION_FEVALS`, the setting of
-          the pipeline's solves.
+        - ``u``, ``v``, ``xtol``, ``c`` and ``max_fevals``, which `MCSolveSettings` computes from the shipped tuples and
+          from each test problem's c-range in the shipped build details; it uses `DEFAULT_N_BISECTION_FEVALS` for them,
+          as the pipeline's solves did.
 
         ``x_found``, ``status`` and ``wall_time_ns`` are not stored, so the table lacks them. The rows keep their order.
 
@@ -105,7 +105,8 @@ class BenchmarkSuiteDetailedResults:
             ValueError: If a test problem has no c-range in the shipped build details.
             ArtifactError: If the shipped build details cannot be loaded.
         """
-        # Imported here, because a module-level import would be circular: `built_in_loaders` imports this package.
+        # The import sits here, because a module-level import would be circular: `built_in_loaders` imports this
+        # package.
         from sunnbear._core.benchmark.suites.built_in_loaders import load_test_problems
 
         mc_size = self.solve_results["mc_sample_idx"].n_unique()

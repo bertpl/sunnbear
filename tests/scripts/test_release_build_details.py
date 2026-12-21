@@ -54,7 +54,8 @@ def test_the_release_goes_on_with_build_details_that_fit(release, monkeypatch):
 
 
 def test_the_release_stops_on_detailed_results_of_another_run(release, monkeypatch, capsys):
-    """Detailed results whose recorded build details hash differs from the shipped build details stop the release."""
+    """Detailed results whose recorded build details hash differs from the content hash of the shipped build details
+    stop the release."""
     # --- arrange ----------------------
     build_details = SimpleNamespace(staleness_reasons=list)
     monkeypatch.setattr(ArtifactStore, "load", classmethod(lambda cls, declaration_cls: build_details))
@@ -62,7 +63,7 @@ def test_the_release_stops_on_detailed_results_of_another_run(release, monkeypat
     def raise_for_other_run(series_id: str) -> None:
         raise ArtifactError("not from that of the shipped build details")
 
-    monkeypatch.setattr(release, "check_detailed_results_match_build_details", raise_for_other_run)
+    monkeypatch.setattr(release, "load_benchmark_suites_detailed_results", raise_for_other_run)
 
     # --- act --------------------------
     with pytest.raises(SystemExit):

@@ -1,9 +1,11 @@
 """Run the benchmark suite pipeline over the shipped test problems, and save and publish its artifacts.
 
 The artifacts are `benchmark_suites_build_details` and, per series of benchmark suites, the detailed results of its
-largest suite, `benchmark_suites_detailed_results_<series id>`. The maintainer runs this script, through
-``make benchmark-suites-build-details``, when the release script reports that the shipped build details are stale, and
-then commits the artifacts' manifests. The script:
+largest suite, `benchmark_suites_detailed_results_<series id>`, with the series id's hyphens written as underscores.
+
+The maintainer runs this script, through ``make benchmark-suites-build-details``, when the release script reports that
+the shipped build details are stale or that a series' detailed results cannot be used, and then commits the artifacts'
+manifests. The script:
 
 - runs the pipeline over every registered formula, into the workspace directory given by ``--workspace``, at the
   `PipelineFidelity` given by ``--fidelity``. The default is ``low``, because the benchmark suites that the pipeline
@@ -19,8 +21,9 @@ then commits the artifacts' manifests. The script:
   benchmark suites;
 - saves the build details through `ArtifactStore`, which records in the artifact's manifest from which `mc_tuples`
   artifact and how they were built, including the fidelity and whether the selection was a draft;
-- saves each series' detailed results the same way, with the build details' content hash as their input artifact hash
-  and counted-float's version, whose flop weights give their `solver_flop_cost`;
+- saves each series' detailed results the same way; their manifest records the build details' content hash as an input
+  artifact hash, and counted-float's version among the package versions, because counted-float's flop weights give the
+  detailed results' `solver_flop_cost`;
 - publishes the artifacts' data releases, unless ``--no-publish`` is given for a trial run.
 
 Usage, with the workspace directory under ``script_outputs/``; the default number of worker processes is 1 per logical

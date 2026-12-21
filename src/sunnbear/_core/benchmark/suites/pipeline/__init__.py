@@ -13,8 +13,8 @@ information on the candidates that no stage before it dropped, and drops candida
 - `BenchmarkSuitesBuildDetailsDeclaration` declares the build details of a run over the shipped test problems as a
   data artifact, which `load_benchmark_suites_build_details` loads as `BenchmarkSuitesBuildDetails`;
 - `DETAILED_RESULTS_DECLARATION_PER_SERIES` declares, per series, the detailed results of its largest suite as a data
-  artifact, and `check_detailed_results_match_build_details` checks that they come from the shipped build details'
-  run;
+  artifact, and `load_benchmark_suites_detailed_results` loads them after checking that they come from the shipped
+  build details' run;
 - `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
   `PipelineFidelity` that sets how much work the stages do.
 
@@ -27,8 +27,8 @@ writes its outputs to the workspace directory given there, outside the package.
 from .artifact import (
     DETAILED_RESULTS_DECLARATION_PER_SERIES,
     BenchmarkSuitesBuildDetailsDeclaration,
-    check_detailed_results_match_build_details,
     load_benchmark_suites_build_details,
+    load_benchmark_suites_detailed_results,
 )
 from .core import (
     PipelineStage,
