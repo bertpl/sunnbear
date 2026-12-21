@@ -1,14 +1,23 @@
-"""This module holds `LeTablesIIToVIIProblem`, the test problems of Le (1985) that come with an interval;
-each solver's tests add the paper's evaluation counts for that solver.
+"""This module holds `LeFunctions1To12Problem`, the test problems that come with an interval in 2 papers of Le (1985),
+and `ToleranceFunction`, the formula of the tolerances in those papers. Each solver's tests add the evaluation counts of
+its own paper.
 
-The paper is Le, D. (1985), An efficient derivative-free method for solving nonlinear equations, ACM Transactions on
-Mathematical Software 11(3), 250-262. Its section 3 defines functions 1 to 12 with their intervals, and Tables II to
-VII give evaluation counts on them. A problem's name holds the function's number and its parameters, e.g. ``5[n=15]``.
+The 2 papers define the same functions 1 to 12 with the same intervals:
+
+- The SIAM paper: Le, D. (1985). Three new rapidly convergent algorithms for finding a zero of a function. SIAM
+  Journal on Scientific and Statistical Computing 6(1), 193-208. Its section 5 defines the functions, and its Tables
+  1 to 6 give the counts of LZ1, LZ2 and LZ3.
+- The TOMS paper: Le, D. (1985). An efficient derivative-free method for solving nonlinear equations. ACM
+  Transactions on Mathematical Software 11(3), 250-262. Its section 3 defines the functions, and its Tables II to VII
+  give the counts of LZ4.
+
+A problem's name holds the function's number and its parameters, e.g. ``5[n=15]``.
 """
 
 import functools
 import math
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from .problem import PaperProblem, PaperProblemEnum
 
@@ -99,10 +108,10 @@ def _function_problem_for_parameter_n(
 
 
 # ==================================================================================================
-#  The problems, in the order of the paper's functions
+#  The problems, in the order of the papers' functions
 # ==================================================================================================
-class LeTablesIIToVIIProblem(PaperProblemEnum):
-    """`LeTablesIIToVIIProblem` holds the problems of the paper's functions 1 to 12, grouped by the table that gives
+class LeFunctions1To12Problem(PaperProblemEnum):
+    """`LeFunctions1To12Problem` holds the problems of the papers' functions 1 to 12, grouped by the tables that give
     their evaluation counts.
 
     A member's name holds the function's number and its parameters, e.g. ``F5_N15``, with ``M`` for a minus
@@ -111,7 +120,7 @@ class LeTablesIIToVIIProblem(PaperProblemEnum):
     """
 
     # --------------------------------------------------------------------------
-    #  Table II
+    #  Table 1 of the SIAM paper, Table II of the TOMS paper
     # --------------------------------------------------------------------------
     F1_N1 = _function_1_problem(1)
     F1_N2 = _function_1_problem(2)
@@ -134,14 +143,14 @@ class LeTablesIIToVIIProblem(PaperProblemEnum):
     F1_N19 = _function_1_problem(19)
 
     # --------------------------------------------------------------------------
-    #  Table III
+    #  Table 2 of the SIAM paper, Table III of the TOMS paper
     # --------------------------------------------------------------------------
     F2_AM40_BM1 = _function_2_problem(a=-40, b=-1)
     F2_AM100_BM2 = _function_2_problem(a=-100, b=-2)
     F2_AM200_BM3 = _function_2_problem(a=-200, b=-3)
 
     # --------------------------------------------------------------------------
-    #  Table IV
+    #  Table 3 of the SIAM paper, Table IV of the TOMS paper
     # --------------------------------------------------------------------------
     F3_I1_A02_N4 = _function_3_problem(a_term=0.2, n=4, a=0.0, b=5.0)
     F3_I1_A02_N6 = _function_3_problem(a_term=0.2, n=6, a=0.0, b=5.0)
@@ -159,7 +168,7 @@ class LeTablesIIToVIIProblem(PaperProblemEnum):
     F3_I2_A1_N14 = _function_3_problem(a_term=1.0, n=14, a=-0.95, b=4.05)
 
     # --------------------------------------------------------------------------
-    #  Table V
+    #  Table 4 of the SIAM paper, Table V of the TOMS paper
     # --------------------------------------------------------------------------
     F4 = PaperProblem(name="4", f=lambda x: math.sin(x) - 0.5, a=0.0, b=1.5)
     F5_N1 = _function_problem_for_parameter_n(5, _function_5, n=1, a=0.0, b=1.0)
@@ -199,7 +208,7 @@ class LeTablesIIToVIIProblem(PaperProblemEnum):
     F10_N20 = _function_problem_for_parameter_n(10, _function_10, n=20, a=0.01, b=1.0)
 
     # --------------------------------------------------------------------------
-    #  Table VI
+    #  Table 5 of the SIAM paper, Table VI of the TOMS paper
     # --------------------------------------------------------------------------
     F11_N3 = _function_problem_for_parameter_n(11, _function_11, n=3, a=-1.0, b=10.0)
     F11_N5 = _function_problem_for_parameter_n(11, _function_11, n=5, a=-1.0, b=10.0)
@@ -209,6 +218,25 @@ class LeTablesIIToVIIProblem(PaperProblemEnum):
     F11_N25 = _function_problem_for_parameter_n(11, _function_11, n=25, a=-1.0, b=10.0)
 
     # --------------------------------------------------------------------------
-    #  Table VII
+    #  Table 6 of the SIAM paper, Table VII of the TOMS paper
     # --------------------------------------------------------------------------
     F12 = PaperProblem(name="12", f=_function_12, a=-1.0, b=4.0)
+
+
+# ==================================================================================================
+#  ToleranceFunction
+# ==================================================================================================
+@dataclass(frozen=True)
+class ToleranceFunction:
+    """`ToleranceFunction` is a tolerance function of the papers, ``delta(x) = eps_1*|x| + eps_2``."""
+
+    eps_1: float
+    eps_2: float
+
+    def __call__(self, x: float) -> float:
+        """Return ``delta(x)``."""
+        return self.eps_1 * abs(x) + self.eps_2
+
+    def __str__(self) -> str:
+        """Return the formula, which names the tolerance function in a test's id."""
+        return f"delta={self.eps_1:.3g}*|x|+{self.eps_2:.3g}"

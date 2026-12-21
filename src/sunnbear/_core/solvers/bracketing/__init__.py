@@ -23,6 +23,7 @@ from .ellithy import Ellithy, EllithyVariant
 from .ford import Ford, FordVariant
 from .illinois import Illinois
 from .itp import ITP, ITPVariant
+from .lz2 import LZ2
 from .lz4 import LZ4
 from .modab import ModAB, ModABSafeguarded
 from .pegasus import Pegasus
