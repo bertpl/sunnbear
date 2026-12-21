@@ -2,7 +2,7 @@
 
 Published results:
 
-- Zhang (2011), Table 1, the column "The new method": the intervals after the start and after each of the first 4
+- Zhang (2011), Table 1, the column "The new method": the intervals at the start and after each of the first 4
   iterations are reproduced to all printed digits, in ``test_paper.py``.
 
   - The paper's text starts the solve on ``[-4, 4]``, which reproduces none of the intervals; the table starts it on

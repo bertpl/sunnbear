@@ -72,8 +72,8 @@ def test_the_function_values_decide_the_interpolation_rule(f, expected_s, varian
 def test_the_variant_decides_the_step_where_the_interpolated_x_value_lies_outside_the_interval(
     is_root_in_lower_half, variant, distances_from_bound
 ):
-    """The function values -1, 0.99 and 1 place the interpolated x-value far outside ``[0, 1]``, and each variant then
-    takes the step of its option on the half that holds the root."""
+    """The function values -1, 0.99 and 1 place the interpolated x-value far outside ``[0, 1]``, and the x-values that
+    follow the midpoint show which option the variant applies."""
     # --- arrange ----------------------
     if is_root_in_lower_half:
         f = _piecewise_linear_function((0.0, -1.0), (0.5, 0.99), (1.0, 1.0))

@@ -14,8 +14,8 @@ class ZhangStage(Solver):
     - it evaluates the midpoint ``c``;
     - it evaluates an interpolated x-value ``s``:
 
-      - by inverse quadratic interpolation: ``s`` is the value at 0 of the quadratic that gives x as a function of
-        ``f``, through ``a``, ``b`` and ``c``;
+      - by inverse quadratic interpolation: a quadratic that gives x as a function of ``f`` is fitted at ``a``, ``b``
+        and ``c``, and ``s`` is its value at ``f = 0``;
       - by the secant rule where ``f(c)`` equals ``f(a)`` or ``f(b)``, because that quadratic then does not exist. The
         secant rule uses the half of the interval, ``[a, c]`` or ``[c, b]``, that holds the root;
     - ``c`` and ``s`` split the interval into 3 parts, and the iteration keeps a part that holds a root.
@@ -52,15 +52,16 @@ class ZhangStage(Solver):
 
     The paper leaves these details open, and `ZhangStage` fills them in as follows:
 
-    - **The option for an s outside the interval:** the paper recommends none of its 3 options, so each is a variant.
-    - **The formula for inverse quadratic interpolation:** `ZhangStage` computes the weight of each x-value as a
-      product of 2 quotients. The usual form divides products of function values, which can underflow to 0 where ``f``
-      is close to 0.
+    - **The option for an s outside the interval:** the paper's tests do not settle which of its 3 options is
+      best, although it favors the secant rule, so each option is a variant.
+    - **The formula for inverse quadratic interpolation:** ``s`` is a weighted sum of ``a``, ``b`` and ``c``, and
+      `ZhangStage` computes each weight as a product of 2 quotients. The usual form divides products of function
+      values, which can underflow to 0 where ``f`` is close to 0.
     - **The formula for the secant rule:** `ZhangStage` starts at the interval bound of the half that holds the root,
       ``a`` or ``b``, and steps toward ``c`` by a fraction of the distance between that bound and ``c``. Rounding and
       overflow then cannot place ``s`` outside the interval.
 
-    An iteration evaluates 2 x-values before it updates the interval, so `ZhangStage` writes its own loop, not
+    An iteration can evaluate 2 x-values before it updates the interval, so `ZhangStage` writes its own loop, not
     `BracketingSolver`'s.
 
     References:
@@ -86,11 +87,18 @@ class ZhangStage(Solver):
         self.variant = ZhangStageVariant(variant)
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
-        """Run the iterations of the paper's section 2.2 until the shared stopping criterion holds.
+        """Run the iterations of the paper's section 2.2, and return the root estimate.
 
-        Each iteration evaluates the midpoint ``c``, then the interpolated x-value ``s``, and keeps 1 of the 3 parts of
-        the interval. The variables keep the paper's names, so that the code can be compared with the paper step by
-        step; ``fa``, ``fb``, ``fc`` and ``fs`` are the values of ``f`` at ``a``, ``b``, ``c`` and ``s``.
+        The loop ends once the interval is at most ``2*xtol`` wide, or once ``f`` is 0 at an interval bound. Each
+        iteration:
+
+        - evaluates the midpoint ``c``;
+        - computes the interpolated x-value ``s``, or the variant's replacement if ``s`` lies outside the interval, and
+          evaluates it, unless the variant is ``"midpoint_only"`` and ``s`` lies outside the interval;
+        - keeps 1 of the 3 parts of the interval.
+
+        The variables keep the paper's names, so that the code can be compared with the paper step by step; ``fa``,
+        ``fb``, ``fc`` and ``fs`` are the values of ``f`` at ``a``, ``b``, ``c`` and ``s``.
         """
         interval = state.interval
         a, fa, b, fb = interval.a, interval.fa, interval.b, interval.fb
@@ -109,7 +117,7 @@ class ZhangStage(Solver):
             # --- interpolated x-value -----------
             has_second_evaluation = True
             if fa != fc and fb != fc:
-                s = self._inverse_quadratic_zero(a, fa, b, fb, c, fc)
+                s = self._zero_by_inverse_quadratic_interpolation(a, fa, b, fb, c, fc)
                 if not a < s < b:
                     if self.variant is ZhangStageVariant.MIDPOINT_ONLY:
                         # With s = c, the interval reduction below is a bisection.
@@ -147,7 +155,9 @@ class ZhangStage(Solver):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _inverse_quadratic_zero(a: float, fa: float, b: float, fb: float, c: float, fc: float) -> float:
+    def _zero_by_inverse_quadratic_interpolation(
+        a: float, fa: float, b: float, fb: float, c: float, fc: float
+    ) -> float:
         """Return the value at 0 of the quadratic through ``(fa, a)``, ``(fb, b)`` and ``(fc, c)``.
 
         The 3 function values must differ. The result can lie outside ``[a, b]``.

@@ -47,7 +47,7 @@ def test_an_exact_zero_ends_the_solve_after_the_iteration(root, expected_x_value
 def test_a_zero_at_the_interpolated_x_value_ends_the_solve_without_a_sign_change_next_to_it(
     f_at_midpoint, expected_x, sign
 ):
-    """Where the interpolated x-value lands on a zero in the half where ``f`` does not change sign, the solve returns
+    """Where the interpolated x-value is a zero in the half where ``f`` does not change sign, the solve returns
     that zero, and does not continue on the other half."""
     # --- arrange ----------------------
     values_at_first_x_values = {0.0: -1.0, 0.5: f_at_midpoint, 1.0: 1.0}

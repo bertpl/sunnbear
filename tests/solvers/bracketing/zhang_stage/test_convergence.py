@@ -1,5 +1,5 @@
-"""These tests assert that every variant of `ZhangStage` converges to a root of the example functions, within its
-largest possible evaluation count."""
+"""These tests assert that every variant of `ZhangStage` converges to a root of the example functions, and takes at most
+2 evaluations per halving of the interval, plus the 2 at the interval bounds."""
 
 import math
 

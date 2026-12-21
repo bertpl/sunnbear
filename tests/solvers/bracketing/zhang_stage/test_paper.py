@@ -6,6 +6,7 @@ import math
 import pytest
 
 from sunnbear.solvers import Bisection, ZhangStage, ZhangStageVariant
+from tests.solvers.solve_history import intervals_and_x_values
 
 # These are the intervals of Zhang's Table 1, at the start and after each of the first 4 iterations.
 _ZHANG_TABLE_1_INTERVALS = [
@@ -20,27 +21,19 @@ _ZHANG_TABLE_1_INTERVALS = [
 @pytest.mark.parametrize("variant", ZhangStageVariant)
 def test_the_intervals_of_zhang_s_table_1_are_reproduced(variant):
     """On ``cos(x) - x^3``, the first 5 intervals match Table 1 to its 6 decimals, for every variant, because no
-    interpolated x-value lies outside the interval.
-
-    ``f`` is positive below its only root in ``[0, 4]`` and negative above it, so the interval after each iteration lies
-    between the largest x-value with a positive ``f`` and the smallest one with a negative ``f``.
-    """
-    # --- arrange ----------------------
-    n_rows = len(_ZHANG_TABLE_1_INTERVALS)
-
+    interpolated x-value lies outside the interval."""
     # --- act --------------------------
     result = ZhangStage(variant=variant).solve(
         lambda x: math.cos(x) - x**3, 0.0, 4.0, xtol=0.5e-5, max_fevals=60, history_enabled=True
     )
 
     # --- assert -----------------------
-    intervals = []
-    for i_row in range(n_rows):
-        # Each iteration takes 2 evaluations, after the 2 at the interval bounds.
-        evaluations = result.history[: 2 * (i_row + 1)]
-        lower_bound = max(x for x, fx in evaluations if fx > 0.0)
-        upper_bound = min(x for x, fx in evaluations if fx < 0.0)
-        intervals.append((round(float(lower_bound), 6), round(float(upper_bound), 6)))
+    # Each iteration takes 2 evaluations, so every second interval is the one at the start of an iteration.
+    n_rows = len(_ZHANG_TABLE_1_INTERVALS)
+    intervals = [
+        (round(float(interval.a), 6), round(float(interval.b), 6))
+        for interval, _ in intervals_and_x_values(result.history)[: 2 * n_rows : 2]
+    ]
     assert intervals == _ZHANG_TABLE_1_INTERVALS
 
 
@@ -48,7 +41,8 @@ def test_the_intervals_of_zhang_s_table_1_are_reproduced(variant):
 @pytest.mark.parametrize(
     "f, a, b, root",
     [
-        # The fourth evaluation finds the root of a line, where the paper states "3 or 4 function evaluations".
+        # On a line, the fourth evaluation is at the root; the paper states that a line takes "3 or 4 function
+        # evaluations".
         pytest.param(lambda x: 1.0 - 0.75 * x, -10.0, 10.0, 4.0 / 3.0, id="section_3_6_line"),
         # Below x = 2/3, the function's inverse is a quadratic, which the interpolation reproduces.
         pytest.param(lambda x: math.sqrt(2.0 / 3.0 - x) - 0.1, 0.0, 0.66, 2.0 / 3.0 - 0.01, id="section_3_7_inverse"),
@@ -67,7 +61,8 @@ def test_the_first_interpolation_finds_the_root_where_the_inverse_of_f_is_at_mos
 @pytest.mark.parametrize("variant", ZhangStageVariant)
 def test_every_step_bisects_on_the_heaviside_function_of_section_3_11(variant):
     """On a function that takes only the values -0.5 and 0.5, `ZhangStage` evaluates the same x-values as `Bisection`,
-    because the secant rule then also gives a midpoint."""
+    because ``f(c)`` then equals ``f(a)`` or ``f(b)``, so the secant rule applies, and it gives the midpoint of the half
+    that holds the root."""
 
     # --- arrange ----------------------
     def heaviside(x: float) -> float:

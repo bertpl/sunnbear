@@ -283,9 +283,11 @@ SciPy's documentation attributes `brenth` to Algorithm M of Bus and Dekker (1975
 
 Zhang (2011) proposes a simpler alternative to Brent's method: each iteration evaluates the interval's midpoint, and then an x-value from inverse quadratic interpolation. Stage (2013) corrects errors in Zhang's description of the method, and `ZhangStage` follows the corrected version.
 
-The interpolated x-value can lie outside the interval. Stage gives 3 options for that case and recommends none of them, so each option is a config.
+The interpolated x-value can lie outside the interval. Stage gives 3 options for that case. Stage's tests do not settle which one is best, although Stage favors the secant option, so each option is a config.
 
 All 3 configs follow section IV, and are secondary: the published evidence for the method is limited to Zhang's 1 example and Stage's plots, and Stage finds that the method converges much like Ridders' method, which has a core config.
+
+The configs differ only in what an iteration does when the interpolated x-value lies outside the interval:
 - **`zhang_stage[variant='midpoint_only']` (secondary):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
 - **`zhang_stage[variant='bisection']` (secondary):** the iteration also evaluates the midpoint of the half that holds the root. Stage calls this option "Zhang Mid".
 - **`zhang_stage[variant='secant']` (secondary):** the iteration also takes a secant step on the half that holds the root. Stage calls this option "Zhang Sec".
