@@ -29,6 +29,7 @@ from sunnbear.solvers import (
     SolverConfigRegistry,
     SolverRole,
     SteffenBrent,
+    ZhangStage,
 )
 
 from .example_solvers import WeightedSplitSolver, define_configs_declaration
@@ -70,6 +71,9 @@ _BUILT_IN_CONFIG_ROWS = [
     ("steffen_brent", SteffenBrent, SolverRole.BUILTIN_SECONDARY),
     ("toms748[k=1]", TOMS748, SolverRole.BUILTIN_CORE),
     ("toms748[k=2]", TOMS748, SolverRole.BUILTIN_SECONDARY),
+    ("zhang_stage[variant='bisection']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
+    ("zhang_stage[variant='midpoint_only']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
+    ("zhang_stage[variant='secant']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
 ]
 
 
@@ -155,6 +159,9 @@ def test_configs_are_sorted_by_solver_id_and_solver_classes_are_unique():
         "toms748[k=2]",
         "weighted_split[weight=0.25]",
         "weighted_split[weight=0.75]",
+        "zhang_stage[variant='bisection']",
+        "zhang_stage[variant='midpoint_only']",
+        "zhang_stage[variant='secant']",
     ]
     assert solver_classes == (
         AndersonBjorck,
@@ -179,6 +186,7 @@ def test_configs_are_sorted_by_solver_id_and_solver_classes_are_unique():
         SteffenBrent,
         TOMS748,
         WeightedSplitSolver,
+        ZhangStage,
     )
 
 

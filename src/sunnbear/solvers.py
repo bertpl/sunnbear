@@ -31,6 +31,8 @@ from ._core.solvers.bracketing import (
     Ridders,
     RiddersVariant,
     SteffenBrent,
+    ZhangStage,
+    ZhangStageVariant,
 )
 from ._core.solvers.core import (
     BracketingSolver,
@@ -89,4 +91,6 @@ __all__ = [
     "SolverConfigsDeclaration",
     "SolverRole",
     "SteffenBrent",
+    "ZhangStage",
+    "ZhangStageVariant",
 ]

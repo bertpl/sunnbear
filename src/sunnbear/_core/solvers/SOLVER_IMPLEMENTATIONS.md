@@ -18,9 +18,9 @@ A **core principle of the scientific approach is reproducibility** of results.  
 
 Some domains have inherent challenges in this area (e.g., non-exact sciences or studies that involve exceptionally expensive equipment), but numerical algorithms and especially **root-finding algorithms seem well-suited**: digitally shareable, self-contained algorithms that can run on essentially any off-the-shelf computer.
 
-However, reproducing results can be challenging.  **Out of the 16 references** in section II...
-- **8** publish no code of the method, neither in the article nor as a separate download
-- **3** give evaluation or iteration counts for fewer than 10 runs of the method
+However, reproducing results can be challenging.  **Out of the 17 references** in section II...
+- **9** publish no code of the method, neither in the article nor as a separate download
+- **4** give evaluation or iteration counts for fewer than 10 runs of the method
 - **9** contain apparent typos in the algorithm description
 - **4** state that their experiments ran on a machine without IEEE 754 (64-bit) floating point
 - **4** publish results that reproduce only with a detail that the article leaves out
@@ -37,7 +37,7 @@ Due to the goals of section I.a and the challenges of section I.b, we...
 
 ## II. Solvers Overview
 
-The `sunnbear` package implements **21 solver algorithms**, several provided in different flavors and settings, totaling **32 solver configurations**.
+The `sunnbear` package implements **22 solver algorithms**, several provided in different flavors and settings, totaling **35 solver configurations**.
 
 | Algorithm | Type | Configs | core config? | Year | Reference |
 | --------- | ---- | ------- | ------------ | ---- | --------- |
@@ -56,6 +56,7 @@ The `sunnbear` package implements **21 solver algorithms**, several provided in 
 | `TOMS748` | bracketing | 2 | ✓ | 1995 | Alefeld, Potra and Shi (1995) |
 | `Chandrupatla` | bracketing | 1 | ✓ | 1997 | Chandrupatla (1997) |
 | `Ford` | bracketing | 3 | | 1997 | Ford (1997) |
+| `ZhangStage` | bracketing | 3 | | 2013 | Stage (2013) |
 | `ITP` | bracketing | 3 | ✓ | 2020 | Oliveira and Takahashi (2020) |
 | `SteffenBrent` | bracketing | 1 | | 2025 | Steffen et al. (2025) |
 | `CARF` | bracketing | 1 | | 2026 | Gao (2026) |
@@ -150,6 +151,7 @@ The table lists what each source states, and what the `sunnbear` solver implemen
 | `TOMS748` | width ≤ `2*tole`, or `f(c) = 0` at the new x-value `c`, with `tole = 2*\|u\|*macheps + tol` and `u` the bound with the smaller `\|f\|` | not stated | every new x-value kept `2*delta` inside the interval, with `delta = 0.7*tole` and `tol = xtol` |
 | `Chandrupatla` | half-width < `TOL`, or `f = 0`, with `TOL = 2*ε_R*\|x\| + 0.5*ε_A` | the bound with the smaller `\|f\|` | distance `TOL` from the interval bounds, with `ε_A = 2*xtol` and `ε_R = 0` |
 | `Ford` | `\|f\| < ε`, or width < `0.95*ε`, with `ε = τ + 2^-53*max(\|a\|, \|b\|, 1)` | not stated | – |
+| `ZhangStage` | width ≤ `1e-15`, or width ≤ `0.5e-15*\|a + b\|`, or `\|f\| <= 1e-15` at an interval bound | `a` or `b` | – |
 | `ITP` | width ≤ `2ε` | the midpoint | projection radius, which bounds how far each step may lie from the midpoint, with `ε = xtol` |
 | `SteffenBrent` | width ≤ `tol1`, or `\|f(b)\|` ≤ `tol2` | `b` | – |
 | `CARF` | `\|f\| < ε1`, or width < `ε2 + \|t\|*ε1` | not stated | – |
@@ -201,6 +203,9 @@ Only a secondary config may deviate from section IV.
 | | `ellithy[variant='tfms']` | secondary | Opt.TFMS: Opt.TF with a modified secant step | yes |
 | `Brent` | `brent[variant='inverse_quadratic']` | core | Brent's method, with inverse quadratic interpolation | yes |
 | | `brent[variant='hyperbolic']` | secondary | SciPy's `brenth`: hyperbolic interpolation in place of inverse quadratic interpolation | yes |
+| `ZhangStage` | `zhang_stage[variant='midpoint_only']` | secondary | an interpolated x-value outside the interval is not evaluated | yes |
+| | `zhang_stage[variant='bisection']` | secondary | an interpolated x-value outside the interval is replaced by a bisection step | yes |
+| | `zhang_stage[variant='secant']` | secondary | an interpolated x-value outside the interval is replaced by a secant step | yes |
 
 ### V.a. Ridders
 
@@ -274,6 +279,15 @@ SciPy's `brentq` implements Brent's method, and SciPy's `brenth` is `brentq` wit
 
 SciPy's documentation attributes `brenth` to Algorithm M of Bus and Dekker (1975), which `sunnbear` does not implement. Algorithm M chooses its steps by rules of its own, such as a bisection that it forces after 3 steps that do not halve the interval; `brenth` has none of these rules.
 
+### V.h. ZhangStage
+
+Zhang (2011) proposes a simpler alternative to Brent's method: each iteration evaluates the interval's midpoint, and then an x-value from inverse quadratic interpolation. Stage (2013) corrects errors in Zhang's description of the method, and `ZhangStage` follows the corrected version.
+
+The interpolated x-value can lie outside the interval. Stage gives 3 options for that case and recommends none of them, so each option is a config. All 3 configs follow section IV, and are secondary: the published evidence for the method is limited to Zhang's 1 example and Stage's plots, and Stage finds that the method converges much like Ridders' method, which has a core config.
+- **`zhang_stage[variant='midpoint_only']` (secondary):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
+- **`zhang_stage[variant='bisection']` (secondary):** the iteration also evaluates the midpoint of the half that holds the root. Stage calls this option "Zhang Mid".
+- **`zhang_stage[variant='secant']` (secondary):** the iteration also takes a secant step on the half that holds the root. Stage calls this option "Zhang Sec".
+
 ## VI. Code Organization & Validation
 
 ### VI.a. Solver Classes
@@ -312,5 +326,7 @@ The tests compare each solver with the published results and reference implement
 - **Le, D. (1985b)**. An efficient derivative-free method for solving nonlinear equations. ACM Transactions on Mathematical Software 11(3), 250–262. https://doi.org/10.1145/214408.214416
 - **Oliveira, I. F. D. and Takahashi, R. H. C. (2020)**. An enhancement of the bisection method average performance preserving minmax optimality. ACM Transactions on Mathematical Software 47(1), Article 5. https://doi.org/10.1145/3423597
 - **Ridders, C. J. F. (1979)**. A new algorithm for computing a single root of a real continuous function. IEEE Transactions on Circuits and Systems 26(11), 979–980. https://doi.org/10.1109/TCS.1979.1084580
+- **Stage, S. A. (2013)**. Comments on an improvement to the Brent's method. International Journal of Experimental Algorithms 4(1), 1–16. https://www.cscjournals.org/manuscript/Journals/IJEA/Volume4/Issue1/IJEA-33.pdf
 - **Steffen, V., Della Pasqua, C. C., de Oliveira, M. S. and da Silva, E. A. (2025)**. Halving interval guaranteed for Dekker and Brent root finding methods. Examples and Counterexamples 7, 100173. https://doi.org/10.1016/j.exco.2024.100173
 - **Tomov, L. and Ganchovski, N. (2026)**. Global convergence and reliable stopping in a safeguarded modified Anderson–Björck method. arXiv preprint 2610.14193. https://doi.org/10.48550/arXiv.2610.14193
+- **Zhang, Z. (2011)**. An improvement to the Brent's method. International Journal of Experimental Algorithms 2(1), 21–26. https://www.cscjournals.org/library/manuscriptinfo.php?mc=IJEA-7

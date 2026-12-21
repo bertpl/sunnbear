@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add Le's algorithm LZ2 (1985), `sunnbear.solvers.LZ2`
 - Add Le's algorithm LZ1 (1985), `sunnbear.solvers.LZ1`
 - Add Le's algorithm LZ3 (1985), `sunnbear.solvers.LZ3`
+- Add Zhang's method as corrected by Stage (2013), `sunnbear.solvers.ZhangStage`
 
 ### Changed
 
