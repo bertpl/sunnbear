@@ -53,9 +53,10 @@ class DiversityFeatureFactory:
       sub-blocks of a block add equal parts to it.
 
     Within a sub-block, the features keep their natural units: they all have the same unit, either a log ratio of
-    evaluation counts or a property score, so a difference of 1 means the same in each of them. The exception is a
-    sub-block whose `FeatureSubBlock.has_equal_feature_weights` is true: each of its features is scaled on its own, so
-    that each holds an equal share of the sub-block.
+    evaluation counts or a property score, so a difference of 1 means the same in each of them.
+
+    The exception is a sub-block whose `FeatureSubBlock.has_equal_feature_weights` is true: each of its features is
+    scaled on its own, so that each adds an equal part to the sub-block's mean pairwise L1 distance.
 
     The factory holds no state, so a worker task can carry it.
     """
@@ -145,7 +146,7 @@ class DiversityFeatureFactory:
     #  Over a set of candidates
     # --------------------------------------------------------------------------
     def fit_sub_block_scales(self, raw_feature_matrix: FeatureMatrix) -> "FeatureSubBlockScales | None":
-        """Return the feature and sub-block scales over `raw_feature_matrix`'s candidates; ``None`` if fewer than 2.
+        """Return the feature and sub-block scales over `raw_feature_matrix`; ``None`` if it has under 2 candidates.
 
         The scales are fitted in 2 steps, in the order in which `build_scaled_matrix` divides by them:
 
@@ -154,8 +155,8 @@ class DiversityFeatureFactory:
         - a sub-block's scale is its mean pairwise L1 distance, computed on the sub-block's columns of the scaled matrix
           after they are divided by their features' scales, and before they are divided by the sub-block's divisor.
 
-        A feature or sub-block whose values are the same for all the candidates gets a scale of 0, which
-        `build_scaled_matrix` cannot divide by.
+        A sub-block, or a feature of a sub-block with `has_equal_feature_weights`, whose values are the same for all the
+        candidates gets a scale of 0, which `build_scaled_matrix` cannot divide by.
         """
         if len(raw_feature_matrix.problem_ids) < 2:
             return None
@@ -209,7 +210,7 @@ class DiversityFeatureFactory:
     # --------------------------------------------------------------------------
     @property
     def _feature_names_per_sub_block(self) -> Mapping[FeatureSubBlock, tuple[str, ...]]:
-        """Return the raw features that each sub-block's columns of the scaled matrix come from, in column order.
+        """Return the names of the raw features of each sub-block's columns of the scaled matrix, in column order.
 
         The sub-blocks are in the order of the enum's members. The EDI's column comes from the gpq at `EDI_GPQ_LEVEL`,
         which equals the EDI.
@@ -273,13 +274,12 @@ class FeatureSubBlockScales:
     `DiversityFeatureFactory.fit_sub_block_scales` computes both.
 
     Attributes:
-        scale_per_feature: Each feature's scale, keyed by the name of the raw feature that its column of the scaled
-            matrix comes from: the feature's mean pairwise L1 distance if its sub-block has
-            `FeatureSubBlock.has_equal_feature_weights`, and 1.0 otherwise, which means that the feature is not scaled
-            on its own, not that its spread is 1.
+        scale_per_feature: Each feature's scale, keyed by the name of its column's raw feature in the scaled matrix,
+            as `DiversityFeatureFactory.fit_sub_block_scales` computes it. A scale of 1.0 means that the feature is not
+            scaled on its own, not that its spread is 1.
         scale_per_sub_block: Each sub-block's mean pairwise L1 distance, computed after its columns are divided by
-            `scale_per_feature`. For a sub-block whose features are scaled on their own, it therefore equals the
-            number of its features, up to rounding, and is not the spread of its values.
+            `scale_per_feature`. For a sub-block whose features are scaled on their own, this scale therefore equals
+            the number of its features, up to rounding, and is not the spread of its values.
     """
 
     scale_per_feature: Mapping[str, float]

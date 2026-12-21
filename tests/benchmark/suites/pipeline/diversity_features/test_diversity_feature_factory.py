@@ -5,10 +5,9 @@
 - computes a candidate's raw features in natural units;
 - takes the EDI's sub-block from the gpq at the EDI's level;
 - fits 1 scale per feature: its mean pairwise L1 distance for the geomean ratios, and 1.0 for every other feature;
-- fits 1 scale per sub-block: on the log of the EDI, on the logs of the geomeans' ratios to the EDI divided by their
-  features' scales, on the logs of the gpqs' ratios to the EDI, and on the raw properties;
+- fits 1 scale per sub-block, each on the sub-block's columns after the feature scales;
 - builds the matrix with each column divided by its feature's scale, then each sub-block by its scale times the number
-  of sub-blocks of its block, and refuses feature scales of other features.
+  of sub-blocks of its block, and refuses feature scales whose features differ from the matrix's.
 """
 
 from dataclasses import replace
@@ -213,9 +212,14 @@ def test_each_geomean_ratio_is_scaled_by_its_spread_and_every_other_feature_by_1
 
 @pytest.mark.usefixtures("patched_solver_ids")
 def test_each_sub_blocks_scale_is_its_mean_pairwise_l1_distance_after_its_feature_scales():
-    """The solver sub-blocks' scales are computed on the log of the EDI, the logs of the geomeans' ratios to the EDI
-    divided by their features' scales, and the logs of the gpqs' ratios to the EDI; the snuffled sub-blocks' on the raw
-    properties. The geomean ratios' scale therefore equals their number of features."""
+    """The sub-blocks' scales are their mean pairwise L1 distances, computed on:
+
+    - the log of the EDI;
+    - the logs of the geomeans' ratios to the EDI, divided by their features' scales;
+    - the logs of the gpqs' ratios to the EDI;
+    - the raw properties, for the snuffled sub-blocks.
+
+    The geomean ratios' scale therefore equals their number of features."""
     # --- arrange ----------------------
     raw_feature_matrix = _raw_feature_matrix(5)
     raw_values = raw_feature_matrix.values
