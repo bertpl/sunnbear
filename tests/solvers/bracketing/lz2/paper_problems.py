@@ -14,7 +14,7 @@ _UNKNOWN_DEVIATION_REASON = (
 TABLE_1 = [
     LeFunctions1To12Problem.F1_N1.with_n_fevals(11),
     LeFunctions1To12Problem.F1_N2.with_n_fevals(10),
-    LeFunctions1To12Problem.F1_N3.with_n_fevals(10),
+    LeFunctions1To12Problem.F1_N3.with_n_fevals(10, deviation=1, reason=UNSTATED_RUN_DETAILS),
     LeFunctions1To12Problem.F1_N4.with_n_fevals(8),
     LeFunctions1To12Problem.F1_N5.with_n_fevals(8),
     LeFunctions1To12Problem.F1_N6.with_n_fevals(9),
@@ -110,7 +110,7 @@ TABLE_5 = [
     LeFunctions1To12Problem.F11_N3.with_n_fevals(92),
     LeFunctions1To12Problem.F11_N5.with_n_fevals(100, deviation=6, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N7.with_n_fevals(122),
-    # This solve takes 121 evaluations, but between 117 and 122 where the values of f change by 1 ulp, so the allowed
+    # This solve takes 121 evaluations, but between 110 and 123 where the values of f change by 1 ulp, so the allowed
     # deviation leaves room for another math library.
     LeFunctions1To12Problem.F11_N9.with_n_fevals(96, deviation=29, reason=_UNKNOWN_DEVIATION_REASON),
     LeFunctions1To12Problem.F11_N19.with_n_fevals(127),

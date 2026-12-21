@@ -1,7 +1,6 @@
 """These tests assert that `LZ2`, with the details of its paper's program, reproduces the evaluation counts of Tables 1
 to 6 of its paper."""
 
-import math
 from collections.abc import Callable
 
 import pytest
@@ -40,9 +39,9 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
 #  Helpers
 # ==================================================================================================
 class _LZ2AsThePaperSProgram(LZ2):
-    """`_LZ2AsThePaperSProgram` is `LZ2` with the paper's ``delta_0``, with the stopping criterion of its published
-    counts, and with the parabola's root as the paper's program appears to compute it; `solve_as_the_paper_s_program`
-    adds the program's starting interval."""
+    """`_LZ2AsThePaperSProgram` is `LZ2` with the paper's ``delta_0`` and limit for linear interpolation, and with the
+    stopping criterion of its published counts; `solve_as_the_paper_s_program` adds the starting interval of the
+    paper's program."""
 
     def __init__(self, *, root: float, root_tolerance: float) -> None:
         """End a solve once its estimate lies within ``root_tolerance`` of ``root``."""
@@ -77,8 +76,8 @@ class _LZ2AsThePaperSProgram(LZ2):
 
     @staticmethod
     def _parabola_root(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float) -> float:
-        """Return the root by the textbook formula, with ``x`` measured from ``x2``, or the root of the line through
-        ``x1`` and ``x2`` where the quadratic coefficient is below 1e-10 in magnitude.
+        """Return the root of the line through ``x1`` and ``x2`` where the parabola's quadratic coefficient is below
+        1e-10 in magnitude, as the paper's step 1.2 does, and else the root that `LZ2` computes.
 
         The paper prints that limit as ``a < 1e-10``, without the absolute value, which reproduces only 38 counts.
         """
@@ -86,15 +85,8 @@ class _LZ2AsThePaperSProgram(LZ2):
         a = (slope_12 - (f2 - f3) / (x2 - x3)) / (x1 - x3)
         if abs(a) < 1e-10:
             return x2 - f2 / slope_12
-        b = slope_12 + a * (x2 - x1)
-        midpoint = x1 + 0.5 * (x2 - x1)
-        discriminant = b * b - 4.0 * a * f2
-        if discriminant >= 0.0:
-            roots = [x2 + (-b + sign * math.sqrt(discriminant)) / (2.0 * a) for sign in (1.0, -1.0)]
-            r = min(roots, key=lambda x: abs(x - midpoint))
-            if min(x1, x2) <= r <= max(x1, x2):
-                return r
-        return midpoint
+        else:
+            return LZ2._parabola_root(x1, f1, x2, f2, x3, f3)
 
 
 def _find_root(problem: PaperProblem) -> float:

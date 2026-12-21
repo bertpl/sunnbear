@@ -153,7 +153,7 @@ class LZ2(Solver):
         The parabola is written as ``a*t^2 + b*t + c``, where ``t`` runs from 0 at ``x2`` to 1 at ``x1``. The function
         values are divided by the largest ``|f|`` first, so that no product of 2 of them overflows.
 
-        The test suite overrides this method with the form that the paper's own program appears to use.
+        The test suite overrides this method to add the paper's limit for linear interpolation.
         """
         largest = max(abs(f1), abs(f2), abs(f3))
         f1 = f1 / largest
