@@ -63,8 +63,9 @@ class SolverPresentation:
                   publication that introduces the solver's method;
                 - the config presentations do not present each registered config of the solver exactly once, or
                   present a config that is not registered;
-                - a config presentation sets ``core_short_name`` or ``core_group`` where its config is not a core
-                  config, or leaves 1 of them out where it is, or leaves ``core_short_name`` empty;
+                - the presentation of a core config leaves out ``core_short_name`` or ``core_group``, or has an empty
+                  ``core_short_name``;
+                - the presentation of any other config sets ``core_short_name`` or ``core_group``;
                 - the solver already has a presentation, or another solver's core config has the same
                   ``core_short_name``.
         """

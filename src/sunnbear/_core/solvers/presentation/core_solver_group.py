@@ -9,14 +9,16 @@ from enum import Enum
 class CoreSolverGroup(Enum):
     """`CoreSolverGroup` groups the core solver configs by the idea behind their method, for a consumer that shows them.
 
-    The core configs are the configs whose role is used to characterize the test problems. Each one names its group in
-    its `SolverConfigPresentation`, as in ``core_group=CoreSolverGroup.BRENT``.
+    The core configs are the configs whose role is used to characterize the test problems.
 
     A config's group follows from what the article of its method presents as the method's main idea, never from how
     many evaluations the config takes.
 
-    The members stand in the order in which a reader sees the groups: the group of the most widely used method first,
-    then the other groups by the year of their earliest method, and `OTHER` last.
+    The members stand in the groups' display order:
+
+    - the group of the most widely used method first;
+    - then the other groups, by the year of their earliest method;
+    - `OTHER` last.
 
     Attributes:
         readable_name: The group's name for a reader, as plain text.
@@ -25,22 +27,22 @@ class CoreSolverGroup(Enum):
 
     BRENT = (
         "Brent & simplifications",
-        "Brent's method, which combines inverse quadratic interpolation with bisection, and simpler methods that "
+        "Brent's method combines inverse quadratic interpolation with bisection, and the simpler methods of this group "
         "combine the same 2 steps.",
     )
     MODIFIED_REGULA_FALSI = (
         "Modified regula falsi",
-        "Regula falsi methods that scale down the function value at an interval bound that stays in place, so that "
-        "both bounds move toward the root.",
+        "These regula falsi methods scale down the function value at an interval bound that has not moved, so that a "
+        "later step moves that bound closer to the root as well.",
     )
     BOUNDED_CONVERGENCE = (
         "Bounded convergence",
-        "Methods designed to converge fast while they guarantee a limit on the number of function evaluations, "
-        "relative to the number that bisection needs.",
+        "These methods are designed to converge fast while they guarantee a limit on the number of function "
+        "evaluations, relative to the number that bisection needs.",
     )
     OTHER = (
         "Other",
-        "Methods whose main idea fits none of the other groups.",
+        "The main idea of each of these methods fits none of the other groups.",
     )
 
     def __init__(self, readable_name: str, description: str) -> None:

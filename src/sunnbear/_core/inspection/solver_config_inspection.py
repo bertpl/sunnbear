@@ -118,6 +118,7 @@ class SolverConfigInspection:
 
         The groups stand in the order of `CoreSolverGroup`. The configs of a group stand in the order of the year in
         which their method was introduced, and those of the same year in the order of `SolverConfigRegistry.configs`.
+        A config whose method has no known year of introduction comes after the others of its group.
         """
         inspections = [
             cls(config) for config in SolverConfigRegistry.configs() if config.role.is_used_for_problem_characterization

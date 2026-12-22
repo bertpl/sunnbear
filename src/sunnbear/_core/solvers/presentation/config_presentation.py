@@ -31,8 +31,8 @@ class SolverConfigPresentation:
             sets it, and no other config does; the name is unique among the core configs. The name can leave out the
             part of `readable_name` that tells the config apart from the solver's other configs, as "TOMS 748" leaves
             out the "(k=1)" of "TOMS 748 (k=1)".
-        core_group: The group in which a consumer shows the config among the core configs (`CoreSolverGroup`). Every
-            core config sets it, and no other config does.
+        core_group: The group in which a consumer shows the config among the core configs, such as
+            `CoreSolverGroup.BRENT`. Every core config sets it, and no other config does.
         citations: The config's own citations, which replace its solver's, or None (default) for a config whose
             citations are its solver's.
     """
@@ -54,7 +54,8 @@ class SolverConfigPresentation:
     def validate_core_declarations(self, config: SolverConfig) -> None:
         """Raise ValueError unless ``core_short_name`` and ``core_group`` are set for a core config, and for no other.
 
-        An empty ``core_short_name`` counts as not set.
+        An empty ``core_short_name`` raises for every config: a core config needs a name, and any other config leaves
+        it None.
         """
         is_core = config.role.is_used_for_problem_characterization
         if is_core and not (self.core_short_name or "").strip():

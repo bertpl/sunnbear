@@ -20,8 +20,10 @@ A solver's presentation declares its names and the publications that it cites:
 - `SolverPresentation` is the base class of a solver's presentation: a subclass names its solver, as in
   ``class TOMS748Presentation(SolverPresentation, solver=TOMS748)``, and declares the solver's readable name, its
   citations and 1 `SolverConfigPresentation` per config;
-- `SolverConfigPresentation` declares a config's readable name and summary, its core short name and `CoreSolverGroup`
-  if it is a core config, and the config's own citations where they replace its solver's;
+- `SolverConfigPresentation` declares a config's readable name and summary, and the config's own citations where they
+  replace its solver's. For a core config, 1 of the configs whose role is used to characterize the test problems, it
+  also declares the core short name and the `CoreSolverGroup`;
+- `CoreSolverGroup` holds the groups of the core configs, which group them by the idea behind their method;
 - `SolverCitation` names 1 publication that a solver cites, by its citation key, with the publication's
   `PublicationRole`s.
 
