@@ -19,7 +19,8 @@ class ZhangStagePresentation(SolverPresentation, solver=ZhangStage):
     readable_name = "Zhang-Stage"
     citations = (
         SolverCitation("Stage13", {PublicationRole.INTRODUCES}),
-        SolverCitation("Zhang11", {PublicationRole.DESCRIBES}),
+        SolverCitation("Brent71", {PublicationRole.PRECEDES}),
+        SolverCitation("Zhang11", {PublicationRole.PRECEDES}),
     )
     config_presentations = (
         SolverConfigPresentation(

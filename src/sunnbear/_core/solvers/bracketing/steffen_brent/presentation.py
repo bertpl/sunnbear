@@ -18,7 +18,7 @@ class SteffenBrentPresentation(SolverPresentation, solver=SteffenBrent):
     readable_name = "Steffen-Brent"
     citations = (
         SolverCitation("Steffen25", {PublicationRole.INTRODUCES}),
-        SolverCitation("Brent71", {PublicationRole.DESCRIBES}),
+        SolverCitation("Brent71", {PublicationRole.PRECEDES}),
     )
     config_presentations = (
         SolverConfigPresentation(

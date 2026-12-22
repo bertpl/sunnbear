@@ -19,7 +19,7 @@ class ModABPresentation(SolverPresentation, solver=ModAB):
     readable_name = "modAB"
     citations = (
         SolverCitation("Ganchovski26a", {PublicationRole.INTRODUCES}),
-        SolverCitation("Ganchovski23", {PublicationRole.DESCRIBES}),
+        SolverCitation("Ganchovski23", {PublicationRole.PRECEDES}),
     )
     config_presentations = (
         SolverConfigPresentation(
@@ -38,7 +38,7 @@ class ModABSafeguardedPresentation(SolverPresentation, solver=ModABSafeguarded):
     readable_name = "modAB, safeguarded"
     citations = (
         SolverCitation("Tomov26", {PublicationRole.INTRODUCES}),
-        SolverCitation("Ganchovski26a", {PublicationRole.DESCRIBES}),
+        SolverCitation("Ganchovski26a", {PublicationRole.PRECEDES}),
         SolverCitation("Ganchovski26b", {PublicationRole.DESCRIBES}),
     )
     config_presentations = (

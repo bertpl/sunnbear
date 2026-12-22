@@ -3,6 +3,7 @@ resolved from its citation key."""
 
 import pytest
 
+from sunnbear.inspect.presentation import PublicationRole
 from sunnbear.inspect.solvers import SolverConfigInspection
 from sunnbear.solvers import SolverConfig, SolverConfigRegistry, SolverRole
 from tests.solvers.example_solvers import WeightedSplitSolver
@@ -51,6 +52,29 @@ def test_a_config_of_a_method_that_no_publication_introduces_has_no_introducing_
     # --- assert -----------------------
     assert inspection.cited_publications
     assert inspection.introducing_publication is None
+
+
+def test_a_publication_of_an_earlier_method_is_not_later_than_the_introducing_one():
+    """Each publication that a shipped config cites with the role `PublicationRole.PRECEDES` appeared in the same year
+    as the publication that introduces the config's method, or in an earlier year."""
+    # --- arrange ----------------------
+    configs = [config for config in SolverConfigRegistry.configs() if config.role.is_builtin_only]
+
+    # --- act --------------------------
+    years_per_citation = {}
+    for inspection in map(SolverConfigInspection, configs):
+        for cited in inspection.cited_publications:
+            if PublicationRole.PRECEDES in cited.roles:
+                key = (inspection.config.solver_id, cited.publication.citation_key)
+                years_per_citation[key] = (cited.publication.year, inspection.introducing_publication.year)
+
+    # --- assert -----------------------
+    assert years_per_citation
+    assert [
+        key
+        for key, (preceding_year, introducing_year) in years_per_citation.items()
+        if preceding_year > introducing_year
+    ] == []
 
 
 def test_a_config_whose_solver_has_no_presentation_cannot_be_inspected():
