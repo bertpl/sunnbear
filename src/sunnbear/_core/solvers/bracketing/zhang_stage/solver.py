@@ -72,6 +72,8 @@ class ZhangStage(Solver):
         - Zhang, Z. (2011). An improvement to the Brent's method. International Journal of Experimental Algorithms
           2(1), 21-26. The paper proposes the method; the test suite compares `ZhangStage` with its Table 1.
           https://www.cscjournals.org/library/manuscriptinfo.php?mc=IJEA-7
+        - Brent, R. P. (1971). An algorithm with guaranteed convergence for finding a zero of a function. The
+          Computer Journal 14(4), 422-425. Zhang modifies Brent's method. https://doi.org/10.1093/comjnl/14.4.422
     """
 
     name = "zhang_stage"

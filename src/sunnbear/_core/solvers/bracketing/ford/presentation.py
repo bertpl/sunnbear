@@ -19,7 +19,7 @@ class FordPresentation(SolverPresentation, solver=Ford):
     readable_name = "Ford"
     citations = (
         SolverCitation("Ford97", {PublicationRole.INTRODUCES}),
-        SolverCitation("Anderson73", {PublicationRole.DESCRIBES}),
+        SolverCitation("Anderson73", {PublicationRole.PRECEDES}),
     )
     config_presentations = (
         SolverConfigPresentation(

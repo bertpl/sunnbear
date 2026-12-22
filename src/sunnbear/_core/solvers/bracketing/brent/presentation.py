@@ -45,8 +45,8 @@ class BrentPresentation(SolverPresentation, solver=Brent):
             ),
             citations=(
                 SolverCitation("Harris02", {PublicationRole.INTRODUCES}),
-                SolverCitation("Brent71", {PublicationRole.DESCRIBES}),
-                SolverCitation("Bus75", {PublicationRole.DESCRIBES}),
+                SolverCitation("Brent71", {PublicationRole.PRECEDES}),
+                SolverCitation("Bus75", {PublicationRole.PRECEDES}),
                 SolverCitation("Harris26", {PublicationRole.DESCRIBES}),
             ),
         ),

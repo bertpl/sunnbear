@@ -18,7 +18,7 @@ class CARFPresentation(SolverPresentation, solver=CARF):
     readable_name = "CARF"
     citations = (
         SolverCitation("Gao26", {PublicationRole.INTRODUCES}),
-        SolverCitation("Brent71", {PublicationRole.DESCRIBES}),
+        SolverCitation("Brent71", {PublicationRole.PRECEDES}),
     )
     config_presentations = (
         SolverConfigPresentation(
