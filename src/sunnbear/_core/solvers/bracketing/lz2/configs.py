@@ -6,7 +6,11 @@ from .solver import LZ2
 
 
 class LZ2ConfigsDeclaration(SolverConfigsDeclaration):
-    """`LZ2ConfigsDeclaration` declares `LZ2`'s only config, named ``lz2``."""
+    """`LZ2ConfigsDeclaration` declares `LZ2`'s only config, named ``lz2``.
+
+    It is a secondary config. It is not core because the config of `LZ4` already represents Le's algorithms among the
+    core configs.
+    """
 
     configs = (
         SolverConfig(

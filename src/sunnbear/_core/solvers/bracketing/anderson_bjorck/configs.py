@@ -8,9 +8,10 @@ from .solver import AndersonBjorck
 class AndersonBjorckConfigsDeclaration(SolverConfigsDeclaration):
     """`AndersonBjorckConfigsDeclaration` declares `AndersonBjorck`'s only config, named ``anderson_bjorck``.
 
-    It is a core config, beside that of `Illinois`, which belongs to the same modified regula falsi family. `Illinois`
-    halves a kept function value, while `AndersonBjorck` scales it by the progress of the last step, so their evaluation
-    counts differ strongly on difficult test problems.
+    It is a core config, although the config of `Illinois`, another modified regula falsi method, is core too. Both
+    methods scale down the function value of an interval bound that they keep twice in a row. `Illinois` always halves
+    that value, while the factor of `AndersonBjorck` depends on how much the last step reduced ``|f|``, so their
+    evaluation counts differ strongly on difficult test problems.
     """
 
     configs = (

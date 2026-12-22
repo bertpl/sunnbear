@@ -285,7 +285,9 @@ Zhang (2011) proposes a simpler alternative to Brent's method: each iteration ev
 
 The interpolated x-value can lie outside the interval. Stage gives 3 options for that case. Stage's tests do not settle which one is best, although Stage favors the secant option, so each option is a config.
 
-All 3 configs follow section IV, and their evaluation counts are nearly the same, so only `zhang_stage[variant='midpoint_only']`, the option with the simplest rule, is core. Stage finds that the method converges much like Ridders' method, but on the test problems of `sunnbear`, its evaluation counts differ from those of every other core config.
+All 3 configs follow section IV. Their evaluation counts are nearly the same, so only 1 of them is core: `zhang_stage[variant='midpoint_only']`, which has the simplest rule, because it evaluates no replacement for an interpolated x-value outside the interval.
+
+Stage finds that the method converges much like Ridders' method, which has a core config too. `ZhangStage` still has a core config, because on the test problems of `sunnbear`, the evaluation counts of `zhang_stage[variant='midpoint_only']` differ from those of every other core config.
 
 The configs differ only in what an iteration does when the interpolated x-value lies outside the interval:
 - **`zhang_stage[variant='midpoint_only']` (core):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
