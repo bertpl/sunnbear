@@ -32,8 +32,8 @@ class CoreSolverGroup(Enum):
     )
     MODIFIED_REGULA_FALSI = (
         "Modified regula falsi",
-        "These regula falsi methods scale down the function value at an interval bound that has not moved, so that a "
-        "later step moves that bound closer to the root as well.",
+        "Regula falsi can keep the same interval bound for many steps, and these methods scale down the function value "
+        "at that bound, so that a later step moves that bound too.",
     )
     BOUNDED_CONVERGENCE = (
         "Bounded convergence",

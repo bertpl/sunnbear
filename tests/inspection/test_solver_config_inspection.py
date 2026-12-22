@@ -10,8 +10,8 @@ from tests.solvers.example_solvers import WeightedSplitSolver, define_configs_de
 
 
 def test_the_inspection_of_a_core_config_gives_its_texts_and_publications():
-    """The inspection of ``toms748[k=1]`` gives its names, its summary, and Alefeld et al. (1995), which introduces
-    the method."""
+    """The inspection of ``toms748[k=1]`` gives its names, its core group, its summary, and Alefeld et al. (1995),
+    which introduces the method."""
     # --- act --------------------------
     inspection = SolverConfigInspection(SolverConfigRegistry.config_from_id("toms748[k=1]"))
 
@@ -30,7 +30,8 @@ def test_the_inspection_of_a_core_config_gives_its_texts_and_publications():
 
 def test_the_inspection_of_a_config_with_its_own_citations_gives_those():
     """The inspection of Brent's hyperbolic config gives its own publications, of which SciPy's brenth.c introduces
-    the method, and not those of Brent's other config."""
+    the method, and not those of Brent's other config; it gives no core short name and no core group, because the
+    config is not a core config."""
     # --- act --------------------------
     inspection = SolverConfigInspection(SolverConfigRegistry.config_from_id("brent[variant='hyperbolic']"))
 

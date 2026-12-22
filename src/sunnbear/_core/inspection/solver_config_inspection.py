@@ -116,9 +116,12 @@ class SolverConfigInspection:
     def core_configs_by_group(cls) -> dict[CoreSolverGroup, tuple[SolverConfig, ...]]:
         """Return the core configs of each group, with the groups and their configs in the order to show them.
 
-        The groups stand in the order of `CoreSolverGroup`. The configs of a group stand in the order of the year in
-        which their method was introduced, and those of the same year in the order of `SolverConfigRegistry.configs`.
-        A config whose method has no known year of introduction comes after the others of its group.
+        The order is as follows:
+
+        - the groups stand in the order of `CoreSolverGroup`;
+        - the configs of a group stand in the order of the year in which their method was introduced, and those of the
+          same year in the order of `SolverConfigRegistry.configs`;
+        - a config whose method has no known year of introduction comes after the others of its group.
         """
         inspections = [
             cls(config) for config in SolverConfigRegistry.configs() if config.role.is_used_for_problem_characterization
@@ -133,10 +136,7 @@ class SolverConfigInspection:
     #  Helpers
     # --------------------------------------------------------------------------
     def _year_of_introduction(self) -> float:
-        """Return the year of the publication that introduces the config's method, or infinity if there is none.
-
-        Infinity sorts a config without such a publication, or whose publication has no year, after the others.
-        """
+        """Return the year of the publication that introduces the config's method, or infinity if it is unknown."""
         publication = self.introducing_publication
         if publication is None or publication.year is None:
             return math.inf

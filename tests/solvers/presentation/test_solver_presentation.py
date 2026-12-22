@@ -139,9 +139,7 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
     ],
 )
 def test_malformed_presentation_is_rejected_at_class_definition(role, namespace, message):
-    """Defining a presentation that leaves out a declaration, cites a publication twice, cites 2 publications that
-    introduce the method, does not present each registered config once, misplaces ``core_short_name`` or
-    ``core_group``, or repeats another solver's ``core_short_name`` raises ``ValueError`` that names the defect."""
+    """Defining a malformed presentation raises a ``ValueError`` that names the defect."""
     # --- arrange ----------------------
     _declare_weighted_split_config(role)
 
