@@ -3,9 +3,11 @@
 A test compares the list with the shipped formulas, so it fails when a stable id changes by mistake, or when the id of a
 removed formula is given to another formula. The list's columns are:
 
-- ``stable_id``: the value of `Formula.stable_id`, also of a formula that has since been removed;
-- ``status``: ``active`` while a shipped formula has the id, and ``retired`` once its formula is removed. Never delete a
-  line from the list.
+- ``stable_id``: the value of `Formula.stable_id`;
+- ``status``: ``active`` while a shipped formula has the id, and ``retired`` once its formula is removed.
+
+Never delete a line from the list: without the line of a removed formula, no test fails when its id is given to another
+formula.
 """
 
 import csv
@@ -22,7 +24,7 @@ from sunnbear._core.utils.class_origin import is_sunnbear_module
 
 _STABLE_ID_LIST_PATH = Path(__file__).with_name("stable_ids.csv")
 
-# A stable id has 8 lowercase letters and digits and starts with a letter, so that no tool reads an id as a number.
+# A stable id starts with a letter, so that no tool reads an id as a number.
 _STABLE_ID_PATTERN = re.compile(r"[a-z][a-z0-9]{7}")
 
 _SHIPPED_FORMULAS = [formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)]
@@ -91,6 +93,6 @@ def test_active_ids_of_the_list_are_those_of_the_shipped_formulas():
         "id of a removed formula as retired"
     )
     assert shipped_ids - active_ids == set(), (
-        f"the list does not hold the ids {shipped_ids - active_ids} of shipped formulas as active: add the id of a new "
-        "formula to the list, and replace a retired id with a new one"
+        f"the ids {shipped_ids - active_ids} of shipped formulas are not active in the list: add the id of a new "
+        "formula to the list, and give a formula whose id is retired a new stable id"
     )

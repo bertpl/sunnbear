@@ -184,7 +184,7 @@ def test_candidates_deduplicates_across_notations():
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
-def test_defining_a_formula_with_a_taken_stable_id_is_rejected():
+def test_defining_a_formula_with_a_duplicate_stable_id_is_rejected():
     """Defining a formula with the stable id of another registered formula fails, and the error names both formulas."""
     # --- arrange ----------------------
     define_formula_cls((99, 901), formula_stable_id="k7f3q2ma")
@@ -196,13 +196,13 @@ def test_defining_a_formula_with_a_taken_stable_id_is_rejected():
 
 @pytest.mark.usefixtures("isolated_formula_registry")
 def test_formulas_without_a_stable_id_register():
-    """Several formulas without a stable id register, because None never counts as a duplicate."""
+    """Several formulas without a stable id can be registered, because None never counts as a duplicate."""
     # --- act --------------------------
     formula_classes = [define_formula_cls((99, 901)), define_formula_cls((99, 902))]
 
     # --- assert -----------------------
     assert [formula_cls.stable_id for formula_cls in formula_classes] == [None, None]
-    assert {type(formula) for formula in FormulaRegistry._formulas_by_number.values()} >= set(formula_classes)
+    assert {type(formula) for formula in FormulaRegistry.formulas()} >= set(formula_classes)
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")

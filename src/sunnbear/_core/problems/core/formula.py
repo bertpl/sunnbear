@@ -46,9 +46,10 @@ class Formula(FormulaTaxonomyNode, ABC):
             ``number[:-1]``, and every formula belongs to a category, so the number has at least
             2 elements.
         name: Display name, e.g. "Odd power".
-        stable_id: An internal random string that identifies the formula's function, or None. The formula keeps it
-            when its number or name changes, or when it moves to another publication; only a different function gets
-            a new one. Every shipped formula has a stable id; a user's formula needs none.
+        stable_id: An internal random string that identifies the formula's mathematical function, or None. The stable
+            id stays the same when the formula's number or name changes, when the formula moves to another
+            publication, or when a mistake in it is corrected; only a different mathematical function gets a new
+            stable id. Every shipped formula has a stable id; a user's formula needs none.
 
             No 2 registered formulas can have the same stable id, and a subclass of a formula doesn't inherit it. The
             id is for linking data to the formula, not for display.
