@@ -31,6 +31,7 @@ class VonMisesDensity(Formula):
 
     number = (2, 10, 3, 2)
     name = "Von Mises density"
+    stable_id = "wcc0egrq"
     param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

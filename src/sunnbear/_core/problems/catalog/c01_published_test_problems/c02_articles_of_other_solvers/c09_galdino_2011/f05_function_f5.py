@@ -19,6 +19,7 @@ class Galdino2011FunctionF5(Formula):
 
     number = (1, 2, 9, 5)
     name = "Function f5"
+    stable_id = "utx3j7e4"
     param_names = ()
 
     @staticmethod

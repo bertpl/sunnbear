@@ -19,6 +19,7 @@ class SuliMayers2003Equation133(Formula):
 
     number = (1, 4, 2, 5)
     name = "Equation (1.33)"
+    stable_id = "hcshi5k1"
     param_names = ("mu",)
 
     @staticmethod

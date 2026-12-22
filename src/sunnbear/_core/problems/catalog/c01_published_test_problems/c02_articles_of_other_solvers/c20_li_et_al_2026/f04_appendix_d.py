@@ -19,6 +19,7 @@ class LiEtAl2026AppendixD(Formula):
 
     number = (1, 2, 20, 4)
     name = "Appendix D"
+    stable_id = "jk652q5l"
     param_names = ()
 
     @staticmethod

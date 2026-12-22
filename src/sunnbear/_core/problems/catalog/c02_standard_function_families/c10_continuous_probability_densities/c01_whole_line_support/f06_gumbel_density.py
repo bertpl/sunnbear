@@ -29,6 +29,7 @@ class GumbelDensity(Formula):
 
     number = (2, 10, 1, 6)
     name = "Gumbel density"
+    stable_id = "b834gc0u"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

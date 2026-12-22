@@ -36,6 +36,7 @@ class Softsign(Formula):
 
     number = (2, 9, 6)
     name = "Softsign"
+    stable_id = "azfp2z7d"
     param_names = ("x0", "a", "b")
 
     @staticmethod

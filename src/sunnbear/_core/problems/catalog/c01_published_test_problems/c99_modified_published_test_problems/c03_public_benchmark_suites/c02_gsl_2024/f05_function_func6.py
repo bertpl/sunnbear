@@ -30,6 +30,7 @@ class ModifiedGsl2024FunctionFunc6(Formula):
 
     number = (1, 99, 3, 2, 5)
     name = "Function func6"
+    stable_id = "e12t7h1u"
     param_names = ()
 
     @staticmethod

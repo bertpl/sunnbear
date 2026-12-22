@@ -34,6 +34,7 @@ class ModifiedMoler2004Section17(Formula):
 
     number = (1, 99, 4, 3, 2)
     name = "Section 1.7"
+    stable_id = "wxvnv0ay"
     param_names = ()
 
     @staticmethod

@@ -38,6 +38,7 @@ class FloorFunction(Formula):
 
     number = (2, 7, 2)
     name = "Floor function"
+    stable_id = "p55n6j3l"
     param_names = ("n",)
 
     @staticmethod

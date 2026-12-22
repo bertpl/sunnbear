@@ -36,6 +36,7 @@ class WeibullDensity(Formula):
 
     number = (2, 10, 2, 4)
     name = "Weibull density"
+    stable_id = "ulij34mb"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

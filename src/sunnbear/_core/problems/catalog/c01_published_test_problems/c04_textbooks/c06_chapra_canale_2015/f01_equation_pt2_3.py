@@ -27,6 +27,7 @@ class ChapraCanale2015EquationPt23(Formula):
 
     number = (1, 4, 6, 1)
     name = "Equation (PT2.3)"
+    stable_id = "od32nhgc"
     param_names = ("g", "m", "v", "t", "a", "b", "c_scale")
 
     @staticmethod

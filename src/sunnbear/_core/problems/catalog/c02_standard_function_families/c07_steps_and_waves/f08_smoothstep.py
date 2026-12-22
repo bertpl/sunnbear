@@ -40,6 +40,7 @@ class Smoothstep(Formula):
 
     number = (2, 7, 8)
     name = "Smoothstep"
+    stable_id = "w1qy348c"
     param_names = ("n", "b", "d")
 
     @staticmethod

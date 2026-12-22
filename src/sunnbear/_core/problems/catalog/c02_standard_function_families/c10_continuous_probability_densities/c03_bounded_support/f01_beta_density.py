@@ -37,6 +37,7 @@ class BetaDensity(Formula):
 
     number = (2, 10, 3, 1)
     name = "Beta density"
+    stable_id = "iyu92kl6"
     param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

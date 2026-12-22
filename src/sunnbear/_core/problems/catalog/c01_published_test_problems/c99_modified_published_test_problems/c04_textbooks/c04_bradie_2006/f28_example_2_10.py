@@ -32,6 +32,7 @@ class ModifiedBradie2006Example210(Formula):
 
     number = (1, 99, 4, 4, 28)
     name = "Example 2.10"
+    stable_id = "uggtcts8"
     param_names = ()
 
     @staticmethod

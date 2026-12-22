@@ -27,6 +27,7 @@ class ModifiedMoler2004Section410(Formula):
 
     number = (1, 99, 4, 3, 6)
     name = "Section 4.10"
+    stable_id = "dba64i4q"
     param_names = ()
 
     @staticmethod

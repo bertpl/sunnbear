@@ -32,6 +32,7 @@ class StudentsTCDF(Formula):
 
     number = (2, 11, 1, 2)
     name = "Student's t CDF"
+    stable_id = "a69f4xr7"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -17,6 +17,7 @@ class Gsl2024FunctionFunc6(Formula):
 
     number = (1, 3, 2, 5)
     name = "Function func6"
+    stable_id = "e32p2wth"
     param_names = ()
 
     @staticmethod

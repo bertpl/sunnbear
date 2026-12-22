@@ -31,6 +31,7 @@ class BetaCDF(Formula):
 
     number = (2, 11, 3, 1)
     name = "Beta CDF"
+    stable_id = "k15etkvk"
     param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

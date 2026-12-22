@@ -17,6 +17,7 @@ class Borchers2026FunctionF5(Formula):
 
     number = (1, 3, 5, 5)
     name = "Function f5"
+    stable_id = "p9idzkro"
     param_names = ()
 
     @staticmethod

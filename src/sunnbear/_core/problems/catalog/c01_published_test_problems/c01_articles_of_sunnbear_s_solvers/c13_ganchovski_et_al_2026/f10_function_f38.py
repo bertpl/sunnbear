@@ -19,6 +19,7 @@ class GanchovskiEtAl2026FunctionF38(Formula):
 
     number = (1, 1, 13, 10)
     name = "Function f38"
+    stable_id = "ejoai05g"
     param_names = ("d",)
 
     @staticmethod

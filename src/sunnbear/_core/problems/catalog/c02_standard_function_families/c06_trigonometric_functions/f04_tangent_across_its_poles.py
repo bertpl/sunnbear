@@ -39,6 +39,7 @@ class TangentAcrossPoles(Formula):
 
     number = (2, 6, 4)
     name = "Tangent across its poles"
+    stable_id = "l1zqe55i"
     param_names = ("n",)
 
     @staticmethod

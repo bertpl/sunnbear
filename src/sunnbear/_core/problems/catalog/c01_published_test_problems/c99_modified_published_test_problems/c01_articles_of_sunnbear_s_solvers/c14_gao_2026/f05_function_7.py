@@ -35,6 +35,7 @@ class ModifiedGao2026Function7(Formula):
 
     number = (1, 99, 1, 14, 5)
     name = "Function 7"
+    stable_id = "w7xlyfdt"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

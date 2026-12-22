@@ -18,6 +18,7 @@ class Moler2004Exercise410C(Formula):
 
     number = (1, 4, 3, 15)
     name = "Exercise 4.10(c)"
+    stable_id = "pnjok54s"
     param_names = ()
 
     @staticmethod

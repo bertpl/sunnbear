@@ -18,6 +18,7 @@ class DowellJarratt1971Table7(Formula):
 
     number = (1, 1, 1, 7)
     name = "Table 7"
+    stable_id = "sym6k3ag"
     param_names = ("n",)
 
     @staticmethod

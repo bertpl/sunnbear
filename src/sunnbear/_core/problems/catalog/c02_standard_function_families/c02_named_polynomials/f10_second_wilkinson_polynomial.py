@@ -40,6 +40,7 @@ class SecondWilkinsonPolynomial(Formula):
 
     number = (2, 2, 10)
     name = "Second Wilkinson polynomial"
+    stable_id = "q3zz7w4p"
     param_names = ("n",)
 
     @staticmethod

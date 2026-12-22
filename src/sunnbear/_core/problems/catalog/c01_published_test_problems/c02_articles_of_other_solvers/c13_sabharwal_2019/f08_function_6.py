@@ -17,6 +17,7 @@ class Sabharwal2019Function6(Formula):
 
     number = (1, 2, 13, 8)
     name = "Function 6"
+    stable_id = "smqb0nm6"
     param_names = ()
 
     @staticmethod

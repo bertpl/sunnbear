@@ -36,6 +36,7 @@ class ChiDensity(Formula):
 
     number = (2, 10, 2, 9)
     name = "Chi density"
+    stable_id = "lamp5r6a"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

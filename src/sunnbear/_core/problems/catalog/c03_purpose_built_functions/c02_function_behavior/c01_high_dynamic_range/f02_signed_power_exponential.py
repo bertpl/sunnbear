@@ -39,6 +39,7 @@ class SignedPowerExponential(Formula):
 
     number = (3, 2, 1, 2)
     name = "Signed power exponential"
+    stable_id = "g2ofu0la"
     param_names = ("p", "z0", "d1", "d2")
 
     @staticmethod

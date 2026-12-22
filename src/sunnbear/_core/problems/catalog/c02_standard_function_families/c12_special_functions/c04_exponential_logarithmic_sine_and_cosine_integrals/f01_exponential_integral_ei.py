@@ -56,6 +56,7 @@ class ExponentialIntegralEi(Formula):
 
     number = (2, 12, 4, 1)
     name = "Exponential integral Ei"
+    stable_id = "vyq2vot1"
     param_names = ("w", "r", "d1", "d2")
 
     @staticmethod

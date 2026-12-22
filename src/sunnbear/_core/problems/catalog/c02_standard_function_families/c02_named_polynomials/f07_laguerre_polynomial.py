@@ -43,6 +43,7 @@ class LaguerrePolynomial(Formula):
 
     number = (2, 2, 7)
     name = "Laguerre polynomial"
+    stable_id = "s0gukqie"
     param_names = ("n",)
 
     @staticmethod

@@ -32,6 +32,7 @@ class Exponential(Formula):
 
     number = (2, 5, 1)
     name = "Exponential"
+    stable_id = "s2g9wsoo"
     param_names = ("a", "b")
 
     @staticmethod

@@ -34,6 +34,7 @@ class IrwinHallCDF(Formula):
 
     number = (2, 11, 3, 4)
     name = "Irwin-Hall CDF"
+    stable_id = "ltlzcab2"
     param_names = ("n", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

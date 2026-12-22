@@ -1,4 +1,4 @@
-"""The stable identity of a test problem is its formula number plus its named parameter values.
+"""The identity of a test problem is its formula number plus its named parameter values.
 
 In particular, a `ProblemId` holds no counter of the order in which candidates were
 generated: which `ParamRecipe` produced a parameter tuple, or in which order, never affects

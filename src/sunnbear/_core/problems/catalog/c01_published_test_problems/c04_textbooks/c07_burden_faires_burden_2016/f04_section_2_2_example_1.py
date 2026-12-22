@@ -17,6 +17,7 @@ class BurdenFairesBurden2016Section22Example1(Formula):
 
     number = (1, 4, 7, 4)
     name = "Section 2.2, example 1"
+    stable_id = "j4pigvpi"
     param_names = ()
 
     @staticmethod

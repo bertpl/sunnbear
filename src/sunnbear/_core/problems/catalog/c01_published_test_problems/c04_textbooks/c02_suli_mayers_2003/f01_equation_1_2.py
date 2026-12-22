@@ -22,6 +22,7 @@ class SuliMayers2003Equation12(Formula):
 
     number = (1, 4, 2, 1)
     name = "Equation (1.2)"
+    stable_id = "v5vur12u"
     param_names = ("M", "a", "b", "c_scale")
 
     @staticmethod

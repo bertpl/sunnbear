@@ -18,6 +18,7 @@ class BusDekker1975GroupIii(Formula):
 
     number = (1, 2, 1, 5)
     name = "Group III"
+    stable_id = "eo8g265l"
     param_names = ("n",)
 
     @staticmethod

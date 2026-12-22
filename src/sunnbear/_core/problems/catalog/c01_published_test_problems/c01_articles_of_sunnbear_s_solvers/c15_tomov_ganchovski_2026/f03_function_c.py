@@ -18,6 +18,7 @@ class TomovGanchovski2026FunctionC(Formula):
 
     number = (1, 1, 15, 3)
     name = "Function c"
+    stable_id = "bfuuus9g"
     param_names = ()
 
     @staticmethod

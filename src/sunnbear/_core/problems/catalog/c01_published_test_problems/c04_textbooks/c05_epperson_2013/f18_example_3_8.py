@@ -23,6 +23,7 @@ class Epperson2013Example38(Formula):
 
     number = (1, 4, 5, 18)
     name = "Example 3.8"
+    stable_id = "uo0z7bwf"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

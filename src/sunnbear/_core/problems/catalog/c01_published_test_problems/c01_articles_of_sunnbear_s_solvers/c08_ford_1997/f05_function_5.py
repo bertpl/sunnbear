@@ -20,6 +20,7 @@ class Ford1997Function5(Formula):
 
     number = (1, 1, 8, 5)
     name = "Function 5"
+    stable_id = "pspc5qnc"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

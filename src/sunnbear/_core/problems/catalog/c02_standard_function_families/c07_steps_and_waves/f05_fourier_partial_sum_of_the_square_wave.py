@@ -38,6 +38,7 @@ class SquareWaveFourierPartialSum(Formula):
 
     number = (2, 7, 5)
     name = "Fourier partial sum of the square wave"
+    stable_id = "vtqsx9kq"
     param_names = ("n", "d")
 
     @staticmethod

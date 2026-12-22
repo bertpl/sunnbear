@@ -64,6 +64,7 @@ class TakagiLandsbergFunction(Formula):
 
     number = (2, 8, 3)
     name = "Takagi-Landsberg function"
+    stable_id = "kyeq8xtg"
     param_names = ("n", "r", "alpha", "d")
 
     @staticmethod

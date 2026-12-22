@@ -18,6 +18,7 @@ class GottliebThompson2010Test3(Formula):
 
     number = (1, 2, 8, 2)
     name = "Test 3"
+    stable_id = "rgqb7hz0"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

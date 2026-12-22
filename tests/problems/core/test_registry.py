@@ -183,6 +183,44 @@ def test_candidates_deduplicates_across_notations():
     assert [str(problem_id) for problem_id in ids] == ["f99.995[p1=4]"]
 
 
+@pytest.mark.usefixtures("isolated_formula_registry")
+def test_defining_a_formula_with_a_duplicate_stable_id_is_rejected():
+    """Defining a formula with the stable id of another registered formula fails, and the error names both formulas."""
+    # --- arrange ----------------------
+    define_formula_cls((99, 901), formula_stable_id="k7f3q2ma")
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=r"Duplicate stable id 'k7f3q2ma': .*\(99\.902\) and .*\(99\.901\)"):
+        define_formula_cls((99, 902), formula_stable_id="k7f3q2ma")
+
+
+@pytest.mark.usefixtures("isolated_formula_registry")
+def test_formulas_without_a_stable_id_register():
+    """Several formulas without a stable id can be registered, because None never counts as a duplicate."""
+    # --- act --------------------------
+    formula_classes = [define_formula_cls((99, 901)), define_formula_cls((99, 902))]
+
+    # --- assert -----------------------
+    assert [formula_cls.stable_id for formula_cls in formula_classes] == [None, None]
+    assert {type(formula) for formula in FormulaRegistry.formulas()} >= set(formula_classes)
+
+
+@pytest.mark.usefixtures("isolated_formula_registry")
+def test_a_subclass_of_a_formula_does_not_inherit_its_stable_id():
+    """A formula that subclasses another formula, and declares no stable id, registers without one."""
+    # --- arrange ----------------------
+    parent_cls = define_formula_cls((99, 901), formula_stable_id="k7f3q2ma")
+
+    # --- act --------------------------
+    class Subclass(parent_cls):
+        number = (99, 902)
+        name = "Subclass"
+
+    # --- assert -----------------------
+    assert Subclass.stable_id is None
+    assert parent_cls.stable_id == "k7f3q2ma"
+
+
 # ==================================================================================================
 #  recipe validation
 # ==================================================================================================

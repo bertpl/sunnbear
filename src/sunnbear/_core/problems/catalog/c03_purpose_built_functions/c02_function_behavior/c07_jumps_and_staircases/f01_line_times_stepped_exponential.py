@@ -31,6 +31,7 @@ class LineTimesSteppedExponential(Formula):
 
     number = (3, 2, 7, 1)
     name = "Line times stepped exponential"
+    stable_id = "gqslj172"
     param_names = ("n", "s")
 
     @staticmethod

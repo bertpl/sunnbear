@@ -36,6 +36,7 @@ class LogPeriodicSwings(Formula):
 
     number = (3, 3, 1, 3)
     name = "Log-periodic swings"
+    stable_id = "d2wmw1e7"
     param_names = ("log_amplitude", "beta")
 
     @staticmethod

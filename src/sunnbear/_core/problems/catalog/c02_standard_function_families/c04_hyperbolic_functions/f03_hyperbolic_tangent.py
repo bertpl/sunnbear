@@ -42,6 +42,7 @@ class HyperbolicTangent(Formula):
 
     number = (2, 4, 3)
     name = "Hyperbolic tangent"
+    stable_id = "bvtp6yps"
     param_names = ("b", "d")
 
     @staticmethod

@@ -24,6 +24,7 @@ class ModifiedGanchovski2026FunctionF100(Formula):
 
     number = (1, 99, 3, 4, 2)
     name = "Function f100"
+    stable_id = "t10w6j6v"
     param_names = ()
 
     @staticmethod

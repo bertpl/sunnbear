@@ -18,6 +18,7 @@ class Bradie2006Figure22(Formula):
 
     number = (1, 4, 4, 4)
     name = "Figure 2.2"
+    stable_id = "j4gz6otf"
     param_names = ()
 
     @staticmethod

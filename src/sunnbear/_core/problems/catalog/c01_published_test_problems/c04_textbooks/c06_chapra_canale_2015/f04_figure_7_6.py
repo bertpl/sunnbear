@@ -22,6 +22,7 @@ class ChapraCanale2015Figure76(Formula):
 
     number = (1, 4, 6, 4)
     name = "Figure 7.6"
+    stable_id = "kd49tugr"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

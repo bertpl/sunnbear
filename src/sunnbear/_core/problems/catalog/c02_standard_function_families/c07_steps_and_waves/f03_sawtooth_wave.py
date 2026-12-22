@@ -34,6 +34,7 @@ class SawtoothWave(Formula):
 
     number = (2, 7, 3)
     name = "Sawtooth wave"
+    stable_id = "cck2lccq"
     param_names = ("n",)
 
     @staticmethod

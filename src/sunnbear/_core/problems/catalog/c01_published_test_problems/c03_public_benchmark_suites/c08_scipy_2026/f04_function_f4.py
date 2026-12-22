@@ -18,6 +18,7 @@ class Scipy2026FunctionF4(Formula):
 
     number = (1, 3, 8, 4)
     name = "Function f4"
+    stable_id = "mn1kbyyy"
     param_names = ()
 
     @staticmethod

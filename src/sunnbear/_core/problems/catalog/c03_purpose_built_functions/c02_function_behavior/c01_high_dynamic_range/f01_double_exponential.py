@@ -40,6 +40,7 @@ class DoubleExponential(Formula):
 
     number = (3, 2, 1, 1)
     name = "Double exponential"
+    stable_id = "g7x7i4tc"
     param_names = ("r", "d1", "d2")
 
     @staticmethod

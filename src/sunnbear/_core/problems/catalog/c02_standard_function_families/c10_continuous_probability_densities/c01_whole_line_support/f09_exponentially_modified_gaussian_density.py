@@ -36,6 +36,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
 
     number = (2, 10, 1, 9)
     name = "Exponentially modified Gaussian density"
+    stable_id = "nwq05184"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

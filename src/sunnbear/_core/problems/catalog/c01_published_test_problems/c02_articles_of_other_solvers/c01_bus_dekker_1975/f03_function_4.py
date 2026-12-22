@@ -18,6 +18,7 @@ class BusDekker1975Function4(Formula):
 
     number = (1, 2, 1, 3)
     name = "Function 4"
+    stable_id = "zgk64oac"
     param_names = ("n",)
 
     @staticmethod

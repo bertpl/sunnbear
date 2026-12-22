@@ -34,6 +34,7 @@ class Sine(Formula):
 
     number = (2, 6, 1)
     name = "Sine"
+    stable_id = "orv86wpn"
     param_names = ("b",)
 
     @staticmethod

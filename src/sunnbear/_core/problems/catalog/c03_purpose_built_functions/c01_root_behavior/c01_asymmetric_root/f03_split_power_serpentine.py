@@ -49,6 +49,7 @@ class SplitPowerSerpentine(Formula):
 
     number = (3, 1, 1, 3)
     name = "Split-power serpentine"
+    stable_id = "qk1p315f"
     param_names = ("q_pos", "q_neg", "b")
 
     @staticmethod

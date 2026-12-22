@@ -23,6 +23,7 @@ class SuliMayers2003Example17(Formula):
 
     number = (1, 4, 2, 4)
     name = "Example 1.7"
+    stable_id = "hs94iz2v"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

@@ -34,6 +34,7 @@ class WeierstrassFunction(Formula):
 
     number = (2, 8, 1)
     name = "Weierstrass function"
+    stable_id = "f17lr33z"
     param_names = ("n", "alpha")
 
     @staticmethod

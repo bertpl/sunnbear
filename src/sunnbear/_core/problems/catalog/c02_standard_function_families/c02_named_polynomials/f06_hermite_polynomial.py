@@ -45,6 +45,7 @@ class HermitePolynomial(Formula):
 
     number = (2, 2, 6)
     name = "Hermite polynomial"
+    stable_id = "b4ckkj3v"
     param_names = ("n",)
 
     @staticmethod

@@ -20,6 +20,7 @@ class Norton1985Function6(Formula):
 
     number = (1, 2, 2, 3)
     name = "Function 6"
+    stable_id = "y222ob64"
     param_names = ("n",)
 
     @staticmethod

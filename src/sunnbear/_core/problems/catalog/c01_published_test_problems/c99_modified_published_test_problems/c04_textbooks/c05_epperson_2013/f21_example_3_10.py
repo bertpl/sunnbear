@@ -26,6 +26,7 @@ class ModifiedEpperson2013Example310(Formula):
 
     number = (1, 99, 4, 5, 21)
     name = "Example 3.10"
+    stable_id = "gpujpa1o"
     param_names = ()
 
     @staticmethod

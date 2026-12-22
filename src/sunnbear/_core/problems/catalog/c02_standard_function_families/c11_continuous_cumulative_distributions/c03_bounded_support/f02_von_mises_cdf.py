@@ -34,6 +34,7 @@ class VonMisesCDF(Formula):
 
     number = (2, 11, 3, 2)
     name = "Von Mises CDF"
+    stable_id = "a7nlqw4y"
     param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

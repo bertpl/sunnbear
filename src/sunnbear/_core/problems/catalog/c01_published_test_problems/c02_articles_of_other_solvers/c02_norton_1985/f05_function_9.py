@@ -18,6 +18,7 @@ class Norton1985Function9(Formula):
 
     number = (1, 2, 2, 5)
     name = "Function 9"
+    stable_id = "qusr512x"
     param_names = ("w1", "w2", "n")
 
     @staticmethod

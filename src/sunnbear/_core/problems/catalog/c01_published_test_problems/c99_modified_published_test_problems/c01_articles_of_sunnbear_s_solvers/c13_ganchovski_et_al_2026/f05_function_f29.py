@@ -31,6 +31,7 @@ class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
 
     number = (1, 99, 1, 13, 5)
     name = "Function f29"
+    stable_id = "a9wrou52"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

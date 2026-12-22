@@ -18,6 +18,7 @@ class AlefeldPotra1992Problem10(Formula):
 
     number = (1, 2, 3, 5)
     name = "Problem 10"
+    stable_id = "ozgs2aho"
     param_names = ("n",)
 
     @staticmethod

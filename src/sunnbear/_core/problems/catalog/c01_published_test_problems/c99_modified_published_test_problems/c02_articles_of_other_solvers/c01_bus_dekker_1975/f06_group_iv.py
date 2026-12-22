@@ -37,6 +37,7 @@ class ModifiedBusDekker1975GroupIv(Formula):
 
     number = (1, 99, 2, 1, 6)
     name = "Group IV"
+    stable_id = "q3vo7s2o"
     param_names = ()
 
     @staticmethod

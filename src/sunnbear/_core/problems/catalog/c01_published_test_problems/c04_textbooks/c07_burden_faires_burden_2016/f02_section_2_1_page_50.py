@@ -18,6 +18,7 @@ class BurdenFairesBurden2016Section21Page50(Formula):
 
     number = (1, 4, 7, 2)
     name = "Section 2.1 (page 50)"
+    stable_id = "irq9cfia"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

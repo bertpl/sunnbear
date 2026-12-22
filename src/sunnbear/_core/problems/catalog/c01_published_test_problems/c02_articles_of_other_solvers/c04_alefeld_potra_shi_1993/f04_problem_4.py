@@ -20,6 +20,7 @@ class AlefeldPotraShi1993Problem4(Formula):
 
     number = (1, 2, 4, 4)
     name = "Problem 4"
+    stable_id = "yaxhun6x"
     param_names = ("q", "n", "a", "b", "c_scale")
 
     @staticmethod

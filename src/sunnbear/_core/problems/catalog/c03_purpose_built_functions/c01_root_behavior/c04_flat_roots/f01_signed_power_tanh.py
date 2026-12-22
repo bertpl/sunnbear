@@ -37,6 +37,7 @@ class SignedPowerTanh(Formula):
 
     number = (3, 1, 4, 1)
     name = "Signed-power tanh"
+    stable_id = "cbya9qj8"
     param_names = ("p", "b")
 
     @staticmethod

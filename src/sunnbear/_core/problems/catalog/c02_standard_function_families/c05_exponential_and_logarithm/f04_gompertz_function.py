@@ -51,6 +51,7 @@ class GompertzFunction(Formula):
 
     number = (2, 5, 4)
     name = "Gompertz function"
+    stable_id = "g15ph8xr"
     param_names = ("x0", "a", "b")
 
     @staticmethod

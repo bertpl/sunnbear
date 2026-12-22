@@ -30,6 +30,7 @@ class ModifiedGaldino2011FunctionF4(Formula):
 
     number = (1, 99, 2, 9, 4)
     name = "Function f4"
+    stable_id = "w4b6u64v"
     param_names = ()
 
     @staticmethod

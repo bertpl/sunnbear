@@ -23,6 +23,7 @@ class LinearPlusSumOfOddPowers(Formula):
 
     number = (2, 1, 4)
     name = "Linear plus sum of odd powers"
+    stable_id = "xplhx7t9"
     param_names = ("n", "m")
 
     @staticmethod

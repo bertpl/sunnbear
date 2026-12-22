@@ -24,6 +24,7 @@ class RootsJl2026FunctionF5(Formula):
 
     number = (1, 3, 6, 7)
     name = "Function f5"
+    stable_id = "hf97xjja"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

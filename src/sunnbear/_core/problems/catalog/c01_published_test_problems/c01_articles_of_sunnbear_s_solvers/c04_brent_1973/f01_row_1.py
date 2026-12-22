@@ -19,6 +19,7 @@ class Brent1973Row1(Formula):
 
     number = (1, 1, 4, 1)
     name = "Row 1"
+    stable_id = "em3t4v82"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

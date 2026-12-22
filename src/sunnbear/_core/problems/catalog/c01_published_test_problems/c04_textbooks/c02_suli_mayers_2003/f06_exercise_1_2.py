@@ -23,6 +23,7 @@ class SuliMayers2003Exercise12(Formula):
 
     number = (1, 4, 2, 6)
     name = "Exercise 1.2"
+    stable_id = "w36trkhf"
     param_names = ()
 
     @staticmethod

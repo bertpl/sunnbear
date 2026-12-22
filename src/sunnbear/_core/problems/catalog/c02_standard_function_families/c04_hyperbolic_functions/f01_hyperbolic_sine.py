@@ -28,6 +28,7 @@ class HyperbolicSine(Formula):
 
     number = (2, 4, 1)
     name = "Hyperbolic sine"
+    stable_id = "sn94yu8k"
     param_names = ("b",)
 
     @staticmethod

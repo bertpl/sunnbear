@@ -36,6 +36,7 @@ class LogitNormalDensity(Formula):
 
     number = (2, 10, 3, 3)
     name = "Logit-normal density"
+    stable_id = "ex6pyai8"
     param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

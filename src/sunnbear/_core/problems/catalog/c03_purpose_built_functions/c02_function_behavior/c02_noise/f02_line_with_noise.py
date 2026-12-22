@@ -41,6 +41,7 @@ class LineWithNoise(Formula):
 
     number = (3, 2, 2, 2)
     name = "Line with noise"
+    stable_id = "b18ubmgo"
     param_names = ("w1", "w2")
 
     @staticmethod

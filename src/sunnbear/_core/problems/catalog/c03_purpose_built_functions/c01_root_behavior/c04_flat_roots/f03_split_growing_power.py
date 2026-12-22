@@ -46,6 +46,7 @@ class SplitGrowingPower(Formula):
 
     number = (3, 1, 4, 3)
     name = "Split growing power"
+    stable_id = "i6js5fn1"
     param_names = ("w", "d", "alpha")
 
     @staticmethod

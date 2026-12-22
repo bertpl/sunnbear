@@ -36,6 +36,7 @@ class SplitPowerLinear(Formula):
 
     number = (3, 1, 1, 2)
     name = "Split power - linear"
+    stable_id = "qz8i5olm"
     param_names = ("q_pos", "q_neg")
 
     @staticmethod

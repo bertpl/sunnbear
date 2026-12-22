@@ -18,6 +18,7 @@ class Scipy2026FunctionF5(Formula):
 
     number = (1, 3, 8, 5)
     name = "Function f5"
+    stable_id = "v4xsnjeq"
     param_names = ()
 
     @staticmethod

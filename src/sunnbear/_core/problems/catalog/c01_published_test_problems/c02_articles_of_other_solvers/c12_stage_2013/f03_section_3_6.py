@@ -17,6 +17,7 @@ class Stage2013Section36(Formula):
 
     number = (1, 2, 12, 3)
     name = "Section 3.6"
+    stable_id = "fv5kwx2u"
     param_names = ()
 
     @staticmethod

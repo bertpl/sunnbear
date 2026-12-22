@@ -21,6 +21,7 @@ class Romadani2025Section53(Formula):
 
     number = (1, 2, 17, 3)
     name = "Section 5.3"
+    stable_id = "lh7pqpau"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

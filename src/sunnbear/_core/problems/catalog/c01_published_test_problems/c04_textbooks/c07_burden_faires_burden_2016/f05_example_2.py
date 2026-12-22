@@ -18,6 +18,7 @@ class BurdenFairesBurden2016Example2(Formula):
 
     number = (1, 4, 7, 5)
     name = "Example 2"
+    stable_id = "j7xnmqfq"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

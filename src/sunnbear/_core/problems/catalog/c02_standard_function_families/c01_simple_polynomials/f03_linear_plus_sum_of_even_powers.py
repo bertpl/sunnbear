@@ -23,6 +23,7 @@ class LinearPlusSumOfEvenPowers(Formula):
 
     number = (2, 1, 3)
     name = "Linear plus sum of even powers"
+    stable_id = "ag0e1m4j"
     param_names = ("n", "w")
 
     @staticmethod

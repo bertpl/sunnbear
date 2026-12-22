@@ -24,6 +24,7 @@ class Ellithy2026Problem17(Formula):
 
     number = (1, 2, 18, 3)
     name = "Problem 17"
+    stable_id = "afrckv5a"
     param_names = ("e", "M", "a", "b", "c_scale")
 
     @staticmethod

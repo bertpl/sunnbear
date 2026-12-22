@@ -20,6 +20,7 @@ class Romadani2025Section54(Formula):
 
     number = (1, 2, 17, 4)
     name = "Section 5.4"
+    stable_id = "h2wxb5b1"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

@@ -38,6 +38,7 @@ class LogNormalCDF(Formula):
 
     number = (2, 11, 2, 3)
     name = "Log-normal CDF"
+    stable_id = "bxem09gc"
     param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

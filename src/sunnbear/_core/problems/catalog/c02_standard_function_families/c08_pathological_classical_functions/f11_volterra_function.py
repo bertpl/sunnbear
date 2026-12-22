@@ -48,6 +48,7 @@ class VolterraFunction(Formula):
 
     number = (2, 8, 11)
     name = "Volterra function"
+    stable_id = "kpsop7hk"
     param_names = ("d",)
 
     @staticmethod

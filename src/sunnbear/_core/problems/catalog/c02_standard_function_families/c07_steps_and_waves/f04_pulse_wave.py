@@ -35,6 +35,7 @@ class PulseWave(Formula):
 
     number = (2, 7, 4)
     name = "Pulse wave"
+    stable_id = "eil1jyon"
     param_names = ("n", "d")
 
     @staticmethod

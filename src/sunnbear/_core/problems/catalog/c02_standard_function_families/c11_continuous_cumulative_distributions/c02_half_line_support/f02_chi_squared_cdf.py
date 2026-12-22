@@ -38,6 +38,7 @@ class ChiSquaredCDF(Formula):
 
     number = (2, 11, 2, 2)
     name = "Chi-squared CDF"
+    stable_id = "dzji8ql9"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

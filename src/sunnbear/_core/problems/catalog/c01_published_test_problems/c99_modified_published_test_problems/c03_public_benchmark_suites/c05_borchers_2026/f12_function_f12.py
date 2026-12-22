@@ -45,6 +45,7 @@ class ModifiedBorchers2026FunctionF12(Formula):
 
     number = (1, 99, 3, 5, 12)
     name = "Function f12"
+    stable_id = "y7vpepwc"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

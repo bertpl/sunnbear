@@ -25,6 +25,7 @@ class ModifiedMoler2004Function5(Formula):
 
     number = (1, 99, 4, 3, 13)
     name = "Function 5"
+    stable_id = "emsu1e14"
     param_names = ()
 
     @staticmethod

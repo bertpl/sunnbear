@@ -18,6 +18,7 @@ class Atkinson1989Case1(Formula):
 
     number = (1, 4, 1, 4)
     name = "Case (1)"
+    stable_id = "bnnp3l0l"
     param_names = ()
 
     @staticmethod

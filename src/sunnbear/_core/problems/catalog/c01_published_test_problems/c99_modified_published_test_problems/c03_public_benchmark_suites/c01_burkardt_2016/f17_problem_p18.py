@@ -38,6 +38,7 @@ class ModifiedBurkardt2016ProblemP18(Formula):
 
     number = (1, 99, 3, 1, 17)
     name = "Problem p18"
+    stable_id = "niy5cv50"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

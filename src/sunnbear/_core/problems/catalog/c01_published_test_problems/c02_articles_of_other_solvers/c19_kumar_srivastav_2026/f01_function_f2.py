@@ -17,6 +17,7 @@ class KumarSrivastav2026FunctionF2(Formula):
 
     number = (1, 2, 19, 1)
     name = "Function f2"
+    stable_id = "kyf5d9uu"
     param_names = ()
 
     @staticmethod

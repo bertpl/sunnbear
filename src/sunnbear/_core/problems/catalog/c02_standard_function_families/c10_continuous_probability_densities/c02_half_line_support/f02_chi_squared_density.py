@@ -36,6 +36,7 @@ class ChiSquaredDensity(Formula):
 
     number = (2, 10, 2, 2)
     name = "Chi-squared density"
+    stable_id = "zvddnqk0"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

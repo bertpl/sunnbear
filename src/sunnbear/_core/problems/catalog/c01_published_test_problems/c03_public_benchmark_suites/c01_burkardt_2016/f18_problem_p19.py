@@ -20,6 +20,7 @@ class Burkardt2016ProblemP19(Formula):
 
     number = (1, 3, 1, 18)
     name = "Problem p19"
+    stable_id = "agt67ytg"
     param_names = ()
 
     @staticmethod

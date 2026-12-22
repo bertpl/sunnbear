@@ -17,6 +17,7 @@ class Norton1985TheDriverOfTheAuthorSCode(Formula):
 
     number = (1, 2, 2, 7)
     name = "The driver of the author's code"
+    stable_id = "fq067yzo"
     param_names = ()
 
     @staticmethod

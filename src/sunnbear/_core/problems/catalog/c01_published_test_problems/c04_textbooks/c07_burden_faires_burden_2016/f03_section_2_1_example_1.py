@@ -25,6 +25,7 @@ class BurdenFairesBurden2016Section21Example1(Formula):
 
     number = (1, 4, 7, 3)
     name = "Section 2.1, example 1"
+    stable_id = "qclxuf63"
     param_names = ()
 
     @staticmethod

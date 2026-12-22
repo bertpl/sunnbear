@@ -39,6 +39,7 @@ class PompeiuFunction(Formula):
 
     number = (2, 8, 9)
     name = "Pompeiu function"
+    stable_id = "eh9z784h"
     param_names = ("p", "d")
 
     @staticmethod

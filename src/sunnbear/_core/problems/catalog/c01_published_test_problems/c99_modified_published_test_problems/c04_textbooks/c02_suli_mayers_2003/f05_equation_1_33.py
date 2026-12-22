@@ -27,6 +27,7 @@ class ModifiedSuliMayers2003Equation133(Formula):
 
     number = (1, 99, 4, 2, 5)
     name = "Equation (1.33)"
+    stable_id = "q25ho5nn"
     param_names = ("mu", "a", "b", "c_scale")
 
     @staticmethod

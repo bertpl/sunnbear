@@ -40,6 +40,7 @@ class LogScaleSmoothNoiseAdditive(Formula):
 
     number = (3, 2, 2, 3)
     name = "Log-scale smooth noise - additive"
+    stable_id = "oazvncd4"
     param_names = ("w", "s")
 
     @staticmethod

@@ -20,6 +20,7 @@ class Suhadolnik2012Function11(Formula):
 
     number = (1, 2, 11, 8)
     name = "Function 11"
+    stable_id = "wco315c1"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

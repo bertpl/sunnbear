@@ -44,6 +44,7 @@ class ModifiedChapraCanale2015EquationPt23(Formula):
 
     number = (1, 99, 4, 6, 1)
     name = "Equation (PT2.3)"
+    stable_id = "vom472qp"
     param_names = ("g", "m", "v", "t")
 
     @staticmethod

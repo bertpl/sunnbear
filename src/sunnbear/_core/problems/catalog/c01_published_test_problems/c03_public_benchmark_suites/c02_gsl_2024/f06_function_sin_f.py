@@ -22,6 +22,7 @@ class Gsl2024FunctionSinF(Formula):
 
     number = (1, 3, 2, 6)
     name = "Function sin_f"
+    stable_id = "vnyzfza0"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

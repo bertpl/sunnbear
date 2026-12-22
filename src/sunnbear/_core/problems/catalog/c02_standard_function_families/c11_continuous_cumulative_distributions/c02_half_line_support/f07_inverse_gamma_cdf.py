@@ -38,6 +38,7 @@ class InverseGammaCDF(Formula):
 
     number = (2, 11, 2, 7)
     name = "Inverse gamma CDF"
+    stable_id = "frddju81"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

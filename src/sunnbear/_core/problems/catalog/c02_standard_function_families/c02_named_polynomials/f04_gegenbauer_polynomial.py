@@ -69,6 +69,7 @@ class GegenbauerPolynomial(Formula):
 
     number = (2, 2, 4)
     name = "Gegenbauer polynomial"
+    stable_id = "s650jh4g"
     param_names = ("n", "alpha")
 
     @staticmethod

@@ -28,6 +28,7 @@ class LaplaceCDF(Formula):
 
     number = (2, 11, 1, 5)
     name = "Laplace CDF"
+    stable_id = "ex0kphru"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

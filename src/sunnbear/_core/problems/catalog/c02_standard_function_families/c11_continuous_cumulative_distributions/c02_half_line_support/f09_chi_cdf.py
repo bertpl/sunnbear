@@ -38,6 +38,7 @@ class ChiCDF(Formula):
 
     number = (2, 11, 2, 9)
     name = "Chi CDF"
+    stable_id = "mucbaa5v"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -28,6 +28,7 @@ class NormalDensity(Formula):
 
     number = (2, 10, 1, 1)
     name = "Normal density"
+    stable_id = "aq8a4bsp"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

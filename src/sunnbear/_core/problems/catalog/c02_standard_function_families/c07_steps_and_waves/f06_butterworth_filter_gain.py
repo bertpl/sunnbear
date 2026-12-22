@@ -42,6 +42,7 @@ class ButterworthFilterGain(Formula):
 
     number = (2, 7, 6)
     name = "Butterworth filter gain"
+    stable_id = "vcfppi53"
     param_names = ("n", "d")
 
     @staticmethod

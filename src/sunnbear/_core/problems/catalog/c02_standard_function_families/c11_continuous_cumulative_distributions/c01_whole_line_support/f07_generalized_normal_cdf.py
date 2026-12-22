@@ -38,6 +38,7 @@ class GeneralizedNormalCDF(Formula):
 
     number = (2, 11, 1, 7)
     name = "Generalized normal CDF"
+    stable_id = "wo4aaczt"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

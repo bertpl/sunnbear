@@ -18,6 +18,7 @@ class Chandrupatla1997Function5(Formula):
 
     number = (1, 1, 7, 5)
     name = "Function 5"
+    stable_id = "ncp42l2i"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

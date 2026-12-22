@@ -20,6 +20,7 @@ class GanchovskiTraykov2023Section3(Formula):
 
     number = (1, 1, 10, 1)
     name = "Section 3"
+    stable_id = "w06qla56"
     param_names = ()
 
     @staticmethod

@@ -19,6 +19,7 @@ class Moler2004Function5(Formula):
 
     number = (1, 4, 3, 13)
     name = "Function 5"
+    stable_id = "o1316r76"
     param_names = ()
 
     @staticmethod

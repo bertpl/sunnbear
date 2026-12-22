@@ -35,6 +35,7 @@ class LogNormalDensity(Formula):
 
     number = (2, 10, 2, 3)
     name = "Log-normal density"
+    stable_id = "rg4jqwhb"
     param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

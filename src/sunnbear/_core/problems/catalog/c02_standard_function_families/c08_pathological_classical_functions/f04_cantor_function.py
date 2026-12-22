@@ -47,6 +47,7 @@ class CantorFunction(Formula):
 
     number = (2, 8, 4)
     name = "Cantor function"
+    stable_id = "l08f9pik"
     param_names = ("n", "y0", "d")
 
     @staticmethod

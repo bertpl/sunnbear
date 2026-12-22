@@ -40,6 +40,7 @@ class ExponentialLinearUnit(Formula):
 
     number = (2, 9, 4)
     name = "Exponential linear unit"
+    stable_id = "ey5paoqr"
     param_names = ("alpha", "x0", "a", "b")
 
     @staticmethod

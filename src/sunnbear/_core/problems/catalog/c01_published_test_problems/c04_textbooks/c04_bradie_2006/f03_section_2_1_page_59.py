@@ -25,6 +25,7 @@ class Bradie2006Section21Page59(Formula):
 
     number = (1, 4, 4, 3)
     name = "Section 2.1 (page 59)"
+    stable_id = "uht5cfrs"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

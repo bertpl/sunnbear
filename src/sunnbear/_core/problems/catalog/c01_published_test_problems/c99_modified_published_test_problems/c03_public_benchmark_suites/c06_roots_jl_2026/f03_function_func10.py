@@ -30,6 +30,7 @@ class ModifiedRootsJl2026FunctionFunc10(Formula):
 
     number = (1, 99, 3, 6, 3)
     name = "Function func10"
+    stable_id = "tp82lu7f"
     param_names = ()
 
     @staticmethod

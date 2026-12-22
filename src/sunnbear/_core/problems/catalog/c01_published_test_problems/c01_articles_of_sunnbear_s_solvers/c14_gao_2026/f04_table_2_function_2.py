@@ -17,6 +17,7 @@ class Gao2026Table2Function2(Formula):
 
     number = (1, 1, 14, 4)
     name = "Table 2, function 2"
+    stable_id = "mxguz0nj"
     param_names = ()
 
     @staticmethod

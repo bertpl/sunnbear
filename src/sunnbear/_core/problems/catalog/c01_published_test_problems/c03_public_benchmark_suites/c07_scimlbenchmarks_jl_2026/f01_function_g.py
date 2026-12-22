@@ -20,6 +20,7 @@ class ScimlbenchmarksJl2026FunctionG(Formula):
 
     number = (1, 3, 7, 1)
     name = "Function g"
+    stable_id = "k5gab1uv"
     param_names = ()
 
     @staticmethod

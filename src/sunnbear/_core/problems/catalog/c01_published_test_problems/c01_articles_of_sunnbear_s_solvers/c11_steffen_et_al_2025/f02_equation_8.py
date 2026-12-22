@@ -28,6 +28,7 @@ class SteffenEtAl2025Equation8(Formula):
 
     number = (1, 1, 11, 2)
     name = "Equation (8)"
+    stable_id = "knk9ke6c"
     param_names = ("lambda_", "sigma", "Lambda", "Gamma", "omega", "Tr", "Pr")
 
     @staticmethod

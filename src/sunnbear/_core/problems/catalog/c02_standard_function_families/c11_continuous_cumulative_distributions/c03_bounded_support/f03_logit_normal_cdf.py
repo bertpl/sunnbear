@@ -32,6 +32,7 @@ class LogitNormalCDF(Formula):
 
     number = (2, 11, 3, 3)
     name = "Logit-normal CDF"
+    stable_id = "t6uhm5xq"
     param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -50,6 +50,15 @@ class FormulaInspection:
         return self._formula
 
     @property
+    def stable_id(self) -> str | None:
+        """Return the formula's `Formula.stable_id`, or None for a formula without one.
+
+        The id links data to the formula across releases, because it stays the same when the formula's number changes.
+        It is internal: don't display it to a reader.
+        """
+        return self._formula.stable_id
+
+    @property
     def category(self) -> FormulaCategory:
         """Return the category that holds the formula."""
         return FormulaRegistry.category_of(self._formula)

@@ -67,6 +67,7 @@ class SalemSingularFunction(Formula):
 
     number = (2, 8, 6)
     name = "Salem singular function"
+    stable_id = "o2wldyi8"
     param_names = ("q", "d")
 
     @staticmethod

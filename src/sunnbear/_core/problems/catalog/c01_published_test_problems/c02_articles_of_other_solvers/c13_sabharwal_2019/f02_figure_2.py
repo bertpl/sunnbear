@@ -17,6 +17,7 @@ class Sabharwal2019Figure2(Formula):
 
     number = (1, 2, 13, 2)
     name = "Figure 2"
+    stable_id = "m0hl7ra5"
     param_names = ()
 
     @staticmethod

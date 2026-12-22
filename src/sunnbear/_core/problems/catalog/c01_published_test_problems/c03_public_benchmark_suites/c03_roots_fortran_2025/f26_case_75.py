@@ -18,6 +18,7 @@ class RootsFortran2025Case75(Formula):
 
     number = (1, 3, 3, 26)
     name = "Case 75"
+    stable_id = "tginm36g"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

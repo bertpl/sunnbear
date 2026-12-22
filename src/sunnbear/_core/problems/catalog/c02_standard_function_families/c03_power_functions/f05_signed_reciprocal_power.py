@@ -35,6 +35,7 @@ class SignedReciprocalPower(Formula):
 
     number = (2, 3, 5)
     name = "Signed reciprocal power"
+    stable_id = "s2t1pn1w"
     param_names = ("p",)
 
     @staticmethod

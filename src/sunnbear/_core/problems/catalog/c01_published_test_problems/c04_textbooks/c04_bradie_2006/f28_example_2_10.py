@@ -23,6 +23,7 @@ class Bradie2006Example210(Formula):
 
     number = (1, 4, 4, 28)
     name = "Example 2.10"
+    stable_id = "ye1o39i1"
     param_names = ()
 
     @staticmethod

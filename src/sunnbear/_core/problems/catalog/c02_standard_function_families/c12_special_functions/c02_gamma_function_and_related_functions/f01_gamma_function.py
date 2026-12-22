@@ -70,6 +70,7 @@ class GammaFunction(Formula):
 
     number = (2, 12, 2, 1)
     name = "Gamma function"
+    stable_id = "wg356uwe"
     param_names = ("n", "d", "width")
 
     @staticmethod

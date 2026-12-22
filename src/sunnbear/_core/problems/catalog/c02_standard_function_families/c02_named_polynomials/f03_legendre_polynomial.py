@@ -37,6 +37,7 @@ class LegendrePolynomial(Formula):
 
     number = (2, 2, 3)
     name = "Legendre polynomial"
+    stable_id = "esx3vsc2"
     param_names = ("n",)
 
     @staticmethod

@@ -39,6 +39,7 @@ class WeibullCDF(Formula):
 
     number = (2, 11, 2, 4)
     name = "Weibull CDF"
+    stable_id = "yy12tjid"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

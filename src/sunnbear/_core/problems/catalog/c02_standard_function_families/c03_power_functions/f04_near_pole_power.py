@@ -28,6 +28,7 @@ class NearPolePower(Formula):
 
     number = (2, 3, 4)
     name = "Near-pole power"
+    stable_id = "cyhw5fvk"
     param_names = ("p", "d")
 
     @staticmethod

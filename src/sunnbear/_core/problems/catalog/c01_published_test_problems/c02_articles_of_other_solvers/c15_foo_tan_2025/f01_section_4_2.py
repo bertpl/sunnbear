@@ -29,6 +29,7 @@ class FooTan2025Section42(Formula):
 
     number = (1, 2, 15, 1)
     name = "Section 4.2"
+    stable_id = "eodz7689"
     param_names = ("y",)
 
     @staticmethod

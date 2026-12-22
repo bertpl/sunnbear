@@ -42,6 +42,7 @@ class LineWithRipples(Formula):
 
     number = (3, 2, 4, 1)
     name = "Line with ripples"
+    stable_id = "wp1o40m2"
     param_names = ("w", "s")
 
     @staticmethod

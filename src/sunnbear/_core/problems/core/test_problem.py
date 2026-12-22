@@ -31,7 +31,7 @@ class CandidateTestProblem:
     """A materialized formula instance whose c-range is not (yet) established.
 
     Attributes:
-        id: Stable identity (formula number + named parameter values).
+        id: Identity (formula number + named parameter values).
         formula: The formula this was materialized from — supplies the compiled body.
         a: Lower end of the bracketing x-interval.
         b: Upper end of the bracketing x-interval.
@@ -73,7 +73,7 @@ class TestProblem:
     that the benchmark samples.
 
     Attributes:
-        id: Stable identity (formula number + named parameter values).
+        id: Identity (formula number + named parameter values).
         formula: The formula this was materialized from — supplies the compiled body.
         a: Lower end of the bracketing x-interval.
         b: Upper end of the bracketing x-interval.

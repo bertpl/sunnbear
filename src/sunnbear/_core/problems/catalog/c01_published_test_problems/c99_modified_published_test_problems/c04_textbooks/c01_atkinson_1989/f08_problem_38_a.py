@@ -26,6 +26,7 @@ class ModifiedAtkinson1989Problem38A(Formula):
 
     number = (1, 99, 4, 1, 8)
     name = "Problem 38(a)"
+    stable_id = "gg1xprfk"
     param_names = ()
 
     @staticmethod

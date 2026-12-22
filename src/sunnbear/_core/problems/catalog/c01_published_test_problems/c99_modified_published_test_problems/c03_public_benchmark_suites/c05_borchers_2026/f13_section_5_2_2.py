@@ -31,6 +31,7 @@ class ModifiedBorchers2026Section522(Formula):
 
     number = (1, 99, 3, 5, 13)
     name = "Section 5.2.2"
+    stable_id = "ehmzl2kh"
     param_names = ()
 
     @staticmethod

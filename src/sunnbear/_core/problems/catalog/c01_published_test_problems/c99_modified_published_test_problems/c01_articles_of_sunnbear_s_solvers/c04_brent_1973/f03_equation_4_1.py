@@ -43,6 +43,7 @@ class ModifiedBrent1973Equation41(Formula):
 
     number = (1, 99, 1, 4, 3)
     name = "Equation (4.1)"
+    stable_id = "jrifiw5n"
     param_names = ()
 
     @staticmethod

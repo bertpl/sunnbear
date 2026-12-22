@@ -34,6 +34,7 @@ class HeavisideStep(Formula):
 
     number = (2, 7, 1)
     name = "Heaviside step"
+    stable_id = "kmja1jd6"
     param_names = ("d",)
 
     @staticmethod

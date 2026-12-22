@@ -37,6 +37,7 @@ class TanhTopologistsSine(Formula):
 
     number = (3, 2, 5, 1)
     name = "Tanh - topologist's sine"
+    stable_id = "uss6pkye"
     param_names = ("s", "k")
 
     @staticmethod

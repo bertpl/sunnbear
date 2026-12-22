@@ -45,6 +45,7 @@ class FarEdgePower(Formula):
 
     number = (2, 3, 7)
     name = "Far-edge power"
+    stable_id = "ic6t1mw2"
     param_names = ("p", "d")
 
     @staticmethod

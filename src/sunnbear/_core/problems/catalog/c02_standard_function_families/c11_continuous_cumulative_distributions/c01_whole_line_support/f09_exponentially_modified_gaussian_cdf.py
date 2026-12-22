@@ -33,6 +33,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
 
     number = (2, 11, 1, 9)
     name = "Exponentially modified Gaussian CDF"
+    stable_id = "k1z4w9c5"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

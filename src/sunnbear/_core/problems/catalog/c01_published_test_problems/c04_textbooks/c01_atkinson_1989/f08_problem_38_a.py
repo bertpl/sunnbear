@@ -19,6 +19,7 @@ class Atkinson1989Problem38A(Formula):
 
     number = (1, 4, 1, 8)
     name = "Problem 38(a)"
+    stable_id = "w9n3w1es"
     param_names = ()
 
     @staticmethod

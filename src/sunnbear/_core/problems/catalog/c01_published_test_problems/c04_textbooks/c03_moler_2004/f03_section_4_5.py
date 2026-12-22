@@ -21,6 +21,7 @@ class Moler2004Section45(Formula):
 
     number = (1, 4, 3, 3)
     name = "Section 4.5"
+    stable_id = "kngrn1kz"
     param_names = ("M",)
 
     @staticmethod

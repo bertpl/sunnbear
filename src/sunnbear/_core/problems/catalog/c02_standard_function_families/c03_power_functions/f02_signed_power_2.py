@@ -27,6 +27,7 @@ class SignedPower2(Formula):
 
     number = (2, 3, 2)
     name = "Signed power 2"
+    stable_id = "r8am86mt"
     param_names = ("p",)
 
     @staticmethod

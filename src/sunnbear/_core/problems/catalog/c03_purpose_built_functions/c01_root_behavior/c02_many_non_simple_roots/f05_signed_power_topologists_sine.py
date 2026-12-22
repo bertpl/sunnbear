@@ -41,6 +41,7 @@ class SignedPowerTopologistsSine(Formula):
 
     number = (3, 1, 2, 5)
     name = "Signed power - topologist's sine"
+    stable_id = "ovv4vx8n"
     param_names = ("p", "k")
 
     @staticmethod

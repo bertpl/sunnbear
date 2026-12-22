@@ -10,6 +10,7 @@ as a node of the formula taxonomy (see `taxonomy`). Checks run in 2 stages:
 
   - a valid number and name
   - no other registered node with the same number
+  - for a formula: no other registered formula with the same stable id
   - for a category: a top level only when defined inside sunnbear, and `is_builtin_only`
     declared only at the top level
 
@@ -70,10 +71,12 @@ class FormulaRegistry:
         """Instantiate a concrete formula class and register it under its number.
 
         Raises:
-            ValueError: If another registered formula or category has the same number.
+            ValueError: If another registered formula or category has the same number, or another registered formula
+                has the same `Formula.stable_id`.
         """
         formula = formula_cls()
         cls._validate_number_is_free(formula)
+        cls._validate_stable_id_is_free(formula)
         cls._formulas_by_number[formula.number] = formula
         cls._is_taxonomy_validated = False
 
@@ -209,6 +212,20 @@ class FormulaRegistry:
                 f"Duplicate taxonomy number {FormulaTaxonomyNode.format_number(node.number)}: "
                 f"{type(node).__name__} and {type(existing_node).__name__}."
             )
+
+    @classmethod
+    def _validate_stable_id_is_free(cls, formula: "Formula") -> None:
+        """Check that no registered formula has the stable id of `formula`; a formula without one always passes.
+
+        Raises:
+            ValueError: If a registered formula already has that stable id.
+        """
+        if formula.stable_id is not None:
+            for existing_formula in cls._formulas_by_number.values():
+                if existing_formula.stable_id == formula.stable_id:
+                    raise ValueError(
+                        f"Duplicate stable id {formula.stable_id!r}: {formula.label} and {existing_formula.label}."
+                    )
 
     @classmethod
     def _ensure_taxonomy_validated(cls) -> None:
