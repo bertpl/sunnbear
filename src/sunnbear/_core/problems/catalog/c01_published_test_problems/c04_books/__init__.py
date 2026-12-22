@@ -1,4 +1,4 @@
-"""This category holds the formulas of textbooks, in 1 subcategory per source."""
+"""This category holds the formulas of books, in 1 subcategory per source."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
@@ -14,11 +14,11 @@ from . import (
 )
 
 
-class Textbooks(FormulaCategory):
-    """`Textbooks` is subcategory 1.4 of the published test problems."""
+class Books(FormulaCategory):
+    """`Books` is subcategory 1.4 of the published test problems."""
 
     number = (1, 4)
-    name = "Textbooks"
+    name = "Books"
     description = (
         "The test problems come from books on numerical analysis, mostly from the examples and exercises of textbooks."
     )

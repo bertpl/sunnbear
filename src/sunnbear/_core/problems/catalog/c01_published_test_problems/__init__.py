@@ -10,7 +10,7 @@ from . import (
     c01_articles_of_sunnbear_s_solvers,
     c02_articles_of_other_solvers,
     c03_public_benchmark_suites,
-    c04_textbooks,
+    c04_books,
     c05_other_publications,
     c99_modified_published_test_problems,
 )

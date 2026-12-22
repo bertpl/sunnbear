@@ -1,4 +1,4 @@
-"""This category holds the modified versions of the formulas of textbooks."""
+"""This category holds the modified versions of the formulas of books."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
@@ -14,14 +14,14 @@ from . import (
 )
 
 
-class ModifiedTextbooks(FormulaCategory):
-    """`ModifiedTextbooks` is subcategory 1.99.4.
+class ModifiedBooks(FormulaCategory):
+    """`ModifiedBooks` is subcategory 1.99.4.
 
     It holds the modified versions of the formulas of subcategory 1.4.
     """
 
     number = (1, 99, 4)
-    name = "Textbooks"
+    name = "Books"
     description = (
         "The test problems are modified versions of those that come from books on numerical analysis, "
         "mostly from the examples and exercises of textbooks."
