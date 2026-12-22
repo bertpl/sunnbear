@@ -79,8 +79,8 @@ def test_the_stage_stores_the_features_their_scales_and_the_edis(isolated_formul
 
 
 def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(isolated_formula_registry, monkeypatch):
-    """The candidate with a simple root gets 25 raw features and no scales, because as the only kept candidate it
-    leaves no pair to measure; the candidate whose f is NaN around its root is rejected."""
+    """The candidate with a simple root gets every raw feature and no scales, because as the only kept candidate
+    it leaves no pair to measure; the candidate whose f is NaN around its root is rejected."""
     # --- arrange ----------------------
     define_formula_cls((99, 971), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 972), lambda x, c: math.nan if abs(x - c - 1 / 3) < 0.1 else x - c - 1 / 3, -1.0, 1.0)
@@ -90,10 +90,9 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
     state, results = _characterize(stage, ["f99.971", "f99.972"], monkeypatch)
 
     # --- assert -----------------------
-    assert len(DiversityFeatureFactory().feature_names) == 25
     assert results.settings == PipelineFidelity.LOW.characterization_settings
     assert results.raw_feature_matrix.problem_ids == (ProblemId.from_string("f99.971"),)
-    assert results.raw_feature_matrix.values.shape == (1, 25)
+    assert results.raw_feature_matrix.values.shape == (1, len(DiversityFeatureFactory().feature_names))
     assert results.sub_block_scales is None
     drop = state.drop_of(ProblemId.from_string("f99.972"))
     assert (drop.stage_id, drop.reason, drop.is_rejection) == (stage.stage_id, "function_error", True)
@@ -102,9 +101,11 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
 def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff_per_candidate(
     isolated_formula_registry, monkeypatch
 ):
-    """The test runs 2 candidates: a simple root, and (x - c - 1/3)^21, whose flat root makes every Illinois solve
-    incorrect and every other core config's solve correct; the 2 candidates have scales. On these 2 candidates, a
-    config's largest ``n_fevals_eff`` is the full budget exactly when the config has an incorrect solve on it."""
+    """The test runs 2 candidates: one with a simple root, and (x - c - 1/3)^21, whose flat root makes every solve of
+    the `Illinois` and `AndersonBjorck` configs incorrect. Every solve of the other core configs is correct.
+
+    On each of these 2 candidates, a config's largest ``n_fevals_eff`` is the full budget exactly when the config has an
+    incorrect solve on that candidate. The stage keeps both candidates, so it also stores scales."""
     # --- arrange ----------------------
     define_formula_cls((99, 973), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 974), lambda x, c: (x - c - 1 / 3) ** 21, -1.0, 1.0)
@@ -118,7 +119,8 @@ def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff
     assert results.n_incorrect_solves_per_config == {
         ProblemId.from_string("f99.973"): (0,) * len(DiversityFeatureFactory().solver_ids),
         ProblemId.from_string("f99.974"): tuple(
-            n_solves if solver_id == "illinois" else 0 for solver_id in DiversityFeatureFactory().solver_ids
+            n_solves if solver_id in {"anderson_bjorck", "illinois"} else 0
+            for solver_id in DiversityFeatureFactory().solver_ids
         ),
     }
     assert all(scale > 0.0 for scale in results.sub_block_scales.scale_per_sub_block.values())

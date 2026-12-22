@@ -16,7 +16,7 @@ class ZhangStageConfigsDeclaration(SolverConfigsDeclaration):
     configs = (
         SolverConfig(
             solver_cls=ZhangStage,
-            role=SolverRole.BUILTIN_SECONDARY,
+            role=SolverRole.BUILTIN_CORE,
             solver_kwargs={"variant": ZhangStageVariant.MIDPOINT_ONLY},
         ),
         SolverConfig(

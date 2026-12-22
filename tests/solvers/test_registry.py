@@ -39,7 +39,7 @@ from .example_solvers import WeightedSplitSolver, define_configs_declaration
 # ==================================================================================================
 # Each row holds a built-in config: its solver_id, its solver class and its role.
 _BUILT_IN_CONFIG_ROWS = [
-    ("anderson_bjorck", AndersonBjorck, SolverRole.BUILTIN_SECONDARY),
+    ("anderson_bjorck", AndersonBjorck, SolverRole.BUILTIN_CORE),
     ("bisection", Bisection, SolverRole.BUILTIN_BASELINE),
     ("brent[variant='hyperbolic']", Brent, SolverRole.BUILTIN_SECONDARY),
     ("brent[variant='inverse_quadratic']", Brent, SolverRole.BUILTIN_CORE),
@@ -59,7 +59,7 @@ _BUILT_IN_CONFIG_ROWS = [
     ("lz1", LZ1, SolverRole.BUILTIN_SECONDARY),
     ("lz2", LZ2, SolverRole.BUILTIN_SECONDARY),
     ("lz3", LZ3, SolverRole.BUILTIN_SECONDARY),
-    ("lz4", LZ4, SolverRole.BUILTIN_SECONDARY),
+    ("lz4", LZ4, SolverRole.BUILTIN_CORE),
     ("modab", ModAB, SolverRole.BUILTIN_SECONDARY),
     ("modab_safeguarded", ModABSafeguarded, SolverRole.BUILTIN_SECONDARY),
     ("pegasus", Pegasus, SolverRole.BUILTIN_SECONDARY),
@@ -72,7 +72,7 @@ _BUILT_IN_CONFIG_ROWS = [
     ("toms748[k=1]", TOMS748, SolverRole.BUILTIN_CORE),
     ("toms748[k=2]", TOMS748, SolverRole.BUILTIN_SECONDARY),
     ("zhang_stage[variant='bisection']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
-    ("zhang_stage[variant='midpoint_only']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
+    ("zhang_stage[variant='midpoint_only']", ZhangStage, SolverRole.BUILTIN_CORE),
     ("zhang_stage[variant='secant']", ZhangStage, SolverRole.BUILTIN_SECONDARY),
 ]
 
