@@ -17,6 +17,8 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.che
     CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
     GRID_STEPS_PER_DOUBLING,
     MAX_LOG2_SIDE_RATIO,
+    CRangeCondition,
+    EndpointValueRatios,
     calibrate_c_range,
 )
 from sunnbear._core.problems.core import CRange, ParamNotation
@@ -240,3 +242,32 @@ def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_th
 
     # --- assert -----------------------
     assert result == CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES
+
+
+@pytest.mark.parametrize(
+    "c, ratios_expected",
+    [
+        pytest.param(0.5, EndpointValueRatios(ratio_at_a=1.5, ratio_at_b=0.5), id="finite_values"),
+        pytest.param(2.0, EndpointValueRatios(ratio_at_a=3.0, ratio_at_b=-1.0), id="a_value_that_changes_sign"),
+        pytest.param(-3.0, EndpointValueRatios(ratio_at_a=-2.0, ratio_at_b=None), id="nan_at_b"),
+        pytest.param(5.0, EndpointValueRatios(ratio_at_a=None, ratio_at_b=-4.0), id="an_exception_at_a"),
+    ],
+)
+def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_finite_value(c, ratios_expected):
+    """Each ratio divides the value at 1 bound by its value at ``c = 0``, and a bound where the function returns NaN or
+    raises has a ratio of None, while the other bound keeps its ratio."""
+
+    # --- arrange ----------------------
+    def xc_fun(x: float, c: float) -> float:
+        if c == -3.0 and x > 0.0:
+            return math.nan
+        elif c == 5.0 and x < 0.0:
+            raise ValueError("math domain error")
+        else:
+            return x - c
+
+    # --- act --------------------------
+    ratios = CRangeCondition(xc_fun, -1.0, 1.0).compute_endpoint_value_ratios(c)
+
+    # --- assert -----------------------
+    assert ratios == ratios_expected

@@ -3,6 +3,7 @@
 import numpy as np
 
 from sunnbear._core.benchmark.protocol import MCSolveSettings, compute_c_values_of_mc_tuples
+from sunnbear._core.benchmark.suites.pipeline import CRangeCondition, EndpointValueRatios
 from sunnbear._core.function_curve import FunctionCurveDescription, describe_function_curve
 from sunnbear._core.problems.core import TestProblem
 from sunnbear._core.problems.presentation import CurveShiftsPerUnitOfC, FormulaLatex
@@ -75,6 +76,21 @@ class TestProblemInspection:
         belong to the same solve. They are the values of a run at `run_benchmark`'s default `n_bisection_fevals`.
         """
         return MCSolveSettings.from_test_problem_over_shipped_tuples(self._problem).xtols
+
+    def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
+        """Return the ratios of the function's values at the interval's bounds, at `c`, to those at ``c = 0``.
+
+        The benchmark suite pipeline sets a test problem's c-range with these ratios: at every value of ``c`` that a
+        benchmark run samples, both ratios exceed the `min_endpoint_value_ratio` of `CandidateValidationSettings`.
+
+        Args:
+            c: The value of ``c``; it may lie outside the test problem's c-range.
+
+        Raises:
+            ValueError: If the function's values at the 2 bounds at ``c = 0`` are not finite and nonzero, with opposite
+                signs, which no valid test problem has.
+        """
+        return CRangeCondition(self._problem.xc_fun, self._problem.a, self._problem.b).compute_endpoint_value_ratios(c)
 
     def describe_function_curve(
         self,

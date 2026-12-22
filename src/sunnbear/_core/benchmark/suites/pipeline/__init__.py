@@ -18,7 +18,11 @@ information on the candidates that no stage before it dropped, and drops candida
 - `run_pipeline` runs the stages in order on a set of formulas, sharing 1 pool of worker processes between them, at a
   `PipelineFidelity` that sets how much work the stages do.
 
-This package also exports the types that the methods of `BenchmarkSuitesBuildDetails` return.
+This package also exports:
+
+- the types that the methods of `BenchmarkSuitesBuildDetails` return;
+- `CandidateValidationSettings`, the settings of candidate validation's checks;
+- `CRangeCondition`, the condition that sets a test problem's c-range, and its `EndpointValueRatios`.
 
 Every run recomputes every stage. Maintainers run the pipeline from the command line, as `__main__` describes; it
 writes its outputs to the workspace directory given there, outside the package.
@@ -58,10 +62,12 @@ from .selection import (
     SuiteSeparationInfo,
 )
 from .stages import (
-    MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO,
     CandidateGenerationStage,
+    CandidateValidationSettings,
     CandidateValidationStage,
     CharacterizationStage,
+    CRangeCondition,
+    EndpointValueRatios,
     SuiteDetailedResultsStage,
     SuiteSelectionStage,
 )
