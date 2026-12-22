@@ -9,8 +9,6 @@ class ScimlbenchmarksJl2026Function4(Formula):
 
     The source's function is ``1/(u - 0.5) - 2 - p``, with the parameter ``p = 0.05``; the formula's
     interval is ``[0.6, 2.0]``.
-
-    comment: Rational function with pole
     """
 
     number = (1, 3, 6, 5)

@@ -17,7 +17,6 @@ from collections import Counter, defaultdict
 import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry
-from sunnbear._core.solvers.presentation import PublicationRole
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.inspect.solvers import SolverConfigInspection
 from sunnbear.solvers import SolverConfigRegistry
@@ -73,31 +72,30 @@ def test_exactly_the_formulas_of_category_1_come_from_a_publication():
 def test_subcategory_1_1_holds_exactly_the_publications_that_introduce_a_solver():
     """The publications of subcategory 1.1 are those in category 1 that introduce the method of a built-in solver.
 
-    Adding a solver whose publication is in the catalog already makes this test fail until that publication's category
+    If the catalog already holds the publication of a new solver, this test fails until that publication's category
     moves to subcategory 1.1.
     """
     # --- arrange ----------------------
     configs = [config for config in SolverConfigRegistry.configs() if is_sunnbear_module(config.solver_cls.__module__)]
-    keys_of_introducing_publications = {
-        cited_publication.publication.citation_key
-        for config in configs
-        for cited_publication in SolverConfigInspection(config).cited_publications
-        if PublicationRole.INTRODUCES in cited_publication.roles
-    }
+    keys_of_introducing_publications = set()
+    for config in configs:
+        introducing_publication = SolverConfigInspection(config).introducing_publication
+        if introducing_publication is not None:
+            keys_of_introducing_publications.add(introducing_publication.citation_key)
 
     # --- act --------------------------
     keys_in_subcategory_1_1 = set()
-    keys_that_introduce_a_solver = set()
+    keys_of_introducing_publications_in_category_1 = set()
     for category in _SINGLE_PUBLICATION_CATEGORIES:
         citation_key = category.publication.citation_key
         if category.number[:2] == (1, 1):
             keys_in_subcategory_1_1.add(citation_key)
         if citation_key in keys_of_introducing_publications:
-            keys_that_introduce_a_solver.add(citation_key)
+            keys_of_introducing_publications_in_category_1.add(citation_key)
 
     # --- assert -----------------------
     assert keys_in_subcategory_1_1
-    assert keys_in_subcategory_1_1 == keys_that_introduce_a_solver
+    assert keys_in_subcategory_1_1 == keys_of_introducing_publications_in_category_1
 
 
 def test_citation_keys_are_unique():

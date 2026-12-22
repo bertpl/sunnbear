@@ -12,8 +12,7 @@ class Brent1973Equation62(Formula):
 
     `n` only selects the interval between the poles at `n^2` and `(n + 1)^2`; `f` has no parameter.
 
-    The function is the derivative of (6.1), a function that chapter 5 minimizes. Table 6.1 compares the evaluations of
-    the book's minimizer on (6.1) with those of its root finder ``zero`` on this function.
+    The function is the derivative of equation (6.1), a function that chapter 5 minimizes.
     """
 
     number = (1, 4, 1, 5)

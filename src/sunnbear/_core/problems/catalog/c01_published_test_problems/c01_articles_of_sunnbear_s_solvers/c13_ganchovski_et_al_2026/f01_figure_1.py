@@ -9,8 +9,7 @@ class GanchovskiEtAl2026Figure1(Formula):
 
     The source's function is ``11*x^11 - 5``; the formula's interval is ``[0.1, 1]``.
 
-    The right plot of Figure 1 shows how function values of similar magnitude at the 2 interval bounds speed up linear
-    interpolation; the article reports no run on this function.
+    The interval is that of the right plot of Figure 1; the article reports no run on this function.
     """
 
     number = (1, 1, 13, 1)
@@ -51,7 +50,7 @@ class GanchovskiEtAl2026Figure1Presentation(FormulaPresentation, formula=Ganchov
     expression = r"11 \tmp{u}^{11} - 5"
     interval = "[0.1, 1]"
     summary = (
-        "An 11th power minus 5, with 1 root, steep toward the upper bound and within 0.05 of $-5$ on the interval "
-        "more than 0.32 below that root."
+        "An 11th power minus 5, with 1 root, steep toward the upper bound and within 0.05 of $-5$ at every "
+        "x-value more than 0.32 below that root."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

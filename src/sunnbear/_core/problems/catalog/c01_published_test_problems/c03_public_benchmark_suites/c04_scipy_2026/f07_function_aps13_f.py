@@ -16,7 +16,7 @@ class Scipy2026FunctionAps13F(Formula):
     The source's function is ``x/exp(1/x^2)``, and ``0`` where ``x = 0`` or ``1/x^2 > _MAX_EXPABLE``; the formula's
     interval is ``[-1, 4]``.
 
-    ID aps.13.00; ``_MAX_EXPABLE`` is ``log(np.finfo(float).max)``, about 709.78.
+    ``_MAX_EXPABLE`` is ``log(np.finfo(float).max)``, about 709.78.
     """
 
     number = (1, 3, 4, 7)

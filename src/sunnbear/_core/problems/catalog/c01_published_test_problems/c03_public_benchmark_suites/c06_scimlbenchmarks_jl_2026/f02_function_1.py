@@ -9,8 +9,6 @@ class ScimlbenchmarksJl2026Function1(Formula):
 
     The source's function is ``(u - 1)*(u - 2)*(u - 3)*(u - 4)*(u - 5) - p``, with the parameter ``p = 0.05``; the
     formula's interval is ``[0.5, 5.5]``.
-
-    comment: Polynomial with multiple roots
     """
 
     number = (1, 3, 6, 2)

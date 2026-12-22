@@ -14,8 +14,6 @@ class ScimlbenchmarksJl2026Function6(Formula):
 
     The survey writes the source's function as ``sin(20*u) + sin(u) + u - p``, with the parameters ``p = 2.0``; the
     formula's interval is ``[-5.0, 5.0]``.
-
-    comment: High oscillation function
     """
 
     number = (1, 3, 6, 7)

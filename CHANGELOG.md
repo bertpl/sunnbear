@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add the test problems of Le's 2 articles (1985) and 3 other published test problems to the catalog
+- Add 3 published test problems to the catalog
 
 ### Changed
 

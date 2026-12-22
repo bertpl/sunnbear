@@ -7,9 +7,10 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Le1985aFunction3(Formula):
     """This formula comes from Le (1985a).
 
-    The source's function is ``x^n - a``, with the parameters given per interval, on `[0, 5]`: `a =
-    0.2, 1`, `n = 4(2)12`; on `[-0.95, 4.05]`: `a = 1`, `n = 8(2)14`; the formula's intervals are `[0, 5]`; `[-0.95,
-    4.05]`.
+    The source's function is ``x^n - a``. On ``[0, 5]``, ``a`` is 0.2 or 1, and ``n`` runs from 4 to 12 in steps of 2.
+    On ``[-0.95, 4.05]``, ``a`` is 1, and ``n`` runs from 8 to 14 in steps of 2.
+
+    The parameter ``q`` is the source's ``a``; the parameters ``a`` and ``b`` are the bounds of the interval.
     """
 
     number = (1, 1, 5, 2)

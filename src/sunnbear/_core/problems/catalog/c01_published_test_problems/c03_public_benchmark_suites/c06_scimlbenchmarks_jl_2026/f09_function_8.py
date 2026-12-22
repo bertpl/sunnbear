@@ -11,8 +11,6 @@ class ScimlbenchmarksJl2026Function8(Formula):
 
     The source's function is ``u*sin(1/u) - 0.1 - p``, with the parameter ``p = 0.01``; the formula's
     interval is ``[0.01, 1.0]``.
-
-    comment: Bessel-like function
     """
 
     number = (1, 3, 6, 9)

@@ -11,8 +11,7 @@ class ChapraCanale2015Problem59(Formula):
 
     The source's equation is ``x^2*abs(cos(sqrt(x))) = 5``; the formula's interval is ``[0, 5]``.
 
-    The problem asks for a plot of the function on the interval, and then for its smallest positive root by false
-    position to `es = 1%`.
+    The interval is the range on which the problem asks to plot the function.
 
     The formula keeps its interval, adds ``c`` to the function's value, and does not shift x.
 

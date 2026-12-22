@@ -9,8 +9,6 @@ class ScimlbenchmarksJl2026Function7(Formula):
 
     The source's function is ``u^3 - 2*u^2 + u - p``, with the parameter ``p = 0.025``; the formula's
     interval is ``[-1.0, 2.0]``.
-
-    comment: Function with very flat region
     """
 
     number = (1, 3, 6, 8)
@@ -51,7 +49,7 @@ class ScimlbenchmarksJl2026Function7Presentation(FormulaPresentation, formula=Sc
     expression = r"\tmp{u}^{3} - 2 \tmp{u}^{2} + \tmp{u} - \param{p}"
     interval = "[-1, 2]"
     summary = (
-        r"$\tmp{u} (\tmp{u} - 1)^2$ lowered by $\param{p}$, which splits its double root into 2 simple roots 0.32 "
-        r"apart, with a third root near $\x = \c$."
+        r"The cubic $\tmp{u} (\tmp{u} - 1)^2$ lowered by $\param{p}$; the lowering splits the cubic's double root into "
+        r"2 simple roots 0.32 apart, and a third root lies near $\x = \c$."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

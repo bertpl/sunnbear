@@ -11,6 +11,8 @@ class Le1985aFunction2(Formula):
 
     The source's function is ``a*x*exp(b*x)``, with the parameters `a = -40, b = -1`; `a = -100, b =
     -2`; `a = -200, b = -3`; the formula's interval is ``[-9, 31]``.
+
+    The parameters ``w`` and ``k`` are the source's ``a`` and ``b``.
     """
 
     number = (1, 1, 5, 1)

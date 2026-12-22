@@ -11,8 +11,6 @@ class ScimlbenchmarksJl2026Function5(Formula):
 
     The source's function is ``log(u) - u + 2 - p``, with the parameter ``p = 0.05``; the formula's
     interval is ``[0.1, 3.0]``.
-
-    comment: Logarithmic function
     """
 
     number = (1, 3, 6, 6)

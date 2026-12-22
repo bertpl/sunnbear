@@ -11,8 +11,6 @@ class ScimlbenchmarksJl2026Function2(Formula):
 
     The source's function is ``sin(u) - 0.5*u - p``, with the parameter ``p = 0.3``; the formula's
     interval is ``[-10.0, 10.0]``.
-
-    comment: Trigonometric with multiple roots
     """
 
     number = (1, 3, 6, 3)

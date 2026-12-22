@@ -11,8 +11,6 @@ class ScimlbenchmarksJl2026Function3(Formula):
 
     The source's function is ``exp(u) - 1 - u - u^2/2 - p``, with the parameter ``p = 0.005``; the formula's
     interval is ``[-2.0, 2.0]``.
-
-    comment: Exponential function (sensitive near zero)
     """
 
     number = (1, 3, 6, 4)

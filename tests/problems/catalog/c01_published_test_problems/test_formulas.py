@@ -1,5 +1,5 @@
-"""Each formula of category 1 follows the rules of its category for the parameter ``c``, and each modified formula
-and category of subcategory 1.99 matches its published one.
+"""Each formula of category 1 follows the rules of its category for the parameter ``c``, and each formula and
+category of subcategory 1.99 matches the published formula or category that it modifies.
 """
 
 import ast
@@ -39,7 +39,6 @@ def _declares_x_shift_only(formula) -> bool:
 
 
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
-# _PUBLISHED_FORMULAS are the formulas of category 1 outside subcategory 1.99, and _MODIFIED_FORMULAS those inside it.
 _PUBLISHED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] != 99]
 _MODIFIED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] == 99]
 # _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 whose effect of c `_effects_of_c_followed` can
@@ -58,29 +57,17 @@ _PUBLISHED_FORMULAS_WITHOUT_X_SHIFT = [
 
 
 # ==================================================================================================
-#  Fixtures
-# ==================================================================================================
-@pytest.fixture(scope="module")
-def mc_tuples():
-    """Return the largest size of the shipped Monte Carlo tuple set, which supplies the c-values for c-range
-    calibration."""
-    return load_mc_tuples(max(MCTuplesSize))
-
-
-# ==================================================================================================
 #  Modified test problems
 # ==================================================================================================
 @pytest.mark.parametrize("formula", _MODIFIED_FORMULAS, ids=lambda formula: formula.label)
 def test_modified_formula_has_its_published_formula(formula):
     """Formula 1.99.x.y.z modifies formula 1.x.y.z, which exists with the same name and location in the publication."""
-    # --- arrange ----------------------
-    published_formulas = {published_formula.number: published_formula for published_formula in _PUBLISHED_FORMULAS}
-
     # --- act --------------------------
-    published_formula = published_formulas.get(ModifiedPublishedTestProblems().original_formula_number(formula.number))
+    published_formula = FormulaRegistry.formula_from_number(
+        ModifiedPublishedTestProblems().original_formula_number(formula.number)
+    )
 
     # --- assert -----------------------
-    assert published_formula is not None
     assert formula.name == published_formula.name
     location_in_publication = presentation_of_shipped_formula(published_formula).location_in_publication
     assert presentation_of_shipped_formula(formula).location_in_publication == location_in_publication
@@ -142,20 +129,19 @@ def test_category_1_formula_applies_c_as_it_declares(formula, c):
 
 
 @pytest.mark.parametrize("formula", _PUBLISHED_FORMULAS_WITHOUT_X_SHIFT, ids=lambda formula: formula.label)
-def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(formula, mc_tuples):
+def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(formula):
     """A published formula declares another effect of ``c`` than the shift along x only where c-range calibration
     rejects the shift along x for at least 1 of its candidates and accepts the formula's own effect for that
     candidate, as category 1's rule allows.
 
     At ``c = 0``, a published formula is the published function, whatever its effect of ``c``, so
-    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x. A candidate that
-    calibration rejects with either effect, such as one whose function has no sign change on its interval, does not
-    count.
+    ``f(x - c_scale*c, 0)`` is the function that the formula would have under the shift along x.
 
     The test fails when a change of the Monte Carlo tuple set or of calibration lets the shift along x pass, and the
     formula no longer needs its exception.
     """
     # --- arrange / act ----------------
+    mc_tuples = load_mc_tuples(max(MCTuplesSize))
     needs_own_effect = []
     for candidate in formula.build_all_candidates():
         c_scale = PublishedTestProblems.c_scale(candidate.a, candidate.b)
@@ -201,8 +187,9 @@ def test_category_1_formula_c_scale_is_power_of_10_nearest_interval_width(formul
 
     The test reads the factor from the code of ``parametrized_fun``, because a test that compares shifted values
     cannot see a number that is 1 float step off, such as ``0.09999999999999999`` for ``0.1``: the shifted x-values
-    round to the same float. A formula that declares another effect of ``c`` than the shift along x has no ``c_scale``
-    factor in its code.
+    round to the same float.
+
+    A formula that declares another effect of ``c`` than the shift along x has no ``c_scale`` factor in its code.
     """
     # --- arrange ----------------------
     tree = ast.parse(textwrap.dedent(inspect.getsource(type(formula).parametrized_fun)))
@@ -262,20 +249,22 @@ def _effects_of_c_followed(candidate, c):
     """Return the names of the effects of ``c`` that a test problem follows at `c`.
 
     The effects are those of `PublishedTestProblems.effect_of_c_types` that a comparison with the formula at ``c = 0``
-    detects, which excludes `ShiftsSinePhase`. For each effect,
-    `_effects_of_c_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the formula at ``c = 0``
-    repeats the formula's own float arithmetic, so the 2 values are equal exactly where the formula has that effect:
+    detects, which excludes `ShiftsSinePhase`.
+
+    For each effect, `_effects_of_c_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the
+    formula at ``c = 0`` repeats the formula's own float arithmetic, so the 2 values are equal exactly where the
+    formula has that effect:
 
     - "shifts x": it subtracts ``c_scale*c`` from x, as the formula does;
     - "adds to f": the formula adds ``c`` as its last operation;
     - "scales x": it scales x with the formula's own operations; only for an interval right of 0.
 
-    The x-value lies at 0.6 of the interval, in log scale for "scales x", so that the shifted or scaled x-values stay in
-    the interval for every `c` between -0.1 and 0.1. ``c_scale`` is at most about 3.2 times the interval's width, so a
-    shift moves x by at most about 0.32 of the width; a scaling moves x by at most 0.1 of the interval's width in log
-    scale.
+    `c` must lie between -0.1 and 0.1, so that the shifted or scaled x-values stay in the interval.
     """
     a, b = candidate.a, candidate.b
+    # An x-value at 0.6 of the interval, in log scale for "scales x", leaves room for the effect of c: c_scale is at
+    # most about 3.2 times the interval's width, so a shift moves x by at most about 0.32 of the width, and a scaling
+    # moves x by at most 0.1 of the width in log scale.
     x_linear = a + 0.6 * (b - a)
     # each effect maps to a tuple of:
     # - the x-value;
