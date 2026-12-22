@@ -1,16 +1,16 @@
 {
   "archive": {
-    "sha256": "14e724dca02d1f68b69f27ac64e457101da51ee5eef78e059609f0e4540927e5",
-    "size_bytes": 7991542,
-    "url": "https://github.com/bertpl/sunnbear/releases/download/data-benchmark_suites_build_details-7e1dc7e6/benchmark_suites_build_details.tar.zst"
+    "sha256": "12eea1b30a4d1d08416d92bc8fcfc27b521e1c20891778deb3fd446f09f22c70",
+    "size_bytes": 9573074,
+    "url": "https://github.com/bertpl/sunnbear/releases/download/data-benchmark_suites_build_details-b824eabe/benchmark_suites_build_details.tar.zst"
   },
-  "build_date": "2026-12-21",
+  "build_date": "2026-12-22",
   "built_with": {
     "max-div": "0.23.0",
     "snuffled": "0.1.12",
-    "sunnbear": "0.4.50"
+    "sunnbear": "0.4.50+dev"
   },
-  "content_hash": "7e1dc7e6e34f08738bac1cf1c165be7b7c79f04ddcdaa9593ab858e7d00c06d0",
+  "content_hash": "b824eabe78227aa7ebbfb5180da5705d67878424e19966059ab3beb64d77403e",
   "files": [
     {
       "path": "c_ranges.parquet",
@@ -19,18 +19,18 @@
     },
     {
       "path": "candidate_registry.parquet",
-      "sha256": "bac84969c09255f134869929f36e1a5cb80e6eaabeea2ae3a64c949ffee7035c",
-      "size_bytes": 216162
+      "sha256": "08ec62503095280394bcaddcad115bb2a2b6de7a16350c174e4244b4b54bbe2a",
+      "size_bytes": 216163
     },
     {
       "path": "characterization_results.parquet",
-      "sha256": "54e7114e0a22de5147e84461667b2454d8b822afa2ab2b032f1ce286f91fb29e",
-      "size_bytes": 7769259
+      "sha256": "52357a4873433f4bbdbbbaae598518bbdeaab979a103102444315f16d647920b",
+      "size_bytes": 8955161
     },
     {
       "path": "difficulty_tiers.parquet",
-      "sha256": "edf1688a3ed55178e8e8a7df182843edf8d5a518450cd6da28e6cef6ab65bc39",
-      "size_bytes": 206482
+      "sha256": "b31de7cead57bdb4ed681dd1d03fcac3ce7fe42483e1550888dc95a32b9ecdf0",
+      "size_bytes": 206654
     },
     {
       "path": "interval_bounds.parquet",
@@ -44,8 +44,8 @@
     },
     {
       "path": "storage.json",
-      "sha256": "50a27e54af5ea34eba489438ca7a994f9381c7bed9f4ce2e5c7c8291cb7c8e3e",
-      "size_bytes": 621859
+      "sha256": "5e673fd8bc1e5ffff36bf64a510a15bfe6a0a846a908d46c064afa1b70a873dc",
+      "size_bytes": 622159
     }
   ],
   "generated_by": {
