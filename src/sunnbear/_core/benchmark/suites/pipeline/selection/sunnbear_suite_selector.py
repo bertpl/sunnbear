@@ -34,9 +34,11 @@ class SunnbearSuiteSelector(SuiteSelector):
         distance_cls: The class that computes the distance between 2 test problems in the objective of both series. The
             selectors and `compute_distances` take the distance from this attribute.
 
-            A change of `distance_cls` needs the same change in the 2 places that name the distance themselves:
-            `contrastive_own_diversity_distance` of the b-series, a numba function that calls
-            `formula_scaled_l1_distance` by name, and `SuiteSeparationInfo`, which computes the suites' diversities.
+            A change of `distance_cls` needs the same change in the 2 places that do not read this attribute:
+
+            - `contrastive_own_diversity_distance` of the b-series, a numba function that calls
+              `formula_scaled_l1_distance` directly;
+            - `SuiteSeparationInfo`, which computes the suites' diversities with `FormulaScaledL1Distance` directly.
     """
 
     distance_cls: ClassVar[type[FormulaScaledL1Distance]] = FormulaScaledL1Distance
@@ -70,7 +72,8 @@ class SunnbearSuiteSelector(SuiteSelector):
         """Return the distances between the candidates of 2 pools, as the objectives of both series use them.
 
         Row `i` and column `j` hold the distance between candidate `i` of `candidate_pool` and candidate `j` of
-        `other_candidate_pool`.
+        `other_candidate_pool`. The features of both pools must be scaled with the same scales, because a distance
+        between features of different scales has no meaning.
         """
         return cls.distance_cls.compute_formula_scaled_l1_distances(candidate_pool, other_candidate_pool)
 

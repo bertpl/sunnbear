@@ -100,8 +100,8 @@ class CharacterizationResults:
     def build_candidate_pool(self, problem_ids: Sequence[ProblemId]) -> CandidatePool:
         """Return the pool of the candidates `problem_ids`, with their scaled features and their EDIs.
 
-        A candidate has the same scaled features in every pool, because the scales come from all of characterization's
-        candidates, not from the pool's. Every solve of characterization uses `DEFAULT_N_BISECTION_FEVALS`.
+        A candidate has the same scaled features in every pool, because `sub_block_scales` is computed from all
+        candidates that characterization kept, not only from `problem_ids`.
 
         Raises:
             KeyError: If characterization did not keep 1 or more of `problem_ids`.
@@ -114,6 +114,7 @@ class CharacterizationResults:
                 "2 candidates."
             )
         else:
+            # Every solve of characterization uses DEFAULT_N_BISECTION_FEVALS, so the EDIs belong to that value.
             return CandidatePool.from_feature_matrix(
                 scaled_feature_matrix, edis=self.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS
             )

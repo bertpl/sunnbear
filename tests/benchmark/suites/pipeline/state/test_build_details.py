@@ -334,8 +334,8 @@ def test_the_suite_selection_distance_is_the_one_that_the_selectors_compute_on_t
     ],
 )
 def test_the_suite_selection_distance_needs_the_scales_of_characterization(stage_id, n_candidates, message):
-    """The distance raises if characterization did not finish, or kept too few candidates to compute the scales of the
-    features."""
+    """`compute_suite_selection_distance` raises if characterization did not finish, or kept too few candidates to
+    compute the scales of the features."""
     # --- arrange ----------------------
     problem_ids = example_problem_ids(n_candidates)
     build_details = build_state_before(stage_id, problem_ids).create_build_details()
@@ -346,7 +346,7 @@ def test_the_suite_selection_distance_needs_the_scales_of_characterization(stage
 
 
 def test_the_suite_selection_distance_refuses_a_problem_id_without_features():
-    """The distance raises a `KeyError` for a test problem that characterization did not keep."""
+    """`compute_suite_selection_distance` raises a `KeyError` for a test problem that characterization did not keep."""
     # --- arrange ----------------------
     *problem_ids, unknown_problem_id = example_problem_ids(4)
     build_details = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids).create_build_details()

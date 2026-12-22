@@ -162,12 +162,13 @@ class BenchmarkSuitesBuildDetails:
 
         Both series select test problems that lie far apart under this distance; the pub-series does not use it.
 
-        The distance depends on the formulas of the 2 test problems and on their features. Each build computes its own
-        scales for the features, so 2 builds can give different distances for the same 2 test problems.
+        `SunnbearSuiteSelector.distance_cls` defines the distance, which depends on the formulas of the 2 test problems
+        and on their features, divided by scales. Each build computes these scales from its own candidates, so 2 builds
+        can give different distances for the same 2 test problems.
 
         Raises:
-            KeyError: If characterization did not keep both test problems, for example because validation rejected 1 of
-                them.
+            KeyError: If characterization did not keep 1 or both of the test problems, for example because validation
+                rejected 1 of them.
             ValueError: If characterization did not finish, or kept fewer than 2 candidates, so that the build has no
                 scales for the features.
         """
