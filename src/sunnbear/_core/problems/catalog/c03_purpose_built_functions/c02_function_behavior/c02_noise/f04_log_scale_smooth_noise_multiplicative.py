@@ -63,8 +63,12 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 for weak noise, which gives the easiest test problems, and 1 for stronger noise.
 
-        The recipes meet at ``w = 10^-2``: below it, ``w`` changes the difficulty slowly, and above it fast, so the
-        second recipe has more tuples per decade of ``w``.
+        - The recipes meet at ``w = 10^-2``: below it, ``w`` changes the difficulty slowly, and above it fast, so the
+          recipe for stronger noise has more tuples per decade of ``w``.
+        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``,
+          validation still rejects some of them at a larger ``w``. ``w`` stops at 10^2, because at a larger ``w`` the
+          test problems hardly get harder.
+        - ``s`` stops at 10^2, because above about ``s = 10`` it hardly changes the test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
         return (
@@ -72,18 +76,16 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
                 axes=(ParamAxis("w", -10.0, -2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=120,
                 summary=(
-                    r"Weak noise, slow to fast: $\param{w}$ from $10^{-10}$ to $10^{-2}$, and $\param{s}$ from "
-                    r"$10^{-1}$ to $10^2$. Below about $\param{w} = 5 \cdot 10^{-11}$, the function is too close to a "
-                    "straight line to be a valid test problem."
+                    "Barely any to weak noise, which leaves the function nearly a straight line. These are the easiest "
+                    "test problems of this formula."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w", -2.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=300,
                 summary=(
-                    r"Moderate to strong noise, slow to fast: $\param{w}$ from $10^{-2}$ to $10^2$, and $\param{s}$ "
-                    r"from $10^{-1}$ to $10^2$. Above $\param{w} = 10^2$, the test problems hardly get harder; above "
-                    r"about $\param{s} = 10$, the frequency hardly changes them."
+                    "Weak to extremely strong noise. The difficulty rises steeply with the noise, until it levels off "
+                    "at the strongest noise."
                 ),
             ),
         )

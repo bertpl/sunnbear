@@ -14,6 +14,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
+from .helpers import ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY, ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY
+
 
 class ButterworthFilterGain(Formula):
     """`ButterworthFilterGain` is ``G_n(x - c) - d`` on ``[0, 2]``, with the gain ``G_n(u) = 1/sqrt(1 + abs(u)^(2*n))``.
@@ -71,10 +73,12 @@ class ButterworthFilterGain(Formula):
           From about 2^40 on, the step, about ``1/n`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
         - The subset: 270 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
-          the step's tail at every order. Beyond ``n = 2^30``, at each ``d``, the core solver configs spend about as
-          many evaluations at every ``n``; at a small ``n``, their evaluation counts still change down to
-          ``d = 2^-29``, so ``d`` reaches 2^-30. About 9 % of the pairs are invalid: a small ``n`` with a small ``d``,
-          whose root lies beyond the interval.
+          the step's tail at every order.
+
+          - ``n`` stops at 2^30, because beyond it the core solver configs' evaluation counts rise only slowly with
+            ``n``.
+          - ``d`` goes down to 2^-30, because at a small ``n`` those counts still change down to ``d = 2^-29``.
+          - Pairs of a small ``n`` with a small ``d`` whose root lies beyond the interval are invalid.
         """
         return (
             ParamProductGrid(
@@ -82,10 +86,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("n", 0.0, 40.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 160, each once, at "
-                    r"$\param{d} = \frac{1}{2}$, the level halfway between the gain's values 1 and 0."
-                ),
+                summary=ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY,
             ),
             ParamSubsetGrid(
                 axes=(
@@ -93,10 +94,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
                 n_tuples=270,
-                summary=(
-                    r"The pairs of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
-                    r"$2^{-30}$ to $\frac{1}{2}$."
-                ),
+                summary=ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY,
             ),
         )
 

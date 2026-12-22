@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Move published test problems to the publication that printed them first, and sort the publications by date, which changes the ids of most published test problems
 - Replace `FormulaInspection.effect_of_c_sentence` with `FormulaInspection.effect_of_c`, whose `sentence` gives the same text
+- Rewrite the descriptions of the parameter recipes, so that each says what its recipe covers
 
 ### Deprecated
 

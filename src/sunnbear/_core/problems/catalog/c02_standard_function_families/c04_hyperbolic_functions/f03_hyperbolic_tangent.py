@@ -79,8 +79,8 @@ class HyperbolicTangent(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 15.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0)),
                 summary=(
-                    r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$ at $\param{d} = 1$, where the function is "
-                    r"$\tanh(\x - \c)$ itself and the root lies at the center of the step."
+                    "The root lies at the center of the step. The function ranges from nearly a straight line to "
+                    "nearly a jump, and steeper steps are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -89,7 +89,10 @@ class HyperbolicTangent(Formula):
                     ParamAxis("d", -15.0, 0.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=600,
-                summary=r"The pairs of $\param{b}$ from $10^{-1}$ to $10^{12}$ and $\param{d}$ from $10^{-15}$ to 1.",
+                summary=(
+                    "The root lies anywhere from the center of the step to far out in its lower tail, where the "
+                    "function is nearly flat. Steeper steps and roots further out are harder."
+                ),
             ),
         )
 

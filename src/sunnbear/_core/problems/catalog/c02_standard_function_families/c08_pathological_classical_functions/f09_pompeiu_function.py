@@ -80,11 +80,17 @@ class PompeiuFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("p", 1.1, 4.0, 0.05), ParamAxis("d", 0.0, 0.0, 1.0)),
-                summary=r"The sweep of $\param{p}$ from 1.1 to 4 at $\param{d} = 0$.",
+                summary=(
+                    "The root lies next to the strongest vertical tangent. The more that tangent dominates, the harder "
+                    "the test problems."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -1.2, 1.2, 0.05)),
-                summary=r"The sweep of $\param{d}$ from $-1.2$ to 1.2 at $\param{p} = 2$.",
+                summary=(
+                    "The root moves across most of the interval, among the vertical tangents. Test problems are harder "
+                    "where it lies next to a strong one."
+                ),
             ),
         )
 

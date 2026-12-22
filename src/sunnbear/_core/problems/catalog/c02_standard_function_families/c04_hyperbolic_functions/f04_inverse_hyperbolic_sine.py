@@ -48,7 +48,10 @@ class InverseHyperbolicSine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 15.0, 0.1, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{15}$.",
+                summary=(
+                    "From nearly a straight line to a curve that is extremely steep at its root and flattens toward "
+                    "both bounds. Test problems get harder as the interval gets wider."
+                ),
             ),
         )
 

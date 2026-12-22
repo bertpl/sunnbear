@@ -14,6 +14,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
+from .helpers import ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY, ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY
+
 
 class ChebyshevFilterGain(Formula):
     """`ChebyshevFilterGain` is ``G_n(x - c) - d`` on ``[0, 2]``, with the gain ``G_n(u) = 1/sqrt(1 + T_n(abs(u))^2)``.
@@ -75,10 +77,14 @@ class ChebyshevFilterGain(Formula):
           about 2^20 on, the step, about ``1/n^2`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
         - The subset: 270 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
-          the step's tail at every order. Beyond ``n = 2^16``, at each ``d``, the core solver configs' evaluation
-          counts barely change with ``n``; at a small ``n``, they still change down to ``d = 2^-25``, so ``d`` reaches
-          2^-30, as in `ButterworthFilterGain`. About 6 % of the pairs are invalid: a small ``n`` with a small ``d``,
-          whose root lies beyond the interval.
+          the step's tail at every order.
+
+          - ``n`` stops at 2^16, because beyond it, at each ``d``, the core solver configs' evaluation counts barely
+            change with ``n``.
+          - ``d`` goes down to 2^-30, as in `ButterworthFilterGain`, because at a small ``n`` those counts still change
+            down to ``d = 2^-25``.
+          - Pairs of a small ``n`` with a small ``d`` whose root lies beyond the interval are invalid.
+
         - The sweep of ``d`` within the ripples, at ``n = 65``: from 0.71 to 0.99, the case of many roots among the
           ripples. An odd ``n`` keeps the function positive at 0. At a larger ``n``, a level close to 1 would give a
           c-range narrower than validation allows, because each bound lies within 1 ripple of a root.
@@ -89,10 +95,7 @@ class ChebyshevFilterGain(Formula):
                     ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 200, each once, at "
-                    r"$\param{d} = \frac{1}{2}$, the level halfway between the gain's values 1 and 0."
-                ),
+                summary=ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY,
             ),
             ParamSubsetGrid(
                 axes=(
@@ -100,17 +103,17 @@ class ChebyshevFilterGain(Formula):
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
                 n_tuples=270,
-                summary=(
-                    r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 160, and $\param{d}$ from "
-                    r"$2^{-30}$ to $\frac{1}{2}$, below the ripples."
-                ),
+                summary=ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY,
             ),
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 6.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("d", 0.71, 0.99, 0.01),
                 ),
-                summary=r"The sweep of $\param{d}$ from 0.71 to 0.99 at $\param{n} = 65$, within the ripples.",
+                summary=(
+                    "Many roots, all among the ripples. Test problems get easier as the roots move from the troughs of "
+                    "the ripples toward their crests."
+                ),
             ),
         )
 

@@ -23,7 +23,11 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import log_normal_log_density, log_normal_log_density_ratio
 
-from .helpers import half_line_recipes
+from .helpers import (
+    EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
+    HARDER_NEAR_NORMAL_BELL_REMARK,
+    half_line_recipes,
+)
 
 
 class LogNormalDensity(Formula):
@@ -57,12 +61,14 @@ class LogNormalDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes, with the bound at the support's end and inside the support."""
+        """Return 2 recipes: 1 with the lower bound at the support's end, and 1 with it inside the support."""
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
             shape_axes_inside=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
             n_tuples_at_end=300,
             n_tuples_inside=200,
+            remark_at_end=HARDER_NEAR_NORMAL_BELL_REMARK,
+            remark_inside=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
         )
 
     def is_param_tuple_valid(self, sigma: float, r: float, d1: float, d2: float) -> bool:

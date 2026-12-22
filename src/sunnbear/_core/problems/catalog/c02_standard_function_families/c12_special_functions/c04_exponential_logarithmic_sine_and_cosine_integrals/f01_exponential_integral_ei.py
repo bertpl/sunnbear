@@ -100,8 +100,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -2.0, 5.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The zero: $\param{w} = 0$, $\param{r} = 0.4$, $\param{d1}$ from 0.05 to 0.35, and $\param{d2}$ "
-                    r"from $2^{-2}$ to $2^5$."
+                    r"The root is the zero of $\operatorname{Ei}$. Test problems get harder as the interval reaches "
+                    "further into the exponential growth on its right."
                 ),
             ),
             ParamProductGrid(
@@ -112,8 +112,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -3.0, 3.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"Right of the singularity: $\param{w} = 1$, $\param{r} = 0.1$, $\param{d1}$ from 0.01 to 0.09, "
-                    r"and $\param{d2}$ from $2^{-3}$ to $2^3$."
+                    "The root lies just right of the singularity at 0, with the lower bound even closer. From the root "
+                    "toward that bound, the function falls ever more steeply."
                 ),
             ),
             ParamProductGrid(
@@ -124,8 +124,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", 0.01, 0.09, 0.04),
                 ),
                 summary=(
-                    r"Left of the singularity: $\param{w} = 1$, $\param{r} = -0.1$, $\param{d1}$ from $2^{-3}$ to "
-                    r"$2^3$, and $\param{d2}$ from 0.01 to 0.09."
+                    "The root lies just left of the singularity at 0, with the upper bound even closer. From the root "
+                    "toward that bound, the function falls ever more steeply."
                 ),
             ),
             ParamProductGrid(
@@ -136,8 +136,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -2.0, 6.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"Where $\operatorname{Ei}$ grows: $\param{w} = 1$, $\param{r}$ from 1 to $2^6$, $\param{d1}$ from "
-                    r"$2^{-2}$ to $2^2$, and $\param{d2}$ from $2^{-2}$ to $2^6$."
+                    r"The root lies further right of the singularity, up to where $\operatorname{Ei}$ grows almost "
+                    "exponentially. Test problems get harder as the interval extends further beyond the root."
                 ),
             ),
             ParamProductGrid(
@@ -148,8 +148,8 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -2.0, 2.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"On the tail: $\param{w} = 1$, $\param{r}$ from $-1$ to $-2^6$, $\param{d1}$ from $2^{-2}$ to "
-                    r"$2^6$, and $\param{d2}$ from $2^{-2}$ to $2^2$."
+                    r"The root lies further left of the singularity, where $\operatorname{Ei}$ levels off toward its "
+                    "limit 0. Test problems get harder as the interval reaches further left."
                 ),
             ),
         )

@@ -6,7 +6,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus_difference
 
-from .helpers import activation_recipes
+from .helpers import EASIER_FURTHER_OUT_REMARK, HARDER_WHEN_WIDER_REMARK, activation_recipes
 
 
 class Softplus(Formula):
@@ -49,7 +49,15 @@ class Softplus(Formula):
         The recipes with the root left of the origin and at it hold fewer tuples, because the benchmark suites pick
         those candidates far less often than a random draw within each difficulty bin would.
         """
-        return activation_recipes(n_tuples_left_of_origin=150, n_tuples_at_origin=63)
+        return activation_recipes(
+            n_tuples_left_of_origin=150,
+            n_tuples_at_origin=63,
+            remarks=(
+                EASIER_FURTHER_OUT_REMARK,
+                HARDER_WHEN_WIDER_REMARK,
+                HARDER_WHEN_WIDER_REMARK,
+            ),
+        )
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

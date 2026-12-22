@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import (
     skew_normal_log_normalized_density,
 )
 
-from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
 
 
 class SkewNormalCDF(Formula):
@@ -48,10 +48,27 @@ class SkewNormalCDF(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes on each side of the origin."""
+        near_linear_remark = (
+            "The interval is so narrow that the CDF is nearly straight, except at the strongest skew, where it can be "
+            "clearly curved."
+        )
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.1, ParamNotation.POW10),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
-            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+                remarks=WholeLineRecipeRemarks(
+                    near_linear=near_linear_remark,
+                    body="Over the interval, the CDF ranges from nearly straight to strongly curved. With strong skew, "
+                    "the root can already lie far out in the left tail, which makes test problems much harder.",
+                    tail="Test problems get harder further out and with stronger skew.",
+                    step="The interval ranges from narrow to so wide that the CDF looks like a step. Wider intervals "
+                    "and stronger skew are harder.",
+                ),
+            ),
+            right=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+                remarks=WholeLineRecipeRemarks(near_linear=near_linear_remark),
+            ),
             origin_name="the origin",
         )
 

@@ -49,7 +49,10 @@ class HyperbolicSine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$.",
+                summary=(
+                    "From nearly a straight line to steep exponential growth toward both bounds. Test problems get "
+                    "harder as the interval gets wider."
+                ),
             ),
         )
 

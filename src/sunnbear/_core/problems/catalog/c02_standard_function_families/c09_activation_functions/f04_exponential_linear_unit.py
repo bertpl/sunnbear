@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import LOG10_STEP, activation_recipes
+from .helpers import HARDER_WHEN_WIDER_REMARK, LOG10_STEP, activation_recipes
 
 
 class ExponentialLinearUnit(Formula):
@@ -77,6 +77,14 @@ class ExponentialLinearUnit(Formula):
             alpha_axis=ParamAxis("alpha", -1.0, 1.0, LOG10_STEP, ParamNotation.POW10),
             n_tuples_right_of_origin=438,
             n_tuples_left_of_origin=150,
+            remarks=(
+                "Test problems get easier further out on the line.",
+                HARDER_WHEN_WIDER_REMARK,
+                (
+                    "The kink there, absent only where both sides have the same slope, gives the hardest test problems "
+                    "of this formula."
+                ),
+            ),
         )
 
     def is_param_tuple_valid(self, alpha: float, x0: float, a: float, b: float) -> bool:

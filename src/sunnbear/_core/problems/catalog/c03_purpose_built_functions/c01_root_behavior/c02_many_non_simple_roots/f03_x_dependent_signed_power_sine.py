@@ -58,10 +58,10 @@ class XDependentSignedPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes of few roots, of many roots, and of a power that is nearly 1 everywhere.
 
-        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ much in
-          difficulty: the first give much harder test problems, as a presentation note explains.
-        - ``n`` stops at about 1000: from there on, the 2 kinds of ``n`` give the same difficulty, and the difficulty
-          falls slowly with ``n``.
+        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots,
+          ``n`` = 3, 7, 11, … gives much harder test problems, unless ``s`` is small.
+        - ``n`` stops at about 1000: with that many roots, the 2 sequences of ``n`` give the same difficulty, and the
+          difficulty falls slowly with ``n``.
         - ``s`` stops at 5, because the difficulty peaks at ``s`` between 3 and 5.
         """
         few_roots_n_axis = ParamAxis("n", 3.0, 31.0, 2.0)
@@ -69,7 +69,11 @@ class XDependentSignedPowerSine(Formula):
             ParamSubsetGrid(
                 axes=(few_roots_n_axis, ParamAxis("s", 0.1, 5.0, 0.05)),
                 n_tuples=250,
-                summary=r"Few roots: $\param{n}$ from 3 to 31, combined with $\param{s}$ from 0.1 to 5.",
+                summary=(
+                    "Few roots, from steep ones on the interval's left to flat ones on its right, with a slight to "
+                    "extreme contrast between them. The hardest test problems of this formula have the fewest roots "
+                    "and a strong contrast."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -78,16 +82,17 @@ class XDependentSignedPowerSine(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Many roots: $\param{n}$ from 33 to 1025, the odd integers nearest to $2^5$ to $2^{10}$, combined "
-                    r"with $\param{s}$ from 0.1 to 5."
+                    "Many roots, up to over 1000, from steep ones on the interval's left to flat ones on its right, "
+                    "with a slight to extreme contrast between them. The difficulty rises with that contrast, and then "
+                    "levels off."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(few_roots_n_axis, ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10)),
                 n_tuples=50,
                 summary=(
-                    r"Nearly a plain sine: $\param{n}$ from 3 to 31, combined with $\param{s}$ from $10^{-3}$ to "
-                    r"$10^{-1}$."
+                    "Few roots, all of them nearly like those of a plain sine, which gives the easiest test problems "
+                    "of this formula."
                 ),
             ),
         )
@@ -145,7 +150,8 @@ class XDependentSignedPowerSinePresentation(FormulaPresentation, formula=XDepend
         r"The power $\fn{h}(\x)$ runs from $e^{-\param{s}}$ at the lower bound, through 1 at $\x = 0$, to "
         r"$e^{\param{s}}$ at the upper bound. A root where the power is below 1 is steep, and a root where it is above "
         "1 is flat.",
-        r"The test problems at $\param{n}$ = 3, 7, 11, … are much harder than at $\param{n}$ = 5, 9, 13, ….",
+        r"With up to about 30 roots, the test problems at $\param{n}$ = 3, 7, 11, … are much harder than at "
+        r"$\param{n}$ = 5, 9, 13, …, unless $\param{s}$ is small. With many roots, that difference disappears.",
         r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
         "the interval that does not hold the middle root. So bisection never ends at the middle root, where the power "
         "is about 1 and the root is like that of a plain sine.",

@@ -78,13 +78,16 @@ class RiemannNonDifferentiableFunction(Formula):
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, each once, at "
-                    r"$\param{d} = 0$."
+                    "From a plain sine to a very rough function, with 1 increasingly steep root. Test problems get "
+                    "steadily harder toward the rough end."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("n", 10.0, 10.0, 1.0, ParamNotation.POW2), ParamAxis("d", 0.02, 1.2, 0.02)),
-                summary=r"The sweep of $\param{d}$ from 0.02 to 1.2 at $\param{n} = 2^{10}$.",
+                summary=(
+                    "The root moves from the steep rise at the center toward the upper bound. On the rough part in "
+                    "between, there can be over 100 roots."
+                ),
             ),
         )
 

@@ -1,4 +1,4 @@
-"""This module holds what the power function formulas share: the axes of their recipes.
+"""This module holds the shared recipe axes of the power function formulas.
 
 Every formula of the category sweeps its power ``p`` on a logarithmic scale (`power_axis`), with ``log10(p)`` in steps
 of `LOG10_POWER_STEP` by default; a recipe that needs more or fewer values of ``p`` sets its own step, such as

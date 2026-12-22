@@ -59,8 +59,8 @@ class SawtoothPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with fewer teeth.
 
-        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with
-        flatter roots, and easier with more teeth.
+        The recipe at large powers holds the hardest test problems: up to a power of about 20, a test problem is harder
+        with flatter roots, and easier with more teeth.
         """
         return (
             ParamSubsetGrid(
@@ -70,8 +70,8 @@ class SawtoothPower(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Flat to very flat roots, few to very many teeth: $\param{n}$ from 1 to $10^6$, and $\param{p}$ "
-                    r"from 2 to $2^5$."
+                    "Moderately to very flat roots, on few to about a million teeth. Test problems get harder with "
+                    "flatter roots, and easier with more teeth."
                 ),
             ),
             ParamSubsetGrid(
@@ -81,8 +81,8 @@ class SawtoothPower(Formula):
                 ),
                 n_tuples=50,
                 summary=(
-                    r"Very flat roots, few to moderately many teeth: $\param{n}$ from 1 to $10^3$, and "
-                    r"$\param{p}$ from $2^3$ to $2^5$."
+                    "Very flat roots, on few to moderately many teeth. This gives the hardest test problems of this "
+                    "formula."
                 ),
             ),
         )

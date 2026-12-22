@@ -63,15 +63,15 @@ class XDependentSplitPowerLinear(Formula):
         values, because each decade holds test problems of a different difficulty:
 
         - from ``s = 10^-3`` to ``10^-2``, the function is nearly a straight line;
-        - the test problems are hardest at ``s`` of about 3;
+        - the test problems are hardest at ``s`` of about 4;
         - above that, up to `_HIGHEST_S`, they get easier again.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("s", -3.0, 2.0, 0.025, ParamNotation.POW10),),
                 summary=(
-                    r"From nearly a straight line to a strong change of the powers: $\param{s}$ from $10^{-3}$ to "
-                    r"$10^2$, 40 values per decade."
+                    "From nearly a straight line to a function that looks like a step. The hardest test problems lie "
+                    "between these 2 ends."
                 ),
             ),
         )

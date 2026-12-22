@@ -43,7 +43,7 @@ class SignedPower2(Formula):
         """Return the recipe that sweeps ``p`` from 10^-6 to 10^6, the sweep of `SignedPower1`.
 
         At the low end the function is close to the step ``sign(x) + c``, and its root lies next to 0. At the high end
-        the function equals ``c`` on nearly all of the interval, and its root lies next to a bound.
+        the function equals ``c`` on nearly all of the interval, and its root lies next to a bound, except at ``c = 0``.
 
         ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because the benchmark suites pick this formula's
         candidates far more often than a random draw within each difficulty bin would.
@@ -51,7 +51,10 @@ class SignedPower2(Formula):
         return (
             ParamProductGrid(
                 axes=(power_axis(-6.0, 6.0, log10_power_step=FINE_LOG10_POWER_STEP),),
-                summary=r"The sweep of $\param{p}$ from $10^{-6}$ to $10^{6}$.",
+                summary=(
+                    "From almost a jump, through nearly a straight line, to nearly flat except next to the bounds. "
+                    "Test problems get harder away from the straight line, most of all toward the jump."
+                ),
             ),
         )
 

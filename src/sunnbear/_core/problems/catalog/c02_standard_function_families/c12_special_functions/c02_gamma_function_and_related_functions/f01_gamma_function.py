@@ -98,8 +98,8 @@ class GammaFunction(Formula):
           at the smallest width, and dominated by its faster-than-exponential growth at the largest.
         - Left of the minimum: ``width`` from 0.2 to 1.4; at 1.4, the lower bound lies 0.06 from the pole at 0.
         - The extrema on ``x < 0``: ``n`` at the powers of 2 from 1 to 16, with ``width`` up to 0.5 toward the pole at
-          ``1 - n``, and up to 0.25 toward the pole at ``-n``, which lies closer to the extremum. Apart from its scale,
-          about ``1/n!``, the function on the interval changes little with ``n``.
+          ``1 - n``, and up to 0.25 toward the pole at ``-n``, which lies closer to the extremum. A larger ``n``
+          shrinks the function about as ``1/n!``, and changes the difficulty little.
         """
         return (
             ParamProductGrid(
@@ -109,8 +109,8 @@ class GammaFunction(Formula):
                     ParamAxis("width", -1.0, 7.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"Right of the minimum: $\param{d}$ from $2^{-20}$ to $2^6$, and $\param{width}$ from $2^{-1}$ "
-                    r"to $2^7$."
+                    r"The root lies right of the minimum on $\x > 0$, from next to it to far out. Test problems get "
+                    "harder as the interval reaches further into the function's fast growth."
                 ),
             ),
             ParamProductGrid(
@@ -120,7 +120,8 @@ class GammaFunction(Formula):
                     ParamAxis("width", 0.2, 1.4, 0.4),
                 ),
                 summary=(
-                    r"Left of the minimum: $\param{d}$ from $-2^{-20}$ to $-1$, and $\param{width}$ from 0.2 to 1.4."
+                    r"The root lies left of the minimum on $\x > 0$, between it and the pole at 0. The closer to the "
+                    "minimum, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
@@ -130,8 +131,8 @@ class GammaFunction(Formula):
                     ParamAxis("width", 0.2, 0.5, 0.15),
                 ),
                 summary=(
-                    r"Right of the extrema on $\x < 0$: $\param{n}$ from 1 to 16, $\param{d}$ from $2^{-20}$ to "
-                    r"$2^{-2}$, and $\param{width}$ from 0.2 to 0.5."
+                    r"The root lies right of an extremum on $\x < 0$, between it and the next pole. The closer to the "
+                    "extremum, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
@@ -141,8 +142,8 @@ class GammaFunction(Formula):
                     ParamAxis("width", 0.2, 0.25, 0.05),
                 ),
                 summary=(
-                    r"Left of the extrema on $\x < 0$: $\param{n}$ from 1 to 16, $\param{d}$ from $-2^{-2}$ to "
-                    r"$-2^{-20}$, and $\param{width}$ from 0.2 to 0.25."
+                    r"The root lies left of an extremum on $\x < 0$, where the next pole is closer than on the right. "
+                    "The closer to the extremum, the harder the test problems."
                 ),
             ),
         )

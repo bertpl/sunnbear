@@ -61,8 +61,7 @@ class LogPeriodicOscillation(Formula):
         """Return 2 recipes: one that sweeps ``beta`` at ``alpha = 1``, and one that sweeps ``alpha`` at ``beta = 8``.
 
         - The sweep of ``beta``: from 1/4 to 2^11. At 1/4, only the 2 largest roots on each side of 0 lie farther from
-          0 than what bisection's 40 halvings of the interval resolve. At ``beta = 2^12`` the c-range would be narrower
-          than validation allows, so the sweep ends at 2^11.
+          0 than what bisection's 40 halvings of the interval resolve.
         - The sweep of ``alpha``: from 0 to 4 at ``beta = 8``, as the sweep of ``alpha`` of `Chirp`.
         - Both sweeps take steps of 0.1, in the exponent of ``beta`` and in ``alpha``, as those of `Chirp` do. The 2
           sweeps meet at ``alpha = 1, beta = 8``.
@@ -70,11 +69,17 @@ class LogPeriodicOscillation(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -2.0, 11.0, 0.1, ParamNotation.POW2)),
-                summary=r"The sweep of $\param{beta}$ from $\frac{1}{4}$ to $2^{11}$ at $\param{alpha} = 1$.",
+                summary=(
+                    "From a slow oscillation, with only a few roots that a solver can tell apart, to a very fast one. "
+                    "Slow oscillations are the easiest, except for the very slowest."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", 8.0, 8.0, 1.0)),
-                summary=r"The sweep of $\param{alpha}$ from 0 to 4 at $\param{beta} = 8$.",
+                summary=(
+                    "An oscillation of moderate speed, with an amplitude from constant to quickly fading toward the "
+                    "root. The difficulty hardly changes."
+                ),
             ),
         )
 

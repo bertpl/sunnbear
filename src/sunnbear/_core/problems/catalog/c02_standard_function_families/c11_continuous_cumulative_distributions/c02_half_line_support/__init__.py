@@ -29,6 +29,6 @@ class HalfLineSupportCDFs(FormulaCategory):
     name = "Half-line support"
     description = (
         "CDFs of distributions defined on a half-line, with the root in the CDF's rise or in a tail. The intervals "
-        "range from about as wide as the root's distance to the support's end, up to so wide that the CDF looks like a "
-        "step."
+        "range from much narrower than the root's distance to the support's end, up to so wide that the CDF looks like "
+        "a step."
     )

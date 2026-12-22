@@ -21,7 +21,7 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import SYMMETRIC_DENSITY_NOTE, WholeLineSideSpec, whole_line_recipes
 
 
 class GeneralizedNormalDensity(Formula):
@@ -58,8 +58,15 @@ class GeneralizedNormalDensity(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
+        remark = "Test problems get harder as the density goes from a cusp to a flat top."
         return whole_line_recipes(
-            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),), n_tuples_left=(300, 900)
+            shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
+            left=WholeLineSideSpec(
+                n_tuples_before_origin=300,
+                n_tuples_past_origin=900,
+                remark_before_origin=remark,
+                remark_past_origin=remark,
+            ),
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:

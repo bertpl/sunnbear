@@ -67,3 +67,10 @@ RECURSIVE_WOBBLE_NOTES = (
     r"For $\param{q} > 4.24$, each step splits every root into 3, which gives $3^{\param{n}}$ roots.",
     r"For $\param{q}$ from 3.33 to 4.24, the number of roots lies between $2 \param{n} + 1$ and $3^{\param{n}}$.",
 )
+
+# `SLOWLY_SHRINKING_WOBBLES_SENTENCE` holds for ``q < 3.33``, and `FAST_SHRINKING_WOBBLES_SENTENCE` for a ``q`` that is
+# close to 4.24 or larger; `RECURSIVE_WOBBLE_NOTES` gives the number of roots in each range.
+SLOWLY_SHRINKING_WOBBLES_SENTENCE = (
+    "The wobbles shrink slowly, so each one after the first adds only 2 roots: 1 left and 1 right of all the others."
+)
+FAST_SHRINKING_WOBBLES_SENTENCE = "The wobbles shrink fast, so each one splits most or all of the roots into 3."

@@ -64,8 +64,8 @@ class XDependentSplitPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 of few roots, and 1 of many roots.
 
-        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because the 2 kinds differ in difficulty:
-          the first give harder test problems, as the presentation's note on bisection explains.
+        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots,
+          ``n`` = 3, 7, 11, … gives harder test problems.
         - ``n`` stops at about 1000, as in the recipes of `XDependentSignedPowerSine`, so that the 2 formulas cover
           the same root counts.
         - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the
@@ -80,8 +80,9 @@ class XDependentSplitPowerSine(Formula):
                 axes=(ParamAxis("n", 3.0, 31.0, 2.0), ParamAxis("s", -3.0, 1.0, 0.025, ParamNotation.POW10)),
                 n_tuples=400,
                 summary=(
-                    r"Few roots: $\param{n}$ from 3 to 31, combined with $\param{s}$ from $10^{-3}$, where the "
-                    r"function is nearly a plain sine, to 10."
+                    "Few roots, from nearly those of a plain sine to ones with an extremely steep and an extremely "
+                    "flat side. The difficulty rises with that contrast, and falls again toward the strongest "
+                    "contrasts."
                 ),
             ),
             ParamSubsetGrid(
@@ -91,8 +92,9 @@ class XDependentSplitPowerSine(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Many roots: $\param{n}$ from 33 to 1025, the odd integers nearest to $2^5$ to $2^{10}$, combined "
-                    r"with $\param{s}$ from 0.2 to 10."
+                    "Many roots, up to over 1000, with a slight to extreme contrast between their steep side and their "
+                    "flat side. The difficulty rises with that contrast, and levels off toward the strongest "
+                    "contrasts."
                 ),
             ),
         )
@@ -156,7 +158,8 @@ class XDependentSplitPowerSinePresentation(FormulaPresentation, formula=XDepende
         r"$e^{\param{s}}$ at the upper bound.",
         r"Left of $\x = 0$, the side of a root where $\tmp{g}$ is negative is steep, and the side where $\tmp{g}$ is "
         r"positive is flat. Right of $\x = 0$, the 2 sides are the other way around.",
-        r"The test problems at $\param{n}$ = 3, 7, 11, … are harder than at $\param{n}$ = 5, 9, 13, ….",
+        r"With up to about 30 roots, the test problems at $\param{n}$ = 3, 7, 11, … are harder than at $\param{n}$ = "
+        "5, 9, 13, …. With many roots, that difference disappears.",
         r"At $\param{n}$ = 3, 7, 11, … and every $\c \ne 0$, bisection's first probe, at $\x = 0$, keeps the half of "
         "the interval that does not hold the middle root. So bisection never ends at the middle root, where both "
         "powers are about 1 and the root is like that of a plain sine.",

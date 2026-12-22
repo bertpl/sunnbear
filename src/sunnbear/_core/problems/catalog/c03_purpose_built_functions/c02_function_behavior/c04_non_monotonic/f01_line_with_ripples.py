@@ -57,7 +57,9 @@ class LineWithRipples(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 1 each for very weak, weak and strong ripples.
 
-        Each recipe sweeps ``s`` from less than 1 period of the ripples on the interval to very many.
+        Each recipe sweeps ``s`` from less than 1 period of the ripples on the interval to very many. ``w`` starts at
+        10^-10, where f is almost too close to a straight line to be a valid test problem, and stops at 10^2, because at
+        a larger ``w`` the test problems hardly get harder.
         """
         s_axis = ParamAxis("s", 0.0, 12.0, 0.2, ParamNotation.POW10)
         return (
@@ -65,22 +67,24 @@ class LineWithRipples(Formula):
                 axes=(ParamAxis("w", -10.0, -7.0, 0.05, ParamNotation.POW10), s_axis),
                 n_tuples=160,
                 summary=(
-                    r"Very weak ripples, almost a straight line: $\param{w}$ from $10^{-10}$ to $10^{-7}$, and "
-                    r"$\param{s}$ from 1 to $10^{12}$. At $\param{w} = 10^{-10}$, the function is almost too close to "
-                    "a straight line to be a valid test problem."
+                    "Almost exactly a straight line, with extremely weak ripples, which gives the easiest test "
+                    "problems of this formula."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w", -7.0, 0.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=120,
-                summary=(r"Weak ripples: $\param{w}$ from $10^{-7}$ to 1, and $\param{s}$ from 1 to $10^{12}$."),
+                summary=(
+                    "Very weak to moderate ripples, from a low frequency to one so high that they look like noise. "
+                    "Stronger ripples are harder, and the stronger they are, the more their frequency matters."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w", 0.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=150,
                 summary=(
-                    r"Strong ripples: $\param{w}$ from 1 to $10^2$, and $\param{s}$ from 1 to $10^{12}$. Above "
-                    r"$\param{w} = 10^2$, the test problems hardly get harder."
+                    "Moderate to extremely strong ripples, which change the function's size by up to many orders of "
+                    "magnitude. Both stronger and faster ripples are harder, until the difficulty levels off."
                 ),
             ),
         )

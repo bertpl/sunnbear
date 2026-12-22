@@ -57,7 +57,10 @@ class HeavisideStep(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -16.0, -1.0, 0.1, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-16}$ to $\frac{1}{2}$.",
+                summary=(
+                    "A single jump between 2 levels, which range from a pair equally far from 0 to a pair with one "
+                    "level extremely close to it. The closer that level is to 0, the harder the test problems."
+                ),
             ),
         )
 

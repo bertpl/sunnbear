@@ -6,7 +6,6 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
-    ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
 )
@@ -103,13 +102,9 @@ class GegenbauerPolynomial(Formula):
         alpha_axis = ParamAxis(
             "alpha", ALPHA_EXCLUSIVE_LOWER_LIMIT + ALPHA_STEP, ALPHA_INCLUSIVE_UPPER_LIMIT, ALPHA_STEP
         )
-        lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_EXCLUSIVE_LOWER_LIMIT)
-        upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_INCLUSIVE_UPPER_LIMIT)
-        # the summary calls both ends the limits of ``alpha``, so that a reader sees why the values of ``alpha`` start
-        # and end where they do
         summary = (
-            rf"The degrees $\param{{n}}$ combined with $\param{{alpha}}$ from the first step above its lower limit, "
-            rf"${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
+            "From 1 root to almost 1000 roots. The amplitude shrinks toward the bounds for some test "
+            "problems, and grows strongly toward them for others. Test problems tend to get harder with more roots."
         )
         return (ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
 

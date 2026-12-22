@@ -71,9 +71,9 @@ class RiemannZetaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 6 recipes: the trivial zeros, crossings on both sides of the pole, and on the approach to the limit 1.
 
-        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. Toward minus
-          infinity, the hump on the left of each zero outgrows the one on its right by a factor of about
-          ``(r/(2*pi))^2``, and the empirical difficulty index (EDI) rises with that factor.
+        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. At a large
+          ``|r|``, the hump on the left of the zero is about ``(r/(2*pi))^2`` times as high as the one on its right, and
+          the empirical difficulty index (EDI) rises with that factor.
         - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
           below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
         - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at
@@ -90,8 +90,8 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", 0.5, 1.5, 0.5),
                 ),
                 summary=(
-                    r"The trivial zeros: $\param{r}$ at the even integers from $-2$ to $-256$, and $\param{d1}$ and "
-                    r"$\param{d2}$ from 0.5 to 1.5."
+                    "The root is a trivial zero. From $-8$ leftward, test problems get harder, because the hump left "
+                    "of the root increasingly outgrows the one on its right."
                 ),
             ),
             ParamProductGrid(
@@ -101,8 +101,8 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", 0.001, 0.009, 0.002),
                 ),
                 summary=(
-                    r"Left of the pole, close to it: $\param{r} = 0.99$, $\param{d1}$ from $2^{-4}$ to $2^{1.5}$, and "
-                    r"$\param{d2}$ from 0.001 to 0.009."
+                    "The root lies just left of the pole, with the upper bound even closer. The function falls steeply "
+                    "toward that bound."
                 ),
             ),
             ParamProductGrid(
@@ -112,8 +112,7 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", 0.1, 0.9, 0.2),
                 ),
                 summary=(
-                    r"Left of the pole, further from it: $\param{r} = 0$, $\param{d1}$ from 0.5 to 2, and $\param{d2}$ "
-                    r"from 0.1 to 0.9."
+                    "The root lies well left of the pole, where the function falls more gradually than close to it."
                 ),
             ),
             ParamProductGrid(
@@ -123,8 +122,8 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", -6.0, 8.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"Right of the pole, close to it: $\param{r} = 1.01$, $\param{d1}$ from 0.001 to 0.009, and "
-                    r"$\param{d2}$ from $2^{-6}$ to $2^8$."
+                    "The root lies just right of the pole, with the lower bound even closer. Test problems get harder "
+                    "as the interval reaches further into the function's flat part."
                 ),
             ),
             ParamProductGrid(
@@ -134,8 +133,7 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", -2.0, 6.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"Right of the pole, further from it: $\param{r} = 1.5$, $\param{d1}$ from 0.25 to 0.45, and "
-                    r"$\param{d2}$ from $2^{-2}$ to $2^6$."
+                    "The root lies well right of the pole, where the function falls more gradually than close to it."
                 ),
             ),
             ParamProductGrid(
@@ -145,8 +143,8 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", -1.0, 7.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"On the approach of $\zeta$ to its limit 1: $\param{r}$ from $2^2$ to $2^6$, $\param{d1}$ from "
-                    r"$2^{-1}$ to 2, and $\param{d2}$ from $2^{-1}$ to $2^7$."
+                    "The root lies where the function levels off toward its limit 1. Test problems get harder as the "
+                    "interval extends further beyond the root."
                 ),
             ),
         )

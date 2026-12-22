@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gumbel_cdf_difference, gumbel_log_density, offset_from_root
 
-from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
 
 
 class GumbelCDF(Formula):
@@ -41,10 +41,14 @@ class GumbelCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes on each side of the origin; a presentation note gives where the 2 tail recipes end."""
         return whole_line_recipes(
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
-            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=150, body=50, tail=75, step=75),
-            highest_log10_r_of_tail_left=0.8,
-            highest_log10_r_of_tail_right=2.0,
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                highest_log10_r_of_tail=0.8,
+            ),
+            right=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=150, body=50, tail=75, step=75),
+                highest_log10_r_of_tail=2.0,
+            ),
             origin_name="the origin",
         )
 

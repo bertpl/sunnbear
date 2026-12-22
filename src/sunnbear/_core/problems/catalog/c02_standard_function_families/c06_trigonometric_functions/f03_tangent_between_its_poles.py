@@ -56,7 +56,10 @@ class TangentBetweenPoles(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, -0.2, 0.2, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.2}$.",
+                summary=(
+                    "From nearly a straight line to a function that is very steep next to both bounds and flat between "
+                    "them. Test problems get harder as the bounds get closer to the poles."
+                ),
             ),
         )
 

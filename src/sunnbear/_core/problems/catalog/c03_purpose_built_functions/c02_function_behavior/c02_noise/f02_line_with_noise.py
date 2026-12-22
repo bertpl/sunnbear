@@ -54,31 +54,33 @@ class LineWithNoise(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: 1 for each kind of noise alone, and 1 for both together."""
+        """Return 3 recipes: 1 for each kind of noise alone, and 1 for both together.
+
+        The sweeps of 1 kind of noise alone start at 10^-10, where f is almost too close to a straight line to be a
+        valid test problem. ``w1`` stops at 10^2, because at a larger ``w1`` the test problems hardly get harder.
+        """
         w2_axis = ParamAxis("w2", -10.0, 0.0, 0.1, ParamNotation.POW10)
         return (
             ParamProductGrid(
                 axes=(ParamAxis("w1", -10.0, 2.0, 0.1, ParamNotation.POW10), ParamAxis("w2", 0.0, 0.0, 1.0)),
                 summary=(
-                    r"Multiplicative noise only, very weak to very strong: $\param{w1}$ from $10^{-10}$ to $10^2$, at "
-                    r"$\param{w2} = 0$. At $\param{w1} = 10^{-10}$, the function is almost too close to a straight "
-                    r"line to be a valid test problem; above $\param{w1} = 10^2$, the test problems hardly get harder."
+                    "Only multiplicative noise, from barely any to extremely strong. The weakest noise gives the "
+                    "easiest test problems of this formula, and the strongest gives the hardest."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("w1", 0.0, 0.0, 1.0), w2_axis),
                 summary=(
-                    r"Additive noise only, very weak to strong: $\param{w2}$ from $10^{-10}$ to 1, at "
-                    r"$\param{w1} = 0$. At $\param{w2} = 10^{-10}$, the function is almost too close to a straight "
-                    "line to be a valid test problem."
+                    "Only additive noise, from barely any to as strong as the line itself. Stronger noise is harder, "
+                    "but far less so than strong multiplicative noise."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w1", -6.0, 2.0, 0.1, ParamNotation.POW10), w2_axis),
                 n_tuples=200,
                 summary=(
-                    r"Both kinds of noise: $\param{w1}$ from $10^{-6}$ to $10^2$, and $\param{w2}$ from $10^{-10}$ "
-                    "to 1."
+                    "Both kinds of noise together, in every mix of weak and strong. Additive noise makes strong "
+                    "multiplicative noise much less difficult than it is alone."
                 ),
             ),
         )

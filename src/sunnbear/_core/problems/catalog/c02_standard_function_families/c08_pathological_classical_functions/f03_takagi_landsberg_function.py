@@ -105,11 +105,8 @@ class TakagiLandsbergFunction(Formula):
           and level.
 
           - The subset's ``alpha`` ends at 2, where the series in base 2 is the parabola ``2*u*(1 - u)`` on ``[0, 1]``.
-          - From ``n = 7`` on, where the weights decay slowly and the level is small, the root lies so close to the
-            lower bound that calibration finds too narrow a c-range: at ``d = 10^-2`` for ``alpha`` up to about 0.85,
-            and at ``alpha = 1/2`` for ``d`` up to about 0.07; about 4 % of the subset's triples lie there.
-          - Below ``alpha = 1/2`` the region where calibration finds too narrow a c-range grows quickly: at
-            ``alpha = 1/4`` it holds every level, so the subset starts at 1/2.
+          - ``alpha`` starts at 1/2, because at 1/4 calibration finds no valid c-range for a small level with many
+            terms.
         """
         # the table builds the level as a POW10 axis would, so that its row at r = 2 equals a tuple of the sweep of d
         level = ParamNotation.POW10.build_value_from_argument(-0.5)
@@ -130,17 +127,17 @@ class TakagiLandsbergFunction(Formula):
                     ParamAxis("d", -2.0, -0.35, 0.05, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $10^{-2}$ to $10^{-0.35}$ at $\param{n} = 41$, $\param{r} = 2$ and "
-                    r"$\param{alpha} = 1$, the classical Takagi function as far as bisection's 40 halvings of the "
-                    "interval resolve its terms."
+                    "The Takagi function, also known as the blancmange curve, minus a level that ranges from low to "
+                    "high. The difficulty varies irregularly with the level."
                 ),
             ),
             ParamTable(
                 names=("n", "r", "alpha", "d"),
                 rows=tuple(rows_of_the_sweep_of_r),
                 summary=(
-                    r"The sweep of $\param{r}$ from 2 to 20 at $\param{alpha} = 1$ and $\param{d} = 10^{-0.5}$, each "
-                    r"base with the largest $\param{n}$ for which $\param{r}^{\param{n} - 1} \le 2^{40}$."
+                    "From the Takagi function, whose frequency doubles from each term to the next, to counterparts "
+                    "whose frequency grows faster, van der Waerden's function among them. The difficulty varies "
+                    "irregularly with the growth factor."
                 ),
             ),
             ParamSubsetGrid(
@@ -152,8 +149,8 @@ class TakagiLandsbergFunction(Formula):
                 ),
                 n_tuples=875,
                 summary=(
-                    r"The triples of $\param{n}$ from 1 to 41, $\param{alpha}$ from $\frac{1}{2}$ to 2 and "
-                    r"$\param{d}$ from $10^{-2}$ to $10^{-0.35}$, at $\param{r} = 2$."
+                    "From a straight line and smooth curves to functions rougher than the Takagi function. The rougher "
+                    "the function, the harder the test problems."
                 ),
             ),
         )

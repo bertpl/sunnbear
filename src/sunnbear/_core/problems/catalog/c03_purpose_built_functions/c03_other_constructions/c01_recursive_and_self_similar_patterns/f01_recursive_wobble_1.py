@@ -13,11 +13,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
 from .helpers import (
+    FAST_SHRINKING_WOBBLES_SENTENCE,
     RECURSIVE_WOBBLE_EXPRESSION,
     RECURSIVE_WOBBLE_NOTES,
     RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
     RECURSIVE_WOBBLE_STEP_DEFINITIONS,
+    SLOWLY_SHRINKING_WOBBLES_SENTENCE,
     apply_wobble_steps,
     is_recursive_wobble_param_tuple_valid,
 )
@@ -72,29 +74,28 @@ class RecursiveWobble1(Formula):
             ParamTable(
                 names=("n", "q"),
                 rows=((1.0, 2.0),),
-                summary=r"One step: $\param{n} = 1$, where the function does not depend on $\param{q}$.",
+                summary=(
+                    "The line gets a single wobble, which gives 3 roots and the easiest test problem of this formula."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 2.0, 40.0, 1.0), ParamAxis("q", 2.0, 3.0, 0.05)),
                 n_tuples=130,
                 summary=(
-                    r"Small $\param{q}$: $\param{q}$ from 2 to 3, where each step after the first adds only 1 root on "
-                    r"each side, and $\param{n}$ from 2 to 40."
+                    f"{SLOWLY_SHRINKING_WOBBLES_SENTENCE} More wobbles are much harder, up to the "
+                    "hardest test problems of this formula."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 2.0, 12.0, 1.0), ParamAxis("q", 4.0, 10.0, 0.1)),
                 n_tuples=143,
-                summary=(
-                    r"Medium $\param{q}$: $\param{q}$ from 4 to 10, and $\param{n}$ from 2 to 12; more steps add "
-                    r"wobbles that a solver does not resolve."
-                ),
+                summary=f"{FAST_SHRINKING_WOBBLES_SENTENCE} More wobbles are harder.",
             ),
             ParamProductGrid(
                 axes=(ParamAxis("n", 2.0, 5.0, 1.0), ParamAxis("q", 1.0, 3.0, 0.2, ParamNotation.POW10)),
                 summary=(
-                    r"Large $\param{q}$: $\param{q}$ from 10 to $10^3$, and $\param{n}$ from 2 to 5; more steps add "
-                    r"wobbles that a solver does not resolve."
+                    "The wobbles shrink very fast, so each one splits every root into 3 that lie ever closer together. "
+                    "More wobbles are harder."
                 ),
             ),
         )

@@ -84,8 +84,8 @@ class GompertzFunction(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"The triples of $\param{x0}$ from $-15$ to 6, $\param{a}$ from $-10^{2}$ to $-10^{-1}$ and "
-                    r"$\param{b}$ from $10^{-1}$ to $10^{2}$."
+                    "The root lies at any height of the curve, from close to its limit 1 to far out in the flat left "
+                    "tail. Test problems get harder further out in the left tail."
                 ),
             ),
         )

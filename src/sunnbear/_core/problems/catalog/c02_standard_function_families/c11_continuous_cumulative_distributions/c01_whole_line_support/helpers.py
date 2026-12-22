@@ -1,17 +1,19 @@
-"""This module holds what the CDFs with whole-line support share: their recipes and a note.
+"""This module holds the shared recipes of the CDFs with whole-line support, and a note on symmetric distributions.
 
-The recipes put the root on 1 side of the origin ``x = 0``, with the bounds ``d1`` and ``d2`` times ``|r|`` from the
-root, and come in 4 kinds per side, by the empirical difficulty index (EDI) that they aim at:
+The recipes put the root on 1 side of the origin ``x = 0``. The bounds lie ``d1*|r|`` and ``d2*|r|`` from the root. The
+recipes come in 4 kinds per side, by their target empirical difficulty index (EDI):
 
 - **near-linear:** the root close to the origin, ``|r| < 10^-2``, on an interval about as wide as ``|r|``. Where the
   origin is the CDF's inflection point, the CDF is nearly straight near the origin, and the EDI is the lowest. The ``r``
   axis starts at ``|r| = 10^-6``: closer to 0, validation rejects the function as straight in float64, or its c-range as
   too narrow.
 - **body:** the root within 1 of the origin, on an interval up to about as wide as ``|r|``.
-- **tail:** the root in a tail, ``|r| > 1``, where the CDF is close to 0 or 1, on intervals up to 100 times as wide as
-  ``|r|``: ``f`` is flat on 1 side of the root and curved on the other.
-- **step:** the root within 1 of the origin, on an interval up to ``10^6`` times wider than ``|r|`` on both sides, over
-  which the CDF looks like a step: flat on both sides, with a rise much narrower than the interval.
+- **tail:** the root further out, ``|r| > 1``, on intervals up to 100 times as wide as ``|r|``. There, the CDF is close
+  to 0 or 1, except where the distribution's tails are very heavy. On a wide interval, ``f`` is usually flat on 1 side
+  of the root and curved on the other.
+- **step:** the root within 1 of the origin, on an interval up to ``10^6`` times wider than ``|r|`` on both sides. Over
+  the widest intervals, the CDF looks like a step, except where the distribution's tails are very heavy: flat on both
+  sides, with a rise much narrower than the interval.
 
   An interpolating solver lands on a plateau, and each evaluation shrinks the interval about as much as 1 step of
   bisection, until the interval shrinks to the rise. The EDI therefore grows with the logarithm of the ratio of the
@@ -28,6 +30,12 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, 
 SYMMETRIC_DISTRIBUTION_NOTE = (
     "The recipes of a symmetric distribution put the root left of its median only: a root right of the median gives "
     "the mirror images of the same test problems."
+)
+
+# These are the step recipe's sentences on the interval where the distribution's shapes include very heavy tails.
+HEAVY_TAILS_STEP_REMARK = (
+    "The interval ranges from narrow to so wide that all but the heaviest-tailed CDFs look like a step. Wider "
+    "intervals are harder."
 )
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
@@ -58,14 +66,50 @@ class WholeLineRecipeTupleCounts:
     step: int
 
 
+@dataclass(frozen=True, kw_only=True)
+class WholeLineRecipeRemarks:
+    """`WholeLineRecipeRemarks` holds the replaceable texts of the 4 recipes' summaries on 1 side of the origin.
+
+    Each of them is made of complete sentences, except `root_position_text_of_tail`.
+
+    Attributes:
+        near_linear: The sentences on the interval and the CDF over it, which follow the one on the root's position.
+        body: The same for the body recipe.
+        tail: The closing sentence, on the difficulty.
+        step: The sentences on the interval, the CDF over it and the difficulty.
+        root_position_text_of_tail: The text between "The root lies" and ", where the CDF is nearly flat." in the tail
+            recipe's summary, or None for a root even further from the origin than the body recipe's.
+    """
+
+    near_linear: str = "The interval is so narrow that the CDF is nearly straight."
+    body: str = "Over the interval, the CDF ranges from nearly straight to clearly curved."
+    tail: str = "Test problems get harder further out."
+    step: str = "The interval ranges from narrow to so wide that the CDF looks like a step. Wider intervals are harder."
+    root_position_text_of_tail: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class WholeLineSideSpec:
+    """`WholeLineSideSpec` holds a CDF's settings for its 4 recipes with the root on 1 side of the origin.
+
+    Attributes:
+        tuple_counts: The numbers of tuples of the 4 recipes.
+        highest_log10_r_of_tail: The exponent of the largest ``|r|`` of the tail recipe. A distribution whose density at
+            the root falls below ``2^-1000`` at a smaller ``|r|`` than the default passes a lower value.
+        remarks: The replaceable texts of the 4 recipes' summaries.
+    """
+
+    tuple_counts: WholeLineRecipeTupleCounts
+    highest_log10_r_of_tail: float = 1.5
+    remarks: WholeLineRecipeRemarks = WholeLineRecipeRemarks()
+
+
 def whole_line_recipes(
     *,
     shape_axes: tuple[ParamAxis, ...] = (),
     shape_axes_next_to_origin: tuple[ParamAxis, ...] | None = None,
-    tuple_counts_left: WholeLineRecipeTupleCounts,
-    tuple_counts_right: WholeLineRecipeTupleCounts | None = None,
-    highest_log10_r_of_tail_left: float = 1.5,
-    highest_log10_r_of_tail_right: float = 1.5,
+    left: WholeLineSideSpec,
+    right: WholeLineSideSpec | None = None,
     origin_name: str = "the median",
 ) -> tuple[ParamRecipe, ...]:
     """Return the recipes of a CDF with whole-line support: per side of the origin, the 4 kinds of the module docstring.
@@ -76,28 +120,23 @@ def whole_line_recipes(
             of `shape_axes`, or None for `shape_axes`. A formula passes narrower axes where a shape parameter makes the
             CDF exactly straight in float64 next to the origin, as a flat-topped density does: validation rejects
             the test problems on that straight stretch as straight.
-        tuple_counts_left: The numbers of tuples of the recipes with the root left of the origin.
-        tuple_counts_right: The numbers of tuples of the recipes with the root right of the origin, or None for a
-            symmetric distribution, which takes the left side only.
-        highest_log10_r_of_tail_left: The exponent of the largest ``|r|`` of the tail recipe left of the origin. A
-            distribution whose density at the root falls below ``2^-1000`` at a smaller ``|r|`` than the default passes
-            a lower value.
-        highest_log10_r_of_tail_right: The exponent of the largest ``|r|`` of the tail recipe right of the origin.
+        left: The settings of the 4 recipes with the root left of the origin.
+        right: The settings of the 4 recipes with the root right of the origin, or None for a symmetric distribution,
+            which takes the left side only.
         origin_name: The name of the origin ``x = 0`` in the recipes' summaries: the default "the median" for a
             distribution whose median lies at 0, "the origin" otherwise.
     """
     if shape_axes_next_to_origin is None:
         shape_axes_next_to_origin = shape_axes
-    shape_text = "".join(rf"$\param{{{axis.param_name}}}$, " for axis in shape_axes)
-    params_text = rf"{shape_text}$\param{{r}}$, $\param{{d1}}$ and $\param{{d2}}$."
-    sides = [("left", ParamNotation.NEG_POW10, "d1", "d2", "0", tuple_counts_left, highest_log10_r_of_tail_left)]
-    if tuple_counts_right is not None:
-        sides.append(("right", ParamNotation.POW10, "d2", "d1", "1", tuple_counts_right, highest_log10_r_of_tail_right))
+    sides = [("left", left, ParamNotation.NEG_POW10, "d1", "d2")]
+    if right is not None:
+        sides.append(("right", right, ParamNotation.POW10, "d2", "d1"))
     near_linear_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR)
     body_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_BODY)
     step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, log10_step=LOG10_STEP_OF_WIDE_AXES)
     recipes: list[ParamRecipe] = []
-    for side, r_notation, away_name, toward_name, tail_cdf_value, tuple_counts, highest_log10_r_of_tail in sides:
+    for side, spec, r_notation, away_name, toward_name in sides:
+        remarks = spec.remarks
         tail_distance_axes = {
             away_name: ParamAxis(
                 away_name, *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP_OF_WIDE_AXES, ParamNotation.POW10
@@ -108,41 +147,31 @@ def whole_line_recipes(
         }
         near_linear_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_NEAR_LINEAR, LOG10_STEP_OF_WIDE_AXES, r_notation)
         body_and_step_r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_BODY_AND_STEP, LOG10_STEP, r_notation)
-        tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, highest_log10_r_of_tail, LOG10_STEP, r_notation)
+        tail_r_axis = ParamAxis("r", LOWEST_LOG10_R_OF_TAIL, spec.highest_log10_r_of_tail, LOG10_STEP, r_notation)
+        if remarks.root_position_text_of_tail is None:
+            root_position_text_of_tail = f"even further {side} of {origin_name}, up to far out in the {side} tail"
+        else:
+            root_position_text_of_tail = remarks.root_position_text_of_tail
         recipes += [
             ParamSubsetGrid(
                 axes=(*shape_axes_next_to_origin, near_linear_r_axis, *near_linear_distance_axes),
-                n_tuples=tuple_counts.near_linear,
-                summary=(
-                    rf"Near-linear: the root {side} of {origin_name} and close to it, $|\param{{r}}| < 10^{{-2}}$, on "
-                    rf"an interval about as wide as $|\param{{r}}|$; $|\param{{r}}|$ starts at $10^{{-6}}$, because "
-                    rf"closer to {origin_name}, validation rejects most test problems, as straight or with a c-range "
-                    rf"too narrow: {params_text}"
-                ),
+                n_tuples=spec.tuple_counts.near_linear,
+                summary=f"The root lies just {side} of {origin_name}. {remarks.near_linear}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes_next_to_origin, body_and_step_r_axis, *body_distance_axes),
-                n_tuples=tuple_counts.body,
-                summary=(
-                    rf"Body: the root {side} of {origin_name}, within 1 of it, on an interval up to about as wide as "
-                    rf"$|\param{{r}}|$: {params_text}"
-                ),
+                n_tuples=spec.tuple_counts.body,
+                summary=f"The root lies further {side} of {origin_name}. {remarks.body}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes, tail_r_axis, tail_distance_axes["d1"], tail_distance_axes["d2"]),
-                n_tuples=tuple_counts.tail,
-                summary=(
-                    rf"Tail: the root in the {side} tail, $|\param{{r}}| > 1$, where the CDF is close to "
-                    rf"{tail_cdf_value}, on an interval up to 100 times as wide as $|\param{{r}}|$: {params_text}"
-                ),
+                n_tuples=spec.tuple_counts.tail,
+                summary=f"The root lies {root_position_text_of_tail}, where the CDF is nearly flat. {remarks.tail}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes, body_and_step_r_axis, *step_distance_axes),
-                n_tuples=tuple_counts.step,
-                summary=(
-                    rf"Step: the root {side} of {origin_name}, within 1 of it, on an interval up to $10^{{6}}$ times "
-                    rf"wider than $|\param{{r}}|$ on both sides, over which the CDF looks like a step: {params_text}"
-                ),
+                n_tuples=spec.tuple_counts.step,
+                summary=f"The root lies {side} of {origin_name}. {remarks.step}",
             ),
         ]
     return tuple(recipes)

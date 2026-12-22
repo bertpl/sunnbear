@@ -67,28 +67,30 @@ class WeierstrassFunction(Formula):
           ``n = 26`` is the series as far as those halvings resolve it; more terms leave a solver's evaluations as they
           are.
         - The subset: 375 pairs of ``n`` from 1 to 26 and ``alpha`` from 0.025 to 1.5, the ranges of the 2 sweeps, so
-          that the subset holds every number of terms at every rate of decay. Where the weights barely decay, at
-          ``alpha = 0.025`` with ``n`` from 16 on, calibration finds too narrow a c-range.
+          that the subset holds every number of terms at every rate of decay.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 1.0, 1.0, 1.0)),
                 summary=(
-                    r"The sweep of $\param{n}$ from 1 to 26 at $\param{alpha} = 1$, the boundary case of Hardy's "
-                    "condition."
+                    "From a single cosine to a rough function, always with exactly 1 root. With an even number of "
+                    "terms, that root is a triple root, which makes the test problems harder."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("n", 26.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
                 summary=(
-                    r"The sweep of $\param{alpha}$ from 0.025 to 1.5 at $\param{n} = 26$, the largest number of "
-                    "terms whose frequencies bisection's 40 halvings of the interval resolve."
+                    "From an extremely rough function with very many roots to nearly a plain cosine with 1 root. The "
+                    "rough functions are much harder than the smooth ones."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
                 n_tuples=375,
-                summary=r"The pairs of $\param{n}$ from 1 to 26 and $\param{alpha}$ from 0.025 to 1.5.",
+                summary=(
+                    "From a single cosine to a sum of many terms, at every degree of roughness. Adding terms makes the "
+                    "rough functions much harder, but hardly changes the smooth ones."
+                ),
             ),
         )
 

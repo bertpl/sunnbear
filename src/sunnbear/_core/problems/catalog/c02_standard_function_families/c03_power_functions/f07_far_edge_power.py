@@ -1,4 +1,4 @@
-"""This formula is a power far from the edge of its domain, ``(d/p)*(1 - (1 - u/d)^p)`` with ``u = x - c``."""
+"""This formula is a power whose domain ends beyond the upper bound, ``(d/p)*(1 - (1 - u/d)^p)`` with ``u = x - c``."""
 
 import math
 
@@ -23,8 +23,8 @@ class FarEdgePower(Formula):
     domain, ``t = 0``, lies a distance ``d`` right of the root, outside the interval at ``c = 0``.
 
     The edge lies right of the root because, with the edge on that side, the solvers need the fewest evaluations at
-    ``p = 1/2``, the square root. The related `NearEdgePower` is a power on an interval that starts at or near the
-    edge, not far from it.
+    ``p = 1/2``, the square root. The related `NearEdgePower` is a power on an interval that starts at or just inside
+    the edge of its domain.
 
     - ``p`` is the power, any value above 0 other than 1:
       - below 1, the slope of f is infinite at the edge;
@@ -62,23 +62,26 @@ class FarEdgePower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes of the square root, 1 nearly a line and 1 visibly curved, and 1 recipe of other powers.
+        """Return 2 recipes of the square root, for ``d`` from 10^7 on and for ``d`` up to 10^7, and 1 of other powers.
 
-        The recipe in which the square root is nearly a line takes fine steps of ``d``, because the solvers' evaluation
-        counts rise over a range of ``d`` only a few tenths of a decade wide.
+        From ``d = 10^7`` on, the square root is nearly a line. The recipe of those distances takes fine steps of ``d``,
+        because the solvers' evaluation counts rise over a range of ``d`` only a few tenths of a decade wide.
         """
         square_root_power_axis = ParamAxis("p", 0.5, 0.5, 1.0)
         return (
             ParamProductGrid(
                 axes=(square_root_power_axis, ParamAxis("d", 7.0, 9.0, 0.02, ParamNotation.POW10)),
                 summary=(
-                    r"Square root, nearly a line: $\param{p} = \frac{1}{2}$, and $\param{d}$ from $10^7$ to $10^9$ in "
-                    r"steps of $10^{0.02}$."
+                    "Square roots that are almost exactly straight lines, among the easiest test problems of the "
+                    "catalog."
                 ),
             ),
             ParamProductGrid(
                 axes=(square_root_power_axis, ParamAxis("d", 0.0, 7.0, 0.1, ParamNotation.POW10)),
-                summary=r"Square root, visibly curved: $\param{p} = \frac{1}{2}$, and $\param{d}$ from 1 to $10^7$.",
+                summary=(
+                    "Square roots from clearly curved to almost a straight line. The straighter they are, the easier "
+                    "the test problems."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -86,7 +89,10 @@ class FarEdgePower(Formula):
                     ParamAxis("d", 0.0, 2.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=150,
-                summary=r"Other powers: $\param{p}$ from $10^{-1}$ to $10^2$, and $\param{d}$ from 1 to $10^2$.",
+                summary=(
+                    "Powers other than the square root, from almost a straight line to strongly curved. The most "
+                    "curved ones are the hardest test problems of this formula."
+                ),
             ),
         )
 
@@ -133,12 +139,12 @@ class FarEdgePowerPresentation(FormulaPresentation, formula=FarEdgePower):
     expression = r"\frac{\param{d}}{\param{p}} \left(1 - \left(1 - \frac{\tmp{u}}{\param{d}}\right)^{\param{p}}\right)"
     interval = "[-1, 1]"
     summary = (
-        "A power on an interval far from the edge of its domain, scaled to slope 1 at its root: nearly a straight line "
-        "when the edge is far away."
+        "A power whose domain ends beyond the upper bound, scaled to slope 1 at its root: nearly a straight line when "
+        "that edge is far away."
     )
     notes = (
-        r'The related formula "Near-edge power" is a power on an interval that starts at or near the edge of its '
-        "domain, not far from it.",
+        'The related formula "Near-edge power" is a power on an interval that starts at or just inside the edge of its '
+        "domain.",
         r"At $\param{p} = \frac{1}{2}$, $f$ equals $$\frac{2 \tmp{u}}{1 + \sqrt{1 - \tmp{u} / \param{d}}},$$ the "
         r"solution of $\tmp{u} = f - \frac{f^2}{4 \param{d}}$ for $f$. The graph of that equation is a parabola that "
         r"opens sideways.",

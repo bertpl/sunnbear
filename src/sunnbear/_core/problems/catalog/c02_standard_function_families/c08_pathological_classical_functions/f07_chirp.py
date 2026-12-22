@@ -101,23 +101,24 @@ class Chirp(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.05, ParamNotation.POW2)),
                 summary=(
-                    r"The sweep of $\param{beta}$ from $2^{-6}$ to $2^{6}$ at $\param{alpha} = 1$, the power of the "
-                    r"amplitude of the classical $|\tmp{u}| \sin(1/\tmp{u})$, which the sweep passes at "
-                    r"$\param{beta} = 1$."
+                    "From an oscillation confined to a tiny neighborhood of the root to one that fills almost the "
+                    "whole interval. The fastest oscillations are the hardest here."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", 1.0, 1.0, 1.0)),
                 summary=(
-                    r"The sweep of $\param{alpha}$ from 0 to 4 at $\param{beta} = 1$, the rate of the classical "
-                    r"$\sin(1/\tmp{u})$, $|\tmp{u}| \sin(1/\tmp{u})$ and $\tmp{u}^2 \sin(1/\tmp{u})$, which the sweep "
-                    r"passes at $\param{alpha}$ = 0, 1 and 2."
+                    r"From the constant amplitude of $\sin(1/\x)$ to an amplitude that fades quickly toward the root. "
+                    "The difficulty hardly changes."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", -6.0, 5.0, 0.1, ParamNotation.POW2)),
                 n_tuples=650,
-                summary=r"The pairs of $\param{alpha}$ from 0 to 4 and $\param{beta}$ from $2^{-6}$ to $2^{5}$.",
+                summary=(
+                    "Slow to fast oscillations, with an amplitude from constant to quickly fading toward the root. The "
+                    "hardest test problems combine a slow oscillation with a quickly fading amplitude."
+                ),
             ),
         )
 

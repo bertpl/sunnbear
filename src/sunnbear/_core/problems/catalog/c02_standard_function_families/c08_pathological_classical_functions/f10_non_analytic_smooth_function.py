@@ -80,20 +80,23 @@ class NonAnalyticSmoothFunction(Formula):
           sweep ends at 2^-2, the largest level of its grid below ``exp(-1)``.
         - The subset: 1000 pairs of ``p`` on the axis of its wide sweep and ``d`` from 2^-128 to 2^-1.5 by factors of
           2^0.5, so that the subset holds a level at every power.
-        - The finer sweep of ``p``: from 2^-2.9 to 2^-2, by factors of 2^0.02, at ``d = 0``. At these values of ``p``,
-          the core solver configs spend the most evaluations, so a smaller step than in the wide sweep gives more of the
+        - The finer sweep of ``p``: from 2^-2.9 to 2^-2, by factors of 2^0.02, at ``d = 0``. The core solver configs
+          spend the most evaluations near its upper end, so a smaller step than in the wide sweep gives more of the
           hardest test problems.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
-                summary=r"The wide sweep of $\param{p}$ from $2^{-8}$ to 8 at $\param{d} = 0$.",
+                summary=(
+                    "From almost a straight line to a function that is flat over almost half the interval, with the "
+                    "root at the center. The difficulty peaks between these extremes."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("p", 2.0, 2.0, 1.0), ParamAxis("d", -128.0, -2.0, 1.0, ParamNotation.POW2)),
                 summary=(
-                    r"The sweep of $\param{d}$ from $2^{-128}$ to $2^{-2}$ at $\param{p} = 2$, the power of Cauchy's "
-                    "flat function."
+                    "Cauchy's flat function, with the root anywhere from its extremely flat part to near the upper "
+                    "bound. The flatter the function at the root, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -102,13 +105,17 @@ class NonAnalyticSmoothFunction(Formula):
                     ParamAxis("d", -128.0, -1.5, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=1000,
-                summary=r"The pairs of $\param{p}$ from $2^{-8}$ to 8 and $\param{d}$ from $2^{-128}$ to $2^{-1.5}$.",
+                summary=(
+                    "From almost a straight line to a function with a wide flat part, with the root anywhere from "
+                    "almost at the center to near the upper bound. Test problems are harder at lower levels, which put "
+                    "the root closer to the center."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("p", -2.9, -2.0, 0.02, ParamNotation.POW2), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary=(
-                    r"The finer sweep of $\param{p}$ from $2^{-2.9}$ to $2^{-2}$ at $\param{d} = 0$: the values of "
-                    r"$\param{p}$ at which the solvers need the most evaluations."
+                    "The root lies at the center, and the function is extremely flat only very close to it. Test "
+                    "problems are among the hardest of this formula."
                 ),
             ),
         )

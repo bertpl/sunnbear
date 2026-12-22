@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .helpers import WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
 
 
 class ExponentiallyModifiedGaussianCDF(Formula):
@@ -49,9 +49,15 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         """Return the 4 recipes on each side of the origin; a presentation note gives where the right tail ends."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("lambda_", -2.0, 1.0, 0.1, ParamNotation.POW10),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
-            tuple_counts_right=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=200, step=100),
-            highest_log10_r_of_tail_right=2.0,
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+                remarks=WholeLineRecipeRemarks(root_position_text_of_tail="in the left tail, from its edge to far out"),
+            ),
+            right=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=200, step=100),
+                highest_log10_r_of_tail=2.0,
+                remarks=WholeLineRecipeRemarks(tail="Test problems get harder further out in the tail."),
+            ),
             origin_name="the origin",
         )
 

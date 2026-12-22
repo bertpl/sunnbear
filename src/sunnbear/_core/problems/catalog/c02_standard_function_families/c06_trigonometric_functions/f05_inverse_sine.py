@@ -59,11 +59,15 @@ class InverseSine(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", 0.0, 0.0, 1.0),), summary=r"$\param{d} = 0$, the whole domain of $\arcsin$."
+                axes=(ParamAxis("d", 0.0, 0.0, 1.0),),
+                summary=r"The interval is the whole domain of $\arcsin$, so the slope is infinite at both bounds.",
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, -0.3, 0.3, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to $2^{-0.3}$.",
+                summary=(
+                    r"The interval lies inside the domain of $\arcsin$. The function ranges from nearly a straight "
+                    "line to a curve that is very steep next to both bounds, which adds little difficulty."
+                ),
             ),
         )
 

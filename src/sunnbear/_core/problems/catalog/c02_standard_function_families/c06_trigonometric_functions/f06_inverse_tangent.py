@@ -82,8 +82,8 @@ class InverseTangent(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("b", -10.0, 50.0, 0.25, ParamNotation.POW2), ParamAxis("d", 1.0, 1.0, 1.0)),
                 summary=(
-                    r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{50}$ at $\param{d} = 1$, where the function is "
-                    r"$\frac{2}{\pi} \arctan(\x - \c)$ itself and the root lies at the center of the step."
+                    "The root lies at the center of the step. The function ranges from nearly a straight line to "
+                    "nearly a jump, and steeper steps are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -92,7 +92,10 @@ class InverseTangent(Formula):
                     ParamAxis("d", -30.0, 0.0, 0.25, ParamNotation.POW2),
                 ),
                 n_tuples=1000,
-                summary=r"The pairs of $\param{b}$ from $2^{-10}$ to $2^{50}$ and $\param{d}$ from $2^{-30}$ to 1.",
+                summary=(
+                    "The root lies anywhere from the center of the step to far out in its lower tail. Steeper steps "
+                    "are harder, up to the hardest test problems of this formula."
+                ),
             ),
         )
 

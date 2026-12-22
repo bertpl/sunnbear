@@ -55,7 +55,10 @@ class InverseHyperbolicTangent(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -15.0, -1.0, 0.1, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{d}$ from $10^{-15}$ to $10^{-1}$.",
+                summary=(
+                    "The function ranges from moderately to extremely steep next to both bounds. Test problems get "
+                    "harder as the bounds get closer to the poles."
+                ),
             ),
         )
 

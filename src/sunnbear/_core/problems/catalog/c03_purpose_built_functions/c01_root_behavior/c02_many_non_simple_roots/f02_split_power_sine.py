@@ -66,8 +66,8 @@ class SplitPowerSine(Formula):
                     ParamAxis("q_neg", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"1 flat side: $\param{n}$ = 3, 9, 33 and 129, combined with $\param{q_pos}$ from $10^{-8}$, "
-                    r"where the function is nearly the plain sine, to $10^{1.4}$, at $\param{q_neg} = 0$."
+                    "Roots with 1 flat side, from nearly those of a plain sine to very flat on that side. The flatter "
+                    "that side, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
@@ -77,8 +77,8 @@ class SplitPowerSine(Formula):
                     ParamAxis("q_neg", -0.7, -0.1, 0.2, ParamNotation.NEG_POW10),
                 ),
                 summary=(
-                    r"A flat side with a steep side: $\param{n}$ = 3, 9, 33 and 129, combined with $\param{q_pos}$ "
-                    r"from 1 to $10^{1.2}$ and with $\param{q_neg}$ from $-10^{-0.7}$ to $-10^{-0.1}$."
+                    "Roots with a steep side and a moderately to very flat side. The steep side adds hardly any "
+                    "difficulty to that of the flat side."
                 ),
             ),
         )

@@ -53,8 +53,8 @@ class SignedPowerTanh(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with shorter flat ends.
 
-        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with a
-        flatter root, and easier with longer flat ends.
+        The recipe at large powers holds the hardest test problems: up to a power of about 20, a test problem is harder
+        with a flatter root, and easier with longer flat ends.
         """
         return (
             ParamSubsetGrid(
@@ -64,9 +64,8 @@ class SignedPowerTanh(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Flat to very flat root, short to very long flat ends: $\param{p}$ from 2 to $2^5$, and "
-                    r"$\param{b}$ from 1 to $10^6$. At $\param{b} = 1$ and $\c = 0$, the interval's bounds lie "
-                    r"where the flat ends start."
+                    "A moderately to very flat root, between flat ends from barely present to extremely long. Test "
+                    "problems get harder with a flatter root, and easier with longer flat ends."
                 ),
             ),
             ParamSubsetGrid(
@@ -76,8 +75,8 @@ class SignedPowerTanh(Formula):
                 ),
                 n_tuples=70,
                 summary=(
-                    r"Very flat root, short to moderately long flat ends: $\param{p}$ from $2^3$ to $2^5$, and "
-                    r"$\param{b}$ from 1 to $10^2$."
+                    "A very flat root, between flat ends that are at most moderately long. This gives the hardest test "
+                    "problems of this formula."
                 ),
             ),
         )

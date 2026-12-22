@@ -25,8 +25,10 @@ class SawtoothWave(Formula):
     a root and the next jump, where the function is -1/4 and 1/4.
 
     ``n`` is an integer of at least 1. A solver halves the interval until it holds 1 tooth, then finds the root on the
-    tooth's ramp, which is a line, in a few evaluations; the jumps seldom end a solve. At ``n = 0`` the function is a
-    line.
+    tooth's ramp, which is a line, in a few evaluations. At ``n = 0`` the function is a line.
+
+    Every jump goes down, so an interval with a negative value at its lower bound and a positive one at its upper bound
+    always holds a root, and a solver that keeps those signs at its interval's bounds never ends at a jump.
 
     ``c`` shifts x by ``c`` itself: the c-range is set by the distance from a bound to the nearest root, which is the
     same for every ``n``.
@@ -56,7 +58,10 @@ class SawtoothWave(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
-                summary=r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 200, each once.",
+                summary=(
+                    "From 3 to about 2 million roots, each on a straight ramp, with a jump between neighboring ramps. "
+                    "The more roots, the harder the test problems."
+                ),
             ),
         )
 

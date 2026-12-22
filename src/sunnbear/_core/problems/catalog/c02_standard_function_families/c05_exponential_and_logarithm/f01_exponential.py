@@ -50,7 +50,7 @@ class Exponential(Formula):
         - The sweep: ``b`` from 10^-1 to 10^2 at ``a = -b``, the symmetric interval. At the low end the function is
           close to a line. At the high end the function's value at the upper bound is about 2.7e43.
         - The subset: pairs of ``a`` from -10^2 to -10^-1 and ``b`` from 10^-1 to 10^2, so that the flat part and the
-          steep part differ in length. At a fixed ``b``, ``a`` changes how many evaluations the solvers need.
+          steep part can differ in length. At a fixed ``b``, ``a`` changes how many evaluations the solvers need.
         """
         return (
             ParamCoupledGrid(
@@ -58,7 +58,10 @@ class Exponential(Formula):
                     ParamAxis("a", -1.0, 2.0, 0.02, ParamNotation.NEG_POW10),
                     ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),
                 ),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$ at $\param{a} = -\param{b}$.",
+                summary=(
+                    "The interval reaches equally far to both sides of the root. Wider intervals, with a longer flat "
+                    "part and steeper growth, are harder."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -67,8 +70,8 @@ class Exponential(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"The pairs of $\param{a}$ from $-10^{2}$ to $-10^{-1}$ and $\param{b}$ from $10^{-1}$ to "
-                    r"$10^{2}$."
+                    "The interval can reach much further to 1 side of the root than to the other. A long flat part "
+                    "adds more difficulty than a long steep one."
                 ),
             ),
         )
@@ -103,8 +106,8 @@ class ExponentialPresentation(FormulaPresentation, formula=Exponential):
     expression = r"e^{\x - \c} - 1"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        "The exponential function, nearly flat far below its root and steep far above it, on an interval that "
-        "reaches far into either part or both."
+        "The exponential function, nearly flat far below its root and steep far above it, on an interval that ranges "
+        "from narrow to one that reaches far into either part or both."
     )
     param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

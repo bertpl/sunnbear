@@ -15,11 +15,13 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
 
 from .helpers import (
+    FAST_SHRINKING_WOBBLES_SENTENCE,
     RECURSIVE_WOBBLE_EXPRESSION,
     RECURSIVE_WOBBLE_NOTES,
     RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
     RECURSIVE_WOBBLE_STEP_DEFINITIONS,
+    SLOWLY_SHRINKING_WOBBLES_SENTENCE,
     apply_wobble_steps,
     is_recursive_wobble_param_tuple_valid,
 )
@@ -69,24 +71,24 @@ class RecursiveWobble2(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 1.0, 1.0), ParamAxis("q", 2.0, 2.0, 1.0), p_axis),
                 summary=(
-                    r"One step: $\param{n} = 1$, where the function does not depend on $\param{q}$, and $\param{p}$ "
-                    r"from $2^{-3}$ to $2^4$."
+                    "A single wobble, with 3 roots that are all steep or all flat. Test problems get harder toward "
+                    "both extremes, most of all toward the flattest roots."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 2.0, 40.0, 1.0), ParamAxis("q", 2.0, 3.0, 0.05), p_axis),
                 n_tuples=220,
                 summary=(
-                    r"Small $\param{q}$: $\param{q}$ from 2 to 3, where each step after the first adds only 1 root on "
-                    r"each side, $\param{n}$ from 2 to 40, and $\param{p}$ from $2^{-3}$ to $2^4$."
+                    f"{SLOWLY_SHRINKING_WOBBLES_SENTENCE} More wobbles make steep roots harder, but very flat "
+                    "roots easier."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 2.0, 5.0, 1.0), ParamAxis("q", 2.0, 10.0, 0.25, ParamNotation.POW2), p_axis),
                 n_tuples=130,
                 summary=(
-                    r"Medium to large $\param{q}$: $\param{q}$ from $2^2$ to $2^{10}$, $\param{n}$ from 2 to 5, and "
-                    r"$\param{p}$ from $2^{-3}$ to $2^4$."
+                    f"{FAST_SHRINKING_WOBBLES_SENTENCE} The difficulty depends on how steep or flat the "
+                    "roots are, and hardly on the number of wobbles."
                 ),
             ),
         )

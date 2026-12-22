@@ -61,7 +61,10 @@ class HyperbolicCosine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -1.0, 2.0, 0.02, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{b}$ from $10^{-1}$ to $10^{2}$.",
+                summary=(
+                    "From nearly a parabola to steep exponential growth toward the upper bound. The difficulty rises "
+                    "once the exponential growth sets in."
+                ),
             ),
         )
 

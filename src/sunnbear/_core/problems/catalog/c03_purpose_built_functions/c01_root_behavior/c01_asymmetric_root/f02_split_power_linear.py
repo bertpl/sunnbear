@@ -66,8 +66,8 @@ class SplitPowerLinear(Formula):
                     ParamAxis("q_neg", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"1 flat side: $\param{q_pos}$ from $10^{-9.5}$, the smallest departure at which the function is "
-                    r"not too close to a straight line, to $10^{1.4}$, at $\param{q_neg} = 0$."
+                    "A root with 1 flat side and 1 straight side, from almost a straight line to a very flat side. The "
+                    "difficulty rises with the flatness, and levels off toward the flattest sides."
                 ),
             ),
             ParamProductGrid(
@@ -76,8 +76,8 @@ class SplitPowerLinear(Formula):
                     ParamAxis("q_neg", -9.5, -0.1, 0.1, ParamNotation.NEG_POW10),
                 ),
                 summary=(
-                    r"1 steep side: $\param{q_neg}$ from $-10^{-9.5}$, the smallest departure at which the function "
-                    r"is not too close to a straight line, to $-10^{-0.1}$, at $\param{q_pos} = 0$."
+                    "A root with 1 steep side and 1 straight side, from almost a straight line to a very steep side. A "
+                    "very steep side adds far less difficulty than a very flat one."
                 ),
             ),
             ParamProductGrid(
@@ -85,10 +85,7 @@ class SplitPowerLinear(Formula):
                     ParamAxis("q_pos", 0.0, 1.4, 0.2, ParamNotation.POW10),
                     ParamAxis("q_neg", -2.0, -0.2, 0.2, ParamNotation.POW10),
                 ),
-                summary=(
-                    r"2 flat sides: $\param{q_pos}$ from 1 to $10^{1.4}$, combined with $\param{q_neg}$ from "
-                    r"$10^{-2}$ to $10^{-0.2}$."
-                ),
+                summary="A root with a slightly to moderately flat left side and a moderately to very flat right side.",
             ),
             ParamProductGrid(
                 axes=(
@@ -96,8 +93,8 @@ class SplitPowerLinear(Formula):
                     ParamAxis("q_neg", -1.0, -0.1, 0.1, ParamNotation.NEG_POW10),
                 ),
                 summary=(
-                    r"A flat side with a steep side: $\param{q_pos}$ from 1 to $10^{1.4}$, combined with "
-                    r"$\param{q_neg}$ from $-10^{-1}$ to $-10^{-0.1}$."
+                    "A root with a steep left side and a moderately to very flat right side. This gives the hardest "
+                    "test problems of this formula, and the flatter the right side, the harder they get."
                 ),
             ),
         )

@@ -59,7 +59,10 @@ class FloorFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 21.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
-                summary=r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 210, each once.",
+                summary=(
+                    "From a staircase of a few steps to one of millions of steps, which is nearly a straight line. The "
+                    "more steps, the easier the test problems."
+                ),
             ),
         )
 

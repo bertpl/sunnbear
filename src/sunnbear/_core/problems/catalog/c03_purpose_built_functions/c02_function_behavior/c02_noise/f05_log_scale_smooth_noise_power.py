@@ -62,10 +62,11 @@ class LogScaleSmoothNoisePower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps ``w`` on a logarithmic scale up to 1, and 1 for the strongest noise.
 
-        - The first recipe starts at ``w = 10^-3``: with weaker noise, the formula gives nearly the same test problems
-          as `LogScaleSmoothNoiseMultiplicative`, whose first recipe covers that range.
-        - The second recipe sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies less than half a
-          decade above 1. The second recipe holds the hardest test problems.
+        - The recipe up to ``w = 1`` starts at 10^-3: with weaker noise, the formula gives nearly the same test problems
+          as `LogScaleSmoothNoiseMultiplicative`, whose recipe for weak noise covers that range.
+        - The recipe for the strongest noise sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies
+          less than half a decade above 1. This recipe holds the hardest test problems.
+        - ``s`` stops at 10^2, because above about ``s = 3`` it hardly changes the test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
         return (
@@ -73,17 +74,16 @@ class LogScaleSmoothNoisePower(Formula):
                 axes=(ParamAxis("w", -3.0, 0.0, 0.05, ParamNotation.POW10), s_axis),
                 n_tuples=300,
                 summary=(
-                    r"Weak to moderate noise, slow to fast: $\param{w}$ from $10^{-3}$ to 1, and $\param{s}$ from "
-                    r"$10^{-1}$ to $10^2$. Above about $\param{s} = 3$, the frequency hardly changes the test "
-                    "problems."
+                    "Weak to moderate noise, starting from nearly a straight line. The difficulty rises steeply with "
+                    "the noise."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w", 1.0, 3.0, 0.05), s_axis),
                 n_tuples=60,
                 summary=(
-                    r"Strong noise, slow to fast: $\param{w}$ from 1 to 3, its largest valid value, and $\param{s}$ "
-                    r"from $10^{-1}$ to $10^2$."
+                    "Strong noise, up to the strongest that the formula allows. It gives the hardest test problems of "
+                    "this formula."
                 ),
             ),
         )

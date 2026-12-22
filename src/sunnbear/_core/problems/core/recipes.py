@@ -392,11 +392,15 @@ class ParamRecipe(ABC):
     r"""`ParamRecipe` is the base class of a recipe that materializes parameter tuples: a grid or a table.
 
     Attributes:
-        summary: One sentence for a reader on what the recipe covers, such as "The sweep of $\param{b}$ at
-            $\param{d} = 1$.". The sentence is a text for a reader in sunnbear's LaTeX notation
-            (`sunnbear._core.problems.presentation`),
-            with its math as ``$…$`` inline and ``$$…$$`` for display. None by default; the catalog's tests require it
-            of every recipe of a shipped formula.
+        summary: A text for a reader that says which behavior the recipe covers, or what sets it apart from the
+            formula's other recipes, such as "Very steep roots.". It may also say how the difficulty changes over the
+            recipe, or why a range stops where it does.
+
+            The text doesn't repeat ranges, steps or counts, because a consumer can show those from the axes.
+
+            It is written in sunnbear's LaTeX notation (`sunnbear._core.problems.presentation`), with its math as
+            ``$…$`` inline and ``$$…$$`` for display. The catalog's tests require a summary of every recipe of a
+            shipped formula.
     """
 
     summary: str | None = None

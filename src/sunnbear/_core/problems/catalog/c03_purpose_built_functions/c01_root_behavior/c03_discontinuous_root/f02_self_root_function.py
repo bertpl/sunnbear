@@ -99,11 +99,12 @@ class SelfRootFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 with the root at the jump of g, and 1 with the root at its point (1, 1).
 
-        - The first recipe sweeps only ``p``, over a range that holds the hardest test problems, near ``p = 0.04``.
-        - In the second recipe, the smallest ``b`` is close to the narrowest half-width at which candidate validation
-          does not reject the function as linear. On a narrow interval f is nearly ``u - p*u^2``, so how far f deviates
-          from a line depends on ``p*b``, and the recipe takes a subset of the ``(p, b)`` pairs that is spread over both
-          ranges.
+        - The recipe with the root at the jump sweeps only ``p``, over a range that holds the hardest test problems,
+          near ``p = 0.04``.
+        - In the recipe with the root at (1, 1), the smallest ``b`` is close to the narrowest half-width at which
+          candidate validation does not reject the function as linear.
+        - The recipe with the root at (1, 1) takes a subset of the ``(p, b)`` pairs that is spread over both ranges,
+          because on a narrow interval f is nearly ``u - p*u^2``, so how far f deviates from a line depends on ``p*b``.
         """
         return (
             ParamProductGrid(
@@ -113,8 +114,8 @@ class SelfRootFunction(Formula):
                     ParamAxis("b", 1.0, 1.0, 1.0),
                 ),
                 summary=(
-                    r"Root at the jump: $\param{z0} = 0$, $\param{b} = 1$, and $\param{p}$ from $10^{-3}$ to 10. The "
-                    r"hardest test problems lie near $\param{p} = 0.04$."
+                    r"The root lies at the jump. Test problems are hardest at intermediate values of $\param{p}$, and "
+                    "get easier toward both ends of its range."
                 ),
             ),
             ParamSubsetGrid(
@@ -125,9 +126,8 @@ class SelfRootFunction(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"Smooth root: $\param{z0} = 1$, $\param{p}$ from $10^{-2}$ to $10^2$, and $\param{b}$ from "
-                    r"$10^{-10}$, where the function is almost a straight line, to $10^2$, where the interval also "
-                    r"holds the jump."
+                    "The root lies on the smooth part. The function ranges from nearly a straight line to one whose "
+                    "interval also holds the jump."
                 ),
             ),
         )

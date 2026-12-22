@@ -21,7 +21,12 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .helpers import whole_line_recipes
+from .helpers import (
+    HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
+    MODE_RIGHT_OF_ORIGIN_REMARK,
+    WholeLineSideSpec,
+    whole_line_recipes,
+)
 
 
 class ExponentiallyModifiedGaussianDensity(Formula):
@@ -54,12 +59,22 @@ class ExponentiallyModifiedGaussianDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 4 recipes of both flanks."""
+        """Return 4 recipes: 2 with the root left of the origin, and 2 with the root right of it."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("lambda_", -2.0, 1.0, 0.02, ParamNotation.POW10),),
-            n_tuples_left=(200, 200),
-            n_tuples_right=(200, 200),
-            origin_name="the origin",
+            left=WholeLineSideSpec(
+                n_tuples_before_origin=200,
+                n_tuples_past_origin=200,
+                remark_before_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
+                remark_past_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
+            ),
+            right=WholeLineSideSpec(
+                n_tuples_before_origin=200,
+                n_tuples_past_origin=200,
+                remark_before_origin="Test problems get harder as the interval extends further into the right tail.",
+                remark_past_origin=MODE_RIGHT_OF_ORIGIN_REMARK,
+            ),
+            is_mode_at_origin=False,
         )
 
     def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:

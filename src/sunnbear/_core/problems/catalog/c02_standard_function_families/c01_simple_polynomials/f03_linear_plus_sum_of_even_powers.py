@@ -44,7 +44,7 @@ class LinearPlusSumOfEvenPowers(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes that combine every number of terms with every weight."""
-        return weight_recipes(term_count_axis(LOWEST_POWER))
+        return weight_recipes(term_count_axis(LOWEST_POWER), power_term_name="even powers")
 
     def is_param_tuple_valid(self, n: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

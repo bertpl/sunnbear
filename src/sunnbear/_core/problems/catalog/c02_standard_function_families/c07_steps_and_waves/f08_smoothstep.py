@@ -98,9 +98,8 @@ class Smoothstep(Formula):
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The sweep of $\param{b}$ from $\frac{1}{2}$ to $2^{40}$ at $\param{n} = 1$, the classic "
-                    r"smoothstep of computer graphics, and $\param{d} = \frac{1}{2}$, the level at the center of the "
-                    "step."
+                    "The root lies at the center of the classic smoothstep of computer graphics. The step ranges from "
+                    "a gentle slope to nearly a jump, and steeper steps are harder."
                 ),
             ),
             ParamProductGrid(
@@ -110,8 +109,8 @@ class Smoothstep(Formula):
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The sweep of $\param{b}$ from $\frac{1}{2}$ to $2^{40}$ at $\param{n} = 0$, the clamped line, "
-                    r"and $\param{d} = \frac{1}{2}$, the level at the center of the step."
+                    "The root lies at the center of a straight ramp between 2 constant levels. The ramp ranges from a "
+                    "line across the whole interval to nearly a jump, and steeper ramps are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -122,8 +121,8 @@ class Smoothstep(Formula):
                 ),
                 n_tuples=800,
                 summary=(
-                    r"The triples of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 40, $\param{b}$ from "
-                    r"$\frac{1}{2}$ to $2^{30}$ and $\param{d}$ from $2^{-40}$ to $\frac{1}{2}$."
+                    "Smoothsteps from the classic one to far smoother ones, with the root anywhere from their center "
+                    "to just above their lower level. Steeper steps and roots closer to that level are harder."
                 ),
             ),
         )
@@ -179,7 +178,8 @@ class SmoothstepPresentation(FormulaPresentation, formula=Smoothstep):
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The generalized smoothstep, a polynomial step whose first derivatives vanish at both ends, between "
-        "plateaus that are exactly constant, with the root in the step or next to its lower end."
+        "plateaus that are exactly constant, with the root anywhere from the step's center to just above its lower "
+        "level."
     )
     notes = (
         (

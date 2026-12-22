@@ -98,12 +98,18 @@ class CantorFunction(Formula):
         - The sweeps of ``d`` fix ``n = 25``, the Cantor function as far as bisection's 40 halvings of the interval
           resolve it: the pieces left after 25 steps, ``3^-25`` wide (about ``2^-39.6``), are the narrowest pieces of
           any step that are still wider than what those halvings resolve.
+
           - At ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.05 in log10.
-            Below about 10^-6.2, the root lies so close to the lower bound that calibration finds no c-range.
+            At the smallest levels, up to about 10^-5.7, the root lies so close to the lower bound that calibration
+            finds too narrow a c-range, so a start below 10^-6 would add no valid test problem.
           - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.2 in
-            log10; f rises steeply from the plateau, so f is close to a step next to the root. The other plateaus give
-            about the same evaluation counts, so the recipe uses only the plateau of value 1/4. From 10^-9 on, the core
-            solver configs spend about as many evaluations at every ``d``, so the sweep ends at 10^-10.
+            log10; f rises steeply from the plateau, so f is close to a step next to the root.
+
+            - The other plateaus give about the same evaluation counts, so the recipe uses only the plateau of value
+              1/4.
+            - The core solver configs' evaluation counts rise ever more slowly toward a small ``d``, so the sweep ends
+              at 10^-10.
+
         - The subsets: 500 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the
           grid of its sweep, so that the subsets hold every number of steps at every level. After 1 step, 1/4 is not
           the value of a plateau, so `is_param_tuple_valid` drops the subset's 8 pairs at ``y0 = 1/4`` and ``n = 1``.
@@ -116,9 +122,8 @@ class CantorFunction(Formula):
                     ParamAxis("d", -6.0, -0.4, 0.05, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $10^{-6}$ to $10^{-0.4}$ at $\param{y0} = 0$ and "
-                    r"$\param{n} = 25$, the Cantor function as far as bisection's 40 halvings of the interval resolve "
-                    "its steps."
+                    "The Cantor function, with the root from very near the lower bound to far from it. Roots even "
+                    r"nearer to the bound are left out, because they would give $\c$ too narrow a range."
                 ),
             ),
             ParamProductGrid(
@@ -128,9 +133,8 @@ class CantorFunction(Formula):
                     ParamAxis("d", -10.0, -2.0, 0.2, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"The sweep of $\param{d}$ from $10^{-10}$ to $10^{-2}$, levels close to the plateau of value "
-                    r"$\frac{1}{4}$, at $\param{y0} = \frac{1}{4}$ and $\param{n} = 25$, the Cantor function as far as "
-                    "bisection's 40 halvings of the interval resolve its steps."
+                    "The level approaches a plateau of the Cantor function, until the function is almost a step at its "
+                    "root. The closer the level, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -141,8 +145,8 @@ class CantorFunction(Formula):
                 ),
                 n_tuples=500,
                 summary=(
-                    r"The pairs of $\param{n}$ from 1 to 25 and $\param{d}$ from $10^{-6}$ to $10^{-0.4}$, at "
-                    r"$\param{y0} = 0$."
+                    "From a function with a single plateau to the full Cantor function. More steps of the construction "
+                    "make the test problems harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -153,8 +157,8 @@ class CantorFunction(Formula):
                 ),
                 n_tuples=200,
                 summary=(
-                    r"The pairs of $\param{n}$ from 1 to 25 and $\param{d}$ from $10^{-10}$ to $10^{-2}$, at "
-                    r"$\param{y0} = \frac{1}{4}$."
+                    "From a function with only a few plateaus to the full Cantor function, at a level close to a "
+                    "plateau. The closer the level, the harder the test problems."
                 ),
             ),
         )
