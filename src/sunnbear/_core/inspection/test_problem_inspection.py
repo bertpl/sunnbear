@@ -78,7 +78,7 @@ class TestProblemInspection:
         return MCSolveSettings.from_test_problem_over_shipped_tuples(self._problem).xtols
 
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
-        """Return the ratios of the function's values at the interval's bounds, at `c`, to those at ``c = 0``.
+        """Return, for each bound of the interval, the function's value at `c` divided by its value at ``c = 0``.
 
         The benchmark suite pipeline sets a test problem's c-range with these ratios: at every value of ``c`` that a
         benchmark run samples, both ratios exceed the `min_endpoint_value_ratio` of `CandidateValidationSettings`.
@@ -87,8 +87,8 @@ class TestProblemInspection:
             c: The value of ``c``; it may lie outside the test problem's c-range.
 
         Raises:
-            ValueError: If the function's values at the 2 bounds at ``c = 0`` are not finite and nonzero, with opposite
-                signs, which no valid test problem has.
+            ValueError: If, at ``c = 0``, the function's value at either bound is 0 or not finite, or both values have
+                the same sign. A valid test problem never raises this error.
         """
         return CRangeCondition(self._problem.xc_fun, self._problem.a, self._problem.b).compute_endpoint_value_ratios(c)
 

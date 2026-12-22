@@ -137,8 +137,7 @@ class FormulaInspection:
     def effect_of_c(self) -> EffectOfC:
         """Return the way in which the formula applies ``c``, as the formula's presentation declares it.
 
-        The object's class tells the way, and its `sentence` describes the way to a reader. A `ShiftsXOrY` has a shift
-        of None along an axis that ``c`` does not shift the function along.
+        The object's class identifies the way, and the object's `sentence` describes that way to a reader.
         """
         return self._presentation.effect_of_c
 

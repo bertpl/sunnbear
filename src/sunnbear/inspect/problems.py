@@ -15,7 +15,8 @@ A caller builds an inspection from a formula, a test problem or a shared functio
   - its math in LaTeX with its parameter values;
   - its curve shifts per unit of c;
   - its values of c for the tuples of the shipped Monte Carlo tuple set;
-  - the ratios of its endpoint values at a value of c to those at c = 0, which decide its c-range;
+  - for each bound of its interval, the ratio of f's value at a given c to its value at c = 0; these ratios decide
+    its c-range;
   - the description of its curve at 1 value of c;
 - `SharedFunctionInspection` gives, of a function that several formulas share, such as the split slope:
   - its presentation, with the KaTeX macro of the command that stands for it in the formulas' LaTeX;
@@ -40,7 +41,8 @@ The other names are the types of the inspections' results:
 - `RecipeDescription` holds what a reader sees of 1 recipe, with its `RecipeKind`; `ParamAxisDescription` holds what a
   reader sees of 1 axis of a grid recipe;
 - `CurveShiftsPerUnitOfC` holds how far a test problem's curve moves per unit of c, along each axis;
-- `EndpointValueRatios` holds the ratio at each bound of a test problem's interval;
+- `EndpointValueRatios` holds, for each bound of a test problem's interval, the ratio of f's value at 1 value of c to
+  its value at c = 0;
 - `FunctionCurveDescription` holds a curve's pieces, the breaks between them, and its roots;
 - a piece is a `FiniteFunctionCurvePiece`, which holds points, or a `NonFiniteFunctionCurvePiece`, which holds a
   stretch where f has no finite value; `FunctionCurvePiece` is the type of either, and the field `kind` of each piece,

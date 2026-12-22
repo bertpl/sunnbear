@@ -4,8 +4,8 @@
   suite pipeline decided for each candidate test problem, stage by stage, with `PipelineStageId` naming the stages;
 - a dropped candidate has a `CandidateDrop`, which records the stage that dropped it and why, and a valid candidate
   has its `IntervalBounds` and its c-range, the range of its parameter `c`;
-- `CandidateValidationSettings` holds the settings with which candidate validation accepts or rejects a candidate,
-  such as the largest bound-to-width ratio of a valid interval;
+- `CandidateValidationSettings` holds the settings of candidate validation's checks, such as the largest
+  bound-to-width ratio of a valid interval;
 - characterization gives each candidate a feature vector and an empirical difficulty index (EDI), held in
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate; a `FeatureBlock` is the part of a feature vector that comes from 1 source,

@@ -112,7 +112,7 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
     try:
         # --- steps 1 to 4 -----------------------
         condition = CRangeCondition(xc_fun, a, b)
-        side_searches = [_CRangeSideSearch(condition, sign=-1.0), _CRangeSideSearch(condition, sign=1.0)]
+        side_searches = [CRangeSideSearch(condition, sign=-1.0), CRangeSideSearch(condition, sign=1.0)]
         for side_search in side_searches:
             side_search.probe_until_failure()
         bound_grid_indices = [side_search.halve_to_bound() for side_search in side_searches]
@@ -160,7 +160,7 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class EndpointValueRatios:
-    """`EndpointValueRatios` holds the ratios of a function's endpoint values at 1 value of ``c`` to those at 0.
+    """`EndpointValueRatios` holds the ratios of a function's endpoint values at 1 value of ``c`` to those at ``c = 0``.
 
     A ratio is None where the function has no finite value at that bound: where it raises, or returns NaN or an
     infinity.
@@ -175,7 +175,7 @@ class EndpointValueRatios:
 
 
 class CRangeCondition:
-    """`CRangeCondition` evaluates the condition of calibration at a c-value, relative to the endpoint values at 0."""
+    """`CRangeCondition` evaluates the condition that every c-value in a c-range must meet, which `is_met` states."""
 
     def __init__(self, xc_fun: XCFun, a: float, b: float) -> None:
         """Evaluate the endpoint values at ``c = 0``, which the condition divides by, and check them (step 1).
@@ -235,8 +235,8 @@ class CRangeCondition:
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-class _CRangeSideSearch:
-    """`_CRangeSideSearch` searches the bound of the c-range on 1 side of ``c = 0``.
+class CRangeSideSearch:
+    """`CRangeSideSearch` searches the bound of the c-range on 1 side of ``c = 0``.
 
     It identifies each c-value on its side by ``abs(c)``, and keeps whether the condition holds at each c-value that it
     evaluated; it also keeps the grid index of each evaluated c-value that lies on the grid, for the halving of step 4.
@@ -261,11 +261,21 @@ class _CRangeSideSearch:
     def evaluate_and_record_grid_index(self, grid_index: int) -> bool:
         """Return whether the condition holds at the c-value of `grid_index` on this side, and keep the result."""
         self.evaluated_grid_indices.add(grid_index)
-        return self.evaluate_and_record(self._abs_c_of_grid_index(grid_index))
+        return self.evaluate_and_record(self.abs_c_of_grid_index(grid_index))
 
     def c_value_of_grid_index(self, grid_index: int) -> float:
         """Return the c-value of `grid_index` on this side of ``c = 0``."""
-        return self.sign * self._abs_c_of_grid_index(grid_index)
+        return self.sign * self.abs_c_of_grid_index(grid_index)
+
+    @staticmethod
+    def abs_c_of_grid_index(grid_index: int) -> float:
+        """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)`` of `grid_index`, as a positive float.
+
+        The value is built as `ParamNotation.POW2` builds a parameter value, so `ParamNotation.spell_value_canonically`
+        spells each bound of a c-range exactly, such as ``2^-3.47``; a correctly rounded power of 2 would often differ
+        in the last bit from that value, and would then not spell as a power of 2.
+        """
+        return ParamNotation.POW2.build_value_from_argument(grid_index / GRID_STEPS_PER_DOUBLING)
 
     def probe_until_failure(self) -> None:
         """Probe `FIRST_PROBE_GRID_INDEX`, then double ``abs(c)`` until the condition fails (steps 2 and 3).
@@ -323,7 +333,7 @@ class _CRangeSideSearch:
         grid_indices_met = [
             grid_index
             for grid_index in self.evaluated_grid_indices
-            if self._abs_c_of_grid_index(grid_index) < abs_c_failing
+            if self.abs_c_of_grid_index(grid_index) < abs_c_failing
         ]
         if not grid_indices_met:
             raise CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
@@ -331,7 +341,7 @@ class _CRangeSideSearch:
         # grid_index_failing starts at the smallest grid index whose c-value is not closer to 0 than the failing
         # c-value.
         grid_index_failing = grid_index_met + 1
-        while self._abs_c_of_grid_index(grid_index_failing) < abs_c_failing:
+        while self.abs_c_of_grid_index(grid_index_failing) < abs_c_failing:
             grid_index_failing += 1
         while grid_index_failing - grid_index_met > 1:
             grid_index_mid = (grid_index_met + grid_index_failing) // 2
@@ -341,19 +351,6 @@ class _CRangeSideSearch:
                 grid_index_failing = grid_index_mid
         return grid_index_met
 
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
-    @staticmethod
-    def _abs_c_of_grid_index(grid_index: int) -> float:
-        """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)`` of `grid_index`, as a positive float.
-
-        The value is built as `ParamNotation.POW2` builds a parameter value, so `ParamNotation.spell_value_canonically`
-        spells each bound of a c-range exactly, such as ``2^-3.47``; a correctly rounded power of 2 would often differ
-        in the last bit from that value, and would then not spell as a power of 2.
-        """
-        return ParamNotation.POW2.build_value_from_argument(grid_index / GRID_STEPS_PER_DOUBLING)
-
 
 class CalibrationFailedError(ValueError):
-    """`CalibrationFailedError` ends the calibration of a candidate at the step that rejects it."""
+    """`CalibrationFailedError` reports the failure of a calibration step, with that step's reason as its message."""

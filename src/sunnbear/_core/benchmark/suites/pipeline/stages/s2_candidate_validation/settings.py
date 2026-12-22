@@ -1,6 +1,6 @@
 """`CandidateValidationSettings` gathers the settings of candidate validation's checks for a reader.
 
-Each check owns its settings as constants, in its own module, whose docstrings explain the values.
+Each setting is a constant of the module that applies it, where a docstring or a comment explains its value.
 """
 
 from dataclasses import dataclass, field
@@ -14,6 +14,7 @@ from .check2_c_range_calibration import (
     MAX_LOG2_SIDE_RATIO,
     MIN_C_RANGE_WIDTH,
     MIN_ENDPOINT_VALUE_RATIO,
+    CRangeSideSearch,
 )
 from .check3_linearity import MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR, MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F
 
@@ -23,14 +24,16 @@ from .check3_linearity import MAX_RELATIVE_DEVIATION_COUNTED_AS_LINEAR, MAX_SHAR
 # ==================================================================================================
 @dataclass(frozen=True)
 class CandidateValidationSettings:
-    """`CandidateValidationSettings` holds the settings with which candidate validation accepts or rejects a candidate.
+    """`CandidateValidationSettings` holds the settings of candidate validation's checks.
 
-    The settings are fixed, so the class takes no arguments; a reader, such as a website, uses it to state them.
+    The settings are fixed, so the class takes no arguments. Settings that only limit how much work a check does, such
+    as how often calibration doubles ``abs(c)``, are not included.
 
     Attributes:
-        max_bound_to_width_ratio: The largest bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of a valid
-            interval.
-        min_endpoint_value_ratio: At every sampled ``c``, ``f(a, c)/f(a, 0)`` and ``f(b, c)/f(b, 0)`` exceed this ratio.
+        max_interval_bound_to_width_ratio: The largest bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of a
+            valid interval.
+        min_endpoint_value_ratio: At every value of ``c`` that a benchmark run samples, ``f(a, c)/f(a, 0)`` and
+            ``f(b, c)/f(b, 0)`` of a valid test problem exceed this ratio.
         c_grid_steps_per_doubling: The bounds of a c-range lie on a grid with this many values per doubling of
             ``abs(c)``.
         first_probed_abs_c: The search for the c-range starts at this ``abs(c)``, on each side of ``c = 0``.
@@ -45,10 +48,10 @@ class CandidateValidationSettings:
             exactly 0, as a fraction of `xtol`.
     """
 
-    max_bound_to_width_ratio: float = field(default=MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO, init=False)
+    max_interval_bound_to_width_ratio: float = field(default=MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO, init=False)
     min_endpoint_value_ratio: float = field(default=MIN_ENDPOINT_VALUE_RATIO, init=False)
     c_grid_steps_per_doubling: int = field(default=GRID_STEPS_PER_DOUBLING, init=False)
-    first_probed_abs_c: float = field(default=2.0 ** (FIRST_PROBE_GRID_INDEX / GRID_STEPS_PER_DOUBLING), init=False)
+    first_probed_abs_c: float = field(default=CRangeSideSearch.abs_c_of_grid_index(FIRST_PROBE_GRID_INDEX), init=False)
     max_c_range_side_ratio: float = field(default=2.0**MAX_LOG2_SIDE_RATIO, init=False)
     min_c_range_width: float = field(default=MIN_C_RANGE_WIDTH, init=False)
     max_relative_deviation_counted_as_linear: float = field(

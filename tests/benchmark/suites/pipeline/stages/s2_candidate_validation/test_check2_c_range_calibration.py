@@ -28,7 +28,7 @@ _MC_TUPLES = MCTuples(u=[0.5, 0.5], v=[0.25, 0.75])
 
 # The tests read the calibration's own conversion of a grid index, so that they do not keep a second copy of its
 # formula.
-_abs_c_of_grid_index = check2_c_range_calibration._CRangeSideSearch._abs_c_of_grid_index
+_abs_c_of_grid_index = check2_c_range_calibration.CRangeSideSearch.abs_c_of_grid_index
 
 
 # On [-1, 1], `_step_xc_fun` gives the c-range [-2^-0.01, 2^-0.01] exactly: the doubling first fails at abs(c) = 1, and
@@ -248,9 +248,9 @@ def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_th
     "c, ratios_expected",
     [
         pytest.param(0.5, EndpointValueRatios(ratio_at_a=1.5, ratio_at_b=0.5), id="finite_values"),
-        pytest.param(2.0, EndpointValueRatios(ratio_at_a=3.0, ratio_at_b=-1.0), id="a_value_that_changes_sign"),
+        pytest.param(2.0, EndpointValueRatios(ratio_at_a=3.0, ratio_at_b=-1.0), id="sign_change_at_b"),
         pytest.param(-3.0, EndpointValueRatios(ratio_at_a=-2.0, ratio_at_b=None), id="nan_at_b"),
-        pytest.param(5.0, EndpointValueRatios(ratio_at_a=None, ratio_at_b=-4.0), id="an_exception_at_a"),
+        pytest.param(5.0, EndpointValueRatios(ratio_at_a=None, ratio_at_b=-4.0), id="raises_at_a"),
     ],
 )
 def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_finite_value(c, ratios_expected):

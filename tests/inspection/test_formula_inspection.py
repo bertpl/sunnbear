@@ -156,7 +156,7 @@ def test_inspection_describes_a_recipe_without_a_summary(line_cls):
 #  Effect of c
 # ==================================================================================================
 def test_inspection_gives_the_effect_of_c_that_the_presentation_declares():
-    """The inspection gives the presentation's `effect_of_c` itself, so its class tells the way of applying ``c``."""
+    """The inspection gives the `effect_of_c` object that the formula's presentation declares."""
     # --- act / assert -----------------
     assert FormulaInspection(ExampleCubic()).effect_of_c == ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
 

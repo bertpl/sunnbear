@@ -17,15 +17,18 @@ def test_the_settings_are_fixed():
 
 
 def test_calibration_first_probes_the_abs_c_of_the_settings_and_caps_the_wider_side_at_their_ratio():
-    """`first_probed_abs_c` and `max_c_range_side_ratio`, which the settings convert from grid indices and powers of 2,
-    are those that calibration uses."""
+    """Calibration uses the values of `first_probed_abs_c` and `max_c_range_side_ratio`, which the settings compute from
+    a grid index and from an exponent of 2."""
     # --- arrange ----------------------
     settings = CandidateValidationSettings()
     probed_c_values = []
 
     def xc_fun(x: float, c: float) -> float:
         probed_c_values.append(c)
-        return x - (1e6 * c if c < 0.0 else c)
+        if c < 0.0:
+            return x - 1e6 * c
+        else:
+            return x - c
 
     # --- act --------------------------
     c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=MCTuples(u=[0.5, 0.5], v=[0.0005, 0.75]))

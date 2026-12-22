@@ -46,7 +46,8 @@ def test_inspection_gives_the_c_values_of_the_benchmark_protocol(inspection):
 
 
 def test_inspection_gives_the_endpoint_value_ratios_at_a_value_of_c(inspection):
-    """Each ratio is the function's value at a bound of the interval at ``c``, divided by its value there at 0."""
+    """Each ratio is the function's value at a bound of the interval for the given ``c``, divided by its value at the
+    same bound for ``c = 0``."""
     # --- arrange ----------------------
     problem, c = inspection.problem, 0.25
 
