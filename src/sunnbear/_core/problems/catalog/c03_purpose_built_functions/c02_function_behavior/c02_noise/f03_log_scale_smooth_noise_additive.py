@@ -68,9 +68,9 @@ class LogScaleSmoothNoiseAdditive(Formula):
                 ),
                 n_tuples=400,
                 summary=(
-                    "From nearly a straight line to noise as strong as the line itself, and from slow to fast noise. "
-                    "The difficulty rises with the strength of the noise, except for very slow noise, and with its "
-                    "speed, except for very weak noise."
+                    "From nearly a straight line to noise as strong as the line itself, and from low to high "
+                    "frequency of the noise. The difficulty rises with the strength of the noise, except at a very "
+                    "low frequency, and with its frequency, except for very weak noise."
                 ),
             ),
         )

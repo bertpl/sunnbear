@@ -76,7 +76,10 @@ class HalfLineRecipeKind(Enum):
         0.05,
         0.1,
         "The root mostly lies in the left tail, up to far out, where the CDF is close to 0.",
-        r"The higher the power of $\x$ with which the CDF starts, the harder the test problems.",
+        (
+            r"Near the support's lower end, the CDF grows as a power of $\x$: the higher that power, the harder the "
+            "test problems."
+        ),
     )
     UPPER_TAIL = (
         (-2.0, 0.0),

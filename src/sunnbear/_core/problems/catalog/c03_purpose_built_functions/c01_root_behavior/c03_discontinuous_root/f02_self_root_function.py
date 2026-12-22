@@ -114,8 +114,8 @@ class SelfRootFunction(Formula):
                     ParamAxis("b", 1.0, 1.0, 1.0),
                 ),
                 summary=(
-                    "The root lies at the jump. The hardest test problems lie inside the range, and get easier toward "
-                    "both ends."
+                    r"The root lies at the jump. Test problems are hardest at intermediate values of $\param{p}$, and "
+                    "get easier toward both ends of its range."
                 ),
             ),
             ParamSubsetGrid(

@@ -26,5 +26,6 @@ class WholeLineSupportCDFs(FormulaCategory):
     name = "Whole-line support"
     description = (
         "CDFs of distributions defined on the whole real line, with the root close to the origin or in a tail, on "
-        "intervals from nearly straight stretches of the CDF to intervals so wide that the CDF looks like a step."
+        "intervals from nearly straight stretches of the CDF to intervals so wide that most of the CDFs look like a "
+        "step."
     )

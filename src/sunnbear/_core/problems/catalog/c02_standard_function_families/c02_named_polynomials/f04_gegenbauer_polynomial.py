@@ -103,8 +103,8 @@ class GegenbauerPolynomial(Formula):
             "alpha", ALPHA_EXCLUSIVE_LOWER_LIMIT + ALPHA_STEP, ALPHA_INCLUSIVE_UPPER_LIMIT, ALPHA_STEP
         )
         summary = (
-            "From 1 root to almost 1000 roots, with an amplitude that ranges from shrinking toward the bounds to "
-            "growing strongly. Test problems tend to get harder with more roots."
+            "From 1 root to almost 1000 roots. The amplitude shrinks toward the bounds for some test "
+            "problems, and grows strongly toward them for others. Test problems tend to get harder with more roots."
         )
         return (ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
 

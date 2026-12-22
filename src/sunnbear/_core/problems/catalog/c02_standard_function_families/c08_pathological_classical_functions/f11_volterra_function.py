@@ -111,8 +111,8 @@ class VolterraFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("d", -60.0, -7.0, 0.25, ParamNotation.POW2),),
                 summary=(
-                    "From a single root on the deepest bump to trillions of roots, on far shallower bumps too. Test "
-                    "problems get harder as the level approaches 0."
+                    "From a single root, on the deepest bump, to trillions of roots, spread over that bump and far "
+                    "shallower ones. Test problems get harder as the level approaches 0."
                 ),
             ),
         )

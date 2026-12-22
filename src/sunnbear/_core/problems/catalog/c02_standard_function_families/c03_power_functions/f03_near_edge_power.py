@@ -71,7 +71,8 @@ class NearEdgePower(Formula):
                 ),
                 summary=(
                     "The interval starts just inside the edge, which limits the steepness there. Functions that are "
-                    "flat at the edge are left out, because a small gap barely changes them."
+                    "flat at the edge are left out, because starting the interval just inside "
+                    "the edge barely changes them."
                 ),
             ),
         )

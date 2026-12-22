@@ -101,8 +101,8 @@ class Chirp(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), ParamAxis("beta", -6.0, 6.0, 0.05, ParamNotation.POW2)),
                 summary=(
-                    "From an oscillation too slow to be visible to one that fills almost the whole interval. The "
-                    "fastest oscillations are the hardest here."
+                    "From an oscillation confined to a tiny neighborhood of the root to one that fills almost the "
+                    "whole interval. The fastest oscillations are the hardest here."
                 ),
             ),
             ParamProductGrid(

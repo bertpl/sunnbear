@@ -81,7 +81,8 @@ class XDependentSplitPowerSine(Formula):
                 n_tuples=400,
                 summary=(
                     "Few roots, from nearly those of a plain sine to ones with an extremely steep and an extremely "
-                    "flat side. The difficulty rises with that contrast, and falls again toward the strongest ones."
+                    "flat side. The difficulty rises with that contrast, and falls again toward the strongest "
+                    "contrasts."
                 ),
             ),
             ParamSubsetGrid(
@@ -92,7 +93,8 @@ class XDependentSplitPowerSine(Formula):
                 n_tuples=100,
                 summary=(
                     "Many roots, up to over 1000, with a slight to extreme contrast between their steep side and their "
-                    "flat side. The difficulty rises with that contrast, and levels off toward the strongest ones."
+                    "flat side. The difficulty rises with that contrast, and levels off toward the strongest "
+                    "contrasts."
                 ),
             ),
         )

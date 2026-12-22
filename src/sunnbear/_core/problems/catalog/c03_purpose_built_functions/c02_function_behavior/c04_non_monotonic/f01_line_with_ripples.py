@@ -75,8 +75,8 @@ class LineWithRipples(Formula):
                 axes=(ParamAxis("w", -7.0, 0.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=120,
                 summary=(
-                    "Very weak to moderate ripples, from slow to so fast that they look like noise. Stronger ripples "
-                    "are harder, and the stronger they are, the more their speed matters."
+                    "Very weak to moderate ripples, from a low frequency to one so high that they look like noise. "
+                    "Stronger ripples are harder, and the stronger they are, the more their frequency matters."
                 ),
             ),
             ParamSubsetGrid(
