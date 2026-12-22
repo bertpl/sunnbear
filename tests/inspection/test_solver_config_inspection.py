@@ -70,7 +70,11 @@ def test_a_publication_of_an_earlier_method_is_not_later_than_the_introducing_on
 
     # --- assert -----------------------
     assert years_per_citation
-    assert [key for key, (year, introducing_year) in years_per_citation.items() if year > introducing_year] == []
+    assert [
+        key
+        for key, (preceding_year, introducing_year) in years_per_citation.items()
+        if preceding_year > introducing_year
+    ] == []
 
 
 def test_a_config_whose_solver_has_no_presentation_cannot_be_inspected():

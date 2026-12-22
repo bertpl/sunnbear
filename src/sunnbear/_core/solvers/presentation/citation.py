@@ -49,8 +49,8 @@ class PublicationRole(StrEnum):
     # steps. The earlier method can also be an earlier version of the solver's method. The publication is not later
     # than the one that introduces the solver's method.
     PRECEDES = "precedes"
-    # The publication states the solver's method, as a textbook or a later article does, or is code that the solver
-    # ports.
+    # The publication states the solver's method, or it is code that the solver ports. A publication that states the
+    # method can be a textbook, or an article that appeared after the one that introduces the method.
     DESCRIBES = "describes"
     # The publication gives results of the method, such as evaluation counts.
     REPORTS_RESULTS = "reports results"
