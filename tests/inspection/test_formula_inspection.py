@@ -155,10 +155,10 @@ def test_inspection_describes_a_recipe_without_a_summary(line_cls):
 # ==================================================================================================
 #  Effect of c
 # ==================================================================================================
-def test_inspection_gives_the_sentence_on_c():
-    """The inspection gives the sentence of the presentation's `effect_of_c`."""
+def test_inspection_gives_the_effect_of_c_that_the_presentation_declares():
+    """The inspection gives the `effect_of_c` object that the formula's presentation declares."""
     # --- act / assert -----------------
-    assert FormulaInspection(ExampleCubic()).effect_of_c_sentence == "Shifts the function along the y-axis."
+    assert FormulaInspection(ExampleCubic()).effect_of_c == ShiftsXOrY(y_shift_per_unit_of_c=-1.0)
 
 
 @pytest.mark.parametrize(

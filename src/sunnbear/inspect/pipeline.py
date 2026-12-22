@@ -4,8 +4,8 @@
   suite pipeline decided for each candidate test problem, stage by stage, with `PipelineStageId` naming the stages;
 - a dropped candidate has a `CandidateDrop`, which records the stage that dropped it and why, and a valid candidate
   has its `IntervalBounds` and its c-range, the range of its parameter `c`;
-- `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` is the largest bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of
-  an interval that candidate validation accepts;
+- `CandidateValidationSettings` holds the settings of candidate validation's checks, such as the largest
+  bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of a valid interval;
 - characterization gives each candidate a feature vector and an empirical difficulty index (EDI), held in
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate; a `FeatureBlock` is the part of a feature vector that comes from 1 source,
@@ -31,11 +31,11 @@ How the pipeline builds the benchmark suites is described in the docstring of th
 """
 
 from sunnbear._core.benchmark.suites.pipeline import (
-    MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO,
     SNUFFLED_PROPERTIES,
     SOLVERS_GPQ_LEVELS,
     BenchmarkSuitesBuildDetails,
     CandidateDrop,
+    CandidateValidationSettings,
     CharacterizationResults,
     CharacterizationSettings,
     DifficultyTier,
@@ -54,11 +54,11 @@ from sunnbear._core.benchmark.suites.pipeline import (
 )
 
 __all__ = [
-    "MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO",
     "SNUFFLED_PROPERTIES",
     "SOLVERS_GPQ_LEVELS",
     "BenchmarkSuitesBuildDetails",
     "CandidateDrop",
+    "CandidateValidationSettings",
     "CharacterizationResults",
     "CharacterizationSettings",
     "DifficultyTier",

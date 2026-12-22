@@ -3,6 +3,7 @@
 from sunnbear._core.problems.core import Formula, FormulaCategory, FormulaRegistry
 from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
+    EffectOfC,
     FormulaLatex,
     FormulaPresentationRegistry,
     ParamDescription,
@@ -133,9 +134,13 @@ class FormulaInspection:
     #  Effect of c
     # --------------------------------------------------------------------------
     @property
-    def effect_of_c_sentence(self) -> str:
-        """Return the way in which the formula applies ``c``, as a sentence for a reader."""
-        return self._presentation.effect_of_c.sentence
+    def effect_of_c(self) -> EffectOfC:
+        """Return the way in which the formula applies ``c``, as the formula's presentation declares it.
+
+        Each subclass of `EffectOfC` stands for 1 way of applying ``c``, such as `ShiftsXOrY`, and the `sentence` of the
+        returned instance describes that way in words.
+        """
+        return self._presentation.effect_of_c
 
     def compute_curve_shifts_per_unit_of_c(self, param_values: tuple[float, ...]) -> CurveShiftsPerUnitOfC | None:
         """Return how far the curve of 1 parameter tuple moves per unit of ``c``, or None where no shifts are declared.

@@ -6,6 +6,7 @@ import pytest
 from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, MCSolveSettings, compute_c_values_of_mc_tuples
 from sunnbear._core.benchmark.runner.runner import DEFAULT_MC_SIZE
+from sunnbear._core.benchmark.suites.pipeline import EndpointValueRatios
 from sunnbear._core.function_curve import describe_function_curve
 from sunnbear._core.inspection import FormulaInspection, TestProblemInspection
 from sunnbear._core.problems.core import CRange
@@ -42,6 +43,23 @@ def test_inspection_gives_the_c_values_of_the_benchmark_protocol(inspection):
     """The values of ``c`` of the Monte Carlo tuples are the benchmark protocol's values."""
     # --- act / assert -----------------
     np.testing.assert_array_equal(inspection.c_values_of_mc_tuples, compute_c_values_of_mc_tuples(inspection.problem))
+
+
+def test_inspection_gives_the_endpoint_value_ratios_at_a_value_of_c(inspection):
+    """Each ratio is the function's value at a bound of the interval for the given ``c``, divided by its value at the
+    same bound for ``c = 0``."""
+    # --- arrange ----------------------
+    problem, c = inspection.problem, 0.25
+
+    # --- act --------------------------
+    ratios = inspection.compute_endpoint_value_ratios(c)
+
+    # --- assert -----------------------
+    assert ratios == EndpointValueRatios(
+        ratio_at_a=problem.xc_fun(problem.a, c) / problem.xc_fun(problem.a, 0.0),
+        ratio_at_b=problem.xc_fun(problem.b, c) / problem.xc_fun(problem.b, 0.0),
+    )
+    assert ratios.ratio_at_a != ratios.ratio_at_b
 
 
 def test_inspection_gives_the_xtols_of_a_benchmark_run_at_run_benchmark_s_defaults(inspection):

@@ -54,6 +54,7 @@ A candidate is rejected at the first step that fails, with that step's reason, 1
 """
 
 import math
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -110,8 +111,8 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
     """
     try:
         # --- steps 1 to 4 -----------------------
-        condition = _CRangeCondition(xc_fun, a, b)
-        side_searches = [_CRangeSideSearch(condition, sign=-1.0), _CRangeSideSearch(condition, sign=1.0)]
+        condition = CRangeCondition(xc_fun, a, b)
+        side_searches = [CRangeSideSearch(condition, sign=-1.0), CRangeSideSearch(condition, sign=1.0)]
         for side_search in side_searches:
             side_search.probe_until_failure()
         bound_grid_indices = [side_search.halve_to_bound() for side_search in side_searches]
@@ -138,44 +139,71 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
             if not failing_side_idxs:
                 break
             if n_returns == MAX_RETURNS_TO_HALVING:
-                raise _CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
+                raise CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
             for idx in failing_side_idxs:
                 bound_grid_indices[idx] = side_searches[idx].halve_to_bound()
             n_returns += 1
 
         # --- steps 6 and 7 ----------------------
         if c_range.c_max - c_range.c_min < MIN_C_RANGE_WIDTH:
-            raise _CalibrationFailedError(CALIBRATION_C_RANGE_TOO_NARROW)
+            raise CalibrationFailedError(CALIBRATION_C_RANGE_TOO_NARROW)
         elif not (np.any(c_values < 0.0) and np.any(c_values > 0.0)):
-            raise _CalibrationFailedError(CALIBRATION_BENCHMARK_C_VALUES_OF_1_SIGN)
+            raise CalibrationFailedError(CALIBRATION_BENCHMARK_C_VALUES_OF_1_SIGN)
         else:
             return c_range
-    except _CalibrationFailedError as exc:
+    except CalibrationFailedError as exc:
         return str(exc)
 
 
 # ==================================================================================================
-#  Helpers
+#  EndpointValueRatios & CRangeCondition
 # ==================================================================================================
-class _CRangeCondition:
-    """`_CRangeCondition` evaluates the condition of calibration at a c-value, relative to the endpoint values at 0."""
+@dataclass(frozen=True, kw_only=True)
+class EndpointValueRatios:
+    """`EndpointValueRatios` holds the ratios of a function's endpoint values at 1 value of ``c`` to those at ``c = 0``.
+
+    The ratio at a bound of the interval is None if the function has no finite value there: if the function raises, or
+    returns NaN or an infinity.
+
+    Attributes:
+        ratio_at_a: ``f(a, c)/f(a, 0)``, at the interval's lower bound.
+        ratio_at_b: ``f(b, c)/f(b, 0)``, at the interval's upper bound.
+    """
+
+    ratio_at_a: float | None
+    ratio_at_b: float | None
+
+
+class CRangeCondition:
+    """`CRangeCondition` evaluates the condition that every c-value in a c-range must meet.
+
+    The docstring of `is_met` states the condition.
+    """
 
     def __init__(self, xc_fun: XCFun, a: float, b: float) -> None:
         """Evaluate the endpoint values at ``c = 0``, which the condition divides by, and check them (step 1).
 
         Raises:
-            _CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both finite and nonzero, with opposite
+            CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both finite and nonzero, with opposite
                 signs.
         """
         self.xc_fun = xc_fun
         self.a = a
         self.b = b
-        endpoint_values_at_0 = self._endpoint_values(0.0)
-        if endpoint_values_at_0 is None:
-            raise _CalibrationFailedError(CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0)
-        self.fa_0, self.fb_0 = endpoint_values_at_0
-        if not (self.fa_0 < 0.0 < self.fb_0 or self.fb_0 < 0.0 < self.fa_0):
-            raise _CalibrationFailedError(CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0)
+        fa_0, fb_0 = self._finite_value(a, 0.0), self._finite_value(b, 0.0)
+        if fa_0 is None or fb_0 is None or not (fa_0 < 0.0 < fb_0 or fb_0 < 0.0 < fa_0):
+            raise CalibrationFailedError(CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0)
+        self.fa_0, self.fb_0 = fa_0, fb_0
+
+    def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
+        """Return the ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0``."""
+        fa, fb = self._finite_value(self.a, c), self._finite_value(self.b, c)
+        ratio_at_a = ratio_at_b = None
+        if fa is not None:
+            ratio_at_a = fa / self.fa_0
+        if fb is not None:
+            ratio_at_b = fb / self.fb_0
+        return EndpointValueRatios(ratio_at_a=ratio_at_a, ratio_at_b=ratio_at_b)
 
     def is_met(self, c: float) -> bool:
         """Return whether the condition holds at `c`.
@@ -183,38 +211,43 @@ class _CRangeCondition:
         The condition holds when ``f(a, c)`` and ``f(b, c)`` are finite, and their ratios to their values at ``c = 0``
         exceed `MIN_ENDPOINT_VALUE_RATIO`.
         """
-        endpoint_values = self._endpoint_values(c)
-        if endpoint_values is None:
+        ratios = self.compute_endpoint_value_ratios(c)
+        if ratios.ratio_at_a is None or ratios.ratio_at_b is None:
             return False
         else:
-            fa, fb = endpoint_values
-            return min(fa / self.fa_0, fb / self.fb_0) > MIN_ENDPOINT_VALUE_RATIO
+            return min(ratios.ratio_at_a, ratios.ratio_at_b) > MIN_ENDPOINT_VALUE_RATIO
 
-    def _endpoint_values(self, c: float) -> tuple[float, float] | None:
-        """Return ``f(a, c)`` and ``f(b, c)``, or ``None`` when ``f`` raises or either value is not a finite float.
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    def _finite_value(self, x: float, c: float) -> float | None:
+        """Return ``f(x, c)``, or ``None`` when ``f`` raises or its value is not a finite float.
 
         Without numba's compilation, a formula can return a complex number where its compiled form returns NaN, e.g.
         for ``x**0.5`` at a negative ``x``; `float` raises for a complex number, so it counts as a value that is not
         finite too.
         """
         try:
-            fa, fb = float(self.xc_fun(self.a, c)), float(self.xc_fun(self.b, c))
+            value = float(self.xc_fun(x, c))
         except Exception:  # noqa: BLE001 — whatever f raises counts as a value that is not finite
             return None
-        if math.isfinite(fa) and math.isfinite(fb):
-            return fa, fb
+        if math.isfinite(value):
+            return value
         else:
             return None
 
 
-class _CRangeSideSearch:
-    """`_CRangeSideSearch` searches the bound of the c-range on 1 side of ``c = 0``.
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+class CRangeSideSearch:
+    """`CRangeSideSearch` searches the bound of the c-range on 1 side of ``c = 0``.
 
     It identifies each c-value on its side by ``abs(c)``, and keeps whether the condition holds at each c-value that it
     evaluated; it also keeps the grid index of each evaluated c-value that lies on the grid, for the halving of step 4.
     """
 
-    def __init__(self, condition: _CRangeCondition, *, sign: float) -> None:
+    def __init__(self, condition: CRangeCondition, *, sign: float) -> None:
         """Create the search on the side of ``c = 0`` whose c-values have the sign of `sign`, ``-1.0`` or ``1.0``."""
         self.condition = condition
         self.sign = sign
@@ -233,26 +266,36 @@ class _CRangeSideSearch:
     def evaluate_and_record_grid_index(self, grid_index: int) -> bool:
         """Return whether the condition holds at the c-value of `grid_index` on this side, and keep the result."""
         self.evaluated_grid_indices.add(grid_index)
-        return self.evaluate_and_record(self._abs_c_of_grid_index(grid_index))
+        return self.evaluate_and_record(self.abs_c_of_grid_index(grid_index))
 
     def c_value_of_grid_index(self, grid_index: int) -> float:
         """Return the c-value of `grid_index` on this side of ``c = 0``."""
-        return self.sign * self._abs_c_of_grid_index(grid_index)
+        return self.sign * self.abs_c_of_grid_index(grid_index)
+
+    @staticmethod
+    def abs_c_of_grid_index(grid_index: int) -> float:
+        """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)`` of `grid_index`, as a positive float.
+
+        The value is built as `ParamNotation.POW2` builds a parameter value, so `ParamNotation.spell_value_canonically`
+        spells each bound of a c-range exactly, such as ``2^-3.47``; a correctly rounded power of 2 would often differ
+        in the last bit from that value, and would then not spell as a power of 2.
+        """
+        return ParamNotation.POW2.build_value_from_argument(grid_index / GRID_STEPS_PER_DOUBLING)
 
     def probe_until_failure(self) -> None:
         """Probe `FIRST_PROBE_GRID_INDEX`, then double ``abs(c)`` until the condition fails (steps 2 and 3).
 
         Raises:
-            _CalibrationFailedError: If the condition fails at the first probe, or still holds after the last doubling.
+            CalibrationFailedError: If the condition fails at the first probe, or still holds after the last doubling.
         """
         grid_index = FIRST_PROBE_GRID_INDEX
         if not self.evaluate_and_record_grid_index(grid_index):
-            raise _CalibrationFailedError(CALIBRATION_FAILS_AT_FIRST_PROBE)
+            raise CalibrationFailedError(CALIBRATION_FAILS_AT_FIRST_PROBE)
         for _ in range(MAX_DOUBLINGS):
             grid_index += GRID_STEPS_PER_DOUBLING
             if not self.evaluate_and_record_grid_index(grid_index):
                 return
-        raise _CalibrationFailedError(CALIBRATION_NO_BOUND_FOUND)
+        raise CalibrationFailedError(CALIBRATION_NO_BOUND_FOUND)
 
     def is_met_at_each(self, c_values: np.ndarray) -> bool:
         """Return whether the condition holds at each of `c_values` that lies on this side (step 5).
@@ -285,7 +328,7 @@ class _CRangeSideSearch:
         interval's end at which the condition holds.
 
         Raises:
-            _CalibrationFailedError: If the condition holds at no grid index whose c-value lies closer to 0 than the
+            CalibrationFailedError: If the condition holds at no grid index whose c-value lies closer to 0 than the
                 failing c-value closest to 0. Only a c-value of the benchmark's tuple set can lie closer to 0 than the
                 first probe, so the error carries the reason of step 5.
         """
@@ -295,15 +338,15 @@ class _CRangeSideSearch:
         grid_indices_met = [
             grid_index
             for grid_index in self.evaluated_grid_indices
-            if self._abs_c_of_grid_index(grid_index) < abs_c_failing
+            if self.abs_c_of_grid_index(grid_index) < abs_c_failing
         ]
         if not grid_indices_met:
-            raise _CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
+            raise CalibrationFailedError(CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES)
         grid_index_met = max(grid_indices_met)
         # grid_index_failing starts at the smallest grid index whose c-value is not closer to 0 than the failing
         # c-value.
         grid_index_failing = grid_index_met + 1
-        while self._abs_c_of_grid_index(grid_index_failing) < abs_c_failing:
+        while self.abs_c_of_grid_index(grid_index_failing) < abs_c_failing:
             grid_index_failing += 1
         while grid_index_failing - grid_index_met > 1:
             grid_index_mid = (grid_index_met + grid_index_failing) // 2
@@ -313,19 +356,6 @@ class _CRangeSideSearch:
                 grid_index_failing = grid_index_mid
         return grid_index_met
 
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
-    @staticmethod
-    def _abs_c_of_grid_index(grid_index: int) -> float:
-        """Return the c-value ``2^(grid_index/GRID_STEPS_PER_DOUBLING)`` of `grid_index`, as a positive float.
 
-        The value is built as `ParamNotation.POW2` builds a parameter value, so `ParamNotation.spell_value_canonically`
-        spells each bound of a c-range exactly, such as ``2^-3.47``; a correctly rounded power of 2 would often differ
-        in the last bit from that value, and would then not spell as a power of 2.
-        """
-        return ParamNotation.POW2.build_value_from_argument(grid_index / GRID_STEPS_PER_DOUBLING)
-
-
-class _CalibrationFailedError(Exception):
-    """`_CalibrationFailedError` ends the calibration of a candidate at the step that rejects it."""
+class CalibrationFailedError(ValueError):
+    """`CalibrationFailedError` reports the failure of a calibration step, with that step's reason as its message."""

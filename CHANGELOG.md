@@ -10,14 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add 3 published test problems to the catalog
+- Add `CandidateValidationSettings` to `sunnbear.inspect.pipeline`, which holds the settings that candidate validation applies
+- Add `TestProblemInspection.compute_endpoint_value_ratios`, which gives the 2 ratios that decide a test problem's c-range
 
 ### Changed
 
 - Move published test problems to the publication that printed them first, and sort the publications by date, which changes the ids of most published test problems
+- Replace `FormulaInspection.effect_of_c_sentence` with `FormulaInspection.effect_of_c`, whose `sentence` gives the same text
 
 ### Deprecated
 
 ### Removed
+
+- Remove `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` from `sunnbear.inspect.pipeline`; `CandidateValidationSettings` holds it
 
 ### Fixed
 
