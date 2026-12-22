@@ -101,11 +101,11 @@ def test_the_stage_stores_the_kept_candidates_features_and_rejects_the_others(is
 def test_the_stage_stores_each_configs_incorrect_solves_and_largest_n_fevals_eff_per_candidate(
     isolated_formula_registry, monkeypatch
 ):
-    """The test runs 2 candidates: a simple root, and (x - c - 1/3)^21, whose flat root makes every solve of the 2
-    modified regula falsi configs incorrect and every other core config's solve correct; the 2 candidates have scales.
+    """The test runs 2 candidates: one with a simple root, and (x - c - 1/3)^21, whose flat root makes every solve of
+    the `Illinois` and `AndersonBjorck` configs incorrect. Every solve of the other core configs is correct.
 
-    On these 2 candidates, a config's largest ``n_fevals_eff`` is the full budget exactly when the config has an
-    incorrect solve on it."""
+    On each of these 2 candidates, a config's largest ``n_fevals_eff`` is the full budget exactly when the config has an
+    incorrect solve on that candidate. The stage keeps both candidates, so it also stores scales."""
     # --- arrange ----------------------
     define_formula_cls((99, 973), lambda x, c: x - c - 1 / 3, -1.0, 1.0)
     define_formula_cls((99, 974), lambda x, c: (x - c - 1 / 3) ** 21, -1.0, 1.0)

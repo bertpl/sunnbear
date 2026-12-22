@@ -249,7 +249,7 @@ Ford (1997) treats the methods of `Illinois`, `Pegasus` and `AndersonBjorck` as 
 
 His Methods 1 to 4 estimate `γ` from the divided differences `f[u, v] = (f(u) - f(v)) / (u - v)` between the last 3 x-values: the kept bound `x_(i-1)`, the previous iterate `x_i` and the new iterate `x_(i+1)`. The 4 methods compute `γ` as a quotient with the same numerator, `f[x_(i+1), x_i] + f[x_(i+1), x_(i-1)] - f[x_i, x_(i-1)]`, and differ only in its denominator.
 
-The 3 configs follow section IV, and are secondary: the configs of `Illinois` and `AndersonBjorck` already represent this family among the core configs. The Ford configs could become core if results show that they behave differently from both.
+The 3 configs follow section IV, and are secondary: the configs of `Illinois` and `AndersonBjorck` already represent this family among the core configs. The Ford configs could become core if results show that they behave differently from the configs of `Illinois` and `AndersonBjorck`.
 - **`ford[variant='method_1']` (secondary):** Method 1, with the denominator `f[x_(i-1), x_(i+1)] + f[x_(i-1), x_i] - f[x_(i+1), x_i]`.
 - **`ford[variant='method_3']` (secondary):** Method 3, with the denominator `f[x_(i-1), x_(i+1)]`.
 - **`ford[variant='method_4']` (secondary):** Method 4, with the denominator `f[x_(i-1), x_i]`.
@@ -287,7 +287,7 @@ The interpolated x-value can lie outside the interval. Stage gives 3 options for
 
 All 3 configs follow section IV. Their evaluation counts are nearly the same, so only 1 of them is core: `zhang_stage[variant='midpoint_only']`, which has the simplest rule, because it evaluates no replacement for an interpolated x-value outside the interval.
 
-Stage finds that the method converges much like Ridders' method, which has a core config too. `ZhangStage` still has a core config, because on the test problems of `sunnbear`, the evaluation counts of `zhang_stage[variant='midpoint_only']` differ from those of every other core config.
+Stage finds that the method converges much like Ridders' method, which also has a core config. On the test problems of `sunnbear`, however, the evaluation counts of `zhang_stage[variant='midpoint_only']` differ from those of every other core config, including that of `Ridders`, so `ZhangStage` has a core config as well.
 
 The configs differ only in what an iteration does when the interpolated x-value lies outside the interval:
 - **`zhang_stage[variant='midpoint_only']` (core):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
