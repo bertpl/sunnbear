@@ -45,12 +45,12 @@ class PublicationRole(StrEnum):
     # REPORTS_RESULTS, even where the same publication reports results of the method. A solver, or a config with its
     # own citations, has at most 1 such publication.
     INTRODUCES = "introduces"
-    # The publication presents an earlier method that the solver's method modifies or borrows a step from; an earlier
-    # version of the solver's method counts as such a method. The publication is not later than the one that introduces
-    # the solver's method.
+    # The publication presents an earlier method, and the solver's method modifies that method or uses one of its
+    # steps. The earlier method can also be an earlier version of the solver's method. The publication is not later
+    # than the one that introduces the solver's method.
     PRECEDES = "precedes"
-    # The publication states the method that the solver implements, such as a textbook or a later article, or is code
-    # that the solver ports.
+    # The publication states the solver's method, as a textbook or a later article does, or is code that the solver
+    # ports.
     DESCRIBES = "describes"
     # The publication gives results of the method, such as evaluation counts.
     REPORTS_RESULTS = "reports results"

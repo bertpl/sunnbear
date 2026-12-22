@@ -55,8 +55,8 @@ def test_a_config_of_a_method_that_no_publication_introduces_has_no_introducing_
 
 
 def test_a_publication_of_an_earlier_method_is_not_later_than_the_introducing_one():
-    """Each publication that a shipped config cites with the role `PublicationRole.PRECEDES` has a year that is not
-    after that of the publication that introduces the config's method."""
+    """Each publication that a shipped config cites with the role `PublicationRole.PRECEDES` appeared in the same year
+    as the publication that introduces the config's method, or in an earlier year."""
     # --- arrange ----------------------
     configs = [config for config in SolverConfigRegistry.configs() if config.role.is_builtin_only]
 
