@@ -4,6 +4,7 @@ raises when it is defined; a config's citations are its own where it declares th
 import pytest
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -118,15 +119,27 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
         ),
         (
             SolverRole.BUILTIN_CORE,
-            {"config_presentations": (_config_presentation(core_short_name="Brent"),)},
+            {"config_presentations": (_config_presentation(core_short_name="Split"),)},
+            "the core config weighted_split\\[weight=0.5\\] needs a core_group",
+        ),
+        (
+            SolverRole.USER_ACTIVE,
+            {"config_presentations": (_config_presentation(core_group=CoreSolverGroup.OTHER),)},
+            "only a core config sets core_group",
+        ),
+        (
+            SolverRole.BUILTIN_CORE,
+            {
+                "config_presentations": (
+                    _config_presentation(core_short_name="Brent", core_group=CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS),
+                )
+            },
             "already has the core_short_name 'Brent'",
         ),
     ],
 )
 def test_malformed_presentation_is_rejected_at_class_definition(role, namespace, message):
-    """Defining a presentation that leaves out a declaration, cites a publication twice, cites 2 publications that
-    introduce the method, does not present each registered config once, misplaces ``core_short_name``, or repeats
-    another solver's ``core_short_name`` raises ``ValueError`` that names the defect."""
+    """Defining a malformed presentation raises a ``ValueError`` that names the defect."""
     # --- arrange ----------------------
     _declare_weighted_split_config(role)
 

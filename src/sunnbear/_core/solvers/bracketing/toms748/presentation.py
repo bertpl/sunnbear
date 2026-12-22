@@ -1,6 +1,7 @@
 """This module declares the presentation of `TOMS748`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -22,6 +23,7 @@ class TOMS748Presentation(SolverPresentation, solver=TOMS748):
             solver_kwargs={"k": 1},
             readable_name="TOMS 748 (k=1)",
             core_short_name="TOMS 748",
+            core_group=CoreSolverGroup.OTHER,
             summary=(
                 "Algorithm 4.1 of Alefeld, Potra and Shi (1995), the case $k = 1$ of its Algorithm 5.7, as the "
                 "article states it."

@@ -71,7 +71,7 @@ PUBLIC_AND_IMPLEMENTATION_MODULES = [
             sunnbear._core.problems.presentation,
         ),
     ),
-    (sunnbear.inspect.solvers, (sunnbear._core.inspection,)),
+    (sunnbear.inspect.solvers, (sunnbear._core.inspection, sunnbear._core.solvers.presentation)),
     (sunnbear.problems, (sunnbear._core.problems.core,)),
     (sunnbear.publications, (sunnbear._core.publications,)),
     (sunnbear.solvers, (sunnbear._core.solvers.core, sunnbear._core.solvers.bracketing, sunnbear._core.solvers.open)),

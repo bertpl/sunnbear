@@ -20,8 +20,10 @@ A solver's presentation declares its names and the publications that it cites:
 - `SolverPresentation` is the base class of a solver's presentation: a subclass names its solver, as in
   ``class TOMS748Presentation(SolverPresentation, solver=TOMS748)``, and declares the solver's readable name, its
   citations and 1 `SolverConfigPresentation` per config;
-- `SolverConfigPresentation` declares a config's readable name, summary and core short name, and the config's own
-  citations where they replace its solver's;
+- `SolverConfigPresentation` declares a config's readable name and summary, and the config's own citations where they
+  replace its solver's. A core config is a config whose role is used to characterize the test problems; the
+  `SolverConfigPresentation` of a core config also declares its core short name and its `CoreSolverGroup`;
+- `CoreSolverGroup` groups the core configs by the idea behind their method;
 - `SolverCitation` names 1 publication that a solver cites, by its citation key, with the publication's
   `PublicationRole`s.
 
@@ -43,6 +45,7 @@ from sunnbear._core.problems.presentation import (
     ShiftsXOrY,
 )
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -51,6 +54,7 @@ from sunnbear._core.solvers.presentation import (
 
 __all__ = [
     "PLAIN_MARKER_MACROS",
+    "CoreSolverGroup",
     "EffectOfC",
     "FormulaPresentation",
     "LatexTemplate",

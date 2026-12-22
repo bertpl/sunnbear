@@ -1,10 +1,12 @@
 """`SolverConfigInspection` gathers what a reader sees of 1 solver config."""
 
+import math
 from dataclasses import dataclass
 
 from sunnbear._core.publications import Publication, PublicationRegistry
-from sunnbear._core.solvers.core import SolverConfig
+from sunnbear._core.solvers.core import SolverConfig, SolverConfigRegistry
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverConfigPresentation,
     SolverPresentation,
@@ -69,6 +71,11 @@ class SolverConfigInspection:
         """
         return self._config_presentation.core_short_name
 
+    @property
+    def core_group(self) -> CoreSolverGroup | None:
+        """Return the group in which to show the config among the core configs, or None if it is not a core config."""
+        return self._config_presentation.core_group
+
     # --------------------------------------------------------------------------
     #  Publications
     # --------------------------------------------------------------------------
@@ -101,6 +108,40 @@ class SolverConfigInspection:
             if PublicationRole.INTRODUCES in cited.roles:
                 return cited.publication
         return None
+
+    # --------------------------------------------------------------------------
+    #  All core configs
+    # --------------------------------------------------------------------------
+    @classmethod
+    def core_configs_by_group(cls) -> dict[CoreSolverGroup, tuple[SolverConfig, ...]]:
+        """Return the core configs of each group, with the groups and their configs in the order to show them.
+
+        The order is as follows:
+
+        - the groups stand in the order of `CoreSolverGroup`;
+        - the configs of a group stand in the order of the year in which their method was introduced, and those of the
+          same year in the order of `SolverConfigRegistry.configs`;
+        - a config whose method has no known year of introduction comes after the others of its group.
+        """
+        inspections = [
+            cls(config) for config in SolverConfigRegistry.configs() if config.role.is_used_for_problem_characterization
+        ]
+        inspections.sort(key=cls._year_of_introduction)
+        return {
+            group: tuple(inspection.config for inspection in inspections if inspection.core_group is group)
+            for group in CoreSolverGroup
+        }
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    def _year_of_introduction(self) -> float:
+        """Return the year of the publication that introduces the config's method, or infinity if it is unknown."""
+        publication = self.introducing_publication
+        if publication is None or publication.year is None:
+            return math.inf
+        else:
+            return publication.year
 
 
 # ==================================================================================================
