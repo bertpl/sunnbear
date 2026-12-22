@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `FormulaInspection.stable_id`, an internal id that a formula of the catalog keeps when it is renumbered
-- Add `PublicationRole.PRECEDES`, the role of an earlier method that a solver's method builds on
+- Add `PublicationRole.PRECEDES`, the role of a publication of an earlier method that a solver's method builds on
 
 ### Changed
 
