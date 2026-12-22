@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedMoler2004Section17(Formula):
     """This formula is the modified version of formula f1.4.4.2, from Moler (2004).
 
-    The survey writes the source's function as ``x^7 - 7*x^6 + 21*x^5 - 35*x^4 + 35*x^3 - 21*x^2 + 7*x - 1``; the
-    published interval is ``[0.988, 1.012]``.
+    The source's function is ``x^7 - 7*x^6 + 21*x^5 - 35*x^4 + 35*x^3 - 21*x^2 + 7*x - 1``; the published interval is
+    ``[0.988, 1.012]``.
 
     The expanded form of `(x - 1)^7`, which the book says was made with the Symbolic Toolbox. §1.7 plots it at `x =
     0.988:.0001:1.012` (Figure 1.9, "Is this a polynomial?") to show roundoff error: the plot is not smooth, with values

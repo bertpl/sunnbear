@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.18`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,9 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem518(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``log(osf) = -139.34411 + 1.575701E5/Ta - 6.642308E7/Ta^2 +
-    1.243800E10/Ta^3 - 8.621949E11/Ta^4``, with the parameters `Ta = T + 273.15`; `osf = 8, 10, 12` mg/L; the survey's
-    interval, in the source's variable, is `[273.15, 313.15]` (`T` from 0 to 40 °C, as values of `Ta`).
+    The source's function is ``log(osf) = -139.34411 + 1.575701E5/Ta - 6.642308E7/Ta^2 + 1.243800E10/Ta^3 -
+    8.621949E11/Ta^4``, with the parameters `Ta = T + 273.15`; `osf = 8, 10, 12` mg/L; the interval, in the source's
+    variable, is `[273.15, 313.15]` (`T` from 0 to 40 °C, as values of `Ta`).
 
     Unknown ``T``, the temperature (°C) of freshwater at 1 atm whose saturation concentration of dissolved oxygen is
     ``osf``. Bisection to an absolute error of 0.05 °C; the problem first asks how many iterations that takes. The book

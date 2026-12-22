@@ -11,8 +11,8 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedBusDekker1975GroupIii(Formula):
     """This formula is the modified version of formula f1.2.1.5, from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``x^n``, with the parameters ``n = 3, 5, 7, 9, 19, 25``; the published
-    interval is ``[-1, 10]``.
+    The source's function is ``x^n``, with the parameters ``n = 3, 5, 7, 9, 19, 25``; the published interval is ``[-1,
+    10]``.
 
     Group III: a zero of multiplicity `n` at 0.
 

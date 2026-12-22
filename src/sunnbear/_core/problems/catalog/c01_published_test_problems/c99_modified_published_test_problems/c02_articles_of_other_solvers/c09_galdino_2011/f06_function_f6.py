@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGaldino2011FunctionF6(Formula):
     """This formula is the modified version of formula f1.2.9.6, from Galdino (2011).
 
-    The survey writes the source's function as ``exp((x - 3)^5) - 1``; the published interval is ``[2.5, 3.5]``.
+    The source's function is ``exp((x - 3)^5) - 1``; the published interval is ``[2.5, 3.5]``.
 
     The appendix states a zero of multiplicity 5 at `x = 3`, under the label `f7`.
 

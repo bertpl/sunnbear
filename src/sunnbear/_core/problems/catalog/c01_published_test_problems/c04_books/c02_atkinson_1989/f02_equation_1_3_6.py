@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``(1.3.6)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Atkinson1989Equation136(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``x^3 - 3*x^2 + 3*x - 1``; the formula's intervals are `[0, 2]` (Figure
-    1.1); `[0.998, 1.002]` (Figure 1.2).
+    The source's function is ``x^3 - 3*x^2 + 3*x - 1``; the formula's intervals are `[0, 2]` (Figure 1.1); `[0.998,
+    1.002]` (Figure 1.2).
 
     Equals `(x - 1)^3`. Chapter 1 evaluates it in single precision: Figure 1.1 graphs it on `[0, 2]`, where it looks
     smooth; at 640 points of `[0.998, 1.002]` the values form a band around 0 (Figure 1.2).

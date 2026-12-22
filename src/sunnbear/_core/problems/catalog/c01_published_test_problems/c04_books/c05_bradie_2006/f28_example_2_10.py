@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``Ex. 2.10; 2.5-11(a); 2.6-4, 2.6-12, 2.6-13`` in the survey of published
-test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -13,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Example210(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x*(1 - cos(x))``; the formula's interval is `[-2, 1]` (Ex. 2.10).
+    The source's function is ``x*(1 - cos(x))``; the formula's interval is `[-2, 1]` (Ex. 2.10).
 
     Root 0 of multiplicity 3. Newton from `p0 = 1` converges linearly, at rate 2/3, and bisection on `[-2, 1]` beats it
     (Ex. 2.10); secant from `p0 = -1, p1 = 2` (2.5-11); Aitken on the Newton sequence (2.6-4); both techniques for

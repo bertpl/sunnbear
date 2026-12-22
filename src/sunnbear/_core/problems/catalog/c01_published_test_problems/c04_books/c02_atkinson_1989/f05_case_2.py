@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``§2.8 case (2); P34(ii); P14`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Case2(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``x^2 - 1``; the formula's interval is ``[0, 3]``.
+    The source's function is ``x^2 - 1``; the formula's interval is ``[0, 3]``.
 
     Root 1 (Table 2.14). P14 runs Newton from `x0 = 100,000`.
     """

@@ -36,9 +36,7 @@ class Publication:
     - ``available-date`` is an earlier online date;
     - ``note`` holds a remark for a reader of the publication, such as where the authors' code is.
 
-    A remark about 1 formula goes in the ``notes`` of that formula's presentation, and a remark for the maintainers of
-    the catalog about a formula category's publication goes in the ``notes`` of the publication's source file in the
-    survey of published test problems.
+    A remark about 1 formula goes in the ``notes`` of that formula's presentation.
 
     Building a publication does not check its item against the published CSL-JSON schema; the tests check every
     shipped item against it.

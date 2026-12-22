@@ -13,8 +13,8 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedChandrupatla1997Function7(Formula):
     """This formula is the modified version of formula f1.1.8.7, from Chandrupatla (1997).
 
-    The survey writes the source's function as ``0`` if ``abs(x) < 3.8*10^-4``, ``x*exp(-x^-2)`` otherwise; the
-    published intervals are ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
+    The source's function is ``0`` if ``abs(x) < 3.8*10^-4``, ``x*exp(-x^-2)`` otherwise; the published intervals are
+    ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
 
     Printed zero: ``x = 0``. The article says Brent discusses it.
 

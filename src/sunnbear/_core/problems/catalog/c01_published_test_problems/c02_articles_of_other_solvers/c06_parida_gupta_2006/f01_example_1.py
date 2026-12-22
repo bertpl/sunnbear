@@ -1,7 +1,4 @@
-"""This module holds a formula of Parida, Gupta (2006).
-
-The formula comes from the row with the key ``1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Parida, Gupta (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ParidaGupta2006Example1(Formula):
     """This formula comes from Parida, Gupta (2006).
 
-    The survey writes the source's function as ``x^5 - 300*x^2 - 126*x + 5005``; the formula's interval is ``[-20,
-    20]``.
+    The source's function is ``x^5 - 300*x^2 - 126*x + 5005``; the formula's interval is ``[-20, 20]``.
 
     `x0 = -20`. The interval holds 3 roots: -3.909221, 5 and about 5.00105. Table 1 reports -3.909221 for all 3 methods.
     """

@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-2; §2.3 (p. 86), Table 2.4; 2.2-4; 2.4-3; 2.5-5`` in the survey of
-published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise212(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x^3 + x^2 - 3*x - 3``; the formula's interval is ``(1, 2)``.
+    The source's function is ``x^3 + x^2 - 3*x - 3``; the formula's interval is ``(1, 2)``.
 
     Root `sqrt(3)` in the interval; -1 and `-sqrt(3)` lie outside it. Bisection (2.1-2), false position (2.2-4), Newton
     (2.4-3) and secant (2.5-5). Table 2.4 runs fixed-point iteration from `p0 = 1` to `1E-7` with 5 iteration functions:

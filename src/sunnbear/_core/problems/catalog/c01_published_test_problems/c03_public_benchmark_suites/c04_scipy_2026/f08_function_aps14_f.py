@@ -1,7 +1,4 @@
-"""This module holds a formula of SciPy (2026).
-
-The formula comes from the row with the key ``aps14_f`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciPy (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Scipy2026FunctionAps14F(Formula):
     """This formula comes from SciPy (2026).
 
-    The survey writes the source's function as ``n/20.0*(x/1.5 + sin(x) - 1)`` (x > 0); ``-n/20.0`` (x <= 0), with the
-    parameters ``n = 1, 2, ..., 40``; the formula's interval is ``[-1000, pi/2]``.
+    The source's function is ``n/20.0*(x/1.5 + sin(x) - 1)`` (x > 0); ``-n/20.0`` (x <= 0), with the parameters ``n = 1,
+    2, ..., 40``; the formula's interval is ``[-1000, pi/2]``.
 
     IDs aps.14.00–aps.14.39; smoothness 0; the interval starts at -1000, where Alefeld–Potra–Shi (1995), Table I, and
     their driver start it at -10^4; for x <= 0 the code returns ``-n/20.0``, not the 0 of the docstring; derivatives

@@ -1,7 +1,4 @@
-"""This module holds a formula of Bus, Dekker (1975).
-
-The formula comes from the row with the key ``I.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bus, Dekker (1975)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BusDekker1975Function3(Formula):
     """This formula comes from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``(1 + (1 - n)^2)*x - (1 - n*x)^2``, with the parameters ``n = 1, 5,
-    10``; the formula's interval is ``[0, 1]``.
+    The source's function is ``(1 + (1 - n)^2)*x - (1 - n*x)^2``, with the parameters ``n = 1, 5, 10``; the formula's
+    interval is ``[0, 1]``.
 
     The article says that the functions have 1 turning point in `[0, 1]`; at `n = 1`, the only turning point is at `x =
     1.5`, outside the interval.

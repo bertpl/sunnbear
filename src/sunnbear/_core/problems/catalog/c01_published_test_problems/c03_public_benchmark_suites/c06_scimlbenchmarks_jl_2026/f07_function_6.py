@@ -1,7 +1,4 @@
-"""This module holds a formula of SciMLBenchmarks.jl (2026).
-
-The formula comes from the row with the key ``6`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciMLBenchmarks.jl (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ScimlbenchmarksJl2026Function6(Formula):
     """This formula comes from SciMLBenchmarks.jl (2026).
 
-    The survey writes the source's function as ``sin(20*u) + sin(u) + u - p``, with the parameters ``p = 2.0``; the
-    formula's interval is ``[-5.0, 5.0]``.
+    The source's function is ``sin(20*u) + sin(u) + u - p``, with the parameters ``p = 2.0``; the formula's interval is
+    ``[-5.0, 5.0]``.
     """
 
     number = (1, 3, 6, 7)

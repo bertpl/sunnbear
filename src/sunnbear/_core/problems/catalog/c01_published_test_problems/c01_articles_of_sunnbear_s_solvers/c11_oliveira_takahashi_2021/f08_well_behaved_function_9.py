@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``1.9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021WellBehavedFunction9(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``1/10^3 + sum(sin(pi*i^3*x/2)/(pi*i^3), i = 1..10)``; the formula's
-    interval is ``[-1, 1]``.
+    The source's function is ``1/10^3 + sum(sin(pi*i^3*x/2)/(pi*i^3), i = 1..10)``; the formula's interval is ``[-1,
+    1]``.
 
     The article prints the divisor as `/pi i^3`, without parentheses; the formula divides by `pi*i^3`, as the authors'
     MATLAB code and sunnbear's test transcription in `tests/solvers/paper_problems/oliveira_takahashi.py` do.

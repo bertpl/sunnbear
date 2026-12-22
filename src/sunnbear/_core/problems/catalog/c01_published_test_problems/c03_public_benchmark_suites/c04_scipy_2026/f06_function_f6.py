@@ -1,7 +1,4 @@
-"""This module holds a formula of SciPy (2026).
-
-The formula comes from the row with the key ``f6`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciPy (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,8 +8,8 @@ from sunnbear._core.utils.math_functions import uniform_noise
 class Scipy2026FunctionF6(Formula):
     """This formula comes from SciPy (2026).
 
-    The survey writes the source's function as ``random()`` (x > 1); ``-random()`` (x < 1); ``0`` (x = 1); the formula's
-    interval is ``[0.5, sqrt(3)]``.
+    The source's function is ``random()`` (x > 1); ``-random()`` (x < 1); ``0`` (x = 1); the formula's interval is
+    ``[0.5, sqrt(3)]``.
 
     A formula is a pure function of x, so ``random()`` is ``uniform_noise(x)``, a value in ``[0, 1)`` that depends only
     on x and is distributed as a uniform random draw. The source's cache also returns the same value for a repeat call

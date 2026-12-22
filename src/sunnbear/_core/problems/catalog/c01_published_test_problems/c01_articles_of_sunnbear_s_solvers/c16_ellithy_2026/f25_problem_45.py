@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the row with the key ``45`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ellithy2026Problem45(Formula):
     """This formula comes from Ellithy (2026).
 
-    The survey writes the source's function as ``(10.0 + 3.592/x^2) * (x - 0.04267) - 0.08206 * 300``; the formula's
-    interval is ``[2.0, 3.0]``.
+    The source's function is ``(10.0 + 3.592/x^2) * (x - 0.04267) - 0.08206 * 300``; the formula's interval is ``[2.0,
+    3.0]``.
 
     The file's note: "Van der Waals: Volume of CO2 at P=10atm, T=300K".
     """

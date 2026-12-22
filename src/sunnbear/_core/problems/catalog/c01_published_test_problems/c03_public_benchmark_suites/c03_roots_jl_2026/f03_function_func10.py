@@ -1,7 +1,4 @@
-"""This module holds a formula of Roots.jl (2026).
-
-The formula comes from the row with the key ``func10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Roots.jl (2026)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class RootsJl2026FunctionFunc10(Formula):
     """This formula comes from Roots.jl (2026).
 
-    The survey writes the source's function as ``asin(x^2 - 1) - x/2 + 1``; the formula's interval is `[-0.5, 1.0]`
-    (`find_zeros`).
+    The source's function is ``asin(x^2 - 1) - x/2 + 1``; the formula's interval is `[-0.5, 1.0]` (`find_zeros`).
 
     The source's 10 starting points are evenly spaced from `-0.5` to `0.9`.
     """

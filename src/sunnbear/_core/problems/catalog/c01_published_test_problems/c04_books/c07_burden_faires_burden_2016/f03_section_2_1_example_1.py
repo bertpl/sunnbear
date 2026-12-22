@@ -1,8 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``§2.1 Ex. 1, 2; Table 2.1; §2.2 Ill. (pp. 60, 62–63), Table 2.2; §2.4 Ill.
-(p. 84); §2.5 Ill. (p. 89), Table 2.11`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Section21Example1(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^3 + 4*x^2 - 10``; the formula's interval is ``[1, 2]``.
+    The source's function is ``x^3 + 4*x^2 - 10``; the formula's interval is ``[1, 2]``.
 
     The chapter's running example: unique root `1.365230013` in `[1, 2]`. Bisection until the bound on the relative
     error is below `1E-4` gives `p13 = 1.365112305` (Ex. 1, Table 2.1); Theorem 2.1's bound gives 10 iterations for

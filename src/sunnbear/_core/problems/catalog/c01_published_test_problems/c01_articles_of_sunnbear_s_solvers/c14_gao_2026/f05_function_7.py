@@ -1,7 +1,4 @@
-"""This module holds a formula of Gao (2026).
-
-The formula comes from the row with the key ``T4.7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gao (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Gao2026Function7(Formula):
     """This formula comes from Gao (2026).
 
-    The survey writes the source's function as ``0`` if ``x = 0``; ``x*exp(-1/x^2)`` if ``x != 0``; the formula's
-    intervals are ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
+    The source's function is ``0`` if ``x = 0``; ``x*exp(-1/x^2)`` if ``x != 0``; the formula's intervals are ``[-1,
+    4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
     """
 
     number = (1, 1, 14, 5)

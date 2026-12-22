@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.1-11`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BurdenFairesBurden2016Exercise2111(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``(x + 2)*(x + 1)*x*(x - 1)^3*(x - 2)``; the formula's intervals are
-    `[-3, 2.5]`; `[-2.5, 3]`; `[-1.75, 1.5]`; `[-1.5, 1.75]`.
+    The source's function is ``(x + 2)*(x + 1)*x*(x - 1)^3*(x - 2)``; the formula's intervals are `[-3, 2.5]`; `[-2.5,
+    3]`; `[-1.75, 1.5]`; `[-1.5, 1.75]`.
 
     Zeros -2, -1, 0, 1 (triple) and 2; asks to which zero bisection converges on each interval.
     """

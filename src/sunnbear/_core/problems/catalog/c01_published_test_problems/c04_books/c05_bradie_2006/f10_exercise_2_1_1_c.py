@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the rows with the keys ``2.1-1(c); 2.2-1(c); 2.4-1(c); 2.5-1(c)`` and ``Fig. 2.7; Ex. 2.6, 2.7,
-2.14, 2.15`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 

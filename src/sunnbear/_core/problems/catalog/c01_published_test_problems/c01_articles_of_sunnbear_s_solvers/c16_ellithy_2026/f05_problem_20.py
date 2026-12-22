@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the rows with the keys ``20`` and ``39`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 import math
 

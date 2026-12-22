@@ -1,7 +1,4 @@
-"""This module holds a formula of Chandrupatla (1997).
-
-The formula comes from the row with the key ``8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chandrupatla (1997)."""
 
 import math
 
@@ -12,9 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Chandrupatla1997Function8(Formula):
     """This formula comes from Chandrupatla (1997).
 
-    The survey writes the source's function as ``-3062*(1 - xi)*exp(-x)/(xi + (1 - xi)*exp(-x)) - 1013 + 1628/x``, with
-    the parameters ``xi = 0.61489``; the formula's intervals are `[2E-4, 2]`; `[2E-4, 3]`; `[2E-4, 9]`; `[2E-4, 27]`;
-    `[2E-4, 81]`.
+    The source's function is ``-3062*(1 - xi)*exp(-x)/(xi + (1 - xi)*exp(-x)) - 1013 + 1628/x``, with the parameters
+    ``xi = 0.61489``; the formula's intervals are `[2E-4, 2]`; `[2E-4, 3]`; `[2E-4, 9]`; `[2E-4, 27]`; `[2E-4, 81]`.
 
     Printed zero: `x = 1.037536`.
     """

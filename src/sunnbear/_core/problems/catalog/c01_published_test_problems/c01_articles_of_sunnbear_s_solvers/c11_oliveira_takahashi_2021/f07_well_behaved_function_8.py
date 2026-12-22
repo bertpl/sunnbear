@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``1.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,8 +8,7 @@ from sunnbear._core.utils.math_functions import real_root, sign
 class OliveiraTakahashi2021WellBehavedFunction8(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``1/3 + sign(x)*abs(x)^(1/3) + x^3``; the formula's interval is ``[-1,
-    1]``.
+    The source's function is ``1/3 + sign(x)*abs(x)^(1/3) + x^3``; the formula's interval is ``[-1, 1]``.
     """
 
     number = (1, 1, 11, 7)

@@ -1,7 +1,4 @@
-"""This module holds a formula of Sabharwal (2019).
-
-The formula comes from the rows with the keys ``T2.1``, ``T2.2`` and ``T2.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Sabharwal (2019)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY

@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f37`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiEtAl2026FunctionF37(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``(x - 7/9)^3 + (x - 7/9)*10^-3``; the formula's interval is ``[-11,
-    9]``.
+    The source's function is ``(x - 7/9)^3 + (x - 7/9)*10^-3``; the formula's interval is ``[-11, 9]``.
     """
 
     number = (1, 1, 13, 10)

@@ -1,7 +1,4 @@
-"""This module holds a formula of Burkardt (2016).
-
-The formula comes from the row with the key ``p15`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burkardt (2016)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Burkardt2016ProblemP15(Formula):
     """This formula comes from Burkardt (2016).
 
-    The survey writes the source's function as ``-abs(x)^(1.0/3.0)*exp(-x^2)`` (x < 0.0); ``0.0`` (x = 0.0);
+    The source's function is ``-abs(x)^(1.0/3.0)*exp(-x^2)`` (x < 0.0); ``0.0`` (x = 0.0);
     ``abs(x)^(1.0/3.0)*exp(-x^2)`` (x > 0.0); the formula's intervals are ``[-10.0, 10.0]`` (rang); ``[-0.25, 0.01]``
     (starts 2 and 1).
 

@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra (1992).
-
-The formula comes from the row with the key ``10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra (1992)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotra1992Problem10(Formula):
     """This formula comes from Alefeld, Potra (1992).
 
-    The survey writes the source's function as ``x^2 + sin(x/n) - 1/4``, with the parameters ``n = 5, 10, 20``; the
-    formula's interval is ``[0, 1]``.
+    The source's function is ``x^2 + sin(x/n) - 1/4``, with the parameters ``n = 5, 10, 20``; the formula's interval is
+    ``[0, 1]``.
     """
 
     number = (1, 2, 3, 5)

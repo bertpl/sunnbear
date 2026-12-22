@@ -1,7 +1,4 @@
-"""This module holds a formula of Galdino (2011).
-
-The formula comes from the row with the key ``f4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Galdino (2011)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,8 +8,8 @@ from sunnbear._core.utils.math_functions import sign
 class Galdino2011FunctionF4(Formula):
     """This formula comes from Galdino (2011).
 
-    The survey writes the source's function as ``(81 - p*(108 - p*(54 - p*(12 - p))))*sign(p - 3)``, where ``p = x +
-    1.11111``; the formula's interval is ``[1, 2]``.
+    The source's function is ``(81 - p*(108 - p*(54 - p*(12 - p))))*sign(p - 3)``, where ``p = x + 1.11111``; the
+    formula's interval is ``[1, 2]``.
     """
 
     number = (1, 2, 9, 4)

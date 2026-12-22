@@ -1,7 +1,4 @@
-"""This module holds a formula of Chandrupatla (1997).
-
-The formula comes from the row with the key ``7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chandrupatla (1997)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Chandrupatla1997Function7(Formula):
     """This formula comes from Chandrupatla (1997).
 
-    The survey writes the source's function as ``0`` if ``abs(x) < 3.8*10^-4``, ``x*exp(-x^-2)`` otherwise; the
-    formula's intervals are ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
+    The source's function is ``0`` if ``abs(x) < 3.8*10^-4``, ``x*exp(-x^-2)`` otherwise; the formula's intervals are
+    ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
 
     Printed zero: ``x = 0``. The article says Brent discusses it.
     """

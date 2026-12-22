@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Exercise3114B(Formula):
     """This formula is the modified version of formula f1.4.6.11, from Epperson (2013).
 
-    The survey writes the source's function as ``1/(x - 1)``; the published interval is ``[0, 3]``.
+    The source's function is ``1/(x - 1)``; the published interval is ``[0, 3]``.
 
     No root: a pole at `x = 1`, as in exercise 3.1-14(a).
 

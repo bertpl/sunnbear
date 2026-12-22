@@ -12,8 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Figure33(Formula):
     """This formula is the modified version of formula f1.4.6.14, from Epperson (2013).
 
-    The survey writes the source's function as ``(4/3)*exp(2 - x/2)*(1 + x^-1*log(x))``; the published interval is `[0,
-    8]` (Fig. 3.3).
+    The source's function is ``(4/3)*exp(2 - x/2)*(1 + x^-1*log(x))``; the published interval is `[0, 8]` (Fig. 3.3).
 
     Single root near `x = 0.5`. Newton from `x0` in about `[0.8, 1.2]` gives `x1 < 0`, outside the domain; from `x0 >
     1.2` it grows without bound, where `f -> 0`.

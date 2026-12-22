@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the rows with the keys ``30`` and ``31`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -12,10 +9,8 @@ class Ellithy2026Problem30(Formula):
 
     The source prints 1 function in 2 rows, each on its own interval:
 
-    - 30: the survey writes the source's function as ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[0,
-      1.5]``
-    - 31: the survey writes the source's function as ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[19,
-      21]``
+    - 30: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[0, 1.5]``
+    - 31: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[19, 21]``
 
     The function is Wilkinson's polynomial, which the author's file writes out as the product of all 20 factors ``(x -
     1)`` to ``(x - 20)``.

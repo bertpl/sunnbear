@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedMoler2004Section410(Formula):
     """This formula is the modified version of formula f1.4.4.6, from Moler (2004).
 
-    The survey writes the source's function as ``1/((x - 0.3)^2 + 0.01) + 1/((x - 0.9)^2 + 0.04) - 6``; the published
-    interval is `[-1, 2]` (Figure 4.8).
+    The source's function is ``1/((x - 0.3)^2 + 0.01) + 1/((x - 0.9)^2 + 0.04) - 6``; the published interval is `[-1,
+    2]` (Figure 4.8).
 
     MATLAB's demo function `humps`, which §4.10 says illustrates graphics, quadrature and zero-finding routines; §4.7
     names the handle `@humps` as an example of syntax. The chapter uses it only for minimization: `fmintx` minimizes

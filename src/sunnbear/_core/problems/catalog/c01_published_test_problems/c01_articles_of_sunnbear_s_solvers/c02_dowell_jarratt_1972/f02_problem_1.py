@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1972).
-
-The formula comes from the row with the key ``Problem 1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1972)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class DowellJarratt1972Problem1(Formula):
     """This formula comes from Dowell, Jarratt (1972).
 
-    The survey writes the source's function as ``(N*x - 1)/((N - 1)*x)``, with the parameters ``N = 2, 10, 20``; the
-    formula's interval is ``[0.01, 1]``.
+    The source's function is ``(N*x - 1)/((N - 1)*x)``, with the parameters ``N = 2, 10, 20``; the formula's interval is
+    ``[0.01, 1]``.
 
     Starting values `x0 = 0.01`, `x1 = 1.0`. The article chose it to show the slow convergence of Regula Falsi.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Burkardt (2016).
-
-The formula comes from the row with the key ``p18`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burkardt (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Burkardt2016ProblemP18(Formula):
     """This formula comes from Burkardt (2016).
 
-    The survey writes the source's function as ``10.0^14*(1.0*x^7 - 7.0*x^6 + 21.0*x^5 - 35.0*x^4 + 35.0*x^3 - 21.0*x^2
-    + 7.0*x - 1.0)``; the formula's intervals are `[0.988, 1.012]` (rang); `[0.990, 1.013]` (starts 1 and 2).
+    The source's function is ``10.0^14*(1.0*x^7 - 7.0*x^6 + 21.0*x^5 - 35.0*x^4 + 35.0*x^3 - 21.0*x^2 + 7.0*x - 1.0)``;
+    the formula's intervals are `[0.988, 1.012]` (rang); `[0.990, 1.013]` (starts 1 and 2).
 
     The source's starting points, in order, are `0.990` and `1.013`. The code also holds the Horner form of the
     polynomial, switched off by `horners = False`.

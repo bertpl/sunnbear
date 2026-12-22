@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.3-1, 2.3-3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise231(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^2 - 6``; the formula's interval is `[2, 3]` (false position, 2.3-3).
+    The source's function is ``x^2 - 6``; the formula's interval is `[2, 3]` (false position, 2.3-3).
 
     Newton from `p0 = 1` to `p2` (2.3-1); secant and false position from `p0 = 3, p1 = 2` to `p3`, and which is closer
     to `sqrt(6)` (2.3-3).

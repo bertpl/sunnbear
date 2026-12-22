@@ -1,9 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``§2.1 (p. 59); Ex. 2.1–2.3, 2.8, 2.9, 2.11–2.13; Tables 2.1–2.3, 2.5, 2.6;
-Fig. 2.1; §2.2 (p. 74); §2.4 (p. 98); 2.1-10; 2.2-10; 2.4-13; 2.5-12 to 2.5-14, 2.5-17`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -12,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Section21Page59(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x^3 + 2*x^2 - 3*x - 1``; the formula's intervals are `(1, 2)`; `(-3,
-    -2)`; `(-1, 0)`.
+    The source's function is ``x^3 + 2*x^2 - 3*x - 1``; the formula's intervals are `(1, 2)`; `(-3, -2)`; `(-1, 0)`.
 
     The chapter's first standard test problem: 3 simple roots, 1 in each interval, among them `1.1986912435` and
     `-2.9122291785`. Bisection with tolerance `5E-5` on `(1, 2)` (Ex. 2.1, 2.2, Table 2.1) and on the other 2 intervals

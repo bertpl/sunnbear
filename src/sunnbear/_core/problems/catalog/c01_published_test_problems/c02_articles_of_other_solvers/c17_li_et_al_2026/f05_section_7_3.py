@@ -1,7 +1,4 @@
-"""This module holds a formula of Li et al. (2026).
-
-The formula comes from the row with the key ``7.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Li et al. (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class LiEtAl2026Section73(Formula):
     """This formula comes from Li et al. (2026).
 
-    The survey writes the source's function as ``-0.5*x - 2*sin(x) + 1``; the formula's interval is `x` in R; starting
-    values `x(0) = 0` and `x(0) = x2* + 10^-6` (eq. (7.7)); `[0, 7]` (Fig. 3(a)).
+    The source's function is ``-0.5*x - 2*sin(x) + 1``; the formula's interval is `x` in R; starting values `x(0) = 0`
+    and `x(0) = x2* + 10^-6` (eq. (7.7)); `[0, 7]` (Fig. 3(a)).
 
     The function is eq. (7.6), whose stated roots are `x1* = 0.4090497`, `x2* = 3.535612` and `x3* = 5.308993` (Fig. 3).
     From `x(0) = x2* + 10^-6`, the iteration (7.7) converges to `x3*`; eq. (7.8) runs the iteration on the negated

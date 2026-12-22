@@ -1,7 +1,4 @@
-"""This module holds a formula of Sabharwal (2019).
-
-The formula comes from the row with the key ``T2.10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Sabharwal (2019)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Sabharwal2019Function10(Formula):
     """This formula comes from Sabharwal (2019).
 
-    The survey writes the source's function as ``x*sin(x) - 1``; the formula's interval is ``[0, 2]``.
+    The source's function is ``x*sin(x) - 1``; the formula's interval is ``[0, 2]``.
     """
 
     number = (1, 2, 12, 10)

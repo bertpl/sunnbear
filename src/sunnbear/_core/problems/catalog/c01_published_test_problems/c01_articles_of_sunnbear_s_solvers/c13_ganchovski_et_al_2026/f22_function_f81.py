@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f81`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiEtAl2026FunctionF81(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``if(x > -1; 1 + sin(1/(x + 1)); -1)``; the formula's interval is ``[-1,
-    1]``.
+    The source's function is ``if(x > -1; 1 + sin(1/(x + 1)); -1)``; the formula's interval is ``[-1, 1]``.
 
     `Test Functions.pdf` prints the first branch as `1 + sin(1/(x + 1)) - 1` and the second as `0`, with no closing
     brace after the case brace. That layout is a misprint of `if(x > -1; 1 + sin(1/(x + 1)); 0) - 1`, Oliveira &

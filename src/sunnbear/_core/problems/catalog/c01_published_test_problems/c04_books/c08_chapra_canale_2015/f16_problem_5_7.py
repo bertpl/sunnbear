@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem57(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``(0.8 - 0.3*x)/x``; the formula's interval is ``[1, 3]``.
+    The source's function is ``(0.8 - 0.3*x)/x``; the formula's interval is ``[1, 3]``.
 
     Root 8/3: analytically, graphically, and by 3 false-position iterations; the problem asks whether the result has a
     problem.

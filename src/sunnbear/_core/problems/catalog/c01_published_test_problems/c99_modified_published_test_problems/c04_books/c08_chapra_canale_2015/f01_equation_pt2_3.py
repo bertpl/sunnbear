@@ -12,10 +12,10 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedChapraCanale2015EquationPt23(Formula):
     """This formula is the modified version of formula f1.4.8.1, from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``(g*m/c)*(1 - exp(-(c/m)*t)) - v``, with the parameters given per
-    interval, on `[12, 16]`, `[4, 20]`: `g = 9.81` m/s^2, `m = 68.1` kg, `v = 40` m/s, `t = 10` s (Ex. 5.1); on `[3,
-    5]`: `m = 82`, `v = 36`, `t = 4` (Prob. 5.14); the published intervals are `[12, 16]` (Ex. 5.3, 5.5); `[3, 5]`
-    (Prob. 5.14); `[4, 20]` (Fig. 5.1).
+    The source's function is ``(g*m/c)*(1 - exp(-(c/m)*t)) - v``, with the parameters given per interval, on `[12, 16]`,
+    `[4, 20]`: `g = 9.81` m/s^2, `m = 68.1` kg, `v = 40` m/s, `t = 10` s (Ex. 5.1); on `[3, 5]`: `m = 82`, `v = 36`, `t
+    = 4` (Prob. 5.14); the published intervals are `[12, 16]` (Ex. 5.3, 5.5); `[3, 5]` (Prob. 5.14); `[4, 20]` (Fig.
+    5.1).
 
     Unknown `c`, the drag coefficient (kg/s) that gives a parachutist of mass `m` the velocity `v` after `t` seconds of
     free fall. Ex. 5.1 prints it with the values as (E5.1.1), `(668.06/c)*(1 - exp(-0.146843*c)) - 40`, and reads 14.75

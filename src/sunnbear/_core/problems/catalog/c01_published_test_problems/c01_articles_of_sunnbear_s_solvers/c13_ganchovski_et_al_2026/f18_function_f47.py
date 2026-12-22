@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the rows with the keys ``f47`` and ``f48`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 import math
 

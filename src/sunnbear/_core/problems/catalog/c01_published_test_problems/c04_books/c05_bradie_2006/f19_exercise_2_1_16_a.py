@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-16(a); 2.2-11(a); 2.3-14; 2.4-14(a); 2.5-18(a)`` in the survey of
-published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -13,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2116A(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``exp(x) + x^2 - x - 4``; the formula's interval is `(1, 2)` (2.3-14).
+    The source's function is ``exp(x) + x^2 - x - 4``; the formula's interval is `(1, 2)` (2.3-14).
 
     All real roots to `1E-6` by bisection, false position, Newton and secant. 2.3-14 compares 3 fixed-point iteration
     functions of the reader's choice for its unique zero on `(1, 2)`. 2.6-8 iterates its fixed-point form `x = log(4 + x

@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedRootsFortran2025Case150(Formula):
     """This formula is the modified version of formula f1.3.5.41, from roots-fortran (2025).
 
-    The survey writes the source's function as ``exp((x - 3.0)^5) - 1.0``; the published interval is ``[2.6, 3.6]``.
+    The source's function is ``exp((x - 3.0)^5) - 1.0``; the published interval is ``[2.6, 3.6]``.
 
     The formula computes the published function in the equivalent form ``expm1((x - 3.0)**5)``, on the published
     interval; ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the published interval.

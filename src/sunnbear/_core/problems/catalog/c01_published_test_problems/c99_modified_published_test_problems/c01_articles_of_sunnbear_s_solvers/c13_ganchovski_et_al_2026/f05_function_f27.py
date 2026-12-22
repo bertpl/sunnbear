@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGanchovskiEtAl2026FunctionF27(Formula):
     """This formula is the modified version of formula f1.1.13.5, from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``(81 - p(x)*(108 - p(x)*(54 - p(x)*(12 - p(x)))))*sign(p(x) - 3)``,
-    where ``p(x) = x + 1.11111``; the published interval is ``[1, 3]``.
+    The source's function is ``(81 - p(x)*(108 - p(x)*(54 - p(x)*(12 - p(x)))))*sign(p(x) - 3)``, where ``p(x) = x +
+    1.11111``; the published interval is ``[1, 3]``.
 
     ``Test Functions.pdf`` prints ``p(x) = x + 1.11``.
 

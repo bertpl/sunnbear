@@ -1,7 +1,4 @@
-"""This module holds a formula of Gorgey et al. (2025).
-
-The formula comes from the row with the key ``Equation 3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gorgey et al. (2025)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class GorgeyEtAl2025Equation3(Formula):
     """This formula comes from Gorgey et al. (2025).
 
-    The survey writes the source's function as ``(sin(x) - x/4)^3``; the formula's intervals are `[-1, 2]`; `[-0.5, 1]`
-    (the text below Table 4).
+    The source's function is ``(sin(x) - x/4)^3``; the formula's intervals are `[-1, 2]`; `[-0.5, 1]` (the text below
+    Table 4).
 
     Root found: `0`; Figure 3 also shows the roots `-2.47458` and `2.47458`, and the line under Figure 3 misprints the
     second as `2.48458`. Table 4's results for bisection, the secant method, Newton-Raphson from `-0.5` and Ridders'

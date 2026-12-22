@@ -1,7 +1,4 @@
-"""This module holds a formula of Gorgey et al. (2025).
-
-The formula comes from the row with the key ``Equation 2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gorgey et al. (2025)."""
 
 import math
 
@@ -12,10 +9,10 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GorgeyEtAl2025Equation2(Formula):
     """This formula comes from Gorgey et al. (2025).
 
-    The survey writes the source's function as ``log(x)``; the formula's interval is ``[0, 2]``.
+    The source's function is ``log(x)``; the formula's interval is ``[0, 2]``.
 
     Root `1`. The text below Table 3 gives the interval `[2, 3.5]`, which holds no root of `log(x)`: the article repeats
-    the interval of Equation 1 there, so the row's `interval` leaves `[2, 3.5]` out.
+    the interval of Equation 1 there, so the formula leaves `[2, 3.5]` out.
     """
 
     number = (1, 5, 1, 2)

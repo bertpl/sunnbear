@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``1.11`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021WellBehavedFunction11(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``Phi(x - 1) - sqrt(2)/4``; the formula's interval is ``[-1, 1]``.
+    The source's function is ``Phi(x - 1) - sqrt(2)/4``; the formula's interval is ``[-1, 1]``.
 
     `Phi` is the cumulative distribution function of the standard normal distribution; the article names the function
     "Normal CDF" but does not define `Phi`. The formula writes `Phi` with `erfc`, and sunnbear's test transcription in

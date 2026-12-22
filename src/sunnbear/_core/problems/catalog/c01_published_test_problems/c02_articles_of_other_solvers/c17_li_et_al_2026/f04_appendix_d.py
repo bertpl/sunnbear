@@ -1,7 +1,4 @@
-"""This module holds a formula of Li et al. (2026).
-
-The formula comes from the row with the key ``App. D`` in the survey of published test problems.
-"""
+"""This module holds a formula of Li et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class LiEtAl2026AppendixD(Formula):
     """This formula comes from Li et al. (2026).
 
-    The survey writes the source's function as ``x^3 - 3*x^2 + x + 1``; the formula's interval is `(0, 2)`; starting
-    value `x0 = 0`.
+    The source's function is ``x^3 - 3*x^2 + x + 1``; the formula's interval is `(0, 2)`; starting value `x0 = 0`.
 
     Example of the R code for eq. (7.1) (`a3 = 1`, `a2 = -3`, `a1 = 1`, `a0 = 1`, `m = 3`); output root `1`. Appendix E
     solves the same cubic in closed form: roots `2.4142136`, `-0.4142136`, `1`.

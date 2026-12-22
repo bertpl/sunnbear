@@ -1,7 +1,4 @@
-"""This module holds a formula of Stage (2013).
-
-The formula comes from the row with the key ``3.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Stage (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Stage2013Section38(Formula):
     """This formula comes from Stage (2013).
 
-    The survey writes the source's function as ``abs(x - 2/3)^0.5`` if ``x <= 2/3``; ``-abs(x - 2/3)^0.5`` otherwise;
-    the formula's interval is ``[-10, 10]``.
+    The source's function is ``abs(x - 2/3)^0.5`` if ``x <= 2/3``; ``-abs(x - 2/3)^0.5`` otherwise; the formula's
+    interval is ``[-10, 10]``.
     """
 
     number = (1, 1, 10, 5)

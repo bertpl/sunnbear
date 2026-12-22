@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``2.10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsSine
 class OliveiraTakahashi2021IllBehavedFunction10(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``(x > -1)*(1 + sin(1/(x + 1))) - 1``; the formula's interval is ``[-1,
-    1]``.
+    The source's function is ``(x > -1)*(1 + sin(1/(x + 1))) - 1``; the formula's interval is ``[-1, 1]``.
 
     The authors' MATLAB code and sunnbear's test transcription in `tests/solvers/paper_problems/oliveira_takahashi.py`
     write the same function as `sin(1/(x + 1))` for `x > -1` and `-1` elsewhere. At `x = -1`, where the printed product

@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``§8.3, (8.19), (8.20), Fig. 8.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Figure84(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``exp(-R*t/(2*L))*cos(sqrt(1/(L*C) - (R/(2*L))^2)*t) - q/q0``, with the
-    parameters `L = 5` H, `C = 10^-4` F, `t = 0.05` s, `q/q0 = 0.01`; the formula's interval is ``[0, 400]``.
+    The source's function is ``exp(-R*t/(2*L))*cos(sqrt(1/(L*C) - (R/(2*L))^2)*t) - q/q0``, with the parameters `L = 5`
+    H, `C = 10^-4` F, `t = 0.05` s, `q/q0 = 0.01`; the formula's interval is ``[0, 400]``.
 
     Unknown ``R``, the resistance (ohm) at which the capacitor's charge decays to 1% of its initial value in 0.05 s.
     Printed with the values as (8.20), ``exp(-0.005*R)*cos(sqrt(2000 - 0.01*R^2)*0.05) - 0.01``, which needs ``2000 -

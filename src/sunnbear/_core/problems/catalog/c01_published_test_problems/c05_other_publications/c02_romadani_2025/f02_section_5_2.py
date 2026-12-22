@@ -1,7 +1,4 @@
-"""This module holds a formula of Romadani (2025).
-
-The formula comes from the row with the key ``5.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Romadani (2025)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Romadani2025Section52(Formula):
     """This formula comes from Romadani (2025).
 
-    The survey writes the source's function as ``sin(x) - cos(2*x)^3``; the formula's interval is `[2.5, 3]` (the
-    bracketing methods); the search for the exact roots runs over [0, 3].
+    The source's function is ``sin(x) - cos(2*x)^3``; the formula's interval is `[2.5, 3]` (the bracketing methods); the
+    search for the exact roots runs over [0, 3].
 
     The article prints `cos(2*x)^3` as `cos^3(2x)`. Its stated roots are `2.758392986844`, in the bracket, and
     `0.383199666746`, which the fixed-point, Aitken and Steffensen methods reach. The function does not change sign on

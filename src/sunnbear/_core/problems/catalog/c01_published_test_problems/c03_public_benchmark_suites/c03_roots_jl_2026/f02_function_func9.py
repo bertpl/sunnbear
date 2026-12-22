@@ -1,7 +1,4 @@
-"""This module holds a formula of Roots.jl (2026).
-
-The formula comes from the rows with the keys ``func9`` and ``f7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Roots.jl (2026)."""
 
 import math
 

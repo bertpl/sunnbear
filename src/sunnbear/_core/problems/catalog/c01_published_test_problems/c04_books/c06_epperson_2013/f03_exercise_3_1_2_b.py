@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``3.1-2(b)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise312B(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``log(x) + x``; the formula's interval is ``[1/10, 1]``.
+    The source's function is ``log(x) + x``; the formula's interval is ``[1/10, 1]``.
 
     3.1-2 asks for the root to an accuracy of 0.1 by bisection, by hand.
     """

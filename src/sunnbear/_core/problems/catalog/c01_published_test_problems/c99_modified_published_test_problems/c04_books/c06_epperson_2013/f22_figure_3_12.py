@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Figure312(Formula):
     """This formula is the modified version of formula f1.4.6.22, from Epperson (2013).
 
-    The survey writes the source's function as ``x^5 - (5/2)*x^4 + (5/2)*x^3 - (5/4)*x^2 + (5/16)*x - 1/32``; the
-    published interval is ``[0.45, 0.55]``.
+    The source's function is ``x^5 - (5/2)*x^4 + (5/2)*x^3 - (5/4)*x^2 + (5/16)*x - 1/32``; the published interval is
+    ``[0.45, 0.55]``.
 
     Printed also as `(x - 1/2)^5`. Evaluated in floating point at 8000 points of the interval, its values form a band
     around 0.

@@ -12,8 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGanchovskiEtAl2026FunctionF81(Formula):
     """This formula is the modified version of formula f1.1.13.22, from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``if(x > -1; 1 + sin(1/(x + 1)); -1)``; the published interval is
-    ``[-1, 1]``.
+    The source's function is ``if(x > -1; 1 + sin(1/(x + 1)); -1)``; the published interval is ``[-1, 1]``.
 
     `Test Functions.pdf` prints the first branch as `1 + sin(1/(x + 1)) - 1` and the second as `0`, with no closing
     brace after the case brace. That layout is a misprint of `if(x > -1; 1 + sin(1/(x + 1)); 0) - 1`, Oliveira &

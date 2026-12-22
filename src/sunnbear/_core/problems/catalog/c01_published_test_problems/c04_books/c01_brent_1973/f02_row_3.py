@@ -1,7 +1,4 @@
-"""This module holds a formula of Brent (1973).
-
-The formula comes from the row with the key ``T4.1 r3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Brent (1973)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Brent1973Row3(Formula):
     """This formula comes from Brent (1973).
 
-    The survey writes the source's function as ``x^19``; the formula's interval is `[-1.0, +4.0]` with the absolute
-    tolerance `t = 1E-20` of procedure `zero2`.
+    The source's function is ``x^19``; the formula's interval is `[-1.0, +4.0]` with the absolute tolerance `t = 1E-20`
+    of procedure `zero2`.
     """
 
     number = (1, 4, 1, 2)

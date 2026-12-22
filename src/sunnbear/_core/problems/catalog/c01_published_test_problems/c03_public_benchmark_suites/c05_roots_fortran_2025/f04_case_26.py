@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the row with the key ``26–27`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 import math
 import sys
@@ -16,8 +13,8 @@ MAX_EXP_ARGUMENT = math.log(sys.float_info.max)
 class RootsFortran2025Case26(Formula):
     """This formula comes from roots-fortran (2025).
 
-    The survey writes the source's function as ``x/exp(1.0/(x*x))`` (x != 0); ``0.0`` (x = 0); the formula's intervals
-    are ``[-1, 4]`` (26), ``[-1.1234, 4.4567]`` (27).
+    The source's function is ``x/exp(1.0/(x*x))`` (x != 0); ``0.0`` (x = 0); the formula's intervals are ``[-1, 4]``
+    (26), ``[-1.1234, 4.4567]`` (27).
 
     The comment on the root 0 says it is "just almost impossible to get".
     """

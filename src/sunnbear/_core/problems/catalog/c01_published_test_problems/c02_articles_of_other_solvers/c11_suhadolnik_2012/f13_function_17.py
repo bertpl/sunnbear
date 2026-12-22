@@ -1,7 +1,4 @@
-"""This module holds a formula of Suhadolnik (2012).
-
-The formula comes from the row with the key ``17`` in the survey of published test problems.
-"""
+"""This module holds a formula of Suhadolnik (2012)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Suhadolnik2012Function17(Formula):
     """This formula comes from Suhadolnik (2012).
 
-    The survey writes the source's function as ``x^3``; the formula's interval is ``[-0.5, 1/3]``.
+    The source's function is ``x^3``; the formula's interval is ``[-0.5, 1/3]``.
 
     Section 4 names examples 17 and 18 as cases where `f'(x*) = 0`, on which the methods may converge slowly.
     """

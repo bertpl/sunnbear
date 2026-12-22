@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski, Traykov (2023).
-
-The formula comes from the row with the key ``§3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski, Traykov (2023)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiTraykov2023Section3(Formula):
     """This formula comes from Ganchovski, Traykov (2023).
 
-    The survey writes the source's function as ``4 - tan(x)``; the formula's interval is ``[0, 1.5]``.
+    The source's function is ``4 - tan(x)``; the formula's interval is ``[0, 1.5]``.
 
     Not in Table 2; used for the convergence charts of Figures 10 (§3) and 12 (§5). §3 prints the interval as `[0.
     1.5]`.

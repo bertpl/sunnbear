@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1972).
-
-The formula comes from the row with the key ``Problem 2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1972)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -11,8 +8,8 @@ from sunnbear._core.utils.math_functions import bessel_j0, bessel_j1, bessel_y0,
 class DowellJarratt1972Problem2(Formula):
     """This formula comes from Dowell, Jarratt (1972).
 
-    The survey writes the source's function as ``J0(K)*Y1(K*x) - J1(K*x)*Y0(K)``, with the parameters ``K = 2.5, 3.0``;
-    the formula's interval is ``[0.1, 1]``.
+    The source's function is ``J0(K)*Y1(K*x) - J1(K*x)*Y0(K)``, with the parameters ``K = 2.5, 3.0``; the formula's
+    interval is ``[0.1, 1]``.
 
     Starting values `x0 = 0.1`, `x1 = 1.0`. Roots `0.149436` for `K = 2.5` and `0.370989` for `K = 3.0`. The article
     does not define `J` and `Y`; they read as the Bessel functions of the first and second kind. The article says the

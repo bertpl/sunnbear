@@ -1,8 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``3.1-2(d), 3.1-3(d); 3.2-5(a); 3.3-3(f); Ex. 3.10, 3.12, 3.20; 4.4-3,
-4.4-4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise312D(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``x^6 - x - 1``; the formula's interval is ``[0, 2]``.
+    The source's function is ``x^6 - x - 1``; the formula's interval is ``[0, 2]``.
 
     Real roots 1.13472413840152 and -0.77808959867860 (Ex. 3.20). Bisection on `[0, 2]` (3.1); Newton from `x0 = 1`
     (3.2-5, 3.3-3); Durand–Kerner for all 6 roots (Ex. 3.12, Table 3.9); Newton, Halley, super Halley and Chun–Neta from

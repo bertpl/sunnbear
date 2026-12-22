@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.4-5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise245(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``exp(6*x) + 1.441*exp(2*x) - 2.079*exp(4*x) - 0.3330``; the formula's
-    interval is ``[-1, 0]``.
+    The source's function is ``exp(6*x) + 1.441*exp(2*x) - 2.079*exp(4*x) - 0.3330``; the formula's interval is ``[-1,
+    0]``.
 
     2.4-1(d) with its coefficients rounded to 4 digits, as the book says. Newton and the modified Newton method (2.13)
     to `1E-5`, compared with the results of 2.4-1(d) and of the book's "2(d)". That "2(d)" is most likely a slip for

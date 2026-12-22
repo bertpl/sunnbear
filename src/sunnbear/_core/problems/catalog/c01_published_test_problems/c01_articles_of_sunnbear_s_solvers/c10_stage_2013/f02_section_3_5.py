@@ -1,7 +1,4 @@
-"""This module holds a formula of Stage (2013).
-
-The formula comes from the row with the key ``3.5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Stage (2013)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Stage2013Section35(Formula):
     """This formula comes from Stage (2013).
 
-    The survey writes the source's function as ``cos(x) - x``; the formula's interval is ``[-10, 10]``.
+    The source's function is ``cos(x) - x``; the formula's interval is ``[-10, 10]``.
     """
 
     number = (1, 1, 10, 2)

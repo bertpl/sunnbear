@@ -1,7 +1,4 @@
-"""This module holds a formula of SciPy (2026).
-
-The formula comes from the row with the key ``aps15_f`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciPy (2026)."""
 
 import math
 
@@ -12,9 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Scipy2026FunctionAps15F(Formula):
     """This formula comes from SciPy (2026).
 
-    The survey writes the source's function as ``-0.859`` (x < 0); ``exp((n + 1)*x/2*1000) - 1.859`` (0 <= x <=
-    2*1e-3/(1 + n)); ``e - 1.859`` (x > 2*1e-3/(1 + n)), with the parameters ``n = 20, 21, ..., 40, 100, 200, ...,
-    1000``; the formula's interval is ``[-1000, 1e-4]``.
+    The source's function is ``-0.859`` (x < 0); ``exp((n + 1)*x/2*1000) - 1.859`` (0 <= x <= 2*1e-3/(1 + n)); ``e -
+    1.859`` (x > 2*1e-3/(1 + n)), with the parameters ``n = 20, 21, ..., 40, 100, 200, ..., 1000``; the formula's
+    interval is ``[-1000, 1e-4]``.
 
     IDs aps.15.00–aps.15.30; smoothness 0; the interval starts at -1000, where Alefeld–Potra–Shi (1995), Table I, and
     their driver start it at -10^4; ``e`` is ``np.e``; the middle piece is exponential, not linear as the docstring

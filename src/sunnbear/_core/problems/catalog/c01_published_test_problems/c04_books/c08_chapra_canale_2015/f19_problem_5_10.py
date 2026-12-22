@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem510(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x^4 - 8*x^3 - 35*x^2 + 450*x - 1001``; the formula's interval is
-    ``[4.5, 6]``.
+    The source's function is ``x^4 - 8*x^3 - 35*x^2 + 450*x - 1001``; the formula's interval is ``[4.5, 6]``.
 
     Positive real root 5.60979, as the book states; 5 false-position iterations, a plot to explain the result, then
     false position to `es = 1.0%`.

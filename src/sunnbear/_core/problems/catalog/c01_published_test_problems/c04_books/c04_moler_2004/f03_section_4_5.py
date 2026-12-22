@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§4.1, §4.2, §4.4, §4.5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Moler2004Section45(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``x^2 - M``, with the parameters ``M = 2``; the formula's interval is
-    ``[1, 2]``.
+    The source's function is ``x^2 - M``, with the parameters ``M = 2``; the formula's interval is ``[1, 2]``.
 
     §4.2 prints `f(x) = x^2 - M` for computing `sqrt(M)`; §4.1's bisection code tests `x^2 > M`, and §4.5 writes `x^2 -
     2`. Bisection on `[1, 2]` takes 52 steps (§4.1); Newton from `x = 1` takes 6 iterations (§4.2); secant from `a = 1,

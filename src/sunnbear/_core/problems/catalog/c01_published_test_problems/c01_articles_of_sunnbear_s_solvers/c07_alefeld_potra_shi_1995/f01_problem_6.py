@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra, Shi (1995).
-
-The formula comes from the row with the key ``6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra, Shi (1995)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1995Problem6(Formula):
     """This formula comes from Alefeld, Potra, Shi (1995).
 
-    The survey writes the source's function as ``2*x*exp(-n) - 2*exp(-n*x) + 1``, with the parameters ``n = 1(1)5,
-    20(20)100``; the formula's interval is ``[0, 1]``.
+    The source's function is ``2*x*exp(-n) - 2*exp(-n*x) + 1``, with the parameters ``n = 1(1)5, 20(20)100``; the
+    formula's interval is ``[0, 1]``.
 
     Driver problem 19.
     """

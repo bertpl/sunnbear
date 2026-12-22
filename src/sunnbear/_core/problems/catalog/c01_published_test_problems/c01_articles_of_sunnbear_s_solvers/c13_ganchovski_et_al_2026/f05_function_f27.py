@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f27`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,8 +8,8 @@ from sunnbear._core.utils.math_functions import sign
 class GanchovskiEtAl2026FunctionF27(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``(81 - p(x)*(108 - p(x)*(54 - p(x)*(12 - p(x)))))*sign(p(x) - 3)``,
-    where ``p(x) = x + 1.11111``; the formula's interval is ``[1, 3]``.
+    The source's function is ``(81 - p(x)*(108 - p(x)*(54 - p(x)*(12 - p(x)))))*sign(p(x) - 3)``, where ``p(x) = x +
+    1.11111``; the formula's interval is ``[1, 3]``.
 
     ``Test Functions.pdf`` prints ``p(x) = x + 1.11``.
     """

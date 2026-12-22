@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra, Shi (1993).
-
-The formula comes from the row with the key ``T5.1-13`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra, Shi (1993)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1993Problem13(Formula):
     """This formula comes from Alefeld, Potra, Shi (1993).
 
-    The survey writes the source's function as ``n/20*(x/1.5 + sin(x) - 1)`` if ``x >= 0``; ``-n/20`` otherwise, with
-    the parameters ``n = 1(1)40``, ``n`` from 1 to 40 in steps of 1; the formula's interval is ``[-10^4, pi/2]``.
+    The source's function is ``n/20*(x/1.5 + sin(x) - 1)`` if ``x >= 0``; ``-n/20`` otherwise, with the parameters ``n =
+    1(1)40``, ``n`` from 1 to 40 in steps of 1; the formula's interval is ``[-10^4, pi/2]``.
     """
 
     number = (1, 2, 4, 2)

@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1971).
-
-The formula comes from the row with the key ``Table 1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1971)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class DowellJarratt1971Table1(Formula):
     """This formula comes from Dowell, Jarratt (1971).
 
-    The survey writes the source's function as ``sin(x) - 0.5``; the formula's interval is ``[0, 1.5]``.
+    The source's function is ``sin(x) - 0.5``; the formula's interval is ``[0, 1.5]``.
 
     Root `pi/6`. Starting values `x0 = 0.0`, `x1 = 1.5`.
     """

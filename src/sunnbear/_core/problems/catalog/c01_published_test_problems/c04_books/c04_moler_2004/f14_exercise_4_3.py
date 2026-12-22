@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``Ex. 4.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Moler2004Exercise43(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``816*x^3 - 3835*x^2 + 6000*x - 3125``; the formula's interval is ``[1,
-    2]``.
+    The source's function is ``816*x^3 - 3835*x^2 + 6000*x - 3125``; the formula's interval is ``[1, 2]``.
 
     The book calls `p(x)` a cubic with 3 closely spaced real roots. Ex. 4.3 asks for its exact roots; plots it for `1.43
     <= x <= 1.71`; runs Newton from `x0 = 1.5`, the secant method from `x0 = 1, x1 = 2`, and bisection on `[1, 2]`; and

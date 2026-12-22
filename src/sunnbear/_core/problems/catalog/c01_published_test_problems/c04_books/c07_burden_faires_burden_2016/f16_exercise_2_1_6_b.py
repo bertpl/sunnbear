@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.1-6(b); 2.3-11(b)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise216B(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``2*x + 3*cos(x) - exp(x)``; the formula's interval is ``[1, 2]``.
+    The source's function is ``2*x + 3*cos(x) - exp(x)``; the formula's interval is ``[1, 2]``.
 
     As 2.1-6(a). 2.1-6(b) prints `[0, 1]`, a misprint: the function is concave there, with `f(0) = 2` and `f(1) =
     0.903`, so it has no zero on `[0, 1]`; 2.3-11(b), which repeats the exercise, gives `[1, 2]`, which holds the zero

@@ -13,8 +13,8 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedGao2026Function7(Formula):
     """This formula is the modified version of formula f1.1.14.5, from Gao (2026).
 
-    The survey writes the source's function as ``0`` if ``x = 0``; ``x*exp(-1/x^2)`` if ``x != 0``; the published
-    intervals are ``[-1, 4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
+    The source's function is ``0`` if ``x = 0``; ``x*exp(-1/x^2)`` if ``x != 0``; the published intervals are ``[-1,
+    4]``; ``[-2, 5]``; ``[-1, 10]``; ``[-5, 50]``; ``[-10, 100]``.
 
     The formula adds ``TINY_LINEAR_TERM_SLOPE*x`` to the published function, on the published intervals; ``c`` shifts x
     by the rule of category 1, before the formula adds the term. `TINY_LINEAR_TERM_SLOPE` is about 4.5e-277.

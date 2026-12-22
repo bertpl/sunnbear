@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the row with the key ``146`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class RootsFortran2025Case146(Formula):
     """This formula comes from roots-fortran (2025).
 
-    The survey writes the source's function as ``x^3 - 1.0``; the formula's interval is ``[0.51, 1.5]``.
+    The source's function is ``x^3 - 1.0``; the formula's interval is ``[0.51, 1.5]``.
 
     the comment says the bracket was changed from [0.5, 1.5], so that the first bisection step does not land on the root
     """

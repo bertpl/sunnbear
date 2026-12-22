@@ -1,7 +1,4 @@
-"""This module holds a formula of Süli, Mayers (2003).
-
-The formula comes from the row with the key ``Exercise 1.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Süli, Mayers (2003)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class SuliMayers2003Exercise12(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``x = g(x)``, with ``g(x) = -x*sin(1/x)^2`` for ``0 < x <= 1`` and ``g(0)
-    = 0``, with the parameters ``k`` integer; the formula's interval is ``[0, 1]``.
+    The source's function is ``x = g(x)``, with ``g(x) = -x*sin(1/x)^2`` for ``0 < x <= 1`` and ``g(0) = 0``, with the
+    parameters ``k`` integer; the formula's interval is ``[0, 1]``.
 
     Fixed point 0, neither stable nor unstable; starts ``x0 = 1/(k*pi)`` and ``x0 = 2/((2*k + 1)*pi)``.
 

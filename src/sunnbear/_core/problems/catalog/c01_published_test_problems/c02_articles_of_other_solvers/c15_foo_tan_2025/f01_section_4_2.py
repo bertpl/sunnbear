@@ -1,7 +1,4 @@
-"""This module holds a formula of Foo, Tan (2025).
-
-The formula comes from the row with the key ``4.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Foo, Tan (2025)."""
 
 import math
 
@@ -12,11 +9,11 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class FooTan2025Section42(Formula):
     """This formula comes from Foo, Tan (2025).
 
-    The survey writes the source's function as ``if(x = 0; 0; -x*log2(x)) - (1 - x)*log2(1 - x) - y``, with the
-    parameters ``y = 0.1, 0.2, ..., 0.9``; the formula's interval is ``[0, 0.5]``.
+    The source's function is ``if(x = 0; 0; -x*log2(x)) - (1 - x)*log2(1 - x) - y``, with the parameters ``y = 0.1, 0.2,
+    ..., 0.9``; the formula's interval is ``[0, 0.5]``.
 
     Definition 1 defines the entropy function on `[0, 1]`, so that `H2(0) = 0`, the limit of `-x*log2(x)` at `x = 0`.
-    The row writes that value of the term at `x = 0` as a conditional, and keeps the rest of eq. (6) as printed. Eq.
+    The formula writes that value of the term at `x = 0` as a conditional, and keeps the rest of eq. (6) as printed. Eq.
     (21) prints the 9 roots with 14 decimals, from `0.01298686205551` (`y = 0.1`) to `0.31601934632361` (`y = 0.9`); the
     last decimal of the roots for `y = 0.1` to `0.4` is truncated, not rounded. Starting values solve `4*x*(1 - x) = y`
     or `(4*x*(1 - x))^(1/log(4)) = y`.

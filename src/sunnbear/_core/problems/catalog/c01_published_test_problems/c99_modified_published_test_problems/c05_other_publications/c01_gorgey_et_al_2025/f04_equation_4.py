@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGorgeyEtAl2025Equation4(Formula):
     """This formula is the modified version of formula f1.5.1.4, from Gorgey et al. (2025).
 
-    The survey writes the source's function as ``exp((x - 3)^5) - 1``; the published interval is ``[2, 4]``.
+    The source's function is ``exp((x - 3)^5) - 1``; the published interval is ``[2, 4]``.
 
     Root `3`.
 

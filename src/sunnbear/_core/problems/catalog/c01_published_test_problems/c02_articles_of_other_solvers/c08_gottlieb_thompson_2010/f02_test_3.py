@@ -1,7 +1,4 @@
-"""This module holds a formula of Gottlieb, Thompson (2010).
-
-The formula comes from the row with the key ``3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gottlieb, Thompson (2010)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class GottliebThompson2010Test3(Formula):
     """This formula comes from Gottlieb, Thompson (2010).
 
-    The survey writes the source's function as ``11*x^11 - 1``; the formula's intervals are `[0.1, 0.9]`; `[0.4, 1]`
-    (Figure 1).
+    The source's function is ``11*x^11 - 1``; the formula's intervals are `[0.1, 0.9]`; `[0.4, 1]` (Figure 1).
 
     Table 2's root `0.8041330975`.
     """

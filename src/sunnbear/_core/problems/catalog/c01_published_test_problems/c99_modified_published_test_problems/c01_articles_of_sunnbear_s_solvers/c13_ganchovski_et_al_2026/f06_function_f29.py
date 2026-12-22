@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
     """This formula is the modified version of formula f1.1.13.6, from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``exp((x - 3)^5) - 1``; the published intervals are `[2.6, 4.6]`;
-    `[2.6, 3.6]` (`Test Functions.pdf`).
+    The source's function is ``exp((x - 3)^5) - 1``; the published intervals are `[2.6, 4.6]`; `[2.6, 3.6]` (`Test
+    Functions.pdf`).
 
     `Test Functions.pdf` gives the interval `[2.6, 3.6]`.
 

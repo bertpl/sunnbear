@@ -1,7 +1,4 @@
-"""This module holds a formula of Norton (1985).
-
-The formula comes from the row with the key ``2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Norton (1985)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Norton1985Function2(Formula):
     """This formula comes from Norton (1985).
 
-    The survey writes the source's function as ``2*x*exp(-n) + 1 - 2*exp(-n*x)``, with the parameters ``n = 2, 5, 10,
-    20``; the formula's interval is ``[0, 1]``.
+    The source's function is ``2*x*exp(-n) + 1 - 2*exp(-n*x)``, with the parameters ``n = 2, 5, 10, 20``; the formula's
+    interval is ``[0, 1]``.
 
     Group I.
     """

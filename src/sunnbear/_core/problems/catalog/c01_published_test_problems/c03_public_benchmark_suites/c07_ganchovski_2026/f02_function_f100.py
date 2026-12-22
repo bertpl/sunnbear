@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski (2026).
-
-The formula comes from the row with the key ``f100`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +8,7 @@ from sunnbear._core.utils.math_functions import real_root
 class Ganchovski2026FunctionF100(Formula):
     """This formula comes from Ganchovski (2026).
 
-    The survey writes the source's function as ``cbrt((4*x - 3)/x)``; the formula's interval is ``[0, e]``.
+    The source's function is ``cbrt((4*x - 3)/x)``; the formula's interval is ``[0, e]``.
 
     The root line, `$Root{f_100(x); x ∈ [0; e]}`, is the only `$Root` line in the PDF without `= 0`.
     """

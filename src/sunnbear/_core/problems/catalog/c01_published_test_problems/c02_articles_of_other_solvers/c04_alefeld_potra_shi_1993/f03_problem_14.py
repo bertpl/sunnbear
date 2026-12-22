@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra, Shi (1993).
-
-The formula comes from the row with the key ``T5.1-14`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra, Shi (1993)."""
 
 import math
 
@@ -12,10 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1993Problem14(Formula):
     """This formula comes from Alefeld, Potra, Shi (1993).
 
-    The survey writes the source's function as ``e - 1.859`` if ``x > 2*10^(-3)/(1 + n)``; ``exp((n + 1)*x/2*10^3) -
-    1.859`` if ``x`` in ``[0, 2*10^(-3)/(1 + n)]``; ``-0.859`` if ``x < 0``, with the parameters ``n = 20(1)40,
-    100(100)1000``, ``n`` from 20 to 40 in steps of 1 and from 100 to 1000 in steps of 100; the formula's interval is
-    ``[-10^4, 10^(-4)]``.
+    The source's function is ``e - 1.859`` if ``x > 2*10^(-3)/(1 + n)``; ``exp((n + 1)*x/2*10^3) - 1.859`` if ``x`` in
+    ``[0, 2*10^(-3)/(1 + n)]``; ``-0.859`` if ``x < 0``, with the parameters ``n = 20(1)40, 100(100)1000``, ``n`` from
+    20 to 40 in steps of 1 and from 100 to 1000 in steps of 100; the formula's interval is ``[-10^4, 10^(-4)]``.
 
     The print puts all of ``(n + 1)*x/2*10^3`` in the exponent, which makes the function continuous at ``x =
     2*10^(-3)/(1 + n)``.

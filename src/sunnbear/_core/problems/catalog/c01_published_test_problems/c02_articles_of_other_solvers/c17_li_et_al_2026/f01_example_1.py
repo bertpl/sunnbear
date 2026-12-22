@@ -1,7 +1,4 @@
-"""This module holds a formula of Li et al. (2026).
-
-The formula comes from the row with the key ``Ex. 1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Li et al. (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class LiEtAl2026Example1(Formula):
     """This formula comes from Li et al. (2026).
 
-    The survey writes the source's function as ``cos(0.5*pi*x) - x``; the formula's intervals are `x` in R; starting
-    values `x(0) = -1, 2`; `[-2, 1]` (Figure 1(a)); `[0, 4]` (Figure 1(b)).
+    The source's function is ``cos(0.5*pi*x) - x``; the formula's intervals are `x` in R; starting values `x(0) = -1,
+    2`; `[-2, 1]` (Figure 1(a)); `[0, 4]` (Figure 1(b)).
 
     Stated root `0.594612`. Table 1, Fig. 1.
     """

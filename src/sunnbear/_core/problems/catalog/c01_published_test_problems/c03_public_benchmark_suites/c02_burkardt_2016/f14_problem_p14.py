@@ -1,7 +1,4 @@
-"""This module holds a formula of Burkardt (2016).
-
-The formula comes from the row with the key ``p14`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burkardt (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Burkardt2016ProblemP14(Formula):
     """This formula comes from Burkardt (2016).
 
-    The survey writes the source's function as ``1.0/((x - 0.3)^2 + 0.01) + 1.0/((x - 0.9)^2 + 0.04) + 2.0*x - 5.2``;
-    the formula's intervals are `[-10.0, 10.0]` (rang); `[-0.5, 3.0]` (starts 2 and 1).
+    The source's function is ``1.0/((x - 0.3)^2 + 0.01) + 1.0/((x - 0.9)^2 + 0.04) + 2.0*x - 5.2``; the formula's
+    intervals are `[-10.0, 10.0]` (rang); `[-0.5, 3.0]` (starts 2 and 1).
 
     The source's starting points, in order, are `3.0`, `-0.5`, `0.0` and `2.12742`. The code selects the 4th with `i % 3
     == 0`, where the first 3 use `i % 4`, so `p14_start(4)` matches no branch and fails.

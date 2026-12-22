@@ -1,7 +1,4 @@
-"""This module holds a formula of Borchers (2026).
-
-The formula comes from the row with the key ``f11`` in the survey of published test problems.
-"""
+"""This module holds a formula of Borchers (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Borchers2026FunctionF11(Formula):
     """This formula comes from Borchers (2026).
 
-    The survey writes the source's function as ``x^9 + 0.0001``; the formula's interval is ``[-1.2, 0]``.
+    The source's function is ``x^9 + 0.0001``; the formula's interval is ``[-1.2, 0]``.
 
     Printed root: `-0.3593813664`
     """

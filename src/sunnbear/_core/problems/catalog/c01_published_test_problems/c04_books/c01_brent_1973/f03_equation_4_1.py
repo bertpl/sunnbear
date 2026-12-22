@@ -1,7 +1,4 @@
-"""This module holds a formula of Brent (1973).
-
-The formula comes from the row with the key ``(4.1)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Brent (1973)."""
 
 import math
 
@@ -12,9 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Brent1973Equation41(Formula):
     """This formula comes from Brent (1973).
 
-    The survey writes the source's function as ``0`` if ``abs(x) < 3.8*10^-4``; ``fl(x*exp(-x^-2))`` otherwise. The
-    source names it ``f_1``. The formula's interval is ``[-1.0, +4.0]``, on which the book's procedure ``zero2`` solves
-    with the absolute tolerance ``t = 1E-20``.
+    The source's function is ``0`` if ``abs(x) < 3.8*10^-4``; ``fl(x*exp(-x^-2))`` otherwise. The source names it
+    ``f_1``. The formula's interval is ``[-1.0, +4.0]``, on which the book's procedure ``zero2`` solves with the
+    absolute tolerance ``t = 1E-20``.
 
     ``fl(.)`` is the computed floating-point value. Table 4.1's footnote: ``zero2`` returned ``2.17E-4``, where ``f_1 =
     0``.

@@ -1,8 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``§7.7.1, Fig. 7.6; Ex. 7.4; §7.7.3, Fig. 7.7`` in the survey of published
-test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -13,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Figure76(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x - cos(x)``; the formula's intervals are `[0, 2]` (Fig. 7.6); `[-10,
-    10]` (Fig. 7.7).
+    The source's function is ``x - cos(x)``; the formula's intervals are `[0, 2]` (Fig. 7.6); `[-10, 10]` (Fig. 7.7).
 
     Root 0.739085. Excel: trial and error after a plot on `[0, 2]` (Fig. 7.6), and Goal Seek (Ex. 7.4); Mathcad's `root`
     from `x = 1`, with a plot on `[-10, 10]` (Fig. 7.7).

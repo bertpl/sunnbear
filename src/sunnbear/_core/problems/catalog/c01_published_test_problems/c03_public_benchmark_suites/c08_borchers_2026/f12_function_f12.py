@@ -1,7 +1,4 @@
-"""This module holds a formula of Borchers (2026).
-
-The formula comes from the row with the key ``f12`` in the survey of published test problems.
-"""
+"""This module holds a formula of Borchers (2026)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Borchers2026FunctionF12(Formula):
     """This formula comes from Borchers (2026).
 
-    The survey writes the source's function as ``log(x) + x^2/(2*exp(1)) - 2*x/sqrt(exp(1)) + 1``; the formula's
-    intervals are `[1, 3.4]`; `[1.0, 2.5]` (figure of §5.2.3).
+    The source's function is ``log(x) + x^2/(2*exp(1)) - 2*x/sqrt(exp(1)) + 1``; the formula's intervals are `[1, 3.4]`;
+    `[1.0, 2.5]` (figure of §5.2.3).
 
     Printed root: `1.64872127070`; §5.2.3 calls it extremely flat around the root, compares 7 solvers at `tol = 1e-15`
     (`fzero` from starting point 2.2), and solves it with `ridders` on [1, 3.4] in 128-bit precision, as `f12a` with

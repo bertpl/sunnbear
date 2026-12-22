@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedAtkinson1989Case3(Formula):
     """This formula is the modified version of formula f1.4.2.6, from Atkinson (1989).
 
-    The survey writes the source's function as ``-1 + x*(3 + x*(-3 + x))``; the published interval is ``[0, 3]``.
+    The source's function is ``-1 + x*(3 + x*(-3 + x))``; the published interval is ``[0, 3]``.
 
     Triple root 1: Brent's algorithm takes 50 iterations to reach 1.000001, where bisection would take 19.
 

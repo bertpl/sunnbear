@@ -13,8 +13,7 @@ from sunnbear._core.utils.math_functions import sign
 class ModifiedOliveiraTakahashi2021IllBehavedFunction4(Formula):
     """This formula is the modified version of formula f1.1.11.15, from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``sign(3*x + 1)*(1 - sqrt(1 - (3*x + 1)^2/9^2))``; the published interval
-    is ``[-1, 1]``.
+    The source's function is ``sign(3*x + 1)*(1 - sqrt(1 - (3*x + 1)^2/9^2))``; the published interval is ``[-1, 1]``.
 
     The formula computes the published function in the equivalent form
     ``sign(3*x + 1) * ((3*x + 1)**2/9**2) / (1 + sqrt(1 - (3*x + 1)**2/9**2))``, on the published interval, and ``c``

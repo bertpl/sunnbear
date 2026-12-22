@@ -1,7 +1,4 @@
-"""This module holds a formula of Ford (1997).
-
-The formula comes from the row with the key ``2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ford (1997)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Ford1997Function2(Formula):
     """This formula comes from Ford (1997).
 
-    The survey writes the source's function as ``10^-8*(x - 1)*prod(x^2 + x + i, i = 1..10)``; the formula's intervals
-    are `[0.9, 1.1]`; `[0.5, 1.5]`; `[-5, 10]`.
+    The source's function is ``10^-8*(x - 1)*prod(x^2 + x + i, i = 1..10)``; the formula's intervals are `[0.9, 1.1]`;
+    `[0.5, 1.5]`; `[-5, 10]`.
 
     Printed root: `x* = 1.0`. The article says Hopgood and McKee study this function.
     """

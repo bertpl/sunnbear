@@ -1,7 +1,4 @@
-"""This module holds a formula of Ridders (1979).
-
-The formula comes from the row with the key ``III.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ridders (1979)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ridders1979Function3(Formula):
     """This formula comes from Ridders (1979).
 
-    The survey writes the source's function as ``sin(pi*x/180)``; the formula's interval is ``[10, 280]``.
+    The source's function is ``sin(pi*x/180)``; the formula's interval is ``[10, 280]``.
 
     `x` is in degrees, so the root is `180`. The article prints `sin x`; the formula converts `x` from degrees to
     radians. The article calls it a trivial example. sunnbear's `tests/solvers/bracketing/ridders/test_paper.py` writes

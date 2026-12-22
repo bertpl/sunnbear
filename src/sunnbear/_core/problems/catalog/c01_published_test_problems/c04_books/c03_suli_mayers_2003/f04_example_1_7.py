@@ -1,8 +1,4 @@
-"""This module holds a formula of Süli, Mayers (2003).
-
-The formula comes from the row with the key ``Example 1.7; Table 1.3; Exercises 1.3, 1.4`` in the survey of published
-test problems.
-"""
+"""This module holds a formula of Süli, Mayers (2003)."""
 
 import math
 
@@ -13,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class SuliMayers2003Example17(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``exp(x) - x - 2``; the formula's intervals are `(1, 2)`; `(-2, -1)`.
+    The source's function is ``exp(x) - x - 2``; the formula's intervals are `(1, 2)`; `(-2, -1)`.
 
     1 root in each interval. Fixed-point forms `x = log(x + 2)` (eq. (1.17), converges to the positive root), `x =
     exp(x) - 2` (to the negative root) and `x = x*(exp(x) - x)/2` (to neither). Table 1.3: secant from `x0 = 1, x1 = 3`

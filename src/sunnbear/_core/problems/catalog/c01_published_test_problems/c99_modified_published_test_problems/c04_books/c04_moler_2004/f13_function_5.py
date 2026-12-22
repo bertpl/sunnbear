@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedMoler2004Function5(Formula):
     """This formula is the modified version of formula f1.4.4.13, from Moler (2004).
 
-    The survey writes the source's function as ``1/(x - pi)``; the published interval is ``[0, 5]``.
+    The source's function is ``1/(x - pi)``; the published interval is ``[0, 5]``.
 
     No root: the sign change on `[0, 5]` comes from the pole at `x = pi`.
 

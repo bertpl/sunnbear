@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``Ex. 4.1#2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Moler2004Function2(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``x^3 - 0.001``; the formula's interval is ``[-1, 1]``.
+    The source's function is ``x^3 - 0.001``; the formula's interval is ``[-1, 1]``.
     """
 
     number = (1, 4, 4, 10)

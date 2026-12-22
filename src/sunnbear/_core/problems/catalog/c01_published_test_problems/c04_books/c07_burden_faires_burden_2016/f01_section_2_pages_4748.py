@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``§2 (pp. 47–48); 2.3-22`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Section2Pages4748(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``1564000 = 1000000*exp(lambda) + (435000/lambda)*(exp(lambda) - 1)``;
-    the formula's interval is `(0, 1]` (figure, p. 47).
+    The source's function is ``1564000 = 1000000*exp(lambda) + (435000/lambda)*(exp(lambda) - 1)``; the formula's
+    interval is `(0, 1]` (figure, p. 47).
 
     Unknown ``lambda``, the birthrate of a population. From the model ``N(t) = N0*exp(lambda*t) +
     (v/lambda)*(exp(lambda*t) - 1)`` with ``N0 = 1000000``, immigration ``v = 435000`` per year and ``N(1) = 1564000``;

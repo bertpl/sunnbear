@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``§2.8 case (3); P34(iii)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Case3(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``-1 + x*(3 + x*(-3 + x))``; the formula's interval is ``[0, 3]``.
+    The source's function is ``-1 + x*(3 + x*(-3 + x))``; the formula's interval is ``[0, 3]``.
 
     Triple root 1: Brent's algorithm takes 50 iterations to reach 1.000001, where bisection would take 19.
     """

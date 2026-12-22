@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the row with the key ``42`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class RootsFortran2025Case42(Formula):
     """This formula comes from roots-fortran (2025).
 
-    The survey writes the source's function as ``exp(x) - 2.0*x - 1.0``; the formula's interval is ``[-0.001, 1]``.
+    The source's function is ``exp(x) - 2.0*x - 1.0``; the formula's interval is ``[-0.001, 1]``.
 
     the comment says that "x1" is close to the root, and that the bracket was changed from [0, 3]
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-14`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Exercise2114(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``(x - 0.5)*(x + 1)^3*(x - 2)``; the formula's intervals are `(-3, 3)`;
-    `(-1.5, 3)`; `(-2, 4)`; `(-2, 3)`; `(-1.5, 2.2)`; `(-7, 3)`.
+    The source's function is ``(x - 0.5)*(x + 1)^3*(x - 2)``; the formula's intervals are `(-3, 3)`; `(-1.5, 3)`; `(-2,
+    4)`; `(-2, 3)`; `(-1.5, 2.2)`; `(-7, 3)`.
 
     Roots -1 (triple), 0.5 and 2, all inside each interval; asks to which root bisection converges from each.
     """

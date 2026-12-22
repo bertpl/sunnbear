@@ -1,7 +1,4 @@
-"""This module holds a formula of Kumar, Srivastav (2026).
-
-The formula comes from the row with the key ``f4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Kumar, Srivastav (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class KumarSrivastav2026FunctionF4(Formula):
     """This formula comes from Kumar, Srivastav (2026).
 
-    The survey writes the source's function as ``(x - x*)^3 + 0.05*(x - x*)``, with the parameters ``x* = 0.6``; the
-    formula's interval is ``[0, 1]``.
+    The source's function is ``(x - x*)^3 + 0.05*(x - x*)``, with the parameters ``x* = 0.6``; the formula's interval is
+    ``[0, 1]``.
 
     The formula's parameter ``x_star`` is the source's ``x*``, the stated root.
     """

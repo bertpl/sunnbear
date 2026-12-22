@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem56(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``log(x^2) = 0.7``; the formula's interval is ``[0.5, 2]``.
+    The source's function is ``log(x^2) = 0.7``; the formula's interval is ``[0.5, 2]``.
 
     The positive real root: graphically, and by 3 iterations each of bisection and false position.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Süli, Mayers (2003).
-
-The formula comes from the row with the key ``Example 1.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Süli, Mayers (2003)."""
 
 import math
 
@@ -12,9 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class SuliMayers2003Example14(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``x = g(x)``, with ``g(x) = 2^(-(1 + log2(1/x)^(1/alpha))^alpha)`` for
-    ``0 < x <= 1`` and ``g(0) = 0``, with the parameters ``alpha > 0``; ``alpha = 1/2, 1, 2`` (Fig. 1.3); the formula's
-    interval is ``[0, 1]``.
+    The source's function is ``x = g(x)``, with ``g(x) = 2^(-(1 + log2(1/x)^(1/alpha))^alpha)`` for ``0 < x <= 1`` and
+    ``g(0) = 0``, with the parameters ``alpha > 0``; ``alpha = 1/2, 1, 2`` (Fig. 1.3); the formula's interval is ``[0,
+    1]``.
 
     Fixed point 0. From ``x0 = 1``, ``x_k = 2^(-k^alpha)``: sublinear for ``alpha < 1``, linear for ``alpha = 1``,
     superlinear for ``alpha > 1``.

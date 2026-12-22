@@ -1,7 +1,4 @@
-"""This module holds a formula of Gorgey et al. (2025).
-
-The formula comes from the row with the key ``Equation 4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gorgey et al. (2025)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GorgeyEtAl2025Equation4(Formula):
     """This formula comes from Gorgey et al. (2025).
 
-    The survey writes the source's function as ``exp((x - 3)^5) - 1``; the formula's interval is ``[2, 4]``.
+    The source's function is ``exp((x - 3)^5) - 1``; the formula's interval is ``[2, 4]``.
 
     Root `3`.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of GSL (2024).
-
-The formula comes from the row with the key ``cos_f`` in the survey of published test problems.
-"""
+"""This module holds a formula of GSL (2024)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Gsl2024FunctionCosF(Formula):
     """This formula comes from GSL (2024).
 
-    The survey writes the source's function as ``cos(x)``; the formula's intervals are ``[0, 3], [-3, 0]``.
+    The source's function is ``cos(x)``; the formula's intervals are ``[0, 3], [-3, 0]``.
 
     Starting points 0.6, -2.5; derivative given
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of GSL (2024).
-
-The formula comes from the row with the key ``sin_f`` in the survey of published test problems.
-"""
+"""This module holds a formula of GSL (2024)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Gsl2024FunctionSinF(Formula):
     """This formula comes from GSL (2024).
 
-    The survey writes the source's function as ``sin(x)``; the formula's intervals are ``[3, 4], [-4, -3], [-1/3, 1]``.
+    The source's function is ``sin(x)``; the formula's intervals are ``[3, 4], [-4, -3], [-1/3, 1]``.
 
     The value ``-1/3`` is rounded to 12 significant digits, the most that a parameter value holds.
 

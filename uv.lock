@@ -1471,7 +1471,6 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "scipy" },
-    { name = "sympy" },
     { name = "ty" },
 ]
 package = [
@@ -1520,22 +1519,9 @@ dev = [
     { name = "ruff", specifier = ">=0.15.11" },
     { name = "scipy", marker = "python_full_version < '3.15'", specifier = ">=1.16.2" },
     { name = "scipy", marker = "python_full_version >= '3.15'", specifier = ">=1.18.1" },
-    { name = "sympy", specifier = ">=1.14.0" },
     { name = "ty", specifier = "==0.0.56" },
 ]
 package = [{ name = "check-wheel-contents", specifier = ">=0.6.2" }]
-
-[[package]]
-name = "sympy"
-version = "1.15.0rc3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "mpmath" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/61/fd9904b7af547eb201674fcf3763ff5362a535d3cb7bc1aba5e110de8aa0/sympy-1.15.0rc3.tar.gz", hash = "sha256:61690626af0e1407a883da91a96cf907c286e34607818b7b2b0c565433034401", size = 8324254, upload-time = "2026-11-17T18:39:47.492Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/b8/474fd4bbf5d329b0990946163577d67d05178bfed149a4375902ff20f893/sympy-1.15.0rc3-py3-none-any.whl", hash = "sha256:1085d1c82ce35726aef3053b25c731d8e40d219f4d6670bc1243ee4964097567", size = 6740199, upload-time = "2026-11-17T18:39:44.861Z" },
-]
 
 [[package]]
 name = "tqdm"

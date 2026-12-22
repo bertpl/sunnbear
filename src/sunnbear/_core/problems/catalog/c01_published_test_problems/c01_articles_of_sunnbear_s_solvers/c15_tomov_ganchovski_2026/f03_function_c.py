@@ -1,7 +1,4 @@
-"""This module holds a formula of Tomov, Ganchovski (2026).
-
-The formula comes from the row with the key ``7.6-c`` in the survey of published test problems.
-"""
+"""This module holds a formula of Tomov, Ganchovski (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class TomovGanchovski2026FunctionC(Formula):
     """This formula comes from Tomov, Ganchovski (2026).
 
-    The survey writes the source's function as ``x``; the formula's interval is ``[-1, 1]``.
+    The source's function is ``x``; the formula's interval is ``[-1, 1]``.
 
     The source's check replaces the function's value at the midpoint by NaN, and the solver must then report invalid
     input; the function itself is `x` at every point.

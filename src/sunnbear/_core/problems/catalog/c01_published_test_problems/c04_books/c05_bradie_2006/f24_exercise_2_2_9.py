@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.2-9; 2.4-10; 2.5-10`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Exercise229(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x^4 - 18*x^2 + 45``; the formula's intervals are `(1, 2)`; `(3, 4)`.
+    The source's function is ``x^4 - 18*x^2 + 45``; the formula's intervals are `(1, 2)`; `(3, 4)`.
 
     Roots `sqrt(3)` and `sqrt(15)`. False position, Newton from `p0 = 1` and secant from `p0 = 1, p1 = 2` toward
     `sqrt(3)`; the exercises compare the order of convergence at the 2 roots.

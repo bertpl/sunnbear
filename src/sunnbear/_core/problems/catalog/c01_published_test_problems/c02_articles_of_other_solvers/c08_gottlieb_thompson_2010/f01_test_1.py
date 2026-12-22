@@ -1,7 +1,4 @@
-"""This module holds a formula of Gottlieb, Thompson (2010).
-
-The formula comes from the row with the key ``1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gottlieb, Thompson (2010)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GottliebThompson2010Test1(Formula):
     """This formula comes from Gottlieb, Thompson (2010).
 
-    The survey writes the source's function as ``3*sin(x) - 2``; the formula's interval is ``[0, 1]``.
+    The source's function is ``3*sin(x) - 2``; the formula's interval is ``[0, 1]``.
 
     Table 2's root `0.7297276562`.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``Ex. 4.10(c)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +8,7 @@ from sunnbear._core.utils.math_functions import bessel_j0, bessel_y0
 class Moler2004Exercise410C(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``J0(x) = Y0(x)``; the formula's interval is ``[0, 10*pi]``.
+    The source's function is ``J0(x) = Y0(x)``; the formula's interval is ``[0, 10*pi]``.
 
     All solutions between 0 and `10*pi`.
     """

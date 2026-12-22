@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``(2.7.3); P38(b)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Equation273(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``x^4 - 5.4*x^3 + 10.56*x^2 - 8.954*x + 2.7951``; the formula's interval
-    is `[1, 1.2]` (P38(b)).
+    The source's function is ``x^4 - 5.4*x^3 + 10.56*x^2 - 8.954*x + 2.7951``; the formula's interval is `[1, 1.2]`
+    (P38(b)).
 
     Printed also as `(x - 1.1)^3*(x - 2.1)`; (2.7.4) gives the nested form `2.7951 + x*(-8.954 + x*(10.56 + x*(-5.4 +
     x)))`. Table 2.10 evaluates both forms in double precision near `x = 1.1`: at most 6 digits of the root 1.1 are

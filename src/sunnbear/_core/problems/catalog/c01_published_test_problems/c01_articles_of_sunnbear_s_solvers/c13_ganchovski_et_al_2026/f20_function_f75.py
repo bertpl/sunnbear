@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f75`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 import math
 
@@ -13,8 +10,7 @@ from sunnbear._core.utils.math_functions import sign
 class GanchovskiEtAl2026FunctionF75(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``sign(3*x - 1)*(1 - sqrt(1 - (3*x - 1)^2/81))``; the formula's interval
-    is ``[-1, 1]``.
+    The source's function is ``sign(3*x - 1)*(1 - sqrt(1 - (3*x - 1)^2/81))``; the formula's interval is ``[-1, 1]``.
     """
 
     number = (1, 1, 13, 20)

@@ -1,7 +1,4 @@
-"""This module holds a formula of Badr, Almotairi, El Ghamry (2021).
-
-The formula comes from the row with the key ``P14`` in the survey of published test problems.
-"""
+"""This module holds a formula of Badr, Almotairi, El Ghamry (2021)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BadrAlmotairiElGhamry2021ProblemP14(Formula):
     """This formula comes from Badr, Almotairi, El Ghamry (2021).
 
-    The survey writes the source's function as ``exp(x) - 3*x - 2``; the formula's interval is ``[2, 3]``.
+    The source's function is ``exp(x) - 3*x - 2``; the formula's interval is ``[2, 3]``.
     """
 
     number = (1, 2, 13, 5)

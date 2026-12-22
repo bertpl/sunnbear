@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``3.1-2(e)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise312E(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``3 - 2^x``; the formula's interval is ``[0, 2]``.
+    The source's function is ``3 - 2^x``; the formula's interval is ``[0, 2]``.
 
     3.1-2 asks for the root to an accuracy of 0.1 by bisection, by hand.
     """

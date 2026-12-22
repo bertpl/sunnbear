@@ -1,7 +1,4 @@
-"""This module holds a formula of Romadani (2025).
-
-The formula comes from the row with the key ``5.1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Romadani (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Romadani2025Section51(Formula):
     """This formula comes from Romadani (2025).
 
-    The survey writes the source's function as ``x^7 - 2*x^6 + 4*x^5 - 1``; the formula's interval is ``[0, 1]``.
+    The source's function is ``x^7 - 2*x^6 + 4*x^5 - 1``; the formula's interval is ``[0, 1]``.
 
     Eq. (8). Stated root `0.800631154473`.
     """

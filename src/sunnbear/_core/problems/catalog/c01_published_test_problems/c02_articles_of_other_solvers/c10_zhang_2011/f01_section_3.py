@@ -1,7 +1,4 @@
-"""This module holds a formula of Zhang (2011).
-
-The formula comes from the row with the key ``3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Zhang (2011)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Zhang2011Section3(Formula):
     """This formula comes from Zhang (2011).
 
-    The survey writes the source's function as ``cos(x) - x^3``; the formula's interval is ``[-4, 4]``.
+    The source's function is ``cos(x) - x^3``; the formula's interval is ``[-4, 4]``.
 
     Table 1's last interval of the new method is `[0.865470, 0.865474]`.
     """

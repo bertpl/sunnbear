@@ -13,7 +13,7 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedAtkinson1989Case4(Formula):
     """This formula is the modified version of formula f1.4.2.7, from Atkinson (1989).
 
-    The survey writes the source's function as ``(x - 1)*exp(-1/(x - 1)^2)``; the published interval is ``[0, 3]``.
+    The source's function is ``(x - 1)*exp(-1/(x - 1)^2)``; the published interval is ``[0, 3]``.
 
     Root 1 of infinite multiplicity: every derivative vanishes there. Brent's algorithm stops at 0.9277553, where the
     computed ``f`` is 0 (Table 2.15).

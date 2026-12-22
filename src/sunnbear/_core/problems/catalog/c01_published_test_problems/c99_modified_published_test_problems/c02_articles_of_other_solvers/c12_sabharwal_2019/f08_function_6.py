@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedSabharwal2019Function6(Formula):
     """This formula is the modified version of formula f1.2.12.8, from Sabharwal (2019).
 
-    The survey writes the source's function as ``x^2 + 5*x + 2``; the published interval is ``[-6, 0]``.
+    The source's function is ``x^2 + 5*x + 2``; the published interval is ``[-6, 0]``.
 
     No sign change on `[-6, 0]`, which holds both roots, `(-5 - sqrt(17))/2` and `(-5 + sqrt(17))/2`.
 

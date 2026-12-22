@@ -1,7 +1,4 @@
-"""This module holds a formula of Kumar, Srivastav (2026).
-
-The formula comes from the row with the key ``A.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Kumar, Srivastav (2026)."""
 
 import math
 
@@ -13,8 +10,8 @@ from sunnbear._core.utils.math_functions import normal_noise
 class KumarSrivastav2026AppendixA2(Formula):
     """This formula comes from Kumar, Srivastav (2026).
 
-    The survey writes the source's function as ``x - exp(-x) + eps``, with the parameters ``eps ~ N(0, sigma^2)``, drawn
-    independently at each evaluation; ``sigma = 10^-3``; the formula's interval is ``[0, 1]``.
+    The source's function is ``x - exp(-x) + eps``, with the parameters ``eps ~ N(0, sigma^2)``, drawn independently at
+    each evaluation; ``sigma = 10^-3``; the formula's interval is ``[0, 1]``.
 
     A formula is a pure function of x, so ``eps`` is ``sigma`` times ``normal_noise(x)``, a value that depends only on x
     and is distributed as a standard normal random draw.

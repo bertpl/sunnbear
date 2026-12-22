@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§4.7, §4.8; Ex. 4.7, 4.10(a)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -11,8 +8,8 @@ from sunnbear._core.utils.math_functions import bessel_j0
 class Moler2004Section48(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``J0(x)``; the formula's intervals are `[(n - 1)*pi, n*pi]`, `n = 1, ...,
-    10` (§4.7); `[0, pi]` (§4.7, Ex. 4.7); `[0, 3.83]` (§4.8); `[0, 10*pi]` (Figure 4.2).
+    The source's function is ``J0(x)``; the formula's intervals are `[(n - 1)*pi, n*pi]`, `n = 1, ..., 10` (§4.7); `[0,
+    pi]` (§4.7, Ex. 4.7); `[0, 3.83]` (§4.8); `[0, 10*pi]` (Figure 4.2).
 
     The values ``pi``, ``2*pi``, ``3*pi``, ``4*pi``, ``5*pi``, ``6*pi``, ``7*pi``, ``8*pi``, ``9*pi``, ``10*pi`` are
     rounded to 12 significant digits, the most that a parameter value holds.

@@ -1,8 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``Ex. 3.1, 3.2, 3.7, 3.17; Tables 3.13, 3.17; 3.5-5; 3.9-12; 3.11-13,
-3.11-14; Tables 4.13, 4.14; 4.4-1, 4.4-2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 import math
 
@@ -13,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Epperson2013Example31(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``2 - exp(x)``; the formula's intervals are `[0, 1]`; `[-5, 5]` (Fig.
-    4.5).
+    The source's function is ``2 - exp(x)``; the formula's intervals are `[0, 1]`; `[-5, 5]` (Fig. 4.5).
 
     The chapter's running example; root `log(2) = 0.6931471806`. Bisection on `[0, 1]` (Ex. 3.1, Table 3.1); Newton from
     `x0 = 0` (Ex. 3.2, Table 3.2); secant from `x0 = 0, x1 = 1` (Ex. 3.7, Table 3.5; 3.11-13, 3.11-14); the chord method

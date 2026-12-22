@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f42`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class GanchovskiEtAl2026FunctionF42(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``(x^2 - x - 6)*(x^2 - 3*x + 2)``; the formula's intervals are `[0, pi]`;
-    `[0, 4]` (`Test Functions.pdf`).
+    The source's function is ``(x^2 - x - 6)*(x^2 - 3*x + 2)``; the formula's intervals are `[0, pi]`; `[0, 4]` (`Test
+    Functions.pdf`).
 
     The value ``pi`` is rounded to 12 significant digits, the most that a parameter value holds.
 

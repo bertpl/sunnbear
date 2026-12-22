@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGsl2024FunctionFunc6(Formula):
     """This formula is the modified version of formula f1.3.1.5, from GSL (2024).
 
-    The survey writes the source's function as ``(x - 1)^7``; the published interval is ``[0.9995, 1.0002]``.
+    The source's function is ``(x - 1)^7``; the published interval is ``[0.9995, 1.0002]``.
 
     Starting point 0.9, run by `steffenson` only; derivative given
 

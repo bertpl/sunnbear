@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-1(a); 2.2-1(a); 2.4-1(a); 2.5-1(a)`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -13,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise211A(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``log(1 + x) - cos(x)``; the formula's interval is ``(0, 1)``.
+    The source's function is ``log(1 + x) - cos(x)``; the formula's interval is ``(0, 1)``.
 
     Bisection and false position to `p3` (2.1-1, 2.2-1), Newton and secant to `p4` (2.4-1, 2.5-1).
     """

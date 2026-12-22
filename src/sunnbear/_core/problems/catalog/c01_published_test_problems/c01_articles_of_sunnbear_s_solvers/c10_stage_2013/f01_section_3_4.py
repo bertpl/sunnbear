@@ -1,7 +1,4 @@
-"""This module holds a formula of Stage (2013).
-
-The formula comes from the row with the key ``3.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Stage (2013)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Stage2013Section34(Formula):
     """This formula comes from Stage (2013).
 
-    The survey writes the source's function as ``cos(x) - x^3``; the formula's intervals are `[0, 4]` (Figure 1); `[-10,
-    10]` (Figure 2).
+    The source's function is ``cos(x) - x^3``; the formula's intervals are `[0, 4]` (Figure 1); `[-10, 10]` (Figure 2).
 
     Stage says `(0,4)` corresponds to Zhang, and that the article's code reproduces Zhang's Table 1.
     """

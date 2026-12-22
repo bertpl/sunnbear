@@ -1,7 +1,4 @@
-"""This module holds a formula of Süli, Mayers (2003).
-
-The formula comes from the row with the key ``Examples 1.1–1.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Süli, Mayers (2003)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class SuliMayers2003Example11(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``exp(x) - 2*x - 1``; the formula's interval is ``[1, 2]``.
+    The source's function is ``exp(x) - 2*x - 1``; the formula's interval is ``[1, 2]``.
 
     Fixed-point form `x = log(2*x + 1)`, iterated from `x0 = 1` (eq. (1.8), Table 1.1); `x25` is correct to 6 decimals,
     `xi = 1.256431`. Example 1.1 also names `x = (exp(x) - 1)/2`, which does not map `[1, 2]` into itself.

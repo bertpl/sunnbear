@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGorgeyEtAl2025Equation1(Formula):
     """This formula is the modified version of formula f1.5.1.1, from Gorgey et al. (2025).
 
-    The survey writes the source's function as ``(x + 2)*(x + 1)*(x - 3)^3``; the published intervals are `[-2.5, 3]`;
-    `[2, 3.5]` (Figure 1's caption and the text below Table 2).
+    The source's function is ``(x + 2)*(x + 1)*(x - 3)^3``; the published intervals are `[-2.5, 3]`; `[2, 3.5]` (Figure
+    1's caption and the text below Table 2).
 
     Roots `-2`, `-1` and `3`; the text names `3` as the root found.
 

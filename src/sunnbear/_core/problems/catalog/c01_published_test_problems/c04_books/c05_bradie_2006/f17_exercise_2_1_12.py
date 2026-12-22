@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-12; 2.2-7; 2.4-6; 2.5-8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2112(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``1/x - 37``; the formula's interval is `(0.01, 0.1)` (2.2-7, 2.4-6,
-    2.5-8).
+    The source's function is ``1/x - 37``; the formula's interval is `(0.01, 0.1)` (2.2-7, 2.4-6, 2.5-8).
 
     Root `1/37`. 2.1-12 asks for 5 decimal places by bisection, with no interval.
     """

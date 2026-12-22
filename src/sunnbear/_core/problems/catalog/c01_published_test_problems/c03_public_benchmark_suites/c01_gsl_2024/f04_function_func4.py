@@ -1,7 +1,4 @@
-"""This module holds a formula of GSL (2024).
-
-The formula comes from the row with the key ``func4`` in the survey of published test problems.
-"""
+"""This module holds a formula of GSL (2024)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Gsl2024FunctionFunc4(Formula):
     """This formula comes from GSL (2024).
 
-    The survey writes the source's function as ``x*exp(-x)``; the formula's interval is ``[-1/3, 2]``.
+    The source's function is ``x*exp(-x)``; the formula's interval is ``[-1/3, 2]``.
 
     Starting point -2; expected failure from starting point 2, described as "max iterations x -> +Inf"; derivative given
     """

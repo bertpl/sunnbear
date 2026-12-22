@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGanchovskiEtAl2026FunctionF40(Formula):
     """This formula is the modified version of formula f1.1.13.12, from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``if(x = 0; 0.0; 1/(x - 2/3))``; the published interval is ``[-11, 9]``.
+    The source's function is ``if(x = 0; 0.0; 1/(x - 2/3))``; the published interval is ``[-11, 9]``.
 
     The formula returns 0 where ``x - c_scale*c`` equals 0, as the published function does at ``x = 0``, and also where
     ``x - c_scale*c`` equals the float of 2/3, the only point at which the published function divides by 0; everywhere

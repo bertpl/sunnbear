@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``§2.1 (p. 67); 2.1-19; 2.5-20`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,9 +7,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Section21Page67(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``13500*(1 + r/12)^36 + 250*((1 + r/12)^36 - 1)/(r/12) - 25000``, with
-    the parameters initial investment, monthly deposit and goal: `13500, 250, 25000` (§2.1); `14000, 250, 25000` and
-    `12500, 300, 25000` (2.1-19); the formula's interval is `[0.01, 0.10]` (§2.1).
+    The source's function is ``13500*(1 + r/12)^36 + 250*((1 + r/12)^36 - 1)/(r/12) - 25000``, with the parameters
+    initial investment, monthly deposit and goal: `13500, 250, 25000` (§2.1); `14000, 250, 25000` and `12500, 300,
+    25000` (2.1-19); the formula's interval is `[0.01, 0.10]` (§2.1).
 
     Unknown ``r``, the annual interest rate, compounded monthly over 3 years. ``f(0.01) = -1956.54``, ``f(0.10) =
     3645.91``; bisection to ``5E-6`` gives ``r = 0.0439395`` after 15 iterations. 2.5-20 asks the same for ``13000, 200,
@@ -20,7 +17,7 @@ class Bradie2006Section21Page67(Formula):
     the goal is met even at ``r = 0``, and both roots are negative, about -0.0041 and -0.0405.
 
     The parameters ``P``, ``d`` and ``A`` are the initial investment, the monthly deposit and the goal, and each set of
-    them pairs with the row's only interval. At ``x = 0``, where the source's function divides 0 by 0, the formula takes
+    them pairs with the only interval. At ``x = 0``, where the source's function divides 0 by 0, the formula takes
     its limit, ``P + 36*d - A``.
     """
 

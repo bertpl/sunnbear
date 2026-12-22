@@ -1,7 +1,4 @@
-"""This module holds a formula of Chandrupatla (1997).
-
-The formula comes from the row with the key ``1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chandrupatla (1997)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Chandrupatla1997Function1(Formula):
     """This formula comes from Chandrupatla (1997).
 
-    The survey writes the source's function as ``x^3 - 2*x - 5``; the formula's intervals are `[2, 3]`; `[1, 10]`; `[1,
-    100]`; `[-1E4, 1E4]`; `[-1E10, 1E10]`.
+    The source's function is ``x^3 - 2*x - 5``; the formula's intervals are `[2, 3]`; `[1, 10]`; `[1, 100]`; `[-1E4,
+    1E4]`; `[-1E10, 1E10]`.
 
     Printed zero: `x = 2.0945515`. The article calls it "extensively tried out in the literature". Its appendix program
     evaluates this function.

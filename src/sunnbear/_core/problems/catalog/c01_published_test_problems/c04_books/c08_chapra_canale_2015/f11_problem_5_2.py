@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem52(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``5*x^3 - 5*x^2 + 6*x - 2``; the formula's interval is ``[0, 1]``.
+    The source's function is ``5*x^3 - 5*x^2 + 6*x - 2``; the formula's interval is ``[0, 1]``.
 
     The real root, graphically and by bisection to `es = 10%`.
     """

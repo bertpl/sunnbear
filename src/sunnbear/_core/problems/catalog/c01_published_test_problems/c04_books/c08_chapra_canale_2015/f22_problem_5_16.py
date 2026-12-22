@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.16`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem516(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``1 - Q^2/(g*Ac^3)*B``, with the parameters `Q = 20` m^3/s, `g = 9.81`
-    m/s^2, `B = 3 + y`, `Ac = 3*y + y^2/2`; the formula's interval is ``[0.5, 2.5]``.
+    The source's function is ``1 - Q^2/(g*Ac^3)*B``, with the parameters `Q = 20` m^3/s, `g = 9.81` m/s^2, `B = 3 + y`,
+    `Ac = 3*y + y^2/2`; the formula's interval is ``[0.5, 2.5]``.
 
     Unknown ``y``, the critical depth (m); ``B`` is the width at the surface and ``Ac`` the cross-sectional area.
     Graphically, and by bisection and false position to ``es = 1%`` or at most 10 iterations.

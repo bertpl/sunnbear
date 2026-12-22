@@ -1,7 +1,4 @@
-"""This module holds a formula of Borchers (2026).
-
-The formula comes from the row with the key ``5.2.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Borchers (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Borchers2026Section522(Formula):
     """This formula comes from Borchers (2026).
 
-    The survey writes the source's function as ``x*sin(pi*x)``; the formula's interval is ``[-2, 2]``.
+    The source's function is ``x*sin(pi*x)``; the formula's interval is ``[-2, 2]``.
 
     `findzeros` returns every root in the interval: -2, -1, 0, 1, 2
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.4-2(b)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise242B(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^6 + 6*x^5 + 9*x^4 - 2*x^3 - 6*x^2 + 1``; the formula's interval is
-    ``[-3, -2]``.
+    The source's function is ``x^6 + 6*x^5 + 9*x^4 - 2*x^3 - 6*x^2 + 1``; the formula's interval is ``[-3, -2]``.
 
     As 2.4-2(a). The book prints the first term as `x^2`, a misprint: as printed, the function is negative on all of
     `[-3, -2]` and has no root there. With `x^6` it equals `(x^3 + 3*x^2 - 1)^2`, the square of 2.3-5(b)'s function,

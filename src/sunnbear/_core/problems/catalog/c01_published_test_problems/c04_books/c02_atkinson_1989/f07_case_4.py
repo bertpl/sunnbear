@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``§2.8 case (4); P34(iv)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Case4(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``(x - 1)*exp(-1/(x - 1)^2)``; the formula's interval is ``[0, 3]``.
+    The source's function is ``(x - 1)*exp(-1/(x - 1)^2)``; the formula's interval is ``[0, 3]``.
 
     Root 1 of infinite multiplicity: every derivative vanishes there. Brent's algorithm stops at 0.9277553, where the
     computed ``f`` is 0 (Table 2.15).

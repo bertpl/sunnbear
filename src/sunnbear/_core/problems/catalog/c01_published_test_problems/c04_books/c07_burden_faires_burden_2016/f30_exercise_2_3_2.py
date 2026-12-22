@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.3-2, 2.3-4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise232(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``-x^3 - cos(x)``; the formula's interval is `[-1, 0]` (false position,
-    2.3-4).
+    The source's function is ``-x^3 - cos(x)``; the formula's interval is `[-1, 0]` (false position, 2.3-4).
 
     Newton from `p0 = -1` to `p2`, and whether `p0 = 0` could be used (2.3-2); secant and false position from `p0 = -1,
     p1 = 0` to `p3` (2.3-4).

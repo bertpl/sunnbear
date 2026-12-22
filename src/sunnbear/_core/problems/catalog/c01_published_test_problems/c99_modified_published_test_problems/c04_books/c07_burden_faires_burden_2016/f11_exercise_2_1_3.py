@@ -10,8 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBurdenFairesBurden2016Exercise213(Formula):
     """This formula is the modified version of formula f1.4.7.11, from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^3 - 7*x^2 + 14*x - 6``; the published intervals are `[0, 1]`; `[1,
-    3.2]`; `[3.2, 4]`.
+    The source's function is ``x^3 - 7*x^2 + 14*x - 6``; the published intervals are `[0, 1]`; `[1, 3.2]`; `[3.2, 4]`.
 
     Bisection to `1E-2` on each interval (2.1-3); all zeros to `1E-5` by Newton with deflation (2.6-2).
 

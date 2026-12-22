@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.4-1(d); 2.5-2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise241D(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``exp(6*x) + 3*(log(2))^2*exp(2*x) - log(8)*exp(4*x) - (log(2))^3``; the
-    formula's interval is ``[-1, 0]``.
+    The source's function is ``exp(6*x) + 3*(log(2))^2*exp(2*x) - log(8)*exp(4*x) - (log(2))^3``; the formula's interval
+    is ``[-1, 0]``.
 
     As 2.4-1(a). It equals `(exp(2*x) - log(2))^3`. 2.5-2 runs Newton from `p0 = 0` until `abs(p_{n+1} - p_n) < 0.0002`,
     then Aitken's method.
