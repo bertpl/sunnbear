@@ -3,14 +3,13 @@
 from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
-    c04_brent_1973,
-    c05_ridders_1979,
-    c06_alefeld_potra_shi_1995,
-    c07_chandrupatla_1997,
-    c09_oliveira_takahashi_2021,
-    c12_gorgey_et_al_2025,
+    c04_ridders_1979,
+    c07_alefeld_potra_shi_1995,
+    c08_chandrupatla_1997,
+    c11_oliveira_takahashi_2021,
     c13_ganchovski_et_al_2026,
     c14_gao_2026,
+    c16_ellithy_2026,
 )
 
 
@@ -23,6 +22,6 @@ class ModifiedArticlesOfSunnbearsSolvers(FormulaCategory):
     number = (1, 99, 1)
     name = "Articles of sunnbear's solvers"
     description = (
-        "The test problems are modified versions of those that come from articles on root-finding methods "
-        "that sunnbear implements."
+        "The test problems are modified versions of those that come from articles that introduce a "
+        "root-finding method that sunnbear implements."
     )

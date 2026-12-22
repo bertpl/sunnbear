@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the test problems of Le's 2 articles (1985) and 3 other published test problems to the catalog
+
 ### Changed
+
+- Move published test problems to the publication that printed them first, and sort the publications by date, which changes the ids of most published test problems
 
 ### Deprecated
 

@@ -5,6 +5,8 @@ In category 1, the published test problems, each category of a subcategory other
 publication and declares that publication. The formulas of subcategory 1.99 modify published formulas, and come from the
 publications of the formulas that they modify.
 
+Subcategory 1.1 holds the publications that introduce sunnbear's solvers.
+
 Each test checks every shipped formula or category in 1 test, and lists the ones that fail; the checks are cheap, so 1
 test item per formula or category would only add items.
 """
@@ -15,6 +17,10 @@ from collections import Counter, defaultdict
 import sunnbear._core.problems.catalog as catalog
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry
+from sunnbear._core.solvers.presentation import PublicationRole
+from sunnbear._core.utils.class_origin import is_sunnbear_module
+from sunnbear.inspect.solvers import SolverConfigInspection
+from sunnbear.solvers import SolverConfigRegistry
 
 _CATALOG_PREFIX = f"{catalog.__name__}."
 _SHIPPED_FORMULAS = [
@@ -64,6 +70,36 @@ def test_exactly_the_formulas_of_category_1_come_from_a_publication():
     assert failing == []
 
 
+def test_subcategory_1_1_holds_exactly_the_publications_that_introduce_a_solver():
+    """The publications of subcategory 1.1 are those in category 1 that introduce the method of a built-in solver.
+
+    Adding a solver whose publication is in the catalog already makes this test fail until that publication's category
+    moves to subcategory 1.1.
+    """
+    # --- arrange ----------------------
+    configs = [config for config in SolverConfigRegistry.configs() if is_sunnbear_module(config.solver_cls.__module__)]
+    keys_of_introducing_publications = {
+        cited_publication.publication.citation_key
+        for config in configs
+        for cited_publication in SolverConfigInspection(config).cited_publications
+        if PublicationRole.INTRODUCES in cited_publication.roles
+    }
+
+    # --- act --------------------------
+    keys_in_subcategory_1_1 = set()
+    keys_that_introduce_a_solver = set()
+    for category in _SINGLE_PUBLICATION_CATEGORIES:
+        citation_key = category.publication.citation_key
+        if category.number[:2] == (1, 1):
+            keys_in_subcategory_1_1.add(citation_key)
+        if citation_key in keys_of_introducing_publications:
+            keys_that_introduce_a_solver.add(citation_key)
+
+    # --- assert -----------------------
+    assert keys_in_subcategory_1_1
+    assert keys_in_subcategory_1_1 == keys_that_introduce_a_solver
+
+
 def test_citation_keys_are_unique():
     """No 2 shipped publications declare the same citation key."""
     # --- act --------------------------
@@ -75,13 +111,17 @@ def test_citation_keys_are_unique():
 
 
 def test_publications_declare_their_title_and_year():
-    """A shipped publication's item has a title and a year, and its category's name ends in that year."""
+    """A shipped publication's item has a title and a year, and its category's name ends in that year.
+
+    The year in the name may carry a lowercase letter, as in "Le (1985a)", which tells 2 publications of the same
+    authors and year apart.
+    """
     # --- act --------------------------
     failing = []
     for category in _SINGLE_PUBLICATION_CATEGORIES:
         publication = category.publication
         has_title = bool(publication.csl_item.get("title"))
-        is_category_named_with_its_year = category.name.endswith(f"({publication.year})")
+        is_category_named_with_its_year = bool(re.search(rf"\({publication.year}[a-z]?\)$", category.name))
         if not has_title or not is_category_named_with_its_year:
             failing.append(category.label)
 

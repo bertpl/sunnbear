@@ -17,6 +17,15 @@
       ]
     ]
   },
+  "available-date": {
+    "date-parts": [
+      [
+        2026,
+        9,
+        30
+      ]
+    ]
+  },
   "version": "0d6efd59e5dcb34b7bccf90e1d4a9eee6d486e70",
   "URL": "https://github.com/Proektsoft-EOOD/ModAB-Root-Finding/tree/0d6efd59e5dcb34b7bccf90e1d4a9eee6d486e70/MDPI-Algorithms-Data-2",
   "note": "The folder MDPI-Algorithms-Data-2, which holds the benchmark of Tomov, Ganchovski (2026), arXiv 2610.14193."

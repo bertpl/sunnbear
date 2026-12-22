@@ -1,0 +1,15 @@
+"""This category holds the formulas of Ismuniyarto, Pinheiro, Sokhna (2025)."""
+
+from sunnbear._core.problems.core import FormulaCategory
+from sunnbear._core.publications import PublicationRegistry
+
+from . import f01_section_3
+
+
+class IsmuniyartoPinheiroSokhna2025(FormulaCategory):
+    """`IsmuniyartoPinheiroSokhna2025` is the category of the formulas of 1 publication."""
+
+    number = (1, 5, 3)
+    name = "Ismuniyarto, Pinheiro, Sokhna (2025)"
+    description = "The test problems come from an article that applies bracketing methods to find a break-even point."
+    publication = PublicationRegistry.publication_of("Ismuniyarto25")

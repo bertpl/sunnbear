@@ -75,11 +75,11 @@ def test_the_stage_gives_the_same_results_with_1_or_2_workers():
     rejections equal those of a run in this process, on shipped formulas with some candidates that each check
     rejects."""
     # --- arrange ----------------------
-    # The formula numbered (1, 4, 1, 6) adds candidates that the bisection count check rejects.
+    # The formula numbered (1, 4, 2, 6) adds candidates that the bisection count check rejects.
     formulas = [
         formula
         for formula in FormulaRegistry.formulas()
-        if formula.number[:3] == (1, 4, 2) or formula.number in {(1, 4, 1, 6), (99, 801)}
+        if formula.number[:3] == (1, 4, 3) or formula.number in {(1, 4, 2, 6), (99, 801)}
     ]
     module_names = {type(formula).__module__ for formula in formulas}
 

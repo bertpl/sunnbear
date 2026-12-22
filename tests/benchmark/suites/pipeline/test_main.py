@@ -46,9 +46,9 @@ def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeyp
     rejections per formula, then the stop, and exits with status 1."""
     # --- arrange ----------------------
     # The command runs over every registered formula. The test keeps only the shipped formulas whose numbers start with
-    # (1, 4, 2), because validation runs solves at every tuple of the shipped tuple set's largest size for each
+    # (1, 4, 3), because validation runs solves at every tuple of the shipped tuple set's largest size for each
     # candidate that passes its earlier checks, which makes a run over every formula slow.
-    formulas = tuple(formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (1, 4, 2))
+    formulas = tuple(formula for formula in FormulaRegistry.formulas() if formula.number[:3] == (1, 4, 3))
     monkeypatch.setattr(FormulaRegistry, "formulas", lambda: formulas)
 
     # --- act --------------------------
@@ -63,7 +63,7 @@ def test_the_command_runs_every_stage_into_the_given_workspace(tmp_path, monkeyp
     assert stop_line.endswith("fewer than the 128 that 2 benchmark suites of 64 test problems need.")
     assert [line.split(":")[0] for line in stage_lines] == _FINISHED_STAGE_IDS
     assert all(re.fullmatch(r"\w+: \d+ of \d+ candidates kept, in [0-9.]+ s", line) for line in stage_lines)
-    # Validation rejects candidates of formulas 1.4.2.x, so the rejection lines start with 1 line that counts the
+    # Validation rejects candidates of formulas 1.4.3.x, so the rejection lines start with 1 line that counts the
     # formulas with rejected candidates, followed by 1 line per such formula.
     [count_line, *formula_lines] = rejection_lines
     match = re.fullmatch(

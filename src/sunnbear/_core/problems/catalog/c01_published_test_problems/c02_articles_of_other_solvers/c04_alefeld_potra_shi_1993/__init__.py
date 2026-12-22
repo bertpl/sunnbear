@@ -3,7 +3,7 @@
 from sunnbear._core.problems.core import FormulaCategory
 from sunnbear._core.publications import PublicationRegistry
 
-from . import f01_problem_1, f02_problem_2, f03_problem_3, f04_problem_4, f05_problem_13, f06_problem_14
+from . import f01_problem_4, f02_problem_13, f03_problem_14
 
 
 class AlefeldPotraShi1993(FormulaCategory):
