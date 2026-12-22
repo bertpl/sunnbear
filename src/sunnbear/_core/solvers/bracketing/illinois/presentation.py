@@ -1,6 +1,7 @@
 """This module declares the presentation of `Illinois`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -25,6 +26,7 @@ class IllinoisPresentation(SolverPresentation, solver=Illinois):
         SolverConfigPresentation(
             readable_name="Illinois",
             core_short_name="Illinois",
+            core_group=CoreSolverGroup.MODIFIED_REGULA_FALSI,
             summary=(
                 "The Illinois method of Dowell and Jarratt (1971): regula falsi that halves the function value of "
                 "an interval bound that it keeps twice in a row."

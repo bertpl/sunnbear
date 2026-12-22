@@ -1,6 +1,7 @@
 """This module declares the presentation of `ZhangStage`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -27,6 +28,7 @@ class ZhangStagePresentation(SolverPresentation, solver=ZhangStage):
             solver_kwargs={"variant": ZhangStageVariant.MIDPOINT_ONLY},
             readable_name="Zhang-Stage (midpoint only)",
             core_short_name="Zhang-Stage",
+            core_group=CoreSolverGroup.BRENT,
             summary=(
                 "Zhang's method (Zhang, 2011) as corrected by Stage (2013): each iteration evaluates the midpoint, and "
                 "then an x-value from inverse quadratic interpolation. Where that x-value lies outside the interval, "

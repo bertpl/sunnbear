@@ -1,6 +1,7 @@
 """This module declares the presentation of `Brent`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -32,6 +33,7 @@ class BrentPresentation(SolverPresentation, solver=Brent):
             solver_kwargs={"variant": BrentVariant.INVERSE_QUADRATIC},
             readable_name="Brent",
             core_short_name="Brent",
+            core_group=CoreSolverGroup.BRENT,
             summary=(
                 "Brent's method, as the Algol 60 procedure zero of Brent (1971), with inverse quadratic interpolation."
             ),

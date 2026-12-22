@@ -1,6 +1,7 @@
 """This module declares the presentation of `ITP`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -23,6 +24,7 @@ class ITPPresentation(SolverPresentation, solver=ITP):
             solver_kwargs={"n_slack": 0, "variant": ITPVariant.PAPER_EXPERIMENTS},
             readable_name="ITP (modified, n₀=0)",
             core_short_name="ITP",
+            core_group=CoreSolverGroup.BOUNDED_CONVERGENCE,
             summary=(
                 "The ITP method of Oliveira and Takahashi (2020), with $n_0 = 0$ and the numerical tolerance "
                 "measure of the authors' code for the article's experiments, which lowers the projection radius "

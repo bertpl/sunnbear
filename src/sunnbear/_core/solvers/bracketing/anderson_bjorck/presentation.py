@@ -1,6 +1,7 @@
 """This module declares the presentation of `AndersonBjorck`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -24,6 +25,7 @@ class AndersonBjorckPresentation(SolverPresentation, solver=AndersonBjorck):
         SolverConfigPresentation(
             readable_name="Anderson-Björck",
             core_short_name="Anderson-Björck",
+            core_group=CoreSolverGroup.MODIFIED_REGULA_FALSI,
             summary=(
                 "The method of Anderson and Björck (1973): regula falsi that multiplies the function value of an "
                 r"interval bound that it keeps twice in a row by $1 - f_{\text{new}} / f_{\text{previous}}$, or by "

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from sunnbear._core.solvers.core import SolverConfig
 
 from .citation import SolverCitation
+from .core_solver_group import CoreSolverGroup
 
 
 # ==================================================================================================
@@ -30,6 +31,8 @@ class SolverConfigPresentation:
             sets it, and no other config does; the name is unique among the core configs. The name can leave out the
             part of `readable_name` that tells the config apart from the solver's other configs, as "TOMS 748" leaves
             out the "(k=1)" of "TOMS 748 (k=1)".
+        core_group: The group in which a consumer shows the config among the core configs (`CoreSolverGroup`). Every
+            core config sets it, and no other config does.
         citations: The config's own citations, which replace its solver's, or None (default) for a config whose
             citations are its solver's.
     """
@@ -38,6 +41,7 @@ class SolverConfigPresentation:
     readable_name: str
     summary: str
     core_short_name: str | None = None
+    core_group: CoreSolverGroup | None = None
     citations: tuple[SolverCitation, ...] | None = None
 
     def has_solver_kwargs_of(self, config: SolverConfig) -> bool:
@@ -47,8 +51,11 @@ class SolverConfigPresentation:
         """
         return dict(self.solver_kwargs) == dict(config.solver_kwargs)
 
-    def validate_core_short_name(self, config: SolverConfig) -> None:
-        """Raise ValueError unless ``core_short_name`` is set and not empty exactly where `config` is a core config."""
+    def validate_core_declarations(self, config: SolverConfig) -> None:
+        """Raise ValueError unless ``core_short_name`` and ``core_group`` are set for a core config, and for no other.
+
+        An empty ``core_short_name`` counts as not set.
+        """
         is_core = config.role.is_used_for_problem_characterization
         if is_core and not (self.core_short_name or "").strip():
             raise ValueError(f"SolverConfigPresentation: the core config {config.solver_id} needs a core_short_name.")
@@ -56,3 +63,7 @@ class SolverConfigPresentation:
             raise ValueError(
                 f"SolverConfigPresentation: only a core config sets core_short_name, not {config.solver_id}."
             )
+        elif is_core and self.core_group is None:
+            raise ValueError(f"SolverConfigPresentation: the core config {config.solver_id} needs a core_group.")
+        elif not is_core and self.core_group is not None:
+            raise ValueError(f"SolverConfigPresentation: only a core config sets core_group, not {config.solver_id}.")

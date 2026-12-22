@@ -1,6 +1,7 @@
 """This module declares the presentation of `Ridders`: names, summaries and citations."""
 
 from sunnbear._core.solvers.presentation import (
+    CoreSolverGroup,
     PublicationRole,
     SolverCitation,
     SolverConfigPresentation,
@@ -28,6 +29,7 @@ class RiddersPresentation(SolverPresentation, solver=Ridders):
             solver_kwargs={"variant": RiddersVariant.STANDARD_STOPPING_CRITERION},
             readable_name="Ridders",
             core_short_name="Ridders",
+            core_group=CoreSolverGroup.OTHER,
             summary=(
                 r"Ridders' method (Ridders, 1979), which ends once the interval is at most $2 \cdot "
                 r"x_{\text{tol}}$ wide, the stopping criterion of sunnbear's bracketing solvers."

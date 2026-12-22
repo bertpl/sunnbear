@@ -63,8 +63,8 @@ class SolverPresentation:
                   publication that introduces the solver's method;
                 - the config presentations do not present each registered config of the solver exactly once, or
                   present a config that is not registered;
-                - a config presentation sets ``core_short_name`` where its config is not a core config, or leaves it
-                  out or empty where it is;
+                - a config presentation sets ``core_short_name`` or ``core_group`` where its config is not a core
+                  config, or leaves 1 of them out where it is, or leaves ``core_short_name`` empty;
                 - the solver already has a presentation, or another solver's core config has the same
                   ``core_short_name``.
         """
@@ -140,7 +140,7 @@ class SolverPresentation:
     def _validate_config_presentations(cls) -> None:
         """Raise ValueError unless the config presentations present each registered config once, and no other config.
 
-        Each config presentation also checks its ``core_short_name`` against its config.
+        Each config presentation also checks its ``core_short_name`` and ``core_group`` against its config.
         """
         configs = [config for config in SolverConfigRegistry.configs() if config.solver_cls is cls.solver_cls]
         for config in configs:
@@ -151,7 +151,7 @@ class SolverPresentation:
                 raise ValueError(
                     f"{cls.__name__} presents {config.solver_id} {len(matching_presentations)} times, not once."
                 )
-            matching_presentations[0].validate_core_short_name(config)
+            matching_presentations[0].validate_core_declarations(config)
         unregistered_config_names = [
             presentation.readable_name
             for presentation in cls.config_presentations
