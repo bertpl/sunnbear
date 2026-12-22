@@ -48,7 +48,10 @@ class Formula(FormulaTaxonomyNode, ABC):
         name: Display name, e.g. "Odd power".
         stable_id: An internal random string that identifies the formula's function, or None. The formula keeps it
             when its number or name changes, or when it moves to another publication; only a different function gets
-            a new one. Every shipped formula has one, a user's formula needs none, and it is never shown to a reader.
+            a new one. Every shipped formula has a stable id; a user's formula needs none.
+
+            No 2 registered formulas can have the same stable id, and a subclass of a formula doesn't inherit it. The
+            id is for linking data to the formula, not for display.
         param_names: The names of the formula's parameters, in tuple-position order, such as ``("alpha", "b")``. Every
             recipe and every hook signature is validated against them, and they label ids and reports. Empty for a
             formula without parameters.

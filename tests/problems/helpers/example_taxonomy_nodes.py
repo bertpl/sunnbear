@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import Formula, FormulaCategory, ParamRecipe
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
 
 
-def define_formula_cls(formula_number: tuple[int, ...], formula_stable_id: str | None = None) -> type[Formula]:
+def define_formula_cls(formula_number: tuple[int, ...], *, formula_stable_id: str | None = None) -> type[Formula]:
     """Define and return a formula without parameters, with `formula_number` and `formula_stable_id`."""
 
     class ExampleFormula(Formula):

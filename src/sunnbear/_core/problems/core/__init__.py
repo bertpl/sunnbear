@@ -42,7 +42,7 @@ Ownership summary:
   `FormulaRegistry.publication_of` finds for each formula.
 - the framework owns everything mechanical: numba compilation — once per
   formula, not per candidate (`Formula.jit`, `Formula._compiled_formula`),
-  identity (`ProblemId` — the formula number and its named parameter tuple, stable, rendered in
+  identity (`ProblemId` — the formula number and its named parameter tuple, rendered in
   one canonical spelling, and human-readable), candidate assembly and enumeration,
   and lookup (`FormulaRegistry`).
 - `CandidateTestProblem` and `TestProblem` (in `test_problem`) are a candidate before and after its c-range is
