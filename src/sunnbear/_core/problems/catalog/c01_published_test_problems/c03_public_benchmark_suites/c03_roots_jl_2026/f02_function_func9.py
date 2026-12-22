@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class RootsJl2026FunctionFunc9(Formula):
     """This formula comes from Roots.jl (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - func9: ``tanh(x) - tan(x)``; the formula's interval is `[5, 12]` (`find_zeros`)
     - f7: ``tanh(x) - tan(x)``; the formula's interval is ``[4.0, 8.0]``

@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Section22Example1(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's function is ``x = x^2 - 2``; the formula's interval is `[-3, 3]` (Fig. 2.2).
+    The source's equation is ``x = x^2 - 2``; the formula's interval is `[-3, 3]` (Fig. 2.2).
 
     Fixed points -1 and 2, from `(p + 1)*(p - 2) = 0`.
     """

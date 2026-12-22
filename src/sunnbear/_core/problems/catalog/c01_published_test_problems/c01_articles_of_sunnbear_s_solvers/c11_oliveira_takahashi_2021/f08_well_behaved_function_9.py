@@ -9,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021WellBehavedFunction9(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The source's function is ``1/10^3 + sum(sin(pi*i^3*x/2)/(pi*i^3), i = 1..10)``; the formula's interval is ``[-1,
-    1]``.
+    The source's function, with the missing parentheses of its divisor added, is ``1/10^3 +
+    sum(sin(pi*i^3*x/2)/(pi*i^3), i = 1..10)``; the formula's interval is ``[-1, 1]``.
 
     The article prints the divisor as `/pi i^3`, without parentheses; the formula divides by `pi*i^3`, as the authors'
     MATLAB code and sunnbear's test transcription in `tests/solvers/paper_problems/oliveira_takahashi.py` do.

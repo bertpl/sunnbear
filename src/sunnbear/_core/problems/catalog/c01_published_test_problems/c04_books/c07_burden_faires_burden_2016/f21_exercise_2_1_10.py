@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise2110(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's function is ``x^2 - 1 = exp(1 - x^2)``; the formula's interval is ``[-2, 0]``.
+    The source's equation is ``x^2 - 1 = exp(1 - x^2)``; the formula's interval is ``[-2, 0]``.
 
     Bisection to `1E-3`, after a sketch of both sides.
     """

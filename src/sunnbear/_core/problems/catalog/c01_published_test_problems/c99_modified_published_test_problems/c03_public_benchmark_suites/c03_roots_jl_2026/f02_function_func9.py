@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedRootsJl2026FunctionFunc9(Formula):
     """This formula is the modified version of formula f1.3.3.2, from Roots.jl (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - func9: ``tanh(x) - tan(x)``; the published interval is `[5, 12]` (`find_zeros`)
     - f7: ``tanh(x) - tan(x)``; the published interval is ``[4.0, 8.0]``

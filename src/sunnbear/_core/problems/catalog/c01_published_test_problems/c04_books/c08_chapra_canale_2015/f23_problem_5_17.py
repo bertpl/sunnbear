@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem517(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``V = pi*h^2*(3*R - h)/3``, with the parameters `R = 3` m, `V = 30` m^3 (5.17, 6.19); the
+    The source's equation is ``V = pi*h^2*(3*R - h)/3``, with the parameters `R = 3` m, `V = 30` m^3 (5.17, 6.19); the
     formula's interval is `[0, 3]` (5.17).
 
     Unknown `h`, the depth of water in a spherical tank of radius `R`: 3 false-position iterations on `[0, R]` (5.17); 3

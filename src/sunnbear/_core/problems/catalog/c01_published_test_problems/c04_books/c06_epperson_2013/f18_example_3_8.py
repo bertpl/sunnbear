@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Epperson2013Example38(Formula):
     """This formula comes from Epperson (2013).
 
-    The source's function is ``x = (1/2)*exp(-x)``; the formula's intervals are `[0, 1/2]` (Ex. 3.9); `[0, 1]` (Fig.
+    The source's equation is ``x = (1/2)*exp(-x)``; the formula's intervals are `[0, 1/2]` (Ex. 3.9); `[0, 1]` (Fig.
     3.9, 3.10).
 
     Fixed point 0.35173371124920. Fixed-point iteration from `x0 = 0, 5, -5` (Table 3.6); both Aitken algorithms from

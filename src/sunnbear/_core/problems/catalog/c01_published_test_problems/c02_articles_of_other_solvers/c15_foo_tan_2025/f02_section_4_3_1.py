@@ -9,8 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class FooTan2025Section431(Formula):
     """This formula comes from Foo, Tan (2025).
 
-    The source's function is ``x*log(q - 1)/log(q) - if(x = 0; 0; x*log(x))/log(q) - if(x = 1; 0; (1 - x)*log(1 -
-    x))/log(q) - y``, with the parameters `q = 2^127 - 1`; `y = 0.1, 0.2, ..., 0.9`; the formula's interval is ``[0, (q
+    The source's function, with its values at `x = 0` and `x = 1` written as conditionals, is ``x*log(q - 1)/log(q) -
+    if(x = 0; 0; x*log(x))/log(q) - if(x = 1; 0; (1 - x)*log(1 - x))/log(q) - y``, with the parameters `q = 2^127 - 1`;
+    `y = 0.1, 0.2, ..., 0.9`; the formula's interval is ``[0, (q
     - 1)/q]``.
 
     The article writes `Hq(x) = x*logq(q - 1) - x*logq(x) - (1 - x)*logq(1 - x)` with base-q logarithms. Definition 1

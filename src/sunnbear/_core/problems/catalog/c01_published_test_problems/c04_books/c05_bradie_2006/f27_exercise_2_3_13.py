@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2313(Formula):
     """This formula comes from Bradie (2006).
 
-    The source's function is ``x = (1/3)*(2 - exp(x) + x^2)``; the formula's interval is ``[0, 1]``.
+    The source's equation is ``x = (1/3)*(2 - exp(x) + x^2)``; the formula's interval is ``[0, 1]``.
 
     As 2.3-11.
     """

@@ -9,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class LiEtAl2026Example1(Formula):
     """This formula comes from Li et al. (2026).
 
-    The source's function is ``cos(0.5*pi*x) - x``; the formula's intervals are `x` in R; starting values `x(0) = -1,
-    2`; `[-2, 1]` (Figure 1(a)); `[0, 4]` (Figure 1(b)).
+    The source's function is ``cos(0.5*pi*x) - x``; the formula's intervals are `[-2, 1]` (Figure 1(a)) and `[0, 4]`
+    (Figure 1(b)). The source takes `x` in R, with the starting values `x(0) = -1, 2`.
 
     Stated root `0.594612`. Table 1, Fig. 1.
     """

@@ -8,7 +8,7 @@ from sunnbear._core.utils.math_functions import bessel_j0, bessel_y0
 class Moler2004Exercise410C(Formula):
     """This formula comes from Moler (2004).
 
-    The source's function is ``J0(x) = Y0(x)``; the formula's interval is ``[0, 10*pi]``.
+    The source's equation is ``J0(x) = Y0(x)``; the formula's interval is ``[0, 10*pi]``.
 
     All solutions between 0 and `10*pi`.
     """

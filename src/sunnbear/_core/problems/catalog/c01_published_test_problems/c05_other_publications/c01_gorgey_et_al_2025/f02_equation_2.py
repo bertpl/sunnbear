@@ -12,7 +12,7 @@ class GorgeyEtAl2025Equation2(Formula):
     The source's function is ``log(x)``; the formula's interval is ``[0, 2]``.
 
     Root `1`. The text below Table 3 gives the interval `[2, 3.5]`, which holds no root of `log(x)`: the article repeats
-    the interval of Equation 1 there, so the formula leaves `[2, 3.5]` out.
+    the interval of Equation 1 there, so the formula does not use `[2, 3.5]` as an interval.
     """
 
     number = (1, 5, 1, 2)

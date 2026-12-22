@@ -15,9 +15,7 @@ class Burkardt2016ProblemP16(Formula):
     The `rang` interval is `[-175.0, 185.0]`. Here `e` is the orbit's eccentricity, not Euler's number, and x and m are
     in degrees. The source's starting points, in order, are `0.0`, `m + 180.0` and `m`. The comment's table of sample
     results lists x for `e = 0.8`, `m = 5` (`22.656579`) and for 13 other pairs of e and m. The function `p16_root`
-    returns 22.65657866956775, but `p16_root_num` returns 0, so the drivers print "Exact root not known". The code
-    writes the title as `'Kepler''s Eccentric Anomaly Equation, in degrees'`; Python reads the doubled quote as 2
-    adjacent string literals, so `p16_title` returns the title without the apostrophe.
+    returns 22.65657866956775, but `p16_root_num` returns 0, so the drivers print "Exact root not known".
     """
 
     number = (1, 3, 2, 16)

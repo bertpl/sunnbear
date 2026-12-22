@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem511(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``x^3.5 = 80``; the formula's interval is `[2.0, 5.0]` (5.11).
+    The source's equation is ``x^3.5 = 80``; the formula's interval is `[2.0, 5.0]` (5.11).
 
     Analytically and by false position to `es = 2.5%` (5.11); modified secant from `x0 = 3.5` with `delta = 0.01` to `es
     = 0.1%` (6.8); Excel, MATLAB or Mathcad (7.10).

@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem55(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``sin(x) = x^2``; the formula's interval is ``[0.5, 1]``.
+    The source's equation is ``sin(x) = x^2``; the formula's interval is ``[0.5, 1]``.
 
     The first nontrivial root, graphically and by bisection to `es = 2%`.
     """

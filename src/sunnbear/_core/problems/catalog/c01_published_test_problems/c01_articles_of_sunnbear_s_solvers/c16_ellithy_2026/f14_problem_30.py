@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Ellithy2026Problem30(Formula):
     """This formula comes from Ellithy (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - 30: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[0, 1.5]``
     - 31: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the formula's interval is ``[19, 21]``

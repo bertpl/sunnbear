@@ -9,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class FooTan2025Section42(Formula):
     """This formula comes from Foo, Tan (2025).
 
-    The source's function is ``if(x = 0; 0; -x*log2(x)) - (1 - x)*log2(1 - x) - y``, with the parameters ``y = 0.1, 0.2,
-    ..., 0.9``; the formula's interval is ``[0, 0.5]``.
+    The source's function, with its value at `x = 0` written as a conditional, is ``if(x = 0; 0; -x*log2(x)) - (1 -
+    x)*log2(1 - x) - y``, with the parameters ``y = 0.1, 0.2, ..., 0.9``; the formula's interval is ``[0, 0.5]``.
 
     Definition 1 defines the entropy function on `[0, 1]`, so that `H2(0) = 0`, the limit of `-x*log2(x)` at `x = 0`.
     The formula writes that value of the term at `x = 0` as a conditional, and keeps the rest of eq. (6) as printed. Eq.

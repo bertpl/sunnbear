@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem815(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``c = 10 - 20*(exp(-0.2*x) - exp(-0.75*x))``, with the parameters `c = 5` mg/L (a); the
+    The source's equation is ``c = 10 - 20*(exp(-0.2*x) - exp(-0.75*x))``, with the parameters `c = 5` mg/L (a); the
     formula's interval is `[0, 2]` (a).
 
     Unknown `x`, the distance (km) downstream: (a) where `c` first falls to 5, to 1% error, which the book's hint places

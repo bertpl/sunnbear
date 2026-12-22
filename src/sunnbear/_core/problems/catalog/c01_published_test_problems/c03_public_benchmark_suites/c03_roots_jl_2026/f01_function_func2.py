@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class RootsJl2026FunctionFunc2(Formula):
     """This formula comes from Roots.jl (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - func2: ``exp(x) - x^4``; the formula's interval is `[-5.0, 20.0]` (`find_zeros`)
     - f3: ``exp(x) - x^4``; the formula's interval is ``[5.0, 20.0]``

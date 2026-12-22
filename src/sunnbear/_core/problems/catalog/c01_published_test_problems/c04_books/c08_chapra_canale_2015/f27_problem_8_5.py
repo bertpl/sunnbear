@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem85(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``K = (cc0 + x)/((ca0 - 2*x)^2*(cb0 - x))``, with the parameters `K = 0.015`, `ca0 = 42`,
+    The source's equation is ``K = (cc0 + x)/((ca0 - 2*x)^2*(cb0 - x))``, with the parameters `K = 0.015`, `ca0 = 42`,
     `cb0 = 30`, `cc0 = 4`; the formula's interval is ``[0, 20]``.
 
     Unknown `x`, the moles of C produced by the reversible reaction `2A + B = C`; `ca0`, `cb0` and `cc0` are the initial

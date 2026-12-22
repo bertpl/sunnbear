@@ -17,8 +17,8 @@ class Bradie2006Section21Page67(Formula):
     the goal is met even at ``r = 0``, and both roots are negative, about -0.0041 and -0.0405.
 
     The parameters ``P``, ``d`` and ``A`` are the initial investment, the monthly deposit and the goal, and each set of
-    them pairs with the only interval. At ``x = 0``, where the source's function divides 0 by 0, the formula takes
-    its limit, ``P + 36*d - A``.
+    them pairs with the formula's only interval. At ``x = 0``, where the source's function divides 0 by 0, the formula
+    takes its limit, ``P + 36*d - A``.
     """
 
     number = (1, 4, 5, 7)

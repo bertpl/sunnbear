@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Figure86(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``f = 0.25/(log10(eps/(3.7*D) + 2.51/(Re*sqrt(f))))^2``, with the parameters `Re =
+    The source's equation is ``f = 0.25/(log10(eps/(3.7*D) + 2.51/(Re*sqrt(f))))^2``, with the parameters `Re =
     rho*V*D/mu`; `rho = 1.23` kg/m^3, `mu = 1.79E-5` N s/m^2, `D = 0.005` m, `V = 40` m/s, `eps = 1.5E-6` m (the book's
     0.0015 mm), so `Re = 13743` (§8.4); the formula's interval is ``[0.008, 0.08]``.
 

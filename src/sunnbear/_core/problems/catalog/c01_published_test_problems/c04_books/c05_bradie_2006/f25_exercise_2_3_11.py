@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2311(Formula):
     """This formula comes from Bradie (2006).
 
-    The source's function is ``x = exp(-x^2)``; the formula's interval is ``[0, 1]``.
+    The source's equation is ``x = exp(-x^2)``; the formula's interval is ``[0, 1]``.
 
     Unique fixed point on the interval; iteration from `p0 = 0` to `5E-7`, compared with the theoretical bound on the
     number of iterations.

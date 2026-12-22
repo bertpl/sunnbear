@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise218(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's function is ``x = tan(x)``; the formula's interval is `[4, 5]` (2.2-16).
+    The source's equation is ``x = tan(x)``; the formula's interval is `[4, 5]` (2.2-16).
 
     The first positive solution by bisection to `1E-5` (2.1-8); the solution in `[4, 5]` by fixed-point iteration to
     `1E-4` (2.2-16).

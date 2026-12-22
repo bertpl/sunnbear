@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem613(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``exp(0.5*x) = 5 - 5*x``; the formula's interval is ``[0, 2]``.
+    The source's equation is ``exp(0.5*x) = 5 - 5*x``; the formula's interval is ``[0, 2]``.
 
     The root, by a method of the reader's choice to `es = 2%`: the interval for a bracketing method, `x(i) = 0.7` for
     Newton or modified secant, `x(i-1) = 0`, `x(i) = 2` for secant. The book states that from positive initial guesses

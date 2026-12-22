@@ -15,7 +15,7 @@ class ModifiedGorgeyEtAl2025Equation2(Formula):
     The source's function is ``log(x)``; the published interval is ``[0, 2]``.
 
     Root `1`. The text below Table 3 gives the interval `[2, 3.5]`, which holds no root of `log(x)`: the article repeats
-    the interval of Equation 1 there, so the formula leaves `[2, 3.5]` out.
+    the interval of Equation 1 there, so the formula does not use `[2, 3.5]` as an interval.
 
     The formula's interval starts at ``0.02``, right of 0 by 1% of the published interval's width, rounded half up to 1
     significant digit; ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the new interval.

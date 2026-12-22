@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise394(Formula):
     """This formula comes from Epperson (2013).
 
-    The source's function is ``x = 1 + exp(-x)``; the formula's interval is ``[1, 2]``.
+    The source's equation is ``x = 1 + exp(-x)``; the formula's interval is ``[1, 2]``.
 
     Fixed-point iteration from any `x0` in `[1, 2]` to `1E-5` (3.9-4); from `x0 = 0`, with both Aitken algorithms
     (3.11-1).

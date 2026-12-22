@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise219(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's function is ``exp(x) - 2 = cos(exp(x) - 2)``; the formula's interval is ``[0.5, 1.5]``.
+    The source's equation is ``exp(x) - 2 = cos(exp(x) - 2)``; the formula's interval is ``[0.5, 1.5]``.
 
     Bisection to `1E-5`, after a sketch of both sides.
     """

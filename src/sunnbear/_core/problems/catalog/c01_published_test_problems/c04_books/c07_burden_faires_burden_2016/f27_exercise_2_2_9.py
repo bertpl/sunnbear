@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise229(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's function is ``x = pi + 0.5*sin(x/2)``; the formula's interval is ``[0, 2*pi]``.
+    The source's equation is ``x = pi + 0.5*sin(x/2)``; the formula's interval is ``[0, 2*pi]``.
 
     Unique fixed point on the interval by Theorem 2.3. Fixed-point iteration to `1E-2`, and Corollary 2.5's bound on the
     number of iterations compared with the number needed.

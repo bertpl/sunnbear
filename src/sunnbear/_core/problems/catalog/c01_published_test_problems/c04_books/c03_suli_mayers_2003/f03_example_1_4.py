@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class SuliMayers2003Example14(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The source's function is ``x = g(x)``, with ``g(x) = 2^(-(1 + log2(1/x)^(1/alpha))^alpha)`` for ``0 < x <= 1`` and
+    The source's equation is ``x = g(x)``, with ``g(x) = 2^(-(1 + log2(1/x)^(1/alpha))^alpha)`` for ``0 < x <= 1`` and
     ``g(0) = 0``, with the parameters ``alpha > 0``; ``alpha = 1/2, 1, 2`` (Fig. 1.3); the formula's interval is ``[0,
     1]``.
 

@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise225(Formula):
     """This formula comes from Bradie (2006).
 
-    The source's function is ``x^7 = 3``; the formula's interval is ``(1, 2)``.
+    The source's equation is ``x^7 = 3``; the formula's interval is ``(1, 2)``.
 
     Root `3^(1/7)`. False position, Newton and secant.
     """

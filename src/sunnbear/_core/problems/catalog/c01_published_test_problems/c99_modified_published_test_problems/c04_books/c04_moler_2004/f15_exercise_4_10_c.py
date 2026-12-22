@@ -11,7 +11,7 @@ from sunnbear._core.utils.math_functions import bessel_j0, bessel_y0
 class ModifiedMoler2004Exercise410C(Formula):
     """This formula is the modified version of formula f1.4.4.15, from Moler (2004).
 
-    The source's function is ``J0(x) = Y0(x)``; the published interval is ``[0, 10*pi]``.
+    The source's equation is ``J0(x) = Y0(x)``; the published interval is ``[0, 10*pi]``.
 
     All solutions between 0 and `10*pi`.
 
