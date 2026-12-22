@@ -14,7 +14,6 @@ accessor reads and writes the `PipelineStateStorage` of the run, and is the cont
 from collections.abc import Collection, Mapping, Sequence
 from typing import ClassVar
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuite, BenchmarkSuiteDetailedResults
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.selection import (
@@ -189,8 +188,7 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
     def candidate_pool(self) -> CandidatePool:
         """Return the pool of the candidates that no stage has dropped.
 
-        The pool holds their scaled features and their EDIs from characterization; every solve of characterization uses
-        `DEFAULT_N_BISECTION_FEVALS`.
+        The pool holds their scaled features and their EDIs from characterization.
 
         Raises:
             ValueError: If characterization stored no results, or stored no scales because it kept fewer than 2
@@ -199,16 +197,8 @@ class SuiteSelectionStateAccessor(PipelineStateAccessor):
         results = self._storage.characterization_results
         if results is None:
             raise ValueError("The candidate pool needs the results of characterization, which stored none.")
-        scaled_feature_matrix = results.build_scaled_feature_matrix(self.remaining_problem_ids)
-        if scaled_feature_matrix is None:
-            raise ValueError(
-                "The candidate pool needs the scales of characterization, which stored none because it kept fewer than "
-                "2 candidates."
-            )
         else:
-            return CandidatePool.from_feature_matrix(
-                scaled_feature_matrix, edis=results.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS
-            )
+            return results.build_candidate_pool(self.remaining_problem_ids)
 
     def set_difficulty_tiers(self, difficulty_tiers: Mapping[ProblemId, DifficultyTier]) -> None:
         """Store the tier of each candidate that no stage has dropped.

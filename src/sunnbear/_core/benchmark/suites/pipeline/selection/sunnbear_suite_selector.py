@@ -3,8 +3,8 @@
 Both series spread each suite over the range of difficulties with the suite's EDI bins, which `SuiteEdiBinInfo`
 describes: a suite of size N holds 1 test problem in each of its N bins, where its pool allows.
 
-Each of the 2 selectors defines the objective of its own series, on the distance between 2 test problems that
-`SunnbearSuiteSelector` names for both; the candidates' EDIs enter a selection only through the bins.
+Each of the 2 selectors defines the objective of its own series. Both objectives use the distance of
+`SunnbearSuiteSelector.distance_cls`; the candidates' EDIs enter a selection only through the bins.
 """
 
 from collections.abc import Callable, Mapping
@@ -32,9 +32,11 @@ class SunnbearSuiteSelector(SuiteSelector):
 
     Class attributes:
         distance_cls: The class that computes the distance between 2 test problems in the objective of both series. The
-            selectors and `compute_distances` take the distance from here, so that they always use the same one. The
-            exception is `contrastive_own_diversity_distance` of the b-series, a numba function that calls the
-            distance's own numba function by name, so a change here needs a change there.
+            selectors and `compute_distances` take the distance from this attribute.
+
+            A change of `distance_cls` needs the same change in the 2 places that name the distance themselves:
+            `contrastive_own_diversity_distance` of the b-series, a numba function that calls
+            `formula_scaled_l1_distance` by name, and `SuiteSeparationInfo`, which computes the suites' diversities.
     """
 
     distance_cls: ClassVar[type[FormulaScaledL1Distance]] = FormulaScaledL1Distance
@@ -65,7 +67,7 @@ class SunnbearSuiteSelector(SuiteSelector):
     # --------------------------------------------------------------------------
     @classmethod
     def compute_distances(cls, candidate_pool: CandidatePool, other_candidate_pool: CandidatePool) -> np.ndarray:
-        """Return the distance, in the objective of both series, from each candidate of 1 pool to each of the other.
+        """Return the distances between the candidates of 2 pools, as the objectives of both series use them.
 
         Row `i` and column `j` hold the distance between candidate `i` of `candidate_pool` and candidate `j` of
         `other_candidate_pool`.

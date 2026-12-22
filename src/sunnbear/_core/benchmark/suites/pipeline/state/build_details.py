@@ -11,7 +11,7 @@ Each consumer builds what it needs from the read methods, which return:
 
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
-- the distance between 2 test problems that the selection of the a-series and the b-series uses;
+- the distance between 2 test problems in the objective of the a-series and the b-series;
 - tables that:
 
   - count the drops and the incorrect solves;
@@ -33,10 +33,8 @@ from typing import Self
 
 import polars as pl
 
-from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
 from sunnbear._core.benchmark.suites.pipeline.selection import (
-    CandidatePool,
     DifficultyTier,
     EdiBinMapping,
     SuiteSelectionDetails,
@@ -160,34 +158,27 @@ class BenchmarkSuitesBuildDetails:
     #  Distance between 2 test problems
     # --------------------------------------------------------------------------
     def compute_suite_selection_distance(self, problem_id: ProblemId, other_problem_id: ProblemId) -> float:
-        """Return the distance between 2 test problems that the selection of the a-series and the b-series uses.
+        """Return the distance between 2 test problems in the objective of the a-series and the b-series.
 
-        Both series select test problems that lie far apart under this distance; the pub-series uses another one. The
-        distance follows from the features of the 2 test problems, scaled as in this build, and from their formulas, so
-        another build can give another distance.
+        Both series select test problems that lie far apart under this distance; the pub-series does not use it.
+
+        The distance depends on the formulas of the 2 test problems and on their features. Each build computes its own
+        scales for the features, so 2 builds can give different distances for the same 2 test problems.
 
         Raises:
-            KeyError: If characterization did not keep 1 of the 2 test problems, as for a candidate that validation
-                rejected.
+            KeyError: If characterization did not keep both test problems, for example because validation rejected 1 of
+                them.
             ValueError: If characterization did not finish, or kept fewer than 2 candidates, so that the build has no
-                scales.
+                scales for the features.
         """
         results = self._storage.characterization_results
         if PipelineStageId.CHARACTERIZATION not in self.finished_stage_ids or results is None:
             raise ValueError("The distance needs the results of characterization, which did not finish.")
-        candidate_pools = []
-        for pool_problem_id in (problem_id, other_problem_id):
-            scaled_feature_matrix = results.build_scaled_feature_matrix([pool_problem_id])
-            if scaled_feature_matrix is None:
-                raise ValueError(
-                    "The distance needs the scales of characterization, which kept fewer than 2 candidates."
-                )
-            candidate_pools.append(
-                CandidatePool.from_feature_matrix(
-                    scaled_feature_matrix, edis=results.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS
-                )
+        else:
+            distances = SunnbearSuiteSelector.compute_distances(
+                results.build_candidate_pool([problem_id]), results.build_candidate_pool([other_problem_id])
             )
-        return float(SunnbearSuiteSelector.compute_distances(*candidate_pools)[0, 0])
+            return float(distances[0, 0])
 
     # --------------------------------------------------------------------------
     #  Tables

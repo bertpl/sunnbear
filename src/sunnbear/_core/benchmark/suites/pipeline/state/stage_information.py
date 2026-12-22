@@ -12,12 +12,14 @@ from typing import Any, NamedTuple, Self
 
 import polars as pl
 
+from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS
 from sunnbear._core.benchmark.suites.pipeline.diversity_features import (
     CharacterizationSettings,
     DiversityFeatureFactory,
     FeatureMatrix,
     FeatureSubBlockScales,
 )
+from sunnbear._core.benchmark.suites.pipeline.selection import CandidatePool
 from sunnbear._core.problems.core import ProblemId
 
 # In a characterization's table of raw features, each config's column of incorrect solves is named with this prefix and
@@ -93,6 +95,27 @@ class CharacterizationResults:
         else:
             return DiversityFeatureFactory().build_scaled_matrix(
                 self.raw_feature_matrix.subset(problem_ids), self.sub_block_scales
+            )
+
+    def build_candidate_pool(self, problem_ids: Sequence[ProblemId]) -> CandidatePool:
+        """Return the pool of the candidates `problem_ids`, with their scaled features and their EDIs.
+
+        A candidate has the same scaled features in every pool, because the scales come from all of characterization's
+        candidates, not from the pool's. Every solve of characterization uses `DEFAULT_N_BISECTION_FEVALS`.
+
+        Raises:
+            KeyError: If characterization did not keep 1 or more of `problem_ids`.
+            ValueError: If `sub_block_scales` is ``None``, because characterization kept fewer than 2 candidates.
+        """
+        scaled_feature_matrix = self.build_scaled_feature_matrix(problem_ids)
+        if scaled_feature_matrix is None:
+            raise ValueError(
+                "The candidate pool needs the scales of characterization, which stored none because it kept fewer than "
+                "2 candidates."
+            )
+        else:
+            return CandidatePool.from_feature_matrix(
+                scaled_feature_matrix, edis=self.edis, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS
             )
 
     def to_raw_features_columns(self) -> dict[str, list[Any]]:
