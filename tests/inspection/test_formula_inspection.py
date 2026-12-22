@@ -84,6 +84,17 @@ def test_inspection_gives_the_publication_and_the_location_in_it():
     assert inspection.location_in_publication is not None
 
 
+@pytest.mark.parametrize("stable_id", ["k7f3q2ma", None])
+def test_inspection_gives_the_stable_id(line_cls, monkeypatch, stable_id):
+    """The inspection gives the stable id that the formula declares, and None for a formula without one."""
+    # --- arrange ----------------------
+    define_presentation(line_cls)
+    monkeypatch.setattr(line_cls, "stable_id", stable_id)
+
+    # --- act / assert -----------------
+    assert FormulaInspection(line_cls()).stable_id == stable_id
+
+
 # ==================================================================================================
 #  LaTeX and texts
 # ==================================================================================================

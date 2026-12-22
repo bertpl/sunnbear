@@ -5,6 +5,7 @@ A caller builds an inspection from a formula, a test problem or a shared functio
 
 - `FormulaInspection` gives, of a formula:
   - its category and its publication;
+  - its stable id, an internal id for linking data to the formula, not for display;
   - its parameters, its math in LaTeX and its texts for a reader;
   - how it applies c;
   - its recipes;

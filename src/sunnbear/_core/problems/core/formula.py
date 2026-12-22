@@ -46,6 +46,9 @@ class Formula(FormulaTaxonomyNode, ABC):
             ``number[:-1]``, and every formula belongs to a category, so the number has at least
             2 elements.
         name: Display name, e.g. "Odd power".
+        stable_id: An internal random string that identifies the formula's function, or None. The formula keeps it
+            when its number or name changes, or when it moves to another publication; only a different function gets
+            a new one. Every shipped formula has one, a user's formula needs none, and it is never shown to a reader.
         param_names: The names of the formula's parameters, in tuple-position order, such as ``("alpha", "b")``. Every
             recipe and every hook signature is validated against them, and they label ids and reports. Empty for a
             formula without parameters.
@@ -56,6 +59,7 @@ class Formula(FormulaTaxonomyNode, ABC):
             declare at least 1.
     """
 
+    stable_id: ClassVar[str | None] = None
     param_names: ClassVar[tuple[str, ...]] = ()
     jit: ClassVar[bool] = True
     test_cases: ClassVar[tuple[FormulaTestCase, ...]] = ()
@@ -74,6 +78,9 @@ class Formula(FormulaTaxonomyNode, ABC):
             ValueError: If a name in `param_names` is not a Python identifier, as the signatures of the hooks need.
         """
         super().__init_subclass__(**kwargs)
+        # a subclass of another formula is a formula of its own, so it doesn't inherit that formula's stable id
+        if "stable_id" not in cls.__dict__:
+            cls.stable_id = None
         if not isinstance(cls.param_names, tuple):
             raise TypeError(f"{cls.__name__} declares param_names as {cls.param_names!r}; it must be a tuple of names.")
         for name in cls.param_names:
