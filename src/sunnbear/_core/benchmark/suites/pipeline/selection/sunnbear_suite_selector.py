@@ -3,17 +3,19 @@
 Both series spread each suite over the range of difficulties with the suite's EDI bins, which `SuiteEdiBinInfo`
 describes: a suite of size N holds 1 test problem in each of its N bins, where its pool allows.
 
-Each of the 2 selectors defines the objective of its own series; the candidates' EDIs enter a selection only through
-the bins.
+Each of the 2 selectors defines the objective of its own series, on the distance between 2 test problems that
+`SunnbearSuiteSelector` names for both; the candidates' EDIs enter a selection only through the bins.
 """
 
 from collections.abc import Callable, Mapping
+from typing import ClassVar
 
 import numpy as np
 from max_div import Constraint
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
+from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
@@ -27,7 +29,15 @@ class SunnbearSuiteSelector(SuiteSelector):
     """A `SunnbearSuiteSelector` selects the suites of the a-series or the b-series, 1 test problem per EDI bin.
 
     Each suite is selected under the constraints of its `SuiteEdiBinInfo`, which `_build_bin_constraints` lists.
+
+    Class attributes:
+        distance_cls: The class that computes the distance between 2 test problems in the objective of both series. The
+            selectors and `compute_distances` take the distance from here, so that they always use the same one. The
+            exception is `contrastive_own_diversity_distance` of the b-series, a numba function that calls the
+            distance's own numba function by name, so a change here needs a change there.
     """
+
+    distance_cls: ClassVar[type[FormulaScaledL1Distance]] = FormulaScaledL1Distance
 
     def __init__(
         self,
@@ -49,6 +59,18 @@ class SunnbearSuiteSelector(SuiteSelector):
             on_search_finish=on_search_finish,
         )
         self.edi_bin_mapping = edi_bin_mapping
+
+    # --------------------------------------------------------------------------
+    #  Main API
+    # --------------------------------------------------------------------------
+    @classmethod
+    def compute_distances(cls, candidate_pool: CandidatePool, other_candidate_pool: CandidatePool) -> np.ndarray:
+        """Return the distance, in the objective of both series, from each candidate of 1 pool to each of the other.
+
+        Row `i` and column `j` hold the distance between candidate `i` of `candidate_pool` and candidate `j` of
+        `other_candidate_pool`.
+        """
+        return cls.distance_cls.compute_formula_scaled_l1_distances(candidate_pool, other_candidate_pool)
 
     # --------------------------------------------------------------------------
     #  Helpers

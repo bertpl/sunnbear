@@ -16,6 +16,8 @@
 - `DiversityFeatureFactory` computes the features and names them;
 - `SOLVERS_GPQ_LEVELS` lists the quantile levels of the geometric pseudo-quantile (gpq) features;
 - `SNUFFLED_PROPERTIES` lists the root and function properties of the snuffled package that the features use;
+- `BenchmarkSuitesBuildDetails.compute_suite_selection_distance` gives the distance between 2 test problems that the
+  selection of the a-series and the b-series uses;
 - each candidate's EDI puts it in a `DifficultyTier`; for each benchmark suite, suite selection records a
   `SuiteSelectionDetails`;
 - a benchmark suite of the a-series or the b-series holds 1 test problem per EDI bin: the build's `EdiBinMapping` gives
