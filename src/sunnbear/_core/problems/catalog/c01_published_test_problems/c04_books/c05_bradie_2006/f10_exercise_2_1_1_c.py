@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Exercise211C(Formula):
     """This formula comes from Bradie (2006).
 
-    The source prints 1 function more than once, on different intervals:
+    The source prints 1 function and its fixed-point equation, each on its own interval:
 
     - 2.1-1(c); 2.2-1(c); 2.4-1(c); 2.5-1(c): ``exp(-x) - x``; the formula's interval is ``(0, 1)``
     - Fig. 2.7; Ex. 2.6, 2.7, 2.14, 2.15: ``x = exp(-x)``; the formula's interval is `[-2, 5]` (Fig. 2.7)

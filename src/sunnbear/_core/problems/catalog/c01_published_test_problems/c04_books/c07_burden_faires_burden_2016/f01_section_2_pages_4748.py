@@ -9,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Section2Pages4748(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The source's equation is ``1564000 = 1000000*exp(lambda) + (435000/lambda)*(exp(lambda) - 1)``; the formula's
+    The source's equation is ``1564000 = 1000000*exp(lambda) + (435000/lambda)*(exp(lambda) - 1)``; the source's
     interval is `(0, 1]` (figure, p. 47).
 
     Unknown ``lambda``, the birthrate of a population. From the model ``N(t) = N0*exp(lambda*t) +

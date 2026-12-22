@@ -12,10 +12,12 @@ class Ellithy2026Problem43(Formula):
     The source's function is ``-2 * log10(0.000027027 + (2.51 / (10000000 * sqrt(x)))) - 1/sqrt(x)``; the formula's
     interval is ``[0.008, 0.03]``.
 
-    Written `log(..., 10)` in the file, a base-10 log. The file's note: "Colebrook-White: Friction factor for Re=1e7,
-    e/D=0.0001". The article (p. 104) prints the constant as `2.7*10^-5`; the formula keeps the file's `0.000027027`,
-    which is `0.0001/3.7` rounded to 5 significant digits, because only that constant reproduces the bisection count of
-    49 that Table 12 gives for this problem: the printed constant gives 46.
+    Written `log(..., 10)` in the author's file, a base-10 log. That file's note: "Colebrook-White: Friction factor for
+    Re=1e7, e/D=0.0001".
+
+    The article (p. 104) prints the constant as `2.7*10^-5`; the formula keeps the constant of the author's file,
+    `0.000027027`, which is `0.0001/3.7` rounded to 5 significant digits, because only that constant reproduces the
+    bisection count of 49 that Table 12 gives for this problem: the printed constant gives 46.
     """
 
     number = (1, 1, 16, 24)

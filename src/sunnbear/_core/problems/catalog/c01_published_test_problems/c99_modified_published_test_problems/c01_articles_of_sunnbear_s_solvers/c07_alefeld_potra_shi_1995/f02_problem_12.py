@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedAlefeldPotraShi1995Problem12(Formula):
     """This formula is the modified version of formula f1.1.7.2, from Alefeld, Potra, Shi (1995).
 
-    The source's function is ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``; the published interval is
-    ``[1, 100]``.
+    The source's function is ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``, ``n`` from 2 to 6 in
+    steps of 1 and from 7 to 33 in steps of 2; the published interval is ``[1, 100]``.
 
     Driver problem 25.
 

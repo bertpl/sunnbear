@@ -12,8 +12,8 @@ class ModifiedEllithy2026Problem30(Formula):
 
     The source prints 1 function more than once, on different intervals:
 
-    - 30: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[0, 1.5]``
-    - 31: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[19, 21]``
+    - Problem 30: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[0, 1.5]``
+    - Problem 31: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[19, 21]``
 
     The function is Wilkinson's polynomial, which the author's file writes out as the product of all 20 factors ``(x -
     1)`` to ``(x - 20)``.

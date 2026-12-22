@@ -9,11 +9,11 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ridders1979Function3(Formula):
     """This formula comes from Ridders (1979).
 
-    The source's function is ``sin(pi*x/180)``; the formula's interval is ``[10, 280]``.
+    The source's function, with `x` converted from degrees to radians, is ``sin(pi*x/180)``; the formula's interval is
+    ``[10, 280]``.
 
-    `x` is in degrees, so the root is `180`. The article prints `sin x`; the formula converts `x` from degrees to
-    radians. The article calls it a trivial example. sunnbear's `tests/solvers/bracketing/ridders/test_paper.py` writes
-    it as `sin(radians(x))`.
+    `x` is in degrees, so the root is `180`. The article prints `sin x`, and calls it a trivial example.
+    sunnbear's `tests/solvers/bracketing/ridders/test_paper.py` writes it as `sin(radians(x))`.
     """
 
     number = (1, 1, 4, 4)

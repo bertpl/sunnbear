@@ -7,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Brent1973Equation62(Formula):
     """This formula comes from Brent (1973).
 
-    The source's function is ``-2*sum((2*i - 5)^2/(x - i^2)^3, i = 1..20)``, with ``n`` running from 1 to 19; the
-    formula's intervals are `[a_n, b_n]` with `a_n = n^2 + 10^(-9)`, `b_n = (n + 1)^2 - 10^(-9)`.
+    The source's function is ``-2*sum((2*i - 5)^2/(x - i^2)^3, i = 1..20)``; the formula's intervals are `[a_n, b_n]`
+    with `a_n = n^2 + 10^(-9)`, `b_n = (n + 1)^2 - 10^(-9)`, for `n` from 1 to 19.
 
     `n` only selects the interval between the poles at `n^2` and `(n + 1)^2`; `f` has no parameter.
 

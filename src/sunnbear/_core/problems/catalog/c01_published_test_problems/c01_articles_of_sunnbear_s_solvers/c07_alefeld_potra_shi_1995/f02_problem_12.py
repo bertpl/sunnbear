@@ -7,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1995Problem12(Formula):
     """This formula comes from Alefeld, Potra, Shi (1995).
 
-    The source's function is ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``; the formula's interval is
-    ``[1, 100]``.
+    The source's function is ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``, ``n`` from 2 to 6 in
+    steps of 1 and from 7 to 33 in steps of 2; the formula's interval is ``[1, 100]``.
 
     Driver problem 25.
     """

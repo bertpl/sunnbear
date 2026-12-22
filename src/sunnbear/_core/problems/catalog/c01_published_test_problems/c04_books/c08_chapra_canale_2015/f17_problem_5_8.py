@@ -7,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem58(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The source's function is ``x^2 - 18``; the formula's interval is ``[4, 5]``.
+    The function, derived from the source's problem, is ``x^2 - 18``; the formula's interval is ``[4, 5]``.
 
     The problem asks for the positive square root of 18 by false position to `es = 0.5%`; it prints no function.
     """

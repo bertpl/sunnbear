@@ -9,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1995Problem6(Formula):
     """This formula comes from Alefeld, Potra, Shi (1995).
 
-    The source's function is ``2*x*exp(-n) - 2*exp(-n*x) + 1``, with the parameters ``n = 1(1)5, 20(20)100``; the
-    formula's interval is ``[0, 1]``.
+    The source's function is ``2*x*exp(-n) - 2*exp(-n*x) + 1``, with the parameters ``n = 1(1)5, 20(20)100``, ``n`` from
+    1 to 5 in steps of 1 and from 20 to 100 in steps of 20; the formula's interval is ``[0, 1]``.
 
     Driver problem 19.
     """

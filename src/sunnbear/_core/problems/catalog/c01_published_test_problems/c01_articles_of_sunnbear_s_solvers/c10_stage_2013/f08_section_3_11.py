@@ -10,12 +10,12 @@ class Stage2013Section311(Formula):
     The source prints 2 functions that differ only in the values of some constants; with those constants replaced by
     parameters, the 2 functions become 1 function, ``-d`` if ``x <= 1/3``; ``1 - d`` otherwise:
 
-    - 3.11, with ``d = 0.5``: the source's function is ``-0.5`` if ``x <= 1/3``; ``0.5`` otherwise; the formula's
-      interval is ``[-10, 10]``
-    - 3.12, with ``d = 10^-3``: the source's function is ``-10^-3`` if ``x <= 1/3``; ``1 - 10^-3`` otherwise; the
+    - Section 3.11, with ``d = 0.5``: the source's function is ``-0.5`` if ``x <= 1/3``; ``0.5`` otherwise; the
       formula's interval is ``[-10, 10]``
+    - Section 3.12, with ``d = 10^-3``: the source's function is ``-10^-3`` if ``x <= 1/3``; ``1 - 10^-3`` otherwise;
+      the formula's interval is ``[-10, 10]``
 
-    3.11: The article says the function has no actual root, only a discontinuity at ``x = 1/3``.
+    Section 3.11: The article says the function has no actual root, only a discontinuity at ``x = 1/3``.
     """
 
     number = (1, 1, 10, 8)
