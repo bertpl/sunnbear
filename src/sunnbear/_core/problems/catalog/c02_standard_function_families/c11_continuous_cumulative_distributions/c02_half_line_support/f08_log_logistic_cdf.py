@@ -37,6 +37,7 @@ class LogLogisticCDF(Formula):
 
     number = (2, 11, 2, 8)
     name = "Log-logistic CDF"
+    stable_id = "rfbt6xs2"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

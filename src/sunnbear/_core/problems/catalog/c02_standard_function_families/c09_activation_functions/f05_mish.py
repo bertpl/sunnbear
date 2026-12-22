@@ -37,6 +37,7 @@ class Mish(Formula):
 
     number = (2, 9, 5)
     name = "Mish"
+    stable_id = "y9wjq0s4"
     param_names = ("x0", "a", "b")
 
     @staticmethod

@@ -20,6 +20,7 @@ class Epperson2013Table33(Formula):
 
     number = (1, 4, 5, 15)
     name = "Table 3.3"
+    stable_id = "lhxfjyc6"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

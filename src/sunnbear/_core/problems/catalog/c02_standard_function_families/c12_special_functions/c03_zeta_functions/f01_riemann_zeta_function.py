@@ -56,6 +56,7 @@ class RiemannZetaFunction(Formula):
 
     number = (2, 12, 3, 1)
     name = "Riemann zeta function"
+    stable_id = "co01x8tl"
     param_names = ("r", "d1", "d2")
 
     @staticmethod

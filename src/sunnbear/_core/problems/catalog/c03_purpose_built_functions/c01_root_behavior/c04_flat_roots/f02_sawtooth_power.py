@@ -43,6 +43,7 @@ class SawtoothPower(Formula):
 
     number = (3, 1, 4, 2)
     name = "Sawtooth power"
+    stable_id = "j0p1km5i"
     param_names = ("n", "p")
 
     @staticmethod

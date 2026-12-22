@@ -24,6 +24,7 @@ class SuliMayers2003Example14(Formula):
 
     number = (1, 4, 2, 3)
     name = "Example 1.4"
+    stable_id = "ur80pjwo"
     param_names = ("alpha",)
 
     @staticmethod

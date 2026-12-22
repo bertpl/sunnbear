@@ -20,6 +20,7 @@ class GorgeyEtAl2025Equation2(Formula):
 
     number = (1, 1, 12, 2)
     name = "Equation 2"
+    stable_id = "t1phko62"
     param_names = ()
 
     @staticmethod

@@ -32,6 +32,7 @@ class ModifiedMoler2004Exercise43(Formula):
 
     number = (1, 99, 4, 3, 14)
     name = "Exercise 4.3"
+    stable_id = "lwso111c"
     param_names = ()
 
     @staticmethod

@@ -18,6 +18,7 @@ class Gao2026Section3Function1(Formula):
 
     number = (1, 1, 14, 1)
     name = "Section 3, function 1"
+    stable_id = "xuw5rvcu"
     param_names = ()
 
     @staticmethod

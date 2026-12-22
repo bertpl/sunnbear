@@ -19,6 +19,7 @@ class DowellJarratt1972Table1(Formula):
 
     number = (1, 1, 2, 1)
     name = "Table 1"
+    stable_id = "afs51yr0"
     param_names = ()
 
     @staticmethod

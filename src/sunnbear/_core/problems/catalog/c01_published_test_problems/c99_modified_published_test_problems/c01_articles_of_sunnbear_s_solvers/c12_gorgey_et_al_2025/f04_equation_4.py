@@ -29,6 +29,7 @@ class ModifiedGorgeyEtAl2025Equation4(Formula):
 
     number = (1, 99, 1, 12, 4)
     name = "Equation 4"
+    stable_id = "lhqx5got"
     param_names = ()
 
     @staticmethod

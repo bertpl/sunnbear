@@ -30,6 +30,7 @@ class Chandrupatla1997Function9(Formula):
 
     number = (1, 1, 7, 9)
     name = "Function 9"
+    stable_id = "thv2zv0y"
     param_names = ("a", "b")
 
     @staticmethod

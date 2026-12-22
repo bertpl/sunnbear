@@ -33,6 +33,7 @@ class SplitSlopeSine(Formula):
 
     number = (3, 1, 2, 1)
     name = "Split slope - sine"
+    stable_id = "c41xu6qj"
     param_names = ("n", "w")
 
     @staticmethod

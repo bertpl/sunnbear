@@ -28,6 +28,7 @@ class KumarSrivastav2026AppendixA2(Formula):
 
     number = (1, 2, 19, 6)
     name = "Appendix A.2"
+    stable_id = "zhq0qgc1"
     param_names = ("sigma",)
 
     @staticmethod

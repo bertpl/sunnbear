@@ -47,6 +47,7 @@ class ModifiedSuliMayers2003Equation12(Formula):
 
     number = (1, 99, 4, 2, 1)
     name = "Equation (1.2)"
+    stable_id = "eb6figez"
     param_names = ("M", "a", "b", "c_scale")
 
     @staticmethod

@@ -31,6 +31,7 @@ class LinearPlusOddPower(Formula):
 
     number = (2, 1, 2)
     name = "Linear plus odd power"
+    stable_id = "vw8fwpgk"
     param_names = ("p", "m")
 
     @staticmethod

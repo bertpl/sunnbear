@@ -38,6 +38,7 @@ class Swish(Formula):
 
     number = (2, 9, 2)
     name = "Swish"
+    stable_id = "rlw0tfv0"
     param_names = ("x0", "a", "b")
 
     @staticmethod

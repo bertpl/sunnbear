@@ -22,6 +22,7 @@ class Scipy2026FunctionAps14F(Formula):
 
     number = (1, 3, 8, 7)
     name = "Function aps14_f"
+    stable_id = "uky7gk37"
     param_names = ("n",)
 
     @staticmethod

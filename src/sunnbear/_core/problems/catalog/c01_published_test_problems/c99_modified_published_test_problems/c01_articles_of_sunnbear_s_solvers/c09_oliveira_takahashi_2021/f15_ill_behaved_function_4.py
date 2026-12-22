@@ -30,6 +30,7 @@ class ModifiedOliveiraTakahashi2021IllBehavedFunction4(Formula):
 
     number = (1, 99, 1, 9, 15)
     name = "Ill-behaved function 4"
+    stable_id = "fl7znsj4"
     param_names = ()
 
     @staticmethod

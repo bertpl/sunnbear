@@ -37,6 +37,7 @@ class Cosine(Formula):
 
     number = (2, 6, 2)
     name = "Cosine"
+    stable_id = "iqbl7s44"
     param_names = ("d",)
 
     @staticmethod

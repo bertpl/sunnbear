@@ -20,6 +20,7 @@ class LiEtAl2026Example1(Formula):
 
     number = (1, 2, 20, 1)
     name = "Example 1"
+    stable_id = "xkfe92cs"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

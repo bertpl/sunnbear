@@ -34,6 +34,7 @@ class Logarithm(Formula):
 
     number = (2, 5, 2)
     name = "Logarithm"
+    stable_id = "llglhpa8"
     param_names = ("d",)
 
     @staticmethod

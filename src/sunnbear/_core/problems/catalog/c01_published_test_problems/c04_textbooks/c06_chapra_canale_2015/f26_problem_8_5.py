@@ -19,6 +19,7 @@ class ChapraCanale2015Problem85(Formula):
 
     number = (1, 4, 6, 26)
     name = "Problem 8.5"
+    stable_id = "mkh9cxlj"
     param_names = ("K", "ca0", "cb0", "cc0")
 
     @staticmethod

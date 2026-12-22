@@ -26,6 +26,7 @@ class IsmuniyartoPinheiroSokhna2025Section3(Formula):
 
     number = (1, 2, 16, 1)
     name = "Section 3"
+    stable_id = "rmjka1rr"
     param_names = ()
 
     @staticmethod

@@ -45,6 +45,7 @@ class ChebyshevFilterGain(Formula):
 
     number = (2, 7, 7)
     name = "Chebyshev filter gain"
+    stable_id = "v5m87bn6"
     param_names = ("n", "d")
 
     @staticmethod

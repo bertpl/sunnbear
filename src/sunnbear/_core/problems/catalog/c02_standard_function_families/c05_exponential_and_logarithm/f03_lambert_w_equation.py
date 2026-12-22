@@ -43,6 +43,7 @@ class LambertWEquation(Formula):
 
     number = (2, 5, 3)
     name = "Lambert W equation"
+    stable_id = "p7h5lziv"
     param_names = ("d", "b")
 
     @staticmethod

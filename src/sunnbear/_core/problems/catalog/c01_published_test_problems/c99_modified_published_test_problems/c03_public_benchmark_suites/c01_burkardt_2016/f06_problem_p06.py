@@ -35,6 +35,7 @@ class ModifiedBurkardt2016ProblemP06(Formula):
 
     number = (1, 99, 3, 1, 6)
     name = "Problem p06"
+    stable_id = "g1i1w45c"
     param_names = ()
 
     @staticmethod

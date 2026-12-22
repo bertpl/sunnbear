@@ -50,6 +50,7 @@ class BernoulliPolynomial(Formula):
 
     number = (2, 2, 8)
     name = "Bernoulli polynomial"
+    stable_id = "p2juckhh"
     param_names = ("n", "a", "b")
 
     @staticmethod

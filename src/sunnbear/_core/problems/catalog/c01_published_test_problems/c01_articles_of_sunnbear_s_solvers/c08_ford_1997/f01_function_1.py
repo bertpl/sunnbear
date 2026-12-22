@@ -20,6 +20,7 @@ class Ford1997Function1(Formula):
 
     number = (1, 1, 8, 1)
     name = "Function 1"
+    stable_id = "x0mcjr96"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

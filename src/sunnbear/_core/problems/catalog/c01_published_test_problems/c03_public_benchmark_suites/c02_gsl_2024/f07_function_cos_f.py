@@ -19,6 +19,7 @@ class Gsl2024FunctionCosF(Formula):
 
     number = (1, 3, 2, 7)
     name = "Function cos_f"
+    stable_id = "cojviem5"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

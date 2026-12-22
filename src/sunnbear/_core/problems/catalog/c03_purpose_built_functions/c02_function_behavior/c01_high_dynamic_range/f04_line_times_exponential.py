@@ -30,6 +30,7 @@ class LineTimesExponential(Formula):
 
     number = (3, 2, 1, 4)
     name = "Line times exponential"
+    stable_id = "hrke4rba"
     param_names = ("s",)
 
     @staticmethod

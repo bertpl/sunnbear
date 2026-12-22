@@ -27,6 +27,7 @@ class StudentsTDensity(Formula):
 
     number = (2, 10, 1, 2)
     name = "Student's t density"
+    stable_id = "psia9eds"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

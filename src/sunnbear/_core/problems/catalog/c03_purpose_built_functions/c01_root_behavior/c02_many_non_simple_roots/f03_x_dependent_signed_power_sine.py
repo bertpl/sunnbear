@@ -42,6 +42,7 @@ class XDependentSignedPowerSine(Formula):
 
     number = (3, 1, 2, 3)
     name = "X-dependent signed power - sine"
+    stable_id = "dt8ji7xb"
     param_names = ("n", "s")
 
     @staticmethod

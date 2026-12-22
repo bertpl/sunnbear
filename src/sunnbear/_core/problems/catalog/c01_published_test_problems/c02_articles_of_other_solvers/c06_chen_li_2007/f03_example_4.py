@@ -19,6 +19,7 @@ class ChenLi2007Example4(Formula):
 
     number = (1, 2, 6, 3)
     name = "Example 4"
+    stable_id = "inadt1d3"
     param_names = ()
 
     @staticmethod

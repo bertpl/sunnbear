@@ -19,6 +19,7 @@ class Galdino2011FunctionF6(Formula):
 
     number = (1, 2, 9, 6)
     name = "Function f6"
+    stable_id = "iot2qbcm"
     param_names = ()
 
     @staticmethod

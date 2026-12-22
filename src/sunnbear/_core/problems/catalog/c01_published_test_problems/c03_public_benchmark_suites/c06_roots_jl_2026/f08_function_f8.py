@@ -20,6 +20,7 @@ class RootsJl2026FunctionF8(Formula):
 
     number = (1, 3, 6, 8)
     name = "Function f8"
+    stable_id = "jujm51rh"
     param_names = ()
 
     @staticmethod

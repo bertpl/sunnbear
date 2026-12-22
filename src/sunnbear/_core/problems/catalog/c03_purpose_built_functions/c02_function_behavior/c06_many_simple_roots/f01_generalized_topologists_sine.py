@@ -34,6 +34,7 @@ class GeneralizedTopologistsSine(Formula):
 
     number = (3, 2, 6, 1)
     name = "Generalized topologist's sine"
+    stable_id = "jecffm7v"
     param_names = ("p", "k")
 
     @staticmethod

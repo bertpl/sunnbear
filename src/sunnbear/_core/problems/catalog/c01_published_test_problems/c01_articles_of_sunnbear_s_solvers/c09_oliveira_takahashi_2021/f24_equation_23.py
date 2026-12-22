@@ -21,6 +21,7 @@ class OliveiraTakahashi2021Equation23(Formula):
 
     number = (1, 1, 9, 24)
     name = "Equation (23)"
+    stable_id = "biof514g"
     param_names = ()
 
     @staticmethod

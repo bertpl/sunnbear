@@ -37,6 +37,7 @@ class ChebyshevFirstKindPolynomial(Formula):
 
     number = (2, 2, 1)
     name = "Chebyshev polynomial (1st kind)"
+    stable_id = "q0jnucnn"
     param_names = ("n",)
 
     @staticmethod

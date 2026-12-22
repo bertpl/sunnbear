@@ -17,6 +17,7 @@ class Ganchovski2026FunctionF101(Formula):
 
     number = (1, 3, 4, 3)
     name = "Function f101"
+    stable_id = "zols30wp"
     param_names = ()
 
     @staticmethod

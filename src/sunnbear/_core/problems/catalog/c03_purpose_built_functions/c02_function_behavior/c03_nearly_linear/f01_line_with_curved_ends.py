@@ -32,6 +32,7 @@ class LineWithCurvedEnds(Formula):
 
     number = (3, 2, 3, 1)
     name = "Line with curved ends"
+    stable_id = "ao046di8"
     param_names = ("p", "alpha", "w", "d")
 
     @staticmethod

@@ -21,6 +21,7 @@ class Borchers2026FunctionF6(Formula):
 
     number = (1, 3, 5, 6)
     name = "Function f6"
+    stable_id = "teur2pmr"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

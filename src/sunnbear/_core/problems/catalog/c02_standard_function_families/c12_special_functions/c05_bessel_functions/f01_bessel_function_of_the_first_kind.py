@@ -61,6 +61,7 @@ class BesselFunctionOfTheFirstKind(Formula):
 
     number = (2, 12, 5, 1)
     name = "Bessel function of the first kind"
+    stable_id = "vwjz6p4g"
     param_names = ("nu", "m", "d", "d1", "d2")
 
     @staticmethod

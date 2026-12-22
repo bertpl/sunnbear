@@ -33,6 +33,7 @@ class InverseHyperbolicCosine(Formula):
 
     number = (2, 4, 5)
     name = "Inverse hyperbolic cosine"
+    stable_id = "hzysu2h8"
     param_names = ("b",)
 
     @staticmethod

@@ -20,6 +20,7 @@ class Burkardt2016ProblemP08(Formula):
 
     number = (1, 3, 1, 8)
     name = "Problem p08"
+    stable_id = "d2xmuvwo"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

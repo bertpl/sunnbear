@@ -17,6 +17,7 @@ class Ridders1979SectionI(Formula):
 
     number = (1, 1, 5, 1)
     name = "Section I"
+    stable_id = "w1c8ex8b"
     param_names = ()
 
     @staticmethod

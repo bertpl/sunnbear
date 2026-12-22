@@ -17,6 +17,7 @@ class Galdino2011FunctionF3(Formula):
 
     number = (1, 2, 9, 3)
     name = "Function f3"
+    stable_id = "dkg7r49z"
     param_names = ()
 
     @staticmethod

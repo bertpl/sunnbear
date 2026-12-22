@@ -20,6 +20,7 @@ class BurdenFairesBurden2016Exercise2314(Formula):
 
     number = (1, 4, 7, 40)
     name = "Exercise 2.3-14"
+    stable_id = "lax9kn1l"
     param_names = ()
 
     @staticmethod

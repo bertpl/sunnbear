@@ -33,6 +33,7 @@ class LinearPlusEvenPower(Formula):
 
     number = (2, 1, 1)
     name = "Linear plus even power"
+    stable_id = "egaps9ao"
     param_names = ("p", "w")
 
     @staticmethod

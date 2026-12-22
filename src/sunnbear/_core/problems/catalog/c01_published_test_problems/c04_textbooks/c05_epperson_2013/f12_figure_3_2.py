@@ -19,6 +19,7 @@ class Epperson2013Figure32(Formula):
 
     number = (1, 4, 5, 12)
     name = "Figure 3.2"
+    stable_id = "ur0mvdqw"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

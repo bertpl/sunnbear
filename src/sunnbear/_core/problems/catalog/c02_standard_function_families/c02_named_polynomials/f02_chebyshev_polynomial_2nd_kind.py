@@ -37,6 +37,7 @@ class ChebyshevSecondKindPolynomial(Formula):
 
     number = (2, 2, 2)
     name = "Chebyshev polynomial (2nd kind)"
+    stable_id = "cga36z37"
     param_names = ("n",)
 
     @staticmethod

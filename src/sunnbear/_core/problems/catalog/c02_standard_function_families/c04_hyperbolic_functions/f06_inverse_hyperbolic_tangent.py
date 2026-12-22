@@ -33,6 +33,7 @@ class InverseHyperbolicTangent(Formula):
 
     number = (2, 4, 6)
     name = "Inverse hyperbolic tangent"
+    stable_id = "iwy0jm6k"
     param_names = ("d",)
 
     @staticmethod

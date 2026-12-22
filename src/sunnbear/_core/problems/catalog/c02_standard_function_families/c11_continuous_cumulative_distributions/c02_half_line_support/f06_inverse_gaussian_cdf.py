@@ -39,6 +39,7 @@ class InverseGaussianCDF(Formula):
 
     number = (2, 11, 2, 6)
     name = "Inverse Gaussian CDF"
+    stable_id = "t2tza2k7"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

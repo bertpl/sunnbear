@@ -26,6 +26,7 @@ class GumbelCDF(Formula):
 
     number = (2, 11, 1, 6)
     name = "Gumbel CDF"
+    stable_id = "qhhmhj0n"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

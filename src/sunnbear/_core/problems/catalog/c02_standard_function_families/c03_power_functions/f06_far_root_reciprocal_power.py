@@ -29,6 +29,7 @@ class FarRootReciprocalPower(Formula):
 
     number = (2, 3, 6)
     name = "Far-root reciprocal power"
+    stable_id = "gka7o93y"
     param_names = ("p", "d")
 
     @staticmethod

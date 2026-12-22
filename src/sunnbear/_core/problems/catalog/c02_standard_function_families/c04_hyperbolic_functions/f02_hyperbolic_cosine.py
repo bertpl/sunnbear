@@ -33,6 +33,7 @@ class HyperbolicCosine(Formula):
 
     number = (2, 4, 2)
     name = "Hyperbolic cosine"
+    stable_id = "fgex4dtq"
     param_names = ("b",)
 
     @staticmethod

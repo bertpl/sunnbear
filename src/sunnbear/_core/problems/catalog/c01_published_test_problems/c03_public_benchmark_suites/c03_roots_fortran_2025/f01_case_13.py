@@ -15,6 +15,7 @@ class RootsFortran2025Case13(Formula):
 
     number = (1, 3, 3, 1)
     name = "Case 13"
+    stable_id = "bs1jqwrm"
     param_names = ()
 
     @staticmethod

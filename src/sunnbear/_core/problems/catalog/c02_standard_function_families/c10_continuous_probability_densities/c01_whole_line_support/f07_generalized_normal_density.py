@@ -39,6 +39,7 @@ class GeneralizedNormalDensity(Formula):
 
     number = (2, 10, 1, 7)
     name = "Generalized normal density"
+    stable_id = "mvd3ehh0"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

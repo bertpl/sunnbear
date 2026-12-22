@@ -19,6 +19,7 @@ class Bradie2006Function2(Formula):
 
     number = (1, 4, 4, 5)
     name = "Function 2"
+    stable_id = "rhao0291"
     param_names = ()
 
     @staticmethod

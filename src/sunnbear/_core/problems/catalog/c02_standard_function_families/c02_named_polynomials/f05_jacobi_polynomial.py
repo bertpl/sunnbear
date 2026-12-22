@@ -63,6 +63,7 @@ class JacobiPolynomial(Formula):
 
     number = (2, 2, 5)
     name = "Jacobi polynomial"
+    stable_id = "v8xo1auf"
     param_names = ("n", "alpha", "beta")
 
     @staticmethod

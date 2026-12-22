@@ -16,6 +16,7 @@ class Brent1973Row3(Formula):
 
     number = (1, 1, 4, 2)
     name = "Row 3"
+    stable_id = "ett9ji2s"
     param_names = ()
 
     @staticmethod

@@ -34,6 +34,7 @@ class WrappedCauchyCDF(Formula):
 
     number = (2, 11, 3, 5)
     name = "Wrapped Cauchy CDF"
+    stable_id = "pup9m5af"
     param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -17,6 +17,7 @@ class OliveiraTakahashi2021WellBehavedFunction3(Formula):
 
     number = (1, 1, 9, 2)
     name = "Well-behaved function 3"
+    stable_id = "kznvk0in"
     param_names = ()
 
     @staticmethod

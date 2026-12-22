@@ -18,6 +18,7 @@ class Burkardt2016ProblemP11(Formula):
 
     number = (1, 3, 1, 11)
     name = "Problem p11"
+    stable_id = "kw8nabl1"
     param_names = ("epsilon", "a", "b", "c_scale")
 
     @staticmethod

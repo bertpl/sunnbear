@@ -20,6 +20,7 @@ class RootsJl2026FunctionFunc10(Formula):
 
     number = (1, 3, 6, 3)
     name = "Function func10"
+    stable_id = "a1d3b5ji"
     param_names = ()
 
     @staticmethod

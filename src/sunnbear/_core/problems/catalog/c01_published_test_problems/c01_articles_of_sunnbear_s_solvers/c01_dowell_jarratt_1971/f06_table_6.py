@@ -20,6 +20,7 @@ class DowellJarratt1971Table6(Formula):
 
     number = (1, 1, 1, 6)
     name = "Table 6"
+    stable_id = "knut3dk1"
     param_names = ("n",)
 
     @staticmethod

@@ -25,6 +25,7 @@ class Scipy2026FunctionF6(Formula):
 
     number = (1, 3, 8, 6)
     name = "Function f6"
+    stable_id = "cy95ca9k"
     param_names = ()
 
     @staticmethod

@@ -31,6 +31,7 @@ class FooTan2025Section431(Formula):
 
     number = (1, 2, 15, 2)
     name = "Section 4.3.1"
+    stable_id = "nw50rf36"
     param_names = ("q", "y")
 
     @staticmethod

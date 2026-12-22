@@ -24,6 +24,7 @@ class RootsJl2026FunctionFunc2(Formula):
 
     number = (1, 3, 6, 1)
     name = "Function func2"
+    stable_id = "lokcrxh5"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

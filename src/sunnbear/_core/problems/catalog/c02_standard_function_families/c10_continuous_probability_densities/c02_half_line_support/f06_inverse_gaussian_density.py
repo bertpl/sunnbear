@@ -36,6 +36,7 @@ class InverseGaussianDensity(Formula):
 
     number = (2, 10, 2, 6)
     name = "Inverse Gaussian density"
+    stable_id = "vqw2arx2"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

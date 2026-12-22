@@ -39,6 +39,7 @@ class LogLogisticDensity(Formula):
 
     number = (2, 10, 2, 8)
     name = "Log-logistic density"
+    stable_id = "k6de74k3"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

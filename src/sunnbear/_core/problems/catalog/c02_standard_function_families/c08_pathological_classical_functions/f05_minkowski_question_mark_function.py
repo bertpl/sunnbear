@@ -57,6 +57,7 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     number = (2, 8, 5)
     name = "Minkowski question-mark function"
+    stable_id = "j8bv0hhf"
     param_names = ("d",)
 
     @staticmethod

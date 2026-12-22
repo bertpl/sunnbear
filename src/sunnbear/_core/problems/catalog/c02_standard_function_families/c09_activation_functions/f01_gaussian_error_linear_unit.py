@@ -35,6 +35,7 @@ class GaussianErrorLinearUnit(Formula):
 
     number = (2, 9, 1)
     name = "Gaussian error linear unit"
+    stable_id = "hxoaplx2"
     param_names = ("x0", "a", "b")
 
     @staticmethod

@@ -31,6 +31,7 @@ class InverseHyperbolicSine(Formula):
 
     number = (2, 4, 4)
     name = "Inverse hyperbolic sine"
+    stable_id = "ddhayx5t"
     param_names = ("b",)
 
     @staticmethod

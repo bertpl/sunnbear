@@ -38,6 +38,7 @@ class GammaCDF(Formula):
 
     number = (2, 11, 2, 1)
     name = "Gamma CDF"
+    stable_id = "j4r4i4j2"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

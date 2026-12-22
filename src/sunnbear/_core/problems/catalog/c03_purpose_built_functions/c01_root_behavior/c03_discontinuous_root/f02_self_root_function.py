@@ -61,6 +61,7 @@ class SelfRootFunction(Formula):
 
     number = (3, 1, 3, 2)
     name = "Self-root function"
+    stable_id = "hbr76js9"
     param_names = ("p", "z0", "b")
 
     @staticmethod

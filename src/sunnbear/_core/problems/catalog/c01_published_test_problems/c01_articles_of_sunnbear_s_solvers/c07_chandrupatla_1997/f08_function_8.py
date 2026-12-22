@@ -21,6 +21,7 @@ class Chandrupatla1997Function8(Formula):
 
     number = (1, 1, 7, 8)
     name = "Function 8"
+    stable_id = "op5rzoir"
     param_names = ("xi", "a", "b", "c_scale")
 
     @staticmethod

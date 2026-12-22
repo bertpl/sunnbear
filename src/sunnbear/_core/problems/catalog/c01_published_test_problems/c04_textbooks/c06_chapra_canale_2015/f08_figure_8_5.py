@@ -31,6 +31,7 @@ class ChapraCanale2015Figure85(Formula):
 
     number = (1, 4, 6, 8)
     name = "Figure 8.5"
+    stable_id = "zt62f3b0"
     param_names = ("eps",)
 
     @staticmethod

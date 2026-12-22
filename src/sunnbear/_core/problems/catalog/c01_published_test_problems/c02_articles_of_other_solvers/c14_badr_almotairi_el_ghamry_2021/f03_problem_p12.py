@@ -17,6 +17,7 @@ class BadrAlmotairiElGhamry2021ProblemP12(Formula):
 
     number = (1, 2, 14, 3)
     name = "Problem P12"
+    stable_id = "p022omhk"
     param_names = ()
 
     @staticmethod

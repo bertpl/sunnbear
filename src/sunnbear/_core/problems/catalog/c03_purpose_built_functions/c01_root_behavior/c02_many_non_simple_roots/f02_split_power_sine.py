@@ -37,6 +37,7 @@ class SplitPowerSine(Formula):
 
     number = (3, 1, 2, 2)
     name = "Split power - sine"
+    stable_id = "uozd8x6l"
     param_names = ("n", "q_pos", "q_neg")
 
     @staticmethod

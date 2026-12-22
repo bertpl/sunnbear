@@ -19,6 +19,7 @@ class Epperson2013Exercise312B(Formula):
 
     number = (1, 4, 5, 3)
     name = "Exercise 3.1-2(b)"
+    stable_id = "sgoge2n3"
     param_names = ()
 
     @staticmethod

@@ -41,6 +41,7 @@ class RiemannNonDifferentiableFunction(Formula):
 
     number = (2, 8, 2)
     name = "Riemann non-differentiable function"
+    stable_id = "wkfmxd5j"
     param_names = ("n", "d")
 
     @staticmethod

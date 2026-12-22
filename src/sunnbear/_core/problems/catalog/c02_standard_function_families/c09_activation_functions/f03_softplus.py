@@ -31,6 +31,7 @@ class Softplus(Formula):
 
     number = (2, 9, 3)
     name = "Softplus"
+    stable_id = "iphoimd4"
     param_names = ("x0", "a", "b")
 
     @staticmethod

@@ -18,6 +18,7 @@ class Gao2026Function7(Formula):
 
     number = (1, 1, 14, 5)
     name = "Function 7"
+    stable_id = "w17sz7q7"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

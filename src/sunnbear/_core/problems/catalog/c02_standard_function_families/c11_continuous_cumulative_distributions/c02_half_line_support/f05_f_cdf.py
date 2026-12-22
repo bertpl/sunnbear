@@ -39,6 +39,7 @@ class FCDF(Formula):
 
     number = (2, 11, 2, 5)
     name = "F CDF"
+    stable_id = "yi34kuqn"
     param_names = ("nu1", "nu2", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

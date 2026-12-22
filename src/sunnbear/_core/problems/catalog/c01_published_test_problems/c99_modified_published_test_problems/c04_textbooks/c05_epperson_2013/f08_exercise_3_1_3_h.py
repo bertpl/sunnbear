@@ -27,6 +27,7 @@ class ModifiedEpperson2013Exercise313H(Formula):
 
     number = (1, 99, 4, 5, 8)
     name = "Exercise 3.1-3(h)"
+    stable_id = "orq3s660"
     param_names = ()
 
     @staticmethod

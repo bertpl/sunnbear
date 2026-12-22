@@ -18,6 +18,7 @@ class Chandrupatla1997Function4(Formula):
 
     number = (1, 1, 7, 4)
     name = "Function 4"
+    stable_id = "rj0gbj1i"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

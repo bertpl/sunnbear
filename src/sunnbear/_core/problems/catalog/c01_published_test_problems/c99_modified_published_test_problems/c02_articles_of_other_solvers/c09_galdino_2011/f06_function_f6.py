@@ -29,6 +29,7 @@ class ModifiedGaldino2011FunctionF6(Formula):
 
     number = (1, 99, 2, 9, 6)
     name = "Function f6"
+    stable_id = "ost6zpt9"
     param_names = ()
 
     @staticmethod

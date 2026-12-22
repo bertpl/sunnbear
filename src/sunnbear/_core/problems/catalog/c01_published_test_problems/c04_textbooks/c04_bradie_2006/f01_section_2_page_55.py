@@ -23,6 +23,7 @@ class Bradie2006Section2Page55(Formula):
 
     number = (1, 4, 4, 1)
     name = "Section 2 (page 55)"
+    stable_id = "la8jsjxa"
     param_names = ("R", "rho_o", "rho_f")
 
     @staticmethod

@@ -24,6 +24,7 @@ class Epperson2013Example31(Formula):
 
     number = (1, 4, 5, 1)
     name = "Example 3.1"
+    stable_id = "pkcbu8ze"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

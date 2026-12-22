@@ -17,6 +17,7 @@ class RootsFortran2025Case64(Formula):
 
     number = (1, 3, 3, 16)
     name = "Case 64"
+    stable_id = "sdluk8fs"
     param_names = ()
 
     @staticmethod

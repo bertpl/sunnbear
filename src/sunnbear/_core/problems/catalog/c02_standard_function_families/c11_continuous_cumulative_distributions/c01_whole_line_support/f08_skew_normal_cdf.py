@@ -34,6 +34,7 @@ class SkewNormalCDF(Formula):
 
     number = (2, 11, 1, 8)
     name = "Skew normal CDF"
+    stable_id = "g77el4zs"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

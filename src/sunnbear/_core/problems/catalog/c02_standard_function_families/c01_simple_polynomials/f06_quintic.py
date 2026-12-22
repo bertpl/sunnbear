@@ -33,6 +33,7 @@ class Quintic(Formula):
 
     number = (2, 1, 6)
     name = "Quintic"
+    stable_id = "ob5rcyvq"
     param_names = ("w2", "w3", "w4", "w5")
 
     @staticmethod

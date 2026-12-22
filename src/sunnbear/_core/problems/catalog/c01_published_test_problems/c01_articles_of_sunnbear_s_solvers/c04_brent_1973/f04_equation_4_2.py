@@ -22,6 +22,7 @@ class Brent1973Equation42(Formula):
 
     number = (1, 1, 4, 4)
     name = "Equation (4.2)"
+    stable_id = "xsjf0p01"
     param_names = ()
 
     @staticmethod

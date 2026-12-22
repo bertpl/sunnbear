@@ -19,6 +19,7 @@ class Zhang2011Section3(Formula):
 
     number = (1, 2, 10, 1)
     name = "Section 3"
+    stable_id = "ko6b5ftn"
     param_names = ()
 
     @staticmethod

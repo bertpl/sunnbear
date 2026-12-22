@@ -28,6 +28,7 @@ class LaplaceDensity(Formula):
 
     number = (2, 10, 1, 5)
     name = "Laplace density"
+    stable_id = "tpa1fwip"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

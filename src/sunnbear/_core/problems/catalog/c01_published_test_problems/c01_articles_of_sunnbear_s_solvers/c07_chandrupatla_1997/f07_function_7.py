@@ -20,6 +20,7 @@ class Chandrupatla1997Function7(Formula):
 
     number = (1, 1, 7, 7)
     name = "Function 7"
+    stable_id = "rqy8ddmf"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

@@ -43,6 +43,7 @@ class InverseTangent(Formula):
 
     number = (2, 6, 6)
     name = "Inverse tangent"
+    stable_id = "vpu4od2z"
     param_names = ("b", "d")
 
     @staticmethod

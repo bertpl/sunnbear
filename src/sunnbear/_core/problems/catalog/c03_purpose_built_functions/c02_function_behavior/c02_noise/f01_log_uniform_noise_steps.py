@@ -41,6 +41,7 @@ class LogUniformNoiseSteps(Formula):
 
     number = (3, 2, 2, 1)
     name = "Log-uniform noise steps"
+    stable_id = "fio0x2oh"
     param_names = ("n", "decades")
 
     @staticmethod

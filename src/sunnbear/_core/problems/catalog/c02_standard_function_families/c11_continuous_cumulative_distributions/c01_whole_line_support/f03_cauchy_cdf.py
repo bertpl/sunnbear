@@ -24,6 +24,7 @@ class CauchyCDF(Formula):
 
     number = (2, 11, 1, 3)
     name = "Cauchy CDF"
+    stable_id = "tylj7h6f"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

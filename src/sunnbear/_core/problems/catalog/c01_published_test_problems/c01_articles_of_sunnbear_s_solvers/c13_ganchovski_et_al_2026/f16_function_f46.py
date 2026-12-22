@@ -17,6 +17,7 @@ class GanchovskiEtAl2026FunctionF46(Formula):
 
     number = (1, 1, 13, 16)
     name = "Function f46"
+    stable_id = "xv97ghi9"
     param_names = ()
 
     @staticmethod

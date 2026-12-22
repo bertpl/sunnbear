@@ -22,6 +22,7 @@ class LiEtAl2026Section73(Formula):
 
     number = (1, 2, 20, 5)
     name = "Section 7.3"
+    stable_id = "aen9m5s1"
     param_names = ()
 
     @staticmethod

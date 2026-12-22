@@ -18,6 +18,7 @@ class ParidaGupta2006Example4(Formula):
 
     number = (1, 2, 5, 3)
     name = "Example 4"
+    stable_id = "st39ns9i"
     param_names = ()
 
     @staticmethod

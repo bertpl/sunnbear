@@ -35,6 +35,7 @@ class InverseGammaDensity(Formula):
 
     number = (2, 10, 2, 7)
     name = "Inverse gamma density"
+    stable_id = "dz7t8soj"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -35,6 +35,7 @@ class OneSidedLinearPlusPower(Formula):
 
     number = (2, 1, 5)
     name = "One-sided linear plus power"
+    stable_id = "j662pjfd"
     param_names = ("p", "w")
 
     @staticmethod

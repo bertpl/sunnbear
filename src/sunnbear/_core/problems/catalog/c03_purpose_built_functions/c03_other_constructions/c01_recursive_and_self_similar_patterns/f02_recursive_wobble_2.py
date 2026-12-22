@@ -43,6 +43,7 @@ class RecursiveWobble2(Formula):
 
     number = (3, 3, 1, 2)
     name = "Recursive wobble 2"
+    stable_id = "ltdteop3"
     param_names = ("n", "q", "p")
 
     @staticmethod

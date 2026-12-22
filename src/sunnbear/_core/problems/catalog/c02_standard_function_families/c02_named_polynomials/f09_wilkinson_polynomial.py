@@ -38,6 +38,7 @@ class WilkinsonPolynomial(Formula):
 
     number = (2, 2, 9)
     name = "Wilkinson polynomial"
+    stable_id = "ss050pwj"
     param_names = ("n",)
 
     @staticmethod

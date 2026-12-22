@@ -26,6 +26,7 @@ class LogisticCDF(Formula):
 
     number = (2, 11, 1, 4)
     name = "Logistic CDF"
+    stable_id = "wi1gp7cs"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

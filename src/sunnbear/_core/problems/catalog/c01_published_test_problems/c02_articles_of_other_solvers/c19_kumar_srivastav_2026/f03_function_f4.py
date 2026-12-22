@@ -18,6 +18,7 @@ class KumarSrivastav2026FunctionF4(Formula):
 
     number = (1, 2, 19, 3)
     name = "Function f4"
+    stable_id = "jasl6vq4"
     param_names = ("x_star",)
 
     @staticmethod

@@ -34,6 +34,7 @@ class ModifiedChandrupatla1997Function2(Formula):
 
     number = (1, 99, 1, 7, 2)
     name = "Function 2"
+    stable_id = "jfas88de"
     param_names = ("a", "b")
 
     @staticmethod

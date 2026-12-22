@@ -40,6 +40,7 @@ class LogPeriodicOscillation(Formula):
 
     number = (2, 8, 8)
     name = "Log-periodic oscillation"
+    stable_id = "d4bhc604"
     param_names = ("alpha", "beta")
 
     @staticmethod

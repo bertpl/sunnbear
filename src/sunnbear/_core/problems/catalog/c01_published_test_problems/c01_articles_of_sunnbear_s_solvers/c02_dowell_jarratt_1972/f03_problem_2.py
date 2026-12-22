@@ -21,6 +21,7 @@ class DowellJarratt1972Problem2(Formula):
 
     number = (1, 1, 2, 3)
     name = "Problem 2"
+    stable_id = "r2farx74"
     param_names = ("K",)
 
     @staticmethod

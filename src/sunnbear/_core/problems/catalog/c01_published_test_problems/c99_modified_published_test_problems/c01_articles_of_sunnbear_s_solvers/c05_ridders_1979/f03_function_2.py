@@ -28,6 +28,7 @@ class ModifiedRidders1979Function2(Formula):
 
     number = (1, 99, 1, 5, 3)
     name = "Function 2"
+    stable_id = "k41t304h"
     param_names = ()
 
     @staticmethod

@@ -20,6 +20,7 @@ class SuliMayers2003Example11(Formula):
 
     number = (1, 4, 2, 2)
     name = "Example 1.1"
+    stable_id = "bu1q4n3t"
     param_names = ()
 
     @staticmethod

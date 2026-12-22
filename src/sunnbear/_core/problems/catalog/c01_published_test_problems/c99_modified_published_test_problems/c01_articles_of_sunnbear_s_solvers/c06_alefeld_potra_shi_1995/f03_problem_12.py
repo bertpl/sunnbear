@@ -35,6 +35,7 @@ class ModifiedAlefeldPotraShi1995Problem12(Formula):
 
     number = (1, 99, 1, 6, 3)
     name = "Problem 12"
+    stable_id = "cv0710nn"
     param_names = ("n",)
 
     @staticmethod

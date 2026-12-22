@@ -29,6 +29,7 @@ class ModifiedMoler2004Exercise410C(Formula):
 
     number = (1, 99, 4, 3, 15)
     name = "Exercise 4.10(c)"
+    stable_id = "baun32qb"
     param_names = ()
 
     @staticmethod

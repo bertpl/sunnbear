@@ -28,6 +28,7 @@ class ModifiedEpperson2013Table33(Formula):
 
     number = (1, 99, 4, 5, 15)
     name = "Table 3.3"
+    stable_id = "bh0r13wr"
     param_names = ()
 
     @staticmethod

@@ -27,6 +27,7 @@ class CauchyDensity(Formula):
 
     number = (2, 10, 1, 3)
     name = "Cauchy density"
+    stable_id = "n1v88l1p"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

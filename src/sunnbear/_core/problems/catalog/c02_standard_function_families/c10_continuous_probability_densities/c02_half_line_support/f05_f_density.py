@@ -37,6 +37,7 @@ class FDensity(Formula):
 
     number = (2, 10, 2, 5)
     name = "F density"
+    stable_id = "uyvemkz5"
     param_names = ("nu1", "nu2", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

@@ -43,6 +43,7 @@ class NonAnalyticSmoothFunction(Formula):
 
     number = (2, 8, 10)
     name = "Non-analytic smooth function"
+    stable_id = "zxb42klc"
     param_names = ("p", "d")
 
     @staticmethod

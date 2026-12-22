@@ -37,6 +37,7 @@ class LineWithDiscontinuousRoot(Formula):
 
     number = (3, 1, 3, 1)
     name = "Line with discontinuous root"
+    stable_id = "jlnvv4ob"
     param_names = ("alpha", "beta", "d")
 
     @staticmethod

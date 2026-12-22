@@ -19,6 +19,7 @@ class NaghipoorAhmadianSoheili2008Equation4(Formula):
 
     number = (1, 2, 7, 4)
     name = "Equation 4"
+    stable_id = "cr4jckhl"
     param_names = ()
 
     @staticmethod

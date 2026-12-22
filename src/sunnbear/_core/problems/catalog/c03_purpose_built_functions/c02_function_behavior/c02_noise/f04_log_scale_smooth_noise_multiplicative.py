@@ -47,6 +47,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
 
     number = (3, 2, 2, 4)
     name = "Log-scale smooth noise - multiplicative"
+    stable_id = "j66ctlpm"
     param_names = ("w", "s")
 
     @staticmethod

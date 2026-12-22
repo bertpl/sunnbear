@@ -17,6 +17,7 @@ class NaghipoorAhmadianSoheili2008Equation6(Formula):
 
     number = (1, 2, 7, 5)
     name = "Equation 6"
+    stable_id = "zm1twwon"
     param_names = ()
 
     @staticmethod

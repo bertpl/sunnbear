@@ -21,6 +21,7 @@ class Ridders1979Function3(Formula):
 
     number = (1, 1, 5, 4)
     name = "Function 3"
+    stable_id = "ojfnx49q"
     param_names = ()
 
     @staticmethod

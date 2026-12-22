@@ -37,6 +37,7 @@ class WrappedCauchyDensity(Formula):
 
     number = (2, 10, 3, 5)
     name = "Wrapped Cauchy density"
+    stable_id = "z8obg11e"
     param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

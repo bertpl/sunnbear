@@ -19,6 +19,7 @@ class TomovGanchovski2026Equation25(Formula):
 
     number = (1, 1, 15, 1)
     name = "Equation (25)"
+    stable_id = "bed4qxfg"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

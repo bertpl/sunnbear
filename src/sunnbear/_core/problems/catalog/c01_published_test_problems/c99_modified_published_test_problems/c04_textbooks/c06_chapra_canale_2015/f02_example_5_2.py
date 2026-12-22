@@ -35,6 +35,7 @@ class ModifiedChapraCanale2015Example52(Formula):
 
     number = (1, 99, 4, 6, 2)
     name = "Example 5.2"
+    stable_id = "kc2g0eyd"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

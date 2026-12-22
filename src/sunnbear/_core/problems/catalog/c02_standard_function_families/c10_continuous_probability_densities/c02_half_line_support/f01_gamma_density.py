@@ -36,6 +36,7 @@ class GammaDensity(Formula):
 
     number = (2, 10, 2, 1)
     name = "Gamma density"
+    stable_id = "pdj8hsvr"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

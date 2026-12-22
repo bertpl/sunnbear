@@ -42,6 +42,7 @@ class ModifiedAtkinson1989Equation136(Formula):
 
     number = (1, 99, 4, 1, 2)
     name = "Equation (1.3.6)"
+    stable_id = "tm5me91r"
     param_names = ("a", "b", "c_scale")
 
     @staticmethod

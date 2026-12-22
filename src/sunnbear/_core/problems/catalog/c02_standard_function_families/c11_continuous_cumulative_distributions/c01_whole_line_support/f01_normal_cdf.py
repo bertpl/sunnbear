@@ -27,6 +27,7 @@ class NormalCDF(Formula):
 
     number = (2, 11, 1, 1)
     name = "Normal CDF"
+    stable_id = "kdwd6rxt"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
 
     @staticmethod

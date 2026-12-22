@@ -57,6 +57,7 @@ class Chirp(Formula):
 
     number = (2, 8, 7)
     name = "Chirp"
+    stable_id = "zejpc6zf"
     param_names = ("alpha", "beta")
 
     @staticmethod

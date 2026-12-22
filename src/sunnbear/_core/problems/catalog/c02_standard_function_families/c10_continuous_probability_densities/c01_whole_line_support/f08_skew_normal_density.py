@@ -35,6 +35,7 @@ class SkewNormalDensity(Formula):
 
     number = (2, 10, 1, 8)
     name = "Skew normal density"
+    stable_id = "gy45z2zy"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
 
     @staticmethod

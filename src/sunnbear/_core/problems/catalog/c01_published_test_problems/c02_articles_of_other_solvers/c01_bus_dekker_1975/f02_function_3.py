@@ -19,6 +19,7 @@ class BusDekker1975Function3(Formula):
 
     number = (1, 2, 1, 2)
     name = "Function 3"
+    stable_id = "ccmoz60g"
     param_names = ("n",)
 
     @staticmethod

@@ -47,6 +47,7 @@ class XDependentSplitPowerSine(Formula):
 
     number = (3, 1, 2, 4)
     name = "X-dependent split power - sine"
+    stable_id = "ajtpeii7"
     param_names = ("n", "s")
 
     @staticmethod

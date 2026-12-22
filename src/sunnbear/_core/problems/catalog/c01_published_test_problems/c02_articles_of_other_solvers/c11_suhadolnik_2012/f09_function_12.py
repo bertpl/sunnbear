@@ -17,6 +17,7 @@ class Suhadolnik2012Function12(Formula):
 
     number = (1, 2, 11, 9)
     name = "Function 12"
+    stable_id = "x9ahbdsc"
     param_names = ()
 
     @staticmethod

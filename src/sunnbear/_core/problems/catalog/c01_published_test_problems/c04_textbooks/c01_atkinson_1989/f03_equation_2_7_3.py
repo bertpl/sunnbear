@@ -20,6 +20,7 @@ class Atkinson1989Equation273(Formula):
 
     number = (1, 4, 1, 3)
     name = "Equation (2.7.3)"
+    stable_id = "l7mor8k9"
     param_names = ()
 
     @staticmethod

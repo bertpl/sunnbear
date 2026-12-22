@@ -27,6 +27,7 @@ class NearEdgePower(Formula):
 
     number = (2, 3, 3)
     name = "Near-edge power"
+    stable_id = "df7hgnzq"
     param_names = ("p", "d")
 
     @staticmethod

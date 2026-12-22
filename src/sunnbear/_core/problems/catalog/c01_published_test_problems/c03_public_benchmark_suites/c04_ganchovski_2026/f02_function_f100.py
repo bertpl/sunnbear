@@ -18,6 +18,7 @@ class Ganchovski2026FunctionF100(Formula):
 
     number = (1, 3, 4, 2)
     name = "Function f100"
+    stable_id = "r8221b6i"
     param_names = ()
 
     @staticmethod

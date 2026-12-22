@@ -16,6 +16,7 @@ class OliveiraTakahashi2021IllBehavedFunction5(Formula):
 
     number = (1, 1, 9, 16)
     name = "Ill-behaved function 5"
+    stable_id = "njyzx7n2"
     param_names = ()
 
     @staticmethod

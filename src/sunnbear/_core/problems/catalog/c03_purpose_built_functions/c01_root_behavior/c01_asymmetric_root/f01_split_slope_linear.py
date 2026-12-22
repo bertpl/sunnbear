@@ -28,6 +28,7 @@ class SplitSlopeLinear(Formula):
 
     number = (3, 1, 1, 1)
     name = "Split slope - linear"
+    stable_id = "wu101jmc"
     param_names = ("w",)
 
     @staticmethod

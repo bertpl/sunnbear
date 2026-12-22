@@ -38,6 +38,7 @@ class SelfPowerFunction(Formula):
 
     number = (3, 2, 1, 3)
     name = "Self-power function"
+    stable_id = "w55qs2p7"
     param_names = ("d1", "d2")
 
     @staticmethod

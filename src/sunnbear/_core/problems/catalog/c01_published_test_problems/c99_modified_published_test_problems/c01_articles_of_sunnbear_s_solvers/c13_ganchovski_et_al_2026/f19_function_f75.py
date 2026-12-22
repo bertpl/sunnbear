@@ -30,6 +30,7 @@ class ModifiedGanchovskiEtAl2026FunctionF75(Formula):
 
     number = (1, 99, 1, 13, 19)
     name = "Function f75"
+    stable_id = "afq8a3p1"
     param_names = ()
 
     @staticmethod

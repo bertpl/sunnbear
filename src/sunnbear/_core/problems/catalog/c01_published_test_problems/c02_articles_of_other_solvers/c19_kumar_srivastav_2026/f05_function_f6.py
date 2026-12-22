@@ -19,6 +19,7 @@ class KumarSrivastav2026FunctionF6(Formula):
 
     number = (1, 2, 19, 5)
     name = "Function f6"
+    stable_id = "c3at4z5x"
     param_names = ()
 
     @staticmethod

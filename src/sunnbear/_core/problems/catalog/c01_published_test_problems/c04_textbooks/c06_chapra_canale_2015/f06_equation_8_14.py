@@ -26,6 +26,7 @@ class ChapraCanale2015Equation814(Formula):
 
     number = (1, 4, 6, 6)
     name = "Equation (8.14)"
+    stable_id = "ruwstqg1"
     param_names = ("pCO2",)
 
     @staticmethod

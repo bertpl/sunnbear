@@ -48,6 +48,7 @@ class NormalizedSincFunction(Formula):
 
     number = (2, 12, 1, 1)
     name = "Normalized sinc function"
+    stable_id = "s5psz9pt"
     param_names = ("n", "d")
 
     @staticmethod

@@ -36,6 +36,7 @@ class InverseSine(Formula):
 
     number = (2, 6, 5)
     name = "Inverse sine"
+    stable_id = "ni2mffaf"
     param_names = ("d",)
 
     @staticmethod

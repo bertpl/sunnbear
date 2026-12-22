@@ -46,6 +46,7 @@ class LogScaleSmoothNoisePower(Formula):
 
     number = (3, 2, 2, 5)
     name = "Log-scale smooth noise - power"
+    stable_id = "jkn8g37j"
     param_names = ("w", "s")
 
     @staticmethod

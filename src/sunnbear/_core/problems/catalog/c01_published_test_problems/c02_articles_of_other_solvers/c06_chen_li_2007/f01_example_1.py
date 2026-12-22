@@ -19,6 +19,7 @@ class ChenLi2007Example1(Formula):
 
     number = (1, 2, 6, 1)
     name = "Example 1"
+    stable_id = "rx8032yd"
     param_names = ()
 
     @staticmethod

@@ -28,6 +28,7 @@ class ModifiedEpperson2013Figure33(Formula):
 
     number = (1, 99, 4, 5, 14)
     name = "Figure 3.3"
+    stable_id = "uf3tc7jn"
     param_names = ()
 
     @staticmethod

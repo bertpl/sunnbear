@@ -35,6 +35,7 @@ class TangentBetweenPoles(Formula):
 
     number = (2, 6, 3)
     name = "Tangent between its poles"
+    stable_id = "sp55v5qi"
     param_names = ("d",)
 
     @staticmethod
