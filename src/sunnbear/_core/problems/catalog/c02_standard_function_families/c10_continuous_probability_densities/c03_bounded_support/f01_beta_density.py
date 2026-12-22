@@ -63,7 +63,7 @@ class BetaDensity(Formula):
         return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 5 recipes: the lower bound on the lower end, inside the support, and 3 named cases inside.
+        """Return 5 recipes: 1 with the lower bound on the lower end, 1 with it inside the support, and 3 named cases.
 
         With the bound on the lower end, ``alpha`` starts at 1, so that the density has no pole on the bound.
         """

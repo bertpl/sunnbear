@@ -68,8 +68,8 @@ RECURSIVE_WOBBLE_NOTES = (
     r"For $\param{q}$ from 3.33 to 4.24, the number of roots lies between $2 \param{n} + 1$ and $3^{\param{n}}$.",
 )
 
-# The first sentence opens the summaries of the recipes whose ``q`` lies below 3.33, the second those of the recipes
-# whose ``q`` starts at 4.
+# `SLOWLY_SHRINKING_WOBBLES_SENTENCE` holds for ``q < 3.33``, and `FAST_SHRINKING_WOBBLES_SENTENCE` for a ``q`` that is
+# close to 4.24 or larger; `RECURSIVE_WOBBLE_NOTES` gives the number of roots in each range.
 SLOWLY_SHRINKING_WOBBLES_SENTENCE = (
     "The wobbles shrink slowly, so each one after the first adds only 2 roots: 1 left and 1 right of all the others."
 )

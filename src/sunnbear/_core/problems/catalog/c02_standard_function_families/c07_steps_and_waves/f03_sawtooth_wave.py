@@ -28,7 +28,7 @@ class SawtoothWave(Formula):
     tooth's ramp, which is a line, in a few evaluations. At ``n = 0`` the function is a line.
 
     Every jump goes down, so an interval with a negative value at its lower bound and a positive one at its upper bound
-    always holds a root: a solver that keeps those signs never ends at a jump.
+    always holds a root, and a solver that keeps those signs at its interval's bounds never ends at a jump.
 
     ``c`` shifts x by ``c`` itself: the c-range is set by the distance from a bound to the nearest root, which is the
     same for every ``n``.

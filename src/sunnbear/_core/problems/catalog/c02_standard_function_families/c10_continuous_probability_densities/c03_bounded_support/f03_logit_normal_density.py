@@ -23,7 +23,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import logit_normal_log_density, logit_normal_log_density_ratio
 
-from .helpers import EASIER_INSIDE_SUPPORT_REMARK, two_ended_recipe
+from .helpers import EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK, two_ended_recipe
 
 
 class LogitNormalDensity(Formula):
@@ -79,7 +79,7 @@ class LogitNormalDensity(Formula):
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=200,
-                remark=EASIER_INSIDE_SUPPORT_REMARK,
+                remark=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
             ),
         )
 

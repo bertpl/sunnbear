@@ -62,8 +62,10 @@ class GeneralizedNormalDensity(Formula):
         return whole_line_recipes(
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
             left=WholeLineSideSpec(
-                n_tuples=(300, 900),
-                remarks=(remark, remark),
+                n_tuples_before_origin=300,
+                n_tuples_past_origin=900,
+                remark_before_origin=remark,
+                remark_past_origin=remark,
             ),
         )
 

@@ -75,9 +75,10 @@ class ButterworthFilterGain(Formula):
         - The subset: 270 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
           the step's tail at every order.
 
-          - Beyond ``n = 2^30``, the core solver configs' evaluation counts rise only slowly with ``n``; at a small
-            ``n``, they still change down to ``d = 2^-29``, so ``d`` reaches 2^-30.
-          - About 9 % of the pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
+          - ``n`` stops at 2^30, because beyond it the core solver configs' evaluation counts rise only slowly with
+            ``n``.
+          - ``d`` goes down to 2^-30, because at a small ``n`` those counts still change down to ``d = 2^-29``.
+          - Pairs of a small ``n`` with a small ``d`` whose root lies beyond the interval are invalid.
         """
         return (
             ParamProductGrid(

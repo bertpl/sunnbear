@@ -102,9 +102,9 @@ class SelfRootFunction(Formula):
         - The recipe with the root at the jump sweeps only ``p``, over a range that holds the hardest test problems,
           near ``p = 0.04``.
         - In the recipe with the root at (1, 1), the smallest ``b`` is close to the narrowest half-width at which
-          candidate validation does not reject the function as linear. On a narrow interval f is nearly
-          ``u - p*u^2``, so how far f deviates from a line depends on ``p*b``, and the recipe takes a subset of the
-          ``(p, b)`` pairs that is spread over both ranges.
+          candidate validation does not reject the function as linear.
+        - The recipe with the root at (1, 1) takes a subset of the ``(p, b)`` pairs that is spread over both ranges,
+          because on a narrow interval f is nearly ``u - p*u^2``, so how far f deviates from a line depends on ``p*b``.
         """
         return (
             ParamProductGrid(

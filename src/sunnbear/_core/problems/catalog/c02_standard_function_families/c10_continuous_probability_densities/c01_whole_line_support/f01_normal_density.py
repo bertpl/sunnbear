@@ -49,8 +49,10 @@ class NormalDensity(Formula):
         """
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                n_tuples=(200, 500),
-                remarks=(HARDER_FURTHER_OUT_REMARK, HARDER_FURTHER_OUT_REMARK),
+                n_tuples_before_origin=200,
+                n_tuples_past_origin=500,
+                remark_before_origin=HARDER_FURTHER_OUT_REMARK,
+                remark_past_origin=HARDER_FURTHER_OUT_REMARK,
                 highest_log10_r=1.5,
             ),
         )

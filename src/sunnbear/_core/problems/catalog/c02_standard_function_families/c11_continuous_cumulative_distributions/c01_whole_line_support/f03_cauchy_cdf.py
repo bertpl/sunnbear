@@ -13,7 +13,13 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_cdf_difference, cauchy_log_normalized_density, offset_from_root
 
-from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import (
+    SYMMETRIC_DISTRIBUTION_NOTE,
+    WholeLineRecipeRemarks,
+    WholeLineRecipeTupleCounts,
+    WholeLineSideSpec,
+    whole_line_recipes,
+)
 
 
 class CauchyCDF(Formula):
@@ -39,8 +45,10 @@ class CauchyCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median."""
         return whole_line_recipes(
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
-            remarks_left=WholeLineRecipeRemarks(tail="Test problems get harder with wider intervals."),
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                remarks=WholeLineRecipeRemarks(tail="Test problems get harder with wider intervals."),
+            ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

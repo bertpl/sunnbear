@@ -59,15 +59,19 @@ class WholeLineSideSpec:
     """`WholeLineSideSpec` holds a density's settings for its 2 recipes with the root on 1 side of the origin.
 
     Attributes:
-        n_tuples: The numbers of tuples of the 2 recipes: the interval before and past the origin.
-        remarks: The closing sentences of the 2 recipes' summaries, such as on the difficulty of their test problems,
-            in the same order.
-        highest_log10_r: The exponent of the largest ``|r|``, below 2 for a density whose level ``p(r)`` falls below
-            ``2^-1000`` before ``|r| = 10^2``.
+        n_tuples_before_origin: The number of tuples of the recipe with the interval before the origin.
+        n_tuples_past_origin: The number of tuples of the recipe with the interval past the origin.
+        remark_before_origin: The closing sentence of the summary of the recipe with the interval before the origin,
+            such as on the difficulty of its test problems.
+        remark_past_origin: The same for the recipe with the interval past the origin.
+        highest_log10_r: The exponent of the largest ``|r|``. A density whose level ``p(r)`` falls below ``2^-1000`` at
+            a smaller ``|r|`` than the default's can pass a lower value, because validation rejects the tuples beyond.
     """
 
-    n_tuples: tuple[int, int]
-    remarks: tuple[str, str]
+    n_tuples_before_origin: int
+    n_tuples_past_origin: int
+    remark_before_origin: str
+    remark_past_origin: str
     highest_log10_r: float = 2.0
 
 
@@ -81,7 +85,7 @@ def whole_line_recipes(
     right: WholeLineSideSpec | None = None,
     is_mode_at_origin: bool = True,
 ) -> tuple[ParamRecipe, ...]:
-    """Return the recipes of a density with whole-line support: per side, the interval before and past the origin.
+    """Return the recipes of a density with whole-line support: per side, 1 up to the origin and 1 extending past it.
 
     Args:
         shape_axes: The axes of the formula's shape parameters, which every recipe sweeps first.
@@ -98,8 +102,13 @@ def whole_line_recipes(
     for side, spec, r_notation, away_name, toward_name in sides:
         r_axis = ParamAxis("r", -1.0, spec.highest_log10_r, LOG10_STEP_OF_R, r_notation)
         for toward_range, n_tuples, remark, reach_verb in (
-            (LOG10_RANGE_TOWARD_ORIGIN_BEFORE, spec.n_tuples[0], spec.remarks[0], "does not reach"),
-            (LOG10_RANGE_TOWARD_ORIGIN_PAST, spec.n_tuples[1], spec.remarks[1], "reaches"),
+            (
+                LOG10_RANGE_TOWARD_ORIGIN_BEFORE,
+                spec.n_tuples_before_origin,
+                spec.remark_before_origin,
+                "does not reach",
+            ),
+            (LOG10_RANGE_TOWARD_ORIGIN_PAST, spec.n_tuples_past_origin, spec.remark_past_origin, "reaches"),
         ):
             if is_mode_at_origin:
                 summary_start = f"The root lies on the {side} flank, and the interval {reach_verb} past the mode."

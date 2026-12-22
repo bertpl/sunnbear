@@ -6,7 +6,7 @@ The category's docstring describes the interval of each kind of density.
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
 # These are shared closing sentences of the densities' recipe summaries.
-EASIER_INSIDE_SUPPORT_REMARK = (
+EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK = (
     "Test problems are mostly easier than with an interval that starts at the support's lower end."
 )
 

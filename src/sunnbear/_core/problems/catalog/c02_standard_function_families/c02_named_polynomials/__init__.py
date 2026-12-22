@@ -18,10 +18,9 @@ The function's values at the bounds of the interval do change with ``c``, and th
 steps.
 
 The formulas of the polynomials that are orthogonal on ``[-1, 1]`` come first in the category. `helpers` holds the
-rule for their intervals, and `chebyshev_legendre_recipe`, the recipe of those whose degree is their only parameter.
-Each formula of a polynomial orthogonal on ``[-1, 1]``, except
-`ChebyshevFirstKindPolynomial`, shifts ``x`` by ``c/n^2``, because its zeros next to the bounds lie about ``1/n^2``
-apart.
+rule for their intervals and the function `chebyshev_legendre_recipe`, which returns the recipe of the Chebyshev and
+Legendre polynomials. Each formula of a polynomial orthogonal on ``[-1, 1]``, except `ChebyshevFirstKindPolynomial`,
+shifts ``x`` by ``c/n^2``, because its zeros next to the bounds lie about ``1/n^2`` apart.
 
 The formulas whose values grow quickly as the degree rises end the sweep of their degree at a limit on their range of
 values: at ``c = 0``, the largest absolute value on the interval is at most ``10^VALUE_RANGE_EXPONENT_LIMIT`` times

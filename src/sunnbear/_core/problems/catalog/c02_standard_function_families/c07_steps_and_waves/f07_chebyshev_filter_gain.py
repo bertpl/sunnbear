@@ -79,10 +79,11 @@ class ChebyshevFilterGain(Formula):
         - The subset: 270 pairs of ``n`` from 1 to 2^16 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
           the step's tail at every order.
 
-          - Beyond ``n = 2^16``, at each ``d``, the core solver configs' evaluation counts barely change with ``n``; at
-            a small ``n``, they still change down to ``d = 2^-25``, so ``d`` reaches 2^-30, as in
-            `ButterworthFilterGain`.
-          - About 6 % of the pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
+          - ``n`` stops at 2^16, because beyond it, at each ``d``, the core solver configs' evaluation counts barely
+            change with ``n``.
+          - ``d`` goes down to 2^-30, as in `ButterworthFilterGain`, because at a small ``n`` those counts still change
+            down to ``d = 2^-25``.
+          - Pairs of a small ``n`` with a small ``d`` whose root lies beyond the interval are invalid.
 
         - The sweep of ``d`` within the ripples, at ``n = 65``: from 0.71 to 0.99, the case of many roots among the
           ripples. An odd ``n`` keeps the function positive at 0. At a larger ``n``, a level close to 1 would give a

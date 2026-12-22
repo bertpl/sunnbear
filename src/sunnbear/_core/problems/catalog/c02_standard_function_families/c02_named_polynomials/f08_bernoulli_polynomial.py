@@ -11,15 +11,35 @@ from .helpers import DEGREE_1_NOTE, is_valid_degree
 # The degrees in `DEGREE_RANGES_WITH_INTERVALS` must not exceed this one, because `BERNOULLI_NUMBERS` holds the
 # Bernoulli numbers up to this index only. A higher degree adds real zeros only slowly, about 1 per 4 degrees.
 HIGHEST_VALID_DEGREE = 49
-# Each entry holds the lowest and the highest degree of a recipe, and the bounds ``a`` and ``b`` of the interval that
-# the recipe gives to every odd degree between them.
+# Each entry holds the lowest and the highest degree of a recipe, the bounds ``a`` and ``b`` of the interval that the
+# recipe gives to every odd degree between them, and the recipe's summary.
 #
-# The recipe summaries in `BernoulliPolynomial.recipes` say up to how many roots each entry's degrees give, so a change
-# to an entry needs the same change to its summary.
+# A summary states the largest number of roots over its entry's degrees, so a change to those degrees needs the same
+# change to the summary.
 DEGREE_RANGES_WITH_INTERVALS = (
-    (1.0, 23.0, -1.5, 2.5),
-    (25.0, 39.0, -2.5, 3.5),
-    (41.0, 49.0, -3.5, 4.5),
+    (
+        1.0,
+        23.0,
+        -1.5,
+        2.5,
+        "Low degrees, with up to 9 roots, on the narrowest interval of this formula's 3 recipes.",
+    ),
+    (
+        25.0,
+        39.0,
+        -2.5,
+        3.5,
+        "Medium degrees, with up to 13 roots, on the middle-sized interval of this formula's 3 recipes. Test problems "
+        "tend to get easier toward the higher of these degrees.",
+    ),
+    (
+        41.0,
+        49.0,
+        -3.5,
+        4.5,
+        "High degrees, with up to 15 roots, on the widest interval of this formula's 3 recipes. Most of the hardest "
+        "test problems of this formula are here.",
+    ),
 )
 
 
@@ -99,17 +119,6 @@ class BernoulliPolynomial(Formula):
         the upper bound. `[-1.5, 2.5]` would lose that margin at degree 25, and `[-2.5, 3.5]` at degree 41, which is
         where the next interval takes over.
         """
-        summaries = (
-            "Low degrees, with up to 9 roots, on the narrowest interval of this formula's 3 recipes.",
-            (
-                "Medium degrees, with up to 13 roots, on the middle-sized interval of this formula's 3 recipes. Test "
-                "problems tend to get easier toward the higher of these degrees."
-            ),
-            (
-                "High degrees, with up to 15 roots, on the widest interval of this formula's 3 recipes. Most of the "
-                "hardest test problems of this formula are here."
-            ),
-        )
         return tuple(
             ParamProductGrid(
                 axes=(
@@ -119,9 +128,7 @@ class BernoulliPolynomial(Formula):
                 ),
                 summary=summary,
             )
-            for (lowest_degree, highest_degree, a, b), summary in zip(
-                DEGREE_RANGES_WITH_INTERVALS, summaries, strict=True
-            )
+            for lowest_degree, highest_degree, a, b, summary in DEGREE_RANGES_WITH_INTERVALS
         )
 
     def is_param_tuple_valid(self, n: float, a: float, b: float) -> bool:

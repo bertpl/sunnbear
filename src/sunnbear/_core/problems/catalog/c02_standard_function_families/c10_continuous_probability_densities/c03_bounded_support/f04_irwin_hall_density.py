@@ -24,7 +24,7 @@ from sunnbear._core.utils.math_functions import (
     irwin_hall_log_density,
 )
 
-from .helpers import EASIER_INSIDE_SUPPORT_REMARK, two_ended_recipe
+from .helpers import EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK, two_ended_recipe
 
 
 class IrwinHallDensity(Formula):
@@ -79,7 +79,7 @@ class IrwinHallDensity(Formula):
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=100,
-                remark=EASIER_INSIDE_SUPPORT_REMARK,
+                remark=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
             ),
             two_ended_recipe(
                 shape_axes=(ParamAxis("n", 3.0, 8.0, 1.0),),

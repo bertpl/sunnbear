@@ -25,6 +25,7 @@ from .helpers import (
     SYMMETRIC_DISTRIBUTION_NOTE,
     WholeLineRecipeRemarks,
     WholeLineRecipeTupleCounts,
+    WholeLineSideSpec,
     whole_line_recipes,
 )
 
@@ -54,11 +55,13 @@ class StudentsTCDF(Formula):
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.1, ParamNotation.POW10),),
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
-            highest_log10_r_of_tail_left=1.5,
-            remarks_left=WholeLineRecipeRemarks(
-                tail="Test problems get harder with lighter tails and wider intervals.",
-                step=HEAVY_TAILS_STEP_REMARK,
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
+                highest_log10_r_of_tail=1.5,
+                remarks=WholeLineRecipeRemarks(
+                    tail="Test problems get harder with lighter tails and wider intervals.",
+                    step=HEAVY_TAILS_STEP_REMARK,
+                ),
             ),
         )
 

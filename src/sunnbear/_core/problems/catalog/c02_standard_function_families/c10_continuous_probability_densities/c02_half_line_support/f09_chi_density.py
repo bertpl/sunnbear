@@ -55,7 +55,7 @@ class ChiDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes, with the bound at the support's end and inside the support."""
+        """Return 2 recipes: 1 with the lower bound at the support's end, and 1 with it inside the support."""
         k_axis = ParamAxis("k", 0.0, 1.5, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
         return half_line_recipes(
             shape_axes_at_end=(k_axis,),
@@ -64,10 +64,8 @@ class ChiDensity(Formula):
             n_tuples_inside=200,
             highest_log10_r_at_end=1.0,
             highest_log10_r_inside=1.5,
-            remarks=(
-                "The flatter the density is there, the harder the test problems.",
-                "Roots far out in the right tail give the hardest test problems.",
-            ),
+            remark_at_end="The flatter the density is there, the harder the test problems.",
+            remark_inside="Roots far out in the right tail give the hardest test problems.",
         )
 
     def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:

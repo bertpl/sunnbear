@@ -399,8 +399,8 @@ class ParamRecipe(ABC):
             The text doesn't repeat ranges, steps or counts, because a consumer can show those from the axes.
 
             It is written in sunnbear's LaTeX notation (`sunnbear._core.problems.presentation`), with its math as
-            ``$…$`` inline and ``$$…$$`` for display. None by default; the catalog's tests require it of every recipe
-            of a shipped formula.
+            ``$…$`` inline and ``$$…$$`` for display. The catalog's tests require a summary of every recipe of a
+            shipped formula.
     """
 
     summary: str | None = None

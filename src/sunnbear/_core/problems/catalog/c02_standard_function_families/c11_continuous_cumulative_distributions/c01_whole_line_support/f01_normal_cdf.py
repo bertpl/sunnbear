@@ -16,7 +16,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_cdf_difference, normal_log_normalized_density, offset_from_root
 
-from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
 
 
 class NormalCDF(Formula):
@@ -42,8 +42,10 @@ class NormalCDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
-            tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
-            highest_log10_r_of_tail_left=1.5,
+            left=WholeLineSideSpec(
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                highest_log10_r_of_tail=1.5,
+            ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

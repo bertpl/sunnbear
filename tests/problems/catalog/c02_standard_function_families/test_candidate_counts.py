@@ -62,10 +62,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
 # - A formula of 2.10.1 has 2 subsets with the root left of the density's origin, and the skewed ones 2 more with the
-#   root right of the origin; the subsets share no tuple, because each holds the distance toward the origin either up to
-#   1 or above it. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
-#   leaves out the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root
-#   more often.
+#   root right of the origin. The subsets share no tuple, because each holds the distance toward the origin either up to
+#   1 or above it.
+#
+#   Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out the
+#   2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
 # - A formula of 2.10.2 has 2 subsets, which share no tuple: the lower bound on the support's end, d1 = 1, and inside
 #   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
 #   leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.

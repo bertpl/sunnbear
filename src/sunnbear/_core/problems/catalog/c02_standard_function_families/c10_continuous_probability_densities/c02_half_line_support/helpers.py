@@ -4,14 +4,14 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, 
 
 # These are the closing sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
 # some values of its shape parameters.
-REMARKS_OF_DENSITY_WITH_POLES = (
-    "Densities with a pole there are left out, and the flatter a density is there, the harder the test problems.",
-    "That also allows densities with a pole at the support's lower end.",
+REMARK_AT_END_OF_DENSITY_WITH_POLES = (
+    "Densities with a pole there are left out, and the flatter a density is there, the harder the test problems."
 )
+REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at the support's lower end."
 
 # These are shared closing sentences of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
-EASIER_INSIDE_SUPPORT_REMARK = (
+EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK = (
     "Test problems are mostly easier than with an interval that starts at the support's lower end."
 )
 
@@ -34,7 +34,8 @@ def half_line_recipes(
     n_tuples_inside: int,
     highest_log10_r_at_end: float = 0.0,
     highest_log10_r_inside: float = 2.0,
-    remarks: tuple[str, str],
+    remark_at_end: str,
+    remark_inside: str,
 ) -> tuple[ParamRecipe, ...]:
     """Return the 2 recipes of a density with half-line support: the lower bound at the support's end, and inside it.
 
@@ -46,8 +47,9 @@ def half_line_recipes(
         n_tuples_inside: The number of tuples of the recipe with the bound inside.
         highest_log10_r_at_end: The exponent of the largest ``r`` with the bound at the end.
         highest_log10_r_inside: The exponent of the largest ``r`` with the bound inside.
-        remarks: The closing sentences of the 2 recipes' summaries, such as on the difficulty of their test problems:
-            with the bound at the end, and inside.
+        remark_at_end: The closing sentence of the summary of the recipe with the bound at the end, such as on the
+            difficulty of its test problems.
+        remark_inside: The same for the recipe with the bound inside.
     """
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP, ParamNotation.POW10)
     return (
@@ -59,7 +61,7 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_at_end,
-            summary=f"The interval starts at the support's lower end. {remarks[0]}",
+            summary=f"The interval starts at the support's lower end. {remark_at_end}",
         ),
         ParamSubsetGrid(
             axes=(
@@ -69,6 +71,6 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_inside,
-            summary=f"The interval starts inside the support. {remarks[1]}",
+            summary=f"The interval starts inside the support. {remark_inside}",
         ),
     )

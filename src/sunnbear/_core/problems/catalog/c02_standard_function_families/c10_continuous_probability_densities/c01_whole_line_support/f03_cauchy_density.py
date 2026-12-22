@@ -49,8 +49,10 @@ class CauchyDensity(Formula):
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                n_tuples=(200, 300),
-                remarks=(HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK, HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK),
+                n_tuples_before_origin=200,
+                n_tuples_past_origin=300,
+                remark_before_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
+                remark_past_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
             ),
         )
 

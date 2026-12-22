@@ -92,7 +92,7 @@ class BesselFunctionOfTheFirstKind(Formula):
           bound from 4 to 24 below the zero. At a large order, that bound runs from next to the first maximum to deep
           in the flat start ``(x/2)^nu/Gamma(nu + 1)``.
         - The level crossings: ``d`` from -1.1 to 1.1, with ``d1`` and ``d2`` up to 1.5, just below the
-          distance of about ``pi/2`` between a late zero and the extrema next to it.
+          distance of about ``pi/2`` between a zero far from the origin and the extrema next to it.
         """
         return (
             ParamSubsetGrid(

@@ -24,7 +24,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import chi_squared_log_density, chi_squared_log_density_ratio
 
-from .helpers import REMARKS_OF_DENSITY_WITH_POLES, half_line_recipes
+from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSITY_WITH_POLES, half_line_recipes
 
 
 class ChiSquaredDensity(Formula):
@@ -57,7 +57,7 @@ class ChiSquaredDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes, with the bound at the support's end and inside the support.
+        """Return 2 recipes: 1 with the lower bound at the support's end, and 1 with it inside the support.
 
         With the bound at the support's end, ``nu`` starts at 2, so that the density has no pole on the bound.
         """
@@ -67,7 +67,8 @@ class ChiSquaredDensity(Formula):
             n_tuples_at_end=100,
             n_tuples_inside=200,
             highest_log10_r_at_end=1.5,
-            remarks=REMARKS_OF_DENSITY_WITH_POLES,
+            remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
+            remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,
         )
 
     def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:

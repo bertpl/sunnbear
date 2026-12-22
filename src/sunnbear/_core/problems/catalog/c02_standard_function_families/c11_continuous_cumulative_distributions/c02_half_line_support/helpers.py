@@ -8,7 +8,7 @@ lower bound lies at or above the support's end 0. The recipes come in 4 kinds, b
   lowest of the 4 kinds.
 - **lower tail:** mostly where the CDF is close to 0, on an interval that reaches up to 10 times ``r`` above the root.
 - **upper tail:** mostly where the CDF is close to 1, on an interval that reaches up to 100 times ``r`` above the root:
-  there, ``F(y) - F(r)`` is flat above the root and curved below it.
+  there, the CDF is flat above the root and curved below it.
 - **step:** ``r`` over a range that covers the CDF's rise for every shape, with shapes that concentrate the
   distribution. The lower bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above
   the root. Over a wide interval, the CDF looks like a step: flat on both sides, with a rise much narrower than the

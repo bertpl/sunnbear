@@ -45,8 +45,10 @@ class LaplaceDensity(Formula):
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                n_tuples=(200, 600),
-                remarks=(HARDER_FURTHER_OUT_REMARK, HARDER_FURTHER_OUT_REMARK),
+                n_tuples_before_origin=200,
+                n_tuples_past_origin=600,
+                remark_before_origin=HARDER_FURTHER_OUT_REMARK,
+                remark_past_origin=HARDER_FURTHER_OUT_REMARK,
             ),
         )
 

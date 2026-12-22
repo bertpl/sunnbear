@@ -62,8 +62,8 @@ class SquareWaveFourierPartialSum(Formula):
           inflection point, the center of the step. Each evaluation sums ``n`` terms, so the sweep ends where an
           evaluation costs 2^12 sines.
         - The subset: 165 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
-          subset holds roots up the steep part at every number of terms, and, from ``n = 3`` on, roots next to the
-          overshoot and among the ripples.
+          subset holds roots on the steep part, above its center, at every number of terms, and, from ``n = 3`` on,
+          roots next to the overshoot and among the ripples.
 
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
             the largest value that any ``S_n`` takes at the upper bound 1/2.

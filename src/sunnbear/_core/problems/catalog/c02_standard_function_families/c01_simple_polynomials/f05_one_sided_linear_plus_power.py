@@ -27,9 +27,6 @@ class OneSidedLinearPlusPower(Formula):
     - ``p`` is the power, any integer of at least `LOWEST_POWER`.
     - ``w`` is the weight of the power relative to the line: the power's share is ``w/(1 + w)``. As ``w`` grows, the
       function gets flat near 0 and steep near 1.
-
-    The recipe sweeps ``w`` over a wide range on purpose. At the low end the function is close to a line without being
-    one, and at the high end it is close to the power alone, which is very flat for low x.
     """
 
     number = (2, 1, 5)
@@ -51,6 +48,9 @@ class OneSidedLinearPlusPower(Formula):
 
         The powers run from `LOWEST_POWER` to `HIGHEST_POWER` in steps of 1, and the weights with the exponent in steps
         of 0.5.
+
+        The range of weights is wide on purpose: at the low end the function is close to a line without being one, and
+        at the high end it is close to the power alone, which is very flat for low x.
         """
         power_axis = ParamAxis("p", float(LOWEST_POWER), float(HIGHEST_POWER), 1.0)
         weight_axis = ParamAxis("w", -6.0, 6.0, 0.5, ParamNotation.POW10)
