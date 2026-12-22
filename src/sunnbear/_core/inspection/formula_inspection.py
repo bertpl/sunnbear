@@ -137,7 +137,8 @@ class FormulaInspection:
     def effect_of_c(self) -> EffectOfC:
         """Return the way in which the formula applies ``c``, as the formula's presentation declares it.
 
-        The object's class identifies the way, and the object's `sentence` describes that way to a reader.
+        Each subclass of `EffectOfC` stands for 1 way of applying ``c``, such as `ShiftsXOrY`, and the `sentence` of the
+        returned instance describes that way in words.
         """
         return self._presentation.effect_of_c
 

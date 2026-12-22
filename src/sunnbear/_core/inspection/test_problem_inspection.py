@@ -81,7 +81,8 @@ class TestProblemInspection:
         """Return, for each bound of the interval, the function's value at `c` divided by its value at ``c = 0``.
 
         The benchmark suite pipeline sets a test problem's c-range with these ratios: at every value of ``c`` that a
-        benchmark run samples, both ratios exceed the `min_endpoint_value_ratio` of `CandidateValidationSettings`.
+        benchmark run samples, both ratios exceed the `min_endpoint_value_ratio` of `CandidateValidationSettings`. A
+        ratio is None where the function has no finite value at that bound.
 
         Args:
             c: The value of ``c``; it may lie outside the test problem's c-range.

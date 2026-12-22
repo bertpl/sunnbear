@@ -1,6 +1,7 @@
-"""`CandidateValidationSettings` gathers the settings of candidate validation's checks for a reader.
+"""`CandidateValidationSettings` gathers the settings of candidate validation's checks in 1 object.
 
-Each setting is a constant of the module that applies it, where a docstring or a comment explains its value.
+Each setting is a constant of the module that applies it, or is computed from one; a docstring or a comment in that
+module explains the constant's value.
 """
 
 from dataclasses import dataclass, field
@@ -27,13 +28,13 @@ class CandidateValidationSettings:
     """`CandidateValidationSettings` holds the settings of candidate validation's checks.
 
     The settings are fixed, so the class takes no arguments. Settings that only limit how much work a check does, such
-    as how often calibration doubles ``abs(c)``, are not included.
+    as how often the search for the c-range doubles ``abs(c)``, are not included.
 
     Attributes:
         max_interval_bound_to_width_ratio: The largest bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of a
             valid interval.
-        min_endpoint_value_ratio: At every value of ``c`` that a benchmark run samples, ``f(a, c)/f(a, 0)`` and
-            ``f(b, c)/f(b, 0)`` of a valid test problem exceed this ratio.
+        min_endpoint_value_ratio: The value that ``f(a, c)/f(a, 0)`` and ``f(b, c)/f(b, 0)`` of a valid test problem
+            both exceed, at every value of ``c`` that a benchmark run samples.
         c_grid_steps_per_doubling: The bounds of a c-range lie on a grid with this many values per doubling of
             ``abs(c)``.
         first_probed_abs_c: The search for the c-range starts at this ``abs(c)``, on each side of ``c = 0``.
@@ -42,8 +43,8 @@ class CandidateValidationSettings:
         max_relative_deviation_counted_as_linear: The function counts as a straight line at a value of ``c`` where it
             deviates from the line through its endpoint values by less than this fraction of
             ``abs(f(b, c) - f(a, c))``.
-        max_share_of_c_values_with_linear_f: The largest share of the sampled values of ``c`` at which a valid test
-            problem's function may count as a straight line.
+        max_share_of_c_values_with_linear_f: The largest share of the values of ``c`` of the largest Monte Carlo tuple
+            set at which a valid test problem's function may count as a straight line.
         max_zero_width_in_xtol: The widest stretch around a root on which a valid test problem's function may be
             exactly 0, as a fraction of `xtol`.
     """

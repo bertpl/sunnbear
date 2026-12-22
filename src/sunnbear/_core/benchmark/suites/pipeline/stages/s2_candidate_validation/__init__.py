@@ -15,7 +15,7 @@ The checks run in sequence, cheapest first, and a candidate is rejected by its f
 `CandidateValidationStage` runs the checks. It rejects each candidate that fails a check, with the check's reason, and
 stores the c-range of each valid candidate.
 
-`CandidateValidationSettings` gathers the checks' settings for a reader.
+`CandidateValidationSettings` gathers the checks' settings in 1 object.
 """
 
 from .check2_c_range_calibration import CRangeCondition, EndpointValueRatios, calibrate_c_range

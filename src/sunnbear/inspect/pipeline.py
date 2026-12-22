@@ -5,7 +5,7 @@
 - a dropped candidate has a `CandidateDrop`, which records the stage that dropped it and why, and a valid candidate
   has its `IntervalBounds` and its c-range, the range of its parameter `c`;
 - `CandidateValidationSettings` holds the settings of candidate validation's checks, such as the largest
-  bound-to-width ratio of a valid interval;
+  bound-to-width ratio ``max(abs(a), abs(b)) / (b - a)`` of a valid interval;
 - characterization gives each candidate a feature vector and an empirical difficulty index (EDI), held in
   `CharacterizationResults` with the `CharacterizationSettings` that produced them; the feature vectors form a
   `FeatureMatrix`, 1 row per candidate; a `FeatureBlock` is the part of a feature vector that comes from 1 source,

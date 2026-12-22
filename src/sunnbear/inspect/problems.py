@@ -15,8 +15,7 @@ A caller builds an inspection from a formula, a test problem or a shared functio
   - its math in LaTeX with its parameter values;
   - its curve shifts per unit of c;
   - its values of c for the tuples of the shipped Monte Carlo tuple set;
-  - for each bound of its interval, the ratio of f's value at a given c to its value at c = 0; these ratios decide
-    its c-range;
+  - for each bound of its interval, the ratio of f's value at a given c to its value at c = 0;
   - the description of its curve at 1 value of c;
 - `SharedFunctionInspection` gives, of a function that several formulas share, such as the split slope:
   - its presentation, with the KaTeX macro of the command that stands for it in the formulas' LaTeX;

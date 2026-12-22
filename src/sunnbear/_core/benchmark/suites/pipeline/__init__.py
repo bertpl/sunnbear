@@ -22,7 +22,9 @@ This package also exports:
 
 - the types that the methods of `BenchmarkSuitesBuildDetails` return;
 - `CandidateValidationSettings`, the settings of candidate validation's checks;
-- `CRangeCondition`, the condition that sets a test problem's c-range, and its `EndpointValueRatios`.
+- `CRangeCondition`, the condition that every value of ``c`` in a test problem's c-range must meet;
+- `EndpointValueRatios`, the function's values at the interval's bounds for 1 value of ``c``, each divided by the
+  value at the same bound for ``c = 0``, which `CRangeCondition` computes and checks.
 
 Every run recomputes every stage. Maintainers run the pipeline from the command line, as `__main__` describes; it
 writes its outputs to the workspace directory given there, outside the package.

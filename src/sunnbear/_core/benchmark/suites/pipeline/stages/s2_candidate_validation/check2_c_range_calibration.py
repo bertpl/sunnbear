@@ -162,8 +162,8 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
 class EndpointValueRatios:
     """`EndpointValueRatios` holds the ratios of a function's endpoint values at 1 value of ``c`` to those at ``c = 0``.
 
-    A ratio is None where the function has no finite value at that bound: where it raises, or returns NaN or an
-    infinity.
+    The ratio at a bound of the interval is None if the function has no finite value there: if the function raises, or
+    returns NaN or an infinity.
 
     Attributes:
         ratio_at_a: ``f(a, c)/f(a, 0)``, at the interval's lower bound.
@@ -175,7 +175,10 @@ class EndpointValueRatios:
 
 
 class CRangeCondition:
-    """`CRangeCondition` evaluates the condition that every c-value in a c-range must meet, which `is_met` states."""
+    """`CRangeCondition` evaluates the condition that every c-value in a c-range must meet.
+
+    The docstring of `is_met` states the condition.
+    """
 
     def __init__(self, xc_fun: XCFun, a: float, b: float) -> None:
         """Evaluate the endpoint values at ``c = 0``, which the condition divides by, and check them (step 1).
@@ -195,10 +198,12 @@ class CRangeCondition:
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
         """Return the ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0``."""
         fa, fb = self._finite_value(self.a, c), self._finite_value(self.b, c)
-        return EndpointValueRatios(
-            ratio_at_a=fa / self.fa_0 if fa is not None else None,
-            ratio_at_b=fb / self.fb_0 if fb is not None else None,
-        )
+        ratio_at_a = ratio_at_b = None
+        if fa is not None:
+            ratio_at_a = fa / self.fa_0
+        if fb is not None:
+            ratio_at_b = fb / self.fb_0
+        return EndpointValueRatios(ratio_at_a=ratio_at_a, ratio_at_b=ratio_at_b)
 
     def is_met(self, c: float) -> bool:
         """Return whether the condition holds at `c`.
