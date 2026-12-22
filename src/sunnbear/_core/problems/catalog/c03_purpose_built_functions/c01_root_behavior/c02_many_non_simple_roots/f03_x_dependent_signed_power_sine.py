@@ -58,9 +58,9 @@ class XDependentSignedPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes of few roots, of many roots, and of a power that is nearly 1 everywhere.
 
-        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots, the first kind
-          gives much harder test problems, unless ``s`` is small.
-        - ``n`` stops at about 1000: with that many roots, the 2 kinds of ``n`` give the same difficulty, and the
+        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots,
+          ``n`` = 3, 7, 11, … gives much harder test problems, unless ``s`` is small.
+        - ``n`` stops at about 1000: with that many roots, the 2 sequences of ``n`` give the same difficulty, and the
           difficulty falls slowly with ``n``.
         - ``s`` stops at 5, because the difficulty peaks at ``s`` between 3 and 5.
         """

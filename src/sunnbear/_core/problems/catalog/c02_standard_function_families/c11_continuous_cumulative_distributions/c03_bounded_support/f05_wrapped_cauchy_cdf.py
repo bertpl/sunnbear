@@ -55,7 +55,8 @@ class WrappedCauchyCDF(Formula):
             n_tuples_body=75,
             n_tuples_tail=150,
             n_tuples_step=150,
-            exception_near_linear=", unless the CDF's rise is about as narrow as the interval",
+            remark_near_linear="The interval is so narrow that the CDF is nearly straight, unless the CDF's rise is "
+            "about as narrow as the interval.",
             remark_tail="Test problems stay easy, even far out in the tail.",
         )
 

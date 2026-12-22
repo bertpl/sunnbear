@@ -71,9 +71,9 @@ class RiemannZetaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 6 recipes: the trivial zeros, crossings on both sides of the pole, and on the approach to the limit 1.
 
-        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. Toward minus
-          infinity, the hump on the left of each zero outgrows the one on its right by a factor of about
-          ``(r/(2*pi))^2``, and the empirical difficulty index (EDI) rises with that factor.
+        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. At a large
+          ``|r|``, the hump on the left of the zero is about ``(r/(2*pi))^2`` times as high as the one on its right, and
+          the empirical difficulty index (EDI) rises with that factor.
         - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
           below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
         - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at

@@ -17,9 +17,9 @@ of ``c``, the number of zeros in its interval.
 The function's values at the bounds of the interval do change with ``c``, and those values decide a solver's first
 steps.
 
-The formulas of the polynomials that are orthogonal on ``[-1, 1]`` come first in the category. `helpers` holds what
-they share: the rule for their intervals, and the recipe of those whose degree is their only parameter,
-`chebyshev_legendre_recipe`. Each formula of a polynomial orthogonal on ``[-1, 1]``, except
+The formulas of the polynomials that are orthogonal on ``[-1, 1]`` come first in the category. `helpers` holds the
+rule for their intervals, and `chebyshev_legendre_recipe`, the recipe of those whose degree is their only parameter.
+Each formula of a polynomial orthogonal on ``[-1, 1]``, except
 `ChebyshevFirstKindPolynomial`, shifts ``x`` by ``c/n^2``, because its zeros next to the bounds lie about ``1/n^2``
 apart.
 

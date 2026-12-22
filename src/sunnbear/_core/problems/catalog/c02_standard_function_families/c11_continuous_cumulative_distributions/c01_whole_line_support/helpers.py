@@ -1,7 +1,7 @@
-"""This module holds what the CDFs with whole-line support share: their recipes and a note.
+"""This module holds the shared recipes of the CDFs with whole-line support, and a note on symmetric distributions.
 
-The recipes put the root on 1 side of the origin ``x = 0``, with the bounds ``d1`` and ``d2`` times ``|r|`` from the
-root, and come in 4 kinds per side, by the empirical difficulty index (EDI) that they aim at:
+The recipes put the root on 1 side of the origin ``x = 0``. The bounds lie ``d1*|r|`` and ``d2*|r|`` from the root. The
+recipes come in 4 kinds per side, by the empirical difficulty index (EDI) that they aim at:
 
 - **near-linear:** the root close to the origin, ``|r| < 10^-2``, on an interval about as wide as ``|r|``. Where the
   origin is the CDF's inflection point, the CDF is nearly straight near the origin, and the EDI is the lowest. The ``r``
@@ -32,8 +32,11 @@ SYMMETRIC_DISTRIBUTION_NOTE = (
     "the mirror images of the same test problems."
 )
 
-# This ends the step recipe's summary where the distribution's shapes include very heavy tails.
-HEAVY_TAILS_STEP_REMARK = "all but the heaviest-tailed CDFs look like a step. Wider intervals are harder."
+# These are the step recipe's sentences on the interval where the distribution's shapes include very heavy tails.
+HEAVY_TAILS_STEP_REMARK = (
+    "The interval ranges from narrow to so wide that all but the heaviest-tailed CDFs look like a step. Wider "
+    "intervals are harder."
+)
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
 # values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
@@ -65,23 +68,23 @@ class WholeLineRecipeTupleCounts:
 
 @dataclass(frozen=True, kw_only=True)
 class WholeLineRecipeRemarks:
-    """`WholeLineRecipeRemarks` holds the ends of the 4 recipes' summaries on 1 side of the origin.
+    """`WholeLineRecipeRemarks` holds the texts that a formula can replace in the 4 recipes' summaries on 1 side.
 
-    A formula passes only those that differ from the defaults.
+    Each of them is made of complete sentences, except `root_position_of_tail`.
 
     Attributes:
-        near_linear: What follows "The interval is so narrow that the CDF is nearly straight", with its punctuation.
-        body: What follows "Over the interval, the CDF ranges from nearly straight to".
-        tail: The sentence on the difficulty.
-        step: What follows "The interval ranges from narrow to so wide that".
-        root_position_of_tail: What follows "The root lies" in the tail recipe's summary, or None for a root even
-            further from the origin than the body recipe's.
+        near_linear: The sentences on the interval and the CDF over it, which follow the one on the root's position.
+        body: The same for the body recipe.
+        tail: The closing sentence, on the difficulty.
+        step: The sentences on the interval, the CDF over it and the difficulty.
+        root_position_of_tail: What stands between "The root lies" and ", where the CDF is nearly flat." in the tail
+            recipe's summary, or None for a root even further from the origin than the body recipe's.
     """
 
-    near_linear: str = "."
-    body: str = "clearly curved."
+    near_linear: str = "The interval is so narrow that the CDF is nearly straight."
+    body: str = "Over the interval, the CDF ranges from nearly straight to clearly curved."
     tail: str = "Test problems get harder further out."
-    step: str = "the CDF looks like a step. Wider intervals are harder."
+    step: str = "The interval ranges from narrow to so wide that the CDF looks like a step. Wider intervals are harder."
     root_position_of_tail: str | None = None
 
 
@@ -112,8 +115,8 @@ def whole_line_recipes(
             distribution whose density at the root falls below ``2^-1000`` at a smaller ``|r|`` than the default passes
             a lower value.
         highest_log10_r_of_tail_right: The exponent of the largest ``|r|`` of the tail recipe right of the origin.
-        remarks_left: The ends of the summaries of the recipes with the root left of the origin.
-        remarks_right: The ends of the summaries of the recipes with the root right of the origin.
+        remarks_left: The replaceable texts of the summaries of the recipes with the root left of the origin.
+        remarks_right: The replaceable texts of the summaries of the recipes with the root right of the origin.
         origin_name: The name of the origin ``x = 0`` in the recipes' summaries: the default "the median" for a
             distribution whose median lies at 0, "the origin" otherwise.
     """
@@ -150,18 +153,12 @@ def whole_line_recipes(
             ParamSubsetGrid(
                 axes=(*shape_axes_next_to_origin, near_linear_r_axis, *near_linear_distance_axes),
                 n_tuples=tuple_counts.near_linear,
-                summary=(
-                    f"The root lies just {side} of {origin_name}. The interval is so narrow that the CDF is nearly "
-                    f"straight{remarks.near_linear}"
-                ),
+                summary=f"The root lies just {side} of {origin_name}. {remarks.near_linear}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes_next_to_origin, body_and_step_r_axis, *body_distance_axes),
                 n_tuples=tuple_counts.body,
-                summary=(
-                    f"The root lies further {side} of {origin_name}. Over the interval, the CDF ranges from nearly "
-                    f"straight to {remarks.body}"
-                ),
+                summary=f"The root lies further {side} of {origin_name}. {remarks.body}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes, tail_r_axis, tail_distance_axes["d1"], tail_distance_axes["d2"]),
@@ -171,10 +168,7 @@ def whole_line_recipes(
             ParamSubsetGrid(
                 axes=(*shape_axes, body_and_step_r_axis, *step_distance_axes),
                 n_tuples=tuple_counts.step,
-                summary=(
-                    f"The root lies {side} of {origin_name}. The interval ranges from narrow to so wide that "
-                    f"{remarks.step}"
-                ),
+                summary=f"The root lies {side} of {origin_name}. {remarks.step}",
             ),
         ]
     return tuple(recipes)

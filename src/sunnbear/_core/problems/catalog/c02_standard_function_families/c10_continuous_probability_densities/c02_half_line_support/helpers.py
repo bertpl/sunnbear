@@ -9,7 +9,7 @@ REMARKS_OF_DENSITY_WITH_POLES = (
     "That also allows densities with a pole at the support's lower end.",
 )
 
-# These are the closing sentences of a recipe's summary that several densities share.
+# These are shared closing sentences of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
 EASIER_INSIDE_SUPPORT_REMARK = (
     "Test problems are mostly easier than with an interval that starts at the support's lower end."

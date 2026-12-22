@@ -25,7 +25,7 @@ from sunnbear._core.utils.math_functions import (
     weibull_log_normalized_density,
 )
 
-from .helpers import HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_WHEN_WIDER_OR_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class WeibullCDF(Formula):
@@ -84,7 +84,7 @@ class WeibullCDF(Formula):
                 log10_range_of_r=(-0.16, 0.06),
                 n_tuples=125,
                 log10_step_of_r=0.002,
-                remark=HARDER_WHEN_STEEPER_REMARK,
+                remark=HARDER_WHEN_WIDER_OR_STEEPER_REMARK,
             ),
         )
 

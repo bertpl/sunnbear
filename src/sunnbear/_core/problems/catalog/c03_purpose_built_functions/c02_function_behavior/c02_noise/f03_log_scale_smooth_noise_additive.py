@@ -56,8 +56,8 @@ class LogScaleSmoothNoiseAdditive(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 1 recipe that sweeps both parameters over the range in which they change the test problems.
 
-        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``, it does
-          so up to a larger ``w``.
+        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``,
+          validation still rejects some of them at a larger ``w``.
         - ``s`` stops at 10^6, because at a larger ``s`` the test problems hardly get harder.
         """
         return (

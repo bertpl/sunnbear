@@ -15,7 +15,12 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root, students_t_log_density, students_t_log_density_ratio
 
-from .helpers import HARDER_FURTHER_INTO_TAIL_REMARK, SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
+    SYMMETRIC_DENSITY_NOTE,
+    WholeLineSideSpec,
+    whole_line_recipes,
+)
 
 
 class StudentsTDensity(Formula):
@@ -46,8 +51,10 @@ class StudentsTDensity(Formula):
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),),
-            n_tuples_left=(200, 300),
-            remarks=(HARDER_FURTHER_INTO_TAIL_REMARK,) * 2,
+            left=WholeLineSideSpec(
+                n_tuples=(200, 300),
+                remarks=(HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK, HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK),
+            ),
         )
 
     def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:

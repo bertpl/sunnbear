@@ -98,13 +98,18 @@ class CantorFunction(Formula):
         - The sweeps of ``d`` fix ``n = 25``, the Cantor function as far as bisection's 40 halvings of the interval
           resolve it: the pieces left after 25 steps, ``3^-25`` wide (about ``2^-39.6``), are the narrowest pieces of
           any step that are still wider than what those halvings resolve.
+
           - At ``y0 = 0``: from 10^-6 to 10^-0.4, the largest value of the grid below 1/2, in steps of 0.05 in log10.
             At the smallest levels, up to about 10^-5.7, the root lies so close to the lower bound that calibration
             finds too narrow a c-range, so a start below 10^-6 would add no valid test problem.
           - At ``y0 = 1/4``: levels ever closer to the plateau of value 1/4, from 10^-2 to 10^-10 in steps of 0.2 in
-            log10; f rises steeply from the plateau, so f is close to a step next to the root. The other plateaus give
-            about the same evaluation counts, so the recipe uses only the plateau of value 1/4. The core solver configs'
-            evaluation counts rise ever more slowly toward a small ``d``, so the sweep ends at 10^-10.
+            log10; f rises steeply from the plateau, so f is close to a step next to the root.
+
+            - The other plateaus give about the same evaluation counts, so the recipe uses only the plateau of value
+              1/4.
+            - The core solver configs' evaluation counts rise ever more slowly toward a small ``d``, so the sweep ends
+              at 10^-10.
+
         - The subsets: 500 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the
           grid of its sweep, so that the subsets hold every number of steps at every level. After 1 step, 1/4 is not
           the value of a plateau, so `is_param_tuple_valid` drops the subset's 8 pairs at ``y0 = 1/4`` and ``n = 1``.

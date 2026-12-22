@@ -1,4 +1,4 @@
-"""This module holds what several named polynomial formulas share: degree and interval rules, and sweeps of the degree.
+"""This module holds the shared degree rules, interval rules and degree sweeps of the named polynomial formulas.
 
 Each polynomial orthogonal on ``[-1, 1]`` is a Jacobi polynomial ``P_n^(alpha, beta)`` up to a constant factor, so 1
 rule gives the interval of all of them, from the degree and the 2 parameters of that Jacobi polynomial.
@@ -20,6 +20,9 @@ from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductG
 #
 # An odd and an even degree differ in their intervals (`jacobi_interval_bounds`), so a sweep needs both; at this step
 # about half of the degrees are odd, so 1 axis gives odd and even degrees alike.
+#
+# The summary in `chebyshev_legendre_recipe` says how many roots the axis covers, so a change to the axis needs the
+# same change to that summary.
 CHEBYSHEV_LEGENDRE_DEGREE_AXIS = ParamAxis("n", 0.0, 3.0, 0.01, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
 
 # The axis rounds the powers of 10 on its grid to odd and even integers in turn, and yields each degree once; every
@@ -27,6 +30,9 @@ CHEBYSHEV_LEGENDRE_DEGREE_AXIS = ParamAxis("n", 0.0, 3.0, 0.01, ParamNotation.PO
 #
 # An odd and an even degree differ in their intervals (`jacobi_interval_bounds`), so a sweep needs both. At a coarse
 # step, rounding to the nearest integer would give mostly even degrees; odd-even rounding makes about half of them odd.
+#
+# The recipe summaries of `GegenbauerPolynomial` and `JacobiPolynomial` say how many roots the axis covers, so a change
+# to the axis needs the same change to those summaries.
 GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
     "n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER
 )
@@ -105,7 +111,10 @@ def jacobi_interval_bounds(n: float, alpha: float, beta: float) -> tuple[float, 
 
 
 def chebyshev_legendre_recipe(*, remark: str = "") -> ParamProductGrid:
-    """Return the recipe of `CHEBYSHEV_LEGENDRE_DEGREE_AXIS`, whose summary ends with `remark`, if given."""
+    """Return the recipe that sweeps `CHEBYSHEV_LEGENDRE_DEGREE_AXIS`.
+
+    `remark` is a complete sentence that ends the recipe's summary, or "" for none.
+    """
     summary = "From 1 root to almost 1000 roots, which crowd toward the bounds of the interval."
     if remark:
         summary += " " + remark

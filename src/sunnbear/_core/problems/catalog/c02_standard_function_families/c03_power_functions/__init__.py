@@ -24,8 +24,8 @@ The category's formulas come in these kinds:
   ``t = 1 - u/d``, with ``u = x - c``, scaled to slope 1 at its root ``u = 0``. The edge of its domain lies a
   distance ``d`` right of the root.
 
-Every formula sweeps its power ``p`` on a logarithmic scale in at least 1 of its recipes. `helpers` holds what the
-formulas share.
+Every formula sweeps its power ``p`` on a logarithmic scale in at least 1 of its recipes. `helpers` holds the
+shared axes of the recipes.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

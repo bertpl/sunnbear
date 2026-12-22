@@ -57,8 +57,8 @@ class LogUniformNoiseSteps(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at very many steps and many decades.
 
-        - The second recipe adds more of the hardest test problems: more steps and more decades both make f harder,
-          until the difficulty levels off.
+        - The recipe at very many steps and many decades adds more of the hardest test problems: more steps and more
+          decades both make f harder, until the difficulty levels off.
         - ``decades`` starts at 1, because at fewer decades f is close to a jump between 2 constants.
         """
         return (

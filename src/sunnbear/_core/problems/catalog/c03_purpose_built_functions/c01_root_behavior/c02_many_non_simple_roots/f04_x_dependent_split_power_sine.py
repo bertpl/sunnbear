@@ -64,8 +64,8 @@ class XDependentSplitPowerSine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 of few roots, and 1 of many roots.
 
-        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots, the first kind
-          gives harder test problems.
+        - Each recipe holds both ``n`` = 3, 7, 11, … and ``n`` = 5, 9, 13, …, because with few roots,
+          ``n`` = 3, 7, 11, … gives harder test problems.
         - ``n`` stops at about 1000, as in the recipes of `XDependentSignedPowerSine`, so that the 2 formulas cover
           the same root counts.
         - ``s`` goes up to `_HIGHEST_S`, because the test problems at a large ``s`` lie farthest from the rest of the

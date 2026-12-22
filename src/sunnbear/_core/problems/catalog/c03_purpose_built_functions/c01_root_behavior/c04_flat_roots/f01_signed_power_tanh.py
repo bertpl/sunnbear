@@ -53,8 +53,8 @@ class SignedPowerTanh(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at large powers with shorter flat ends.
 
-        The second recipe holds the hardest test problems: up to a power of about 20, a test problem is harder with a
-        flatter root, and easier with longer flat ends.
+        The recipe at large powers holds the hardest test problems: up to a power of about 20, a test problem is harder
+        with a flatter root, and easier with longer flat ends.
         """
         return (
             ParamSubsetGrid(

@@ -18,8 +18,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `NearPolePower` (2.3.4) sweeps 33 powers at each of 17 distances from the pole to the lower bound, of which 67
 #   pairs have no root inside the interval.
 # - `FarRootReciprocalPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
-# - `FarEdgePower` (2.3.7) has 101 tuples of the square root nearly a line, 71 of the square root from curved to nearly
-#   a line, and a subset of 150 tuples of other powers. The 2 recipes of the square root share the tuple at
+# - `FarEdgePower` (2.3.7) has 101 tuples in which the square root is nearly a line, 71 in which it ranges from curved
+#   to nearly a line, and a subset of 150 tuples of other powers. The 2 recipes of the square root share the tuple at
 #   ``d = 10^7``, and the parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
 # - `Sine` (2.6.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.6.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
@@ -61,11 +61,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   out their 2nd root at ``c = 0``: 116, 142 and 141 of the subset left of the origin.
 #   `GaussianErrorLinearUnit` also keeps only 84 of the subset at the origin, because for ``a`` below -38 its value at
 #   ``a`` underflows to 0.
-# - A formula of 2.10.1 has 2 subsets with the root left of the density's origin, and the skewed ones 2 more with it
-#   right of the origin; the subsets share no tuple, because each holds the distance toward the origin either up to 1 or
-#   above it. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves
-#   out the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more
-#   often.
+# - A formula of 2.10.1 has 2 subsets with the root left of the density's origin, and the skewed ones 2 more with the
+#   root right of the origin; the subsets share no tuple, because each holds the distance toward the origin either up to
+#   1 or above it. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
+#   leaves out the 2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root
+#   more often.
 # - A formula of 2.10.2 has 2 subsets, which share no tuple: the lower bound on the support's end, d1 = 1, and inside
 #   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
 #   leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.

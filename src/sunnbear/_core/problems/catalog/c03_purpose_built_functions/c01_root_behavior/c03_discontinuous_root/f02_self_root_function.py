@@ -99,11 +99,12 @@ class SelfRootFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 with the root at the jump of g, and 1 with the root at its point (1, 1).
 
-        - The first recipe sweeps only ``p``, over a range that holds the hardest test problems, near ``p = 0.04``.
-        - In the second recipe, the smallest ``b`` is close to the narrowest half-width at which candidate validation
-          does not reject the function as linear. On a narrow interval f is nearly ``u - p*u^2``, so how far f deviates
-          from a line depends on ``p*b``, and the recipe takes a subset of the ``(p, b)`` pairs that is spread over both
-          ranges.
+        - The recipe with the root at the jump sweeps only ``p``, over a range that holds the hardest test problems,
+          near ``p = 0.04``.
+        - In the recipe with the root at (1, 1), the smallest ``b`` is close to the narrowest half-width at which
+          candidate validation does not reject the function as linear. On a narrow interval f is nearly
+          ``u - p*u^2``, so how far f deviates from a line depends on ``p*b``, and the recipe takes a subset of the
+          ``(p, b)`` pairs that is spread over both ranges.
         """
         return (
             ParamProductGrid(

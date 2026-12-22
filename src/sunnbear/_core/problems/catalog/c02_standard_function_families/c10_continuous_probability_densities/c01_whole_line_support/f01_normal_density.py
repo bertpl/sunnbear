@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_log_density, normal_log_density_ratio, offset_from_root
 
-from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, WholeLineSideSpec, whole_line_recipes
 
 
 class NormalDensity(Formula):
@@ -48,9 +48,11 @@ class NormalDensity(Formula):
         rounder exponent 1.5.
         """
         return whole_line_recipes(
-            n_tuples_left=(200, 500),
-            highest_log10_r_left_of_origin=1.5,
-            remarks=(HARDER_FURTHER_OUT_REMARK,) * 2,
+            left=WholeLineSideSpec(
+                n_tuples=(200, 500),
+                remarks=(HARDER_FURTHER_OUT_REMARK, HARDER_FURTHER_OUT_REMARK),
+                highest_log10_r=1.5,
+            ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

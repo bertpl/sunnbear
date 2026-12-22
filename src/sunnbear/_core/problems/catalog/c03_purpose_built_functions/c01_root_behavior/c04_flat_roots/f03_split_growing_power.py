@@ -64,14 +64,16 @@ class SplitGrowingPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes of growth of the power: weak, strong, near the root, and 1 more each of weak and strong.
+        """Return 5 recipes: 2 of a slowly growing power, 2 of a fast-growing one, and 1 of growth only near the root.
 
-        - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
-          linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
-        - The third recipe holds the hardest test problems, where the power starts to grow only close to the root. ``d``
-          stops at 10^-8, because the test problems get easier again at the smallest ``d``.
-        - The fourth recipe adds test problems of low to medium difficulty, at the largest ``w`` of the first recipe.
-          The fifth recipe adds ones between the easiest and the hardest, at the smallest ``w`` of the second recipe.
+        - Of the 2 recipes of a slowly growing power, the one with the wider range of ``w`` starts near the smallest
+          ``w`` at which candidate validation does not reject the function as linear. Both keep ``d`` at 1, because at a
+          tiny ``w``, a smaller ``d`` makes the function linear. The one with the narrower range adds test problems of
+          low to medium difficulty, at the largest ``w`` of the wider range.
+        - Of the 2 recipes of a fast-growing power, the one with the narrower range of ``w`` adds test problems between
+          the easiest and the hardest, at the smallest ``w`` of the wider range.
+        - The recipe of growth only near the root holds the hardest test problems. ``d`` stops at 10^-8, because the
+          test problems get easier again at the smallest ``d``.
         - ``alpha`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side
           of the root is flat.
         """

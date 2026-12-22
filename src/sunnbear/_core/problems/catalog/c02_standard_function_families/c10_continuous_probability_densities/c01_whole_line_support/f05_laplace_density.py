@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import laplace_log_density, laplace_log_density_ratio, offset_from_root
 
-from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, WholeLineSideSpec, whole_line_recipes
 
 
 class LaplaceDensity(Formula):
@@ -44,8 +44,10 @@ class LaplaceDensity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
-            n_tuples_left=(200, 600),
-            remarks=(HARDER_FURTHER_OUT_REMARK,) * 2,
+            left=WholeLineSideSpec(
+                n_tuples=(200, 600),
+                remarks=(HARDER_FURTHER_OUT_REMARK, HARDER_FURTHER_OUT_REMARK),
+            ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

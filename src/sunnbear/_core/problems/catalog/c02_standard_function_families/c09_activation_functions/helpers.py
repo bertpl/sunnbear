@@ -1,4 +1,4 @@
-"""This module holds what the activation function formulas share: their 3 recipes.
+"""This module holds the 3 shared recipes of the activation function formulas.
 
 Every formula of the category is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, with ``x0`` the location of the
 activation's origin relative to the root. The 3 recipes differ in where the root lies relative to the origin, and each
@@ -22,7 +22,7 @@ LOG10_STEP = 0.05
 N_TUPLES_OFF_ORIGIN = 250
 N_TUPLES_AT_ORIGIN = 100
 
-# These are the closing sentences of a recipe's summary that several formulas share.
+# These are shared closing sentences of the formulas' recipe summaries.
 EASIER_FURTHER_OUT_REMARK = "Test problems get easier further out, where the function around the root is nearly a line."
 HARDER_WHEN_WIDER_REMARK = "Test problems get harder as the interval gets wider."
 HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK = "Test problems get harder as the interval gets wider, above all to the left."

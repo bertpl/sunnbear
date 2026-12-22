@@ -62,10 +62,10 @@ class LogScaleSmoothNoisePower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps ``w`` on a logarithmic scale up to 1, and 1 for the strongest noise.
 
-        - The first recipe starts at ``w = 10^-3``: with weaker noise, the formula gives nearly the same test problems
-          as `LogScaleSmoothNoiseMultiplicative`, whose first recipe covers that range.
-        - The second recipe sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies less than half a
-          decade above 1. The second recipe holds the hardest test problems.
+        - The recipe up to ``w = 1`` starts at 10^-3: with weaker noise, the formula gives nearly the same test problems
+          as `LogScaleSmoothNoiseMultiplicative`, whose recipe for weak noise covers that range.
+        - The recipe for the strongest noise sweeps ``w`` linearly, because the largest valid ``w``, `_HIGHEST_W`, lies
+          less than half a decade above 1. This recipe holds the hardest test problems.
         - ``s`` stops at 10^2, because above about ``s = 3`` it hardly changes the test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)

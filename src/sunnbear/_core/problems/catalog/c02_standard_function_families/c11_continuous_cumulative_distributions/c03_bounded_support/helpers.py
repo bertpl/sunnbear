@@ -1,4 +1,4 @@
-"""This module holds what the CDFs with bounded support share: their recipes and a note on the circle.
+"""This module holds the shared recipes of the CDFs with bounded support, and a note on distributions on the circle.
 
 The family holds 2 kinds of distributions, whose recipes differ:
 
@@ -113,7 +113,7 @@ def circle_recipes(
     n_tuples_body: int,
     n_tuples_tail: int,
     n_tuples_step: int,
-    exception_near_linear: str = "",
+    remark_near_linear: str = "The interval is so narrow that the CDF is nearly straight.",
     remark_tail: str,
 ) -> tuple[ParamRecipe, ...]:
     """Return the 4 recipes of a CDF on the circle, as the module docstring describes, with the root left of 0.
@@ -126,8 +126,8 @@ def circle_recipes(
         n_tuples_body: The number of tuples of the body recipe.
         n_tuples_tail: The number of tuples of the tail recipe.
         n_tuples_step: The number of tuples of the step recipe.
-        exception_near_linear: A clause that ends the near-linear recipe's summary, on where the CDF is not nearly
-            straight, with its leading comma, or "" for none.
+        remark_near_linear: The closing sentence of the near-linear recipe's summary, on the interval and the CDF over
+            it.
         remark_tail: The closing sentence of the tail recipe's summary, on its difficulty.
     """
     near_linear_axes = (
@@ -152,10 +152,7 @@ def circle_recipes(
         ParamSubsetGrid(
             axes=(shape_axis, *near_linear_axes),
             n_tuples=n_tuples_near_linear,
-            summary=(
-                "The root lies just left of the median. The interval is so narrow that the CDF is nearly "
-                f"straight{exception_near_linear}."
-            ),
+            summary=f"The root lies just left of the median. {remark_near_linear}",
         ),
         ParamSubsetGrid(
             axes=(shape_axis, *body_axes),

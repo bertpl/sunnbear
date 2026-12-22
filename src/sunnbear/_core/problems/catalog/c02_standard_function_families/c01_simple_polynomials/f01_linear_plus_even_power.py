@@ -58,7 +58,7 @@ class LinearPlusEvenPower(Formula):
             ),
             summary="Almost exactly straight lines, which add test problems of the lowest difficulty.",
         )
-        return (*weight_recipes(power_axis(LOWEST_POWER), power_words="even power"), nearly_linear_recipe)
+        return (*weight_recipes(power_axis(LOWEST_POWER), power_term_name="even power"), nearly_linear_recipe)
 
     def is_param_tuple_valid(self, p: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

@@ -67,10 +67,10 @@ class DoubleExponential(Formula):
           ``E`` overflows.
         - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The
           sweep stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
-        - The last 2 recipes move the root itself from near the start of the growth far out into the flat tail, and put
-          the upper bound at 0, so that f is far smaller around the root than at the upper bound.
+        - The 2 recipes with the upper bound at 0 move the root itself from near the start of the growth far out into
+          the flat tail, so that f is far smaller around the root than at the upper bound.
         """
-        curvature_sentence = "The function ranges from almost a straight line to clearly curved."
+        remark = "The function ranges from almost a straight line to clearly curved."
         return (
             ParamCoupledGrid(
                 axes=(
@@ -78,7 +78,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -11.0, 0.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -11.0, 0.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=f"The root lies in the middle of the interval. {curvature_sentence}",
+                summary=f"The root lies in the middle of the interval. {remark}",
             ),
             ParamCoupledGrid(
                 axes=(
@@ -86,7 +86,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -10.0, 0.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -11.0, -1.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=f"The root lies near the upper bound. {curvature_sentence}",
+                summary=f"The root lies near the upper bound. {remark}",
             ),
             ParamCoupledGrid(
                 axes=(
@@ -94,7 +94,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -11.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -10.0, 0.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=f"The root lies near the lower bound. {curvature_sentence}",
+                summary=f"The root lies near the lower bound. {remark}",
             ),
             ParamSubsetGrid(
                 axes=(

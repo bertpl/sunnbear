@@ -13,7 +13,12 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, cauchy_log_density, offset_from_root
 
-from .helpers import HARDER_FURTHER_INTO_TAIL_REMARK, SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
+    SYMMETRIC_DENSITY_NOTE,
+    WholeLineSideSpec,
+    whole_line_recipes,
+)
 
 
 class CauchyDensity(Formula):
@@ -43,8 +48,10 @@ class CauchyDensity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
         return whole_line_recipes(
-            n_tuples_left=(200, 300),
-            remarks=(HARDER_FURTHER_INTO_TAIL_REMARK,) * 2,
+            left=WholeLineSideSpec(
+                n_tuples=(200, 300),
+                remarks=(HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK, HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK),
+            ),
         )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:

@@ -26,7 +26,12 @@ from sunnbear._core.utils.math_functions import (
     inverse_gaussian_log_normalized_density,
 )
 
-from .helpers import HARDER_FURTHER_OUT_REMARK, HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
+from .helpers import (
+    HARDER_FURTHER_OUT_REMARK,
+    HARDER_WHEN_WIDER_OR_STEEPER_REMARK,
+    HalfLineRecipeSpec,
+    half_line_recipes,
+)
 
 
 class InverseGaussianCDF(Formula):
@@ -83,7 +88,7 @@ class InverseGaussianCDF(Formula):
                 log10_range_of_r=(-0.15, 0.1),
                 n_tuples=121,
                 log10_step_of_r=0.005,
-                remark=HARDER_WHEN_STEEPER_REMARK,
+                remark=HARDER_WHEN_WIDER_OR_STEEPER_REMARK,
             ),
         )
 

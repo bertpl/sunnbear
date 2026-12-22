@@ -25,7 +25,12 @@ from sunnbear._core.utils.math_functions import (
     log_logistic_log_normalized_density,
 )
 
-from .helpers import HARDER_BEYOND_ROOT_REMARK, HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
+from .helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK,
+    HARDER_WHEN_WIDER_OR_STEEPER_REMARK,
+    HalfLineRecipeSpec,
+    half_line_recipes,
+)
 
 
 class LogLogisticCDF(Formula):
@@ -75,14 +80,14 @@ class LogLogisticCDF(Formula):
                 shape_axes=(ParamAxis("beta", -1.0, 4.0, 0.1, ParamNotation.POW2),),
                 log10_range_of_r=(0.1, 3.0),
                 n_tuples=100,
-                remark=HARDER_BEYOND_ROOT_REMARK,
+                remark=HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK,
             ),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("beta", 4.0, 7.0, 0.1, ParamNotation.POW2),),
                 log10_range_of_r=(-0.08, 0.08),
                 n_tuples=121,
                 log10_step_of_r=0.002,
-                remark=HARDER_WHEN_STEEPER_REMARK,
+                remark=HARDER_WHEN_WIDER_OR_STEEPER_REMARK,
             ),
         )
 

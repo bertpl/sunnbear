@@ -1,16 +1,18 @@
 """This module holds the recipes of the CDFs with half-line support.
 
-The recipes put the root at ``r > 0``, with the bounds ``d1`` and ``d2`` times ``r`` from the root; ``d1`` is at most 1,
-so the lower bound lies at or above the support's end 0. The recipes come in 4 kinds, by where the root lies:
+The recipes put the root at ``r > 0``. The bounds lie ``d1*r`` and ``d2*r`` from the root; ``d1`` is at most 1, so the
+lower bound lies at or above the support's end 0. The recipes come in 4 kinds, by where the root lies:
 
-- **body:** ``r`` spanning the CDF's rise of every shape, on an interval narrower than ``r``, over which the CDF ranges
-  from nearly straight to clearly curved. The empirical difficulty index (EDI) is typically the lowest of the 4 kinds.
+- **body:** ``r`` over a range that covers the CDF's rise for every shape, on an interval narrower than ``r``, over
+  which the CDF ranges from nearly straight to clearly curved. The empirical difficulty index (EDI) is typically the
+  lowest of the 4 kinds.
 - **lower tail:** mostly where the CDF is close to 0, on an interval that reaches up to 10 times ``r`` above the root.
 - **upper tail:** mostly where the CDF is close to 1, on an interval that reaches up to 100 times ``r`` above the root:
   there, ``F(y) - F(r)`` is flat above the root and curved below it.
-- **step:** ``r`` spanning the CDF's rise of every shape, with shapes that concentrate the distribution. The lower
-  bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above the root. Over a
-  wide interval, the CDF looks like a step: flat on both sides, with a rise much narrower than the interval.
+- **step:** ``r`` over a range that covers the CDF's rise for every shape, with shapes that concentrate the
+  distribution. The lower bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above
+  the root. Over a wide interval, the CDF looks like a step: flat on both sides, with a rise much narrower than the
+  interval.
 
   An interpolating solver lands on a plateau, and each evaluation shrinks the interval about as much as 1 step of
   bisection, until the interval shrinks to the rise. The EDI therefore grows with the logarithm of the ratio of the
@@ -25,8 +27,10 @@ moves with the shape, so a range of ``r`` that covers the rise for every shape o
 some of the shapes.
 
 Because the range of ``r`` covers the rise for every shape, the root of many body and step tuples lies near the start or
-the end of the rise, or in a tail. The range of ``r`` of a tail recipe is also the same for all of its shapes, so for
-some shapes the root lies in the rise or in the other tail.
+the end of the rise, or in a tail.
+
+The range of ``r`` of a tail recipe is also the same for all of its shapes, so for some shapes the root lies in the rise
+or in the other tail.
 """
 
 from dataclasses import dataclass
@@ -34,10 +38,12 @@ from enum import Enum
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
-# These are the closing sentences that several recipes' summaries share.
+# These are shared closing sentences of the recipes' summaries.
 HARDER_FURTHER_OUT_REMARK = "Test problems get harder further out in the tail."
-HARDER_BEYOND_ROOT_REMARK = "Test problems get harder as the interval extends further beyond the root."
-HARDER_WHEN_STEEPER_REMARK = "Wider intervals and steeper rises are harder."
+HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK = (
+    "Test problems get harder as the interval extends further beyond the root."
+)
+HARDER_WHEN_WIDER_OR_STEEPER_REMARK = "Wider intervals and steeper rises are harder."
 
 
 # ==================================================================================================
@@ -99,7 +105,10 @@ class HalfLineRecipeKind(Enum):
         summary_start: str,
         default_remark: str,
     ) -> None:
-        """Store the kind's distances and their step, its default step of ``r`` and the 2 parts of its summary."""
+        """Store the kind's distances and their step, its default step of ``r`` and its summary's 2 parts.
+
+        The 2nd part, `default_remark`, applies only where a formula's `HalfLineRecipeSpec` gives no remark.
+        """
         self.log10_range_of_d1 = log10_range_of_d1
         self.log10_range_of_d2 = log10_range_of_d2
         self.log10_step_of_distances = log10_step_of_distances

@@ -13,6 +13,9 @@ from .helpers import DEGREE_1_NOTE, is_valid_degree
 HIGHEST_VALID_DEGREE = 49
 # Each entry holds the lowest and the highest degree of a recipe, and the bounds ``a`` and ``b`` of the interval that
 # the recipe gives to every odd degree between them.
+#
+# The recipe summaries in `BernoulliPolynomial.recipes` say up to how many roots each entry's degrees give, so a change
+# to an entry needs the same change to its summary.
 DEGREE_RANGES_WITH_INTERVALS = (
     (1.0, 23.0, -1.5, 2.5),
     (25.0, 39.0, -2.5, 3.5),

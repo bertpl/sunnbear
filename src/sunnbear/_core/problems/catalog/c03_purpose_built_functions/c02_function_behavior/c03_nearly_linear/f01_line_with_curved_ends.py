@@ -54,7 +54,7 @@ class LineWithCurvedEnds(Formula):
 
         - All 3 recipes sweep ``p`` and ``d``, which set the shape of the ends, over the same values. At a tiny ``w``,
           ``d`` changes the difficulty more than ``w`` does, and ``p`` hardly changes it.
-        - ``w`` starts where candidate validation rejects some of the test problems as linear, those with a large ``d``.
+        - ``w`` starts where candidate validation rejects the test problems with a large ``d`` as linear.
         """
         p_axis = ParamAxis("p", 0.0, 3.0, 0.25, ParamNotation.POW2)
         alpha_axis = ParamAxis("alpha", -3.0, 0.0, 0.25, ParamNotation.POW10)

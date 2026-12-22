@@ -64,9 +64,10 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
         """Return 2 recipes: 1 for weak noise, which gives the easiest test problems, and 1 for stronger noise.
 
         - The recipes meet at ``w = 10^-2``: below it, ``w`` changes the difficulty slowly, and above it fast, so the
-          second recipe has more tuples per decade of ``w``.
-        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``, it does
-          so up to a larger ``w``. ``w`` stops at 10^2, because at a larger ``w`` the test problems hardly get harder.
+          recipe for stronger noise has more tuples per decade of ``w``.
+        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``,
+          validation still rejects some of them at a larger ``w``. ``w`` stops at 10^2, because at a larger ``w`` the
+          test problems hardly get harder.
         - ``s`` stops at 10^2, because above about ``s = 10`` it hardly changes the test problems.
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)

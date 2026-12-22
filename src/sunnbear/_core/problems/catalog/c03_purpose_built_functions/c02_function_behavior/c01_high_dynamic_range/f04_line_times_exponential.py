@@ -45,9 +45,9 @@ class LineTimesExponential(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes of ``s``: nearly a line, weak growth and strong growth.
 
-        The first recipe takes fine steps, because the evaluation counts of its test problems rise over a range of ``s``
-        only a few tenths of a decade wide. ``s`` stops at 10^2, because at a larger ``s`` the test problems hardly get
-        harder.
+        The recipe of nearly a line takes fine steps, because the evaluation counts of its test problems rise over a
+        range of ``s`` only a few tenths of a decade wide. ``s`` stops at 10^2, because at a larger ``s`` the
+        test problems hardly get harder.
         """
         return (
             ParamProductGrid(

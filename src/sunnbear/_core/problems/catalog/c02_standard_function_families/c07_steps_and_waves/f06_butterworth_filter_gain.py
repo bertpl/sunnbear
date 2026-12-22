@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import FILTER_STEP_AND_TAIL_SUMMARY, FILTER_STEP_SUMMARY
+from .helpers import ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY, ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY
 
 
 class ButterworthFilterGain(Formula):
@@ -73,9 +73,11 @@ class ButterworthFilterGain(Formula):
           From about 2^40 on, the step, about ``1/n`` wide, is narrower than the benchmark's ``xtol``, so every solver
           behaves as it does on the Heaviside step at ``d = 1/2``.
         - The subset: 270 pairs of ``n`` from 1 to 2^30 and ``d`` from 2^-30 to 1/2, so that the subset holds a root in
-          the step's tail at every order. Beyond ``n = 2^30``, the core solver configs' evaluation counts rise only
-          slowly with ``n``; at a small ``n``, they still change down to ``d = 2^-29``, so ``d`` reaches 2^-30. About
-          9 % of the pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
+          the step's tail at every order.
+
+          - Beyond ``n = 2^30``, the core solver configs' evaluation counts rise only slowly with ``n``; at a small
+            ``n``, they still change down to ``d = 2^-29``, so ``d`` reaches 2^-30.
+          - About 9 % of the pairs are invalid: a small ``n`` with a small ``d``, whose root lies beyond the interval.
         """
         return (
             ParamProductGrid(
@@ -83,7 +85,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("n", 0.0, 40.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                summary=FILTER_STEP_SUMMARY,
+                summary=ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY,
             ),
             ParamSubsetGrid(
                 axes=(
@@ -91,7 +93,7 @@ class ButterworthFilterGain(Formula):
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
                 n_tuples=270,
-                summary=FILTER_STEP_AND_TAIL_SUMMARY,
+                summary=ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY,
             ),
         )
 

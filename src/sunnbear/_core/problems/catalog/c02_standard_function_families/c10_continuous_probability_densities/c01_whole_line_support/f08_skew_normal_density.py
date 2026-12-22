@@ -25,6 +25,7 @@ from .helpers import (
     HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
     HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK,
     MODE_RIGHT_OF_ORIGIN_REMARK,
+    WholeLineSideSpec,
     whole_line_recipes,
 )
 
@@ -61,15 +62,15 @@ class SkewNormalDensity(Formula):
         """Return the 4 recipes, with the root left and right of the origin."""
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
-            n_tuples_left=(200, 200),
-            n_tuples_right=(200, 200),
-            is_mode_at_origin=False,
-            remarks=(
-                HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
-                HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
-                HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK,
-                MODE_RIGHT_OF_ORIGIN_REMARK,
+            left=WholeLineSideSpec(
+                n_tuples=(200, 200),
+                remarks=(HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK, HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK),
             ),
+            right=WholeLineSideSpec(
+                n_tuples=(200, 200),
+                remarks=(HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK, MODE_RIGHT_OF_ORIGIN_REMARK),
+            ),
+            is_mode_at_origin=False,
         )
 
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:

@@ -25,9 +25,10 @@ class SawtoothWave(Formula):
     a root and the next jump, where the function is -1/4 and 1/4.
 
     ``n`` is an integer of at least 1. A solver halves the interval until it holds 1 tooth, then finds the root on the
-    tooth's ramp, which is a line, in a few evaluations. Every jump goes down, so an interval with a negative value at
-    its lower bound and a positive one at its upper bound always holds a root: a solver that keeps those signs never
-    ends at a jump. At ``n = 0`` the function is a line.
+    tooth's ramp, which is a line, in a few evaluations. At ``n = 0`` the function is a line.
+
+    Every jump goes down, so an interval with a negative value at its lower bound and a positive one at its upper bound
+    always holds a root: a solver that keeps those signs never ends at a jump.
 
     ``c`` shifts x by ``c`` itself: the c-range is set by the distance from a bound to the nearest root, which is the
     same for every ``n``.

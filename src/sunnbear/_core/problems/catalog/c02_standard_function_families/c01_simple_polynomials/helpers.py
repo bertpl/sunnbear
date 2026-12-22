@@ -1,8 +1,7 @@
-"""This module holds what the simple polynomial formulas share: their parameters' validity rules and their recipes.
+"""This module holds the shared parameter validity rules and recipes of the simple polynomial formulas.
 
-The formulas on ``[-1, 1]`` with a weight ``w`` share the recipes of `weight_recipes`, to which `LinearPlusEvenPower`
-adds a recipe of its own; the formulas with a slope ``m`` build theirs with `slope_recipes`, so they sweep the same
-slopes.
+The formulas on ``[-1, 1]`` with a weight ``w`` share the recipes of `weight_recipes`; the formulas with a slope ``m``
+build theirs with `slope_recipes`, so they sweep the same slopes.
 """
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
@@ -39,7 +38,7 @@ def term_count_axis(lowest_power: int) -> ParamAxis:
     return ParamAxis("n", 2.0, float(highest_term_count), 1.0)
 
 
-def weight_recipes(first_axis: ParamAxis, *, power_words: str) -> tuple[ParamRecipe, ...]:
+def weight_recipes(first_axis: ParamAxis, *, power_term_name: str) -> tuple[ParamRecipe, ...]:
     """Return the recipes of a formula whose parameters are that of `first_axis` and a weight ``w``.
 
     The recipes combine every value of `first_axis` with 2 sets of weights ``w``:
@@ -49,14 +48,14 @@ def weight_recipes(first_axis: ParamAxis, *, power_words: str) -> tuple[ParamRec
       and neighboring weights give candidates that behave more alike than at larger weights, so a coarser step
       suffices. Below 10^-9, a smaller weight no longer changes how many evaluations the solvers need.
 
-    `power_words` names the formula's power term in a recipe's summary, such as ``"even power"``.
+    `power_term_name` names the formula's power term in a recipe's summary, such as ``"even power"``.
     """
     main_weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
     small_weight_axis = ParamAxis("w", -9.0, -3.5, 0.5, ParamNotation.POW10)
     return (
         ParamProductGrid(
             axes=(first_axis, main_weight_axis),
-            summary=f"Slightly bent lines, up to functions dominated by their {power_words}.",
+            summary=f"Slightly bent lines, up to functions dominated by their {power_term_name}.",
         ),
         ParamProductGrid(
             axes=(first_axis, small_weight_axis),

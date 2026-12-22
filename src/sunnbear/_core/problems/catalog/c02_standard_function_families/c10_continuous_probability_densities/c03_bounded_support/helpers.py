@@ -5,7 +5,7 @@ The category's docstring describes the interval of each kind of density.
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
-# These are the closing sentences of a recipe's summary that several densities share.
+# These are shared closing sentences of the densities' recipe summaries.
 EASIER_INSIDE_SUPPORT_REMARK = (
     "Test problems are mostly easier than with an interval that starts at the support's lower end."
 )
@@ -87,7 +87,7 @@ def periodic_recipes(
     r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_PERIODIC, LOG10_STEP, ParamNotation.POW10)
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2_PERIODIC, LOG10_STEP, ParamNotation.POW10)
     recipes = []
-    for d1_range, n_tuples, start in (
+    for d1_range, n_tuples, start_flank_text in (
         (LOG10_RANGE_OF_D1_BEFORE_MODE, n_tuples_before_mode, "falling flank, at or after the density's peak"),
         (LOG10_RANGE_OF_D1_PAST_MODE, n_tuples_past_mode, "rising flank, so it also holds the density's peak"),
     ):
@@ -96,7 +96,7 @@ def periodic_recipes(
             ParamSubsetGrid(
                 axes=(shape_axis, r_axis, d1_axis, d2_axis),
                 n_tuples=n_tuples,
-                summary=f"The interval starts on the {start}. {remark}",
+                summary=f"The interval starts on the {start_flank_text}. {remark}",
             )
         )
     return tuple(recipes)

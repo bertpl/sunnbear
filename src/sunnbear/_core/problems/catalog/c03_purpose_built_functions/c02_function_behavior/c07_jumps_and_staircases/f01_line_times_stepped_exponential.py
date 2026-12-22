@@ -46,8 +46,9 @@ class LineTimesSteppedExponential(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipes of ``s``: nearly a line, weak growth and strong growth, each over ``n`` from 1 to 2^10.
 
-        - In the first recipe, f is nearly the line ``x - c``, and no jump lies at a bound or at the midpoint, so the
-          solvers that fit a curve through the 2 bounds and the midpoint find the root with their first fit.
+        - In the recipe with the smallest ``s``, f is nearly the line ``x - c``, and no jump lies at a bound or at the
+          midpoint, so the solvers that fit a curve through the 2 bounds and the midpoint find the root with their first
+          fit.
         - ``s`` stops at 10^2, because at a larger ``s`` the test problems get no harder.
         """
         n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)

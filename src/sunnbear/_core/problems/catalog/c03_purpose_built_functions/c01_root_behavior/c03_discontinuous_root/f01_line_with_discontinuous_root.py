@@ -58,12 +58,12 @@ class LineWithDiscontinuousRoot(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 with a step on 1 side, 1 with equal steps, and 1 with an equal or smaller lower step.
 
-        - Every recipe except the last one sweeps ``d`` from 10^-10, because validation rejects the function
-          as linear at a much smaller ``d``.
+        - Every recipe except that of an equal or smaller lower step sweeps ``d`` from 10^-10, because validation
+          rejects the function as linear at a much smaller ``d``.
         - Only 1 of the 2 recipes with a step on 1 side sweeps ``beta``, with ``d`` up to 10^-7.5, because ``beta`` has
           little effect on the solvers at a larger ``d``.
-        - The last recipe starts at ``d = 10^-6``, because at a smaller ``d`` the smallest values of
-          ``alpha*d`` are lost in rounding, which gives the same test problems as ``alpha = 0``.
+        - The recipe of an equal or smaller lower step starts at ``d = 10^-6``, because at a smaller ``d`` the smallest
+          values of ``alpha*d`` are lost in rounding, which gives the same test problems as ``alpha = 0``.
         """
         zero_alpha_axis = ParamAxis("alpha", 0.0, 0.0, 1.0)
         zero_beta_axis = ParamAxis("beta", 0.0, 0.0, 1.0)

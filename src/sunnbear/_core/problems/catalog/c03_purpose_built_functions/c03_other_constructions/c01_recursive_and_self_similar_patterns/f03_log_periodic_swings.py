@@ -55,8 +55,8 @@ class LogPeriodicSwings(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at a large `log_amplitude`.
 
-        - The second recipe adds more of the hardest test problems: a larger `log_amplitude` makes f harder, until the
-          difficulty levels off.
+        - The recipe at a large `log_amplitude` adds more of the hardest test problems: a larger `log_amplitude` makes f
+          harder, until the difficulty levels off.
         - ``beta`` starts at 1, because below 1, the factor makes fewer than about 4 swings from a bound to the point
           near the root where the solvers stop, so f resembles a function with a flat root.
         """
