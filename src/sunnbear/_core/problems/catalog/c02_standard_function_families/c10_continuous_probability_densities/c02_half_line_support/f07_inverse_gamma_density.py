@@ -23,7 +23,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import inverse_gamma_log_density, inverse_gamma_log_density_ratio
 
-from .helpers import half_line_recipes
+from .helpers import EASIER_INSIDE_SUPPORT_REMARK, half_line_recipes
 
 
 class InverseGammaDensity(Formula):
@@ -62,7 +62,14 @@ class InverseGammaDensity(Formula):
         """Return the 2 recipes, with the bound at the support's end and inside the support."""
         alpha_axis = ParamAxis("alpha", -1.0, 5.0, 0.05, ParamNotation.POW2)
         return half_line_recipes(
-            shape_axes_at_end=(alpha_axis,), shape_axes_inside=(alpha_axis,), n_tuples_at_end=400, n_tuples_inside=200
+            shape_axes_at_end=(alpha_axis,),
+            shape_axes_inside=(alpha_axis,),
+            n_tuples_at_end=400,
+            n_tuples_inside=200,
+            remarks=(
+                "The density is flat there, and the closer the root lies to that end, the harder the test problems.",
+                EASIER_INSIDE_SUPPORT_REMARK,
+            ),
         )
 
     def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:

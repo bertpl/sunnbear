@@ -14,6 +14,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
+from .helpers import FILTER_STEP_AND_TAIL_SUMMARY, FILTER_STEP_SUMMARY
+
 
 class ChebyshevFilterGain(Formula):
     """`ChebyshevFilterGain` is ``G_n(x - c) - d`` on ``[0, 2]``, with the gain ``G_n(u) = 1/sqrt(1 + T_n(abs(u))^2)``.
@@ -89,10 +91,7 @@ class ChebyshevFilterGain(Formula):
                     ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 200, each once, at "
-                    r"$\param{d} = \frac{1}{2}$, the level halfway between the gain's values 1 and 0."
-                ),
+                summary=FILTER_STEP_SUMMARY,
             ),
             ParamSubsetGrid(
                 axes=(
@@ -100,17 +99,17 @@ class ChebyshevFilterGain(Formula):
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),
                 ),
                 n_tuples=270,
-                summary=(
-                    r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 160, and $\param{d}$ from "
-                    r"$2^{-30}$ to $\frac{1}{2}$, below the ripples."
-                ),
+                summary=FILTER_STEP_AND_TAIL_SUMMARY,
             ),
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 6.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("d", 0.71, 0.99, 0.01),
                 ),
-                summary=r"The sweep of $\param{d}$ from 0.71 to 0.99 at $\param{n} = 65$, within the ripples.",
+                summary=(
+                    "Many roots, all among the ripples. Test problems get easier as the roots move from the troughs of "
+                    "the ripples toward their crests."
+                ),
             ),
         )
 

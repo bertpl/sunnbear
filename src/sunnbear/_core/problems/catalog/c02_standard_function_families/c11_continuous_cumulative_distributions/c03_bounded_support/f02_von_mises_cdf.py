@@ -55,6 +55,7 @@ class VonMisesCDF(Formula):
             n_tuples_body=75,
             n_tuples_tail=150,
             n_tuples_step=150,
+            remark_tail="The narrower the CDF's rise around the median, the harder the test problems.",
         )
 
     def is_param_tuple_valid(self, kappa: float, r: float, d1: float, d2: float) -> bool:

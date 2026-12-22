@@ -64,6 +64,10 @@ class ChiDensity(Formula):
             n_tuples_inside=200,
             highest_log10_r_at_end=1.0,
             highest_log10_r_inside=1.5,
+            remarks=(
+                "The flatter the density is there, the harder the test problems.",
+                "Roots far out in the right tail give the hardest test problems.",
+            ),
         )
 
     def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:
@@ -152,7 +156,7 @@ class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
         r"Rayleigh density at 2, and the Maxwell density at 3.",
         r"$\param{k}$ takes no values below 1: a number of degrees of freedom is at least 1, and the gamma density "
         r"already covers the pole that such a value would give at the support's end.",
-        r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: further out, the level "
+        r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: not much further out, the level "
         r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
     )
     param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)

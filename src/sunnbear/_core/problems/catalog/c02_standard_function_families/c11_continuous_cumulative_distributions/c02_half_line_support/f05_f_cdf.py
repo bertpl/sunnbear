@@ -26,7 +26,7 @@ from sunnbear._core.utils.math_functions import (
     f_distribution_log_normalized_density,
 )
 
-from .helpers import HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_BEYOND_ROOT_REMARK, HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class FCDF(Formula):
@@ -82,7 +82,12 @@ class FCDF(Formula):
                 log10_range_of_r=(-3.0, -0.2),
                 n_tuples=120,
             ),
-            upper_tail=HalfLineRecipeSpec(shape_axes=(nu1_axis, nu2_axis), log10_range_of_r=(0.2, 3.0), n_tuples=120),
+            upper_tail=HalfLineRecipeSpec(
+                shape_axes=(nu1_axis, nu2_axis),
+                log10_range_of_r=(0.2, 3.0),
+                n_tuples=120,
+                remark=HARDER_BEYOND_ROOT_REMARK,
+            ),
             step=HalfLineRecipeSpec(
                 shape_axes=(
                     ParamAxis("nu1", 1.5, 3.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
@@ -90,6 +95,7 @@ class FCDF(Formula):
                 ),
                 log10_range_of_r=(-0.3, 0.3),
                 n_tuples=127,
+                remark=HARDER_WHEN_STEEPER_REMARK,
             ),
         )
 

@@ -71,7 +71,10 @@ class LambertWEquation(Formula):
                     ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),
                 ),
                 n_tuples=300,
-                summary=r"The pairs of $\param{d}$ from $10^{-6}$ to 10 and $\param{b}$ from $10^{-1}$ to $10^{2}$.",
+                summary=(
+                    "The root lies anywhere from almost at the function's minimum, where the function is nearly flat, "
+                    "to far up its exponential growth. Roots close to the minimum and wide intervals are the hardest."
+                ),
             ),
         )
 

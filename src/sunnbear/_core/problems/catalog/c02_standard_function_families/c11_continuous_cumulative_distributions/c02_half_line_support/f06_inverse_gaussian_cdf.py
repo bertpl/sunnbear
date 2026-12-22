@@ -26,7 +26,7 @@ from sunnbear._core.utils.math_functions import (
     inverse_gaussian_log_normalized_density,
 )
 
-from .helpers import HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_FURTHER_OUT_REMARK, HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class InverseGaussianCDF(Formula):
@@ -69,14 +69,21 @@ class InverseGaussianCDF(Formula):
                 log10_range_of_r=(-1.5, 0.6),
                 n_tuples=30,
                 log10_step_of_r=0.3,
+                remark="The hardest test problems have their root far out in the left tail.",
             ),
-            lower_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(-3.0, -0.2), n_tuples=100),
+            lower_tail=HalfLineRecipeSpec(
+                shape_axes=(lambda_axis,),
+                log10_range_of_r=(-3.0, -0.2),
+                n_tuples=100,
+                remark=HARDER_FURTHER_OUT_REMARK,
+            ),
             upper_tail=HalfLineRecipeSpec(shape_axes=(lambda_axis,), log10_range_of_r=(0.1, 3.0), n_tuples=100),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("lambda_", 2.0, 4.0, 0.05, ParamNotation.POW10),),
                 log10_range_of_r=(-0.15, 0.1),
                 n_tuples=121,
                 log10_step_of_r=0.005,
+                remark=HARDER_WHEN_STEEPER_REMARK,
             ),
         )
 

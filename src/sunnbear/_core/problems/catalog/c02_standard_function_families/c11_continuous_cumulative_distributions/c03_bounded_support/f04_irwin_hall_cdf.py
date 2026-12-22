@@ -48,15 +48,17 @@ class IrwinHallCDF(Formula):
         return interval_in_two_ended_support(r, d1, d2, n)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the body, tail and step recipes."""
+        """Return the body, tail and step recipes.
+
+        The body recipe's exponents of ``r`` are offset from the multiples of 0.05, so that the axis holds neither of
+        the knots 1 and 10.
+        """
         n_axis = ParamAxis("n", 2.0, 32.0, 1.0)
         return (
             TwoEndedRecipeKind.BODY.recipe(
                 shape_axes=(n_axis,),
                 r_axis=ParamAxis("r", -0.48, 1.17, 0.05, ParamNotation.POW10),
                 n_tuples=75,
-                reason=r"The exponents of $\param{r}$ are offset from the multiples of 0.05, so that the axis holds "
-                r"neither of the knots 1 and 10.",
             ),
             TwoEndedRecipeKind.TAIL.recipe(
                 shape_axes=(n_axis,),

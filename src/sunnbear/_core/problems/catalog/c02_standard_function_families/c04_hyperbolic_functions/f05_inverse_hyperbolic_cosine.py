@@ -55,7 +55,10 @@ class InverseHyperbolicCosine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", 0.1, 15.0, 0.1, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{b}$ from $10^{0.1}$ to $10^{15}$.",
+                summary=(
+                    "From nearly a square root to a curve that soon turns into a logarithm. Test problems get harder "
+                    "as the interval gets wider."
+                ),
             ),
         )
 

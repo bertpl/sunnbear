@@ -66,7 +66,10 @@ class Cosine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, 0.0, 0.2, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-30}$ to 1.",
+                summary=(
+                    "From the root of the plain cosine to a root almost at its maximum, where the function is nearly "
+                    "flat. Test problems get harder toward the maximum, except very close to it."
+                ),
             ),
         )
 

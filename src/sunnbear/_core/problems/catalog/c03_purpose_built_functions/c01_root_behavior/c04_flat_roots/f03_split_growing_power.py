@@ -64,14 +64,14 @@ class SplitGrowingPower(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes of growth of the power: weak, strong, near the root, and 2 more of medium difficulty.
+        """Return 5 recipes of growth of the power: weak, strong, near the root, and 1 more each of weak and strong.
 
         - The first recipe starts near the smallest ``w`` at which candidate validation does not reject the function as
           linear. It keeps ``d`` at 1, because at a tiny ``w``, a smaller ``d`` makes the function linear.
-        - The third recipe holds the hardest test problems: the closer to the root the power starts to grow, the harder
-          the test problem, until ``d`` reaches about 10^-8. Below that, the test problems get easier again.
-        - The fourth and the fifth recipe add test problems of medium difficulty, inside the ranges of ``w`` of the
-          first and the second recipe.
+        - The third recipe holds the hardest test problems, where the power starts to grow only close to the root. ``d``
+          stops at 10^-8, because the test problems get easier again at the smallest ``d``.
+        - The fourth recipe adds test problems of low to medium difficulty, at the largest ``w`` of the first recipe.
+          The fifth recipe adds ones between the easiest and the hardest, at the smallest ``w`` of the second recipe.
         - ``alpha`` starts above 0, because at 0 the function is a straight line left of the root, and then only 1 side
           of the root is flat.
         """
@@ -81,8 +81,8 @@ class SplitGrowingPower(Formula):
                 axes=(ParamAxis("w", -10.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
                 n_tuples=150,
                 summary=(
-                    r"Weak growth, from almost a straight line to a slightly flat root: $\param{w}$ from $10^{-10}$ to "
-                    r"$10^{-2}$ and $\param{alpha}$ from 0.1 to 1, at $\param{d} = 1$."
+                    "Almost exactly a straight line, up to a slightly flat root. The flatter the root, the harder the "
+                    "test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -93,8 +93,8 @@ class SplitGrowingPower(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"Strong growth, starting far from the root or close to it: $\param{w}$ from $10^{-2}$ to 10, "
-                    r"$\param{d}$ from $10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
+                    "A slightly to extremely flat root, with a function that flattens over the whole interval or only "
+                    "close to that root. The hardest test problems lie between the least and the most flat roots."
                 ),
             ),
             ParamSubsetGrid(
@@ -105,17 +105,14 @@ class SplitGrowingPower(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    r"Growth close to the root: $\param{w}$ from $2^{-1}$ to 2, $\param{d}$ from $10^{-8}$ to "
-                    r"$10^{-3}$, and $\param{alpha}$ from 0.2 to 1. These values give the hardest test problems."
+                    "The function looks like a straight line, and flattens strongly only very close to its root. This "
+                    "gives the hardest test problems of this formula."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("w", -5.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
                 n_tuples=50,
-                summary=(
-                    r"More of the weak growth, at its largest values of $\param{w}$: $\param{w}$ from $10^{-5}$ to "
-                    r"$10^{-2}$ and $\param{alpha}$ from 0.1 to 1, at $\param{d} = 1$."
-                ),
+                summary="A barely to slightly flat root, which adds test problems of low to medium difficulty.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -125,8 +122,8 @@ class SplitGrowingPower(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"More of the strong growth, at its smallest values of $\param{w}$: $\param{w}$ from $10^{-2}$ to "
-                    r"$10^{-1}$, $\param{d}$ from $10^{-8}$ to 1, and $\param{alpha}$ from 0.1 to 1."
+                    "A slightly to moderately flat root, which adds test problems between the easiest and the hardest "
+                    "ones of this formula."
                 ),
             ),
         )

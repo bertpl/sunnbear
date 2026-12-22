@@ -60,34 +60,36 @@ class SignedPowerTopologistsSine(Formula):
         Each recipe combines its range of ``p`` with the same range of ``k``. Close to ``p = 1``, the difficulty
         changes fastest, so the 2 recipes there take linear steps of ``p``; farther away, the difficulty levels off, and
         the steps grow with ``p``.
+
+        ``p`` starts at 2^-4, because at a smaller ``p`` the test problems hardly get harder, and stops at 2^5, because
+        at a larger one they get easier.
         """
         k_axis = ParamAxis("k", 0.0, 9.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
-        k_summary = r"combined with $\param{k}$ from 1 to 512, the integers nearest to $2^0$ to $2^9$"
         return (
             ParamSubsetGrid(
                 axes=(ParamAxis("p", -4.0, -1.0, 0.1, ParamNotation.POW2), k_axis),
                 n_tuples=100,
-                summary=(
-                    rf"Steep roots: $\param{{p}}$ from $2^{{-4}}$ to $2^{{-1}}$, {k_summary}. Below $2^{{-4}}$, the "
-                    "test problems hardly get harder."
-                ),
+                summary="Very steep roots. The difficulty levels off toward the steepest ones.",
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("p", 0.5, 1.0, 0.01), k_axis),
                 n_tuples=100,
-                summary=rf"Steep roots, power close to 1: $\param{{p}}$ from 0.5 to 1, {k_summary}.",
+                summary=(
+                    "Moderately steep roots, up to almost the plain topologist's sine. The closer to it, the easier "
+                    "the test problems."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("p", 1.0, 2.0, 0.02), k_axis),
                 n_tuples=100,
-                summary=rf"Flat roots, power close to 1: $\param{{p}}$ from 1 to 2, {k_summary}.",
+                summary="Slightly to moderately flat roots. The difficulty rises fastest here.",
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("p", 1.0, 5.0, 0.1, ParamNotation.POW2), k_axis),
                 n_tuples=100,
                 summary=(
-                    rf"Flat roots: $\param{{p}}$ from 2 to $2^5$, {k_summary}. Above $2^5$, the test problems get "
-                    "easier."
+                    "Moderately to very flat roots, up to the hardest test problems of this formula. The difficulty "
+                    "levels off toward the flattest ones."
                 ),
             ),
         )

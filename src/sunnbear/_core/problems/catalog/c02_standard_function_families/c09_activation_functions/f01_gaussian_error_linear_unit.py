@@ -6,7 +6,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_difference
 
-from .helpers import activation_recipes
+from .helpers import EASIER_FURTHER_OUT_REMARK, HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK, activation_recipes
 
 
 class GaussianErrorLinearUnit(Formula):
@@ -58,7 +58,15 @@ class GaussianErrorLinearUnit(Formula):
         The recipe with the root right of the origin holds more tuples, because the benchmark suites pick those
         candidates far more often than a random draw within each difficulty bin would.
         """
-        return activation_recipes(highest_log10_x0_left_of_origin=1.5, n_tuples_right_of_origin=375)
+        return activation_recipes(
+            highest_log10_x0_left_of_origin=1.5,
+            n_tuples_right_of_origin=375,
+            remarks=(
+                EASIER_FURTHER_OUT_REMARK,
+                "Test problems get harder further out in the left tail.",
+                HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
+            ),
+        )
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

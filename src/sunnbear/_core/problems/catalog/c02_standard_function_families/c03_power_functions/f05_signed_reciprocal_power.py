@@ -71,7 +71,10 @@ class SignedReciprocalPower(Formula):
         return (
             ParamProductGrid(
                 axes=(power_axis(-3.0, 3.0, log10_power_step=FINE_LOG10_POWER_STEP),),
-                summary=r"The sweep of $\param{p}$ from $10^{-3}$ to $10^{3}$.",
+                summary=(
+                    "From almost a step to a pole so strong that the function is capped over most of the interval. The "
+                    "hardest test problems lie in between."
+                ),
             ),
         )
 

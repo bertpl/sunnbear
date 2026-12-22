@@ -59,8 +59,8 @@ class SplitSlopeSine(Formula):
                     ParamAxis("w", -8.0, 8.0, 0.5, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"$\param{n}$ = 3, 5, 9, 17, 33, 65 and 129, combined with $\param{w}$ from $10^{-8}$, where the "
-                    r"function is nearly the plain sine, to $10^{8}$."
+                    "Nearly a plain sine, up to one whose negative half-waves are almost flat compared with its "
+                    "positive ones. The more the half-waves differ, the harder the test problems."
                 ),
             ),
         )

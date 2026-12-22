@@ -57,7 +57,8 @@ class LogUniformNoiseSteps(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at very many steps and many decades.
 
-        - The second recipe holds the hardest test problems: more steps and more decades both make f harder.
+        - The second recipe adds more of the hardest test problems: more steps and more decades both make f harder,
+          until the difficulty levels off.
         - ``decades`` starts at 1, because at fewer decades f is close to a jump between 2 constants.
         """
         return (
@@ -68,8 +69,8 @@ class LogUniformNoiseSteps(Formula):
                 ),
                 n_tuples=160,
                 summary=(
-                    r"Few to very many steps, few to many decades: $\param{n}$ from 10 to $10^{14}$, and "
-                    r"$\param{decades}$ from 1 to $10^{2.4}$."
+                    "Few to extremely many steps, whose sizes range from moderately to vastly different. More steps "
+                    "are harder, and so are larger differences, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -79,8 +80,8 @@ class LogUniformNoiseSteps(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Very many steps, many decades: $\param{n}$ from $10^{11}$ to $10^{14}$, and $\param{decades}$ "
-                    r"from 10 to $10^{2.4}$."
+                    "Extremely many steps, whose sizes differ by many orders of magnitude. They add more of the "
+                    "hardest test problems of this formula."
                 ),
             ),
         )

@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
-    CHEBYSHEV_LEGENDRE_RECIPE,
     DEGREE_1_NOTE,
+    chebyshev_legendre_recipe,
     interval_by_parity_latex,
     is_valid_degree,
     jacobi_interval_bounds,
@@ -57,8 +57,8 @@ class ChebyshevFirstKindPolynomial(Formula):
         return jacobi_interval_bounds(n, -0.5, -0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return `CHEBYSHEV_LEGENDRE_RECIPE`, which sweeps the degree on a logarithmic scale."""
-        return (CHEBYSHEV_LEGENDRE_RECIPE,)
+        """Return the recipe of `chebyshev_legendre_recipe`, which sweeps the degree on a logarithmic scale."""
+        return (chebyshev_legendre_recipe(),)
 
     def is_param_tuple_valid(self, n: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

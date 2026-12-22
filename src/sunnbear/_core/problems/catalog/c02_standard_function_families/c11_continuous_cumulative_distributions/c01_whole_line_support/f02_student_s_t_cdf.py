@@ -20,7 +20,13 @@ from sunnbear._core.utils.math_functions import (
     students_t_log_normalized_density,
 )
 
-from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import (
+    HEAVY_TAILS_STEP_REMARK,
+    SYMMETRIC_DISTRIBUTION_NOTE,
+    WholeLineRecipeRemarks,
+    WholeLineRecipeTupleCounts,
+    whole_line_recipes,
+)
 
 
 class StudentsTCDF(Formula):
@@ -50,6 +56,10 @@ class StudentsTCDF(Formula):
             shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.1, ParamNotation.POW10),),
             tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=100, body=66, tail=100, step=100),
             highest_log10_r_of_tail_left=1.5,
+            remarks_left=WholeLineRecipeRemarks(
+                tail="Test problems get harder with lighter tails and wider intervals.",
+                step=HEAVY_TAILS_STEP_REMARK,
+            ),
         )
 
     def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
@@ -92,7 +102,7 @@ class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
 
     param_presentations = (
         ParamPresentation(
-            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu} - 1}$."
+            "nu", latex_symbol=r"\nu", meaning=r"The degrees of freedom: power tails $|\x|^{-\param{nu}}$."
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
@@ -119,7 +129,7 @@ class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
         r"formula because a reader looks for it by name; the normal CDF is the limit of a large $\param{nu}$, and "
         r"has its own formula too.",
         r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$; from about $10^{0.5}$ on, the test problems' "
-        r"difficulty hardly rises with $|\param{r}|$.",
+        r"difficulty hardly rises with $|\param{r}|$, except for light tails, at a large $\param{nu}$.",
     )
     param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

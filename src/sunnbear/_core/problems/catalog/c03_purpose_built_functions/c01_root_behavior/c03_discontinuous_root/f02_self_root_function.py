@@ -113,8 +113,8 @@ class SelfRootFunction(Formula):
                     ParamAxis("b", 1.0, 1.0, 1.0),
                 ),
                 summary=(
-                    r"Root at the jump: $\param{z0} = 0$, $\param{b} = 1$, and $\param{p}$ from $10^{-3}$ to 10. The "
-                    r"hardest test problems lie near $\param{p} = 0.04$."
+                    "The root lies at the jump. The hardest test problems lie inside the range, and get easier toward "
+                    "both ends."
                 ),
             ),
             ParamSubsetGrid(
@@ -125,9 +125,8 @@ class SelfRootFunction(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"Smooth root: $\param{z0} = 1$, $\param{p}$ from $10^{-2}$ to $10^2$, and $\param{b}$ from "
-                    r"$10^{-10}$, where the function is almost a straight line, to $10^2$, where the interval also "
-                    r"holds the jump."
+                    "The root lies on the smooth part. The function ranges from nearly a straight line to one whose "
+                    "interval also holds the jump."
                 ),
             ),
         )

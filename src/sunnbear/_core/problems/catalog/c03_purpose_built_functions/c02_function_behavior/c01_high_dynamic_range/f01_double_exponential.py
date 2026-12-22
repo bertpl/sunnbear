@@ -63,12 +63,14 @@ class DoubleExponential(Formula):
           - They need ``r = 0``, because away from 0 validation rejects a narrow interval: its bound-to-width ratio
             exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`.
         - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
-          orders of magnitude within the interval.
+          orders of magnitude within the interval. Its largest ``r`` and ``d2`` keep the upper bound below 6.56, where
+          ``E`` overflows.
         - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The
           sweep stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
-        - The 2 recipes with the root itself in the flat tail put the upper bound at 0, so that f is tiny around the
-          root and far larger at the upper bound.
+        - The last 2 recipes move the root itself from near the start of the growth far out into the flat tail, and put
+          the upper bound at 0, so that f is far smaller around the root than at the upper bound.
         """
+        curvature_sentence = "The function ranges from almost a straight line to clearly curved."
         return (
             ParamCoupledGrid(
                 axes=(
@@ -76,11 +78,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -11.0, 0.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -11.0, 0.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=(
-                    r"Narrow to moderate interval, root in the middle: $\param{r} = 0$, and $\param{d1} = \param{d2}$ "
-                    r"from $10^{-11}$, the smallest distance at which the function is not too close to a straight "
-                    r"line, to 1."
-                ),
+                summary=f"The root lies in the middle of the interval. {curvature_sentence}",
             ),
             ParamCoupledGrid(
                 axes=(
@@ -88,10 +86,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -10.0, 0.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -11.0, -1.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=(
-                    r"Narrow to moderate interval, root near the upper bound: $\param{r} = 0$, $\param{d2}$ from "
-                    r"$10^{-11}$ to $10^{-1}$, and $\param{d1} = 10 \, \param{d2}$."
-                ),
+                summary=f"The root lies near the upper bound. {curvature_sentence}",
             ),
             ParamCoupledGrid(
                 axes=(
@@ -99,10 +94,7 @@ class DoubleExponential(Formula):
                     ParamAxis("d1", -11.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -10.0, 0.0, 0.1, ParamNotation.POW10),
                 ),
-                summary=(
-                    r"Narrow to moderate interval, root near the lower bound: $\param{r} = 0$, $\param{d1}$ from "
-                    r"$10^{-11}$ to $10^{-1}$, and $\param{d2} = 10 \, \param{d1}$."
-                ),
+                summary=f"The root lies near the lower bound. {curvature_sentence}",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -112,9 +104,8 @@ class DoubleExponential(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Growth: $\param{r}$ from $-4$, the start of the growth, to 5, $\param{d1}$ from $10^{-1}$ to "
-                    r"10, and $\param{d2}$ from $10^{-1}$ to 1, which keeps the upper bound below 6.56, where $f$ "
-                    r"overflows."
+                    "The root lies in the growth, from its gentle start to where it is extremely steep. Test problems "
+                    "are hardest in the steepest growth."
                 ),
             ),
             ParamSubsetGrid(
@@ -125,9 +116,8 @@ class DoubleExponential(Formula):
                 ),
                 n_tuples=160,
                 summary=(
-                    r"Long flat left tail: $\param{r}$ from $-5$ to 5, $\param{d1}$ from 10 to $10^6$, the longest "
-                    r"tail at which validation still accepts the range of $\c$ as wide enough, and "
-                    r"$\param{d2}$ from $10^{-2}$ to 1."
+                    "A long to extremely long flat tail left of the root. Test problems get harder as the tail gets "
+                    "longer, and as the root moves further into the growth."
                 ),
             ),
             ParamCoupledGrid(
@@ -137,8 +127,9 @@ class DoubleExponential(Formula):
                     ParamAxis("d2", 0.5, 2.8, 0.1, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"Root in the flat tail, short tail left of it: $\param{d2}$ from $10^{0.5}$ to $10^{2.8}$ and "
-                    r"$\param{r} = -\param{d2}$, which puts the upper bound at 0, with $\param{d1} = 1$."
+                    "The root lies anywhere from near the start of the growth to far out in the flat left tail, with "
+                    "only a short piece of the interval left of the root. Test problems get harder further out in the "
+                    "tail."
                 ),
             ),
             ParamCoupledGrid(
@@ -148,8 +139,9 @@ class DoubleExponential(Formula):
                     ParamAxis("d2", 0.5, 2.8, 0.1, ParamNotation.POW10),
                 ),
                 summary=(
-                    r"Root in the flat tail, long tail left of it: $\param{d2}$ from $10^{0.5}$ to $10^{2.8}$ and "
-                    r"$\param{r} = -\param{d2}$, which puts the upper bound at 0, with $\param{d1} = 1000$."
+                    "The root lies anywhere from near the start of the growth to far out in the flat left tail, with a "
+                    "long piece of tail left of the root. That makes the test problems much harder than with only a "
+                    "short piece."
                 ),
             ),
         )

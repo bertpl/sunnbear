@@ -103,14 +103,17 @@ class VolterraFunction(Formula):
 
         - The sweep's upper end, 2^-7, is its largest value below ``-V(1/2)``, about 0.0084.
         - The sweep's lower end, 2^-60: below about 2^-40, the empirical difficulty index rises only slowly as ``d``
-          halves, and by 2^-60 it has stopped rising.
+          halves, so the sweep reaches no further than 2^-60.
         - The steps of 0.25 in the exponent give 4 levels per halving of ``d``, so that the sweep resolves the rise of
           the empirical difficulty index down to 2^-20.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -60.0, -7.0, 0.25, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{d}$ from $2^{-60}$ to $2^{-7}$.",
+                summary=(
+                    "From a single root on the deepest bump to trillions of roots, on far shallower bumps too. Test "
+                    "problems get harder as the level approaches 0."
+                ),
             ),
         )
 

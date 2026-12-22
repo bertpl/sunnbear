@@ -26,7 +26,7 @@ from sunnbear._core.utils.math_functions import (
     inverse_gamma_log_normalized_density,
 )
 
-from .helpers import HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_BEYOND_ROOT_REMARK, HARDER_FURTHER_OUT_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class InverseGammaCDF(Formula):
@@ -71,11 +71,13 @@ class InverseGammaCDF(Formula):
                 shape_axes=(ParamAxis("alpha", -1.0, 5.0, 0.1, ParamNotation.POW2),),
                 log10_range_of_r=(-2.8, -0.8),
                 n_tuples=100,
+                remark=HARDER_FURTHER_OUT_REMARK,
             ),
             upper_tail=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("alpha", -1.0, 4.0, 0.1, ParamNotation.POW2),),
                 log10_range_of_r=(0.0, 3.0),
                 n_tuples=100,
+                remark=HARDER_BEYOND_ROOT_REMARK,
             ),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("alpha", 4.0, 7.0, 0.1, ParamNotation.POW2),),

@@ -55,7 +55,8 @@ class LogPeriodicSwings(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: 1 that sweeps both parameters widely, and 1 at a large `log_amplitude`.
 
-        - The second recipe holds the hardest test problems, because a larger `log_amplitude` makes f harder.
+        - The second recipe adds more of the hardest test problems: a larger `log_amplitude` makes f harder, until the
+          difficulty levels off.
         - ``beta`` starts at 1, because below 1, the factor makes fewer than about 4 swings from a bound to the point
           near the root where the solvers stop, so f resembles a function with a flat root.
         """
@@ -65,16 +66,15 @@ class LogPeriodicSwings(Formula):
                 axes=(ParamAxis("log_amplitude", 0.0, 2.4, 0.1, ParamNotation.POW10), beta_axis),
                 n_tuples=120,
                 summary=(
-                    r"Small to large swings, slow to fast: $\param{log_amplitude}$ from 1 to $10^{2.4}$, and "
-                    r"$\param{beta}$ from 1 to $10^2$."
+                    "Moderate to extremely large swings. Larger swings are harder, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("log_amplitude", 1.4, 2.4, 0.05, ParamNotation.POW10), beta_axis),
                 n_tuples=100,
                 summary=(
-                    r"Large swings, slow to fast: $\param{log_amplitude}$ from $10^{1.4}$ to $10^{2.4}$, and "
-                    r"$\param{beta}$ from 1 to $10^2$."
+                    "Extremely large swings, over many orders of magnitude, which add more of the hardest test "
+                    "problems of this formula."
                 ),
             ),
         )

@@ -44,30 +44,36 @@ class LineTimesSteppedExponential(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes of ``s``: nearly a line, small jumps and large jumps, each over ``n`` from 1 to 2^10.
+        """Return the recipes of ``s``: nearly a line, weak growth and strong growth, each over ``n`` from 1 to 2^10.
 
-        On the recipe "Nearly a line", f is nearly the line ``x - c``, and no jump lies at a bound or at the midpoint,
-        so the solvers that fit a curve through the 2 bounds and the midpoint find the root with their first fit.
+        - In the first recipe, f is nearly the line ``x - c``, and no jump lies at a bound or at the midpoint, so the
+          solvers that fit a curve through the 2 bounds and the midpoint find the root with their first fit.
+        - ``s`` stops at 10^2, because at a larger ``s`` the test problems get no harder.
         """
         n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)
-        n_text = r"$\param{n}$ from 1 to $2^{10}$"
         return (
             ParamSubsetGrid(
                 axes=(n_axis, ParamAxis("s", -10.0, -8.0, 0.05, ParamNotation.POW10)),
                 n_tuples=100,
-                summary=r"Nearly a line: " + n_text + r", and $\param{s}$ from $10^{-10}$ to $10^{-8}$.",
+                summary=(
+                    "Almost exactly a straight line, with tiny jumps, which gives the easiest test problems of this "
+                    "formula."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(n_axis, ParamAxis("s", -8.0, 0.0, 0.1, ParamNotation.POW10)),
                 n_tuples=100,
-                summary=r"Small jumps: " + n_text + r", and $\param{s}$ from $10^{-8}$ to 1.",
+                summary=(
+                    "From almost a straight line to moderate growth, spread over few to very many jumps. Stronger "
+                    "growth is harder."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(n_axis, ParamAxis("s", 0.0, 2.0, 0.01, ParamNotation.POW10)),
                 n_tuples=300,
                 summary=(
-                    r"Large jumps: " + n_text + r", and $\param{s}$ from 1 to $10^2$. Above $\param{s} = 10^2$, the "
-                    "test problems get no harder."
+                    "Moderate to extremely strong growth, spread over few to very many jumps. Both stronger growth and "
+                    "more jumps are harder."
                 ),
             ),
         )

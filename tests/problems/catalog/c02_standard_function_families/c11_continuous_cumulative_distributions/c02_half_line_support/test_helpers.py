@@ -21,8 +21,8 @@ def test_half_line_recipes_give_1_recipe_per_kind_with_its_distances():
     recipes = half_line_recipes(body=spec, lower_tail=spec, upper_tail=spec, step=spec)
 
     # --- assert -----------------------
-    assert [recipe.summary.split(":")[0] for recipe in recipes] == ["Body", "Lower tail", "Upper tail", "Step"]
     for recipe, kind in zip(recipes, HalfLineRecipeKind, strict=True):
+        assert recipe.summary.startswith(kind.summary_start)
         for _, _, d1, d2 in recipe.tuples():
             assert 10.0 ** kind.log10_range_of_d1[0] <= d1 <= 10.0 ** kind.log10_range_of_d1[1] * (1.0 + 1e-12)
             assert (

@@ -10,7 +10,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import HIGHEST_POWER, decimal_axis_text
+from .helpers import HIGHEST_POWER
 
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula. With ``p = 1`` the function is the line ``x - 0.5 + c``
 # for every ``w``, so ``p = 1`` is not a valid power.
@@ -28,9 +28,8 @@ class OneSidedLinearPlusPower(Formula):
     - ``w`` is the weight of the power relative to the line: the power's share is ``w/(1 + w)``. As ``w`` grows, the
       function gets flat near 0 and steep near 1.
 
-    The recipe sweeps ``w`` over a wide range on purpose, wider than the other simple polynomial formulas sweep their
-    weights and slopes. At the low end the function is close to a line without being one, and at the high end it is
-    close to the power alone, which is very flat for low x.
+    The recipe sweeps ``w`` over a wide range on purpose. At the low end the function is close to a line without being
+    one, and at the high end it is close to the power alone, which is very flat for low x.
     """
 
     number = (2, 1, 5)
@@ -56,7 +55,8 @@ class OneSidedLinearPlusPower(Formula):
         power_axis = ParamAxis("p", float(LOWEST_POWER), float(HIGHEST_POWER), 1.0)
         weight_axis = ParamAxis("w", -6.0, 6.0, 0.5, ParamNotation.POW10)
         summary = (
-            "The sweep of " + decimal_axis_text(power_axis) + r", combined with $\param{w}$ from $10^{-6}$ to $10^{6}$."
+            "From nearly a straight line to nearly a pure power. The difficulty rises until the power dominates, and "
+            "then levels off."
         )
         return (ParamProductGrid(axes=(power_axis, weight_axis), summary=summary),)
 

@@ -16,7 +16,7 @@ class FarRootReciprocalPower(Formula):
     ``c = 0`` the root lies at ``sqrt(d)``.
 
     On a logarithmic scale of x, that root lies halfway between ``d`` and 1, far from the lower bound next to the pole.
-    `NearPolePower` has its root next to the pole.
+    In `NearPolePower`, the root lies closer to the lower bound for a larger ``p``.
 
     - ``p`` is the power, any value above 0.
     - ``d`` is the distance from the pole to the lower bound of the interval, between 0 and 1.
@@ -48,15 +48,16 @@ class FarRootReciprocalPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that combines ``p`` from 10^-0.5 to 10 with every distance of `distance_axis`.
 
-        Below ``p = 10^-0.5``, ``(sqrt(d)/x)^p - 1`` is close to ``p*log(sqrt(d)/x)``, a negative multiple of
-        `Logarithm` on the same interval, so such a candidate would add little variety.
+        As ``p`` falls, ``(sqrt(d)/x)^p - 1`` nears ``p*log(sqrt(d)/x)``, a negative multiple of `Logarithm` on the
+        same interval, so a candidate with a smaller ``p`` would add little variety at a large ``d``. At a small ``d``,
+        the 2 functions become alike only at a much smaller ``p``.
         """
         return (
             ParamProductGrid(
                 axes=(power_axis(-0.5, 1.0), distance_axis()),
                 summary=(
-                    r"The sweep of $\param{p}$ from $10^{-0.5}$ to 10, combined with $\param{d}$ from $10^{-9}$ to "
-                    r"$10^{-1}$."
+                    "The height from which the function drops to its root ranges from modest to enormous. Test "
+                    "problems get harder as the interval starts closer to the pole."
                 ),
             ),
         )

@@ -81,7 +81,10 @@ class NormalizedSincFunction(Formula):
                     ParamAxis("n", 0.0, 6.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
-                summary=r"The zeros: $\param{d} = 0$, at the integers $\param{n}$ from 1 to 64.",
+                summary=(
+                    "The root is a zero of the sinc function. Further from the origin, the function on the interval "
+                    "gets closer to a sine."
+                ),
             ),
             ParamProductGrid(
                 axes=(
@@ -89,15 +92,15 @@ class NormalizedSincFunction(Formula):
                     ParamAxis("d", -0.4, 0.3, 0.05),
                 ),
                 summary=(
-                    r"The level crossings on both sides of the zeros: $\param{d}$ from $-0.4$ to $0.3$, at the "
-                    r"integers $\param{n}$ from 1 to 16."
+                    "The root lies at a zero of the sinc function or on the flank of a lobe next to that zero. The "
+                    "root stays clear of the extremum right of the zero, so that the interval holds no 2nd root."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 0.0, 1.0), ParamAxis("d", -20.0, -1.5, 0.25, ParamNotation.POW2)),
                 summary=(
-                    r"The level crossings next to the maximum: $\param{n} = 0$, and $\param{d}$ from $2^{-20}$ to "
-                    r"$2^{-1.5}$."
+                    "The root lies on the main lobe, from extremely close to its flat maximum to partway down its "
+                    "flank. The closer to the maximum, the harder the test problems."
                 ),
             ),
         )

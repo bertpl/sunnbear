@@ -54,8 +54,8 @@ class SplitSlopeLinear(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, 10.0, 0.1, ParamNotation.POW10),),
                 summary=(
-                    r"The sweep of $\param{w}$ from $10^{-10}$, the smallest excess slope at which the function is not "
-                    r"too close to a straight line, to $10^{10}$, as many decades above 1 as the start lies below it."
+                    "Nearly a straight line, up to one whose left side is almost flat compared with its right side. "
+                    "The sharper the bend at the root, the harder the test problems."
                 ),
             ),
         )

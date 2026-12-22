@@ -59,11 +59,16 @@ class Sine(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("b", -10.0, 0.9, 0.1, ParamNotation.POW2),),
-                summary=r"The sweep of $\param{b}$ from $2^{-10}$ to $2^{0.9}$.",
+                summary=(
+                    "A single root. The function ranges from nearly a straight line to a curve with an extremum on "
+                    "each side."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("b", 0.05, 10.0, 0.05, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),),
-                summary=r"The odd values of $\param{b}$ nearest to $2^{0.05 i}$, for $i$ from 1 to 200, each once.",
+                summary=(
+                    r"Up to over 1000 roots, with an extremum at each bound. Such bounds give $\c$ its widest range."
+                ),
             ),
         )
 

@@ -25,7 +25,7 @@ from sunnbear._core.utils.math_functions import (
     weibull_log_normalized_density,
 )
 
-from .helpers import HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class WeibullCDF(Formula):
@@ -67,6 +67,7 @@ class WeibullCDF(Formula):
                 shape_axes=(ParamAxis("k", -1.0, 3.0, 0.25, ParamNotation.POW2),),
                 log10_range_of_r=(-1.5, 0.3),
                 n_tuples=31,
+                remark="By far the hardest test problems have their root far out in the right tail.",
             ),
             lower_tail=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("k", 0.0, 4.0, 0.1, ParamNotation.POW2),),
@@ -83,6 +84,7 @@ class WeibullCDF(Formula):
                 log10_range_of_r=(-0.16, 0.06),
                 n_tuples=125,
                 log10_step_of_r=0.002,
+                remark=HARDER_WHEN_STEEPER_REMARK,
             ),
         )
 

@@ -62,7 +62,8 @@ class SelfPowerFunction(Formula):
         """Return 4 recipes: 2 for a narrow interval, 1 for strong growth, and 1 for a root close to the lower bound.
 
         The recipe of strong growth sweeps ``d1`` up to 0.95, so that some intervals also hold the minimum of
-        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there.
+        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there. ``d2`` stops at 10^2, the last power of 10 before f
+        overflows.
         """
         return (
             ParamSubsetGrid(
@@ -71,7 +72,7 @@ class SelfPowerFunction(Formula):
                     ParamAxis("d2", -10.0, -7.0, 0.05, ParamNotation.POW10),
                 ),
                 n_tuples=120,
-                summary=r"Almost a straight line: $\param{d1}$ and $\param{d2}$ from $10^{-10}$ to $10^{-7}$.",
+                summary="Almost exactly a straight line, which gives the easiest test problems of this formula.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -79,7 +80,7 @@ class SelfPowerFunction(Formula):
                     ParamAxis("d2", -7.0, -1.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=80,
-                summary=r"Slightly curved: $\param{d1}$ and $\param{d2}$ from $10^{-7}$ to $10^{-1}$.",
+                summary="From almost a straight line to a slightly bent one, as the interval gets wider.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -88,9 +89,8 @@ class SelfPowerFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    r"Moderate to strong growth: $\param{d1}$ from 0.05 to 0.95, where values above 0.63 put the "
-                    r"function's minimum inside the interval, and $\param{d2}$ from $10^{-1}$ to $10^2$, the "
-                    r"last power of 10 before $f$ overflows."
+                    "Slight to extremely strong growth right of the root, and on some intervals a minimum left of it. "
+                    "Stronger growth is harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -100,8 +100,8 @@ class SelfPowerFunction(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Root close to the lower bound: $\param{d1}$ from $10^{-5}$ to $10^{-1}$, and $\param{d2}$ from 1 "
-                    r"to $10^2$."
+                    "The root lies close to the lower bound, up to extremely close. The more strongly the function "
+                    "grows right of the root, the harder the test problems."
                 ),
             ),
         )

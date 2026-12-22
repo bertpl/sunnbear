@@ -59,7 +59,10 @@ class TangentAcrossPoles(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 10.0, 0.05, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
-                summary=r"The values of $\param{n}$ nearest to $2^{0.05 i}$, for $i$ from 0 to 200, each once.",
+                summary=(
+                    "From 1 to over 1000 roots, which alternate with poles. Test problems are far harder when the "
+                    "signs at the bounds force a solver toward a pole, where there is no root."
+                ),
             ),
         )
 

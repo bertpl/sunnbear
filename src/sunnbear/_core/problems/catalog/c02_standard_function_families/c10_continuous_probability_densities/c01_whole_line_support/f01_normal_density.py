@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_log_density, normal_log_density_ratio, offset_from_root
 
-from .helpers import SYMMETRIC_DENSITY_NOTE, whole_line_recipes
+from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, whole_line_recipes
 
 
 class NormalDensity(Formula):
@@ -47,7 +47,11 @@ class NormalDensity(Formula):
         From ``r = -10^1.58`` on, the level ``p(r)`` lies below ``2^-1000``; the recipes end a few steps earlier, at the
         rounder exponent 1.5.
         """
-        return whole_line_recipes(n_tuples_left=(200, 500), highest_log10_r_on_left_flank=1.5)
+        return whole_line_recipes(
+            n_tuples_left=(200, 500),
+            highest_log10_r_left_of_origin=1.5,
+            remarks=(HARDER_FURTHER_OUT_REMARK,) * 2,
+        )
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

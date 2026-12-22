@@ -6,7 +6,12 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import logistic
 
-from .helpers import activation_recipes
+from .helpers import (
+    EASIER_FURTHER_OUT_REMARK,
+    HARDER_WHEN_WIDER_REMARK,
+    HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
+    activation_recipes,
+)
 
 
 class Swish(Formula):
@@ -54,7 +59,13 @@ class Swish(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 3 recipes of `activation_recipes`."""
-        return activation_recipes()
+        return activation_recipes(
+            remarks=(
+                EASIER_FURTHER_OUT_REMARK,
+                HARDER_WHEN_WIDER_REMARK,
+                HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
+            ),
+        )
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

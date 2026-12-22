@@ -45,7 +45,11 @@ class BetaCDF(Formula):
         return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the body, tail and step recipes."""
+        """Return the body, tail and step recipes.
+
+        The body recipe's ``alpha`` and ``beta`` start above 1, because at ``alpha = beta = 1`` the CDF is a
+        straight line.
+        """
         return (
             TwoEndedRecipeKind.BODY.recipe(
                 shape_axes=(
@@ -54,8 +58,6 @@ class BetaCDF(Formula):
                 ),
                 r_axis=ParamAxis("r", -1.3, -0.3, 0.05, ParamNotation.POW10),
                 n_tuples=75,
-                reason=r"$\param{alpha}$ and $\param{beta}$ start above 1, because at "
-                r"$\param{alpha} = \param{beta} = 1$ the CDF is a straight line.",
             ),
             TwoEndedRecipeKind.TAIL.recipe(
                 shape_axes=(

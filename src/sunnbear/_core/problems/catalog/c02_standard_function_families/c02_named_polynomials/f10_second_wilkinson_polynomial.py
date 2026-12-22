@@ -3,7 +3,7 @@
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
-from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree, value_range_limit_latex
+from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree
 
 # Above about degree 44 the values next to the lower bound of the interval underflow. The highest valid degree is a
 # round degree below that, which leaves a margin for the values of ``c``.
@@ -75,10 +75,8 @@ class SecondWilkinsonPolynomial(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, float(HIGHEST_SWEPT_DEGREE), 1.0),),
                 summary=(
-                    rf"The sweep of $\param{{n}}$ from 1 to {HIGHEST_SWEPT_DEGREE}, the degree of Wilkinson's own "
-                    r"second polynomial. The sweep goes beyond the limit that ends the sweeps of the category's other "
-                    r"formulas whose values grow quickly as the degree rises: from degree "
-                    rf"{FIRST_DEGREE_BEYOND_VALUE_RANGE_LIMIT} on, " + value_range_limit_latex("more than") + "."
+                    "From 1 root up to Wilkinson's own second polynomial, of degree 20. Test problems tend to get much "
+                    "harder with more roots."
                 ),
             ),
         )

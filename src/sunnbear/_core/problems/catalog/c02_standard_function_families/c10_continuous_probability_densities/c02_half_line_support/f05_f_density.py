@@ -24,7 +24,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import f_distribution_log_density, f_distribution_log_density_ratio
 
-from .helpers import half_line_recipes
+from .helpers import REMARKS_OF_DENSITY_WITH_POLES, half_line_recipes
 
 
 class FDensity(Formula):
@@ -60,7 +60,10 @@ class FDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes, with the bound at the support's end and inside the support."""
+        """Return the 2 recipes, with the bound at the support's end and inside the support.
+
+        With the bound at the support's end, ``nu1`` starts at 2, so that the density has no pole on the bound.
+        """
         nu2_axis = ParamAxis("nu2", 0.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER)
         return half_line_recipes(
             shape_axes_at_end=(
@@ -73,7 +76,7 @@ class FDensity(Formula):
             ),
             n_tuples_at_end=200,
             n_tuples_inside=200,
-            reason_at_end=r"$\param{nu1}$ starts at 2, so that the density has no pole on the bound.",
+            remarks=REMARKS_OF_DENSITY_WITH_POLES,
         )
 
     def is_param_tuple_valid(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> bool:

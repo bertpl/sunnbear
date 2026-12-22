@@ -79,18 +79,20 @@ class BesselFunctionOfTheFirstKind(Formula):
         return (zero - d1, zero + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: intervals around a zero, around the first zero from the flat start, and level crossings.
+        """Return 3 recipes: intervals around a zero, around the first zero and the first maximum, and level crossings.
 
         The orders ``nu`` run from 0 to 20 in steps of 1.25, so that they hold integer, half-integer and quarter-integer
         orders; the zeros ``m`` are 1, 2, 4, 8 and 16, from the first zero, next to the start of ``J_nu``, to zeros
         whose spacing is close to ``pi``.
 
         - The zeros: ``d = 0``, with ``d1`` and ``d2`` from 1/16, where ``J_nu`` on the interval is close to a line,
-          to 2, where the interval holds the extrema on both sides of the zero.
-        - The first zero from the flat start: ``m = 1`` and ``d = 0``, for the orders from 2.5 up, with the lower
-          bound from 4 to 24 below the zero, in the flat start ``(x/2)^nu/Gamma(nu + 1)`` of a large order.
-        - The level crossings: ``d`` from -1.1 to 1.1, with ``d1`` and ``d2`` up to 1.5, about the distance from
-          a zero to the extrema next to it.
+          to 2, where the interval holds the extrema on both sides of the zero, except around the first zero and, at a
+          large order, the second one.
+        - The first zero and the first maximum: ``m = 1`` and ``d = 0``, for the orders from 2.5 up, with the lower
+          bound from 4 to 24 below the zero. At a large order, that bound runs from next to the first maximum to deep
+          in the flat start ``(x/2)^nu/Gamma(nu + 1)``.
+        - The level crossings: ``d`` from -1.1 to 1.1, with ``d1`` and ``d2`` up to 1.5, just below the
+          distance of about ``pi/2`` between a late zero and the extrema next to it.
         """
         return (
             ParamSubsetGrid(
@@ -103,8 +105,8 @@ class BesselFunctionOfTheFirstKind(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    r"The zeros: $\param{d} = 0$, with $\param{d1}$ and $\param{d2}$ from $2^{-4}$ to 2, for "
-                    r"$\param{nu}$ from 0 to 20 and $\param{m}$ from 1 to 16."
+                    "The root is a zero of the Bessel function. On the interval, the function ranges from nearly a "
+                    "straight line to a curve with up to 1 extremum on each side of the root."
                 ),
             ),
             ParamProductGrid(
@@ -116,9 +118,9 @@ class BesselFunctionOfTheFirstKind(Formula):
                     ParamAxis("d2", -1.0, 1.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The first zero, with the lower bound where $J_{\param{nu}}$ is still close to 0: "
-                    r"$\param{m} = 1$ and $\param{d} = 0$, with $\param{d1}$ from 4 to 24 and $\param{d2}$ at "
-                    r"$\frac{1}{2}$ and 2, for $\param{nu}$ from 2.5 to 20."
+                    "The root is the first zero, and the interval also holds the function's first maximum. Test "
+                    "problems get harder as the interval reaches further left, up to deep into the function's flat "
+                    "start."
                 ),
             ),
             ParamSubsetGrid(
@@ -131,8 +133,9 @@ class BesselFunctionOfTheFirstKind(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    r"The level crossings: $\param{d}$ from $-1.1$ to 1.1, with $\param{d1}$ and $\param{d2}$ "
-                    r"from $\frac{1}{2}$ to 1.5, for $\param{nu}$ from 0 to 20 and $\param{m}$ from 1 to 16."
+                    "The root is a crossing of a level, on either side of a zero of the Bessel function, from close to "
+                    "that zero to well toward an extremum. The interval stays between the 2 extrema around the zero, "
+                    "so that it holds no 2nd root."
                 ),
             ),
         )
@@ -224,7 +227,8 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
     interval = r"[j_{\param{nu},\param{m}} - \param{d1}, j_{\param{nu},\param{m}} + \param{d2}]"
     summary = (
         "The Bessel function of the first kind of a real order minus a level, with 1 root: either at a zero, from the "
-        "first zero of a large order to zeros about pi apart, or at a crossing of a level next to a zero."
+        "first zero of a large order to zeros about pi apart, or at a crossing of a level between a zero and an "
+        "extremum next to it."
     )
     notes = (
         r"$J_{\param{nu}}$ is the Bessel function of the first kind of order $\param{nu}$, and "

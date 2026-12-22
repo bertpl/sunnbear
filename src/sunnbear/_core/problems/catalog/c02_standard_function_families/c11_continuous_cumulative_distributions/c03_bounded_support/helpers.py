@@ -9,12 +9,12 @@ The family holds 2 kinds of distributions, whose recipes differ:
   `TwoEndedRecipeKind.recipe` builds its recipes, of 3 kinds, each aimed at its own range of the empirical difficulty
   index (EDI):
 
-  - **body:** ``r`` over the range of the bulk of the distribution, on an interval narrower than 1/10 of the root's
-    distances to the support's ends; the shape moves the bulk, so for some shapes the root lies in a tail;
-  - **tail:** the root next to the lower end, where the CDF is close to 0, on intervals that reach up to the support's
-    ends: ``f`` is flat on 1 side of the root and curved on the other;
-  - **step:** a concentrated distribution, with the interval over much of the support, so that the CDF looks like a
-    step over it: flat on both sides, with a rise much narrower than the interval.
+  - **body:** ``r`` over the range of the bulk of the distribution, with each bound within 1/10 of the root's distance
+    to the support's end on its own side; the shape moves the bulk, so for some shapes the root lies in a tail;
+  - **tail:** the root next to the lower end, on intervals from narrow to the whole support. The CDF is close to 0
+    there, except for the shapes that put much of the distribution next to the lower end;
+  - **step:** a concentrated distribution, with the interval over much of the support. Where the interval holds the
+    whole rise, the CDF looks like a step over it: flat on both sides, with a rise much narrower than the interval.
 
   These CDFs have no near-linear recipe: that recipe puts the root close to 0, and here 0 is the support's lower end,
   not an inflection point of the CDF.
@@ -26,11 +26,13 @@ The family holds 2 kinds of distributions, whose recipes differ:
   `circle_recipes` builds its recipes, of 4 kinds:
 
   - **near-linear:** the root close to the median, on an interval about as wide as ``|r|``, where the CDF is nearly
-    straight; the recipe's summary gives where ``|r|`` starts and why;
+    straight unless its rise is about as narrow as the interval. ``|r|`` starts at ``10^-6``: closer to the median,
+    validation rejects most test problems as straight in float64, or their c-range as too narrow;
   - **body:** the root within 1 of the median, on an interval up to about as wide as ``|r|``;
-  - **tail:** the root in the left tail, ``|r| > 1``, on intervals that reach toward ``-pi`` and past the median;
-  - **step:** a concentrated distribution, the root close to the median, on an interval many times wider than ``|r|``
-    on both sides.
+  - **tail:** the root in the left tail, ``|r| > 1``, on intervals from narrow to so wide that they reach toward
+    ``-pi`` and past the median;
+  - **step:** a concentrated distribution, the root close to the median, with each bound between about 1 and
+    ``10^3.5`` times ``|r|`` from the root. Over a wide interval, the CDF looks like a step.
 
   The recipes of each kind take their own ranges of the shape parameter or of ``r``, so they share no tuple.
 """
@@ -71,40 +73,33 @@ class TwoEndedRecipeKind(Enum):
             return _distance_axes((-0.5, 0.0), (-0.5, 0.0))
 
     @property
-    def summary_start(self) -> str:
-        """Return the 1st words of a recipe's summary, which describe its kind."""
+    def summary(self) -> str:
+        """Return the summary of a recipe of this kind."""
         if self is TwoEndedRecipeKind.BODY:
             return (
-                r"Body: $\param{r}$ spanning the bulk of the distribution for every shape, with the root in the bulk "
-                r"or in a tail, on an interval narrower than 1/10 of the root's distances to the support's ends"
+                "The root lies in the CDF's rise or in a tail. Over the narrow interval, the CDF ranges from nearly "
+                "straight to clearly curved."
             )
         elif self is TwoEndedRecipeKind.TAIL:
             return (
-                r"Tail: the root next to the support's lower end, where the CDF is close to 0, on intervals that reach "
-                r"up to the support's ends"
+                "The root lies close to the support's lower end, on an interval from narrow to the whole support. Test "
+                "problems are hardest where the CDF is flattest at the root."
             )
         else:
             return (
-                r"Step: a concentrated distribution, with the interval over much of the support, over which the CDF "
-                r"looks like a step"
+                "The CDF rises over a small part of the support, while the interval covers much of it. Test problems "
+                "are hardest where the CDF is flattest at the root."
             )
 
-    def recipe(
-        self, *, shape_axes: tuple[ParamAxis, ...], r_axis: ParamAxis, n_tuples: int, reason: str = ""
-    ) -> ParamRecipe:
+    def recipe(self, *, shape_axes: tuple[ParamAxis, ...], r_axis: ParamAxis, n_tuples: int) -> ParamRecipe:
         """Return a recipe of this kind; the kind sets the axes of ``d1`` and ``d2``.
 
         Args:
             shape_axes: The axes of the formula's shape parameters.
             r_axis: The axis of ``r``.
             n_tuples: The number of tuples.
-            reason: A sentence on the recipe's shape parameters or its ``r``, appended to its summary, or "" for none.
         """
-        axes = (*shape_axes, r_axis, *self.distance_axes)
-        summary = f"{self.summary_start}: {_swept_params_latex(axes)}"
-        if reason:
-            summary += " " + reason
-        return ParamSubsetGrid(axes=axes, n_tuples=n_tuples, summary=summary)
+        return ParamSubsetGrid(axes=(*shape_axes, r_axis, *self.distance_axes), n_tuples=n_tuples, summary=self.summary)
 
 
 # ==================================================================================================
@@ -118,6 +113,8 @@ def circle_recipes(
     n_tuples_body: int,
     n_tuples_tail: int,
     n_tuples_step: int,
+    exception_near_linear: str = "",
+    remark_tail: str,
 ) -> tuple[ParamRecipe, ...]:
     """Return the 4 recipes of a CDF on the circle, as the module docstring describes, with the root left of 0.
 
@@ -129,6 +126,9 @@ def circle_recipes(
         n_tuples_body: The number of tuples of the body recipe.
         n_tuples_tail: The number of tuples of the tail recipe.
         n_tuples_step: The number of tuples of the step recipe.
+        exception_near_linear: A clause that ends the near-linear recipe's summary, on where the CDF is not nearly
+            straight, with its leading comma, or "" for none.
+        remark_tail: The closing sentence of the tail recipe's summary, on its difficulty.
     """
     near_linear_axes = (
         ParamAxis("r", -6.0, -2.05, LOG10_STEP, ParamNotation.NEG_POW10),
@@ -148,42 +148,37 @@ def circle_recipes(
         ParamAxis("r", -3.5, -1.5, LOG10_STEP, ParamNotation.NEG_POW10),
         *_distance_axes((0.05, 3.5), (0.05, 3.5)),
     )
-    shape_latex = rf"$\param{{{shape_axis.param_name}}}$"
     return (
         ParamSubsetGrid(
             axes=(shape_axis, *near_linear_axes),
             n_tuples=n_tuples_near_linear,
             summary=(
-                r"Near-linear: the root left of the median and close to it, $|\param{r}| < 10^{-2}$, on an interval "
-                r"about as wide as $|\param{r}|$; $|\param{r}|$ starts at $10^{-6}$, because closer to the median, "
-                r"validation rejects most test problems as straight in float64, or their c-range as too narrow: "
-                + _swept_params_latex((shape_axis, *near_linear_axes))
+                "The root lies just left of the median. The interval is so narrow that the CDF is nearly "
+                f"straight{exception_near_linear}."
             ),
         ),
         ParamSubsetGrid(
             axes=(shape_axis, *body_axes),
             n_tuples=n_tuples_body,
             summary=(
-                r"Body: the root left of the median, within 1 of it, on an interval up to about as wide as "
-                r"$|\param{r}|$: " + _swept_params_latex((shape_axis, *body_axes))
+                "The root lies further left of the median. Over the interval, the CDF ranges from nearly straight to "
+                "clearly curved."
             ),
         ),
         ParamSubsetGrid(
             axes=(shape_axis, *tail_axes),
             n_tuples=n_tuples_tail,
             summary=(
-                r"Tail: the root in the left tail, $|\param{r}| > 1$, on intervals that reach toward $-\pi$ and past "
-                r"the median: " + _swept_params_latex((shape_axis, *tail_axes))
+                "The root lies in the left tail. The interval ranges from narrow to so wide that it reaches past the "
+                f"median. {remark_tail}"
             ),
         ),
         ParamSubsetGrid(
             axes=(concentrated_shape_axis, *step_axes),
             n_tuples=n_tuples_step,
             summary=(
-                rf"Step: a concentrated distribution, with {shape_latex} past the range of the other recipes, the root "
-                r"within $10^{-1.5}$ of the median, on an interval up to $10^{3.5}$ times wider than $|\param{r}|$ on "
-                r"both sides, over which the CDF looks like a step: "
-                + _swept_params_latex((concentrated_shape_axis, *step_axes))
+                "The root lies just left of the median, around which the CDF rises very steeply. The interval ranges "
+                "from narrow to so wide that the CDF looks like a step, and wider intervals are harder."
             ),
         ),
     )
@@ -200,9 +195,3 @@ def _distance_axes(
         ParamAxis("d1", *log10_range_of_d1, LOG10_STEP, ParamNotation.POW10),
         ParamAxis("d2", *log10_range_of_d2, LOG10_STEP, ParamNotation.POW10),
     )
-
-
-def _swept_params_latex(axes: tuple[ParamAxis, ...]) -> str:
-    """Return the LaTeX list of the parameters of `axes` with more than 1 value, the last after "and", and a period."""
-    names = [axis.param_name for axis in axes if len(axis.values()) > 1]
-    return ", ".join(rf"$\param{{{name}}}$" for name in names[:-1]) + rf" and $\param{{{names[-1]}}}$."

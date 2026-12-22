@@ -63,16 +63,19 @@ class BetaDensity(Formula):
         return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 5 recipes: the lower bound on the lower end, inside the support, and 3 named cases inside."""
+        """Return the 5 recipes: the lower bound on the lower end, inside the support, and 3 named cases inside.
+
+        With the bound on the lower end, ``alpha`` starts at 1, so that the density has no pole on the bound.
+        """
         r_axis = ParamAxis("r", -4.0, -0.3, 0.05, ParamNotation.POW10)
         shape_axes = (
             ParamAxis("alpha", -0.5, 1.5, 0.05, ParamNotation.POW10),
             ParamAxis("beta", -0.5, 1.5, 0.05, ParamNotation.POW10),
         )
         named_cases = (
-            (0.5, 0.5, 100, "The arcsine density"),
-            (1.5, 1.5, 100, "The Wigner semicircle"),
-            (2.0, 4.0, 100, "The PERT density with its mode at 1/4"),
+            (0.5, 0.5, 100, "The arcsine density", "It has a pole at each end."),
+            (1.5, 1.5, 100, "The Wigner semicircle", "Its slope is infinite at each end."),
+            (2.0, 4.0, 100, "The PERT density with its mode at 1/4", "It is 0 at each end."),
         )
         return (
             two_ended_recipe(
@@ -80,15 +83,14 @@ class BetaDensity(Formula):
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=100,
-                summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
-                reason=r"$\param{alpha}$ starts at 1, so that the density has no pole on the bound.",
+                remark="Densities with a pole there are left out, because the pole would lie on the bound.",
             ),
             two_ended_recipe(
                 shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=200,
-                summary_start=r"The lower bound inside the support, $\param{d1} < 1$",
+                remark="That also allows densities with a pole at the support's lower end.",
             ),
             *(
                 two_ended_recipe(
@@ -96,9 +98,10 @@ class BetaDensity(Formula):
                     r_axis=r_axis,
                     is_bound_at_lower_end=False,
                     n_tuples=n_tuples,
-                    summary_start=rf"{name}, $\param{{alpha}} = {alpha:g}$ and $\param{{beta}} = {beta:g}$",
+                    summary_start=f"{name}, a well-known case that no other recipe contains.",
+                    remark=remark,
                 )
-                for alpha, beta, n_tuples, name in named_cases
+                for alpha, beta, n_tuples, name, remark in named_cases
             ),
         )
 

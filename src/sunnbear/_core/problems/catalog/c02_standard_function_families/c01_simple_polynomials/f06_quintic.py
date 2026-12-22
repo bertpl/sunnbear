@@ -64,8 +64,8 @@ class Quintic(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    r"The quadruples of $\param{w2}$ from 0 to 10, and of $\param{w3}$, $\param{w4}$ and "
-                    r"$\param{w5}$ from $-10$ to 10."
+                    "Functions that all differ clearly from a straight line, most of them with 1 root. Their "
+                    "difficulty varies little."
                 ),
             ),
         )

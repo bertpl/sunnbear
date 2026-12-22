@@ -25,7 +25,7 @@ from sunnbear._core.utils.math_functions import (
     log_normal_log_normalized_density,
 )
 
-from .helpers import HalfLineRecipeSpec, half_line_recipes
+from .helpers import HARDER_FURTHER_OUT_REMARK, HARDER_WHEN_STEEPER_REMARK, HalfLineRecipeSpec, half_line_recipes
 
 
 class LogNormalCDF(Formula):
@@ -68,13 +68,19 @@ class LogNormalCDF(Formula):
                 log10_range_of_r=(-1.0, 1.0),
                 n_tuples=30,
             ),
-            lower_tail=HalfLineRecipeSpec(shape_axes=(sigma_axis,), log10_range_of_r=(-5.0, -0.1), n_tuples=100),
+            lower_tail=HalfLineRecipeSpec(
+                shape_axes=(sigma_axis,),
+                log10_range_of_r=(-5.0, -0.1),
+                n_tuples=100,
+                remark=HARDER_FURTHER_OUT_REMARK,
+            ),
             upper_tail=HalfLineRecipeSpec(shape_axes=(sigma_axis,), log10_range_of_r=(0.1, 6.0), n_tuples=100),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("sigma", -2.0, -0.5, 0.05, ParamNotation.POW10),),
                 log10_range_of_r=(-0.2, 0.2),
                 n_tuples=120,
                 log10_step_of_r=0.005,
+                remark=HARDER_WHEN_STEEPER_REMARK,
             ),
         )
 

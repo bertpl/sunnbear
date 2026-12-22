@@ -4,7 +4,6 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
-    ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
 )
@@ -44,9 +43,8 @@ class JacobiPolynomial(Formula):
       ``alpha`` and ``beta`` each lie above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT` and are at most
       `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`.
 
-    With ``alpha`` unequal to ``beta``, the function behaves differently at its 2 ends, which no other formula of the
-    category does. With ``alpha`` equal to ``beta`` it is the function of `GegenbauerPolynomial`, whose ``alpha`` is
-    0.5 higher.
+    With ``alpha`` unequal to ``beta``, the function behaves differently at its 2 ends. With ``alpha`` equal to
+    ``beta`` it is the function of `GegenbauerPolynomial`, whose ``alpha`` is 0.5 higher.
 
     The pairs ``(-0.5, 0.5)`` and ``(0.5, -0.5)`` give the Chebyshev polynomials of the third and the fourth kind, up
     to a constant factor.
@@ -110,13 +108,9 @@ class JacobiPolynomial(Formula):
             )
             for param_name in ("alpha", "beta")
         )
-        lower_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT)
-        upper_limit_latex = ParamNotation.DECIMAL.spell_argument_in_latex(ALPHA_BETA_INCLUSIVE_UPPER_LIMIT)
-        # the summary calls both ends the limits of ``alpha`` and ``beta``, so that a reader sees why their values
-        # start and end where they do
         summary = (
-            r"The degrees $\param{n}$ combined with $\param{alpha}$ and $\param{beta}$, each from the first step above "
-            rf"its lower limit, ${lower_limit_latex}$, to its upper limit, ${upper_limit_latex}$."
+            "From 1 root to almost 1000 roots, with an amplitude that can shrink toward 1 bound and grow toward the "
+            "other. Test problems tend to get harder with more roots."
         )
         return (
             ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=500, summary=summary),

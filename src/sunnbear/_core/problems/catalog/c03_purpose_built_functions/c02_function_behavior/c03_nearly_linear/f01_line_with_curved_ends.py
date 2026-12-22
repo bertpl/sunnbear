@@ -18,8 +18,8 @@ class LineWithCurvedEnds(Formula):
     - for ``x > 1``, f is ``x - c + w*((x - 1)/d)^p``;
     - for ``x < -1``, f is ``x - c - alpha*w*((-x - 1)/d)^p``.
 
-    ``w`` is how far f deviates from the line at the upper bound, and ``alpha*w`` how far at the lower bound. These 2
-    deviations set how difficult the test problem is.
+    ``w`` is how far f deviates from the line at the upper bound, and ``alpha*w`` how far at the lower bound. A
+    larger ``w`` makes the test problem harder.
 
     ``d`` is the width of each curved end, and ``p`` is the power, which sets the shape of both ends. At ``p = 1`` the
     ends are straight lines with a steeper slope, so f has a kink at -1 and at 1.
@@ -52,8 +52,9 @@ class LineWithCurvedEnds(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 2 for a tiny ``w``, with equal and with unequal deviations, and 1 for a larger ``w``.
 
-        ``p`` and ``d`` change the shape of the ends, with little effect on the difficulty at a tiny ``w``, so all 3
-        recipes sweep them over the same values.
+        - All 3 recipes sweep ``p`` and ``d``, which set the shape of the ends, over the same values. At a tiny ``w``,
+          ``d`` changes the difficulty more than ``w`` does, and ``p`` hardly changes it.
+        - ``w`` starts where candidate validation rejects some of the test problems as linear, those with a large ``d``.
         """
         p_axis = ParamAxis("p", 0.0, 3.0, 0.25, ParamNotation.POW2)
         alpha_axis = ParamAxis("alpha", -3.0, 0.0, 0.25, ParamNotation.POW10)
@@ -63,27 +64,22 @@ class LineWithCurvedEnds(Formula):
             ParamSubsetGrid(
                 axes=(p_axis, ParamAxis("alpha", 1.0, 1.0, 1.0), tiny_w_axis, d_axis),
                 n_tuples=120,
-                summary=(
-                    r"Almost a straight line, equal deviations: $\param{alpha} = 1$, $\param{w}$ from $10^{-10}$ to "
-                    r"$10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10. Below "
-                    r"$\param{w} = 10^{-10}$, the function is too close to a straight line to be a "
-                    r"valid test problem."
-                ),
+                summary="Almost a straight line, whose 2 ends bend away from it by the same tiny amount.",
             ),
             ParamSubsetGrid(
                 axes=(p_axis, alpha_axis, tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary=(
-                    r"Almost a straight line, unequal deviations: $\param{alpha}$ from $10^{-3}$ to 1, $\param{w}$ "
-                    r"from $10^{-10}$ to $10^{-8}$, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10."
+                    "Almost a straight line, whose 2 ends bend away from it by tiny amounts, from equal to very "
+                    "unequal."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(p_axis, alpha_axis, ParamAxis("w", -8.0, 0.0, 0.1, ParamNotation.POW10), d_axis),
                 n_tuples=200,
                 summary=(
-                    r"Slightly to moderately curved ends: $\param{alpha}$ from $10^{-3}$ to 1, $\param{w}$ from "
-                    r"$10^{-8}$ to 1, $\param{p}$ from 1 to $2^3$, and $\param{d}$ from $10^{-2}$ to 10."
+                    "From almost a straight line up to one with clearly bent ends. The further the ends bend away, the "
+                    "harder the test problems."
                 ),
             ),
         )
@@ -140,9 +136,9 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
         "deviations at the bounds, the function is almost a straight line over the whole interval."
     )
     notes = (
-        r"$\param{w}$ and $\param{alpha}$ set how difficult the test problem is, because they set how far the function "
-        r"deviates from a straight line. $\param{d}$ and $\param{p}$ change the shape of the ends, with little effect "
-        r"on the difficulty where $\param{w}$ is tiny.",
+        r"Test problems get harder the further the function deviates from a straight line, mainly with a larger "
+        r"$\param{w}$. Where $\param{w}$ is tiny, $\param{d}$ matters more. $\param{alpha}$ and $\param{p}$ hardly "
+        "change the difficulty.",
         r"At $\param{p} = 1$ the ends are straight too, with a steeper slope, so $f$ has a kink at $\x = -1$ and at "
         r"$\x = 1$.",
         r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of the "

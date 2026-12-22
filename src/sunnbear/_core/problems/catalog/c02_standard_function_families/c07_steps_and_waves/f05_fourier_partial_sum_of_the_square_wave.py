@@ -27,8 +27,8 @@ class SquareWaveFourierPartialSum(Formula):
 
     - ``n`` is an integer of at least 1, the number of terms. Each evaluation sums them, so its cost grows with ``n``.
     - ``d`` is the level, at least 0. At ``d = 0`` the root lies at 0, an inflection point. A larger ``d`` moves the
-      root up the steep part toward the overshoot; from about 0.93 on, the level also crosses the ripples below the
-      overshoot, so the interval holds several roots there.
+      root up the steep part toward the overshoot; from ``n = 3`` on, a level above about 0.9 also crosses the ripples
+      beside the overshoot, so the interval holds several roots there.
 
     A pair of ``n`` and ``d`` is valid only when ``d`` lies below ``S_n(1/2)``, the value at the upper bound at
     ``c = 0``, which differs from 1 by about ``1/(pi*n)``.
@@ -62,7 +62,8 @@ class SquareWaveFourierPartialSum(Formula):
           inflection point, the center of the step. Each evaluation sums ``n`` terms, so the sweep ends where an
           evaluation costs 2^12 sines.
         - The subset: 165 pairs of ``n`` on the grid of the sweep of ``n`` and ``d`` from 0.01 to 1.2, so that the
-          subset holds roots up the steep part, next to the overshoot and among the ripples at every number of terms.
+          subset holds roots up the steep part at every number of terms, and, from ``n = 3`` on, roots next to the
+          overshoot and among the ripples.
 
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
             the largest value that any ``S_n`` takes at the upper bound 1/2.
@@ -76,9 +77,8 @@ class SquareWaveFourierPartialSum(Formula):
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
                 summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, each once, at "
-                    r"$\param{d} = 0$, where the function is the partial sum itself and the root lies at its "
-                    "inflection point, the center of the step."
+                    "The root lies at the center of the step. The function ranges from a plain sine to a very steep "
+                    "step with ripples beside it, and steeper steps are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -88,8 +88,8 @@ class SquareWaveFourierPartialSum(Formula):
                 ),
                 n_tuples=165,
                 summary=(
-                    r"The pairs of $\param{n}$ nearest to $2^{0.1 i}$, for $i$ from 0 to 120, and $\param{d}$ from "
-                    "0.01 to 1.2."
+                    "The root lies anywhere from just above the center of the step to next to the overshoot, where the "
+                    "ripples can add more roots. Steeper steps are harder."
                 ),
             ),
         )

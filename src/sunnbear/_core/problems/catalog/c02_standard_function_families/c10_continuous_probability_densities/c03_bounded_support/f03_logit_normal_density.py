@@ -23,7 +23,7 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, Pa
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import logit_normal_log_density, logit_normal_log_density_ratio
 
-from .helpers import two_ended_recipe
+from .helpers import EASIER_INSIDE_SUPPORT_REMARK, two_ended_recipe
 
 
 class LogitNormalDensity(Formula):
@@ -70,14 +70,16 @@ class LogitNormalDensity(Formula):
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=300,
-                summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
+                remark=(
+                    "The lower the density is at the root compared to its highest value, the harder the test problems."
+                ),
             ),
             two_ended_recipe(
                 shape_axes=shape_axes,
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=200,
-                summary_start=r"The lower bound inside the support, $\param{d1} < 1$",
+                remark=EASIER_INSIDE_SUPPORT_REMARK,
             ),
         )
 
@@ -186,8 +188,7 @@ class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDen
         r"as a product that keeps full precision next to the root, where $\tmp{v_1}$ and $\tmp{v_2}$ are small.",
         r"Both ends of the support are flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
         r"Next to an end, $f$ can round to exactly its constant level $-\fn{p}(\param{r})$ over part of the "
-        r"interval: the logit-normal density adds that flat stretch to the catalog, and the stretch makes some of "
-        r"its test problems harder.",
+        r"interval, which makes some of the test problems harder.",
     )
     param_conditions = (r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

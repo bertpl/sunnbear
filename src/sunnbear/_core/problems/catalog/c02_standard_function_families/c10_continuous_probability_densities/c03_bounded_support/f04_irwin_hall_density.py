@@ -24,7 +24,7 @@ from sunnbear._core.utils.math_functions import (
     irwin_hall_log_density,
 )
 
-from .helpers import two_ended_recipe
+from .helpers import EASIER_INSIDE_SUPPORT_REMARK, two_ended_recipe
 
 
 class IrwinHallDensity(Formula):
@@ -72,21 +72,22 @@ class IrwinHallDensity(Formula):
                 r_axis=r_axis,
                 is_bound_at_lower_end=True,
                 n_tuples=100,
-                summary_start=r"The lower bound on the support's lower end, $\param{d1} = 1$",
+                remark="The flatter the density is there, the harder the test problems.",
             ),
             two_ended_recipe(
                 shape_axes=(n_axis,),
                 r_axis=r_axis,
                 is_bound_at_lower_end=False,
                 n_tuples=100,
-                summary_start=r"The lower bound inside the support, $\param{d1} < 1$",
+                remark=EASIER_INSIDE_SUPPORT_REMARK,
             ),
             two_ended_recipe(
                 shape_axes=(ParamAxis("n", 3.0, 8.0, 1.0),),
                 r_axis=ParamAxis("r", 1.0, 3.0, 1.0),
                 is_bound_at_lower_end=False,
                 n_tuples=100,
-                summary_start=r"The root at a knot, an integer $\param{r}$, with the lower bound inside the support",
+                summary_start="The root lies at a knot, where 2 of the density's polynomial pieces meet.",
+                remark="These are among the easiest test problems of this formula.",
             ),
         )
 
@@ -177,9 +178,10 @@ class IrwinHallDensityPresentation(FormulaPresentation, formula=IrwinHallDensity
         r"The knots are visible in the graph of $\fn{p}$ only for $\param{n} \le 3$; for a larger $\param{n}$, "
         r"$\fn{p}$ is a smooth bell, and $\param{n}$ changes mainly its lower tail, the power "
         r"$\x^{\param{n} - 1} / (\param{n} - 1)!$.",
-        r"Named case: the triangle density at $\param{n} = 2$. The uniform density, at $\param{n} = 1$, is left "
-        r"out, because it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, "
-        r"is this density on a scaled x-axis.",
+        r"The triangle density, at $\param{n} = 2$, gives no valid test problem, because the function is a straight "
+        r"line on each of the recipes' intervals there. The uniform density, at $\param{n} = 1$, is left out, because "
+        r"it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, is this density "
+        r"on a scaled x-axis.",
     )
     param_conditions = (
         r"$\param{n} \ge 2$ is an integer",

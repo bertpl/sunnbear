@@ -56,7 +56,10 @@ class Logarithm(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -15.0, -0.1, 0.1, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{d}$ from $10^{-15}$ to $10^{-0.1}$.",
+                summary=(
+                    "From nearly a straight line to a curve that is extremely steep next to the lower bound and flat "
+                    "elsewhere. Test problems get harder as the lower bound gets closer to 0."
+                ),
             ),
         )
 

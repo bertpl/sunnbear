@@ -20,7 +20,13 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, whole_line_recipes
+from .helpers import (
+    HEAVY_TAILS_STEP_REMARK,
+    SYMMETRIC_DISTRIBUTION_NOTE,
+    WholeLineRecipeRemarks,
+    WholeLineRecipeTupleCounts,
+    whole_line_recipes,
+)
 
 
 class GeneralizedNormalCDF(Formula):
@@ -59,6 +65,14 @@ class GeneralizedNormalCDF(Formula):
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.1, ParamNotation.POW2),),
             shape_axes_next_to_origin=(ParamAxis("beta", -3.0, 2.5, 0.1, ParamNotation.POW2),),
             tuple_counts_left=WholeLineRecipeTupleCounts(near_linear=125, body=83, tail=125, step=250),
+            remarks_left=WholeLineRecipeRemarks(
+                near_linear=". Distributions with a very flat-topped density are left out, because their CDF would be "
+                "almost exactly straight over the interval.",
+                body="clearly curved. Distributions with a very flat-topped density are left out, because their CDF "
+                "would be almost exactly straight in most test problems.",
+                tail="Test problems get harder with lighter tails.",
+                step=HEAVY_TAILS_STEP_REMARK,
+            ),
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:

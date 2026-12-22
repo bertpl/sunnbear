@@ -27,7 +27,7 @@ from sunnbear._core.utils.math_functions import (
     log_logistic_log_density_ratio,
 )
 
-from .helpers import half_line_recipes
+from .helpers import REMARKS_OF_DENSITY_WITH_POLES, half_line_recipes
 
 
 class LogLogisticDensity(Formula):
@@ -60,13 +60,16 @@ class LogLogisticDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 2 recipes, with the bound at the support's end and inside the support."""
+        """Return the 2 recipes, with the bound at the support's end and inside the support.
+
+        With the bound at the support's end, ``beta`` starts at 1, so that the density has no pole on the bound.
+        """
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("beta", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("beta", -1.0, 5.0, 0.05, ParamNotation.POW2),),
             n_tuples_at_end=200,
             n_tuples_inside=200,
-            reason_at_end=r"$\param{beta}$ starts at 1, so that the density has no pole on the bound.",
+            remarks=REMARKS_OF_DENSITY_WITH_POLES,
         )
 
     def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:

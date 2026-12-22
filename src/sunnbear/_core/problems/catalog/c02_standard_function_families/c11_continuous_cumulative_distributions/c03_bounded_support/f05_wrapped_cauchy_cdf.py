@@ -55,6 +55,8 @@ class WrappedCauchyCDF(Formula):
             n_tuples_body=75,
             n_tuples_tail=150,
             n_tuples_step=150,
+            exception_near_linear=", unless the CDF's rise is about as narrow as the interval",
+            remark_tail="Test problems stay easy, even far out in the tail.",
         )
 
     def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:

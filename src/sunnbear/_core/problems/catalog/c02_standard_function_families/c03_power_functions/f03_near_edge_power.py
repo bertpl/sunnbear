@@ -60,7 +60,9 @@ class NearEdgePower(Formula):
         return (
             ParamProductGrid(
                 axes=(power_axis(LOWEST_LOG10_POWER, 6.0, log10_power_step=FINE_LOG10_POWER_STEP), zero_distance_axis),
-                summary=r"The sweep of $\param{p}$ from $10^{-2}$ to $10^{6}$ at $\param{d} = 0$.",
+                summary=(
+                    "The interval starts at the domain's edge. The functions range from very steep to very flat there."
+                ),
             ),
             ParamProductGrid(
                 axes=(
@@ -68,8 +70,8 @@ class NearEdgePower(Formula):
                     distance_axis(log10_distance_step=1.0),
                 ),
                 summary=(
-                    r"The sweep of $\param{p}$ from $10^{-2}$ to 1, combined with $\param{d}$ from $10^{-9}$ to "
-                    r"$10^{-1}$."
+                    "The interval starts just inside the edge, which limits the steepness there. Functions that are "
+                    "flat at the edge are left out, because a small gap barely changes them."
                 ),
             ),
         )

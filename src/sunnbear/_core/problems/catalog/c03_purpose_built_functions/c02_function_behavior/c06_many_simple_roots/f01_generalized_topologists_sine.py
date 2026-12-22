@@ -47,7 +47,13 @@ class GeneralizedTopologistsSine(Formula):
         return (0.0, topologists_sine_maximum_x(k) ** (1.0 / p))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 recipe: a log-spaced range of ``p``, combined with a log-spaced range of ``k``."""
+        """Return 1 recipe: a log-spaced range of ``p``, combined with a log-spaced range of ``k``.
+
+        - ``p`` starts at 2^-2, because at a smaller ``p`` the roots crowd so close to ``x = 0`` that validation rejects
+          some test problems.
+        - ``p`` stops at 2^4, because at a larger ``p`` the number of sign changes that sampling the interval finds
+          hardly grows.
+        """
         return (
             ParamSubsetGrid(
                 axes=(
@@ -56,10 +62,8 @@ class GeneralizedTopologistsSine(Formula):
                 ),
                 n_tuples=250,
                 summary=(
-                    r"$\param{p}$ from $2^{-2}$ to $2^4$, combined with $\param{k}$ from 1 to 512, the integers "
-                    r"nearest to $2^0$ to $2^9$. Below $2^{-2}$, the roots crowd so close to $\x = 0$ that validation "
-                    r"rejects some test problems. Above $2^4$, the number of sign changes found by sampling the "
-                    "interval hardly grows."
+                    r"Roots crowded near $\x = 0$, up to roots spread over the interval. Test problems get harder as "
+                    "the roots spread out."
                 ),
             ),
         )

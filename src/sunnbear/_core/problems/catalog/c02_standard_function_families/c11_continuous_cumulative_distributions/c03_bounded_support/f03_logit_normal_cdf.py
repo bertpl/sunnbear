@@ -46,7 +46,11 @@ class LogitNormalCDF(Formula):
         return interval_in_two_ended_support(r, d1, d2, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the body, tail and step recipes."""
+        """Return the body, tail and step recipes.
+
+        The step recipe's ``mu`` is at most 0, so that the median, ``1/(1 + e^-mu)``, lies in the lower half of the
+        support, as the root does.
+        """
         return (
             TwoEndedRecipeKind.BODY.recipe(
                 shape_axes=(ParamAxis("mu", -1.0, 1.0, 0.1), ParamAxis("sigma", -2.0, 1.0, 0.25, ParamNotation.POW2)),
@@ -62,8 +66,6 @@ class LogitNormalCDF(Formula):
                 shape_axes=(ParamAxis("mu", -1.0, 0.0, 0.1), ParamAxis("sigma", -9.0, -2.25, 0.25, ParamNotation.POW2)),
                 r_axis=ParamAxis("r", -0.6, -0.3, 0.05, ParamNotation.POW10),
                 n_tuples=150,
-                reason=r"$\param{mu}$ is at most 0, so that the median, $1 / (1 + e^{-\param{mu}})$, lies in the lower "
-                r"half with the root, which lies between 1/4 and 1/2.",
             ),
         )
 

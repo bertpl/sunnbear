@@ -76,31 +76,22 @@ class SplitPowerSerpentine(Formula):
         """
         q_pos_axis = ParamAxis("q_pos", 0.3, 1.4, 0.1, ParamNotation.POW10)
         b_axis = ParamAxis("b", 0.0, 4.0, 0.2, ParamNotation.POW10)
+        remark = "The difficulty rises with the flatness of the right side, and then levels off."
         return (
             ParamSubsetGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", -1.0, -0.1, 0.1, ParamNotation.NEG_POW10), b_axis),
                 n_tuples=200,
-                summary=(
-                    r"Root flat on the right, steep on the left: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$, "
-                    r"$\param{q_neg}$ from $-10^{-1}$ to $-10^{-0.1}$, and $\param{b}$ from 1 to $10^4$. At "
-                    r"$\param{b} = 1$ and $\c = 0$, the extrema lie on the interval's bounds."
-                ),
+                summary=f"A root that is steep on its left and flat to very flat on its right. {remark}",
             ),
             ParamSubsetGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", 0.0, 0.0, 1.0), b_axis),
                 n_tuples=50,
-                summary=(
-                    r"Root flat on the right, straight on the left: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$ and "
-                    r"$\param{b}$ from 1 to $10^4$, at $\param{q_neg} = 0$."
-                ),
+                summary=f"A root that is straight on its left and flat to very flat on its right. {remark}",
             ),
             ParamSubsetGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", -1.0, 0.2, 0.2, ParamNotation.POW10), b_axis),
                 n_tuples=80,
-                summary=(
-                    r"Root flat on both sides: $\param{q_pos}$ from $10^{0.3}$ to $10^{1.4}$, $\param{q_neg}$ from "
-                    r"$10^{-1}$ to $10^{0.2}$, and $\param{b}$ from 1 to $10^4$."
-                ),
+                summary=f"A root that is flat on both sides, more so on its right. {remark}",
             ),
         )
 

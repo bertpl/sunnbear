@@ -46,22 +46,25 @@ class LineTimesExponential(Formula):
         """Return the recipes of ``s``: nearly a line, weak growth and strong growth.
 
         The first recipe takes fine steps, because the evaluation counts of its test problems rise over a range of ``s``
-        only a few tenths of a decade wide.
+        only a few tenths of a decade wide. ``s`` stops at 10^2, because at a larger ``s`` the test problems hardly get
+        harder.
         """
         return (
             ParamProductGrid(
                 axes=(ParamAxis("s", -10.0, -8.0, 0.02, ParamNotation.POW10),),
-                summary=r"Nearly a line: $\param{s}$ from $10^{-10}$ to $10^{-8}$ in steps of $10^{0.02}$.",
+                summary="Almost exactly a straight line, which gives the easiest test problems of this formula.",
             ),
             ParamProductGrid(
                 axes=(ParamAxis("s", -8.0, 0.0, 0.1, ParamNotation.POW10),),
-                summary=r"Weak growth: $\param{s}$ from $10^{-8}$ to 1.",
+                summary=(
+                    "From almost a straight line to a clearly curved function. The difficulty rises with the curvature."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("s", 0.0, 2.0, 0.01, ParamNotation.POW10),),
                 summary=(
-                    r"Strong growth: $\param{s}$ from 1 to $10^2$. Above $\param{s} = 10^2$, the test problems hardly "
-                    "get harder."
+                    "Moderate to extremely strong growth, up to many orders of magnitude over the interval. The "
+                    "difficulty levels off toward the strongest growth."
                 ),
             ),
         )

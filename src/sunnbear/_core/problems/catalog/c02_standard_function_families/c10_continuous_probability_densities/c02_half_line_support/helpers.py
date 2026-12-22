@@ -2,6 +2,19 @@
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
+# These are the closing sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
+# some values of its shape parameters.
+REMARKS_OF_DENSITY_WITH_POLES = (
+    "Densities with a pole there are left out, and the flatter a density is there, the harder the test problems.",
+    "That also allows densities with a pole at the support's lower end.",
+)
+
+# These are the closing sentences of a recipe's summary that several densities share.
+HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
+EASIER_INSIDE_SUPPORT_REMARK = (
+    "Test problems are mostly easier than with an interval that starts at the support's lower end."
+)
+
 # This is the step of the recipes' logarithmic axes.
 LOG10_STEP = 0.05
 
@@ -21,7 +34,7 @@ def half_line_recipes(
     n_tuples_inside: int,
     highest_log10_r_at_end: float = 0.0,
     highest_log10_r_inside: float = 2.0,
-    reason_at_end: str = "",
+    remarks: tuple[str, str],
 ) -> tuple[ParamRecipe, ...]:
     """Return the 2 recipes of a density with half-line support: the lower bound at the support's end, and inside it.
 
@@ -33,18 +46,10 @@ def half_line_recipes(
         n_tuples_inside: The number of tuples of the recipe with the bound inside.
         highest_log10_r_at_end: The exponent of the largest ``r`` with the bound at the end.
         highest_log10_r_inside: The exponent of the largest ``r`` with the bound inside.
-        reason_at_end: A sentence on the ranges of the recipe at the end, appended to that recipe's summary, or "" for
-            none.
+        remarks: The closing sentences of the 2 recipes' summaries, such as on the difficulty of their test problems:
+            with the bound at the end, and inside.
     """
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP, ParamNotation.POW10)
-    shape_params_latex_at_end = "".join(rf"$\param{{{axis.param_name}}}$, " for axis in shape_axes_at_end)
-    shape_params_latex_inside = "".join(rf"$\param{{{axis.param_name}}}$, " for axis in shape_axes_inside)
-    summary_at_end = (
-        rf"The lower bound on the support's end, $\param{{d1}} = 1$: {shape_params_latex_at_end}$\param{{r}}$ and "
-        rf"$\param{{d2}}$."
-    )
-    if reason_at_end:
-        summary_at_end += " " + reason_at_end
     return (
         ParamSubsetGrid(
             axes=(
@@ -54,7 +59,7 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_at_end,
-            summary=summary_at_end,
+            summary=f"The interval starts at the support's lower end. {remarks[0]}",
         ),
         ParamSubsetGrid(
             axes=(
@@ -64,9 +69,6 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_inside,
-            summary=(
-                rf"The lower bound inside the support, $\param{{d1}} < 1$: {shape_params_latex_inside}$\param{{r}}$, "
-                rf"$\param{{d1}}$ and $\param{{d2}}$."
-            ),
+            summary=f"The interval starts inside the support. {remarks[1]}",
         ),
     )

@@ -56,6 +56,7 @@ class WrappedCauchyDensity(Formula):
             shape_axis=ParamAxis("gamma", -2.0, 0.0, 0.05, ParamNotation.POW10),
             n_tuples_before_mode=200,
             n_tuples_past_mode=200,
+            remark="The hardest test problems have an interval that extends far beyond the root.",
         )
 
     def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:

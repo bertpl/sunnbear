@@ -96,6 +96,17 @@ class BernoulliPolynomial(Formula):
         the upper bound. `[-1.5, 2.5]` would lose that margin at degree 25, and `[-2.5, 3.5]` at degree 41, which is
         where the next interval takes over.
         """
+        summaries = (
+            "Low degrees, with up to 9 roots, on the narrowest interval of this formula's 3 recipes.",
+            (
+                "Medium degrees, with up to 13 roots, on the middle-sized interval of this formula's 3 recipes. Test "
+                "problems tend to get easier toward the higher of these degrees."
+            ),
+            (
+                "High degrees, with up to 15 roots, on the widest interval of this formula's 3 recipes. Most of the "
+                "hardest test problems of this formula are here."
+            ),
+        )
         return tuple(
             ParamProductGrid(
                 axes=(
@@ -103,12 +114,11 @@ class BernoulliPolynomial(Formula):
                     ParamAxis("a", a, a, 1.0),
                     ParamAxis("b", b, b, 1.0),
                 ),
-                summary=(
-                    rf"The odd degrees $\param{{n}}$ from {lowest_degree:g} to {highest_degree:g}, at "
-                    rf"$\param{{a}} = {a:g}$ and $\param{{b}} = {b:g}$."
-                ),
+                summary=summary,
             )
-            for lowest_degree, highest_degree, a, b in DEGREE_RANGES_WITH_INTERVALS
+            for (lowest_degree, highest_degree, a, b), summary in zip(
+                DEGREE_RANGES_WITH_INTERVALS, summaries, strict=True
+            )
         )
 
     def is_param_tuple_valid(self, n: float, a: float, b: float) -> bool:

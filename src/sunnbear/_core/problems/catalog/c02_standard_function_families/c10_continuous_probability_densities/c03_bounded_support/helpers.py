@@ -5,6 +5,11 @@ The category's docstring describes the interval of each kind of density.
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
+# These are the closing sentences of a recipe's summary that several densities share.
+EASIER_INSIDE_SUPPORT_REMARK = (
+    "Test problems are mostly easier than with an interval that starts at the support's lower end."
+)
+
 # This is the step of the recipes' logarithmic axes.
 LOG10_STEP = 0.05
 
@@ -38,8 +43,8 @@ def two_ended_recipe(
     r_axis: ParamAxis,
     is_bound_at_lower_end: bool,
     n_tuples: int,
-    summary_start: str,
-    reason: str = "",
+    summary_start: str | None = None,
+    remark: str,
 ) -> ParamRecipe:
     """Return a recipe of a density with 2 support ends: the lower bound on the lower end, or inside the support.
 
@@ -48,28 +53,26 @@ def two_ended_recipe(
         r_axis: The axis of ``r``.
         is_bound_at_lower_end: Whether the lower bound lies on the lower end, ``d1 = 1``, or inside the support.
         n_tuples: The number of tuples.
-        summary_start: The summary's 1st words, which name the case, such as "The lower bound on the support's lower
-            end"; the names of the swept parameters follow.
-        reason: A sentence on the recipe's ranges or fixed values, appended to its summary, or "" for none.
+        summary_start: The 1st sentence of the recipe's summary, or None for the sentence that says where the interval
+            starts.
+        remark: The closing sentence of the summary, such as on the difficulty of the recipe's test problems.
     """
     if is_bound_at_lower_end:
         d1_axis = ParamAxis("d1", 1.0, 1.0, 1.0)
+        interval_sentence = "The interval starts at the support's lower end."
     else:
         d1_axis = ParamAxis("d1", *LOG10_RANGE_OF_D1_INSIDE, LOG10_STEP, ParamNotation.POW10)
+        interval_sentence = "The interval starts inside the support."
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2_TWO_ENDED, LOG10_STEP_OF_D2_TWO_ENDED, ParamNotation.POW10)
-    axes = (*shape_axes, r_axis, d1_axis, d2_axis)
-    swept_param_names = [axis.param_name for axis in axes if len(axis.values()) > 1]
-    swept_latex = ", ".join(rf"$\param{{{name}}}$" for name in swept_param_names[:-1]) + (
-        rf" and $\param{{{swept_param_names[-1]}}}$"
+    return ParamSubsetGrid(
+        axes=(*shape_axes, r_axis, d1_axis, d2_axis),
+        n_tuples=n_tuples,
+        summary=f"{summary_start if summary_start is not None else interval_sentence} {remark}",
     )
-    summary = f"{summary_start}: {swept_latex}."
-    if reason:
-        summary += " " + reason
-    return ParamSubsetGrid(axes=axes, n_tuples=n_tuples, summary=summary)
 
 
 def periodic_recipes(
-    *, shape_axis: ParamAxis, n_tuples_before_mode: int, n_tuples_past_mode: int
+    *, shape_axis: ParamAxis, n_tuples_before_mode: int, n_tuples_past_mode: int, remark: str
 ) -> tuple[ParamRecipe, ...]:
     """Return the 2 recipes of a periodic density: the interval before the mode at 0, and past it.
 
@@ -79,23 +82,21 @@ def periodic_recipes(
         shape_axis: The axis of the formula's shape parameter.
         n_tuples_before_mode: The number of tuples of the recipe with the interval before the mode.
         n_tuples_past_mode: The number of tuples of the recipe with the interval past the mode.
+        remark: The closing sentence of both recipes' summaries, such as on the difficulty of their test problems.
     """
     r_axis = ParamAxis("r", *LOG10_RANGE_OF_R_PERIODIC, LOG10_STEP, ParamNotation.POW10)
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2_PERIODIC, LOG10_STEP, ParamNotation.POW10)
     recipes = []
-    for d1_range, n_tuples, case, condition in (
-        (LOG10_RANGE_OF_D1_BEFORE_MODE, n_tuples_before_mode, "before", r"\le 1"),
-        (LOG10_RANGE_OF_D1_PAST_MODE, n_tuples_past_mode, "past", "> 1"),
+    for d1_range, n_tuples, start in (
+        (LOG10_RANGE_OF_D1_BEFORE_MODE, n_tuples_before_mode, "falling flank, at or after the density's peak"),
+        (LOG10_RANGE_OF_D1_PAST_MODE, n_tuples_past_mode, "rising flank, so it also holds the density's peak"),
     ):
         d1_axis = ParamAxis("d1", *d1_range, LOG10_STEP, ParamNotation.POW10)
         recipes.append(
             ParamSubsetGrid(
                 axes=(shape_axis, r_axis, d1_axis, d2_axis),
                 n_tuples=n_tuples,
-                summary=(
-                    rf"The root on the falling flank and the interval {case} the mode, $\param{{d1}} {condition}$: "
-                    rf"$\param{{{shape_axis.param_name}}}$, $\param{{r}}$, $\param{{d1}}$ and $\param{{d2}}$."
-                ),
+                summary=f"The interval starts on the {start}. {remark}",
             )
         )
     return tuple(recipes)

@@ -50,7 +50,10 @@ class TanhTopologistsSine(Formula):
         return (0.0, topologists_sine_maximum_x(k))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 recipe: a log-spaced range of ``s``, combined with a log-spaced range of ``k``."""
+        """Return 1 recipe: a log-spaced range of ``s``, combined with a log-spaced range of ``k``.
+
+        ``s`` stops at 10^8, because at a larger ``s`` the test problems differ little from each other.
+        """
         return (
             ParamSubsetGrid(
                 axes=(
@@ -59,9 +62,8 @@ class TanhTopologistsSine(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    r"$\param{s}$ from 10 to $10^8$, combined with $\param{k}$ from 1 to 512, the integers nearest to "
-                    r"$2^0$ to $2^9$. Below 10, the function is close to a plain sine. Above $10^8$, the test "
-                    "problems differ little from each other."
+                    "The function is nearly flat between its roots, and crosses them steeply to almost vertically. "
+                    "Steeper crossings are harder."
                 ),
             ),
         )

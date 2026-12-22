@@ -6,7 +6,12 @@ from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus, softplus_difference
 
-from .helpers import activation_recipes
+from .helpers import (
+    EASIER_FURTHER_OUT_REMARK,
+    HARDER_WHEN_WIDER_REMARK,
+    HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
+    activation_recipes,
+)
 
 
 class Mish(Formula):
@@ -62,7 +67,14 @@ class Mish(Formula):
         The recipe with the root right of the origin holds more tuples, because the benchmark suites pick those
         candidates far more often than a random draw within each difficulty bin would.
         """
-        return activation_recipes(n_tuples_right_of_origin=325)
+        return activation_recipes(
+            n_tuples_right_of_origin=325,
+            remarks=(
+                EASIER_FURTHER_OUT_REMARK,
+                HARDER_WHEN_WIDER_REMARK,
+                HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
+            ),
+        )
 
     def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

@@ -56,12 +56,9 @@ class LinearPlusEvenPower(Formula):
                 ParamAxis("p", float(LOWEST_POWER), float(LOWEST_POWER), 1.0),
                 ParamAxis("w", -10.0, -8.0, 0.02, ParamNotation.POW10),
             ),
-            summary=(
-                r"$\param{p} = 2$, combined with $\param{w}$ from $10^{-10}$ to $10^{-8}$ in steps of $10^{0.02}$, "
-                "which adds test problems of the lowest difficulty."
-            ),
+            summary="Almost exactly straight lines, which add test problems of the lowest difficulty.",
         )
-        return (*weight_recipes(power_axis(LOWEST_POWER)), nearly_linear_recipe)
+        return (*weight_recipes(power_axis(LOWEST_POWER), power_words="even power"), nearly_linear_recipe)
 
     def is_param_tuple_valid(self, p: float, w: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""

@@ -56,13 +56,13 @@ class LineWithDiscontinuousRoot(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 2 with a step on 1 side only, 1 with equal steps, and 1 with unequal steps.
+        """Return 4 recipes: 2 with a step on 1 side, 1 with equal steps, and 1 with an equal or smaller lower step.
 
-        - Every recipe except that of unequal steps sweeps ``d`` from 10^-10, because validation rejects the function
+        - Every recipe except the last one sweeps ``d`` from 10^-10, because validation rejects the function
           as linear at a much smaller ``d``.
         - Only 1 of the 2 recipes with a step on 1 side sweeps ``beta``, with ``d`` up to 10^-7.5, because ``beta`` has
           little effect on the solvers at a larger ``d``.
-        - The recipe of unequal steps starts at ``d = 10^-6``, because at a smaller ``d`` the smallest values of
+        - The last recipe starts at ``d = 10^-6``, because at a smaller ``d`` the smallest values of
           ``alpha*d`` are lost in rounding, which gives the same test problems as ``alpha = 0``.
         """
         zero_alpha_axis = ParamAxis("alpha", 0.0, 0.0, 1.0)
@@ -72,9 +72,8 @@ class LineWithDiscontinuousRoot(Formula):
             ParamProductGrid(
                 axes=(zero_alpha_axis, zero_beta_axis, d_up_to_10_axis),
                 summary=(
-                    r"Step on 1 side: $\param{alpha} = 0$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$ to "
-                    r"10, 5 times the line's rise over the interval. At a much smaller $\param{d}$, the function is "
-                    r"too close to a straight line to be a valid test problem."
+                    "A step on 1 side of the root only, from tiny to much taller than the line's own rise. The taller "
+                    "the step, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -85,15 +84,15 @@ class LineWithDiscontinuousRoot(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    r"Tiny step on 1 side, with a value other than 0 at the jump: $\param{alpha} = 0$, $\param{beta}$ "
-                    r"from $10^{-12}$ to 1, and $\param{d}$ from $10^{-10}$ to $10^{-7.5}$, where solvers often "
-                    r"evaluate the function at exactly $\x = \c$."
+                    "A tiny step on 1 side, with a nonzero value at the jump, so that the function has no root. With "
+                    "so small a step, solvers often evaluate the function exactly at the jump."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("alpha", 1.0, 1.0, 1.0), zero_beta_axis, d_up_to_10_axis),
                 summary=(
-                    r"Equal steps: $\param{alpha} = 1$, $\param{beta} = 0$, and $\param{d}$ from $10^{-10}$ to 10."
+                    "An equally tall step on each side of the root, from tiny to much taller than the line's own rise. "
+                    "That is harder than a step of the same height on 1 side only."
                 ),
             ),
             ParamSubsetGrid(
@@ -104,8 +103,9 @@ class LineWithDiscontinuousRoot(Formula):
                 ),
                 n_tuples=200,
                 summary=(
-                    r"Unequal steps, the hardest test problems: $\param{alpha}$ from $10^{-10}$ to 1, "
-                    r"$\param{beta} = 0$, and $\param{d}$ from $10^{-6}$ to $10^2$."
+                    "A step on each side of the root, the left one from as tall as the right one to almost absent. The "
+                    "hardest test problems of this formula have a tall step on the right and a much smaller one on the "
+                    "left."
                 ),
             ),
         )

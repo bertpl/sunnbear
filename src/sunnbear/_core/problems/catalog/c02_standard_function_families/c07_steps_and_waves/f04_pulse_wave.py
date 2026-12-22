@@ -65,7 +65,10 @@ class PulseWave(Formula):
                     ParamAxis("n", 20.0, 20.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -9.0, -1.0, 0.1, ParamNotation.POW2),
                 ),
-                summary=r"The sweep of $\param{d}$ from $2^{-9}$ to $\frac{1}{2}$ at $\param{n} = 2^{20}$.",
+                summary=(
+                    "Over 2 million jumps between 2 levels, which range from a pair equally far from 0 to a pair with "
+                    "one level very close to it. The closer that level is to 0, the harder the test problems."
+                ),
             ),
             ParamProductGrid(
                 axes=(
@@ -73,8 +76,8 @@ class PulseWave(Formula):
                     ParamAxis("d", -8.0, -8.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The values of $\param{n}$ nearest to $2^{0.25 i}$, for $i$ from 0 to 80, each once, at "
-                    r"$\param{d} = 2^{-8}$."
+                    "From 3 to over 2 million jumps between 2 levels, one of them much closer to 0 than the other. "
+                    "Test problems get slightly easier with more jumps."
                 ),
             ),
         )

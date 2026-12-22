@@ -148,17 +148,23 @@ class MinkowskiQuestionMarkFunction(Formula):
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -20.0, -0.4, 0.1, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{d}$ from $10^{-20}$ to $10^{-0.4}$.",
+                summary=(
+                    "The root ranges from near the middle of the interval to the flat part near its lower bound. Test "
+                    "problems get harder toward that flat part."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", -150.0, -25.0, 2.5, ParamNotation.POW10),),
-                summary=r"The sweep of $\param{d}$ from $10^{-150}$ to $10^{-25}$.",
+                summary=(
+                    "The root lies very close to the lower bound, where the function is extremely flat. Test problems "
+                    "get harder the closer the root lies to that bound."
+                ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", -60.0, -1.0, 1.0, ParamNotation.POW2),),
                 summary=(
-                    r"The sweep of the levels $\param{d} = 2^{-k}$, for $k$ from 1 to 60, whose roots lie at "
-                    r"$\x = \c + \frac{1}{k + 1}$."
+                    r"The root lies at $\frac{1}{2}$, $\frac{1}{3}$, $\frac{1}{4}$ and so on, where the function is "
+                    "flatter than any power. Test problems are clearly harder than at other roots nearby."
                 ),
             ),
         )

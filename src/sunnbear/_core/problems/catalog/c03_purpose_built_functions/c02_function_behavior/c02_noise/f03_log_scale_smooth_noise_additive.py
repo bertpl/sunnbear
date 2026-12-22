@@ -54,7 +54,12 @@ class LogScaleSmoothNoiseAdditive(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 recipe that sweeps both parameters over the range in which they change the test problems."""
+        """Return 1 recipe that sweeps both parameters over the range in which they change the test problems.
+
+        - ``w`` starts where candidate validation rejects some of the test problems as linear; at a small ``s``, it does
+          so up to a larger ``w``.
+        - ``s`` stops at 10^6, because at a larger ``s`` the test problems hardly get harder.
+        """
         return (
             ParamSubsetGrid(
                 axes=(
@@ -63,10 +68,9 @@ class LogScaleSmoothNoiseAdditive(Formula):
                 ),
                 n_tuples=400,
                 summary=(
-                    r"Very weak to strong noise, slow to fast: $\param{w}$ from $10^{-11}$ to 1, and $\param{s}$ from "
-                    r"$10^{-1}$ to $10^6$. Below about $\param{w} = 2.5 \cdot 10^{-11}$, the function is too close to "
-                    r"a straight line to be a valid test problem; above $\param{s} = 10^6$, the test problems hardly "
-                    "get harder."
+                    "From nearly a straight line to noise as strong as the line itself, and from slow to fast noise. "
+                    "The difficulty rises with the strength of the noise, except for very slow noise, and with its "
+                    "speed, except for very weak noise."
                 ),
             ),
         )

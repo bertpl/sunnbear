@@ -69,7 +69,7 @@ class SignedPowerExponential(Formula):
           closer to a straight line. They keep ``p = 2``, because on a narrow interval a change of ``p`` affects f in
           the same way as a change of the interval's width.
         - The 2 recipes of a flat root sweep ``p`` finely from 1 to 2, the range where ``p`` changes the difficulty
-          most, and more coarsely from 2 to 2^4, because larger powers add no difficulty.
+          most, and more coarsely from 2 to 2^4.
         - The sweeps of ``d1`` in the recipes of a flat root and of a flat left tail stop at 10^6, because validation
           rejects the c-range as too narrow for a much longer tail.
         - Of the sweeps of ``p``, 2 start at 1, because a sweep starts at a round value, and `is_param_tuple_valid`
@@ -85,10 +85,7 @@ class SignedPowerExponential(Formula):
                     ParamAxis("d2", -10.0, -7.0, 0.05, ParamNotation.POW10),
                 ),
                 n_tuples=120,
-                summary=(
-                    r"Almost a straight line: $\param{d1}$ and $\param{d2}$ from $10^{-10}$ to $10^{-7}$, with "
-                    r"$\param{p} = 2$, and $\param{z0} = 1$, where the root is not flat."
-                ),
+                summary="Almost exactly a straight line, which gives the easiest test problems of this formula.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -98,10 +95,7 @@ class SignedPowerExponential(Formula):
                     ParamAxis("d2", -7.0, -1.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=80,
-                summary=(
-                    r"Slightly curved: $\param{d1}$ and $\param{d2}$ from $10^{-7}$ to $10^{-1}$, with "
-                    r"$\param{p} = 2$ and $\param{z0} = 1$."
-                ),
+                summary="From almost a straight line to a slightly bent one, as the interval gets wider.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -112,9 +106,8 @@ class SignedPowerExponential(Formula):
                 ),
                 n_tuples=200,
                 summary=(
-                    r"Slightly flat to flat root: $\param{z0} = 0$, $\param{p}$ from just above 1 to 2, $\param{d1}$ "
-                    r"from $10^{-1}$ to $10^6$, the longest tail at which validation still accepts the range of $\c$ "
-                    r"as wide enough, and $\param{d2}$ from $10^{-1}$ to 10."
+                    "A barely to moderately flat root, where flatness adds the most difficulty. A much longer left "
+                    r"tail would leave $\c$ too narrow a range."
                 ),
             ),
             ParamSubsetGrid(
@@ -126,8 +119,8 @@ class SignedPowerExponential(Formula):
                 ),
                 n_tuples=80,
                 summary=(
-                    r"Flat to very flat root: $\param{z0} = 0$, $\param{p}$ from 2 to $2^4$, $\param{d1}$ from "
-                    r"$10^{-1}$ to $10^6$, and $\param{d2}$ from $10^{-1}$ to 1."
+                    "A moderately to very flat root, which gives the hardest test problems of this formula. Flatter "
+                    "roots are harder, except with the longest left tails."
                 ),
             ),
             ParamSubsetGrid(
@@ -139,8 +132,8 @@ class SignedPowerExponential(Formula):
                 ),
                 n_tuples=200,
                 summary=(
-                    r"Sloped root, short to long flat tail: $\param{z0} = 1$, $\param{p}$ from just above 1 to $2^3$, "
-                    r"$\param{d1}$ from $10^{-1}$ to $10^6$, and $\param{d2}$ from $10^{-2}$ to 1."
+                    "A root that is not flat, with anything from no flat left tail to an extremely long one. Test "
+                    "problems get harder as the tail gets longer."
                 ),
             ),
         )
