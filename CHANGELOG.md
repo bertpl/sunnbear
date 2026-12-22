@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.51 (2026-12-22)
 
 ### Added
 
@@ -24,14 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Give each core solver config's geomean ratio an equal weight in the diversity features that suite selection compares
 - Move `readable_name`, `summary` and `core_short_name` from `Solver` and `SolverConfig` to `SolverPresentation` and `SolverConfigPresentation`
 - Move `Publication` from `sunnbear.problems` to `sunnbear.publications`
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.50 (2026-12-21)
 
