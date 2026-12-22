@@ -139,7 +139,7 @@ def test_the_stage_gives_the_same_results_with_1_or_2_workers():
     """With 2 worker processes, the scaled features of suite selection's candidate pool equal those of a run in this
     process, on 3 valid shipped candidates of 2 formulas."""
     # --- arrange ----------------------
-    formulas = [formula for formula in FormulaRegistry.formulas() if formula.number in {(1, 4, 2, 2), (1, 4, 2, 4)}]
+    formulas = [formula for formula in FormulaRegistry.formulas() if formula.number in {(1, 4, 3, 2), (1, 4, 3, 4)}]
     module_names = {type(formula).__module__ for formula in formulas} | {
         config.declaring_module_name for config in DiversityFeatureFactory().solver_configs
     }

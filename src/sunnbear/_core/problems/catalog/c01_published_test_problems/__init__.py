@@ -10,7 +10,8 @@ from . import (
     c01_articles_of_sunnbear_s_solvers,
     c02_articles_of_other_solvers,
     c03_public_benchmark_suites,
-    c04_textbooks,
+    c04_books,
+    c05_other_publications,
     c99_modified_published_test_problems,
 )
 
@@ -20,6 +21,13 @@ class PublishedTestProblems(FormulaCategory):
 
     Each test problem of this category is a root-bracketing problem on its interval, whatever the source uses the
     function for, such as finding every root in an interval, minimizing the function, or iterating to a fixed point.
+
+    A formula belongs to the category of the publication that printed its test problems first, even where later
+    publications repeat them.
+
+    When the category is renumbered, the publications of each subcategory are sorted by the date on which each was
+    first available to the public, then by citation key. That date is the ``available-date`` of the publication's
+    CSL-JSON item, otherwise its ``issued``, otherwise its ``accessed``.
 
     Each formula outside subcategory 1.99 evaluates its published function at ``x - c_scale*c``, so that ``c`` shifts
     the function along x, and at ``c = 0`` the formula is the published function.
@@ -57,9 +65,8 @@ class PublishedTestProblems(FormulaCategory):
     - is still the published function at ``c = 0``, so it is not a modified test problem and stays outside subcategory
       1.99.
 
-    A person writes each formula module outside subcategory 1.99 from the formula's rows in the survey of published
-    test problems, `data/literature_test_problems/sources/`, so a change of a formula's rows needs a change of its
-    module.
+    Where a formula module outside subcategory 1.99 names its row in the survey of published test problems,
+    `data/literature_test_problems/sources/`, a change of that row may need a matching change of the module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
     inclusion conditions; a formula of subcategory 1.99 that shifts x takes ``c_scale`` from its own interval.
@@ -68,10 +75,10 @@ class PublishedTestProblems(FormulaCategory):
     number = (1,)
     name = "Published test problems"
     description = (
-        "The test problems come from articles on root-finding methods, public benchmark suites and textbooks. A "
-        r"formula that shifts its function along the x-axis evaluates the function at $\x - s \c$, with $s$ the width "
-        "of each published interval, rounded to the nearest power of 10 on a log scale. Where such a shift does not "
-        r"work, $\c$ instead adds to the function's value, scales x or shifts the phase of a sine."
+        "The test problems come from articles on root-finding methods, public benchmark suites and books on numerical "
+        r"analysis. A formula that shifts its function along the x-axis evaluates the function at $\x - s \c$, with $s$"
+        " the width of each published interval, rounded to the nearest power of 10 on a log scale. Where such a shift "
+        r"does not work, $\c$ instead adds to the function's value, scales x or shifts the phase of a sine."
     )
     is_builtin_only = True
     effect_of_c_types: ClassVar[tuple[type[EffectOfC], ...]] = (ShiftsXOrY, ScalesX, ShiftsSinePhase)
