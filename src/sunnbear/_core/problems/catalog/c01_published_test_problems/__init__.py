@@ -22,9 +22,12 @@ class PublishedTestProblems(FormulaCategory):
     Each test problem of this category is a root-bracketing problem on its interval, whatever the source uses the
     function for, such as finding every root in an interval, minimizing the function, or iterating to a fixed point.
 
-    A formula belongs to the category of the publication that printed its test problems first, also where later
-    publications repeat them. Renumbering the category sorts the publications of each subcategory by first public
-    date, then by citation key.
+    A formula belongs to the category of the publication that printed its test problems first, even where later
+    publications repeat them.
+
+    When the category is renumbered, the publications of each subcategory are sorted by the date on which each was
+    first available to the public, then by citation key. That date is the ``available-date`` of the publication's
+    CSL-JSON item, otherwise its ``issued``, otherwise its ``accessed``.
 
     Each formula outside subcategory 1.99 evaluates its published function at ``x - c_scale*c``, so that ``c`` shifts
     the function along x, and at ``c = 0`` the formula is the published function.
@@ -63,7 +66,7 @@ class PublishedTestProblems(FormulaCategory):
       1.99.
 
     Where a formula module outside subcategory 1.99 names its row in the survey of published test problems,
-    `data/literature_test_problems/sources/`, a person wrote the module from that row.
+    `data/literature_test_problems/sources/`, a change of that row may need a matching change of the module.
 
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
     inclusion conditions; a formula of subcategory 1.99 that shifts x takes ``c_scale`` from its own interval.

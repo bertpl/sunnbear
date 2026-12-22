@@ -52,7 +52,7 @@ class ScimlbenchmarksJl2026Function1Presentation(FormulaPresentation, formula=Sc
     )
     interval = "[0.5, 5.5]"
     summary = (
-        r"A quintic with 5 simple roots, each within 0.013 of an integer plus $10 \c$, and much flatter between "
-        r"its roots than outside them."
+        r"A quintic with 5 simple roots, each within 0.013 of $n + 10 \c$ for an integer $n$ from 1 to 5, and much "
+        r"flatter between its roots than outside them."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

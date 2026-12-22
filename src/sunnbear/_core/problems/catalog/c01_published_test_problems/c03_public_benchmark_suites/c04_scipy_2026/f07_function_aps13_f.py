@@ -13,10 +13,8 @@ MAX_EXP_ARGUMENT = math.log(sys.float_info.max)
 class Scipy2026FunctionAps13F(Formula):
     """This formula comes from SciPy (2026).
 
-    The source's function is ``x/exp(1/x^2)``, and ``0`` where ``x = 0`` or ``1/x^2 > _MAX_EXPABLE``; the formula's
-    interval is ``[-1, 4]``.
-
-    ``_MAX_EXPABLE`` is ``log(np.finfo(float).max)``, about 709.78.
+    The source's function is ``x/exp(1/x^2)``, and ``0`` where ``x = 0`` or ``1/x^2 > _MAX_EXPABLE``, with
+    ``_MAX_EXPABLE = log(np.finfo(float).max)``, about 709.78; the formula's interval is ``[-1, 4]``.
     """
 
     number = (1, 3, 4, 7)
@@ -28,8 +26,8 @@ class Scipy2026FunctionAps13F(Formula):
     def parametrized_fun(x: float, c: float) -> float:
         """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
         x = x - 10.0 * c
-        # the test is the source's ``1/x^2 > _MAX_EXPABLE`` without the division, so that it also holds at x = 0 and
-        # where x*x underflows to 0
+        # the condition below is the source's ``1/x^2 > _MAX_EXPABLE`` without the division, so that the condition is
+        # also true at x = 0 and where x*x underflows to 0
         if x * x * MAX_EXP_ARGUMENT < 1.0:
             return 0.0
         else:

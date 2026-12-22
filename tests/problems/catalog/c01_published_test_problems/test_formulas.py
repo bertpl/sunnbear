@@ -41,9 +41,9 @@ def _declares_x_shift_only(formula) -> bool:
 _CATEGORY_1_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[0] == 1]
 _PUBLISHED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] != 99]
 _MODIFIED_FORMULAS = [formula for formula in _CATEGORY_1_FORMULAS if formula.number[1] == 99]
-# _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 whose effect of c `_effects_of_c_followed` can
-# detect: it compares the formula's value at c with its value at c = 0, and that comparison cannot show a shift of a
-# sine's phase, so only the formula's own test cases check a `ShiftsSinePhase`
+# _FORMULAS_WITHOUT_SINE_PHASE_SHIFT are the formulas of category 1 whose effect of c `_detect_effects_of_c` can
+# detect: `_detect_effects_of_c` compares the formula's value at c with its value at c = 0, and that comparison
+# cannot show a shift of a sine's phase, so only the formula's own test cases check a `ShiftsSinePhase`
 _FORMULAS_WITHOUT_SINE_PHASE_SHIFT = [
     formula
     for formula in _CATEGORY_1_FORMULAS
@@ -116,7 +116,7 @@ def test_category_1_formula_applies_c_as_it_declares(formula, c):
 
     for candidate in formula.build_all_candidates():
         # --- act ----------------------
-        effects = _effects_of_c_followed(candidate, c)
+        effects = _detect_effects_of_c(candidate, c)
         shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
 
         # --- assert -------------------
@@ -142,7 +142,7 @@ def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(f
     """
     # --- arrange / act ----------------
     mc_tuples = load_mc_tuples(max(MCTuplesSize))
-    needs_own_effect = []
+    needs_own_effect_per_candidate = []
     for candidate in formula.build_all_candidates():
         c_scale = PublishedTestProblems.c_scale(candidate.a, candidate.b)
 
@@ -152,10 +152,12 @@ def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(f
 
         verdict_with_x_shift = calibrate_c_range(xc_fun_with_x_shift, candidate.a, candidate.b, mc_tuples=mc_tuples)
         verdict_with_own_effect = calibrate_c_range(candidate.xc_fun, candidate.a, candidate.b, mc_tuples=mc_tuples)
-        needs_own_effect.append(isinstance(verdict_with_x_shift, str) and not isinstance(verdict_with_own_effect, str))
+        needs_own_effect_per_candidate.append(
+            isinstance(verdict_with_x_shift, str) and not isinstance(verdict_with_own_effect, str)
+        )
 
     # --- assert -----------------------
-    assert any(needs_own_effect)
+    assert any(needs_own_effect_per_candidate)
 
 
 @pytest.mark.parametrize(
@@ -168,12 +170,13 @@ def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(f
 )
 def test_effect_of_c_name_names_each_effect_of_category_1(effect_of_c, expected):
     """`_effect_of_c_name` gives each effect of ``c`` of `PublishedTestProblems.effect_of_c_types` its name in
-    `_effects_of_c_followed`."""
+    `_detect_effects_of_c`."""
+    # --- act / assert -----------------
     assert _effect_of_c_name(effect_of_c) == expected
 
 
 @pytest.mark.parametrize("effect_of_c", [ShiftsOrStretchesX(), ShiftsSinePhase()])
-def test_effect_of_c_name_rejects_an_effect_that_effects_of_c_followed_does_not_detect(effect_of_c):
+def test_effect_of_c_name_rejects_an_effect_that_detect_effects_of_c_does_not_detect(effect_of_c):
     """`_effect_of_c_name` raises `ValueError` for `ShiftsOrStretchesX`, which `PublishedTestProblems.effect_of_c_types`
     does not hold, and for `ShiftsSinePhase`, which a comparison with the formula at ``c = 0`` does not show."""
     # --- act / assert -----------------
@@ -228,10 +231,10 @@ def test_category_1_formula_c_scale_is_power_of_10_nearest_interval_width(formul
 #  Helpers
 # ==================================================================================================
 def _effect_of_c_name(effect_of_c: EffectOfC) -> str:
-    """Return the name in `_effects_of_c_followed` of the effect of `effect_of_c`.
+    """Return the name in `_detect_effects_of_c` of the effect of `effect_of_c`.
 
     Raises:
-        ValueError: If `_effects_of_c_followed` does not detect the effect: an effect that
+        ValueError: If `_detect_effects_of_c` does not detect the effect: an effect that
             `PublishedTestProblems.effect_of_c_types` does not hold, or `ShiftsSinePhase`.
     """
     match effect_of_c:
@@ -242,29 +245,30 @@ def _effect_of_c_name(effect_of_c: EffectOfC) -> str:
         case ScalesX():
             return "scales x"
         case _:
-            raise ValueError(f"_effects_of_c_followed does not detect {effect_of_c!r}.")
+            raise ValueError(f"_detect_effects_of_c does not detect {effect_of_c!r}.")
 
 
-def _effects_of_c_followed(candidate, c):
+def _detect_effects_of_c(candidate, c):
     """Return the names of the effects of ``c`` that a test problem follows at `c`.
 
     The effects are those of `PublishedTestProblems.effect_of_c_types` that a comparison with the formula at ``c = 0``
     detects, which excludes `ShiftsSinePhase`.
 
-    For each effect, `_effects_of_c_followed` compares the value at `c` with a value at ``c = 0``. Evaluating the
+    For each effect, `_detect_effects_of_c` compares the value at `c` with a value at ``c = 0``. Evaluating the
     formula at ``c = 0`` repeats the formula's own float arithmetic, so the 2 values are equal exactly where the
     formula has that effect:
 
-    - "shifts x": it subtracts ``c_scale*c`` from x, as the formula does;
+    - "shifts x": `_detect_effects_of_c` subtracts ``c_scale*c`` from x, as the formula does;
     - "adds to f": the formula adds ``c`` as its last operation;
-    - "scales x": it scales x with the formula's own operations; only for an interval right of 0.
+    - "scales x": `_detect_effects_of_c` scales x with the formula's own operations, only for an interval right of 0.
 
     `c` must lie between -0.1 and 0.1, so that the shifted or scaled x-values stay in the interval.
     """
     a, b = candidate.a, candidate.b
-    # An x-value at 0.6 of the interval, in log scale for "scales x", leaves room for the effect of c: c_scale is at
-    # most about 3.2 times the interval's width, so a shift moves x by at most about 0.32 of the width, and a scaling
-    # moves x by at most 0.1 of the width in log scale.
+    # An x-value at 0.6 of the interval, in log scale for "scales x", leaves room for the effect of c:
+    # - a shift moves x by at most about 0.32 of the interval's width, because c_scale is at most about 3.2 times that
+    #   width;
+    # - a scaling moves x by at most 0.1 of the interval's width in log scale.
     x_linear = a + 0.6 * (b - a)
     # each effect maps to a tuple of:
     # - the x-value;

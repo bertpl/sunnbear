@@ -1,4 +1,4 @@
-"""This category holds the modified versions of the formulas of other publications."""
+"""This category holds the modified versions of the formulas of publications that introduce no root-finding method."""
 
 from sunnbear._core.problems.core import FormulaCategory
 

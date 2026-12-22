@@ -7,12 +7,12 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Brent1973Equation62(Formula):
     """This formula comes from Brent (1973).
 
-    The source's function is ``-2*sum((2*i - 5)^2/(x - i^2)^3, i = 1..20)``, with the parameters ``n =
-    1(1)19``; the formula's intervals are `[a_n, b_n]` with `a_n = n^2 + 10^(-9)`, `b_n = (n + 1)^2 - 10^(-9)`.
+    The source's function is ``-2*sum((2*i - 5)^2/(x - i^2)^3, i = 1..20)``, with ``n`` running from 1 to 19;
+    the formula's intervals are `[a_n, b_n]` with `a_n = n^2 + 10^(-9)`, `b_n = (n + 1)^2 - 10^(-9)`.
 
     `n` only selects the interval between the poles at `n^2` and `(n + 1)^2`; `f` has no parameter.
 
-    The function is the derivative of equation (6.1), a function that chapter 5 minimizes.
+    The function is the derivative of the function in equation (6.1), which chapter 5 minimizes.
     """
 
     number = (1, 4, 1, 5)

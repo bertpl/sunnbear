@@ -48,5 +48,8 @@ class ScimlbenchmarksJl2026Function4Presentation(FormulaPresentation, formula=Sc
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\frac{1}{\tmp{u} - 0.5} - 2 - \param{p}"
     interval = "[0.6, 2]"
-    summary = "A hyperbola with a pole below the lower bound, steepest at that bound, and 1 root 0.49 above the pole."
+    summary = (
+        "A hyperbola with a pole below the lower bound, steepest at that bound, and with 1 root at an x-value 0.49 "
+        "larger than the pole's."
+    )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

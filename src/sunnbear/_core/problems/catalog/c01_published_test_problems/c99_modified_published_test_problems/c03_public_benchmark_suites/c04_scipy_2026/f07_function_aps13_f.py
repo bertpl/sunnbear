@@ -50,8 +50,8 @@ class ModifiedScipy2026FunctionAps13F(Formula):
         Category 1 states the rule for ``c_scale``.
         """
         x = x - 10.0 * c
-        # the test is the source's ``1/x^2 > _MAX_EXPABLE`` without the division, so that it also holds at x = 0 and
-        # where x*x underflows to 0
+        # the condition below is the source's ``1/x^2 > _MAX_EXPABLE`` without the division, so that the condition is
+        # also true at x = 0 and where x*x underflows to 0
         if x * x * MAX_EXP_ARGUMENT < 1.0:
             published_value = 0.0
         else:

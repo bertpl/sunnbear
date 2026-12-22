@@ -51,7 +51,7 @@ class ScimlbenchmarksJl2026Function3Presentation(FormulaPresentation, formula=Sc
     expression = r"e^{\tmp{u}} - 1 - \tmp{u} - \frac{\tmp{u}^{2}}{2} - \param{p}"
     interval = "[-2, 2]"
     summary = (
-        r"The exponential minus its Taylor polynomial of degree 2, lowered by $\param{p}$, so that its 1 root lies 0.3 "
-        r"above a stationary inflection at $\x = 10 \c$."
+        r"The exponential minus its Taylor polynomial of degree 2, lowered by $\param{p}$, with 1 root at an x-value "
+        r"0.3 larger than that of the stationary inflection at $\x = 10 \c$."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

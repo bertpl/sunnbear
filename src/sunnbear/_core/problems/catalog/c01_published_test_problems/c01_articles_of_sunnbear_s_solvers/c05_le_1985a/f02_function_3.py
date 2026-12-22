@@ -10,7 +10,8 @@ class Le1985aFunction3(Formula):
     The source's function is ``x^n - a``. On ``[0, 5]``, ``a`` is 0.2 or 1, and ``n`` runs from 4 to 12 in steps of 2.
     On ``[-0.95, 4.05]``, ``a`` is 1, and ``n`` runs from 8 to 14 in steps of 2.
 
-    The parameter ``q`` is the source's ``a``; the parameters ``a`` and ``b`` are the bounds of the interval.
+    The formula's parameter ``q`` is the source's ``a``; the formula's own parameters ``a`` and ``b`` are the bounds of
+    the interval.
     """
 
     number = (1, 1, 5, 2)

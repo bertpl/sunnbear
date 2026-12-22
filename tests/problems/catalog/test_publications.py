@@ -76,10 +76,14 @@ def test_subcategory_1_1_holds_exactly_the_publications_that_introduce_a_solver(
     moves to subcategory 1.1.
     """
     # --- arrange ----------------------
-    configs = [config for config in SolverConfigRegistry.configs() if is_sunnbear_module(config.solver_cls.__module__)]
+    solver_configs = [
+        solver_config
+        for solver_config in SolverConfigRegistry.configs()
+        if is_sunnbear_module(solver_config.solver_cls.__module__)
+    ]
     keys_of_introducing_publications = set()
-    for config in configs:
-        introducing_publication = SolverConfigInspection(config).introducing_publication
+    for solver_config in solver_configs:
+        introducing_publication = SolverConfigInspection(solver_config).introducing_publication
         if introducing_publication is not None:
             keys_of_introducing_publications.add(introducing_publication.citation_key)
 

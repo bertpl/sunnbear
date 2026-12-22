@@ -9,7 +9,7 @@ class GanchovskiEtAl2026Figure1(Formula):
 
     The source's function is ``11*x^11 - 5``; the formula's interval is ``[0.1, 1]``.
 
-    The interval is that of the right plot of Figure 1; the article reports no run on this function.
+    The interval is the x-range of the right plot of Figure 1; the article reports no solver results on this function.
     """
 
     number = (1, 1, 13, 1)

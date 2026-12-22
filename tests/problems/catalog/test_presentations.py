@@ -3,7 +3,7 @@
 The checks of a presentation's own notation, placeholders and definitions run when its class is defined
 (`FormulaPresentation`); these tests add the requirements that apply only to the shipped formulas and categories.
 
-The tests of category 1 check its rule for the size of the shift;
+The tests of the package `c01_published_test_problems` check category 1's rule for the size of the shift;
 `test_formula_moves_its_curve_by_its_declared_shifts` checks the declared shifts of category 1's formulas as well.
 """
 
