@@ -47,16 +47,16 @@ The `sunnbear` package implements **22 solver algorithms**, several provided in 
 | `Brent` | bracketing | 2 | ✓ | 1971 | Brent (1971, 1973) |
 | `Illinois` | bracketing | 1 | ✓ | 1971 | Dowell and Jarratt (1971) |
 | `Pegasus` | bracketing | 1 | | 1972 | Dowell and Jarratt (1972) |
-| `AndersonBjorck` | bracketing | 1 | | 1973 | Anderson and Björck (1973) |
+| `AndersonBjorck` | bracketing | 1 | ✓ | 1973 | Anderson and Björck (1973) |
 | `Ridders` | bracketing | 3 | ✓ | 1979 | Ridders (1979) |
 | `LZ1` | bracketing | 1 | | 1985 | Le (1985a) |
 | `LZ2` | bracketing | 1 | | 1985 | Le (1985a) |
 | `LZ3` | bracketing | 1 | | 1985 | Le (1985a) |
-| `LZ4` | bracketing | 1 | | 1985 | Le (1985b) |
+| `LZ4` | bracketing | 1 | ✓ | 1985 | Le (1985b) |
 | `TOMS748` | bracketing | 2 | ✓ | 1995 | Alefeld, Potra and Shi (1995) |
 | `Chandrupatla` | bracketing | 1 | ✓ | 1997 | Chandrupatla (1997) |
 | `Ford` | bracketing | 3 | | 1997 | Ford (1997) |
-| `ZhangStage` | bracketing | 3 | | 2013 | Stage (2013) |
+| `ZhangStage` | bracketing | 3 | ✓ | 2013 | Stage (2013) |
 | `ITP` | bracketing | 3 | ✓ | 2020 | Oliveira and Takahashi (2020) |
 | `SteffenBrent` | bracketing | 1 | | 2025 | Steffen et al. (2025) |
 | `CARF` | bracketing | 1 | | 2026 | Gao (2026) |
@@ -203,7 +203,7 @@ Only a secondary config may deviate from section IV.
 | | `ellithy[variant='tfms']` | secondary | Opt.TFMS: Opt.TF with a modified secant step | yes |
 | `Brent` | `brent[variant='inverse_quadratic']` | core | Brent's method, with inverse quadratic interpolation | yes |
 | | `brent[variant='hyperbolic']` | secondary | SciPy's `brenth`: hyperbolic interpolation in place of inverse quadratic interpolation | yes |
-| `ZhangStage` | `zhang_stage[variant='midpoint_only']` | secondary | an interpolated x-value outside the interval is not evaluated | yes |
+| `ZhangStage` | `zhang_stage[variant='midpoint_only']` | core | an interpolated x-value outside the interval is not evaluated | yes |
 | | `zhang_stage[variant='bisection']` | secondary | an interpolated x-value outside the interval is replaced by a bisection step | yes |
 | | `zhang_stage[variant='secant']` | secondary | an interpolated x-value outside the interval is replaced by a secant step | yes |
 
@@ -249,7 +249,7 @@ Ford (1997) treats the methods of `Illinois`, `Pegasus` and `AndersonBjorck` as 
 
 His Methods 1 to 4 estimate `γ` from the divided differences `f[u, v] = (f(u) - f(v)) / (u - v)` between the last 3 x-values: the kept bound `x_(i-1)`, the previous iterate `x_i` and the new iterate `x_(i+1)`. The 4 methods compute `γ` as a quotient with the same numerator, `f[x_(i+1), x_i] + f[x_(i+1), x_(i-1)] - f[x_i, x_(i-1)]`, and differ only in its denominator.
 
-The 3 configs follow section IV, and are secondary: the config of `Illinois` already represents this family among the core configs. The Ford configs could become core if results show that they behave differently from the `Illinois` config.
+The 3 configs follow section IV, and are secondary: the configs of `Illinois` and `AndersonBjorck` already represent this family among the core configs. The Ford configs could become core if results show that they behave differently from both.
 - **`ford[variant='method_1']` (secondary):** Method 1, with the denominator `f[x_(i-1), x_(i+1)] + f[x_(i-1), x_i] - f[x_(i+1), x_i]`.
 - **`ford[variant='method_3']` (secondary):** Method 3, with the denominator `f[x_(i-1), x_(i+1)]`.
 - **`ford[variant='method_4']` (secondary):** Method 4, with the denominator `f[x_(i-1), x_i]`.
@@ -285,10 +285,10 @@ Zhang (2011) proposes a simpler alternative to Brent's method: each iteration ev
 
 The interpolated x-value can lie outside the interval. Stage gives 3 options for that case. Stage's tests do not settle which one is best, although Stage favors the secant option, so each option is a config.
 
-All 3 configs follow section IV, and are secondary: the published evidence for the method is limited to Zhang's 1 example and Stage's plots, and Stage finds that the method converges much like Ridders' method, which has a core config.
+All 3 configs follow section IV, and their evaluation counts are nearly the same, so only `zhang_stage[variant='midpoint_only']`, the option with the simplest rule, is core. Stage finds that the method converges much like Ridders' method, but on the test problems of `sunnbear`, its evaluation counts differ from those of every other core config.
 
 The configs differ only in what an iteration does when the interpolated x-value lies outside the interval:
-- **`zhang_stage[variant='midpoint_only']` (secondary):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
+- **`zhang_stage[variant='midpoint_only']` (core):** the iteration evaluates only the midpoint. Stage calls this option "Zhang".
 - **`zhang_stage[variant='bisection']` (secondary):** the iteration also evaluates the midpoint of the half that holds the root. Stage calls this option "Zhang Mid".
 - **`zhang_stage[variant='secant']` (secondary):** the iteration also takes a secant step on the half that holds the root. Stage calls this option "Zhang Sec".
 

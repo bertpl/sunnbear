@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Add `anderson_bjorck`, `lz4` and `zhang_stage[variant='midpoint_only']` to the core solver configs, which characterize the test problems
 - Give each core solver config's geomean ratio an equal weight in the diversity features that suite selection compares
 - Move `readable_name`, `summary` and `core_short_name` from `Solver` and `SolverConfig` to `SolverPresentation` and `SolverConfigPresentation`
 - Move `Publication` from `sunnbear.problems` to `sunnbear.publications`

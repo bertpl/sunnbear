@@ -8,13 +8,14 @@ from .solver import AndersonBjorck
 class AndersonBjorckConfigsDeclaration(SolverConfigsDeclaration):
     """`AndersonBjorckConfigsDeclaration` declares `AndersonBjorck`'s only config, named ``anderson_bjorck``.
 
-    It is a secondary config. It is not core because the config of `Illinois` already represents the modified regula
-    falsi family among the core configs.
+    It is a core config, beside that of `Illinois`, which belongs to the same modified regula falsi family. `Illinois`
+    halves a kept function value, while `AndersonBjorck` scales it by the progress of the last step, so their evaluation
+    counts differ strongly on difficult test problems.
     """
 
     configs = (
         SolverConfig(
             solver_cls=AndersonBjorck,
-            role=SolverRole.BUILTIN_SECONDARY,
+            role=SolverRole.BUILTIN_CORE,
         ),
     )

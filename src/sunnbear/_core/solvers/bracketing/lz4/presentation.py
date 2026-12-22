@@ -20,6 +20,7 @@ class LZ4Presentation(SolverPresentation, solver=LZ4):
     config_presentations = (
         SolverConfigPresentation(
             readable_name="LZ4",
+            core_short_name="LZ4",
             summary=(
                 "Le's algorithm LZ4 (Le, 1985): a third-order step that uses the first and second derivatives of "
                 "f, estimated from 3 function values, with a Newton step or bisection where that step is unsuitable."
