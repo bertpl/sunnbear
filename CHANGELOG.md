@@ -5,22 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.52 (2026-12-22)
 
 ### Added
 
 - Add `FormulaInspection.stable_id`, an internal id that a formula of the catalog keeps when it is renumbered
 - Add `PublicationRole.PRECEDES`, the role of a publication of an earlier method that a solver's method builds on
-
-### Changed
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.51 (2026-12-22)
 
