@@ -27,6 +27,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     SuiteEdiBinInfo,
     SuiteSelectionDetails,
     SuiteSeparationInfo,
+    SunnbearSuiteSelector,
 )
 from sunnbear._core.benchmark.suites.pipeline.state import (
     BenchmarkSuitesBuildDetails,
@@ -298,6 +299,61 @@ def test_the_build_details_count_each_suites_tiers():
         ("sb-1a", "sb-a", 1, 1, 0, 0.5),
         ("sb-1b", "sb-b", 1, 0, 1, 0.75),
     ]
+
+
+def test_the_suite_selection_distance_is_the_one_that_the_selectors_compute_on_the_candidate_pool():
+    """The distance of 2 test problems equals the selectors' distance on suite selection's candidate pool, in both
+    orders, and a test problem lies at distance 0 from itself."""
+    # --- arrange ----------------------
+    problem_ids = example_problem_ids(4)
+    state = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids)
+    candidate_pool = state.create_state_accessor(PipelineStageId.SUITE_SELECTION).candidate_pool()
+    distances_expected = SunnbearSuiteSelector.compute_distances(candidate_pool, candidate_pool)
+
+    # --- act --------------------------
+    build_details = state.create_build_details()
+    distances = [
+        [
+            build_details.compute_suite_selection_distance(problem_id, other_problem_id)
+            for other_problem_id in problem_ids
+        ]
+        for problem_id in problem_ids
+    ]
+
+    # --- assert -----------------------
+    np.testing.assert_allclose(distances, distances_expected, rtol=1e-12)
+    assert distances[0][1] > 0.0
+    assert distances[0][0] == 0.0
+
+
+@pytest.mark.parametrize(
+    "stage_id, n_candidates, message",
+    [
+        pytest.param(PipelineStageId.CHARACTERIZATION, 3, "did not finish", id="before_characterization"),
+        pytest.param(PipelineStageId.SUITE_SELECTION, 1, "fewer than 2 candidates", id="no_scales"),
+    ],
+)
+def test_the_suite_selection_distance_needs_the_scales_of_characterization(stage_id, n_candidates, message):
+    """`compute_suite_selection_distance` raises if characterization did not finish, or kept too few candidates to
+    compute the scales of the features."""
+    # --- arrange ----------------------
+    problem_ids = example_problem_ids(n_candidates)
+    build_details = build_state_before(stage_id, problem_ids).create_build_details()
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match=message):
+        build_details.compute_suite_selection_distance(problem_ids[0], problem_ids[-1])
+
+
+def test_the_suite_selection_distance_refuses_a_problem_id_without_features():
+    """`compute_suite_selection_distance` raises a `KeyError` for a test problem that characterization did not keep."""
+    # --- arrange ----------------------
+    *problem_ids, unknown_problem_id = example_problem_ids(4)
+    build_details = build_state_before(PipelineStageId.SUITE_SELECTION, problem_ids).create_build_details()
+
+    # --- act / assert -----------------
+    with pytest.raises(KeyError):
+        build_details.compute_suite_selection_distance(problem_ids[0], unknown_problem_id)
 
 
 def test_the_build_details_rebuilt_from_their_files_equal_the_original():

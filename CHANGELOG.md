@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add 3 published test problems to the catalog
 - Add `CandidateValidationSettings` to `sunnbear.inspect.pipeline`, which holds the settings that candidate validation applies
 - Add `TestProblemInspection.compute_endpoint_value_ratios`, which gives the 2 ratios that decide a test problem's c-range
+- Add `BenchmarkSuitesBuildDetails.compute_suite_selection_distance`, the distance between 2 test problems that the selection of the a-series and the b-series uses
 
 ### Changed
 

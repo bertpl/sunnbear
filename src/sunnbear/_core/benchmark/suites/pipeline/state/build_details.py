@@ -11,6 +11,7 @@ Each consumer builds what it needs from the read methods, which return:
 
 - each finished stage's information, most of it keyed by `ProblemId`;
 - each dropped candidate's `CandidateDrop`: the stage that dropped it, and why;
+- the distance between 2 test problems in the objective of the a-series and the b-series;
 - tables that:
 
   - count the drops and the incorrect solves;
@@ -33,7 +34,12 @@ from typing import Self
 import polars as pl
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStageId, PipelineStop
-from sunnbear._core.benchmark.suites.pipeline.selection import DifficultyTier, EdiBinMapping, SuiteSelectionDetails
+from sunnbear._core.benchmark.suites.pipeline.selection import (
+    DifficultyTier,
+    EdiBinMapping,
+    SuiteSelectionDetails,
+    SunnbearSuiteSelector,
+)
 from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
 
 from .candidate_registry import CandidateDrop
@@ -147,6 +153,33 @@ class BenchmarkSuitesBuildDetails:
         ``None`` when suite selection did not finish.
         """
         return self._copy_if_finished(PipelineStageId.SUITE_SELECTION, self._storage.suite_selection_details)
+
+    # --------------------------------------------------------------------------
+    #  Distance between 2 test problems
+    # --------------------------------------------------------------------------
+    def compute_suite_selection_distance(self, problem_id: ProblemId, other_problem_id: ProblemId) -> float:
+        """Return the distance between 2 test problems in the objective of the a-series and the b-series.
+
+        Both series select test problems that lie far apart under this distance; the pub-series does not use it.
+
+        `SunnbearSuiteSelector.distance_cls` defines the distance, which depends on the formulas of the 2 test problems
+        and on their features, divided by scales. Each build computes these scales from its own candidates, so 2 builds
+        can give different distances for the same 2 test problems.
+
+        Raises:
+            KeyError: If characterization did not keep 1 or both of the test problems, for example because validation
+                rejected 1 of them.
+            ValueError: If characterization did not finish, or kept fewer than 2 candidates, so that the build has no
+                scales for the features.
+        """
+        results = self._storage.characterization_results
+        if PipelineStageId.CHARACTERIZATION not in self.finished_stage_ids or results is None:
+            raise ValueError("The distance needs the results of characterization, which did not finish.")
+        else:
+            distances = SunnbearSuiteSelector.compute_distances(
+                results.build_candidate_pool([problem_id]), results.build_candidate_pool([other_problem_id])
+            )
+            return float(distances[0, 0])
 
     # --------------------------------------------------------------------------
     #  Tables

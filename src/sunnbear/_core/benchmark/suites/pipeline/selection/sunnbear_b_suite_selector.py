@@ -49,7 +49,7 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
-from .formula_scaled_l1_distance import FormulaScaledL1Distance, formula_scaled_l1_distance
+from .formula_scaled_l1_distance import formula_scaled_l1_distance
 from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
@@ -226,9 +226,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         Raises:
             KeyError: If the a-series has no suite of `suite_size`.
         """
-        return FormulaScaledL1Distance.compute_formula_scaled_l1_distances(
-            candidate_pool, self.a_series_test_problems_by_suite_size[suite_size]
-        ).min(axis=1)
+        return self.compute_distances(candidate_pool, self.a_series_test_problems_by_suite_size[suite_size]).min(axis=1)
 
     def _build_max_div_problem(
         self, candidate_pool: CandidatePool, *, k: int, constraints: Sequence[Constraint]
@@ -247,7 +245,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             KeyError: If the a-series has no suite of `k`.
         """
         n_candidates = len(candidate_pool.feature_matrix.problem_ids)
-        candidate_vectors, _ = FormulaScaledL1Distance.build_max_div_inputs(candidate_pool)
+        candidate_vectors, _ = self.distance_cls.build_max_div_inputs(candidate_pool)
         distances_to_a_series_suite = self._compute_distances_to_a_series_suite(candidate_pool, suite_size=k)
 
         # --- vectors ----------------------------
@@ -261,7 +259,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         # 10 times the largest of these 2 values lies above every distance between 2 candidates and above every
         # candidate's distance to the a-series suite, whose test problems are not among the candidates.
         never_nearest_distance = 10.0 * max(
-            FormulaScaledL1Distance.compute_distance_upper_bound(candidate_pool),
+            self.distance_cls.compute_distance_upper_bound(candidate_pool),
             float(distances_to_a_series_suite.max()),
         )
         # A candidate at distance 0 from the a-series suite has a separation of 0 in the 2nd term whatever
@@ -279,7 +277,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             contrastive_own_diversity_distance,
             label="contrastive_own_diversity",
             params=(
-                *FormulaScaledL1Distance.build_max_div_metric_params(candidate_pool),
+                *self.distance_cls.build_max_div_metric_params(candidate_pool),
                 n_candidate_columns + 1,
                 never_nearest_distance,
             ),

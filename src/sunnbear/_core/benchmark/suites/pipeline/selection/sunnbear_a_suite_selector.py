@@ -19,7 +19,6 @@ from max_div.metrics import DiversityMetric
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_A_SERIES
 
 from .candidate_pool import CandidatePool
-from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
@@ -58,7 +57,7 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
 
         The problem holds the objective of this module.
         """
-        vectors, distance_metric = FormulaScaledL1Distance.build_max_div_inputs(candidate_pool)
+        vectors, distance_metric = self.distance_cls.build_max_div_inputs(candidate_pool)
         return MaxDivProblem.new(
             # max-div takes float32 vectors; the lost precision does not affect the output, which holds the selected
             # candidates, not their vectors.
