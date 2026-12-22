@@ -1,7 +1,4 @@
-"""This module holds a formula of Sabharwal (2019).
-
-The formula comes from the row with the key ``Fig. 2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Sabharwal (2019)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Sabharwal2019Figure2(Formula):
     """This formula comes from Sabharwal (2019).
 
-    The survey writes the source's function as ``4 - (3 - x)^3``; the formula's interval is ``[0.20, 3.50]``.
+    The source's function is ``4 - (3 - x)^3``; the formula's interval is ``[0.20, 3.50]``.
 
     In Figure 2's run of the false position method, the left endpoint stays fixed. The root is `3 - 4^(1/3)`.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Ford (1997).
-
-The formula comes from the row with the key ``1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ford (1997)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Ford1997Function1(Formula):
     """This formula comes from Ford (1997).
 
-    The survey writes the source's function as ``sin(0.01/x) - 0.01``; the formula's intervals are `[0.5, 2]`; `[0.2,
-    6]`; `[0.004, 200]`.
+    The source's function is ``sin(0.01/x) - 0.01``; the formula's intervals are `[0.5, 2]`; `[0.2, 6]`; `[0.004, 200]`.
 
     Printed root: `x* = 0.99998333286109`.
     """

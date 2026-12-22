@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Table33(Formula):
     """This formula is the modified version of formula f1.4.6.15, from Epperson (2013).
 
-    The survey writes the source's function as ``(20*x - 1)/(19*x)``; the published intervals are `[0.01, 1]` (Table
-    3.16); `[-0.2, 0.2]` (Fig. 3.4).
+    The source's function is ``(20*x - 1)/(19*x)``; the published intervals are `[0.01, 1]` (Table 3.16); `[-0.2, 0.2]`
+    (Fig. 3.4).
 
     Root 0.05. Table 3.3: the first Newton step from `x0 = 1, 0.5, 0.25, 0.125, 0.0625` gives `x1 < 0` until `x0 =
     1/16`. Table 3.16: the hybrid method (Algorithm 3.6), from `x0 = 0.01, x1 = 1`.

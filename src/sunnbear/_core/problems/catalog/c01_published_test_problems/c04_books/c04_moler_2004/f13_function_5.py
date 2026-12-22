@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``Ex. 4.1#5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Moler2004Function5(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``1/(x - pi)``; the formula's interval is ``[0, 5]``.
+    The source's function is ``1/(x - pi)``; the formula's interval is ``[0, 5]``.
 
     No root: the sign change on `[0, 5]` comes from the pole at `x = pi`.
     """

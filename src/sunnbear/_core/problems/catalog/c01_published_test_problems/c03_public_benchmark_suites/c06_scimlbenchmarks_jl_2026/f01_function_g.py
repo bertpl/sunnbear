@@ -1,7 +1,4 @@
-"""This module holds a formula of SciMLBenchmarks.jl (2026).
-
-The formula comes from the row with the key ``g`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciMLBenchmarks.jl (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ScimlbenchmarksJl2026FunctionG(Formula):
     """This formula comes from SciMLBenchmarks.jl (2026).
 
-    The survey writes the source's function as ``exp(u) - 1e-15``; the formula's interval is ``[-100.0, 0.0]``.
+    The source's function is ``exp(u) - 1e-15``; the formula's interval is ``[-100.0, 0.0]``.
 
     section "A different function"; the file gives the root as `u = - 15 * log(10)`; the solvers of
     `BracketingNonlinearSolve.jl` call it through `g(u, p) = g(u)`

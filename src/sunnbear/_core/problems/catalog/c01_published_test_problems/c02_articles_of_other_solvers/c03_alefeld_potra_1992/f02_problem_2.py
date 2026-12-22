@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra (1992).
-
-The formula comes from the row with the key ``2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra (1992)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class AlefeldPotra1992Problem2(Formula):
     """This formula comes from Alefeld, Potra (1992).
 
-    The survey writes the source's function as ``x^2*(x^2/3 + sqrt(2)*sin(x)) - sqrt(3)/18``; the formula's interval is
-    ``[0.1, 1]``.
+    The source's function is ``x^2*(x^2/3 + sqrt(2)*sin(x)) - sqrt(3)/18``; the formula's interval is ``[0.1, 1]``.
     """
 
     number = (1, 2, 3, 2)

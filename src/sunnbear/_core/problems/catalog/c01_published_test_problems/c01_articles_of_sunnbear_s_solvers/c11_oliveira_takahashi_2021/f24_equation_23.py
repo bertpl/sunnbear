@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``(23)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021Equation23(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``(x - (100 + 10*pi))*(x - 10*pi)``; the formula's interval is ``[-100,
-    100]``.
+    The source's function is ``(x - (100 + 10*pi))*(x - 10*pi)``; the formula's interval is ``[-100, 100]``.
 
     Appendix C, not in Table 1. The root is `x* = 10*pi`; the article solves it with `epsilon = 10^-50` at 1,000-bit
     precision. Not in sunnbear's transcription.

@@ -65,9 +65,6 @@ class PublishedTestProblems(FormulaCategory):
     - is still the published function at ``c = 0``, so it is not a modified test problem and stays outside subcategory
       1.99.
 
-    Where a formula module outside subcategory 1.99 names its row in the survey of published test problems,
-    `data/literature_test_problems/sources/`, a change of that row may need a matching change of the module.
-
     Subcategory 1.99 holds modified versions of the published test problems that do not satisfy the benchmark suite
     inclusion conditions; a formula of subcategory 1.99 that shifts x takes ``c_scale`` from its own interval.
     """

@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Exercise313H(Formula):
     """This formula is the modified version of formula f1.4.6.8, from Epperson (2013).
 
-    The survey writes the source's function as ``x^2 - sin(x)``; the published interval is ``[0, pi]``.
+    The source's function is ``x^2 - sin(x)``; the published interval is ``[0, pi]``.
 
     Bisection to `1E-6`; Newton from `x0 = 1/2`.
 

@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-3; 2.2-8; 2.4-9; 2.5-9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise213(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``sin(x)``; the formula's interval is ``(3, 4)``.
+    The source's function is ``sin(x)``; the formula's interval is ``(3, 4)``.
 
     Root `pi`. Bisection (2.1-3), false position (2.2-8), Newton from `p0 = 4` (2.4-9) and secant from `p0 = 3, p1 = 4`
     (2.5-9); the last 3 ask for the apparent order of convergence.

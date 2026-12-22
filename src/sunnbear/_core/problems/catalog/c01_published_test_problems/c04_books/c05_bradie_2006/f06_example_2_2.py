@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``Ex. 2.2; Fig. 2.3; Tables 2.2, 2.3, 2.5; §2.2 (p. 74); §2.4 (pp. 98, 100);
-§2.5 (p. 109); 2.1-13; 2.5-15; 2.6-3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -13,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Example22(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``tan(pi*x) - x - 6``; the formula's intervals are `(0.40, 0.48)`; `[0,
-    0.48]` (§2.4, p. 100); `[0, 0.5]` (Fig. 2.3).
+    The source's function is ``tan(pi*x) - x - 6``; the formula's intervals are `(0.40, 0.48)`; `[0, 0.48]` (§2.4, p.
+    100); `[0, 0.5]` (Fig. 2.3).
 
     The second standard test problem: infinitely many roots; the smallest positive one is `0.4510472588`. `tan(pi*x)`
     has a pole at `x = 0.5`, the right bound of Fig. 2.3's interval. Bisection and false position on `(0.40, 0.48)` (Ex.

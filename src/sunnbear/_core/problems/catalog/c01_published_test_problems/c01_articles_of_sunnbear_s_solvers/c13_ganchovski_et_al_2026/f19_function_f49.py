@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f49`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,8 +8,7 @@ from sunnbear._core.utils.math_functions import real_root
 class GanchovskiEtAl2026FunctionF49(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``if(x <= 0; -x^3 - x - 1; x^(1/3) - x - 1)``; the formula's interval is
-    ``[-1, 1]``.
+    The source's function is ``if(x <= 0; -x^3 - x - 1; x^(1/3) - x - 1)``; the formula's interval is ``[-1, 1]``.
 
     The formula follows the article and `Test Functions.pdf`, which print `x^(1/3)`; the plot in `Test Functions.pdf`
     shows the cube-root branch. The C# code writes the exponent `1/3` as an integer division, which is 0, so it computes

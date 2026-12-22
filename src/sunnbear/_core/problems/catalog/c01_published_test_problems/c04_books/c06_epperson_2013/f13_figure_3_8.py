@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``Fig. 3.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Figure38(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``(1/2)*x^2 - 1/2``; the formula's interval is `[0, 4]` (Fig. 3.8).
+    The source's function is ``(1/2)*x^2 - 1/2``; the formula's interval is `[0, 4]` (Fig. 3.8).
 
     Figure only: 2 Newton steps.
     """

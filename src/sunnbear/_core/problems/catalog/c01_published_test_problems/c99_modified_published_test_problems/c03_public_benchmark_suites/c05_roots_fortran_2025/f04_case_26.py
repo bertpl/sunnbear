@@ -17,8 +17,8 @@ MAX_EXP_ARGUMENT = math.log(sys.float_info.max)
 class ModifiedRootsFortran2025Case26(Formula):
     """This formula is the modified version of formula f1.3.5.4, from roots-fortran (2025).
 
-    The survey writes the source's function as ``x/exp(1.0/(x*x))`` (x != 0); ``0.0`` (x = 0); the published intervals
-    are ``[-1, 4]`` (26), ``[-1.1234, 4.4567]`` (27).
+    The source's function is ``x/exp(1.0/(x*x))`` (x != 0); ``0.0`` (x = 0); the published intervals are ``[-1, 4]``
+    (26), ``[-1.1234, 4.4567]`` (27).
 
     The comment on the root 0 says it is "just almost impossible to get".
 

@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the rows with the keys ``69`` and ``105`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY

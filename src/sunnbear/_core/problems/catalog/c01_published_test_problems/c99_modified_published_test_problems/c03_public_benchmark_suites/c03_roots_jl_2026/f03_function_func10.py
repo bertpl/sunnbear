@@ -12,8 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedRootsJl2026FunctionFunc10(Formula):
     """This formula is the modified version of formula f1.3.3.3, from Roots.jl (2026).
 
-    The survey writes the source's function as ``asin(x^2 - 1) - x/2 + 1``; the published interval is `[-0.5, 1.0]`
-    (`find_zeros`).
+    The source's function is ``asin(x^2 - 1) - x/2 + 1``; the published interval is `[-0.5, 1.0]` (`find_zeros`).
 
     The source's 10 starting points are evenly spaced from `-0.5` to `0.9`.
 

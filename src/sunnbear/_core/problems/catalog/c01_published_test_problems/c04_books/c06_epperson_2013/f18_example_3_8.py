@@ -1,8 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``Ex. 3.8, 3.9, 3.15, 3.16; Table 3.12`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 import math
 
@@ -13,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Epperson2013Example38(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``x = (1/2)*exp(-x)``; the formula's intervals are `[0, 1/2]` (Ex. 3.9);
-    `[0, 1]` (Fig. 3.9, 3.10).
+    The source's equation is ``x = (1/2)*exp(-x)``; the formula's intervals are `[0, 1/2]` (Ex. 3.9); `[0, 1]` (Fig.
+    3.9, 3.10).
 
     Fixed point 0.35173371124920. Fixed-point iteration from `x0 = 0, 5, -5` (Table 3.6); both Aitken algorithms from
     `x0 = 0` (Ex. 3.15, 3.16, Table 3.12); Newton on `x - (1/2)*exp(-x)` from `x0 = 0` (Table 3.12). Figure 3.9 draws

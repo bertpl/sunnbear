@@ -1,8 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``§8.4, (8.21), Fig. 8.5; Prob. 8.13`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -13,10 +9,10 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Figure85(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``1/sqrt(f) + 2.0*log10(eps/(3.7*D) + 2.51/(Re*sqrt(f)))``, with the
-    parameters `Re = rho*V*D/mu`; `rho = 1.23` kg/m^3, `mu = 1.79E-5` N s/m^2, `D = 0.005` m, `V = 40` m/s, `eps =
-    1.5E-6` m (the book's 0.0015 mm), so `Re = 13743` (§8.4, Prob. 8.13(a)); `eps = 4.5E-5` m (the book's 0.045 mm,
-    Prob. 8.13(b)); the formula's interval is ``[0.008, 0.08]``.
+    The source's function is ``1/sqrt(f) + 2.0*log10(eps/(3.7*D) + 2.51/(Re*sqrt(f)))``, with the parameters `Re =
+    rho*V*D/mu`; `rho = 1.23` kg/m^3, `mu = 1.79E-5` N s/m^2, `D = 0.005` m, `V = 40` m/s, `eps = 1.5E-6` m (the book's
+    0.0015 mm), so `Re = 13743` (§8.4, Prob. 8.13(a)); `eps = 4.5E-5` m (the book's 0.045 mm, Prob. 8.13(b)); the
+    formula's interval is ``[0.008, 0.08]``.
 
     Unknown ``f``, the friction factor of turbulent flow in a pipe of roughness ``eps`` and diameter ``D``. The book
     prints ``log``, a base-10 log as its MATLAB code shows; Prob. 8.13 prints ``1/sqrt(f) = -2.0*log(...)``. Root

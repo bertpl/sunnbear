@@ -1,7 +1,4 @@
-"""This module holds a formula of Romadani (2025).
-
-The formula comes from the row with the key ``5.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Romadani (2025)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Romadani2025Section54(Formula):
     """This formula comes from Romadani (2025).
 
-    The survey writes the source's function as ``cos(exp(x/2))^3 - x^3``; the formula's intervals are `[0, 1]` (the
-    bracketing methods) and `[-1, 1]` (the search for the exact root).
+    The source's function is ``cos(exp(x/2))^3 - x^3``; the formula's intervals are `[0, 1]` (the bracketing methods)
+    and `[-1, 1]` (the search for the exact root).
 
     Printed as `cos^3(e^(x/2)) - x^3`. Stated root `0.363177127637`.
     """

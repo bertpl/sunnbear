@@ -1,7 +1,4 @@
-"""This module holds a formula of Chen, Li (2007).
-
-The formula comes from the row with the key ``2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chen, Li (2007)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChenLi2007Example2(Formula):
     """This formula comes from Chen, Li (2007).
 
-    The survey writes the source's function as ``x - exp(sin(x)) + 1``; the formula's interval is ``[1, 4]``.
+    The source's function is ``x - exp(sin(x)) + 1``; the formula's interval is ``[1, 4]``.
 
     `x0 = 4`. Root 1.69681.
     """

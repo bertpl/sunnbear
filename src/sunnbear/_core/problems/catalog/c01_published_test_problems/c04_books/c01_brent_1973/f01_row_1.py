@@ -1,7 +1,4 @@
-"""This module holds a formula of Brent (1973).
-
-The formula comes from the row with the key ``T4.1 r1-2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Brent (1973)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Brent1973Row1(Formula):
     """This formula comes from Brent (1973).
 
-    The survey writes the source's function as ``x^9``; the formula's intervals are `[-1.0, +1.1]` with the absolute
-    tolerance `t = 1E-9` of procedure `zero2`; `[-1.0, +4.0]` with `t = 1E-20`.
+    The source's function is ``x^9``; the formula's intervals are `[-1.0, +1.1]` with the absolute tolerance `t = 1E-9`
+    of procedure `zero2`; `[-1.0, +4.0]` with `t = 1E-20`.
 
     Section 2 (p. 48) also names `x^9`: on an IBM 360, `f` vanished on an interval through underflow, and Dekker's
     procedure then took many small steps.

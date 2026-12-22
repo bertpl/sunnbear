@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra, Shi (1993).
-
-The formula comes from the row with the key ``T5.1-4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra, Shi (1993)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,9 +7,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1993Problem4(Formula):
     """This formula comes from Alefeld, Potra, Shi (1993).
 
-    The survey writes the source's function as ``x^n - a``, with the parameters given per interval, on `[0, 5]`: `a =
-    0.2, 1`, `n = 4(2)12`; on `[0.95, 4.05]`: `a = 1`, `n = 8(2)14`; the formula's intervals are `[0, 5]`; `[0.95,
-    4.05]`.
+    The source's function is ``x^n - a``, with the parameters given per interval, on `[0, 5]`: `a = 0.2, 1`, `n =
+    4(2)12`, `n` from 4 to 12 in steps of 2; on `[0.95, 4.05]`: `a = 1`, `n = 8(2)14`, `n` from 8 to 14 in steps of 2;
+    the formula's intervals are `[0, 5]`; `[0.95, 4.05]`.
 
     The table pairs each interval with the parameter line beside it. The second interval is printed legibly as `[0.95,
     4.05]`, where Alefeld, Potra, Shi (1995) print `[-0.95, 4.05]`.

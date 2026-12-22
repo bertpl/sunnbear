@@ -1,7 +1,4 @@
-"""This module holds a formula of GSL (2024).
-
-The formula comes from the row with the key ``func6`` in the survey of published test problems.
-"""
+"""This module holds a formula of GSL (2024)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Gsl2024FunctionFunc6(Formula):
     """This formula comes from GSL (2024).
 
-    The survey writes the source's function as ``(x - 1)^7``; the formula's interval is ``[0.9995, 1.0002]``.
+    The source's function is ``(x - 1)^7``; the formula's interval is ``[0.9995, 1.0002]``.
 
     Starting point 0.9, run by `steffenson` only; derivative given
     """

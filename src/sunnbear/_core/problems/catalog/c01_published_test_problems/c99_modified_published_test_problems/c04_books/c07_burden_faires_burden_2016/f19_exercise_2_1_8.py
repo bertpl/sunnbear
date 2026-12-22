@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBurdenFairesBurden2016Exercise218(Formula):
     """This formula is the modified version of formula f1.4.7.19, from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x = tan(x)``; the published interval is `[4, 5]` (2.2-16).
+    The source's equation is ``x = tan(x)``; the published interval is `[4, 5]` (2.2-16).
 
     The first positive solution by bisection to `1E-5` (2.1-8); the solution in `[4, 5]` by fixed-point iteration to
     `1E-4` (2.2-16).

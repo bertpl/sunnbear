@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski (2026).
-
-The formula comes from the row with the key ``f101`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ganchovski2026FunctionF101(Formula):
     """This formula comes from Ganchovski (2026).
 
-    The survey writes the source's function as ``if(x < 0; -(x^2); 7*x^2)``; the formula's interval is ``[-3, 1]``.
+    The source's function is ``if(x < 0; -(x^2); 7*x^2)``; the formula's interval is ``[-3, 1]``.
 
     The root line uses `$Find`.
     """

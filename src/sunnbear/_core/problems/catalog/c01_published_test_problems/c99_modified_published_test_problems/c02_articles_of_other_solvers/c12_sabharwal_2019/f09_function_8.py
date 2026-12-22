@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedSabharwal2019Function8(Formula):
     """This formula is the modified version of formula f1.2.12.9, from Sabharwal (2019).
 
-    The survey writes the source's function as ``x*exp(x) - 7``; the published interval is ``[-1, 1]``.
+    The source's function is ``x*exp(x) - 7``; the published interval is ``[-1, 1]``.
 
     Printed `xe^x - 7`. No sign change and no root on `[-1, 1]`: the only real root is about `1.5243`.
 

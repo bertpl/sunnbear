@@ -1,7 +1,4 @@
-"""This module holds a formula of Süli, Mayers (2003).
-
-The formula comes from the row with the key ``(1.33)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Süli, Mayers (2003)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class SuliMayers2003Equation133(Formula):
     """This formula comes from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``x = a*x*(1 - x)``, with the parameters `0 < a <= 4`; `a = 3.4, 3.5,
-    3.99`; the formula's interval is ``[0, 1]``.
+    The source's equation is ``x = a*x*(1 - x)``, with the parameters `0 < a <= 4`; `a = 3.4, 3.5, 3.99`; the formula's
+    interval is ``[0, 1]``.
 
     Fixed points 0 and `1 - 1/a`. For `a = 3.4` the iterates approach a 2-cycle, 0.45 and 0.84, the 2 stable fixed
     points of `g(g(x))` (eq. (1.34)); for `a = 3.5` a 4-cycle; for `a = 3.99`, from `x0 = 0.75`, no regular pattern.

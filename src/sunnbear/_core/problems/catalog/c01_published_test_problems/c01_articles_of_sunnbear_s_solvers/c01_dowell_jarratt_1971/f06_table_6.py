@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1971).
-
-The formula comes from the row with the key ``Table 6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1971)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class DowellJarratt1971Table6(Formula):
     """This formula comes from Dowell, Jarratt (1971).
 
-    The survey writes the source's function as ``exp(-n*x)*(x - 1) + x^n``, with the parameters ``n = 1, 5, 10, 15``;
-    the formula's interval is ``[0, 1]``.
+    The source's function is ``exp(-n*x)*(x - 1) + x^n``, with the parameters ``n = 1, 5, 10, 15``; the formula's
+    interval is ``[0, 1]``.
 
     The caption says the curves lie closer to the x-axis as `n` grows.
     """

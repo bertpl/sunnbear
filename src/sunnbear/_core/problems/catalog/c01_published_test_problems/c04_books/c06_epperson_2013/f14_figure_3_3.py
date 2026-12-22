@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``§3.2 (p. 99), Fig. 3.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Figure33(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``(4/3)*exp(2 - x/2)*(1 + x^-1*log(x))``; the formula's interval is `[0,
-    8]` (Fig. 3.3).
+    The source's function is ``(4/3)*exp(2 - x/2)*(1 + x^-1*log(x))``; the formula's interval is `[0, 8]` (Fig. 3.3).
 
     Single root near `x = 0.5`. Newton from `x0` in about `[0.8, 1.2]` gives `x1 < 0`, outside the domain; from `x0 >
     1.2` it grows without bound, where `f -> 0`.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``Fig. 3.2, 3.6, 3.7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Epperson2013Figure32(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``x^2 - 1/2``; the formula's intervals are `[0, 4]` (Fig. 3.2, 3.6); `[0,
-    2]` (Fig. 3.7).
+    The source's function is ``x^2 - 1/2``; the formula's intervals are `[0, 4]` (Fig. 3.2, 3.6); `[0, 2]` (Fig. 3.7).
 
     Roots `±sqrt(1/2)`. Figures only: Newton's tangent lines (Fig. 3.2), secant lines (Fig. 3.6), and its fixed point
     `(1 + sqrt(3))/2` next to its root (Fig. 3.7).

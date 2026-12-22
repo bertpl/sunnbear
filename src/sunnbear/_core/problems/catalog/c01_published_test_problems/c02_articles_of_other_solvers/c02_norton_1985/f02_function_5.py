@@ -1,7 +1,4 @@
-"""This module holds a formula of Norton (1985).
-
-The formula comes from the row with the key ``5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Norton (1985)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Norton1985Function5(Formula):
     """This formula comes from Norton (1985).
 
-    The survey writes the source's function as ``(1 + (1 - n)^4)*x - (1 - n*x)^4``, with the parameters ``n = 2, 5, 10,
-    20``; the formula's interval is ``[0, 1]``.
+    The source's function is ``(1 + (1 - n)^4)*x - (1 - n*x)^4``, with the parameters ``n = 2, 5, 10, 20``; the
+    formula's interval is ``[0, 1]``.
 
     Group I; the article: 1 turning point and 1 inflection point in `[0, 1]`.
     """

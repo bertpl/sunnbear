@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEllithy2026Problem21(Formula):
     """This formula is the modified version of formula f1.1.16.6, from Ellithy (2026).
 
-    The survey writes the source's function as ``(x^2 - 4)*(x + 1.5)*(x - 0.5)``; the published interval is ``[0, 2]``.
+    The source's function is ``(x^2 - 4)*(x + 1.5)*(x - 0.5)``; the published interval is ``[0, 2]``.
 
     The formula changes the published interval ``[0, 2]`` to ``[0, 1.98]``: its upper bound moves left of the root at 2
     by 1% of the published interval's width, rounded half up to 1 significant digit.

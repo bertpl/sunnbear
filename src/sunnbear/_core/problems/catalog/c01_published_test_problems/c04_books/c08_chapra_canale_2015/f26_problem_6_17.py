@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 6.17`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem617(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``0.0074*x^4 - 0.284*x^3 + 3.355*x^2 - 12.183*x + 5``; the formula's
-    interval is ``[15, 20]``.
+    The source's function is ``0.0074*x^4 - 0.284*x^3 + 3.355*x^2 - 12.183*x + 5``; the formula's interval is ``[15,
+    20]``.
 
     A real root between 15 and 20, as the book states; Newton from `x0 = 16.15`, and an explanation of the result.
     """

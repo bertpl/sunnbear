@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra, Shi (1995).
-
-The formula comes from the row with the key ``12`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra, Shi (1995)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotraShi1995Problem12(Formula):
     """This formula comes from Alefeld, Potra, Shi (1995).
 
-    The survey writes the source's function as ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``; the
-    formula's interval is ``[1, 100]``.
+    The source's function is ``x^(1/n) - n^(1/n)``, with the parameters ``n = 2(1)6, 7(2)33``, ``n`` from 2 to 6 in
+    steps of 1 and from 7 to 33 in steps of 2; the formula's interval is ``[1, 100]``.
 
     Driver problem 25.
     """

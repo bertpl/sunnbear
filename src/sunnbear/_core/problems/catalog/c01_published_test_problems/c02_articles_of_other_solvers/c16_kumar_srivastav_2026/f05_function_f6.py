@@ -1,7 +1,4 @@
-"""This module holds a formula of Kumar, Srivastav (2026).
-
-The formula comes from the row with the key ``f6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Kumar, Srivastav (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class KumarSrivastav2026FunctionF6(Formula):
     """This formula comes from Kumar, Srivastav (2026).
 
-    The survey writes the source's function as ``sin(x) - 0.3``; the formula's interval is ``[0, 2]``.
+    The source's function is ``sin(x) - 0.3``; the formula's interval is ``[0, 2]``.
 
     Stated root `0.304693...`. The article calls it not monotone on its interval and leaves it out of Tables 4 to 7.
     """

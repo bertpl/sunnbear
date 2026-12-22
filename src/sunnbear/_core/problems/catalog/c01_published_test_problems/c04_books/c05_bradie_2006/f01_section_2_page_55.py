@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``§2 (p. 55); §2.2 (p. 78); 2.2-15`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -11,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Section2Page55(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``(rho_f/3)*h^3 - R*rho_f*h^2 + (4/3)*R^3*rho_o``, with the parameters `R
-    = 5` cm, `rho_o = 0.120`, `rho_f = 0.890` g/cm^3 (§2.2); the formula's interval is `(0, 10)` (§2.2).
+    The source's function is ``(rho_f/3)*h^3 - R*rho_f*h^2 + (4/3)*R^3*rho_o``, with the parameters `R = 5` cm, `rho_o =
+    0.120`, `rho_f = 0.890` g/cm^3 (§2.2); the formula's interval is `(0, 10)` (§2.2).
 
     Unknown `h`, the depth to which a sphere of radius `R` and density `rho_o` sinks in a fluid of density `rho_f`; the
     derivation assumes the sphere is not fully submerged. False position on `(0, 10)` with tolerance `5E-5` gives `p5 =

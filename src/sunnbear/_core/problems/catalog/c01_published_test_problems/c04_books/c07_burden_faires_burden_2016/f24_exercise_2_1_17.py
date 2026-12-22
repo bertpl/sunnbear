@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.1-17; 2.2-8; 2.5-7; 2.6-1(c)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise2117(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^3 - x - 1``; the formula's interval is ``[1, 2]``.
+    The source's function is ``x^3 - x - 1``; the formula's interval is ``[1, 2]``.
 
     Theorem 2.1's bound on the bisection iterations for `1E-4`, then the root (2.1-17); fixed-point iteration from `p0 =
     1` to `1E-2` (2.2-8); Steffensen's method to `1E-4` (2.5-7); all real zeros by Newton to `1E-4` (2.6-1).

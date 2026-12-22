@@ -26,7 +26,12 @@ from . import (
 
 
 class Burkardt2016(FormulaCategory):
-    """`Burkardt2016` is the category of the formulas of 1 publication."""
+    """`Burkardt2016` is the category of the formulas of 1 publication.
+
+    The formulas' docstrings name the origin of each interval: ``rang`` is the interval that the source gives as "an
+    interval bounding the root", and "starts 1 and 2" are the first 2 of the source's starting points, which the
+    source's bracketing solvers take as their interval. "starts 2 and 1" means that the second is the lower bound.
+    """
 
     number = (1, 3, 2)
     name = "Burkardt (2016)"

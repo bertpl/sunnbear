@@ -1,7 +1,4 @@
-"""This module holds a formula of Galdino (2011).
-
-The formula comes from the row with the key ``f1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Galdino (2011)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Galdino2011FunctionF1(Formula):
     """This formula comes from Galdino (2011).
 
-    The survey writes the source's function as ``(x + 2)*(x + 1)*(x - 3)^3``; the formula's interval is ``[2.5, 3.5]``.
+    The source's function is ``(x + 2)*(x + 1)*(x - 3)^3``; the formula's interval is ``[2.5, 3.5]``.
 
     The appendix states a zero of multiplicity 3 at `x = 3`. The Scilab script of Section IV solves it on `[2.5, 3.5]`.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 8.15`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem815(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``c = 10 - 20*(exp(-0.2*x) - exp(-0.75*x))``, with the parameters `c = 5`
-    mg/L (a); the formula's interval is `[0, 2]` (a).
+    The source's equation is ``c = 10 - 20*(exp(-0.2*x) - exp(-0.75*x))``, with the parameters `c = 5` mg/L (a); the
+    formula's interval is `[0, 2]` (a).
 
     Unknown `x`, the distance (km) downstream: (a) where `c` first falls to 5, to 1% error, which the book's hint places
     within 2 km; (b) where `c` is minimal, a root of `dc/dx`.

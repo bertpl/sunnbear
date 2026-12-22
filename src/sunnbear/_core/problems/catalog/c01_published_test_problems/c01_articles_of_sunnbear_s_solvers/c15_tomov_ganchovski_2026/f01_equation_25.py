@@ -1,7 +1,4 @@
-"""This module holds a formula of Tomov, Ganchovski (2026).
-
-The formula comes from the row with the key ``(25)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Tomov, Ganchovski (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class TomovGanchovski2026Equation25(Formula):
     """This formula comes from Tomov, Ganchovski (2026).
 
-    The survey writes the source's function as ``x`` if ``x <= 0``; ``x + x^2`` if ``x > 0``; the formula's intervals
-    are ``[-1, 1]``; ``[-3, 1]``.
+    The source's function is ``x`` if ``x <= 0``; ``x + x^2`` if ``x > 0``; the formula's intervals are ``[-1, 1]``;
+    ``[-3, 1]``.
 
     Proposition 3.5 starts an AB phase on ``[-1, 1]``. The text after it starts the hybrid method on ``[-3, 1]``, whose
     first bisection leads to the same phase.

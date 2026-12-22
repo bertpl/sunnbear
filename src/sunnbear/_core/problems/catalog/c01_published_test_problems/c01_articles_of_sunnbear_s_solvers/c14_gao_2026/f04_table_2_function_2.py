@@ -1,7 +1,4 @@
-"""This module holds a formula of Gao (2026).
-
-The formula comes from the row with the key ``T2.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Gao (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Gao2026Table2Function2(Formula):
     """This formula comes from Gao (2026).
 
-    The survey writes the source's function as ``x^7``; the formula's interval is ``[-3, 5]``.
+    The source's function is ``x^7``; the formula's interval is ``[-3, 5]``.
 
     Also named in Section 3's opening paragraphs.
     """

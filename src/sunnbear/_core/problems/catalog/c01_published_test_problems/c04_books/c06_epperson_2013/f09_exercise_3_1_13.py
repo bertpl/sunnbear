@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``3.1-13; 3.11-24`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise3113(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``exp(-4*x) - 1/10``; the formula's interval is ``[0, 5]``.
+    The source's function is ``exp(-4*x) - 1/10``; the formula's interval is ``[0, 5]``.
 
     Bisection against regula falsi (3.1-13); regula falsi against the hybrid method, 5 iterations each (3.11-24).
     """

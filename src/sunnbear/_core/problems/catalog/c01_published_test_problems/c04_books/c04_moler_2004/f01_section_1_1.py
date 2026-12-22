@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§1.1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Moler2004Section11(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``1/x - (x - 1)``; the formula's interval is `[0, 4]` (Figure 1.2).
+    The source's function is ``1/x - (x - 1)``; the formula's interval is `[0, 4]` (Figure 1.2).
 
     The aspect ratio equation `1/x = x - 1` of the golden rectangle, whose positive root is the golden ratio `(1 +
     sqrt(5))/2`. Besides the quadratic formula, §1.1 solves it 3 ways in MATLAB: as the polynomial `x^2 - x - 1` with

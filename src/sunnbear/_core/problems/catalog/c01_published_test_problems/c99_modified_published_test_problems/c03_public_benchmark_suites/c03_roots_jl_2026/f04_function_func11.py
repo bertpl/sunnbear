@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedRootsJl2026FunctionFunc11(Formula):
     """This formula is the modified version of formula f1.3.3.4, from Roots.jl (2026).
 
-    The survey writes the source's function as ``exp(-x) - cos(x)``; the published interval is `[-2, 2]` (`find_zeros`).
+    The source's function is ``exp(-x) - cos(x)``; the published interval is `[-2, 2]` (`find_zeros`).
 
     The source's 10 starting points are evenly spaced from `-2.0` to `2.0`.
 

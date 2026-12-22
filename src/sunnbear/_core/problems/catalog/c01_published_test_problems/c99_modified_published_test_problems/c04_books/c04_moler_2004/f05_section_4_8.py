@@ -11,8 +11,8 @@ from sunnbear._core.utils.math_functions import bessel_j0
 class ModifiedMoler2004Section48(Formula):
     """This formula is the modified version of formula f1.4.4.5, from Moler (2004).
 
-    The survey writes the source's function as ``J0(x)``; the published intervals are `[(n - 1)*pi, n*pi]`, `n = 1, ...,
-    10` (§4.7); `[0, pi]` (§4.7, Ex. 4.7); `[0, 3.83]` (§4.8); `[0, 10*pi]` (Figure 4.2).
+    The source's function is ``J0(x)``; the published intervals are `[(n - 1)*pi, n*pi]`, `n = 1, ..., 10` (§4.7); `[0,
+    pi]` (§4.7, Ex. 4.7); `[0, 3.83]` (§4.8); `[0, 10*pi]` (Figure 4.2).
 
     §4.7 finds its first 10 zeros with `fzerotx`, 1 per interval, and plots it on `[0, 10*pi]` (Figure 4.2); it also
     calls `fzerotx(@bessj0,[0,pi])`. §4.8 steps `fzerogui` toward its first zero on `[0, 3.83]`, 3.83 being near its

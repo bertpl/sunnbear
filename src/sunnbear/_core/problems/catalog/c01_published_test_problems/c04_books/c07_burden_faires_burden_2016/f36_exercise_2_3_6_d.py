@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.3-6(d)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BurdenFairesBurden2016Exercise236D(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``(x - 2)^2 - log(x)``; the formula's intervals are `[1, 2]`; `[e, 4]`.
+    The source's function is ``(x - 2)^2 - log(x)``; the formula's intervals are `[1, 2]`; `[e, 4]`.
 
     The value ``e`` is rounded to 12 significant digits, the most that a parameter value holds.
 

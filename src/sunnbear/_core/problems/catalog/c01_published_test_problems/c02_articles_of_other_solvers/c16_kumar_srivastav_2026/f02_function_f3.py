@@ -1,7 +1,4 @@
-"""This module holds a formula of Kumar, Srivastav (2026).
-
-The formula comes from the row with the key ``f3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Kumar, Srivastav (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class KumarSrivastav2026FunctionF3(Formula):
     """This formula comes from Kumar, Srivastav (2026).
 
-    The survey writes the source's function as ``atan(x) - 0.3``; the formula's interval is ``[0, 1]``.
+    The source's function is ``atan(x) - 0.3``; the formula's interval is ``[0, 1]``.
 
     Printed as `arctan(x)`. Stated root `tan(0.3)`.
     """

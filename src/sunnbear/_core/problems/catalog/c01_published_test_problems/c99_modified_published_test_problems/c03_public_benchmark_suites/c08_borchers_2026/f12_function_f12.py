@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedBorchers2026FunctionF12(Formula):
     """This formula is the modified version of formula f1.3.8.12, from Borchers (2026).
 
-    The survey writes the source's function as ``log(x) + x^2/(2*exp(1)) - 2*x/sqrt(exp(1)) + 1``; the published
-    intervals are `[1, 3.4]`; `[1.0, 2.5]` (figure of §5.2.3).
+    The source's function is ``log(x) + x^2/(2*exp(1)) - 2*x/sqrt(exp(1)) + 1``; the published intervals are `[1, 3.4]`;
+    `[1.0, 2.5]` (figure of §5.2.3).
 
     Printed root: `1.64872127070`; §5.2.3 calls it extremely flat around the root, compares 7 solvers at `tol = 1e-15`
     (`fzero` from starting point 2.2), and solves it with `ridders` on [1, 3.4] in 128-bit precision, as `f12a` with

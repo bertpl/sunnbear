@@ -1,7 +1,4 @@
-"""This module holds a formula of Norton (1985).
-
-The formula comes from the row with the key ``driver`` in the survey of published test problems.
-"""
+"""This module holds a formula of Norton (1985)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Norton1985TheDriverOfTheAuthorSCode(Formula):
     """This formula comes from Norton (1985).
 
-    The survey writes the source's function as ``x^7 + 28*x^4 - 480``; the formula's interval is ``[1, 2]``.
+    The source's function is ``x^7 + 28*x^4 - 480``; the formula's interval is ``[1, 2]``.
 
     From the code's `DRIVER`, not the article. Its sample output gives the zero `1.922884153250999`.
     """

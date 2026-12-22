@@ -1,7 +1,4 @@
-"""This module holds a formula of Galdino (2011).
-
-The formula comes from the row with the key ``f2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Galdino (2011)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Galdino2011FunctionF2(Formula):
     """This formula comes from Galdino (2011).
 
-    The survey writes the source's function as ``(x - 4)^5*log(x)``; the formula's interval is ``[3.5, 4.5]``.
+    The source's function is ``(x - 4)^5*log(x)``; the formula's interval is ``[3.5, 4.5]``.
 
     The article prints `ln`. The appendix states a zero of multiplicity 5 at `x = 4`.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Stage (2013).
-
-The formula comes from the row with the key ``3.13`` in the survey of published test problems.
-"""
+"""This module holds a formula of Stage (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Stage2013Section313(Formula):
     """This formula comes from Stage (2013).
 
-    The survey writes the source's function as ``0`` if ``x = 0``; ``(1 - 2/3)^-1`` otherwise; the formula's intervals
-    are ``[-10, 10]`` (Figure 11); ``[0, 7]`` (text).
+    The source's function is ``0`` if ``x = 0``; ``(1 - 2/3)^-1`` otherwise; the formula's intervals are ``[-10, 10]``
+    (Figure 11); ``[0, 7]`` (text).
 
     Both branches are misprints, which the formula implements as the source meant them: ``0`` where ``x - 2/3`` is
     ``0``, and ``1/(x - 2/3)`` otherwise.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``§2.2 Ex. 2; Fig. 2.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BurdenFairesBurden2016Example2(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x = (x^2 - 1)/3``; the formula's intervals are `[-1, 1]`; `[3, 4]`.
+    The source's equation is ``x = (x^2 - 1)/3``; the formula's intervals are `[-1, 1]`; `[3, 4]`.
 
     Unique fixed point `(3 - sqrt(13))/2` on `[-1, 1]`, where `g` meets the hypotheses of Theorem 2.3. Unique fixed
     point `(3 + sqrt(13))/2` on `[3, 4]` too, though `g(4) = 5` and `g'(4) = 8/3 > 1` break those hypotheses.

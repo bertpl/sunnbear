@@ -1,7 +1,4 @@
-"""This module holds a formula of GSL (2024).
-
-The formula comes from the row with the key ``func2`` in the survey of published test problems.
-"""
+"""This module holds a formula of GSL (2024)."""
 
 import math
 
@@ -13,7 +10,7 @@ from sunnbear._core.utils.math_functions import sign
 class Gsl2024FunctionFunc2(Formula):
     """This formula comes from GSL (2024).
 
-    The survey writes the source's function as ``sqrt(abs(x))*sign(x)``; the formula's interval is ``[-1/3, 1]``.
+    The source's function is ``sqrt(abs(x))*sign(x)``; the formula's interval is ``[-1/3, 1]``.
 
     Starting point 0.001, where the case's description says `{1.001}`; the derivative given is `1/sqrt(abs(x))`, twice
     the exact derivative

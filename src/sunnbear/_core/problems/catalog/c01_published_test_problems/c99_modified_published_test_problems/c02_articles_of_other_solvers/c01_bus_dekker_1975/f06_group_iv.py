@@ -13,8 +13,7 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedBusDekker1975GroupIv(Formula):
     """This formula is the modified version of formula f1.2.1.6, from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``0`` if ``x = 0``; ``x*exp(-x^-2)`` otherwise; the published interval is
-    ``[-1, 4]``.
+    The source's function is ``0`` if ``x = 0``; ``x*exp(-x^-2)`` otherwise; the published interval is ``[-1, 4]``.
 
     Group IV: all derivatives vanish at the zero, which the article calls a multiplicity of infinity.
 

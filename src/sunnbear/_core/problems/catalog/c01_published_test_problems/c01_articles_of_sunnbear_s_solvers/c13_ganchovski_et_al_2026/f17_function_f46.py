@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f46`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiEtAl2026FunctionF46(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``(exp(-5*x) - x - 0.5)/x^5``; the formula's interval is ``[0.09, 0.7]``.
+    The source's function is ``(exp(-5*x) - x - 0.5)/x^5``; the formula's interval is ``[0.09, 0.7]``.
     """
 
     number = (1, 1, 13, 17)

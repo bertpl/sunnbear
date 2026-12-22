@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBradie2006Example210(Formula):
     """This formula is the modified version of formula f1.4.5.28, from Bradie (2006).
 
-    The survey writes the source's function as ``x*(1 - cos(x))``; the published interval is `[-2, 1]` (Ex. 2.10).
+    The source's function is ``x*(1 - cos(x))``; the published interval is `[-2, 1]` (Ex. 2.10).
 
     Root 0 of multiplicity 3. Newton from `p0 = 1` converges linearly, at rate 2/3, and bisection on `[-2, 1]` beats it
     (Ex. 2.10); secant from `p0 = -1, p1 = 2` (2.5-11); Aitken on the Newton sequence (2.6-4); both techniques for

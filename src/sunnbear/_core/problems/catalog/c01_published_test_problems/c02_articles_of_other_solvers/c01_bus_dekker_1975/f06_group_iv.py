@@ -1,7 +1,4 @@
-"""This module holds a formula of Bus, Dekker (1975).
-
-The formula comes from the row with the key ``IV`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bus, Dekker (1975)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BusDekker1975GroupIv(Formula):
     """This formula comes from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``0`` if ``x = 0``; ``x*exp(-x^-2)`` otherwise; the formula's interval is
-    ``[-1, 4]``.
+    The source's function is ``0`` if ``x = 0``; ``x*exp(-x^-2)`` otherwise; the formula's interval is ``[-1, 4]``.
 
     Group IV: all derivatives vanish at the zero, which the article calls a multiplicity of infinity.
     """

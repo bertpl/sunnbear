@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§4.7; Ex. 4.1, 4.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Moler2004Section47(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``x^3 - 2*x - 5``; the formula's intervals are `[0, 3]` (Ex. 4.1); `[2,
-    3]` (Ex. 4.2).
+    The source's function is ``x^3 - 2*x - 5``; the formula's intervals are `[0, 3]` (Ex. 4.1); `[2, 3]` (Ex. 4.2).
 
     §4.7 writes it as the anonymous function `G = @(z) z^3-2*z-5`, an example of syntax. Ex. 4.2: Wallis used it when he
     first presented Newton's method to the French Academy; it has 1 real root, between 2 and 3, and a pair of complex

@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Exercise398(Formula):
     """This formula is the modified version of formula f1.4.6.20, from Epperson (2013).
 
-    The survey writes the source's function as ``2*sin(pi*x) + x``; the published interval is ``[1, 2]``.
+    The source's function is ``2*sin(pi*x) + x``; the published interval is ``[1, 2]``.
 
     By fixed-point iteration.
 

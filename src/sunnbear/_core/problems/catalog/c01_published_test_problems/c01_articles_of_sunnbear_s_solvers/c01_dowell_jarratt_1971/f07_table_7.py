@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1971).
-
-The formula comes from the row with the key ``Table 7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1971)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class DowellJarratt1971Table7(Formula):
     """This formula comes from Dowell, Jarratt (1971).
 
-    The survey writes the source's function as ``(n*x - 1)/((n - 1)*x)``, with the parameters ``n = 2, 5, 15, 20``; the
-    formula's interval is ``[0.01, 1]``.
+    The source's function is ``(n*x - 1)/((n - 1)*x)``, with the parameters ``n = 2, 5, 15, 20``; the formula's interval
+    is ``[0.01, 1]``.
 
     The caption says the y-axis is an asymptote. Starting values `x0 = 0.01`, `x1 = 1.0`.
     """

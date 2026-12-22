@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f76`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiEtAl2026FunctionF76(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``if(x > (1 - 10^6)/10^6; (1 + 10^6)/10^6; -1)``; the formula's interval
-    is ``[-1, 1]``.
+    The source's function is ``if(x > (1 - 10^6)/10^6; (1 + 10^6)/10^6; -1)``; the formula's interval is ``[-1, 1]``.
 
     `Test Functions.pdf` prints `if(x > (1 - 10^6)/10^6; (1 + 10^6)/10^6; 0) - 1`, which right of the step is `10^-6`,
     not `1 + 10^-6`.

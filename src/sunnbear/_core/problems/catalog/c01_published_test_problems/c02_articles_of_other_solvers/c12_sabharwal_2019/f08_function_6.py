@@ -1,7 +1,4 @@
-"""This module holds a formula of Sabharwal (2019).
-
-The formula comes from the row with the key ``T2.6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Sabharwal (2019)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Sabharwal2019Function6(Formula):
     """This formula comes from Sabharwal (2019).
 
-    The survey writes the source's function as ``x^2 + 5*x + 2``; the formula's interval is ``[-6, 0]``.
+    The source's function is ``x^2 + 5*x + 2``; the formula's interval is ``[-6, 0]``.
 
     No sign change on `[-6, 0]`, which holds both roots, `(-5 - sqrt(17))/2` and `(-5 + sqrt(17))/2`.
     """

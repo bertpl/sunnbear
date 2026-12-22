@@ -1,7 +1,4 @@
-"""This module holds a formula of Ganchovski et al. (2026).
-
-The formula comes from the row with the key ``f92`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ganchovski et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class GanchovskiEtAl2026FunctionF92(Formula):
     """This formula comes from Ganchovski et al. (2026).
 
-    The survey writes the source's function as ``x^3 - 0.001``; the formula's interval is ``[-10, 10]``.
+    The source's function is ``x^3 - 0.001``; the formula's interval is ``[-10, 10]``.
 
     `Test Functions.pdf` names it Nearly asymmetric function; the C# code names it Near symmetric function, and §4.2 of
     the article calls it a nearly symmetrical function. §4.2 also solves it on `[-10, 10]` and plots it in Figure 2, and

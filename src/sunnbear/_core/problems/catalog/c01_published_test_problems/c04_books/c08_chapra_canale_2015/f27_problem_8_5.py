@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 8.5`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem85(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``K = (cc0 + x)/((ca0 - 2*x)^2*(cb0 - x))``, with the parameters `K =
-    0.015`, `ca0 = 42`, `cb0 = 30`, `cc0 = 4`; the formula's interval is ``[0, 20]``.
+    The source's equation is ``K = (cc0 + x)/((ca0 - 2*x)^2*(cb0 - x))``, with the parameters `K = 0.015`, `ca0 = 42`,
+    `cb0 = 30`, `cc0 = 4`; the formula's interval is ``[0, 20]``.
 
     Unknown `x`, the moles of C produced by the reversible reaction `2A + B = C`; `ca0`, `cb0` and `cc0` are the initial
     concentrations. Graphically, then by bisection or false position to `es = 0.5%`.

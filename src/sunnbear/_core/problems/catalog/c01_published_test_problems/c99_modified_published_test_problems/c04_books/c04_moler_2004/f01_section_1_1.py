@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedMoler2004Section11(Formula):
     """This formula is the modified version of formula f1.4.4.1, from Moler (2004).
 
-    The survey writes the source's function as ``1/x - (x - 1)``; the published interval is `[0, 4]` (Figure 1.2).
+    The source's function is ``1/x - (x - 1)``; the published interval is `[0, 4]` (Figure 1.2).
 
     The aspect ratio equation `1/x = x - 1` of the golden rectangle, whose positive root is the golden ratio `(1 +
     sqrt(5))/2`. Besides the quadratic formula, §1.1 solves it 3 ways in MATLAB: as the polynomial `x^2 - x - 1` with

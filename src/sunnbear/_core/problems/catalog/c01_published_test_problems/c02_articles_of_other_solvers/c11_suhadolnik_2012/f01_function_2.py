@@ -1,7 +1,4 @@
-"""This module holds a formula of Suhadolnik (2012).
-
-The formula comes from the row with the key ``2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Suhadolnik (2012)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Suhadolnik2012Function2(Formula):
     """This formula comes from Suhadolnik (2012).
 
-    The survey writes the source's function as ``(10 - x)*exp(-10*x) - x^10 + 1``; the formula's interval is ``[.5,
-    8]``.
+    The source's function is ``(10 - x)*exp(-10*x) - x^10 + 1``; the formula's interval is ``[.5, 8]``.
     """
 
     number = (1, 2, 11, 1)

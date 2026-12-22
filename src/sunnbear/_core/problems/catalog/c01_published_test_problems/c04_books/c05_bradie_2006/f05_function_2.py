@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``Fig. 2.2#2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +8,7 @@ from sunnbear._core.utils.math_functions import real_root
 class Bradie2006Function2(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``(x - 1)^(1/7)``; the formula's interval is `[0, 2]` (Fig. 2.2).
+    The source's function is ``(x - 1)^(1/7)``; the formula's interval is `[0, 2]` (Fig. 2.2).
 
     Root 1; the real 7th root. Figure only, plotted on `[0, 2]`: nearly vertical at the root, so `x` within `1E-7` of it
     still gives `f` about `1E-1`.

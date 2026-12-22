@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``§2 (p. 58)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Bradie2006Section2Page58(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``3*x^2 + (1/pi^4)*log((pi - x)^2) + 1``; the formula's intervals are
-    `(pi - 1, pi)`; `(pi, pi + 1)`.
+    The source's function is ``3*x^2 + (1/pi^4)*log((pi - x)^2) + 1``; the formula's intervals are `(pi - 1, pi)`; `(pi,
+    pi + 1)`.
 
     The values ``-1 + pi``, ``pi``, ``1 + pi`` are rounded to 12 significant digits, the most that a parameter value
     holds.

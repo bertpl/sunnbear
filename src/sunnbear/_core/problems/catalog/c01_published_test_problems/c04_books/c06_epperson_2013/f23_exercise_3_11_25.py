@@ -1,7 +1,4 @@
-"""This module holds a formula of Epperson (2013).
-
-The formula comes from the row with the key ``3.11-25`` in the survey of published test problems.
-"""
+"""This module holds a formula of Epperson (2013)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Epperson2013Exercise31125(Formula):
     """This formula comes from Epperson (2013).
 
-    The survey writes the source's function as ``(x - 1)^5``; the formula's interval is ``[0.998, 1.002]``.
+    The source's function is ``(x - 1)^5``; the formula's interval is ``[0.998, 1.002]``.
 
     Evaluated at 400 points in 3 forms: `(x - 1)^5`, `x^5 - 5*x^4 + 10*x^3 - 10*x^2 + 5*x - 1` and `-1 + x*(5 + x*(-10 +
     x*(10 + x*(-5 + x))))`.

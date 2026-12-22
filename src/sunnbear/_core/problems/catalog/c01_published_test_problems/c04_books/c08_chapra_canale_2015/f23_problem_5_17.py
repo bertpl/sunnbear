@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.17, 5.19, 6.19, 8.9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem517(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``V = pi*h^2*(3*R - h)/3``, with the parameters `R = 3` m, `V = 30` m^3
-    (5.17, 6.19); the formula's interval is `[0, 3]` (5.17).
+    The source's equation is ``V = pi*h^2*(3*R - h)/3``, with the parameters `R = 3` m, `V = 30` m^3 (5.17, 6.19); the
+    formula's interval is `[0, 3]` (5.17).
 
     Unknown `h`, the depth of water in a spherical tank of radius `R`: 3 false-position iterations on `[0, R]` (5.17); 3
     Newton iterations from `h0 = R`, which the book says always converges (6.19). Prob. 8.9 asks for `h` at `R = 1` m

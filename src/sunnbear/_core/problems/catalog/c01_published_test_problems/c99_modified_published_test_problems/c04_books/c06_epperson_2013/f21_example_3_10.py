@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Example310(Formula):
     """This formula is the modified version of formula f1.4.6.21, from Epperson (2013).
 
-    The survey writes the source's function as ``x^4 - x - 1``; the published interval is `[-2, 2]` (Fig. 3.11).
+    The source's function is ``x^4 - x - 1``; the published interval is `[-2, 2]` (Fig. 3.11).
 
     Real roots 1.22074408460576 and -0.72449195900052, complex roots `-0.24812606280262 ± 1.03398206097597i`. Newton
     from `x0 = 1.25` and `x0 = -0.75`, then deflation (Ex. 3.10, Table 3.7); Durand–Kerner from complex starts (Ex.

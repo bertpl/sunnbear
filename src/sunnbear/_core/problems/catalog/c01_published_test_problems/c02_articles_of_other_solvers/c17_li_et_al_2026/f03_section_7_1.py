@@ -1,7 +1,4 @@
-"""This module holds a formula of Li et al. (2026).
-
-The formula comes from the row with the key ``7.1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Li et al. (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,9 +7,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class LiEtAl2026Section71(Formula):
     """This formula comes from Li et al. (2026).
 
-    The survey writes the source's function as ``a3*theta^m + a2*theta^2 + a1*theta + a0``, with the parameters ``{a0,
-    a1, a2, a3, m} = {1, -1, 1, -1, 3}`` and ``{1, -1, -3, 1, 3}``; the formula's interval is ``(0, a)`` with ``a = 2``;
-    starting values drawn from ``U(0, 2)``.
+    The source's function is ``a3*theta^m + a2*theta^2 + a1*theta + a0``, with the parameters ``{a0, a1, a2, a3, m} =
+    {1, -1, 1, -1, 3}`` and ``{1, -1, -3, 1, 3}``; the formula's interval is ``(0, a)`` with ``a = 2``; starting values
+    drawn from ``U(0, 2)``.
 
     The formula's x is the source's ``theta``. Eq. (7.1), with ``m >= 3`` real and ``a0 > 0``. The article states the
     roots ``0.4608111`` and ``1`` "for the two cases"; with the printed coefficients, the first case has root ``1`` and

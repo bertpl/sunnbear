@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the row with the key ``47`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ellithy2026Problem47(Formula):
     """This formula comes from Ellithy (2026).
 
-    The survey writes the source's function as ``cos(x) + 1.0 * (1 - cos(x))^2 - 0.05 * x^2``; the formula's interval is
-    ``[3.0, 6.0]``.
+    The source's function is ``cos(x) + 1.0 * (1 - cos(x))^2 - 0.05 * x^2``; the formula's interval is ``[3.0, 6.0]``.
 
     The file's note: "Beam Deflection (Non-linear transcendental)".
     """

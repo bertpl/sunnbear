@@ -1,7 +1,4 @@
-"""This module holds a formula of Steffen et al. (2025).
-
-The formula comes from the row with the key ``(8)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Steffen et al. (2025)."""
 
 import math
 
@@ -12,11 +9,11 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class SteffenEtAl2025Equation8(Formula):
     """This formula comes from Steffen et al. (2025).
 
-    The survey writes the source's function as ``(V/b)^3 - (1 - lambda + Tr/(Gamma*Pr))*(V/b)^2 + (sigma - lambda -
-    lambda*Tr/(Gamma*Pr) + Lambda*alpha(omega, Tr)/(Gamma^2*Pr))*(V/b) - (sigma + sigma*Tr/(Gamma*Pr) +
-    Lambda*alpha(omega, Tr)/(Gamma^2*Pr))``, with the parameters ``lambda = 2, sigma = -1, Lambda = 0.45724, Gamma =
-    0.07780``; ``alpha(omega, Tr) = (1 + (0.37464 + 1.54226*omega - 0.26992*omega^2)*(1 - sqrt(Tr)))^2`` (Eq. (9));
-    ``omega = 0.200, Tr = 0.85, Pr = 0.45``; the formula's interval is ``[14, 17]``.
+    The source's function is ``(V/b)^3 - (1 - lambda + Tr/(Gamma*Pr))*(V/b)^2 + (sigma - lambda - lambda*Tr/(Gamma*Pr) +
+    Lambda*alpha(omega, Tr)/(Gamma^2*Pr))*(V/b) - (sigma + sigma*Tr/(Gamma*Pr) + Lambda*alpha(omega,
+    Tr)/(Gamma^2*Pr))``, with the parameters ``lambda = 2, sigma = -1, Lambda = 0.45724, Gamma = 0.07780``;
+    ``alpha(omega, Tr) = (1 + (0.37464 + 1.54226*omega - 0.26992*omega^2)*(1 - sqrt(Tr)))^2`` (Eq. (9)); ``omega =
+    0.200, Tr = 0.85, Pr = 0.45``; the formula's interval is ``[14, 17]``.
 
     The formula's parameter ``lambda_`` is the source's ``lambda``, renamed because ``lambda`` is a Python keyword.
 

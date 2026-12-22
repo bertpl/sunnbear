@@ -10,19 +10,17 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEllithy2026Problem30(Formula):
     """This formula is the modified version of formula f1.1.16.14, from Ellithy (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
-    - 30: the survey writes the source's function as ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[0,
-      1.5]``
-    - 31: the survey writes the source's function as ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[19,
-      21]``
+    - Problem 30: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[0, 1.5]``
+    - Problem 31: the source's function is ``(x - 1)*(x - 2)*...*(x - 20)``; the published interval is ``[19, 21]``
 
     The function is Wilkinson's polynomial, which the author's file writes out as the product of all 20 factors ``(x -
     1)`` to ``(x - 20)``.
 
-    The formula holds only the test problem of row 31. The formula changes the published interval ``[19, 21]`` to
-    ``[19.02, 21]``: its lower bound moves right of the root at 19 by 1% of the published interval's width, rounded half
-    up to 1 significant digit.
+    The formula holds only the source's problem 31. The formula changes the published interval ``[19, 21]`` to ``[19.02,
+    21]``: its lower bound moves right of the root at 19 by 1% of the published interval's width, rounded half up to 1
+    significant digit.
 
     ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the new interval.
 

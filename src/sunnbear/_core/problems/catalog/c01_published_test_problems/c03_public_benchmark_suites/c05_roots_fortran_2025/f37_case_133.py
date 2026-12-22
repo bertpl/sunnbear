@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the row with the key ``133`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class RootsFortran2025Case133(Formula):
     """This formula comes from roots-fortran (2025).
 
-    The survey writes the source's function as ``y1 + ((x - x1)/(x2 - x1))*(y2 - y1)``, with the parameters ``x1 = 0.0,
-    x2 = 157.08, y1 = 1012.0, y2 = -1114.0``; the formula's interval is ``[0, 157.08]``.
+    The source's function is ``y1 + ((x - x1)/(x2 - x1))*(y2 - y1)``, with the parameters ``x1 = 0.0, x2 = 157.08, y1 =
+    1012.0, y2 = -1114.0``; the formula's interval is ``[0, 157.08]``.
 
     the comment calls it "another linear test case" and says "see Issue #25"; `x1`, `x2`, `y1` and `y2` are constants in
     the case, and its bracket is `[x1, x2]`

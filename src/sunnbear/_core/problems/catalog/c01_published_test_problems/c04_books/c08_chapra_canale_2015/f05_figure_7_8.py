@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Fig. 7.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Figure78(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x^3 - 10*x + 2``; the formula's interval is `[-4, 4]` (Fig. 7.8).
+    The source's function is ``x^3 - 10*x + 2``; the formula's interval is `[-4, 4]` (Fig. 7.8).
 
     Roots -3.257897, 0.20081 and 3.057087, by Mathcad's `polyroots`; plotted on `[-4, 4]`.
     """

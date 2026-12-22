@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEpperson2013Exercise31125(Formula):
     """This formula is the modified version of formula f1.4.6.23, from Epperson (2013).
 
-    The survey writes the source's function as ``(x - 1)^5``; the published interval is ``[0.998, 1.002]``.
+    The source's function is ``(x - 1)^5``; the published interval is ``[0.998, 1.002]``.
 
     Evaluated at 400 points in 3 forms: `(x - 1)^5`, `x^5 - 5*x^4 + 10*x^3 - 10*x^2 + 5*x - 1` and `-1 + x*(5 + x*(-10 +
     x*(10 + x*(-5 + x))))`.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§4.3, §4.4; Ex. 4.1, 4.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 import math
 
@@ -13,8 +10,8 @@ from sunnbear._core.utils.math_functions import sign
 class Moler2004Section44(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``sign(x - a)*sqrt(abs(x - a))``, with the parameters `a` free; `a = 2`
-    in Figure 4.1 and Ex. 4.1; the formula's intervals are `[0, 4]` (Figure 4.1); `[1, 4]` (Ex. 4.1).
+    The source's function is ``sign(x - a)*sqrt(abs(x - a))``, with the parameters `a` free; `a = 2` in Figure 4.1 and
+    Ex. 4.1; the formula's intervals are `[0, 4]` (Figure 4.1); `[1, 4]` (Ex. 4.1).
 
     §4.3 derives it as the function on which Newton's method cycles forever around its zero `x = a`; the convergence
     theory for Newton's method fails on it because `f'(x)` is unbounded as `x` tends to `a`. Figure 4.1 plots it with

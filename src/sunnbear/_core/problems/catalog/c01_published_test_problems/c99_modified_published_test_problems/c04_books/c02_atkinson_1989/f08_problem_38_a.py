@@ -10,8 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedAtkinson1989Problem38A(Formula):
     """This formula is the modified version of formula f1.4.2.8, from Atkinson (1989).
 
-    The survey writes the source's function as ``x^4 - 5.7*x^3 - 0.47*x^2 + 29.865*x - 26.1602``; the published interval
-    is ``[-3, 5]``.
+    The source's function is ``x^4 - 5.7*x^3 - 0.47*x^2 + 29.865*x - 26.1602``; the published interval is ``[-3, 5]``.
 
     Evaluated in single and double precision, in steps of `h = 0.1`, to measure the noise; P41 finds the roots with a
     polynomial package.

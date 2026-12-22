@@ -1,7 +1,4 @@
-"""This module holds a formula of Li et al. (2026).
-
-The formula comes from the row with the key ``Ex. 3 (7.2)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Li et al. (2026)."""
 
 import math
 
@@ -12,9 +9,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class LiEtAl2026Example3(Formula):
     """This formula comes from Li et al. (2026).
 
-    The survey writes the source's function as ``p - Phi(x; mu, sigma^2)``, where ``Phi`` is the normal cumulative
-    distribution function, with the parameters of Figure 2, ``p = 0.05``, ``mu = 1`` and ``sigma = 1``; the formula's
-    interval is ``[-2.5, -0.5]`` (Figure 2).
+    The source's function is ``p - Phi(x; mu, sigma^2)``, where ``Phi`` is the normal cumulative distribution function,
+    with the parameters of Figure 2, ``p = 0.05``, ``mu = 1`` and ``sigma = 1``; the formula's interval is ``[-2.5,
+    -0.5]`` (Figure 2).
 
     Table 3's parameter values (``p = 0.01, 0.9``, ``mu = -2, 2``, ``sigma = 1``) are left out, because the source gives
     them no interval: it draws starting values from ``U(-4, 4)``. Fig. 2 states the root ``-0.6448536``.

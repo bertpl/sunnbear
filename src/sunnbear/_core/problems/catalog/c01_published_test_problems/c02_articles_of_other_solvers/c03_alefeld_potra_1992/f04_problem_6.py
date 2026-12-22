@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra (1992).
-
-The formula comes from the row with the key ``6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra (1992)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class AlefeldPotra1992Problem6(Formula):
     """This formula comes from Alefeld, Potra (1992).
 
-    The survey writes the source's function as ``(1 + (1 - n)^2)*x^2 - (1 - n*x)^2``, with the parameters ``n = 5, 10,
-    20``; the formula's interval is ``[0, 1]``.
+    The source's function is ``(1 + (1 - n)^2)*x^2 - (1 - n*x)^2``, with the parameters ``n = 5, 10, 20``; the formula's
+    interval is ``[0, 1]``.
 
     The article writes the first factor in square brackets.
     """

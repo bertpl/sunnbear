@@ -1,7 +1,4 @@
-"""This module holds a formula of Tomov, Ganchovski (2026).
-
-The formula comes from the row with the key ``7.6-b`` in the survey of published test problems.
-"""
+"""This module holds a formula of Tomov, Ganchovski (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class TomovGanchovski2026FunctionB(Formula):
     """This formula comes from Tomov, Ganchovski (2026).
 
-    The survey writes the source's function as ``x - 1/4``; the formula's interval is endpoint pairs `(1/4, 1)` and `(1,
-    1/4)`.
+    The source's function is ``x - 1/4``; the source gives the formula's interval as 2 endpoint pairs, `(1/4, 1)` and
+    `(1, 1/4)`.
 
     The solver must return the endpoint root. The second pair gives the endpoints in reversed order.
     """

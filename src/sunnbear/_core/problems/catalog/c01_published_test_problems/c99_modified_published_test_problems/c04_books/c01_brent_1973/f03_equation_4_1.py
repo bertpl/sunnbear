@@ -13,9 +13,9 @@ from sunnbear._core.utils.math_functions import tiny_linear_term
 class ModifiedBrent1973Equation41(Formula):
     """This formula is the modified version of formula f1.4.1.3, from Brent (1973).
 
-    The survey writes the source's function as ``0`` if ``abs(x) < 3.8*10^-4``; ``fl(x*exp(-x^-2))`` otherwise. The
-    source names it ``f_1``. The published interval is ``[-1.0, +4.0]``, on which the book's procedure ``zero2`` solves
-    with the absolute tolerance ``t = 1E-20``.
+    The source's function is ``0`` if ``abs(x) < 3.8*10^-4``; ``fl(x*exp(-x^-2))`` otherwise. The source names it
+    ``f_1``. The published interval is ``[-1.0, +4.0]``, on which the book's procedure ``zero2`` solves with the
+    absolute tolerance ``t = 1E-20``.
 
     ``fl(.)`` is the computed floating-point value. Table 4.1's footnote: ``zero2`` returned ``2.17E-4``, where
     ``f_1 = 0``.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Roots.jl (2026).
-
-The formula comes from the rows with the keys ``func9`` and ``f7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Roots.jl (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class RootsJl2026FunctionFunc9(Formula):
     """This formula comes from Roots.jl (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - func9: ``tanh(x) - tan(x)``; the formula's interval is `[5, 12]` (`find_zeros`)
     - f7: ``tanh(x) - tan(x)``; the formula's interval is ``[4.0, 8.0]``

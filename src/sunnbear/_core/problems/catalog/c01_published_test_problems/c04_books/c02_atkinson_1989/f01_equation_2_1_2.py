@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``(2.1.2)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Equation212(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``x^6 - x - 1``; the formula's interval is ``[1, 2]``.
+    The source's function is ``x^6 - x - 1``; the formula's interval is ``[1, 2]``.
 
     Largest real root `alpha = 1.13472413840152`. Bisection with `epsilon = 0.00005` (Table 2.1); Newton from `x0 = 2`
     (Table 2.2; the text also names `x0 = 1`); secant from `x0 = 2, x1 = 1` (Table 2.3). Section 2.9 (p. 95) applies

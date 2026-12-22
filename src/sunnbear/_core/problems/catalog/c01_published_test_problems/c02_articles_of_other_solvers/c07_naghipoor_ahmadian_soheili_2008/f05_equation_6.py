@@ -1,7 +1,4 @@
-"""This module holds a formula of Naghipoor, Ahmadian, Soheili (2008).
-
-The formula comes from the row with the key ``T1.6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Naghipoor, Ahmadian, Soheili (2008)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class NaghipoorAhmadianSoheili2008Equation6(Formula):
     """This formula comes from Naghipoor, Ahmadian, Soheili (2008).
 
-    The survey writes the source's function as ``1/x - 1``; the formula's interval is ``[0.5, 1.5]``.
+    The source's function is ``1/x - 1``; the formula's interval is ``[0.5, 1.5]``.
 
     Table 1 prints the final iterate `x_n` as `1.0000000000`.
     """

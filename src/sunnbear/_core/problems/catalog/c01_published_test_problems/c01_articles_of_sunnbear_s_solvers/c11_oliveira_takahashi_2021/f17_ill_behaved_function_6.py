@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``2.6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021IllBehavedFunction6(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``1/(21*x - 1)``, with ``(x != 1/21)`` printed beside it; the formula's
-    interval is ``[-1, 1]``.
+    The source's function is ``1/(21*x - 1)``, with ``(x != 1/21)`` printed beside it; the formula's interval is ``[-1,
+    1]``.
 
     The formula returns 0 where the denominator ``21*x - 1`` is 0 in float64, which holds at 2 values of x: the float64
     value of ``1/21`` and the next float64 above it. The authors' code returns 0 only at the first, and divides by 0 at

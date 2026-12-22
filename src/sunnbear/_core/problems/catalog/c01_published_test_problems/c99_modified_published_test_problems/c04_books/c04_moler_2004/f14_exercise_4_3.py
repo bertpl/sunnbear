@@ -10,8 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedMoler2004Exercise43(Formula):
     """This formula is the modified version of formula f1.4.4.14, from Moler (2004).
 
-    The survey writes the source's function as ``816*x^3 - 3835*x^2 + 6000*x - 3125``; the published interval is ``[1,
-    2]``.
+    The source's function is ``816*x^3 - 3835*x^2 + 6000*x - 3125``; the published interval is ``[1, 2]``.
 
     The book calls `p(x)` a cubic with 3 closely spaced real roots. Ex. 4.3 asks for its exact roots; plots it for `1.43
     <= x <= 1.71`; runs Newton from `x0 = 1.5`, the secant method from `x0 = 1, x1 = 2`, and bisection on `[1, 2]`; and

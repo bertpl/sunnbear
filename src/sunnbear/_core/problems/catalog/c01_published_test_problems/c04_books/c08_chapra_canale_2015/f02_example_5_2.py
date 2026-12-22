@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Ex. 5.2; Fig. 5.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Example52(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``sin(10*x) + cos(3*x)``; the formula's intervals are `[0, 5]`; `[3, 5]`
-    (Fig. 5.4(b)); `[4.2, 4.3]` (Fig. 5.4(c)).
+    The source's function is ``sin(10*x) + cos(3*x)``; the formula's intervals are `[0, 5]`; `[3, 5]` (Fig. 5.4(b));
+    `[4.2, 4.3]` (Fig. 5.4(c)).
 
     Several roots on the interval. Plots on narrower ranges (Fig. 5.4) show that the apparent double root near 4.2 is 2
     distinct roots, at about 4.23 and 4.26.

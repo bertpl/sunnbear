@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-17`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2117(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``cos(4*zeta*sqrt(1 - zeta^2)) = -1 + 8*zeta^2 - 8*zeta^4``; the
-    formula's interval is ``(0, 1/2)``.
+    The source's equation is ``cos(4*zeta*sqrt(1 - zeta^2)) = -1 + 8*zeta^2 - 8*zeta^4``; the formula's interval is
+    ``(0, 1/2)``.
 
     Unknown `zeta`, the nondimensional damping coefficient, to `5E-7`; the exercise then computes the maximum force from
     it.

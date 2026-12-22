@@ -1,7 +1,4 @@
-"""This module holds a formula of Bus, Dekker (1975).
-
-The formula comes from the row with the key ``III`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bus, Dekker (1975)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BusDekker1975GroupIii(Formula):
     """This formula comes from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``x^n``, with the parameters ``n = 3, 5, 7, 9, 19, 25``; the formula's
-    interval is ``[-1, 10]``.
+    The source's function is ``x^n``, with the parameters ``n = 3, 5, 7, 9, 19, 25``; the formula's interval is ``[-1,
+    10]``.
 
     Group III: a zero of multiplicity `n` at 0.
     """

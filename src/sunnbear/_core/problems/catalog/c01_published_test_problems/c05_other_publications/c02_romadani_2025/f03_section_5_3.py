@@ -1,7 +1,4 @@
-"""This module holds a formula of Romadani (2025).
-
-The formula comes from the row with the key ``5.3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Romadani (2025)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Romadani2025Section53(Formula):
     """This formula comes from Romadani (2025).
 
-    The survey writes the source's function as ``exp(-x) - exp(-2*x) - exp(-3*x)``; the formula's intervals are `[0, 1]`
-    (the bracketing methods), `[-2, 2]` (the search for the exact root) and `[-2, 60]` (the global analysis).
+    The source's function is ``exp(-x) - exp(-2*x) - exp(-3*x)``; the formula's intervals are `[0, 1]` (the bracketing
+    methods), `[-2, 2]` (the search for the exact root) and `[-2, 60]` (the global analysis).
 
     Stated root `0.481211825060`. The article also states a second root near `x = 56.27` on `[-2, 60]`; the function
     equals `exp(-x)*(1 - exp(-x) - exp(-2*x))`, which has no root other than the first.

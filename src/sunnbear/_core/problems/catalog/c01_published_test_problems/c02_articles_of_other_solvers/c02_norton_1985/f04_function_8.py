@@ -1,7 +1,4 @@
-"""This module holds a formula of Norton (1985).
-
-The formula comes from the row with the key ``8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Norton (1985)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Norton1985Function8(Formula):
     """This formula comes from Norton (1985).
 
-    The survey writes the source's function as ``x^n + a*x + b``, with the parameters `a = 1, b = 0`; `n = 3, 5, 9, 19`;
-    the formula's interval is ``[-0.7, 1]``.
+    The source's function is ``x^n + a*x + b``, with the parameters `a = 1, b = 0`; `n = 3, 5, 9, 19`; the formula's
+    interval is ``[-0.7, 1]``.
 
     Group II: a simple zero, and an inflection point of order `n - 1` or `n` at or near it. The root is exactly 0; the
     article notes that Bus–Dekker's Algorithm R needs 362 evaluations for `x^3 + x` at `eps = 2^-62`, `eta = 2^-129`.

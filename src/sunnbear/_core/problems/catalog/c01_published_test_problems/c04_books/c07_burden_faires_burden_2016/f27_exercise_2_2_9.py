@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.2-9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise229(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x = pi + 0.5*sin(x/2)``; the formula's interval is ``[0, 2*pi]``.
+    The source's equation is ``x = pi + 0.5*sin(x/2)``; the formula's interval is ``[0, 2*pi]``.
 
     Unique fixed point on the interval by Theorem 2.3. Fixed-point iteration to `1E-2`, and Corollary 2.5's bound on the
     number of iterations compared with the number needed.

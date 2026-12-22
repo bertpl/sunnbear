@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedAtkinson1989Equation136(Formula):
     """This formula is the modified version of formula f1.4.2.2, from Atkinson (1989).
 
-    The survey writes the source's function as ``x^3 - 3*x^2 + 3*x - 1``; the published intervals are `[0, 2]` (Figure
-    1.1); `[0.998, 1.002]` (Figure 1.2).
+    The source's function is ``x^3 - 3*x^2 + 3*x - 1``; the published intervals are `[0, 2]` (Figure 1.1); `[0.998,
+    1.002]` (Figure 1.2).
 
     Equals `(x - 1)^3`. Chapter 1 evaluates it in single precision: Figure 1.1 graphs it on `[0, 2]`, where it looks
     smooth; at 640 points of `[0.998, 1.002]` the values form a band around 0 (Figure 1.2).

@@ -1,7 +1,4 @@
-"""This module holds a formula of Moler (2004).
-
-The formula comes from the row with the key ``§4.7#3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Moler (2004)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -11,8 +8,7 @@ from sunnbear._core.utils.math_functions import bessel_j0
 class Moler2004Section47Function3(Formula):
     """This formula comes from Moler (2004).
 
-    The survey writes the source's function as ``J0(x) - y``, with the parameters ``y = 0.5``; the formula's interval is
-    ``[0, 2]``.
+    The source's function is ``J0(x) - y``, with the parameters ``y = 0.5``; the formula's interval is ``[0, 2]``.
 
     §4.7 states the equation `J0(xi) = 0.5` and passes `F = @(x,y) besselj(0,x)-y`, or `B = @(x,n,y) besselj(n,x)-y`
     with `n = 0`, to `fzerotx` with `y = 0.5`. Result `xi = 1.5211`; Figure 4.2, which plots `J0(x)` on `[0, 10*pi]`,

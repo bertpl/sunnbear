@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the row with the key ``46`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ellithy2026Problem46(Formula):
     """This formula comes from Ellithy (2026).
 
-    The survey writes the source's function as ``x * exp(x/2) - 1.5``; the formula's interval is ``[0.0, 1.0]``.
+    The source's function is ``x * exp(x/2) - 1.5``; the formula's interval is ``[0.0, 1.0]``.
 
     The file's note: "Proxy for Financial Option Volatility (Transcendental growth)".
     """

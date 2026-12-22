@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra (1992).
-
-The formula comes from the rows with the keys ``1`` and ``4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra (1992)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY

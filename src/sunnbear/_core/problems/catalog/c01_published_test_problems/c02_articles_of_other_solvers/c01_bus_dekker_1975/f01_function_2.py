@@ -1,7 +1,4 @@
-"""This module holds a formula of Bus, Dekker (1975).
-
-The formula comes from the row with the key ``I.2`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bus, Dekker (1975)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BusDekker1975Function2(Formula):
     """This formula comes from Bus, Dekker (1975).
 
-    The survey writes the source's function as ``2*x*exp(-n) + 1 - 2*exp(-n*x)``, with the parameters ``n = 1, 2, 3,
-    4``; the formula's interval is ``[0, 1]``.
+    The source's function is ``2*x*exp(-n) + 1 - 2*exp(-n*x)``, with the parameters ``n = 1, 2, 3, 4``; the formula's
+    interval is ``[0, 1]``.
     """
 
     number = (1, 2, 1, 1)

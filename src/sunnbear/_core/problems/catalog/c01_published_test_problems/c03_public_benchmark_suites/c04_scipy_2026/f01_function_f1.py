@@ -1,7 +1,4 @@
-"""This module holds a formula of SciPy (2026).
-
-The formula comes from the row with the key ``f1`` in the survey of published test problems.
-"""
+"""This module holds a formula of SciPy (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Scipy2026FunctionF1(Formula):
     """This formula comes from SciPy (2026).
 
-    The survey writes the source's function as ``x*(x - 1.)``; the formula's interval is ``[0.5, sqrt(3)]``.
+    The source's function is ``x*(x - 1.)``; the formula's interval is ``[0.5, sqrt(3)]``.
 
     ID original.01.00; derivatives given
     """

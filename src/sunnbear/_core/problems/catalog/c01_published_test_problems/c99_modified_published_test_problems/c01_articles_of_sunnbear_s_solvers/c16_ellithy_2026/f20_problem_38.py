@@ -10,8 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedEllithy2026Problem38(Formula):
     """This formula is the modified version of formula f1.1.16.20, from Ellithy (2026).
 
-    The survey writes the source's function as ``x^4 + 2*x^3 - 13*x^2 - 14*x + 24``; the published interval is ``[-3,
-    1]``.
+    The source's function is ``x^4 + 2*x^3 - 13*x^2 - 14*x + 24``; the published interval is ``[-3, 1]``.
 
     The formula changes the published interval ``[-3, 1]`` to ``[-3, 0.96]``: its upper bound moves left of the root at
     1 by 1% of the published interval's width, rounded half up to 1 significant digit.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Ismuniyarto, Pinheiro, Sokhna (2025).
-
-The formula comes from the row with the key ``§3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ismuniyarto, Pinheiro, Sokhna (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,18 +7,27 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class IsmuniyartoPinheiroSokhna2025Section3(Formula):
     """This formula comes from Ismuniyarto, Pinheiro, Sokhna (2025).
 
-    The survey writes the source's function as ``-2000*1.2^n/(1.2^n - 1) + 50*n/(1.2^n - 1) + 3750 - (-600*(1 +
-    0.20)^n/(1.2^n - 1) + 200*n/(1.2^n - 1))``; the formula's interval is ``[2, 10]``.
+    The function, derived from the source's 2 equations, is ``-2000*1.2^n/(1.2^n - 1) + 50*n/(1.2^n - 1) + 3750 -
+    (-600*(1 + 0.20)^n/(1.2^n - 1) + 200*n/(1.2^n - 1))``; the formula's interval is ``[2, 10]``.
 
-    The variable is the year `n`. The article does not print `f(n)`; the row's `f` is the AMD equation minus the Intel
-    Pentium equation. The article prints the 2 equations as `A_t = -600*(1 + 0.20)^n/(1.2)^(n - 1) + 200*n/1.2^(n - 1)`
-    (Intel Pentium) and `A_t = -2000*(1..2)^n/(1.2)^(n - 1) + [50*n/(1.2)^(n - 1)] + 3750` (AMD). Each printed
-    denominator, `(1.2)^(n - 1)` or `1.2^(n - 1)`, is a misprint for `1.2^n - 1`, and the printed `(1..2)` is a misprint
-    for `1.2`: with both readings, the row's `f` reproduces every value of `f(n)` in Table 2 and the printed `f(a)*f(b)
-    = -2711558.49`, while with the denominators as printed, the difference of the 2 equations has the same sign at 2 and
-    at 10. Bisection gives the root 3.22949. The article gives no starting points for the secant method; Table 2's
-    secant iterates follow from the first starting point 10 and the second starting point 2, but its first relative
-    error, 0.76560, is measured from 10.
+    The variable is the year `n`. The article does not print `f(n)`, which is the AMD equation minus the Intel Pentium
+    equation. The article prints the 2 equations as:
+
+    - Intel Pentium: `A_t = -600*(1 + 0.20)^n/(1.2)^(n - 1) + 200*n/1.2^(n - 1)`
+    - AMD: `A_t = -2000*(1..2)^n/(1.2)^(n - 1) + [50*n/(1.2)^(n - 1)] + 3750`
+
+    The article has 2 misprints:
+
+    - each printed denominator, `(1.2)^(n - 1)` or `1.2^(n - 1)`, stands for `1.2^n - 1`;
+    - the printed `(1..2)` stands for `1.2`.
+
+    With both misprints corrected, the difference of the 2 equations reproduces every value of `f(n)` in Table 2 and the
+    printed `f(a)*f(b) = -2711558.49`. With the denominators as printed, the difference has the same sign at 2 and at
+    10.
+
+    Bisection gives the root 3.22949. The article gives no starting points for the secant method; Table 2's secant
+    iterates follow from the first starting point 10 and the second starting point 2, but its first relative error,
+    0.76560, is measured from 10.
     """
 
     number = (1, 5, 3, 1)

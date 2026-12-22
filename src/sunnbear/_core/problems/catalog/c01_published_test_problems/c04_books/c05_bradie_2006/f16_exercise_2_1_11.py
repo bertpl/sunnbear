@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-11; 2.2-6; 2.4-5; 2.5-7`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise2111(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x^3 - 13``; the formula's interval is `(2, 3)` (2.2-6, 2.4-5, 2.5-7).
+    The source's function is ``x^3 - 13``; the formula's interval is `(2, 3)` (2.2-6, 2.4-5, 2.5-7).
 
     Root `13^(1/3)`. 2.1-11 asks for 3 decimal places by bisection, with no interval.
     """

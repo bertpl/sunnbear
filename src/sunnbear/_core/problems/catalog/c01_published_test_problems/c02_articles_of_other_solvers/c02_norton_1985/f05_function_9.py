@@ -1,7 +1,4 @@
-"""This module holds a formula of Norton (1985).
-
-The formula comes from the row with the key ``9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Norton (1985)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class Norton1985Function9(Formula):
     """This formula comes from Norton (1985).
 
-    The survey writes the source's function as ``x^n + a*x + b``, with the parameters `a = 0, b = 10^-4`; `n = 3, 5, 9,
-    19`; the formula's interval is ``[-0.7, 1]``.
+    The source's function is ``x^n + a*x + b``, with the parameters `a = 0, b = 10^-4`; `n = 3, 5, 9, 19`; the formula's
+    interval is ``[-0.7, 1]``.
 
     Group II.
     """

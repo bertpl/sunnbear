@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1972).
-
-The formula comes from the row with the key ``Table 1`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1972)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class DowellJarratt1972Table1(Formula):
     """This formula comes from Dowell, Jarratt (1972).
 
-    The survey writes the source's function as ``x^3 + 1``; the formula's interval is ``[-2, 0]``.
+    The source's function is ``x^3 + 1``; the formula's interval is ``[-2, 0]``.
 
     Root `-1`. Starting values `x0 = 0`, `x1 = -2`. The formula keeps the article's form. sunnbear's
     `tests/solvers/bracketing/pegasus/test_paper.py` solves the mirrored `1 - x^3` on `[0, 2]`, because sunnbear's

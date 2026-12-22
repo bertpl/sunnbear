@@ -1,7 +1,4 @@
-"""This module holds a formula of Ellithy (2026).
-
-The formula comes from the row with the key ``48`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ellithy (2026)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ellithy2026Problem48(Formula):
     """This formula comes from Ellithy (2026).
 
-    The survey writes the source's function as ``0.05 - x^3 / ((1 - x) * (0.8 - 2*x)^2)``; the formula's interval is
-    ``[0.01, 0.3]``.
+    The source's function is ``0.05 - x^3 / ((1 - x) * (0.8 - 2*x)^2)``; the formula's interval is ``[0.01, 0.3]``.
 
     The file's note: "Chemical Equilibrium: Solving extent of reaction (Singularity at x=0.4)".
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise214(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``1 - log(x)``; the formula's interval is ``(2, 3)``.
+    The source's function is ``1 - log(x)``; the formula's interval is ``(2, 3)``.
 
     Root `e`; 5 iterations of bisection.
     """

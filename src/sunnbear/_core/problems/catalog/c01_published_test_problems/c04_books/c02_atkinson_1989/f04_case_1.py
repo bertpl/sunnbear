@@ -1,7 +1,4 @@
-"""This module holds a formula of Atkinson (1989).
-
-The formula comes from the row with the key ``§2.8 case (1); P34(i)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Atkinson (1989)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Atkinson1989Case1(Formula):
     """This formula comes from Atkinson (1989).
 
-    The survey writes the source's function as ``(x - 1)*(1 + (x - 1)^2)``; the formula's interval is ``[0, 3]``.
+    The source's function is ``(x - 1)*(1 + (x - 1)^2)``; the formula's interval is ``[0, 3]``.
 
     Root 1. Brent's algorithm with `t = 1E-5` in IEEE single precision (Table 2.13). P34 solves cases (1)–(4) by
     bisection on `[0, 3]` with `epsilon = 1E-5`, to compare with Section 2.8.

@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.1-4; 2.6-2(g)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class BurdenFairesBurden2016Exercise214(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^4 - 2*x^3 - 4*x^2 + 4*x + 4``; the formula's intervals are `[-2,
-    -1]`; `[0, 2]`; `[2, 3]`; `[-1, 0]`.
+    The source's function is ``x^4 - 2*x^3 - 4*x^2 + 4*x + 4``; the formula's intervals are `[-2, -1]`; `[0, 2]`; `[2,
+    3]`; `[-1, 0]`.
 
     As 2.1-3.
     """

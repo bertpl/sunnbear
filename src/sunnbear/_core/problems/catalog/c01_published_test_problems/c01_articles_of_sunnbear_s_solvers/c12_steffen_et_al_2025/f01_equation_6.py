@@ -1,7 +1,4 @@
-"""This module holds a formula of Steffen et al. (2025).
-
-The formula comes from the row with the key ``(6)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Steffen et al. (2025)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class SteffenEtAl2025Equation6(Formula):
     """This formula comes from Steffen et al. (2025).
 
-    The survey writes the source's function as ``exp(-x^2/4) - 2*cos(x) + x/2 - 5/2``; the formula's interval is ``[1.0,
-    3.0]``.
+    The source's function is ``exp(-x^2/4) - 2*cos(x) + x/2 - 5/2``; the formula's interval is ``[1.0, 3.0]``.
 
     3 printed roots: `xi_1 ≈ 2.1584`, `xi_2 ≈ 4.6196`, `xi_3 ≈ 7.2550`; the interval holds `xi_1`.
     """

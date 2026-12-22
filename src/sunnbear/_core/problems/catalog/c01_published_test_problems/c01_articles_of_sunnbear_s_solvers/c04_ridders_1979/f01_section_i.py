@@ -1,7 +1,4 @@
-"""This module holds a formula of Ridders (1979).
-
-The formula comes from the row with the key ``I`` in the survey of published test problems.
-"""
+"""This module holds a formula of Ridders (1979)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Ridders1979SectionI(Formula):
     """This formula comes from Ridders (1979).
 
-    The survey writes the source's function as ``x^3 - x - 5``; the formula's interval is ``[-1, 3]``.
+    The source's function is ``x^3 - x - 5``; the formula's interval is ``[-1, 3]``.
 
     Printed root: `1.904160859...`.
     """

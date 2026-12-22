@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``§8.2, (8.14)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -10,9 +7,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Equation814(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``K1/(10^6*H)*KH*pCO2 + 2*K2*K1/(10^6*H^2)*KH*pCO2 + Kw/H - H``, with the
-    parameters `KH = 10^-1.46`, `K1 = 10^-6.3`, `K2 = 10^-10.3`, `Kw = 10^-14`; `pCO2 = 315, 375` ppm (1958, 2003); the
-    survey's interval, in the source's variable, is `[1E-12, 1E-2]` (the pH from 2 to 12).
+    The source's function is ``K1/(10^6*H)*KH*pCO2 + 2*K2*K1/(10^6*H^2)*KH*pCO2 + Kw/H - H``, with the parameters `KH =
+    10^-1.46`, `K1 = 10^-6.3`, `K2 = 10^-10.3`, `Kw = 10^-14`; `pCO2 = 315, 375` ppm (1958, 2003); the formula's
+    interval, in the source's variable, is `[1E-12, 1E-2]` (the pH from 2 to 12).
 
     Unknown ``H``, the hydrogen-ion concentration ``[H+]``, which gives the pH ``-log10(H)`` of rainwater; the book
     derives (8.14) from 5 equilibrium equations, and calls it a cubic in ``[H+]``. Bisection on the pH, from the initial

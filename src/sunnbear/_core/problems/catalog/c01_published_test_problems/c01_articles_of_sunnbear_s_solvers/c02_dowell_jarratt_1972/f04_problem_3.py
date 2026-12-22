@@ -1,7 +1,4 @@
-"""This module holds a formula of Dowell, Jarratt (1972).
-
-The formula comes from the row with the key ``Problem 3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Dowell, Jarratt (1972)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class DowellJarratt1972Problem3(Formula):
     """This formula comes from Dowell, Jarratt (1972).
 
-    The survey writes the source's function as ``sum((-1)^n*x^((3*n^2 + n)/2), n = -inf..inf) - 1``; the formula's
-    interval is ``[-0.9999, -0.0001]``.
+    The source's function is ``sum((-1)^n*x^((3*n^2 + n)/2), n = -inf..inf) - 1``; the formula's interval is ``[-0.9999,
+    -0.0001]``.
 
     The formula sums the terms of ``n`` and ``-n`` together, from ``n = 1`` up, until adding them no longer changes the
     sum in float64, which happens for every x in ``(-1, 1)``; outside ``(-1, 1)``, where the series diverges, the

@@ -1,8 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``§2.4 Ex. 1, 2; Fig. 2.11; Tables 2.8, 2.9`` in the survey of published
-test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -13,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Section24Example1(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``exp(x) - x - 1``; the formula's interval is `[-1, 1]` (Fig. 2.11).
+    The source's function is ``exp(x) - x - 1``; the formula's interval is `[-1, 1]` (Fig. 2.11).
 
     Root 0 of multiplicity 2. Newton from `p0 = 1` converges, but not quadratically (Ex. 1, Table 2.8, 16 iterations);
     the modified Newton method (2.13) from `p0 = 1` (Ex. 2, Table 2.9), whose last iterates improve little in 10-digit

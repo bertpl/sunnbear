@@ -12,8 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedRidders1979Function2(Formula):
     """This formula is the modified version of formula f1.1.4.3, from Ridders (1979).
 
-    The survey writes the source's function as ``tan(x)^tan(x) - 10^3``; the published intervals are `[1.3, 1.4]`;
-    `[0, 1.5]`.
+    The source's function is ``tan(x)^tan(x) - 10^3``; the published intervals are `[1.3, 1.4]`; `[0, 1.5]`.
 
     Last printed iterate: `1.354710442`.
 

@@ -1,7 +1,4 @@
-"""This module holds a formula of Roots.jl (2026).
-
-The formula comes from the rows with the keys ``f5`` and ``f6`` in the survey of published test problems.
-"""
+"""This module holds a formula of Roots.jl (2026)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class RootsJl2026FunctionF5(Formula):
     """This formula comes from Roots.jl (2026).
 
-    The source prints 1 function in 2 rows, each on its own interval:
+    The source prints 1 function more than once, on different intervals:
 
     - f5: ``x^2 - exp(x) - 3*x + 2``; the formula's interval is ``[-1.0, 1.0]``
     - f6: ``x^2 - exp(x) - 3*x + 2``; the formula's interval is ``[0.0, 3.0]``

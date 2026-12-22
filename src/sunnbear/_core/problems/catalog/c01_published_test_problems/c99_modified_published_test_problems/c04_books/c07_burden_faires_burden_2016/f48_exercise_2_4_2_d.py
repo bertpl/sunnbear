@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBurdenFairesBurden2016Exercise242D(Formula):
     """This formula is the modified version of formula f1.4.7.48, from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``exp(3*x) - 27*x^6 + 27*x^4*exp(x) - 9*x^2*exp(2*x)``; the published
-    interval is ``[3, 5]``.
+    The source's function is ``exp(3*x) - 27*x^6 + 27*x^4*exp(x) - 9*x^2*exp(2*x)``; the published interval is ``[3,
+    5]``.
 
     As 2.4-2(a). It equals `(exp(x) - 3*x^2)^3`, the cube of 2.3-6(e)'s function.
 

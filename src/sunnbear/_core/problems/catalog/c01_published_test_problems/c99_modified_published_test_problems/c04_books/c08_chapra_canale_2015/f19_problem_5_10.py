@@ -17,8 +17,7 @@ TAYLOR_COEFFICIENTS = (4.692574564789708e-16, 8.195425149706974, 19.183458051653
 class ModifiedChapraCanale2015Problem510(Formula):
     """This formula is the modified version of formula f1.4.8.19, from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x^4 - 8*x^3 - 35*x^2 + 450*x - 1001``; the published interval is
-    ``[4.5, 6]``.
+    The source's function is ``x^4 - 8*x^3 - 35*x^2 + 450*x - 1001``; the published interval is ``[4.5, 6]``.
 
     Positive real root 5.60979, as the book states; 5 false-position iterations, a plot to explain the result, then
     false position to `es = 1.0%`.

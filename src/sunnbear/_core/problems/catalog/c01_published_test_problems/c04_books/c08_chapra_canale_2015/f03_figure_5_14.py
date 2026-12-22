@@ -1,8 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Ex. 5.6, §5.3.2, Fig. 5.14; Ex. 6.5; Ex. 7.6; Prob. 5.22, 5.24, 5.25`` in
-the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -11,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Figure514(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x^10 - 1``; the formula's intervals are `[0, 1.3]`; `[-1.3, 0]` (Ex.
-    7.6); `[0, 4]` (the statement of Ex. 7.6).
+    The source's function is ``x^10 - 1``; the formula's intervals are `[0, 1.3]`; `[-1.3, 0]` (Ex. 7.6); `[0, 4]` (the
+    statement of Ex. 7.6).
 
     Roots 1 and -1. On `[0, 1.3]`, false position converges slowly and bisection beats it (Ex. 5.6); to `es = 0.01%`,
     bisection takes 14 iterations, false position 39 and modified false position 12 (§5.3.2). Newton from `x0 = 0.5`

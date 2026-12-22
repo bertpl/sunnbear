@@ -1,7 +1,4 @@
-"""This module holds a formula of Sabharwal (2019).
-
-The formula comes from the row with the key ``T2.4`` in the survey of published test problems.
-"""
+"""This module holds a formula of Sabharwal (2019)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Sabharwal2019Function4(Formula):
     """This formula comes from Sabharwal (2019).
 
-    The survey writes the source's function as ``x^2 - x - 2``; the formula's interval is ``[1, 4]``.
+    The source's function is ``x^2 - x - 2``; the formula's interval is ``[1, 4]``.
 
     The article's only results for a function of Table 2: Tables 1 and 3–7 and Figures 5–9 compare 5 methods on this
     function, with tolerance `0.00001`; Newton's method starts from `x0 = 1`, the secant method from `1` and `4`.

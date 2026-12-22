@@ -10,7 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBurdenFairesBurden2016Section22Example1(Formula):
     """This formula is the modified version of formula f1.4.7.4, from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x = x^2 - 2``; the published interval is `[-3, 3]` (Fig. 2.2).
+    The source's equation is ``x = x^2 - 2``; the published interval is `[-3, 3]` (Fig. 2.2).
 
     Fixed points -1 and 2, from `(p + 1)*(p - 2) = 0`.
 

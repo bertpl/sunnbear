@@ -1,7 +1,4 @@
-"""This module holds a formula of Alefeld, Potra (1992).
-
-The formula comes from the row with the key ``3`` in the survey of published test problems.
-"""
+"""This module holds a formula of Alefeld, Potra (1992)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class AlefeldPotra1992Problem3(Formula):
     """This formula comes from Alefeld, Potra (1992).
 
-    The survey writes the source's function as ``11*x^11 - 1``; the formula's interval is ``[0.1, 1]``.
+    The source's function is ``11*x^11 - 1``; the formula's interval is ``[0.1, 1]``.
     """
 
     number = (1, 2, 3, 3)

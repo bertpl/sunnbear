@@ -10,10 +10,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedSuliMayers2003Equation12(Formula):
     """This formula is the modified version of formula f1.4.3.1, from Süli, Mayers (2003).
 
-    The survey writes the source's function as ``1/2 - 1/(1 + M*abs(x - 1.05))``, with the parameters given per
-    interval, on `[0.8, 1.8]`: `M = 200` (Fig. 1.1), `M = 2000, 20000, 200000, 2000000, 20000000` (Remark 1.1); on
-    `[1.04999, 1.05001]`: `M = 2000000, 20000000` (Remark 1.1); the published intervals are `[0.8, 1.8]`; `[1.04999,
-    1.05001]`.
+    The source's function is ``1/2 - 1/(1 + M*abs(x - 1.05))``, with the parameters given per interval, on `[0.8, 1.8]`:
+    `M = 200` (Fig. 1.1), `M = 2000, 20000, 200000, 2000000, 20000000` (Remark 1.1); on `[1.04999, 1.05001]`: `M =
+    2000000, 20000000` (Remark 1.1); the published intervals are `[0.8, 1.8]`; `[1.04999, 1.05001]`.
 
     2 roots, `1.05 - 1/M` and `1.05 + 1/M`, only `2/M` apart. Remark 1.1 asks the reader to plot it in Maple for each
     `M`, and to replot it on the smaller interval for the 2 largest `M`. A footnote in Section 1.6 (p. 28) notes that

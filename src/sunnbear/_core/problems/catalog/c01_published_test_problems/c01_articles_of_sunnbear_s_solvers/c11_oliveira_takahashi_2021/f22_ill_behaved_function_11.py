@@ -1,7 +1,4 @@
-"""This module holds a formula of Oliveira, Takahashi (2021).
-
-The formula comes from the row with the key ``2.11`` in the survey of published test problems.
-"""
+"""This module holds a formula of Oliveira, Takahashi (2021)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class OliveiraTakahashi2021IllBehavedFunction11(Formula):
     """This formula comes from Oliveira, Takahashi (2021).
 
-    The survey writes the source's function as ``202*x - 2*floor((2*x + 10^-2)/(2*10^-2)) - 1/10``; the formula's
-    interval is ``[-1, 1]``.
+    The source's function is ``202*x - 2*floor((2*x + 10^-2)/(2*10^-2)) - 1/10``; the formula's interval is ``[-1, 1]``.
     """
 
     number = (1, 1, 11, 22)

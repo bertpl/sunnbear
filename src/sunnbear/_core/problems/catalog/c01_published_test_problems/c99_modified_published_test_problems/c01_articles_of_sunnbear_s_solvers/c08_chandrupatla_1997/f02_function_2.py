@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ModifiedChandrupatla1997Function2(Formula):
     """This formula is the modified version of formula f1.1.8.2, from Chandrupatla (1997).
 
-    The survey writes the source's function as ``1 - 1/x^2``; the published intervals are `[0.5, 1.51]`; `[1E-4, 1E4]`;
-    `[1E-6, 1E6]`; `[1E-10, 1E10]`; `[1E-12, 1E12]`.
+    The source's function is ``1 - 1/x^2``; the published intervals are `[0.5, 1.51]`; `[1E-4, 1E4]`; `[1E-6, 1E6]`;
+    `[1E-10, 1E10]`; `[1E-12, 1E12]`.
 
     Printed zero: `x = 1`. The article says the author proposed it.
 

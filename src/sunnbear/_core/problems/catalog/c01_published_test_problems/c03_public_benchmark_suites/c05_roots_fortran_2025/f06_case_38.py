@@ -1,7 +1,4 @@
-"""This module holds a formula of roots-fortran (2025).
-
-The formula comes from the row with the key ``38`` in the survey of published test problems.
-"""
+"""This module holds a formula of roots-fortran (2025)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,8 +7,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class RootsFortran2025Case38(Formula):
     """This formula comes from roots-fortran (2025).
 
-    The survey writes the source's function as ``x^5 - 61.0*x^4 + 1368.0*x^3 - 13548.0*x^2 + 54256.0*x - 42016.0``; the
-    formula's interval is ``[0, 10]``.
+    The source's function is ``x^5 - 61.0*x^4 + 1368.0*x^3 - 13548.0*x^2 + 54256.0*x - 42016.0``; the formula's interval
+    is ``[0, 10]``.
     """
 
     number = (1, 3, 5, 6)

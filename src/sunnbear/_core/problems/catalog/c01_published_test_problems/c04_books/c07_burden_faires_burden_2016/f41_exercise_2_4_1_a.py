@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.4-1(a)`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,7 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise241A(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^2 - 2*x*exp(-x) + exp(-2*x)``; the formula's interval is ``[0, 1]``.
+    The source's function is ``x^2 - 2*x*exp(-x) + exp(-2*x)``; the formula's interval is ``[0, 1]``.
 
     Newton to `1E-5`. It equals `(x - exp(-x))^2`, so its root is double.
     """

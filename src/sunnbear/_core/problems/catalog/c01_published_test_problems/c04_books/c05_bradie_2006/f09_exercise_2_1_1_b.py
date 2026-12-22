@@ -1,8 +1,4 @@
-"""This module holds a formula of Bradie (2006).
-
-The formula comes from the row with the key ``2.1-1(b); 2.2-1(b); 2.4-1(b); 2.5-1(b)`` in the survey of published test
-problems.
-"""
+"""This module holds a formula of Bradie (2006)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -11,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class Bradie2006Exercise211B(Formula):
     """This formula comes from Bradie (2006).
 
-    The survey writes the source's function as ``x^5 + 2*x - 1``; the formula's interval is ``(0, 1)``.
+    The source's function is ``x^5 + 2*x - 1``; the formula's interval is ``(0, 1)``.
 
     As 2.1-1(a).
     """

@@ -10,8 +10,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedGaldino2011FunctionF4(Formula):
     """This formula is the modified version of formula f1.2.9.4, from Galdino (2011).
 
-    The survey writes the source's function as ``(81 - p*(108 - p*(54 - p*(12 - p))))*sign(p - 3)``, where ``p = x +
-    1.11111``; the published interval is ``[1, 2]``.
+    The source's function is ``(81 - p*(108 - p*(54 - p*(12 - p))))*sign(p - 3)``, where ``p = x + 1.11111``; the
+    published interval is ``[1, 2]``.
 
     The formula computes the published function, which equals ``(p - 3)**4 * sign(p - 3)``, in the equivalent form
     ``(x - 1.88889)**3 * abs(x - 1.88889)``, on the published interval; ``c`` shifts x by the rule of category 1, with

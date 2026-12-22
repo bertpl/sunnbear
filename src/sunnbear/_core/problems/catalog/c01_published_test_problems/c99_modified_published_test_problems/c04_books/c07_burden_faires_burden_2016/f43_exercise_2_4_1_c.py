@@ -10,8 +10,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBurdenFairesBurden2016Exercise241C(Formula):
     """This formula is the modified version of formula f1.4.7.43, from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``x^3 - 3*x^2*(2^-x) + 3*x*(4^-x) - 8^-x``; the published interval is
-    ``[0, 1]``.
+    The source's function is ``x^3 - 3*x^2*(2^-x) + 3*x*(4^-x) - 8^-x``; the published interval is ``[0, 1]``.
 
     As 2.4-1(a). It equals `(x - 2^-x)^3`, the cube of 2.1-5(a)'s function.
 

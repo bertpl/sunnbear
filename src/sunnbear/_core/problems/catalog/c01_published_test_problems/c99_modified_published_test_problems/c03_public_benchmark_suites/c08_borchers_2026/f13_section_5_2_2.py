@@ -12,7 +12,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBorchers2026Section522(Formula):
     """This formula is the modified version of formula f1.3.8.13, from Borchers (2026).
 
-    The survey writes the source's function as ``x*sin(pi*x)``; the published interval is ``[-2, 2]``.
+    The source's function is ``x*sin(pi*x)``; the published interval is ``[-2, 2]``.
 
     `findzeros` returns every root in the interval: -2, -1, 0, 1, 2
 

@@ -12,8 +12,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ModifiedBradie2006Example22(Formula):
     """This formula is the modified version of formula f1.4.5.6, from Bradie (2006).
 
-    The survey writes the source's function as ``tan(pi*x) - x - 6``; the published intervals are `(0.40, 0.48)`; `[0,
-    0.48]` (§2.4, p. 100); `[0, 0.5]` (Fig. 2.3).
+    The source's function is ``tan(pi*x) - x - 6``; the published intervals are `(0.40, 0.48)`; `[0, 0.48]` (§2.4, p.
+    100); `[0, 0.5]` (Fig. 2.3).
 
     The second standard test problem: infinitely many roots; the smallest positive one is `0.4510472588`. `tan(pi*x)`
     has a pole at `x = 0.5`, the right bound of Fig. 2.3's interval. Bisection and false position on `(0.40, 0.48)` (Ex.

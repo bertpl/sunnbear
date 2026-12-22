@@ -1,7 +1,4 @@
-"""This module holds a formula of Burden, Faires, Burden (2016).
-
-The formula comes from the row with the key ``2.1-9`` in the survey of published test problems.
-"""
+"""This module holds a formula of Burden, Faires, Burden (2016)."""
 
 import math
 
@@ -12,8 +9,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class BurdenFairesBurden2016Exercise219(Formula):
     """This formula comes from Burden, Faires, Burden (2016).
 
-    The survey writes the source's function as ``exp(x) - 2 = cos(exp(x) - 2)``; the formula's interval is ``[0.5,
-    1.5]``.
+    The source's equation is ``exp(x) - 2 = cos(exp(x) - 2)``; the formula's interval is ``[0.5, 1.5]``.
 
     Bisection to `1E-5`, after a sketch of both sides.
     """

@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 8.33`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 import math
 
@@ -12,8 +9,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ChapraCanale2015Problem833(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``1/Z = sqrt(1/R^2 + (omega*C - 1/(omega*L))^2)``, with the parameters `R
-    = 225` ohm, `C = 0.6E-6` F, `L = 0.5` H, `Z = 75` ohm; the formula's interval is ``[1, 1000]``.
+    The source's equation is ``1/Z = sqrt(1/R^2 + (omega*C - 1/(omega*L))^2)``, with the parameters `R = 225` ohm, `C =
+    0.6E-6` F, `L = 0.5` H, `Z = 75` ohm; the formula's interval is ``[1, 1000]``.
 
     Unknown `omega`, the angular frequency. Bisection and false position to `es = 0.1%`, with a graph to explain any
     difficulties.

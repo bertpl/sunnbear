@@ -1,7 +1,4 @@
-"""This module holds a formula of Chapra, Canale (2015).
-
-The formula comes from the row with the key ``Prob. 5.8`` in the survey of published test problems.
-"""
+"""This module holds a formula of Chapra, Canale (2015)."""
 
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -10,7 +7,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 class ChapraCanale2015Problem58(Formula):
     """This formula comes from Chapra, Canale (2015).
 
-    The survey writes the source's function as ``x^2 - 18``; the formula's interval is ``[4, 5]``.
+    The function, derived from the source's problem, is ``x^2 - 18``; the formula's interval is ``[4, 5]``.
 
     The problem asks for the positive square root of 18 by false position to `es = 0.5%`; it prints no function.
     """

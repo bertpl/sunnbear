@@ -11,7 +11,7 @@ from sunnbear._core.utils.math_functions import real_root
 class ModifiedGanchovski2026FunctionF100(Formula):
     """This formula is the modified version of formula f1.3.7.2, from Ganchovski (2026).
 
-    The survey writes the source's function as ``cbrt((4*x - 3)/x)``; the published interval is ``[0, e]``.
+    The source's function is ``cbrt((4*x - 3)/x)``; the published interval is ``[0, e]``.
 
     The root line, `$Root{f_100(x); x ∈ [0; e]}`, is the only `$Root` line in the PDF without `= 0`.
 
