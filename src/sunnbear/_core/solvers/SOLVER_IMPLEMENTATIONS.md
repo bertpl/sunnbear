@@ -304,7 +304,7 @@ A reader must be able to compare each solver with its source step by step:
 - **each solver keeps its source's variable names and symbols**, and writes 1 long method where splitting it into helpers would make it harder to compare with its source
 - **duplication across solvers is accepted**, for solver classes, state classes and tests alike; code reviews that ask to merge near-duplicate solver code are answered by this section
 - **only the framework in `core` is shared**, such as `Solver`, `SolveState`, and the code that implements the shared choices of section IV
-- **each solver class declares or inherits whether it brackets a root**, and **each solver has a `SolverPresentation`**, which declares its readable name and its citations, and for each config its readable name, a summary sentence and, for a core config, its core short name; the tests check that every built-in solver and config has them
+- **each solver class declares or inherits whether it brackets a root**, and **each solver has a `SolverPresentation`**, which declares its readable name and its citations, and for each config its readable name, a summary sentence and, for a core config, its core short name and its core group; the tests check that every built-in solver and config has them
 
 ### VI.b. Validation & Provenance
 

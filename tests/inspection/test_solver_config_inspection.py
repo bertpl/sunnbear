@@ -109,7 +109,7 @@ def test_core_configs_by_group_puts_a_method_that_no_publication_introduces_last
         solver_kwargs={"weight": 0.5},
         readable_name="Weighted split",
         core_short_name="Split",
-        core_group=CoreSolverGroup.BRENT,
+        core_group=CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS,
         summary="A split.",
     )
     type(
@@ -120,10 +120,12 @@ def test_core_configs_by_group_puts_a_method_that_no_publication_introduces_last
     )
 
     # --- act --------------------------
-    brent_configs = SolverConfigInspection.core_configs_by_group()[CoreSolverGroup.BRENT]
+    brent_and_simplifications_configs = SolverConfigInspection.core_configs_by_group()[
+        CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS
+    ]
 
     # --- assert -----------------------
-    assert [SolverConfigInspection(config).core_short_name for config in brent_configs] == [
+    assert [SolverConfigInspection(config).core_short_name for config in brent_and_simplifications_configs] == [
         "Brent",
         "Chandrupatla",
         "Zhang-Stage",

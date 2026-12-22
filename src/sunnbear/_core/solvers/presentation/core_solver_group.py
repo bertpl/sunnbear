@@ -22,23 +22,23 @@ class CoreSolverGroup(Enum):
 
     Attributes:
         readable_name: The group's name for a reader, as plain text.
-        description: One sentence, as plain text, that tells a reader what the group's methods have in common.
+        description: 1 or 2 sentences, as plain text, that tell a reader what the group's methods have in common.
     """
 
-    BRENT = (
+    BRENT_AND_SIMPLIFICATIONS = (
         "Brent & simplifications",
-        "Brent's method combines inverse quadratic interpolation with bisection, and the simpler methods of this group "
-        "combine the same 2 steps.",
+        "Brent's method combines inverse quadratic interpolation with bisection and secant steps in an intricate way. "
+        "The other methods aim at simplifying and improving upon it.",
     )
     MODIFIED_REGULA_FALSI = (
         "Modified regula falsi",
-        "Regula falsi can keep the same interval bound for many steps, and these methods scale down the function value "
-        "at that bound, so that a later step moves that bound too.",
+        "This family of methods aims to improve convergence behavior of regula falsi by using an adjusted function "
+        "value at the static end of the interval.",
     )
     BOUNDED_CONVERGENCE = (
         "Bounded convergence",
-        "These methods are designed to converge fast while they guarantee a limit on the number of function "
-        "evaluations, relative to the number that bisection needs.",
+        "These methods are explicitly designed to converge within a guaranteed number of function evaluations, usually "
+        "connected to the number of bisection iterations.",
     )
     OTHER = (
         "Other",

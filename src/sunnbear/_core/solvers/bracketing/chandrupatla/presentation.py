@@ -22,7 +22,7 @@ class ChandrupatlaPresentation(SolverPresentation, solver=Chandrupatla):
         SolverConfigPresentation(
             readable_name="Chandrupatla",
             core_short_name="Chandrupatla",
-            core_group=CoreSolverGroup.BRENT,
+            core_group=CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS,
             summary=(
                 "Chandrupatla's method (Chandrupatla, 1997), as the BASIC listing of its article: inverse "
                 "quadratic interpolation where the article shows it to be well conditioned, and bisection "

@@ -131,7 +131,7 @@ def test_a_presentation_is_registered_and_gives_each_configs_citations():
             SolverRole.BUILTIN_CORE,
             {
                 "config_presentations": (
-                    _config_presentation(core_short_name="Brent", core_group=CoreSolverGroup.BRENT),
+                    _config_presentation(core_short_name="Brent", core_group=CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS),
                 )
             },
             "already has the core_short_name 'Brent'",

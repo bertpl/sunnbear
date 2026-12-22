@@ -32,7 +32,7 @@ class SolverConfigPresentation:
             part of `readable_name` that tells the config apart from the solver's other configs, as "TOMS 748" leaves
             out the "(k=1)" of "TOMS 748 (k=1)".
         core_group: The group in which a consumer shows the config among the core configs, such as
-            `CoreSolverGroup.BRENT`. Every core config sets it, and no other config does.
+            `CoreSolverGroup.BRENT_AND_SIMPLIFICATIONS`. Every core config sets it, and no other config does.
         citations: The config's own citations, which replace its solver's, or None (default) for a config whose
             citations are its solver's.
     """
