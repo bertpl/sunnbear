@@ -35,8 +35,8 @@ def extract_properties_or_rejection_reason(
 ) -> dict[str, float] | str:
     """Return `properties` from `snuffler`'s analysis, or the reason that its diagnostics reject the test problem.
 
-    The NaN and inf flags cover every value that f returned during the analysis. An analysis without `properties`
-    evaluates f at fewer x-values, so those 2 flags then cover fewer values.
+    The NaN and inf flags cover every value that f returned during the analysis. When `properties` is empty, the
+    analysis evaluates f at fewer x-values, so the NaN and inf flags cover fewer values.
 
     The function tests the rules in this order:
 
@@ -50,8 +50,9 @@ def extract_properties_or_rejection_reason(
     Args:
         snuffler: An analysis that `SnuffledAnalysisBudget.build_snuffler` built, which raises `FunctionEvaluationError`
             when f raises.
-        properties: The names of snuffled's properties to extract, such as members of `FunctionProperty` and
-            `RootProperty`; empty to read only the diagnostics.
+        properties: The names of snuffled's properties to return, such as members of `FunctionProperty` and
+            `RootProperty`; empty to read only the diagnostics. Any non-empty sequence makes snuffled compute all of
+            its properties, so asking for fewer of them saves no time.
         xtol: The `xtol` of the analysis's tuple.
 
     Returns:
@@ -59,10 +60,10 @@ def extract_properties_or_rejection_reason(
     """
     try:
         if properties:
-            values = snuffler.extract_all()
+            snuffled_values = snuffler.extract_all()
         else:
             # Computing the diagnostics alone takes a fraction of the time of `extract_all`.
-            values = snuffler.extract_diagnostics()
+            snuffled_values = snuffler.extract_diagnostics()
     except FunctionEvaluationError:
         return "snuffled_f_raises"
     except ArithmeticError:
@@ -74,9 +75,9 @@ def extract_properties_or_rejection_reason(
         # `FunctionEvaluationError`.
         return "snuffled_arithmetic_exception"
     for flag, reason in FLAG_REJECTION_REASONS.items():
-        if values[flag] > 0:
+        if snuffled_values[flag] > 0:
             return reason
-    if values[Diagnostic.MAX_ZERO_WIDTH] > MAX_ZERO_WIDTH_IN_XTOL * xtol:
+    if snuffled_values[Diagnostic.MAX_ZERO_WIDTH] > MAX_ZERO_WIDTH_IN_XTOL * xtol:
         return "snuffled_max_zero_width_too_large"
     else:
-        return {prop: values[prop] for prop in properties}
+        return {prop: snuffled_values[prop] for prop in properties}
