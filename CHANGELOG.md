@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.53 (2026-12-23)
 
 ### Added
 
@@ -21,15 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace `FormulaInspection.effect_of_c_sentence` with `FormulaInspection.effect_of_c`, whose `sentence` gives the same text
 - Rewrite the descriptions of the parameter recipes, so that each says what its recipe covers
 
-### Deprecated
-
 ### Removed
 
 - Remove `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` from `sunnbear.inspect.pipeline`; `CandidateValidationSettings` holds it
-
-### Fixed
-
-### Security
 
 ## 0.4.52 (2026-12-22)
 
