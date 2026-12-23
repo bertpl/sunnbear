@@ -35,8 +35,9 @@ def extract_properties_or_rejection_reason(
 ) -> dict[str, float] | str:
     """Return `properties` from `snuffler`'s analysis, or the reason that its diagnostics reject the test problem.
 
-    The NaN and inf flags cover every value that f returned during the analysis. When `properties` is empty, the
-    analysis evaluates f at fewer x-values, so the NaN and inf flags cover fewer values.
+    The NaN and inf flags cover every value that f returned during the analysis. When `properties` is empty,
+    snuffled computes only its diagnostics, which evaluates f at fewer x-values, so the NaN and inf flags cover fewer
+    values.
 
     The function tests the rules in this order:
 
@@ -51,12 +52,13 @@ def extract_properties_or_rejection_reason(
         snuffler: An analysis that `SnuffledAnalysisBudget.build_snuffler` built, which raises `FunctionEvaluationError`
             when f raises.
         properties: The names of snuffled's properties to return, such as members of `FunctionProperty` and
-            `RootProperty`; empty to read only the diagnostics. Any non-empty sequence makes snuffled compute all of
-            its properties, so asking for fewer of them saves no time.
+            `RootProperty`; empty to read only the diagnostics. Any non-empty sequence makes snuffled compute every
+            property that snuffled defines, so asking for fewer properties saves no time.
         xtol: The `xtol` of the analysis's tuple.
 
     Returns:
-        The value of each of `properties`, keyed by its name, or the reason of the first rule that holds.
+        The value of each of `properties`, keyed by its name and in the order of `properties`, or the reason of the
+        first rule that holds.
     """
     try:
         if properties:
