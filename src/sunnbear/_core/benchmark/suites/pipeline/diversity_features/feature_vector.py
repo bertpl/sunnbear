@@ -20,9 +20,8 @@ from snuffled import FunctionProperty, RootProperty
 # differ in their first 2 decimals. The levels must hold `EDI_GPQ_LEVEL`, because the scaled feature vector takes the
 # EDI from the raw feature at that level.
 SOLVERS_GPQ_LEVELS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
-# `SNUFFLED_PROPERTIES` lists snuffled's root and function properties in the order in which an analysis extracts
-# them: the root properties first, because the function properties reuse the samples of f that the root properties
-# take.
+# `SNUFFLED_PROPERTIES` lists snuffled's root and function properties in the order of their features in a feature
+# vector.
 SNUFFLED_PROPERTIES = (*RootProperty, *FunctionProperty)
 
 
