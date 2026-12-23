@@ -53,7 +53,7 @@ def test_an_arithmetic_error_in_snuffled_rejects_the_test_problem(exception_type
     """An `ArithmeticError` that snuffled raises rejects the test problem as `snuffled_arithmetic_exception`."""
     # --- arrange ----------------------
     snuffler = Mock()
-    snuffler.extract.side_effect = exception_type
+    snuffler.extract_all.side_effect = exception_type
 
     # --- act --------------------------
     result = extract_properties_or_rejection_reason(snuffler, [FunctionProperty.NON_MONOTONIC], xtol=1e-12)
@@ -67,7 +67,7 @@ def test_another_exception_in_snuffled_propagates(exception_type):
     """An exception from snuffled that is not an `ArithmeticError` propagates."""
     # --- arrange ----------------------
     snuffler = Mock()
-    snuffler.extract.side_effect = exception_type
+    snuffler.extract_all.side_effect = exception_type
 
     # --- act / assert -----------------
     with pytest.raises(exception_type):

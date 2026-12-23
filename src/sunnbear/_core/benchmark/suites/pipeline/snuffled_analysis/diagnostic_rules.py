@@ -35,11 +35,10 @@ def extract_properties_or_rejection_reason(
 ) -> dict[str, float] | str:
     """Return `properties` from `snuffler`'s analysis, or the reason that its diagnostics reject the test problem.
 
-    The function extracts `properties` first, in their order, then every diagnostic, in the order of `Diagnostic`,
-    which puts the NaN and inf flags last, so that those 2 flags also count the NaN and inf values that f returned
-    while snuffled computed everything else.
+    The NaN and inf flags cover every value that f returned during the analysis. An analysis without `properties`
+    evaluates f at fewer x-values, so those 2 flags then cover fewer values.
 
-    The function then tests the rules in this order:
+    The function tests the rules in this order:
 
     1. f raises;
     2. snuffled raises an `ArithmeticError`;
@@ -59,8 +58,11 @@ def extract_properties_or_rejection_reason(
         The value of each of `properties`, keyed by its name, or the reason of the first rule that holds.
     """
     try:
-        property_values = {prop: snuffler.extract(prop) for prop in properties}
-        diagnostics = {diagnostic: snuffler.extract(diagnostic) for diagnostic in Diagnostic}
+        if properties:
+            values = snuffler.extract_all()
+        else:
+            # Computing the diagnostics alone takes a fraction of the time of `extract_all`.
+            values = snuffler.extract_diagnostics()
     except FunctionEvaluationError:
         return "snuffled_f_raises"
     except ArithmeticError:
@@ -72,9 +74,9 @@ def extract_properties_or_rejection_reason(
         # `FunctionEvaluationError`.
         return "snuffled_arithmetic_exception"
     for flag, reason in FLAG_REJECTION_REASONS.items():
-        if diagnostics[flag] > 0:
+        if values[flag] > 0:
             return reason
-    if diagnostics[Diagnostic.MAX_ZERO_WIDTH] > MAX_ZERO_WIDTH_IN_XTOL * xtol:
+    if values[Diagnostic.MAX_ZERO_WIDTH] > MAX_ZERO_WIDTH_IN_XTOL * xtol:
         return "snuffled_max_zero_width_too_large"
     else:
-        return property_values
+        return {prop: values[prop] for prop in properties}
