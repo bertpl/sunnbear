@@ -33,7 +33,9 @@ class Publication:
 
     - ``issued`` is the date of issue: that of an article's issue, a book's edition, or a code repository's release
       or commit;
-    - ``available-date`` is an earlier online date;
+    - ``available-date`` is the date on which the publication was first available to the public, given only where that
+      date differs from the date of issue: usually an earlier online date, sometimes a later date, such as the day on
+      which a library received a thesis;
     - ``note`` holds a remark for a reader of the publication, such as where the authors' code is.
 
     A remark about 1 formula goes in the ``notes`` of that formula's presentation.

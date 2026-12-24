@@ -1,0 +1,54 @@
+"""This module holds a formula of Ganchovski (2022)."""
+
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
+
+
+class Ganchovski2022FunctionF50(Formula):
+    """This formula comes from Ganchovski (2022).
+
+    The source's function is ``x^3 - 2*x - x + 3``; the formula's interval is ``[-3, 2]``.
+    """
+
+    number = (1, 3, 4, 23)
+    name = "Function f50"
+    stable_id = "bs1jqwrm"
+    param_names = ()
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float) -> float:
+        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
+        x = x - 10.0 * c
+        return x**3 - 2.0 * x - x + 3.0
+
+    def interval_bounds(self) -> tuple[float, float]:
+        """Return the formula's interval."""
+        return (-3.0, 2.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return no recipe, since the published function has no parameters."""
+        return ()
+
+    test_cases = (
+        FormulaTestCase.value(params={}, x=-1.5, c=0.0, expected=4.125),
+        FormulaTestCase.value(params={}, x=-1.5, c=0.125, expected=-9.546875),
+        FormulaTestCase.interval_bounds(params={}, expected=(-3.0, 2.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Ganchovski2022FunctionF50Presentation(FormulaPresentation, formula=Ganchovski2022FunctionF50):
+    """This class declares what a reader sees of `Ganchovski2022FunctionF50`."""
+
+    param_presentations = ()
+    location_in_publication = "f50"
+    definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
+    expression = r"\tmp{u}^{3} - 2 \tmp{u} - \tmp{u} + 3"
+    interval = "[-3, 2]"
+    summary = (
+        "A cubic with 1 real root, left of both of the cubic's local extrema, and a local minimum whose value is "
+        "only 1."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

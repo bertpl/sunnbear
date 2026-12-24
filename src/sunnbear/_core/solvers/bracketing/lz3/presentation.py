@@ -16,7 +16,10 @@ class LZ3Presentation(SolverPresentation, solver=LZ3):
     """`LZ3Presentation` declares what a reader sees of `LZ3` and its config."""
 
     readable_name = "LZ3"
-    citations = (SolverCitation("Le85a", {PublicationRole.INTRODUCES}),)
+    citations = (
+        SolverCitation("Le85a", {PublicationRole.INTRODUCES}),
+        SolverCitation("Le84", {PublicationRole.DESCRIBES, PublicationRole.REPORTS_RESULTS}),
+    )
     config_presentations = (
         SolverConfigPresentation(
             readable_name="LZ3",

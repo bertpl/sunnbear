@@ -1,0 +1,32 @@
+{
+  "id": "Cadenas26b",
+  "type": "software",
+  "author": [
+    {
+      "family": "Cadenas",
+      "given": "O."
+    }
+  ],
+  "title": "bezier_shuttle",
+  "issued": {
+    "date-parts": [
+      [
+        2026,
+        6,
+        17
+      ]
+    ]
+  },
+  "available-date": {
+    "date-parts": [
+      [
+        2025,
+        11,
+        10
+      ]
+    ]
+  },
+  "version": "ab407332fed36f8356129d61419333e5f5669adf",
+  "URL": "https://github.com/oswcad/bezier_shuttle/blob/ab407332fed36f8356129d61419333e5f5669adf/table1.py",
+  "note": "The file table1.py, which reproduces Table 1 of Cadenas (2026), A Bézier shuttle for accelerating Brent's root-finder, https://doi.org/10.1016/j.matcom.2026.12.013."
+}

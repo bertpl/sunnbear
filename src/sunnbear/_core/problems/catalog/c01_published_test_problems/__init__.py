@@ -22,8 +22,17 @@ class PublishedTestProblems(FormulaCategory):
     Each test problem of this category is a root-bracketing problem on its interval, whatever the source uses the
     function for, such as finding every root in an interval, minimizing the function, or iterating to a fixed point.
 
-    A formula belongs to the category of the publication that printed its test problems first, even where later
-    publications repeat them.
+    By default, a test problem belongs to the category of the publication that printed it first, even where later
+    publications repeat it. A function, which is what a publication prints under 1 label, can hold both new and
+    repeated test problems, and its test problems stay together:
+
+    - If a publication is the first to print at least 1 test problem of a function, all test problems of that function
+      belong to that publication, including those that repeat an earlier publication's.
+    - If all test problems of a function repeat those of earlier publications, the function gets no formula in the
+      category of the publication that repeats them.
+
+    A formula may merge several functions of 1 publication that differ only in the values of some constants. The
+    merging does not change where a test problem belongs.
 
     When the category is renumbered, the publications of each subcategory are sorted by the date on which each was
     first available to the public, then by citation key. That date is the ``available-date`` of the publication's
