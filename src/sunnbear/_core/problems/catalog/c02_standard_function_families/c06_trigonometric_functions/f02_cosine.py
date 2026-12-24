@@ -59,8 +59,8 @@ class Cosine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe that sweeps ``d`` from 2^-40 to 1.
 
-        At ``d = 2^-40`` the root lies within `xtol` of the lower bound at almost every ``c``. A smaller ``d`` would
-        hardly change the number of evaluations that the solvers need.
+        At ``d = 2^-40`` the root lies within the benchmark's ``xtol`` of the interval's lower bound at almost every
+        ``c``. A smaller ``d`` would hardly change the number of evaluations that the solvers need.
         """
         return (
             ParamProductGrid(

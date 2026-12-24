@@ -24,8 +24,8 @@ def test_cosine_keeps_full_precision_next_to_its_root():
     The tolerance covers the rounding of ``pi*x/2``, which at a relative distance of 1e-6 from the root changes
     ``pi*x/2 - pi*d/2`` by up to about 1e-10 of its value.
 
-    Computed as the difference of 2 cosines, the function would have an error of about 1e-16, which at ``d = 2^-40`` is
-    about 5e13 times its value at a relative distance of 1e-6 from the root.
+    Computed as the difference of 2 cosines, the function would have an error of about 1e-16, which for a small ``d`` is
+    many orders of magnitude larger than the function's value at a relative distance of 1e-6 from the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 6, 2))
