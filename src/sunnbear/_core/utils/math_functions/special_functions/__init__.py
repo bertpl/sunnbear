@@ -3,6 +3,7 @@
 - `bessel`: the Bessel functions of orders 0 and 1;
 - `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
   the sum to a float64, and the difference of 2 of its values;
+- `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
@@ -21,6 +22,7 @@ These modules serve the modules above:
 
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
+from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
 from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
 from .fresnel_integrals import (
     fresnel_integral_c,
@@ -43,6 +45,10 @@ __all__ = [
     "bessel_jv_of_sum",
     "bessel_y0",
     "bessel_y1",
+    "dawson_function",
+    "dawson_function_difference",
+    "erfi",
+    "erfi_difference",
     "exponential_integral_ei",
     "exponential_integral_ei_difference",
     "fresnel_integral_c",
