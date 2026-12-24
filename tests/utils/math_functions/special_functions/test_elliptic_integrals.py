@@ -9,7 +9,8 @@ from sunnbear._core.utils.math_functions import (
     incomplete_elliptic_integral_second_kind_difference,
 )
 
-# A difference with |u| down to 2^-50 cancels about 15 digits of the 2 values, and up to 24 more at a flat point.
+# A difference with |u| down to 2^-50 cancels about 15 digits of the 2 values, and up to 12 more at a flat point of the
+# integral of the second kind; m = 1 - m1 needs 24 digits to hold an m1 of 1e-24.
 _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 150
 
@@ -36,8 +37,8 @@ def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_d
     """Each difference is within 1e-14 of mpmath's, relatively, plus the effect of rounding ``phi + u`` to float64, for
     ``m1`` from 1e-24 to 0.9 and offsets from many orders of magnitude below ``phi`` to several periods.
 
-    The rounding of ``phi + u`` moves the result by up to the slope there times half an ulp of ``phi + u``; next to a
-    steep step of the integral of the first kind, that effect exceeds 1e-14.
+    The rounding of ``phi + u`` moves the result by up to half an ulp of ``phi + u`` times the slope at ``phi + u``;
+    next to a steep step of the integral of the first kind, that effect exceeds 1e-14.
     """
     # --- arrange ----------------------
     rng = random.Random(f"{phi_draw_name} {log2_u_low}")
@@ -57,7 +58,10 @@ def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_d
             angle = mpmath.mpf(phi) + mpmath.mpf(u)
             exact = mpmath_function(angle, m) - mpmath_function(mpmath.mpf(phi), m)
             delta = mpmath.sqrt(mpmath.cos(angle) ** 2 + m1 * mpmath.sin(angle) ** 2)
-            slope = 1 / delta if mpmath_function is mpmath.ellipf else delta
+            if mpmath_function is mpmath.ellipf:
+                slope = 1 / delta
+            else:
+                slope = delta
             error = abs(mpmath.mpf(function(u, phi, m1)) - exact)
             assert error <= 1e-14 * abs(exact) + slope * math.ulp(phi + u), (u, phi, m1)
 

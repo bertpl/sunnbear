@@ -23,13 +23,15 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     ``E(x)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter ``m = 1 - m1``.
 
-    ``E`` always rises, and repeats every ``pi`` apart from a constant. It is flattest at the odd multiples of ``pi/2``,
-    its flat points, where its slope is ``sqrt(m1)``, and steepest halfway between 2 flat points, where its slope is 1.
+    ``E`` always rises, by the same amount over each period ``pi`` of its integrand. It has a flat point at each odd
+    multiple of ``pi/2``, where its slope is ``sqrt(m1)``, and is steepest halfway between 2 flat points, where its
+    slope is 1.
 
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
-    - ``n`` picks the point from which the root is measured: 0, halfway between 2 flat points, for ``n = 0``, and
-      ``pi/2``, a flat point, for ``n = 1``. These 2 points are enough, because ``E`` repeats every ``pi``.
+    - ``n`` picks the root's reference point: 0, halfway between 2 flat points, for ``n = 0``, and ``pi/2``, a flat
+      point, for ``n = 1``. These 2 points are enough, because ``E(r + u) - E(r)`` stays the same when ``r`` moves by
+      ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -168,15 +170,20 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
         ParamPresentation(
             "m1",
             latex_symbol="m_1",
-            meaning="The complementary parameter $1 - m$. The closer it is to 0, the flatter the flat points.",
+            meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the integral. "
+            "The closer $1 - m$ is to 0, the flatter the flat points.",
         ),
         ParamPresentation(
             "n",
             latex_symbol="n",
-            meaning=r"The point from which the root is measured: $\x = 0$ for $\param{n} = 0$, and "
+            meaning=r"The root's reference point: $\x = 0$ for $\param{n} = 0$, and "
             r"$\x = \frac{\pi}{2}$ for $\param{n} = 1$.",
         ),
-        ParamPresentation("d", latex_symbol="d", meaning=r"The root's offset from that point, at $\c = 0$."),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The root's offset from the reference point that $\param{n}$ picks, at $\c = 0$.",
+        ),
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )

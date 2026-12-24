@@ -24,14 +24,14 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     ``F(x)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter
     ``m = 1 - m1``.
 
-    ``F`` always rises, and repeats every ``pi`` apart from a constant. For ``m1`` close to 0 it is a staircase: it has
-    a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest halfway between 2
-    steps, where its slope is 1.
+    ``F`` always rises, by the same amount over each period ``pi`` of its integrand. For ``m1`` close to 0 it is a
+    staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
+    halfway between 2 steps, where its slope is 1.
 
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
-    - ``n`` picks the point from which the root is measured: 0, halfway between 2 steps, for ``n = 0``, and ``pi/2``,
-      a steep step, for ``n = 1``. These 2 points are enough, because ``F`` repeats every ``pi``.
+    - ``n`` picks the root's reference point: 0, halfway between 2 steps, for ``n = 0``, and ``pi/2``, a steep step, for
+      ``n = 1``. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -172,15 +172,20 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         ParamPresentation(
             "m1",
             latex_symbol="m_1",
-            meaning="The complementary parameter $1 - m$. The closer it is to 0, the steeper the steps.",
+            meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the integral. "
+            "The closer $1 - m$ is to 0, the steeper the steps.",
         ),
         ParamPresentation(
             "n",
             latex_symbol="n",
-            meaning=r"The point from which the root is measured: $\x = 0$ for $\param{n} = 0$, and "
+            meaning=r"The root's reference point: $\x = 0$ for $\param{n} = 0$, and "
             r"$\x = \frac{\pi}{2}$ for $\param{n} = 1$.",
         ),
-        ParamPresentation("d", latex_symbol="d", meaning=r"The root's offset from that point, at $\c = 0$."),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The root's offset from the reference point that $\param{n}$ picks, at $\c = 0$.",
+        ),
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
@@ -203,8 +208,8 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. It has a step at each odd "
         r"multiple of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
         offset_from_root_note(r"\tmp{r}"),
-        r"Next to the root, the formula computes the difference of the 2 values with the addition theorem of "
-        r"$\fn{F}$, so that it keeps full precision there.",
+        r"The formula computes $\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})$ with the addition theorem of $\fn{F}$, so "
+        r"that it keeps full precision next to the root.",
     )
     param_conditions = (
         r"$0 < \param{m1} < 1$",

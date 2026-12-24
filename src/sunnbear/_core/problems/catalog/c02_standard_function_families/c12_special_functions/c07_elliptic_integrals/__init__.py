@@ -11,8 +11,8 @@ class EllipticIntegrals(FormulaCategory):
     number = (2, 12, 7)
     name = "Elliptic integrals"
     description = (
-        r"The incomplete elliptic integrals of the first and the second kind, which always rise and repeat every $\pi$ "
-        r"apart from a constant. As their parameter $m$ approaches 1, the integral of the first kind becomes a "
-        r"staircase with ever steeper steps at the odd multiples of $\frac{\pi}{2}$, and the integral of the second "
-        r"kind gets ever flatter there."
+        r"The incomplete elliptic integrals of the first and the second kind, which always rise, by the same amount "
+        r"over each period $\pi$ of their integrand. As their parameter $m$ approaches 1, the integral of the first "
+        r"kind becomes a staircase with ever steeper steps at the odd multiples of $\frac{\pi}{2}$, and the integral "
+        r"of the second kind gets ever flatter there."
     )
