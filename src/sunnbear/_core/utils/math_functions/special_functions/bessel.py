@@ -1,13 +1,13 @@
-"""This module holds the Bessel functions of the first and second kind of orders 0 and 1, and ``exp(-|x|)*I0(x)``.
+"""This module holds the Bessel functions of the 1st and 2nd kind of orders 0 and 1, and ``exp(-|x|)*I0(x)``.
 
-The functions take real arguments. The scaled I0 is the modified Bessel function of the first kind of order 0, times
+The functions take real arguments. The scaled I0 is the modified Bessel function of the 1st kind of order 0, times
 ``exp(-|x|)``.
 
-Each Bessel function of the first or second kind evaluates a rational function of `x^2` for `|x|` up to 5, and above 5
+Each Bessel function of the 1st or 2nd kind evaluates a rational function of `x^2` for `|x|` up to 5, and above 5
 the Hankel asymptotic expansion, with 2 rational functions of `25/x^2`.
 
-The absolute error of each Bessel function of the first or second kind is about 1E-15 on `[0, 30]`, as the original
-code states. The Bessel functions of the second kind are real only for
+The absolute error of each Bessel function of the 1st or 2nd kind is about 1E-15 on `[0, 30]`, as the original
+code states. The Bessel functions of the 2nd kind are real only for
 `x > 0`: they return minus infinity at 0 and NaN for a negative `x`.
 
 The scaled modified Bessel function `exp(-|x|)*I0(x)` evaluates a Chebyshev series in `x` for `|x|` up to 8, and above 8
@@ -15,7 +15,7 @@ a Chebyshev series in `32/x`, divided by `sqrt(x)`. Its relative error is about 
 scaling keeps it finite for every `x`, while `I0(x)` itself overflows above about 714.
 
 These functions take about 17 ns per value, and suit a formula that needs no relative accuracy next to a zero. The
-module `bessel_real_order` holds `bessel_jv`, the Bessel function of the first kind of a real order, which keeps its
+module `bessel_real_order` holds `bessel_jv`, the Bessel function of the 1st kind of a real order, which keeps its
 relative accuracy next to its zeros.
 """
 
@@ -136,7 +136,7 @@ _I0_B = (
 # ==================================================================================================
 @numba.njit
 def bessel_j0(x: float) -> float:
-    """Return J0(x), the Bessel function of the first kind of order 0."""
+    """Return J0(x), the Bessel function of the 1st kind of order 0."""
     x = abs(x)
     if x <= 5.0:
         if x < 3e-8:
@@ -161,7 +161,7 @@ def bessel_j0(x: float) -> float:
 
 @numba.njit
 def bessel_y0(x: float) -> float:
-    """Return Y0(x), the Bessel function of the second kind of order 0: minus infinity at 0, NaN for x < 0."""
+    """Return Y0(x), the Bessel function of the 2nd kind of order 0: minus infinity at 0, NaN for x < 0."""
     if x <= 5.0:
         if x == 0.0:
             return -math.inf
@@ -187,7 +187,7 @@ def bessel_y0(x: float) -> float:
 
 @numba.njit
 def bessel_j1(x: float) -> float:
-    """Return J1(x), the Bessel function of the first kind of order 1."""
+    """Return J1(x), the Bessel function of the 1st kind of order 1."""
     if x < 0.0:
         return -_bessel_j1_of_nonnegative(-x)
     else:
@@ -196,7 +196,7 @@ def bessel_j1(x: float) -> float:
 
 @numba.njit
 def bessel_y1(x: float) -> float:
-    """Return Y1(x), the Bessel function of the second kind of order 1: minus infinity at 0, NaN for x < 0."""
+    """Return Y1(x), the Bessel function of the 2nd kind of order 1: minus infinity at 0, NaN for x < 0."""
     if x <= 5.0:
         if x == 0.0:
             return -math.inf
@@ -218,7 +218,7 @@ def bessel_y1(x: float) -> float:
 
 @numba.njit
 def bessel_i0_scaled(x: float) -> float:
-    """Return exp(-|x|)*I0(x), the modified Bessel function of the first kind of order 0, scaled to stay finite."""
+    """Return exp(-|x|)*I0(x), the modified Bessel function of the 1st kind of order 0, scaled to stay finite."""
     x = abs(x)
     if x <= 8.0:
         return _chebyshev_series(0.5 * x - 2.0, _I0_A)

@@ -256,7 +256,7 @@ def _asymptotic_series_of_bi(zeta: float) -> float:
 def _steed_continued_fraction_minus_1(nu: float, z: float) -> float:
     """Return ``S - 1`` for ``z > 2``, with ``S`` such that ``K_nu(z) = sqrt(pi/(2*z))*exp(-z)/S``.
 
-    ``K_nu`` is the modified Bessel function of the second kind. The function ports ``S`` of Boost.Math's ``CF2_ik`` in
+    ``K_nu`` is the modified Bessel function of the 2nd kind. The function ports ``S`` of Boost.Math's ``CF2_ik`` in
     ``bessel_ik.hpp``, which sums Steed's continued fraction (I. J. Thompson and A. R. Barnett, Journal of Computational
     Physics 64 (1986) 490-509).
 

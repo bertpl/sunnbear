@@ -62,7 +62,7 @@ def load_test_problems(problem_ids: Iterable[ProblemId | str]) -> list[TestProbl
 
     Args:
         problem_ids: The ids of the test problems, as `ProblemId` or as canonical strings, such as
-            ``"f2.1.5[p1=2^1.2,p2=0.4]"``; the returned test problems follow their order.
+            ``"f2.1.1.5[p1=2^1.2,p2=0.4]"``; the returned test problems follow their order.
 
     Raises:
         ValueError: If an id has no c-range in the shipped build details, as for a test problem that the pipeline

@@ -5,7 +5,7 @@ generated: which `ParamRecipe` produced a parameter tuple, or in which order, ne
 identity, so identities stay the same when recipes are edited or reordered.
 
 `display()` writes each parameter as ``name=value``, in the formula's declared parameter
-order, e.g. ``f2.1.5[p1=2^1.2,p2=0.4]``. A reader can then tell the values apart without
+order, e.g. ``f2.1.1.5[p1=2^1.2,p2=0.4]``. A reader can then tell the values apart without
 looking up the formula, and `from_string` can parse the text without consulting the
 registry. A formula without parameters renders as its number alone, e.g. ``f7.1``.
 
@@ -46,7 +46,7 @@ class ProblemId:
     floats. Rendering is canonical and re-parseable (see the module docstring).
 
     Attributes:
-        formula_number: The formula's taxonomy number, e.g. ``(2, 1, 1)``.
+        formula_number: The formula's taxonomy number, e.g. ``(2, 2, 1)``.
         param_names: The formula's declared parameter names, in declaration order.
         param_values: One value per name in `param_names`, in the same order; each must be a valid
             parameter value, such as one from `ParamNotation.build_value_from_argument` or
@@ -78,11 +78,11 @@ class ProblemId:
     # --------------------------------------------------------------------------
     @property
     def formula_id(self) -> str:
-        """A formula id is the formula's taxonomy number with an ``f`` prefix, e.g. ``f2.1.5``."""
+        """A formula id is the formula's taxonomy number with an ``f`` prefix, e.g. ``f2.1.1.5``."""
         return f"f{FormulaTaxonomyNode.format_number(self.formula_number)}"
 
     def display(self) -> str:
-        """Render with each parameter's name and canonical spelling, e.g. ``f2.1.5[p1=2^1.2,p2=0.4]``.
+        """Render with each parameter's name and canonical spelling, e.g. ``f2.1.1.5[p1=2^1.2,p2=0.4]``.
 
         Raises:
             ValueError: If a parameter value is not a valid parameter value.

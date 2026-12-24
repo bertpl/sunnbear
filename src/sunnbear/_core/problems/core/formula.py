@@ -42,7 +42,7 @@ class Formula(FormulaTaxonomyNode, ABC):
     """A `Formula` holds one hand-written formula: its mathematics and the metadata to build candidate test problems.
 
     Class attributes:
-        number: The formula's place in the taxonomy, e.g. ``(2, 1, 1)``; its parent category is
+        number: The formula's place in the taxonomy, e.g. ``(2, 2, 1)``; its parent category is
             ``number[:-1]``, and every formula belongs to a category, so the number has at least
             2 elements.
         name: Display name, e.g. "Odd power".

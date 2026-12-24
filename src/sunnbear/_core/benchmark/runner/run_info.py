@@ -276,5 +276,5 @@ class BenchmarkRunProblemInfo(BaseModel):
 
     @property
     def formula_id(self) -> str:
-        """Return the formula id of the test problem, e.g. ``f2.1.1``."""
+        """Return the formula id of the test problem, e.g. ``f2.1.1.1``."""
         return ProblemId.from_string(self.problem_id).formula_id

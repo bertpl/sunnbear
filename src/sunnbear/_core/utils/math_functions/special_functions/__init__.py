@@ -3,10 +3,10 @@
 - `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + u`` without rounding the sum to a
   float64, and the difference of 2 values of each;
 - `bessel`: the Bessel functions of orders 0 and 1;
-- `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
+- `bessel_real_order`: the Bessel function of the 1st kind of real order, its value at ``r + u`` without rounding
   the sum to a float64, and the difference of 2 of its values;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
-- `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the first and second kind;
+- `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
