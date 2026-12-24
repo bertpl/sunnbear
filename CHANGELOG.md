@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Require snuffled 0.2.0
+- Require snuffled == 0.2.0
 - Accept test problems with a root next to an interval bound in the benchmark suites
 - Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Remove 1 modified published test problem, because the published one is now valid for the benchmark suites
+- Remove the modified version of 1 published test problem
 
 ### Fixed
 

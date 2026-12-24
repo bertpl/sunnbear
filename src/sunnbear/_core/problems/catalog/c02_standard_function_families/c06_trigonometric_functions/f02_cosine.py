@@ -57,10 +57,7 @@ class Cosine(Formula):
         return (0.0, 2.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that sweeps ``d`` from 2^-30 to 1.
-
-        At ``d = 2^-30`` the slope at the root is about 2e-9, against the function's range of 2 on the interval.
-        """
+        """Return the recipe that sweeps ``d`` from 2^-30 to 1."""
         return (
             ParamProductGrid(
                 axes=(ParamAxis("d", -30.0, 0.0, 0.2, ParamNotation.POW2),),
