@@ -19,11 +19,10 @@ from .function_evaluation_error import FunctionEvaluationError
 class SnuffledAnalysisBudget(Enum):
     """A `SnuffledAnalysisBudget` names a budget of snuffled's analysis of 1 test problem at 1 Monte Carlo tuple.
 
-    A member's value is a tuple of 3 elements, in this order:
+    A member's value is a tuple of 2 elements, in this order:
 
     - `n_fun_samples`, the samples of f across the interval;
-    - `n_roots`, the largest number of roots analyzed;
-    - `n_root_samples`, the samples of f around each root.
+    - `n_roots`, the largest number of roots analyzed.
 
     Each stage that runs snuffled has its own members:
 
@@ -36,30 +35,27 @@ class SnuffledAnalysisBudget(Enum):
 
     - `n_fun_samples` grows with the fidelity, because most of the error in those means comes from too few samples
       across the interval;
-    - `n_root_samples` is high at every fidelity, because samples around each root cost little time;
     - `n_roots` is low at every fidelity, because it hardly changes the means.
 
     The build details of the benchmark suites refer to a member by its name, so a member's sample counts must never
     change: other counts need a new member.
 
     Attributes:
-        n_fun_samples: The number of x-values at which snuffled samples f across the interval.
+        n_fun_samples: The number of x-values at which snuffled samples f across the interval. snuffled derives the
+            number of samples around each root from it.
         n_roots: The largest number of roots that snuffled analyzes.
-        n_root_samples: The number of x-values at which snuffled samples f around each root that it analyzes,
-            counted over both sides of the root; snuffled may round the number to a count that it supports.
     """
 
-    MEDIUM = (2_000, 16, 32)
-    HIGH = (8_000, 64, 64)
-    CHARACTERIZATION_LOW = (4_000, 16, 256)
-    CHARACTERIZATION_MEDIUM = (8_000, 16, 256)
-    CHARACTERIZATION_HIGH = (32_000, 16, 256)
+    MEDIUM = (2_000, 16)
+    HIGH = (8_000, 64)
+    CHARACTERIZATION_LOW = (4_000, 16)
+    CHARACTERIZATION_MEDIUM = (8_000, 16)
+    CHARACTERIZATION_HIGH = (32_000, 16)
 
-    def __init__(self, n_fun_samples: int, n_roots: int, n_root_samples: int) -> None:
+    def __init__(self, n_fun_samples: int, n_roots: int) -> None:
         """Store the sample counts of the member's value as the budget's attributes."""
         self.n_fun_samples = n_fun_samples
         self.n_roots = n_roots
-        self.n_root_samples = n_root_samples
 
     def build_snuffler(
         self, problem: TestProblem, *, mc_solve_settings: MCSolveSettings, mc_sample_idx: int
@@ -100,7 +96,6 @@ class SnuffledAnalysisBudget(Enum):
             seed=seed % 2**63,
             n_fun_samples=self.n_fun_samples,
             n_roots=self.n_roots,
-            n_root_samples=self.n_root_samples,
         )
 
     def extract_properties_or_rejection_reason(

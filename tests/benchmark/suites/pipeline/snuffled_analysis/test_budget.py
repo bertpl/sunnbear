@@ -68,7 +68,6 @@ def test_build_snuffler_draws_from_the_seed_of_the_problem_and_the_tuple(isolate
             seed=seed,
             n_fun_samples=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_fun_samples,
             n_roots=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_roots,
-            n_root_samples=SnuffledAnalysisBudget.CHARACTERIZATION_LOW.n_root_samples,
         ).function_sampler.x_values
 
     # --- act --------------------------

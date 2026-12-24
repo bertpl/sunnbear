@@ -26,7 +26,6 @@ For some values of `c` of the shipped Monte Carlo tuple set, bisection can evalu
 | `f1.1.4.3[a=0,b=1.5,c_scale=1]` | `calibration_fails_at_first_probe` | some parameter tuples modified | `f1.99.1.4.3` | interval changed to `[0.02, 1.5]` |  |
 | `f1.1.6.2[n=27]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.6.2[n=27]` | f in an equivalent form without cancellation |  |
 | `f1.1.6.2[n=31]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.6.2[n=31]` | f in an equivalent form without cancellation |  |
-| `f1.1.7.2[a=1e-12,b=10^12]` | `snuffled_all_roots_too_close_to_edge` | some parameter tuples modified | `f1.99.1.7.2[a=1e-12,b=10^10]` | interval changed to `[1e-12, 1e10]` |  |
 | `f1.1.7.7[a=-1,b=4,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.7.7[a=-1,b=4,c_scale=10]` | a tiny linear term added to f | yes |
 | `f1.1.7.7[a=-2,b=5,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.7.7[a=-2,b=5,c_scale=10]` | a tiny linear term added to f | yes |
 | `f1.1.7.7[a=-1,b=10,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.7.7[a=-1,b=10,c_scale=10]` | a tiny linear term added to f | yes |

@@ -51,10 +51,6 @@ class NearEdgePower(Formula):
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
         per step of ``p`` than in most formulas of the category.
-
-        Neither recipe leaves out the candidates that fail the benchmark suite inclusion conditions. For a small ``p``
-        at ``d = 0``, the root lies too close to the lower bound to satisfy the conditions, so no
-        benchmark suite holds such a candidate.
         """
         zero_distance_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         return (

@@ -22,6 +22,8 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
     "xc_fun, reason",
     [
         pytest.param(lambda x, c: x - c - 1 / 3, None, id="simple_root"),
+        # the root lies within a few `xtol` of the lower bound
+        pytest.param(lambda x, c: x + 1.0 - 1e-12, None, id="root_next_to_bound"),
         # f raises everywhere between the interval bounds
         pytest.param(lambda x, c: x - c - 1 / 3 if abs(x) == 1.0 else 1 / 0, "snuffled_f_raises", id="f_raises"),
         # the region of NaN or inf lies away from every root, which lies in [-1/6, 5/6]
@@ -38,8 +40,6 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
         pytest.param(lambda x, c: x * x + 1.0, "snuffled_no_zeros_detected", id="no_zeros"),
         # f has 2 roots and the same sign at both interval bounds
         pytest.param(lambda x, c: x * x - 0.25, "snuffled_interval_not_bracketing_ready", id="no_bracket"),
-        # the root lies within a few `xtol` of the lower bound
-        pytest.param(lambda x, c: x + 1.0 - 1e-12, "snuffled_all_roots_too_close_to_edge", id="root_at_edge"),
         pytest.param(
             lambda x, c: 0.0 if abs(x - c - 1 / 3) < 1e-6 else x - c - 1 / 3,
             "snuffled_max_zero_width_too_large",
@@ -48,7 +48,8 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
     ],
 )
 def test_the_check_rejects_a_problem_for_each_failed_condition(isolated_formula_registry, xc_fun, reason):
-    """A simple root passes; each other test problem meets 1 rejection condition, and the check returns its reason."""
+    """A simple root passes, also next to an interval bound; each other test problem meets 1 rejection condition, and
+    the check returns its reason."""
     # --- arrange ----------------------
     define_formula_cls((99, 931), xc_fun, -1.0, 1.0)
     problem = FormulaRegistry.candidate_from_id("f99.931").calibrated(CRange(c_min=-0.5, c_max=0.5))
