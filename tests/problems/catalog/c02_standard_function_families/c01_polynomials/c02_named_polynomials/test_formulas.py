@@ -1,4 +1,4 @@
-"""The named polynomial formulas (category 2.1.2) agree with mpmath, and the interval of a polynomial of even degree
+"""The named polynomial formulas agree with mpmath, and the interval of a polynomial of even degree
 leaves out exactly its lowest zero.
 """
 
@@ -19,7 +19,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
     f07_laguerre_polynomial,
     f09_wilkinson_polynomial,
     f10_second_wilkinson_polynomial,
-    helpers,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomials.c02_named_polynomials import (
+    helpers as named_polynomial_helpers,
 )
 from sunnbear._core.problems.core import FormulaRegistry
 
@@ -167,7 +169,7 @@ GEGENBAUER_UPPER_LIMIT = f04_gegenbauer_polynomial.ALPHA_INCLUSIVE_UPPER_LIMIT -
 
 
 def test_the_parametrization_names_every_named_polynomial_formula():
-    """`NAMED_POLYNOMIAL_FORMULAS` names exactly the formulas of category 2.1.2."""
+    """`NAMED_POLYNOMIAL_FORMULAS` names exactly the formulas of the category "Named polynomials"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 1, 2)
@@ -238,7 +240,7 @@ def test_the_lower_bound_of_an_even_degree_lies_between_the_2_lowest_zeros(alpha
     zeros = np.sort(special.roots_jacobi(n, alpha, beta)[0])
 
     # --- act --------------------------
-    a, b = helpers.jacobi_interval_bounds(float(n), alpha, beta)
+    a, b = named_polynomial_helpers.jacobi_interval_bounds(float(n), alpha, beta)
 
     # --- assert -----------------------
     assert zeros[0] < a < zeros[1]
@@ -294,7 +296,7 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    limit = 10.0**helpers.VALUE_RANGE_EXPONENT_LIMIT
+    limit = 10.0**named_polynomial_helpers.VALUE_RANGE_EXPONENT_LIMIT
 
     # --- act --------------------------
     ratio_at_degree = _value_range_ratio(formula, highest_degree_within_limit)

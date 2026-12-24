@@ -1,4 +1,4 @@
-"""The gamma function's formula (2.6.2.1) agrees with mpmath and keeps its precision next to its root."""
+"""The gamma function's formula agrees with mpmath and keeps its precision next to its root."""
 
 import mpmath
 import pytest

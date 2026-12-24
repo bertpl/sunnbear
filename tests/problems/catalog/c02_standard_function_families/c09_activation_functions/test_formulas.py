@@ -28,7 +28,7 @@ _ACTIVATIONS = {
 
 
 def test_the_activations_name_every_activation_function_formula():
-    """`_ACTIVATIONS` names exactly the formulas of category 2.9."""
+    """`_ACTIVATIONS` names exactly the formulas of the category "Activation functions"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 9)

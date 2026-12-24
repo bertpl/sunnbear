@@ -11,6 +11,6 @@ class Polynomials(FormulaCategory):
     number = (2, 1)
     name = "Polynomials"
     description = (
-        "Polynomials: a line combined with a power or a sum of powers, a quintic, and the named polynomials, such as "
-        "the Chebyshev and Legendre polynomials."
+        "A line combined with a power or a sum of powers, a quintic, and the named polynomials, such as the Chebyshev "
+        "and Legendre polynomials."
     )

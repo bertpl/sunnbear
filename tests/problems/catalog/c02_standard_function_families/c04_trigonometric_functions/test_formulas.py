@@ -1,4 +1,4 @@
-"""These tests cover what the trigonometric function formulas (category 2.4) add to the plain functions:
+"""These tests cover what the trigonometric function formulas add to the plain functions:
 
 - the precision of `Cosine` and `InverseTangent` next to the root, where subtracting 2 nearly equal values would cancel
   their leading digits;

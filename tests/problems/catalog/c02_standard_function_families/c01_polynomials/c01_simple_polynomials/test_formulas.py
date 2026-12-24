@@ -17,7 +17,7 @@ SIMPLE_POLYNOMIAL_INTERVALS = [
 
 
 def test_the_parametrization_names_every_simple_polynomial_formula():
-    """`SIMPLE_POLYNOMIAL_INTERVALS` names exactly the formulas of category 2.1.1."""
+    """`SIMPLE_POLYNOMIAL_INTERVALS` names exactly the formulas of the category "Simple polynomials"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 1, 1)

@@ -63,32 +63,32 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
 # - `RiemannZetaFunction` (2.6.8.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of
 #   the pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
-# - A formula of 2.7.1 has 2 subsets with the root left of the density's origin, and the skewed ones 2 more with the
-#   root right of the origin. The subsets share no tuple, because each holds the distance toward the origin either up to
-#   1 or above it.
+# - A density with whole-line support (2.7.1) has 2 subsets with the root left of the density's origin, and the skewed
+#   ones 2 more with the root right of the origin. The subsets share no tuple, because each holds the distance toward
+#   the origin either up to 1 or above it.
 #
 #   Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out the
 #   2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
-# - A formula of 2.7.2 has 2 subsets, which share no tuple: the lower bound on the support's end, d1 = 1, and inside
-#   it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that
-#   leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.
-# - A formula of 2.7.3 with 2 support ends has subsets with the lower bound on the support's lower end, d1 = 1, and
-#   inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root on an integer,
-#   where its polynomial pieces meet. A periodic formula has 2 subsets, with the interval before and past the mode.
-#   Each keeps only its valid tuples.
-# - A formula of 2.8.1 has 4 subsets, near-linear, body, tail and step, with the root left of the origin, and a
-#   skewed one has 4 more with the root right of it. The subsets share no tuple, because the ranges of ``r`` or of the
-#   distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root; for the
-#   generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail recipe, keeps only
-#   part of its tuples.
-# - A formula of 2.8.2 has 4 subsets: body, lower tail, upper tail and step, in that order. They share no tuple. Each
-#   keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step recipes keep
-#   only part of their tuples.
-# - A formula of 2.8.3 with 2 support ends has 3 subsets, body, tail and step, and a formula on the circle 4,
-#   near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape parameter
-#   of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root and an
-#   interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
-# - A formula of 2.9 has 3 subsets, which share no tuple. Unless the formula sets its own counts, they hold:
+# - A density with half-line support (2.7.2) has 2 subsets, which share no tuple: the lower bound on the support's end,
+#   d1 = 1, and inside it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an
+#   interval that leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.
+# - A density with bounded support (2.7.3) and 2 support ends has subsets with the lower bound on the support's lower
+#   end, d1 = 1, and inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root
+#   on an integer, where its polynomial pieces meet. A periodic formula has 2 subsets, with the interval before and past
+#   the mode. Each keeps only its valid tuples.
+# - A CDF with whole-line support (2.8.1) has 4 subsets, near-linear, body, tail and step, with the root left of the
+#   origin, and a skewed one has 4 more with the root right of it. The subsets share no tuple, because the ranges of
+#   ``r`` or of the distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at
+#   the root; for the generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail
+#   recipe, keeps only part of its tuples.
+# - A CDF with half-line support (2.8.2) has 4 subsets: body, lower tail, upper tail and step, in that order. They share
+#   no tuple. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step
+#   recipes keep only part of their tuples.
+# - A CDF with bounded support (2.8.3) and 2 support ends has 3 subsets, body, tail and step, and a formula on the
+#   circle 4, near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape
+#   parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root
+#   and an interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
+# - An activation function (2.9) has 3 subsets, which share no tuple. Unless the formula sets its own counts, they hold:
 #   - 250 tuples with the root right of the activation's origin;
 #   - 250 with it left of the origin;
 #   - 100 with it at the origin.
@@ -99,7 +99,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `PulseWave` (2.10.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
 # - `LogPeriodicOscillation` (2.11.8) and `PompeiuFunction` (2.11.9) each have 2 sweeps, which meet at 1 tuple that
-#   counts once. The recipes of the other formulas of 2.11 without a subset grid do not meet.
+#   counts once. The recipes of the other pathological functions (2.11) without a subset grid do not meet.
 CANDIDATE_COUNTS = [
     pytest.param((2, 1, 1, 1), 5 * (31 + 12) + 101 - 3, id="linear_plus_even_power"),
     pytest.param((2, 1, 1, 2), 4 * 43, id="linear_plus_odd_power"),

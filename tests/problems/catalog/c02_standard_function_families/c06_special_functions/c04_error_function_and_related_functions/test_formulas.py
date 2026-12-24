@@ -1,4 +1,4 @@
-"""The formulas of the functions related to the error function (2.6.4) agree with mpmath and keep their precision next
+"""The formulas of the functions related to the error function agree with mpmath and keep their precision next
 to their root."""
 
 import mpmath

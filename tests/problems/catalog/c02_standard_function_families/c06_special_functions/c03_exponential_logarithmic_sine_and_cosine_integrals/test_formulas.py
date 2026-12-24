@@ -1,4 +1,4 @@
-"""The exponential integral Ei's formula (2.6.3.1) agrees with mpmath and keeps its precision next to its root."""
+"""The exponential integral Ei's formula agrees with mpmath and keeps its precision next to its root."""
 
 import math
 

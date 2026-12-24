@@ -23,7 +23,7 @@ _DISTRIBUTIONS = {
 
 
 def test_the_distributions_name_every_formula_with_whole_line_support():
-    """`_DISTRIBUTIONS` names exactly the formulas of category 2.8.1."""
+    """`_DISTRIBUTIONS` names exactly the formulas of the category "CDF - whole-line support"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 8, 1)

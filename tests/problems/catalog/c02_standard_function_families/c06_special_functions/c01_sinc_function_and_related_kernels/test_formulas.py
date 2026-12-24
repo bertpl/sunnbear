@@ -1,4 +1,4 @@
-"""The normalized sinc function's formula (2.6.1.1) agrees with mpmath and keeps its precision next to its root."""
+"""The normalized sinc function's formula agrees with mpmath and keeps its precision next to its root."""
 
 import mpmath
 import pytest

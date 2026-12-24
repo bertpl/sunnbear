@@ -1,4 +1,4 @@
-"""These tests cover what the formulas of the pathological classical functions (category 2.11) add to their test cases:
+"""These tests cover what the formulas of the pathological classical functions add to their test cases:
 
 - that every formula shifts x by ``c`` itself, bit for bit, which `follows_effect_of_c` cannot judge for the rough
   formulas;

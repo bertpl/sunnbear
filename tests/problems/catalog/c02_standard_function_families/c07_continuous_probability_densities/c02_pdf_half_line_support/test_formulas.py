@@ -24,7 +24,7 @@ _DISTRIBUTIONS = {
 
 
 def test_the_distributions_name_every_formula_with_half_line_support():
-    """`_DISTRIBUTIONS` names exactly the formulas of category 2.7.2."""
+    """`_DISTRIBUTIONS` names exactly the formulas of the category "PDF - half-line support"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 7, 2)

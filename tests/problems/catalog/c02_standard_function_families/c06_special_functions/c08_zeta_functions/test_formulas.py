@@ -1,4 +1,4 @@
-"""The Riemann zeta function's formula (2.6.8.1) agrees with mpmath and keeps its precision next to its root."""
+"""The Riemann zeta function's formula agrees with mpmath and keeps its precision next to its root."""
 
 import mpmath
 import pytest

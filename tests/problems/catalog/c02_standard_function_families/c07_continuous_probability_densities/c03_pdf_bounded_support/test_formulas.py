@@ -34,7 +34,7 @@ def _position(x: float, c: float, r: float, upper_end: float | None):
 
 
 def test_the_distributions_name_every_formula_with_bounded_support():
-    """`_DISTRIBUTIONS` names exactly the formulas of category 2.7.3."""
+    """`_DISTRIBUTIONS` names exactly the formulas of the category "PDF - bounded support"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 7, 3)

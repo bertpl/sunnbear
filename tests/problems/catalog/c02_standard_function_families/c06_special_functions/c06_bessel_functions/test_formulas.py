@@ -1,4 +1,4 @@
-"""The formula of the Bessel function of the 1st kind (2.6.6.1) agrees with mpmath and keeps its precision next to
+"""The formula of the Bessel function of the 1st kind agrees with mpmath and keeps its precision next to
 its root."""
 
 import mpmath

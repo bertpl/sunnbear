@@ -1,4 +1,4 @@
-"""The formulas of the Airy functions (2.6.5) agree with mpmath, keep their precision next to their root, and evaluate
+"""The formulas of the Airy functions agree with mpmath, keep their precision next to their root, and evaluate
 no x left of the range in which the Airy functions are computed."""
 
 import mpmath

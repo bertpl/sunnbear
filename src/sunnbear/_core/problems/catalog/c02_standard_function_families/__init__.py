@@ -4,7 +4,7 @@ The families come in this order:
 
 - the elementary functions;
 - the special functions and the probability distributions;
-- the functions that machine learning and engineering use;
+- the functions of machine learning and engineering;
 - the pathological functions.
 """
 

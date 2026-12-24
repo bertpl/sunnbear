@@ -1,4 +1,4 @@
-"""The formulas of the elliptic integrals (2.6.7) agree with mpmath and keep their precision next to their root."""
+"""The formulas of the elliptic integrals agree with mpmath and keep their precision next to their root."""
 
 import math
 

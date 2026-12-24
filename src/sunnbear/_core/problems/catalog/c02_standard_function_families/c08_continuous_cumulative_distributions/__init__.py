@@ -1,7 +1,7 @@
 """This category holds the CDFs of continuous probability distributions, grouped by their support.
 
-The category has the same order as the category "Continuous probability densities": subcategory by subcategory, and
-formula by formula, it holds the same distributions. Each formula takes the parameters of its density's formula.
+This category holds the same distributions as the category "Continuous probability densities", in the same order of
+subcategories and formulas. Each formula takes the parameters of its density's formula.
 
 Every formula is ``F(y) - F(r)``, with ``F`` the CDF of a distribution at scale 1 and ``y`` the position of ``x`` on the
 distribution's own x-axis:
@@ -36,5 +36,5 @@ class ContinuousCumulativeDistributions(FormulaCategory):
     name = "Continuous cumulative distributions"
     description = (
         "Cumulative distribution functions of continuous probability distributions, shifted down by their value at "
-        "the root, grouped by the distribution's support, as the densities are."
+        "the root, grouped by the distribution's support."
     )

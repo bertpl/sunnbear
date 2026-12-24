@@ -1,4 +1,4 @@
-"""These tests cover what the formulas of steps and waves (category 2.10) add to the plain functions:
+"""These tests cover what the formulas of steps and waves add to the plain functions:
 
 - the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
   no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
