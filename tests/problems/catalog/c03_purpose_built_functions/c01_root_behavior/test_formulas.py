@@ -190,7 +190,7 @@ def test_sawtooth_power_contains_the_published_sawtooth_cube():
     as the formula's note states."""
     # --- arrange ----------------------
     sawtooth_power = FormulaRegistry.formula_from_number((3, 1, 4, 2)).build_candidate((100.0, 3.0))
-    [published_sawtooth_cube] = FormulaRegistry.formula_from_number((1, 1, 11, 23)).build_all_candidates()
+    [published_sawtooth_cube] = FormulaRegistry.formula_from_number((1, 1, 10, 23)).build_all_candidates()
     xs = np.linspace(-1.0, 1.0, 1237)  # none lies at a jump, where rounding decides which tooth x is on
 
     # --- act --------------------------

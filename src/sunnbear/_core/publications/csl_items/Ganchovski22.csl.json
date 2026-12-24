@@ -1,0 +1,23 @@
+{
+  "id": "Ganchovski22",
+  "type": "document",
+  "author": [
+    {
+      "family": "Ganchovski",
+      "given": "N."
+    }
+  ],
+  "title": "Root-finding test functions",
+  "issued": {
+    "date-parts": [
+      [
+        2022,
+        8,
+        29
+      ]
+    ]
+  },
+  "version": "ddef5175e2346d9123624b57a376060bba1e040f",
+  "URL": "https://archive.softwareheritage.org/swh:1:cnt:e37100dc900c7c8f06cf00d3e9f657bcd75a10e5;origin=https://github.com/Proektsoftbg/Numerical;anchor=swh:1:rev:ddef5175e2346d9123624b57a376060bba1e040f;path=/Numerical.Benchmark/doc/Root/Root-test-functions.pdf",
+  "note": "The file Numerical.Benchmark/doc/Root/Root-test-functions.pdf in the repository https://github.com/Proektsoftbg/Numerical, which GitHub no longer serves, at the first commit that holds it; Software Heritage keeps a copy."
+}

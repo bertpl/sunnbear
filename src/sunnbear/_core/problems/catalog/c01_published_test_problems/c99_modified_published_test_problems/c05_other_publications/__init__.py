@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_gorgey_et_al_2025
+from . import c02_gorgey_et_al_2025
 
 
 class ModifiedOtherPublications(FormulaCategory):

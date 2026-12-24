@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_bus_dekker_1975, c09_galdino_2011, c12_sabharwal_2019
+from . import c01_bus_dekker_1975, c10_galdino_2011, c13_sabharwal_2019
 
 
 class ModifiedArticlesOfOtherSolvers(FormulaCategory):

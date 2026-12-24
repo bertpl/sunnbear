@@ -1,0 +1,66 @@
+"""This module holds a formula of Norton (1985)."""
+
+import math
+
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTable
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class Norton1985Function6(Formula):
+    """This formula comes from Norton (1985).
+
+    The source's function is ``(x - 1)*exp(-n*x) + x^n``, with the parameters ``n = 2, 5, 10, 20``; the formula's
+    interval is ``[0, 1]``.
+
+    Group I; the article: increasingly close to the x-axis for large `n`.
+    """
+
+    number = (1, 2, 3, 3)
+    name = "Function 6"
+    stable_id = "y222ob64"
+    param_names = ("n",)
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, n: float) -> float:
+        """Evaluate the published function at ``x - c_scale*c``; category 1 states the rule for ``c_scale``."""
+        x = x - 1.0 * c
+        return (x - 1) * math.exp(-n * x) + x**n
+
+    def interval_bounds(self, n: float) -> tuple[float, float]:
+        """Return the formula's interval."""
+        return (0.0, 1.0)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return the published parameter values."""
+        return (
+            ParamTable(
+                names=("n",), rows=((2.0,), (5.0,), (10.0,), (20.0,)), summary="The published parameter values."
+            ),
+        )
+
+    test_cases = (
+        FormulaTestCase.value(params={"n": 2.0}, x=0.3, c=0.0, expected=-0.2941681452658185),
+        FormulaTestCase.value(params={"n": 2.0}, x=0.3, c=0.25, expected=-0.8570955471341616),
+        FormulaTestCase.value(params={"n": 5.0}, x=0.3, c=0.0, expected=-0.1537611121039009),
+        FormulaTestCase.value(params={"n": 10.0}, x=0.3, c=0.0, expected=-0.03484504295750476),
+        FormulaTestCase.value(params={"n": 20.0}, x=0.3, c=0.0, expected=-0.0017351264887986073),
+        FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=(0.0, 1.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class Norton1985Function6Presentation(FormulaPresentation, formula=Norton1985Function6):
+    """This class declares what a reader sees of `Norton1985Function6`."""
+
+    param_presentations = (ParamPresentation("n", latex_symbol="n"),)
+    location_in_publication = "Section 4, function 6"
+    definitions = ((r"\tmp{u}", r"\x - \c"),)
+    expression = r"\left(\tmp{u} - 1\right) e^{- \param{n} \tmp{u}} + \tmp{u}^{\param{n}}"
+    interval = "[0, 1]"
+    summary = (
+        r"An increasing function with 1 root, flatter around it as $\param{n}$ grows, and below $10^{-3}$ in "
+        r"magnitude on a band 0.38 wide around that root at $\param{n} = 20$."
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

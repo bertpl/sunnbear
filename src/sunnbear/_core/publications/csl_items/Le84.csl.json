@@ -1,0 +1,30 @@
+{
+  "id": "Le84",
+  "type": "thesis",
+  "author": [
+    {
+      "family": "Le",
+      "given": "D."
+    }
+  ],
+  "title": "Numerical methods for finding zeros and extrema of functions",
+  "publisher": "University of New South Wales",
+  "genre": "PhD thesis",
+  "issued": {
+    "date-parts": [
+      [
+        1984
+      ]
+    ]
+  },
+  "available-date": {
+    "date-parts": [
+      [
+        1985,
+        6,
+        6
+      ]
+    ]
+  },
+  "DOI": "10.26190/unsworks/8468"
+}

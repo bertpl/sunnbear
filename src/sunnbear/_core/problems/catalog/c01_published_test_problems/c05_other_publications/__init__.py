@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_gorgey_et_al_2025, c02_romadani_2025, c03_ismuniyarto_pinheiro_sokhna_2025
+from . import c01_le_1984, c02_gorgey_et_al_2025, c03_romadani_2025, c04_ismuniyarto_pinheiro_sokhna_2025
 
 
 class OtherPublications(FormulaCategory):

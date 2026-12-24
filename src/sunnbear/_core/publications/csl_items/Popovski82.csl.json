@@ -1,0 +1,24 @@
+{
+  "id": "Popovski82",
+  "type": "article-journal",
+  "author": [
+    {
+      "family": "Popovski",
+      "given": "D. B."
+    }
+  ],
+  "title": "A note on King's method F for finding a bracketed root",
+  "container-title": "Computing",
+  "issued": {
+    "date-parts": [
+      [
+        1982,
+        12
+      ]
+    ]
+  },
+  "volume": "29",
+  "issue": "4",
+  "page": "355-359",
+  "DOI": "10.1007/BF02246761"
+}

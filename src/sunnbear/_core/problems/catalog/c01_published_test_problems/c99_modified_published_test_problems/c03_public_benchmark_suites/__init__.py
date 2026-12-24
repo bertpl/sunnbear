@@ -6,10 +6,11 @@ from . import (
     c01_gsl_2024,
     c02_burkardt_2016,
     c03_roots_jl_2026,
-    c04_scipy_2026,
-    c05_roots_fortran_2025,
-    c07_ganchovski_2026,
-    c08_borchers_2026,
+    c04_ganchovski_2022,
+    c05_scipy_2026,
+    c06_roots_fortran_2025,
+    c09_ganchovski_2026,
+    c10_borchers_2026,
 )
 
 
