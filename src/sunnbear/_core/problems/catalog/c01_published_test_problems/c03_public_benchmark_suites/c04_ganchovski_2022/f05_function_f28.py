@@ -11,8 +11,9 @@ class Ganchovski2022FunctionF28(Formula):
 
     The source's function is ``sin((x - 7.14)^3)``; the formula's interval is ``[7, 8]``.
 
-    The formula uses ``7.14``, as printed in the source, although the function values shown in the source's plot at
-    ``x = 7`` and ``x = 8`` follow from ``7.143``. The printed constant counts, because roots-fortran (2025) copied it.
+    The source prints ``7.14``, although the function values shown in its plot at ``x = 7`` and ``x = 8`` follow from
+    ``7.143``. The formula uses the printed ``7.14``, because roots-fortran (2025) copied that value, so ``7.14`` is the
+    constant of a published test problem in both sources.
     """
 
     number = (1, 3, 4, 5)

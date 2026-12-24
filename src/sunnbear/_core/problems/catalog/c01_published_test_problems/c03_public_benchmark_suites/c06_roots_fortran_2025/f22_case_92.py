@@ -11,9 +11,8 @@ class RootsFortran2025Case92(Formula):
 
     The source's function is ``exp(x) + x - 5.0``; the formula's interval is ``[0, 2]``.
 
-    The case is meant to repeat a function of Popovski (1982), and the case's comment says that the root printed in that
-    article is wrong. The article prints ``exp(x)*x - 5``, not ``exp(x) + x - 5``, and the printed root is right for
-    ``exp(x)*x - 5``.
+    The case is meant to repeat function 10 of Table 1 of Popovski (1982), ``exp(x)*x - 5``, but adds ``x`` where the
+    article multiplies by ``x``, so it is a different function and has its own formula.
     """
 
     number = (1, 3, 6, 22)

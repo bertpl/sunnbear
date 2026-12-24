@@ -89,7 +89,8 @@ def _f49(x: float) -> float:
     """Return ``f49``: ``-x^3 - x - 1`` for ``x <= 0``, and ``x^0 - x - 1`` above, because the C# code writes the
     exponent ``1/3`` as an integer division, which is 0.
 
-    The catalog's formula of f49 has the printed ``x^(1/3)`` instead, so its values differ for ``x > 0``.
+    The catalog's formula of f49 uses ``x^(1/3)``, which the paper's Table 2 prints, so the formula's values differ from
+    this function's for ``x > 0``.
     """
     if x <= 0:
         return -_pow(x, 3) - x - 1
