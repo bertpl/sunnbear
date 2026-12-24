@@ -44,7 +44,7 @@ dependencies = [
     # backports.zstd provides zstd for the archives of downloaded data artifacts; the standard library has it from 3.14.
     "backports.zstd>=1.0.0; python_version < '3.14'",
     # snuffled is pinned to 1 version, because it is under active development: a new version can change its API, or the
-    # scores that the benchmark suite pipeline uses as features.
+    # scores of a test problem's properties, by which the benchmark suite pipeline selects diverse test problems.
     "snuffled==0.2.0",
     # Suite selection and the construction of the Monte Carlo (MC) tuple set run max-div's workers in dynamic groups on an
     # iteration budget; from max-div 0.22.0 on, such a run returns the same selection for the same seed and worker count. The construction

@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require snuffled == 0.2.0
-- Accept test problems with a root next to an interval bound in the benchmark suites
+- Allow the benchmark suites to hold test problems with a root next to an interval bound
 - Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
 ### Deprecated

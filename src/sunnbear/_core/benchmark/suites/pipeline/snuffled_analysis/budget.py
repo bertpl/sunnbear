@@ -19,8 +19,6 @@ from .function_evaluation_error import FunctionEvaluationError
 class SnuffledAnalysisBudget(Enum):
     """A `SnuffledAnalysisBudget` names a budget of snuffled's analysis of 1 test problem at 1 Monte Carlo tuple.
 
-    A member's value is the tuple `(n_fun_samples, n_roots)`, whose elements the `Attributes` section describes.
-
     Each stage that runs snuffled has its own members:
 
     - `MEDIUM` and `HIGH` serve candidate validation, which reads only snuffled's diagnostics and does the same work at
@@ -39,8 +37,8 @@ class SnuffledAnalysisBudget(Enum):
 
     Attributes:
         n_fun_samples: The number of x-values at which snuffled samples f across the interval. snuffled also samples
-            f around each root, at extra x-values; a larger `n_fun_samples` can give more of them per root, and more
-            analyzed roots can give fewer.
+            f around each root, at extra x-values. The number of samples around each root can increase with
+            `n_fun_samples`, and can decrease as the number of analyzed roots increases.
         n_roots: The largest number of roots that snuffled analyzes.
     """
 

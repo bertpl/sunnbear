@@ -48,7 +48,8 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
     ],
 )
 def test_the_check_rejects_a_problem_for_each_failed_condition(isolated_formula_registry, xc_fun, reason):
-    """A simple root passes, also next to an interval bound; any other test problem is rejected with its reason."""
+    """A test problem with a simple root passes, even if the root lies next to an interval bound; any other test problem
+    is rejected with the expected reason."""
     # --- arrange ----------------------
     define_formula_cls((99, 931), xc_fun, -1.0, 1.0)
     problem = FormulaRegistry.candidate_from_id("f99.931").calibrated(CRange(c_min=-0.5, c_max=0.5))
