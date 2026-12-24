@@ -219,6 +219,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 6, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),
     pytest.param((2, 12, 6, 3), 70 + 200, id="imaginary_error_function"),
     pytest.param((2, 12, 6, 4), 44 + 28 + 110, id="dawson_function"),
+    pytest.param((2, 12, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_first_kind"),
+    pytest.param((2, 12, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_second_kind"),
 ]
 
 

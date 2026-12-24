@@ -39,6 +39,7 @@ from . import (
     c04_exponential_logarithmic_sine_and_cosine_integrals,
     c05_bessel_functions,
     c06_error_function_and_related_functions,
+    c07_elliptic_integrals,
 )
 
 
