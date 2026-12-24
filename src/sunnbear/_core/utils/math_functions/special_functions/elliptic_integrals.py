@@ -6,8 +6,10 @@ With the parameter ``m``, the angle ``phi`` and the complementary parameter ``m1
 - the integral of the second kind ``E(phi)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over the same range.
 
 Both are odd in ``phi`` and always rise, by the same amount over each period ``pi`` of their integrand. For ``m1`` close
-to 0, ``F`` is a staircase with a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``; ``E``
-has a flat point there instead, where its slope is ``sqrt(m1)``.
+to 0, they differ at the odd multiples of ``pi/2``:
+
+- ``F`` is a staircase with a steep step at each of them, where its slope is ``1/sqrt(m1)``;
+- ``E`` has a flat point at each of them, where its slope is ``sqrt(m1)``.
 
 The functions take ``m1``, not ``m``: they need ``1 - m`` without rounding, and ``m`` as a float64 cannot come closer to
 1 than about 1e-16. They write ``1 - m*sin(t)^2`` as ``cos(t)^2 + m1*sin(t)^2``, which does not cancel.
@@ -23,8 +25,10 @@ call with ``phi = 0`` returns ``F(u)`` or ``E(u)`` itself. The 2 functions avoid
 
   - where ``|u|`` is at most half the distance from ``phi`` to the nearest singularity of ``E`` in the complex plane, it
     sums the Taylor series of ``E`` about ``phi``;
-  - for a larger ``|u|``, it subtracts 2 values of ``E``, each measured from its own nearest flat point, next to which
-    ``E`` changes slowly, and adds the rise of ``E`` between these 2 flat points.
+  - for a larger ``|u|``, it computes the rise of ``E`` to ``phi`` from the flat point nearest to ``phi``, and the rise
+    to ``phi + u`` from the flat point nearest to ``phi + u``. It subtracts the first rise from the second, and adds the
+    rise of ``E`` between these 2 flat points. Next to a flat point, ``E`` changes slowly, so both rises are small there
+    and their difference loses little precision.
 
 ``F`` is computed with Carlson's symmetric integral ``R_F`` (DLMF 19.16.1), and the values of ``E`` measured from a flat
 point with ``R_F`` and ``R_D`` (DLMF 19.16.5).
@@ -89,13 +93,14 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
     else:
         # each value is measured from its own nearest flat point; E rises by 2*(E(pi) - E(pi/2)) from one flat point to
         # the next
-        i, value = _flat_point_index_and_second_kind_from_there(DoubleDouble(phi, 0.0), m1)
-        i_at_sum, value_at_sum = _flat_point_index_and_second_kind_from_there(two_sum(phi, u), m1)
-        difference = value_at_sum - value
+        i, e_from_flat_point = _nearest_flat_point_index_and_second_kind_difference(DoubleDouble(phi, 0.0), m1)
+        i_at_sum, e_from_flat_point_at_sum = _nearest_flat_point_index_and_second_kind_difference(two_sum(phi, u), m1)
+        difference = e_from_flat_point_at_sum - e_from_flat_point
         if i_at_sum == i:
             return difference
         else:
-            return difference + 2.0 * (i_at_sum - i) * _second_kind_from_flat_point(0.5 * math.pi, m1)
+            rise_over_half_period = _second_kind_difference_at_offset_from_flat_point(0.5 * math.pi, m1)
+            return difference + 2.0 * (i_at_sum - i) * rise_over_half_period
 
 
 # ==================================================================================================
@@ -172,6 +177,9 @@ def _second_kind_taylor_series_radius(phi: float, m1: float) -> float:
 def _second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) -> float:
     """Return ``E(phi + u) - E(phi)``, by integrating the Taylor series of the derivative of ``E``.
 
+    ``|u|`` must be at most `_SERIES_MAX_FRACTION_OF_RADIUS` times the series's radius of convergence: the sum stops
+    after `_SERIES_MAX_N_TERMS` terms, even where it has not converged.
+
     The derivative is ``y(t) = sqrt(g(t))``, with ``g(t) = 1 - m*sin(phi + t)^2 = 1 - m/2 + m/2*cos(2*phi + 2*t)``.
 
     Let ``y_k`` and ``g_k`` be the terms of the Taylor series of ``y`` and ``g`` about ``t = 0``, evaluated at
@@ -181,22 +189,22 @@ def _second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) ->
     """
     sine, cosine = math.sin(phi), math.cos(phi)
     sin_2_phi, cos_2_phi = 2.0 * sine * cosine, (cosine - sine) * (cosine + sine)
-    # derivatives[k % 4] is the k-th derivative of cos(2*phi + 2*t) at t = 0, divided by 2^k
-    derivatives = (cos_2_phi, -sin_2_phi, -cos_2_phi, sin_2_phi)
+    # scaled_cosine_derivatives[k % 4] is the k-th derivative of cos(2*phi + 2*t) at t = 0, divided by 2^k
+    scaled_cosine_derivatives = (cos_2_phi, -sin_2_phi, -cos_2_phi, sin_2_phi)
     y = np.empty(_SERIES_MAX_N_TERMS)
     y[0] = math.sqrt(cosine * cosine + m1 * sine * sine)
     total = y[0]
-    # at each k, factor is m/2*(2*u)^k/k!, so that factor*derivatives[k % 4] is g_k
+    # at each k, factor is m/2*(2*u)^k/k!, so that factor*scaled_cosine_derivatives[k % 4] is g_k
     factor = 0.5 * (1.0 - m1)
     n_small_terms = 0
     k = 0
     while n_small_terms < _SERIES_N_SMALL_TERMS and k + 1 < _SERIES_MAX_N_TERMS:
         k += 1
         factor *= 2.0 * u / k
-        rest = factor * derivatives[k % 4]
+        numerator = factor * scaled_cosine_derivatives[k % 4]
         for j in range(1, k):
-            rest -= y[j] * y[k - j]
-        y[k] = 0.5 * rest / y[0]
+            numerator -= y[j] * y[k - j]
+        y[k] = 0.5 * numerator / y[0]
         term = y[k] / (k + 1)
         total += term
         if abs(term) <= _SERIES_TOLERANCE * total:
@@ -207,18 +215,18 @@ def _second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) ->
 
 
 @numba.njit
-def _flat_point_index_and_second_kind_from_there(phi: DoubleDouble, m1: float) -> tuple[float, float]:
+def _nearest_flat_point_index_and_second_kind_difference(phi: DoubleDouble, m1: float) -> tuple[float, float]:
     """Return the index of the flat point nearest to ``phi``, and ``E(phi)`` minus ``E`` at that flat point.
 
     Index ``i`` stands for the flat point ``(i + 1/2)*pi``.
     """
     i = np.floor(phi.hi / math.pi)
     offset = dd_sub(phi, dd_mul_float(DD_PI, i + 0.5))
-    return i, _second_kind_from_flat_point(offset.hi, m1)
+    return i, _second_kind_difference_at_offset_from_flat_point(offset.hi, m1)
 
 
 @numba.njit
-def _second_kind_from_flat_point(w: float, m1: float) -> float:
+def _second_kind_difference_at_offset_from_flat_point(w: float, m1: float) -> float:
     """Return ``E(pi/2 + w) - E(pi/2)`` for ``|w| <= pi/2``.
 
     This difference is the integral of ``sqrt(D)`` over ``t`` from 0 to ``w``, with ``D = sin(t)^2 + m1*cos(t)^2``.
@@ -246,7 +254,8 @@ def _carlson_rf(x: float, y: float, z: float) -> float:
     """Return Carlson's integral ``R_F(x, y, z)`` for arguments of at least 0, of which at most 1 is 0.
 
     The duplication theorem (DLMF 19.26.18) brings the 3 arguments closer together without changing the integral, until
-    a Taylor series in their relative differences (DLMF 19.36.1) gives it to float64 accuracy.
+    a Taylor series in their relative differences (DLMF 19.36.1) gives the integral to float64
+    accuracy.
 
     The function ports Boost.Math's ``ellint_rf_imp`` of ``ellint_rf.hpp``, without its special cases for equal
     arguments and for an argument of 0, which the general case covers too.
@@ -260,8 +269,8 @@ def _carlson_rf(x: float, y: float, z: float) -> float:
     # Each pass divides the differences between the arguments by 4. The loop ends once the terms that the Taylor series
     # leaves out, of order 8 in the relative differences, are below the rounding error of float64.
     while scaled_deviation >= mean:
-        root_x, root_y, root_z = math.sqrt(x_n), math.sqrt(y_n), math.sqrt(z_n)
-        shift = root_x * root_y + root_x * root_z + root_y * root_z
+        sqrt_x, sqrt_y, sqrt_z = math.sqrt(x_n), math.sqrt(y_n), math.sqrt(z_n)
+        shift = sqrt_x * sqrt_y + sqrt_x * sqrt_z + sqrt_y * sqrt_z
         mean = 0.25 * (mean + shift)
         x_n, y_n, z_n = 0.25 * (x_n + shift), 0.25 * (y_n + shift), 0.25 * (z_n + shift)
         scaled_deviation *= 0.25
@@ -298,9 +307,9 @@ def _carlson_rd(x: float, y: float, z: float) -> float:
     # Each pass divides the differences between the arguments by 4. The loop ends once the terms that the Taylor series
     # leaves out, of order 8 in the relative differences, are below the rounding error of float64.
     while scaled_deviation >= mean:
-        root_x, root_y, root_z = math.sqrt(x_n), math.sqrt(y_n), math.sqrt(z_n)
-        shift = root_x * root_y + root_x * root_z + root_y * root_z
-        sum_of_terms += factor / (root_z * (z_n + shift))
+        sqrt_x, sqrt_y, sqrt_z = math.sqrt(x_n), math.sqrt(y_n), math.sqrt(z_n)
+        shift = sqrt_x * sqrt_y + sqrt_x * sqrt_z + sqrt_y * sqrt_z
+        sum_of_terms += factor / (sqrt_z * (z_n + shift))
         mean = 0.25 * (mean + shift)
         x_n, y_n, z_n = 0.25 * (x_n + shift), 0.25 * (y_n + shift), 0.25 * (z_n + shift)
         scaled_deviation *= 0.25

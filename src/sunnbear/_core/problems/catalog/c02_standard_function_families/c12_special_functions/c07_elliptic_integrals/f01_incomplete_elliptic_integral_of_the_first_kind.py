@@ -24,14 +24,15 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     ``F(x)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter
     ``m = 1 - m1``.
 
-    ``F`` always rises, by the same amount over each period ``pi`` of its integrand. For ``m1`` close to 0 it is a
+    ``F`` always rises, by the same amount over each period ``pi`` of its integrand. For ``m1`` close to 0, ``F`` is a
     staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
     halfway between 2 steps, where its slope is 1.
 
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
-    - ``n`` picks the root's reference point: 0, halfway between 2 steps, for ``n = 0``, and ``pi/2``, a steep step, for
-      ``n = 1``. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when ``r`` moves by ``pi``.
+    - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
+      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when
+      ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -67,8 +68,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: on a steep step, halfway between 2 steps, and next to a steep step.
 
-        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The empirical difficulty index
-          (EDI) rises evenly as ``m1`` falls.
+        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The step
+          gets steeper, and the test problems harder, as ``m1`` falls.
         - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
         - Next to a step: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
 
@@ -205,7 +206,7 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
     )
     notes = (
         r"$\fn{F}$ is the incomplete elliptic integral of the first kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. It has a step at each odd "
+        r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd "
         r"multiple of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
         offset_from_root_note(r"\tmp{r}"),
         r"The formula computes $\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})$ with the addition theorem of $\fn{F}$, so "

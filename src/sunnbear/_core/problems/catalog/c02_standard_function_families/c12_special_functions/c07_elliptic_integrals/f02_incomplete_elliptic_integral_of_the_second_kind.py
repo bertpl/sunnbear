@@ -23,15 +23,15 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     ``E(x)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter ``m = 1 - m1``.
 
-    ``E`` always rises, by the same amount over each period ``pi`` of its integrand. It has a flat point at each odd
+    ``E`` always rises, by the same amount over each period ``pi`` of its integrand. ``E`` has a flat point at each odd
     multiple of ``pi/2``, where its slope is ``sqrt(m1)``, and is steepest halfway between 2 flat points, where its
     slope is 1.
 
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
-    - ``n`` picks the root's reference point: 0, halfway between 2 flat points, for ``n = 0``, and ``pi/2``, a flat
-      point, for ``n = 1``. These 2 points are enough, because ``E(r + u) - E(r)`` stays the same when ``r`` moves by
-      ``pi``.
+    - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 flat points, and ``n = 1``
+      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + u) - E(r)`` stays the same when
+      ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -67,8 +67,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: on a flat point, halfway between 2 flat points, and next to a flat point.
 
-        - On a flat point: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The empirical difficulty
-          index (EDI) rises evenly as ``m1`` falls.
+        - On a flat point: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The
+          function gets flatter there, and the test problems harder, as ``m1`` falls.
         - Halfway between 2 flat points: ``n = 0`` and ``d = 0``, with the same values of ``m1``, and few test problems,
           because all of them are easy.
         - Next to a flat point: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
@@ -100,7 +100,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
                     ParamAxis("d2", -3.0, 3.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=40,
-                summary=("The root lies halfway between 2 flat points, where the function is steepest."),
+                summary="The root lies halfway between 2 flat points, where the function is steepest.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -203,8 +203,8 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
     )
     notes = (
         r"$\fn{E}$ is the incomplete elliptic integral of the second kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. It has a flat point at each odd multiple of "
-        r"$\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
+        r"whose integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd "
+        r"multiple of $\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{E}$ about $\tmp{r}$ without its constant term "
         r"$\fn{E}(\tmp{r})$, so that it keeps full precision there.",
