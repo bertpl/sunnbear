@@ -271,7 +271,7 @@ _CDF_STEPS = [1e-12, -1e-9, 1e-4, -0.01, 0.3, -0.45, -0.99, 3.0, 300.0]
 def _cdf_cases():
     """Return a `pytest.param` per distribution, shape tuple and root whose density at the root is at least 2^-1000.
 
-    Below that density, no formula of category 2.11 takes the root.
+    Below that density, no formula of category 2.8 takes the root.
     """
     params = []
     for prefix, (shapes, roots) in _CDF_CASES.items():

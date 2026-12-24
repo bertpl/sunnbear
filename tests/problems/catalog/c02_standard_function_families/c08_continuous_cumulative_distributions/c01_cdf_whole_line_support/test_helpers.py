@@ -3,13 +3,13 @@
 import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c08_continuous_cumulative_distributions import (
-    c01_whole_line_support,
+    c01_cdf_whole_line_support,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
 
-WholeLineRecipeTupleCounts = c01_whole_line_support.helpers.WholeLineRecipeTupleCounts
-WholeLineSideSpec = c01_whole_line_support.helpers.WholeLineSideSpec
-whole_line_recipes = c01_whole_line_support.helpers.whole_line_recipes
+WholeLineRecipeTupleCounts = c01_cdf_whole_line_support.helpers.WholeLineRecipeTupleCounts
+WholeLineSideSpec = c01_cdf_whole_line_support.helpers.WholeLineSideSpec
+whole_line_recipes = c01_cdf_whole_line_support.helpers.whole_line_recipes
 _SIDE_SPEC = WholeLineSideSpec(tuple_counts=WholeLineRecipeTupleCounts(near_linear=150, body=150, tail=150, step=150))
 _SHAPE_AXES = (ParamAxis("alpha", -1.0, 1.0, 0.5, ParamNotation.POW10),)
 _NARROWER_SHAPE_AXES = (ParamAxis("alpha", -1.0, 0.0, 0.5, ParamNotation.POW10),)

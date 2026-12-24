@@ -46,7 +46,7 @@ class JacobiPolynomial(Formula):
     With ``alpha`` unequal to ``beta``, the function behaves differently at its 2 ends. With ``alpha`` equal to
     ``beta`` it is the function of `GegenbauerPolynomial`, whose ``alpha`` is 0.5 higher.
 
-    The pairs ``(-0.5, 0.5)`` and ``(0.5, -0.5)`` give the Chebyshev polynomials of the third and the fourth kind, up
+    The pairs ``(-0.5, 0.5)`` and ``(0.5, -0.5)`` give the Chebyshev polynomials of the 3rd and the 4th kind, up
     to a constant factor.
 
     The polynomial is divided by its value at 1, so that the function is 1 at ``u = 1`` for every parameter tuple, as
@@ -54,7 +54,7 @@ class JacobiPolynomial(Formula):
 
     References:
         - NIST Digital Library of Mathematical Functions, §18.3, for the definition and for the Chebyshev polynomials
-          of the third and the fourth kind. https://dlmf.nist.gov/18.3
+          of the 3rd and the 4th kind. https://dlmf.nist.gov/18.3
         - NIST Digital Library of Mathematical Functions, §18.6(i), for the value at 1. https://dlmf.nist.gov/18.6
         - NIST Digital Library of Mathematical Functions, §18.9(i), for the recurrence. https://dlmf.nist.gov/18.9
     """

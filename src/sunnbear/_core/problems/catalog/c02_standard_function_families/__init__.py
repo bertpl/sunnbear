@@ -1,7 +1,11 @@
 """This category holds standard function families.
 
-The families come in this order: the elementary functions, then the special functions and the probability
-distributions, then the functions that machine learning and engineering use, and the pathological functions last.
+The families come in this order:
+
+- the elementary functions;
+- the special functions and the probability distributions;
+- the functions that machine learning and engineering use;
+- the pathological functions.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

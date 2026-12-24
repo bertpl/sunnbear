@@ -68,7 +68,7 @@ def incomplete_elliptic_integral_first_kind_difference(u: float, phi: float, m1:
     if not (0.0 < m1 <= 1.0 and math.isfinite(u) and math.isfinite(phi)):
         return math.nan
     else:
-        # F rises by 2*K over each period pi of its integrand, with K = R_F(0, m1, 1) the complete integral of the first
+        # F rises by 2*K over each period pi of its integrand, with K = R_F(0, m1, 1) the complete integral of the 1st
         # kind (DLMF 19.25.1). v is what remains of u after its whole periods; it has the sign of u, so the 2 parts of
         # the result don't cancel
         n_periods = np.trunc(u / math.pi)

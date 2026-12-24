@@ -32,8 +32,8 @@ from .helpers import HalfLineRecipeSpec, half_line_recipes
 class ChiSquaredCDF(Formula):
     """`ChiSquaredCDF` is ``F(y) - F(r)``, with ``F(y) = P(nu/2, y/2)``, the chi-squared CDF.
 
-    ``P`` is the regularized lower incomplete gamma function and ``nu`` the degrees of freedom. Category 2.8's
-    docstring describes the form and the other parameters.
+    ``P`` is the regularized lower incomplete gamma function and ``nu`` the degrees of freedom. The docstring of the
+    category "Continuous cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 2)

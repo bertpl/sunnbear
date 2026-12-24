@@ -32,8 +32,8 @@ from .helpers import HalfLineRecipeSpec, half_line_recipes
 class GammaCDF(Formula):
     """`GammaCDF` is ``F(y) - F(r)``, with ``F(y) = P(k, y)``, the gamma CDF.
 
-    ``P`` is the regularized lower incomplete gamma function and ``k`` the shape. Category 2.8's docstring describes
-    the form and the other parameters.
+    ``P`` is the regularized lower incomplete gamma function and ``k`` the shape. The docstring of the category
+    "Continuous cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 1)

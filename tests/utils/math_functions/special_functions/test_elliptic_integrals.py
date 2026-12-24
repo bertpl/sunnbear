@@ -16,8 +16,8 @@ _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 150
 
 _FUNCTIONS = [
-    pytest.param(incomplete_elliptic_integral_first_kind_difference, mpmath.ellipf, id="first-kind"),
-    pytest.param(incomplete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="second-kind"),
+    pytest.param(incomplete_elliptic_integral_first_kind_difference, mpmath.ellipf, id="1st-kind"),
+    pytest.param(incomplete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="2nd-kind"),
 ]
 
 

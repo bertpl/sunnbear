@@ -33,8 +33,8 @@ class WeibullCDF(Formula):
 
     ``k`` is the shape. ``F(y) - F(r)`` is computed by an exact identity, ``exp(-r^k)*(1 - exp(-(y^k - r^k)))``, in
     which no 2 nearly equal values are subtracted. A valid tuple's density of at least ``2^-1000`` at the root keeps
-    ``r^k`` below about 705, so the identity does not overflow below the root. Category 2.8's docstring describes the
-    form and the other parameters.
+    ``r^k`` below about 705, so the identity does not overflow below the root. The docstring of the category "Continuous
+    cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 4)

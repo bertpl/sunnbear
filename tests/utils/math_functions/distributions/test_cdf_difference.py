@@ -124,8 +124,8 @@ def _make_wrapped_cauchy_difference(gamma):
 # - the support's ends;
 # - the relative tolerance.
 # The cases reach the body of a peaked density, a far tail, and next to a pole at either end of a support. The
-# distributions of category 2.11.1 other than the normal one each reach both sides of 0 and a far tail. The cases of
-# category 2.11.3 reach the ranges of their formulas' recipes; the von Mises cases reach the mode and +-pi/2, across
+# distributions of category 2.8.1 other than the normal one each reach both sides of 0 and a far tail. The cases of
+# category 2.8.3 reach the ranges of their formulas' recipes; the von Mises cases reach the mode and +-pi/2, across
 # which the function splits its interval.
 _CASES = {
     "normal": (

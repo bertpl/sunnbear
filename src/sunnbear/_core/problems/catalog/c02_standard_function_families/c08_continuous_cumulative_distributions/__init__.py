@@ -1,14 +1,14 @@
 """This category holds the CDFs of continuous probability distributions, grouped by their support.
 
-The category mirrors category 2.7, the densities: its families and formulas have the numbers of the densities' families
-and formulas, and each formula takes the parameters of its density's formula.
+The category has the same order as the category "Continuous probability densities": subcategory by subcategory, and
+formula by formula, it holds the same distributions. Each formula takes the parameters of its density's formula.
 
 Every formula is ``F(y) - F(r)``, with ``F`` the CDF of a distribution at scale 1 and ``y`` the position of ``x`` on the
 distribution's own x-axis:
 
 - ``r`` is the location of the root on that axis at ``c = 0``;
-- ``d1`` and ``d2`` are the distances from the root to the bounds, as category 2.7 defines them;
-- ``c`` acts on ``x`` as in the density's formula of category 2.7, so the root lies at ``x = r + c``.
+- ``d1`` and ``d2`` are the distances from the root to the bounds, as the category of the densities defines them;
+- ``c`` acts on ``x`` as in the density's formula, so the root lies at ``x = r + c``.
 
 A CDF increases from 0 to 1, so ``f`` has 1 root and no pole.
 
@@ -20,7 +20,8 @@ Next to the root, the 2 values of ``F`` nearly cancel. Most formulas compute ``f
 next to the root, ``<name>_cdf_difference`` integrates the density. A formula that computes ``f`` another way states
 how in its own docstring.
 
-Like the formulas of category 2.7, these formulas have no scale parameter; category 2.7's docstring gives the reason.
+Like the formulas of the densities, these formulas have no scale parameter; the docstring of the densities' category
+gives the reason.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -35,5 +36,5 @@ class ContinuousCumulativeDistributions(FormulaCategory):
     name = "Continuous cumulative distributions"
     description = (
         "Cumulative distribution functions of continuous probability distributions, shifted down by their value at "
-        "the root, grouped by the distribution's support, as the densities of category 2.7."
+        "the root, grouped by the distribution's support, as the densities are."
     )

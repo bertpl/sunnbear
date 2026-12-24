@@ -37,8 +37,8 @@ from .helpers import (
 class InverseGammaCDF(Formula):
     """`InverseGammaCDF` is ``F(y) - F(r)``, with ``F(y) = Q(alpha, 1/y)``, the inverse gamma CDF.
 
-    ``Q`` is the regularized upper incomplete gamma function and ``alpha`` the shape. Category 2.8's docstring
-    describes the form and the other parameters.
+    ``Q`` is the regularized upper incomplete gamma function and ``alpha`` the shape. The docstring of the category
+    "Continuous cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 7)

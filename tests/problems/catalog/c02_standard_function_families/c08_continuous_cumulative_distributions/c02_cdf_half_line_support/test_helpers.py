@@ -1,13 +1,13 @@
 """The recipes of the CDFs with half-line support come in their 4 kinds, with the distances of each kind."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c08_continuous_cumulative_distributions import (
-    c02_half_line_support,
+    c02_cdf_half_line_support,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
 
-HalfLineRecipeKind = c02_half_line_support.helpers.HalfLineRecipeKind
-HalfLineRecipeSpec = c02_half_line_support.helpers.HalfLineRecipeSpec
-half_line_recipes = c02_half_line_support.helpers.half_line_recipes
+HalfLineRecipeKind = c02_cdf_half_line_support.helpers.HalfLineRecipeKind
+HalfLineRecipeSpec = c02_cdf_half_line_support.helpers.HalfLineRecipeSpec
+half_line_recipes = c02_cdf_half_line_support.helpers.half_line_recipes
 
 
 def test_half_line_recipes_give_1_recipe_per_kind_with_its_distances():

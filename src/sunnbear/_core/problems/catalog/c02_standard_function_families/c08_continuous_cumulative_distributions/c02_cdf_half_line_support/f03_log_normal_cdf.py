@@ -37,8 +37,8 @@ class LogNormalCDF(Formula):
     """`LogNormalCDF` is ``F(y) - F(r)``, with ``F(y) = Phi(log(y)/sigma)``, the log-normal CDF with median 1.
 
     ``Phi`` is the standard normal CDF and ``sigma`` the standard deviation of ``log(y)``. ``F(y) - F(r)`` is a
-    difference of ``Phi``, which `normal_cdf_difference` computes with full precision next to the root. Category 2.8's
-    docstring describes the form and the other parameters.
+    difference of ``Phi``, which `normal_cdf_difference` computes with full precision next to the root. The docstring of
+    the category "Continuous cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 3)

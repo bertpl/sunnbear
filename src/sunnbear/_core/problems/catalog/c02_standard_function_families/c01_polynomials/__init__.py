@@ -1,4 +1,4 @@
-"""This category holds polynomials: the simple ones, and those that a reference work lists by name."""
+"""This category holds simple polynomials, such as a quintic, and named ones, such as the Legendre polynomials."""
 
 from sunnbear._core.problems.core import FormulaCategory
 

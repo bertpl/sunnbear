@@ -3,7 +3,7 @@
 The family holds 2 kinds of distributions, whose recipes differ:
 
 - **A distribution whose support runs from ``0`` to an upper end** takes its root and interval as its density's
-  formula of category 2.7 does: ``0 < r < upper end``, the lower bound ``d1*r`` below the root and the upper bound
+  formula does: ``0 < r < upper end``, the lower bound ``d1*r`` below the root and the upper bound
   ``d2*(upper end - r)`` above it, so a distance of 1 puts the bound on the support's end.
 
   `TwoEndedRecipeKind.recipe` builds its recipes, of 3 kinds, each aimed at its own range of the empirical difficulty

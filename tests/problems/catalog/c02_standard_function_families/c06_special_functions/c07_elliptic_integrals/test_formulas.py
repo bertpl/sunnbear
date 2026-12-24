@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 # Each entry holds the number of a formula ``F(x - c) - F(r)``, and ``F`` as computed with mpmath.
 _FORMULAS = [
-    pytest.param((2, 6, 7, 1), mpmath.ellipf, id="first-kind"),
-    pytest.param((2, 6, 7, 2), mpmath.ellipe, id="second-kind"),
+    pytest.param((2, 6, 7, 1), mpmath.ellipf, id="1st-kind"),
+    pytest.param((2, 6, 7, 2), mpmath.ellipe, id="2nd-kind"),
 ]
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.

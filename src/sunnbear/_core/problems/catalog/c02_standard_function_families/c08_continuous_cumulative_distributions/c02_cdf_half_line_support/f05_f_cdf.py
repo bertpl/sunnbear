@@ -37,9 +37,9 @@ from .helpers import (
 class FCDF(Formula):
     """`FCDF` is ``F(y) - F(r)``, with ``F(y) = I_z(nu1/2, nu2/2)``, the F distribution's CDF.
 
-    ``z`` is ``nu1*y/(nu1*y + nu2)``, ``I`` is the regularized incomplete beta function, and ``nu1`` and ``nu2`` are
-    the degrees of freedom of the numerator and the denominator. Category 2.8's docstring describes the form and the
-    other parameters.
+    ``z`` is ``nu1*y/(nu1*y + nu2)``, ``I`` is the regularized incomplete beta function, and ``nu1`` and ``nu2`` are the
+    degrees of freedom of the numerator and the denominator. The docstring of the category "Continuous cumulative
+    distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 5)

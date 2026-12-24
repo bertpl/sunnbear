@@ -38,8 +38,8 @@ class InverseGaussianCDF(Formula):
     """`InverseGaussianCDF` is ``F(y) - F(r)``, with ``F`` the CDF of the inverse Gaussian distribution with mean 1.
 
     ``F(y) = Phi(z1) + exp(2*lambda)*Phi(-z2)``, with ``Phi`` the standard normal CDF, ``z1 = sqrt(lambda/y)*(y - 1)``
-    and ``z2 = sqrt(lambda/y)*(y + 1)``; ``lambda_`` is the shape. Category 2.8's docstring describes the form and the
-    other parameters.
+    and ``z2 = sqrt(lambda/y)*(y + 1)``; ``lambda_`` is the shape. The docstring of the category "Continuous cumulative
+    distributions" describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 6)

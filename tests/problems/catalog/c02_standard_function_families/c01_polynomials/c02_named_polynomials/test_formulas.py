@@ -142,8 +142,8 @@ def _value_range_ratio(formula, n: int) -> float:
 # product of factors, the scale is 0, so only the relative tolerance applies: its values span many orders of magnitude,
 # and each is accurate relative to its own size.
 NAMED_POLYNOMIAL_FORMULAS = [
-    pytest.param((2, 1, 2, 1), _chebyshev_first_kind, lambda *params: 1.0, id="chebyshev_first_kind"),
-    pytest.param((2, 1, 2, 2), _chebyshev_second_kind, lambda *params: 1.0, id="chebyshev_second_kind"),
+    pytest.param((2, 1, 2, 1), _chebyshev_first_kind, lambda *params: 1.0, id="chebyshev_1st_kind"),
+    pytest.param((2, 1, 2, 2), _chebyshev_second_kind, lambda *params: 1.0, id="chebyshev_2nd_kind"),
     pytest.param((2, 1, 2, 3), _legendre, lambda *params: 1.0, id="legendre"),
     pytest.param((2, 1, 2, 4), _gegenbauer, lambda *params: 1.0, id="gegenbauer"),
     pytest.param((2, 1, 2, 5), _jacobi, lambda *params: 1.0, id="jacobi"),

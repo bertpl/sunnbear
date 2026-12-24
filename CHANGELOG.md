@@ -16,8 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require snuffled == 0.2.0
 - Allow the benchmark suites to hold test problems with a root next to an interval bound
 - Extend the recipe of the cosine, `f2.4.2`, to roots closer to the lower bound of the interval
-- Reorder the standard function families (cat. 2) and group the polynomials, which changes the ids of most of their test problems
-- Add a "PDF - " or "CDF - " prefix to the names of the categories of the probability densities and cumulative distributions
+- Reorder the standard function families (cat. 2) and group the simple and the named polynomials into 1 category, which changes the ids of most test problems of category 2
+- Add a "PDF - " or "CDF - " prefix to the names of the subcategories of the continuous probability densities and the continuous cumulative distributions
 - Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
 ### Deprecated

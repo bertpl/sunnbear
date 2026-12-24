@@ -36,8 +36,9 @@ from .helpers import (
 class LogLogisticCDF(Formula):
     """`LogLogisticCDF` is ``F(y) - F(r)``, with ``F(y) = y^beta/(1 + y^beta)``, the log-logistic CDF with median 1.
 
-    ``beta`` is the shape. ``F(y) - F(r)`` is computed by an exact identity, a product whose factors keep their
-    relative precision. Category 2.8's docstring describes the form and the other parameters.
+    ``beta`` is the shape. ``F(y) - F(r)`` is computed by an exact identity, a product whose factors keep their relative
+    precision. The docstring of the category "Continuous cumulative distributions" describes the form and the other
+    parameters.
     """
 
     number = (2, 8, 2, 8)
