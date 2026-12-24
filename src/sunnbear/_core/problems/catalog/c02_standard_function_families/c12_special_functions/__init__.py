@@ -41,6 +41,7 @@ from . import (
     c05_bessel_functions,
     c06_error_function_and_related_functions,
     c07_elliptic_integrals,
+    c08_airy_functions,
 )
 
 

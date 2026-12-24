@@ -1,5 +1,7 @@
 """This package holds special functions, 1 module per kind of function.
 
+- `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + u`` without rounding the sum to a
+  float64, and the difference of 2 values of each;
 - `bessel`: the Bessel functions of orders 0 and 1;
 - `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
   the sum to a float64, and the difference of 2 of its values;
@@ -21,6 +23,16 @@ These modules serve the modules above:
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """
 
+from .airy_functions import (
+    HIGHEST_R_OF_AIRY_DIFFERENCE,
+    LOWEST_AIRY_X,
+    airy_ai,
+    airy_ai_difference,
+    airy_ai_of_sum,
+    airy_bi,
+    airy_bi_difference,
+    airy_bi_of_sum,
+)
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
@@ -42,6 +54,14 @@ from .sinc import sinc, sinc_difference
 from .zeta import riemann_zeta, riemann_zeta_difference
 
 __all__ = [
+    "HIGHEST_R_OF_AIRY_DIFFERENCE",
+    "LOWEST_AIRY_X",
+    "airy_ai",
+    "airy_ai_difference",
+    "airy_ai_of_sum",
+    "airy_bi",
+    "airy_bi_difference",
+    "airy_bi_of_sum",
     "bessel_i0_scaled",
     "bessel_j0",
     "bessel_j1",
