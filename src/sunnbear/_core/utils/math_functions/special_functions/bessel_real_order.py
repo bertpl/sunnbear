@@ -1,4 +1,4 @@
-"""This module holds the Bessel function of the first kind of real order, ``J_nu(x)``, and 2 functions built on it.
+"""This module holds the Bessel function of the 1st kind of real order, ``J_nu(x)``, and 2 functions built on it.
 
 `bessel_jv` takes a real order ``nu`` from 0 to 20 and an ``x`` up to 1e12 in magnitude, because its 3 regimes, listed
 below, are verified only there; for a larger order, Miller's recurrence would run longer.

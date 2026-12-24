@@ -12,7 +12,7 @@ class DowellJarratt1972Problem2(Formula):
     interval is ``[0.1, 1]``.
 
     Starting values `x0 = 0.1`, `x1 = 1.0`. Roots `0.149436` for `K = 2.5` and `0.370989` for `K = 3.0`. The article
-    does not define `J` and `Y`; they read as the Bessel functions of the first and second kind. The article says the
+    does not define `J` and `Y`; they read as the Bessel functions of the 1st and 2nd kind. The article says the
     problem arises in nuclear reactor theory.
     """
 

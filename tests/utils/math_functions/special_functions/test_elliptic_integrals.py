@@ -10,14 +10,14 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # The difference between an integral's values at phi + u and phi, with |u| down to 2^-50, cancels about 15 digits of
-# these 2 values, and up to 12 more at a flat point of the integral of the second kind; m = 1 - m1 needs 24 digits to
+# these 2 values, and up to 12 more at a flat point of the integral of the 2nd kind; m = 1 - m1 needs 24 digits to
 # hold an m1 of 1e-24.
 _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 150
 
 _FUNCTIONS = [
-    pytest.param(incomplete_elliptic_integral_first_kind_difference, mpmath.ellipf, id="first-kind"),
-    pytest.param(incomplete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="second-kind"),
+    pytest.param(incomplete_elliptic_integral_first_kind_difference, mpmath.ellipf, id="1st-kind"),
+    pytest.param(incomplete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="2nd-kind"),
 ]
 
 
@@ -38,7 +38,7 @@ def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_d
     """Each difference is within 1e-14 of mpmath's, relatively, plus the effect of rounding ``phi + u`` to float64.
 
     The rounding of ``phi + u`` moves the result by up to half an ulp of ``phi + u`` times the slope at ``phi + u``;
-    next to a steep step of the integral of the first kind, that effect exceeds 1e-14.
+    next to a steep step of the integral of the 1st kind, that effect exceeds 1e-14.
     """
     # --- arrange ----------------------
     rng = random.Random(f"{phi_draw_name} {log2_u_low}")

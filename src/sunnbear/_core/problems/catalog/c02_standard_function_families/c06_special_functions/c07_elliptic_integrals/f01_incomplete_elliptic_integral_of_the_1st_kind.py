@@ -1,0 +1,220 @@
+"""This formula is the incomplete elliptic integral of the 1st kind minus its value at the root."""
+
+import math
+
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import (
+    incomplete_elliptic_integral_first_kind_difference,
+    offset_from_root,
+)
+
+
+class IncompleteEllipticIntegralOfTheFirstKind(Formula):
+    """`IncompleteEllipticIntegralOfTheFirstKind` is ``F(x - c) - F(r)`` on the interval ``[r - d1, r + d2]``.
+
+    ``F(x)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter
+    ``m = 1 - m1``.
+
+    ``F`` always rises, by the same amount over each period ``pi`` of its integrand. For ``m1`` close to 0, ``F`` is a
+    staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
+    halfway between 2 steps, where its slope is 1.
+
+    - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
+      closer to 1 than about 1e-16.
+    - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
+      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when
+      ``r`` moves by ``pi``.
+    - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
+    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+
+    Every interval holds 1 root, because ``F`` always rises.
+
+    ``c`` shifts x, so the root lies at ``x = r + c``.
+
+    The formula computes ``F(r + u) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
+    ``u = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing cancels
+    next to the root.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.4 for the definition, where the
+          modulus ``k`` is ``sqrt(m)``. https://dlmf.nist.gov/19.2
+    """
+
+    number = (2, 6, 7, 1)
+    name = "Incomplete elliptic integral of the 1st kind"
+    stable_id = "mpotkq7h"
+    param_names = ("m1", "n", "d", "d1", "d2")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
+        """Evaluate ``F(r + u) - F(r)`` at ``r = n*pi/2 + d`` and ``u = x - c - r``."""
+        r = 0.5 * math.pi * n + d
+        return incomplete_elliptic_integral_first_kind_difference(offset_from_root(x, c, r), r, m1)
+
+    def interval_bounds(self, m1: float, n: float, d: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1, r + d2]``, with ``r = n*pi/2 + d``."""
+        r = 0.5 * math.pi * n + d
+        return (r - d1, r + d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: on a steep step, halfway between 2 steps, and next to a steep step.
+
+        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The step
+          gets steeper, and the test problems harder, as ``m1`` falls.
+        - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
+        - Next to a step: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
+
+        In each recipe, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part
+        of a period to 5 periods.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("m1", -24.0, -1.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("n", 1.0, 1.0, 1.0),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=150,
+                summary=(
+                    "The root lies in the middle of a step. The closer m is to 1, the steeper the step, and the "
+                    "harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("m1", -24.0, -1.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("n", 0.0, 0.0, 1.0),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=60,
+                summary=(
+                    "The root lies halfway between 2 steps, where the function is flattest. Test problems get harder "
+                    "the wider the interval is."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("m1", -24.0, -2.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("n", 1.0, 1.0, 1.0),
+                    ParamAxis("d", -20.0, 0.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d1", -3.0, 3.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d2", -3.0, 3.0, 1.0, ParamNotation.POW2),
+                ),
+                n_tuples=250,
+                summary=(
+                    "The root lies right of a step, from next to it to the flat stretch beyond. The closer to the "
+                    "step, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, m1: float, n: float, d: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return 0.0 < m1 < 1.0 and n in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0
+
+    # the expected values other than 0 are mpmath's, at 40 digits
+    test_cases = (
+        FormulaTestCase.value(
+            params={"m1": 0.25, "n": 0.0, "d": 0.0, "d1": 1.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0
+        ),
+        FormulaTestCase.value(
+            params={"m1": 0.25, "n": 0.0, "d": 0.5, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.5, expected=0.0
+        ),
+        # F(1)
+        FormulaTestCase.value(
+            params={"m1": 0.25, "n": 0.0, "d": 0.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=1.1424687973492962
+        ),
+        # F(3.5) - F(0.5), across a steep step
+        FormulaTestCase.value(
+            params={"m1": 0.25, "n": 0.0, "d": 0.5, "d1": 1.0, "d2": 4.0}, x=3.5, c=0.0, expected=4.1611262112976375
+        ),
+        # F(pi/2 - 0.875) - F(pi/2 + 0.125)
+        FormulaTestCase.value(
+            params={"m1": 0.0625, "n": 1.0, "d": 0.125, "d1": 1.0, "d2": 4.0},
+            x=0.5 * math.pi - 0.875,
+            c=0.0,
+            expected=-2.5287037721133316,
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"m1": 0.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 1.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 0.25, "n": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 0.25, "n": 1.0, "d": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on a bound
+        FormulaTestCase.invalid(params={"m1": 0.25, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 0.0}),
+        FormulaTestCase.interval_bounds(
+            params={"m1": 0.25, "n": 1.0, "d": 0.5, "d1": 1.0, "d2": 4.0},
+            expected=(0.5 * math.pi - 0.5, 0.5 * math.pi + 4.5),
+        ),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class IncompleteEllipticIntegralOfTheFirstKindPresentation(
+    FormulaPresentation, formula=IncompleteEllipticIntegralOfTheFirstKind
+):
+    """This class declares what a reader sees of `IncompleteEllipticIntegralOfTheFirstKind`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "m1",
+            latex_symbol="m_1",
+            meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the integral. "
+            "The closer $1 - m$ is to 0, the steeper the steps.",
+        ),
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning=r"The root's reference point: $\x = 0$ for $\param{n} = 0$, and "
+            r"$\x = \frac{\pi}{2}$ for $\param{n} = 1$.",
+        ),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The root's offset from the reference point that $\param{n}$ picks, at $\c = 0$.",
+        ),
+        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
+        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
+    )
+    definitions = (
+        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
+        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
+    )
+    expression = r"\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})"
+    interval = (
+        r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
+        r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
+    )
+    summary = (
+        "The incomplete elliptic integral of the 1st kind minus a level, with 1 root: on a steep step of the "
+        "staircase that this function forms, next to a step, or halfway between 2 steps."
+    )
+    notes = (
+        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, "
+        r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd "
+        r"multiple of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        offset_from_root_note(r"\tmp{r}"),
+        r"The formula computes $\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})$ with the addition theorem of $\fn{F}$, so "
+        r"that it keeps full precision next to the root.",
+    )
+    param_conditions = (
+        r"$0 < \param{m1} < 1$",
+        r"$\param{n}$ is 0 or 1",
+        r"$\param{d1} > 0$ and $\param{d2} > 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

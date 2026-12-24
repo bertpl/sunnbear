@@ -7,7 +7,8 @@ The catalog tests check this layout convention:
 - a formula is a module ``f<NN>_<slug>.py`` defining one `Formula` subclass
 - ``<NN>`` is the last element of the category's or formula's number, zero-padded to 2 digits, and ``<slug>`` is its
   ``name_slug``; the directory path therefore reads as the full number, e.g.
-  ``c02_standard_function_families/c01_simple_polynomials/f01_linear_plus_even_power.py`` is formula ``2.1.1``
+  ``c02_standard_function_families/c01_polynomials/c01_simple_polynomials/f01_linear_plus_even_power.py`` is formula
+  ``2.1.1.1``
 
 The package `presentation_notes` holds the presentation notes that formulas of several categories share, and the package
 `shared_function_presentations` declares what a reader sees of each function that several formulas share.

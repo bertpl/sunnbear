@@ -1,9 +1,9 @@
-"""This module holds the differences of 2 values of the incomplete elliptic integrals of the first and second kind.
+"""This module holds the differences of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind.
 
 With the parameter ``m``, the angle ``phi`` and the complementary parameter ``m1 = 1 - m`` (DLMF 19.2.4 and 19.2.5):
 
-- the integral of the first kind ``F(phi)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``phi``;
-- the integral of the second kind ``E(phi)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over the same range.
+- the integral of the 1st kind ``F(phi)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``phi``;
+- the integral of the 2nd kind ``E(phi)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over the same range.
 
 Both are odd in ``phi`` and always rise, by the same amount over each period ``pi`` of their integrand. For ``m1`` close
 to 0, they differ at the odd multiples of ``pi/2``:
@@ -68,7 +68,7 @@ def incomplete_elliptic_integral_first_kind_difference(u: float, phi: float, m1:
     if not (0.0 < m1 <= 1.0 and math.isfinite(u) and math.isfinite(phi)):
         return math.nan
     else:
-        # F rises by 2*K over each period pi of its integrand, with K = R_F(0, m1, 1) the complete integral of the first
+        # F rises by 2*K over each period pi of its integrand, with K = R_F(0, m1, 1) the complete integral of the 1st
         # kind (DLMF 19.25.1). v is what remains of u after its whole periods; it has the sign of u, so the 2 parts of
         # the result don't cancel
         n_periods = np.trunc(u / math.pi)
@@ -104,7 +104,7 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
 
 
 # ==================================================================================================
-#  Helpers: the integral of the first kind
+#  Helpers: the integral of the 1st kind
 # ==================================================================================================
 @numba.njit
 def _first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) -> float:
@@ -115,7 +115,7 @@ def _first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) 
     ``sin(psi)`` and ``cos(psi)``.
 
     ``psi`` lies in ``[-pi, pi]``; beyond ``pi/2`` in magnitude, ``F(psi)`` follows from ``F(pi - psi) = 2*K - F(psi)``,
-    with ``K = R_F(0, m1, 1)`` the complete integral of the first kind (DLMF 19.25.1).
+    with ``K = R_F(0, m1, 1)`` the complete integral of the 1st kind (DLMF 19.25.1).
     """
     # --- both angles, a = phi and b = phi + u ---
     sin_a, cos_a = math.sin(phi), math.cos(phi)
@@ -156,7 +156,7 @@ def _first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) 
 
 
 # ==================================================================================================
-#  Helpers: the integral of the second kind
+#  Helpers: the integral of the 2nd kind
 # ==================================================================================================
 @numba.njit
 def _second_kind_taylor_series_radius(phi: float, m1: float) -> float:

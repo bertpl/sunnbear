@@ -1,20 +1,27 @@
-"""This category holds standard function families."""
+"""This category holds standard function families.
+
+The families come in this order:
+
+- the elementary functions;
+- the special functions and the probability distributions;
+- the functions of machine learning and engineering;
+- the pathological functions.
+"""
 
 from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
-    c01_simple_polynomials,
-    c02_named_polynomials,
-    c03_power_functions,
-    c04_hyperbolic_functions,
-    c05_exponential_and_logarithm,
-    c06_trigonometric_functions,
-    c07_steps_and_waves,
-    c08_pathological_classical_functions,
+    c01_polynomials,
+    c02_power_functions,
+    c03_exponential_and_logarithm,
+    c04_trigonometric_functions,
+    c05_hyperbolic_functions,
+    c06_special_functions,
+    c07_continuous_probability_densities,
+    c08_continuous_cumulative_distributions,
     c09_activation_functions,
-    c10_continuous_probability_densities,
-    c11_continuous_cumulative_distributions,
-    c12_special_functions,
+    c10_steps_and_waves,
+    c11_pathological_classical_functions,
 )
 
 

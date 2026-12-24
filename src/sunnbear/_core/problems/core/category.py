@@ -29,7 +29,7 @@ class FormulaCategory(FormulaTaxonomyNode):
     Example::
 
         class SimplePolynomials(FormulaCategory):
-            number = (2, 1)
+            number = (2, 1, 1)
             name = "Simple polynomials"
 
     Class attributes:

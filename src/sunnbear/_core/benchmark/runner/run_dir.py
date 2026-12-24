@@ -3,10 +3,10 @@
 The directory holds:
 
 - `run_info.json`, the run's `BenchmarkRunInfo`;
-- 1 results file per formula, e.g. `f2.1.1.parquet`, which holds the rows of every test problem of the
+- 1 results file per formula, e.g. `f2.1.1.1.parquet`, which holds the rows of every test problem of the
   formula, written once all of them have run;
 - `staging/`, which holds 1 results file per finished test problem of each formula whose results file is
-  not written yet, e.g. `staging/f2.1.1/0.parquet` for the formula's first test problem in run order, the
+  not written yet, e.g. `staging/f2.1.1.1/0.parquet` for the formula's first test problem in run order, the
   order in which the formula's test problems run; a formula's staging directory is removed once its results
   file is written, and `staging/` once it is empty.
 
@@ -119,14 +119,14 @@ class BenchmarkRunDir:
     #  Results
     # --------------------------------------------------------------------------
     def has_formula_results(self, formula_id: str) -> bool:
-        """Return whether the results file of the formula `formula_id`, e.g. ``f2.1.1``, was written."""
+        """Return whether the results file of the formula `formula_id`, e.g. ``f2.1.1.1``, was written."""
         return self._formula_results_file(formula_id).is_file()
 
     def has_staged_problem_results(self, formula_id: str, problem_idx: int) -> bool:
         """Return whether the results of a formula's test problem were staged.
 
         Args:
-            formula_id: The formula's id, e.g. ``f2.1.1``.
+            formula_id: The formula's id, e.g. ``f2.1.1.1``.
             problem_idx: The position of the test problem among the formula's test problems, in run
                 order.
         """
@@ -136,7 +136,7 @@ class BenchmarkRunDir:
         """Store the results of a formula's test problem until all of the formula's test problems have run.
 
         Args:
-            formula_id: The formula's id, e.g. ``f2.1.1``.
+            formula_id: The formula's id, e.g. ``f2.1.1.1``.
             problem_idx: The position of the test problem among the formula's test problems, in run
                 order.
             results: The test problem's result rows.

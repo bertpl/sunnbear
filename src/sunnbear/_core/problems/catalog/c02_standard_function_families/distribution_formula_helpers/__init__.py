@@ -1,8 +1,11 @@
 """This package holds the shared code of the formulas of continuous probability distributions.
 
-A formula of category 2.10, the continuous probability densities, is ``p(y) - p(r)`` on an interval around the root
-``r``, with ``p`` a density and ``y`` the position of ``x`` on the distribution's own axis; a formula of category 2.11,
-the continuous cumulative distributions, is ``F(y) - F(r)``, with ``F`` a CDF. The parameters of both end with ``r``
+The formulas belong to 2 categories, with ``y`` the position of ``x`` on the distribution's own axis:
+
+- a formula of the category "Continuous probability densities" is ``p(y) - p(r)``, with ``p`` a density;
+- a formula of the category "Continuous cumulative distributions" is ``F(y) - F(r)``, with ``F`` a CDF.
+
+Both are defined on an interval around the root ``r``. In both categories, the last parameters of a formula are ``r``
 and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order.
 
 The package holds:
