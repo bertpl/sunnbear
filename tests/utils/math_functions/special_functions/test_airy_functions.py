@@ -35,7 +35,7 @@ _AIRY_ULPS = 12.0
     ],
 )
 def test_airy_function_agrees_with_mpmath(function, mpmath_function, x_low, x_high):
-    """Each Airy function is within `_AIRY_ULPS` of mpmath's value on each range of its methods."""
+    """Each Airy function is within `_AIRY_ULPS` of mpmath's value on the x-range of each method that computes it."""
     # --- arrange ----------------------
     rng = random.Random(x_low)
     arguments = [rng.uniform(x_low, x_high) for _ in range(_N_RANDOM_ARGUMENTS)]
@@ -85,7 +85,7 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
     arguments = []
     for _ in range(_N_RANDOM_ARGUMENTS):
         r = rng.uniform(r_low, r_high)
-        largest_offset = min(1.0, 1.0 / math.sqrt(1.0 + abs(r)))
+        largest_offset = 1.0 / math.sqrt(1.0 + abs(r))
         arguments.append((rng.choice([-1.0, 1.0]) * largest_offset * 2.0 ** rng.uniform(-50.0, -1.0), r))
 
     # --- act / assert -----------------
@@ -133,7 +133,7 @@ def test_difference_and_function_of_sum_agree_with_the_values(function_differenc
 
 
 @pytest.mark.parametrize("function", [airy_ai_difference, airy_bi_difference, airy_ai_of_sum, airy_bi_of_sum])
-@pytest.mark.parametrize("u, r", [(math.nan, 1.0), (0.5, math.nan), (-1.0, -11.0)])
+@pytest.mark.parametrize("u, r", [(math.nan, 1.0), (0.5, math.nan), (-1.0, -11.0), (-0.2, -11.4)])
 def test_difference_and_function_of_sum_are_nan_for_nan_and_left_of_their_range(function, u, r):
     """Each function is NaN where ``r`` or ``u`` is NaN, and where ``r + u`` lies below -11.5."""
     assert math.isnan(function(u, r))

@@ -122,8 +122,8 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number, zeros, mp
 @pytest.mark.only_with_numba_jit
 @pytest.mark.parametrize("formula_number, zeros, mpmath_function", _FORMULAS)
 def test_c_ranges_stay_right_of_the_lowest_airy_x(formula_number, zeros, mpmath_function):
-    """No c-range that candidate validation accepts takes ``x - c`` below `LOWEST_AIRY_X`, where the Airy functions are
-    NaN; a change to a recipe that crosses this limit fails here."""
+    """Every c-range that candidate validation accepts keeps ``x - c`` more than 1 above `LOWEST_AIRY_X`, below which
+    the Airy functions are NaN."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     mc_tuples = load_mc_tuples(max(MCTuplesSize))

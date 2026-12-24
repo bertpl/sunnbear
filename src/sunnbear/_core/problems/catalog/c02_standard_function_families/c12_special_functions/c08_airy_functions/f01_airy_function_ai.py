@@ -1,4 +1,4 @@
-"""This formula is the Airy function Ai, at a zero or minus its value at the root."""
+"""This formula is the Airy function Ai with its root at a zero, or Ai minus its value at the root."""
 
 from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .airy_function_zeros import AIRY_AI_ZEROS, is_airy_zero_index_in_table, is_only_zero_in_interval
+from .airy_function_zeros import AIRY_AI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
 
 # `_X_OF_LAST_MAXIMUM` is the location of the last maximum of Ai, the first zero of Ai', which mpmath computed.
 _X_OF_LAST_MAXIMUM = -1.018792971647471
@@ -66,7 +66,7 @@ class AiryFunctionAi(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``Ai(r + u)`` at ``d = 0``, and otherwise ``Ai(r + u) - Ai(r)``, at ``u = x - c - r``."""
-        r = AIRY_AI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_AI_ZEROS, m) + d
         if d == 0.0:
             return airy_ai_of_sum(offset_from_root(x, c, r), r)
         else:
@@ -74,7 +74,7 @@ class AiryFunctionAi(Formula):
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``, with ``r = a_m + d``."""
-        r = AIRY_AI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_AI_ZEROS, m) + d
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -83,10 +83,10 @@ class AiryFunctionAi(Formula):
         - The first 6 zeros: ``d = 0``, with both bounds at 0.3 or 0.9 from the root, so that the interval holds up to 1
           extremum on each side of the root.
         - The first zero and the flat tail: ``m = 1`` and ``d = 0``, with the lower bound up to 1.6 from the root, just
-          right of the second zero, and the upper bound up to 64 from it, where ``Ai`` is about 1e-141.
-        - On the flat tail: ``m = 1``, with ``d`` from 3 to 10, so that the root lies between 0.66 and 7.66. The lower
-          bound lies up to 2.5 from the root, right of the crossing on the other side of the maximum, and the upper
-          bound up to 32 from it.
+          right of the second zero, and the upper bound up to 64 from the root, where ``Ai`` is about 1e-141.
+        - Level crossings on the flat tail: ``m = 1``, with ``d`` from 3 to 10, so that the root lies between 0.66 and
+          7.66. The lower bound lies up to 2.5 from the root, right of the crossing on the other side of the maximum,
+          and the upper bound up to 32 from the root.
         """
         return (
             ParamProductGrid(
@@ -130,22 +130,19 @@ class AiryFunctionAi(Formula):
 
     def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (is_airy_zero_index_in_table(m) and d1 > 0.0 and d2 > 0.0):
+        if not (is_valid_airy_zero_index(m) and d1 > 0.0 and d2 > 0.0):
             return False
-        r = AIRY_AI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_AI_ZEROS, m) + d
         lower, upper = self.interval_bounds(m, d, d1, d2)
         if lower < LOWEST_AIRY_X:
             return False
         elif d == 0.0:
             return is_only_zero_in_interval(AIRY_AI_ZEROS, m, lower, upper)
+        elif m != 1.0 or not (_X_OF_LAST_MAXIMUM < r <= HIGHEST_R_OF_AIRY_DIFFERENCE) or lower <= AIRY_AI_ZEROS[0]:
+            return False
         else:
             # Ai is positive right of its first zero, and has 1 maximum there
-            return (
-                m == 1.0
-                and _X_OF_LAST_MAXIMUM < r <= HIGHEST_R_OF_AIRY_DIFFERENCE
-                and lower > AIRY_AI_ZEROS[0]
-                and airy_ai(lower) > airy_ai(r)
-            )
+            return airy_ai(lower) > airy_ai(r)
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -173,7 +170,7 @@ class AiryFunctionAi(Formula):
             c=0.0,
             expected=-0.05545863600162828,
         ),
-        FormulaTestCase.invalid(params={"m": 0.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),  # not in the table
+        FormulaTestCase.invalid(params={"m": 0.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),  # not an integer from 1 to 6
         FormulaTestCase.invalid(params={"m": 7.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m": 1.5, "d": 0.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 0.0, "d2": 0.5}),  # the root on a bound
@@ -237,8 +234,9 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
         r"the interval lies above $-11.5$",
         r"for $\param{d} = 0$, the interval holds no other zero of $\operatorname{Ai}$",
-        r"for $\param{d} \ne 0$, $\param{m} = 1$, the root lies between the last maximum of $\operatorname{Ai}$ and "
-        r"8, the lower bound lies right of $a_1$, and $\operatorname{Ai}$ is above the level $\operatorname{Ai}(a_1 + "
-        r"\param{d})$ there, so that the interval holds 1 root",
+        r"for $\param{d} \ne 0$, $\param{m} = 1$, and the root lies between the last maximum of $\operatorname{Ai}$ "
+        r"and 8",
+        r"for $\param{d} \ne 0$, the lower bound lies right of $a_1$, and $\operatorname{Ai}$ is above the level "
+        r"$\operatorname{Ai}(a_1 + \param{d})$ at the lower bound, so that the interval holds 1 root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -3,9 +3,11 @@
 Entry ``m - 1`` of each table holds the ``m``-th zero, counted from the right: ``a_m`` of ``Ai`` and ``b_m`` of ``Bi``
 (DLMF 9.9). Each is the float64 nearest to the zero that mpmath's `airyaizero` or `airybizero` computed.
 
-A formula places its root at or next to 1 of the first `_N_ZEROS_FOR_A_ROOT` zeros. Each table holds 1 zero more, which
-bounds the interval of the last of them.
+A formula places its root at or next to 1 of the first `_N_ZEROS_FOR_A_ROOT` zeros. Each table holds 1 zero more,
+because the interval around the last of these zeros must end before the next zero.
 """
+
+import numba
 
 AIRY_AI_ZEROS = (
     -2.338107410459767,
@@ -28,12 +30,26 @@ AIRY_BI_ZEROS = (
 _N_ZEROS_FOR_A_ROOT = 6
 
 
-def is_airy_zero_index_in_table(m: float) -> bool:
-    """Return whether a formula can place its root at the ``m``-th zero: whether ``m`` is an integer from 1 to 6."""
+# `airy_zero` is numba-compiled, because the formulas' compiled `parametrized_fun` calls it.
+@numba.njit
+def airy_zero(zeros: tuple[float, ...], m: float) -> float:
+    """Return the ``m``-th zero in ``zeros``, 1 of the tables of this module, for an integer ``m`` from 1 to 7."""
+    return zeros[int(m) - 1]
+
+
+def is_valid_airy_zero_index(m: float) -> bool:
+    """Return whether ``m`` is the index of a zero for a root: an integer from 1 to `_N_ZEROS_FOR_A_ROOT`."""
     return m == round(m) and 1.0 <= m <= _N_ZEROS_FOR_A_ROOT
 
 
 def is_only_zero_in_interval(zeros: tuple[float, ...], m: float, lower: float, upper: float) -> bool:
-    """Return whether ``[lower, upper]``, which holds the ``m``-th zero, holds none of the 2 zeros next to it."""
-    i = int(m) - 1
-    return zeros[i + 1] < lower and (i == 0 or upper < zeros[i - 1])
+    """Return whether ``[lower, upper]``, which holds the ``m``-th zero, holds none of the 2 zeros next to it.
+
+    ``m`` must satisfy `is_valid_airy_zero_index`: another ``m`` can read the wrong zeros.
+    """
+    if airy_zero(zeros, m + 1.0) >= lower:
+        return False
+    elif m == 1.0:
+        return True
+    else:
+        return upper < airy_zero(zeros, m - 1.0)

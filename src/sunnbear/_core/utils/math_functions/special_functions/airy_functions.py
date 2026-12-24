@@ -6,7 +6,8 @@ exponential: with ``zeta = 2/3*x^(3/2)``, they are about ``exp(-zeta)/(2*sqrt(pi
 ``exp(zeta)/(sqrt(pi)*x^(1/4))``.
 
 **The functions are computed only from -11.5 up,** and return NaN further left. That range holds the first 8 zeros of
-each function. The zeros further left look more and more like those of a sine, and would need a method of their own.
+``Ai`` and the first 9 of ``Bi``. The zeros further left look more and more like those of a sine, and would need a
+method of their own.
 
 `airy_ai` and `airy_bi` are within 9 ulps, also next to their zeros. They compute their value in 1 of these ways:
 
@@ -19,11 +20,11 @@ each function. The zeros further left look more and more like those of a sine, a
 
 `airy_ai_difference` and `airy_bi_difference` compute ``F(r + u) - F(r)``, where ``F`` is ``Ai`` or ``Bi``, without
 cancellation next to ``u = 0``. `airy_ai_of_sum` and `airy_bi_of_sum` compute ``F(r + u)`` without rounding ``r + u`` to
-a float64, which suits a root at a zero of ``F``. These 4 functions take ``r`` up to 8:
+a float64, which keeps the result accurate next to a zero of ``F``. These 4 functions take ``r`` up to 8:
 
-- where ``|u|`` is at most 1 and at most ``1/sqrt(1 + |r|)``, they sum the Taylor series of ``F`` about ``r``, whose
+- where ``|u|`` is at most ``1/sqrt(1 + |r|)``, they sum the Taylor series of ``F`` about ``r``, whose
   terms follow from ``F(r)``, ``F'(r)`` and the differential equation;
-- elsewhere, they use the values of ``F``.
+- elsewhere, they compute ``F(r + u)`` with `airy_ai` or `airy_bi`.
 
 Sources: the function ``CF2_ik`` of Boost.Math's ``bessel_ik.hpp``, for Steed's continued fraction; the formulas of the
 NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/9).
@@ -48,16 +49,16 @@ from sunnbear._core.utils.double_double import (
     two_product,
 )
 
-# Every function of this module returns NaN left of `LOWEST_AIRY_X`.
+# Every public function of this module returns NaN where it would evaluate an Airy function left of `LOWEST_AIRY_X`.
 LOWEST_AIRY_X = -11.5
 # The largest ``r`` of `airy_ai_difference` and `airy_bi_difference` is the largest x at which the Maclaurin series
 # gives the derivatives of both functions to float64 accuracy.
 HIGHEST_R_OF_AIRY_DIFFERENCE = 8.0
 _MACLAURIN_MAX_X_OF_AI = 8.0
 _MACLAURIN_MAX_X_OF_BI = 10.5
-# Above these x, Ai underflows to 0 and Bi overflows, also in the subnormal range of Ai.
-_AI_UNDERFLOW_X = 110.0
-_BI_OVERFLOW_X = 105.0
+# Above these x, Ai is 0, because it is smaller than the smallest subnormal float64, and Bi overflows.
+_AI_MAX_EVALUATED_X = 110.0
+_BI_MAX_EVALUATED_X = 105.0
 
 # These are Ai(0), -Ai'(0) and sqrt(3) as double-doubles, computed with mpmath.
 _AI_AT_0 = DoubleDouble(0.3550280538878172, 2.05233632436212e-17)
@@ -68,9 +69,6 @@ _INVERSE_SQRT_PI = 0.5641895835477563
 # double-double.
 _MACLAURIN_TOLERANCE = 1e-34
 
-# The Taylor series about r is summed for |u| up to this value; `_is_within_taylor_series_range` adds a limit for a
-# large |r|.
-_SERIES_MAX_OFFSET = 1.0
 # The Taylor series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum:
 # each term depends on the 3 before it, so fewer small terms do not show that the sum has converged.
 _SERIES_N_SMALL_TERMS = 3
@@ -83,10 +81,12 @@ def airy_ai(x: float) -> float:
     if not x >= LOWEST_AIRY_X:
         return math.nan
     elif x <= _MACLAURIN_MAX_X_OF_AI:
-        return _airy_functions_by_maclaurin_series(x)[0]
-    elif x <= _AI_UNDERFLOW_X:
-        zeta = _zeta(x)
+        return _airy_functions_and_derivatives_by_maclaurin_series(x)[0]
+    elif x <= _AI_MAX_EVALUATED_X:
+        zeta = _exponent_zeta(x)
         denominator = math.sqrt(math.sqrt(x)) * (1.0 + _steed_continued_fraction_minus_1(1.0 / 3.0, zeta.hi))
+        # exp(-zeta) is applied as 2 factors, so that only the last product can be subnormal; 1 - zeta.lo corrects for
+        # the low part of zeta
         exp_of_half_zeta = math.exp(-0.5 * zeta.hi)
         return 0.5 * _INVERSE_SQRT_PI / denominator * exp_of_half_zeta * (1.0 - zeta.lo) * exp_of_half_zeta
     else:
@@ -102,10 +102,12 @@ def airy_bi(x: float) -> float:
     if not x >= LOWEST_AIRY_X:
         return math.nan
     elif x <= _MACLAURIN_MAX_X_OF_BI:
-        return _airy_functions_by_maclaurin_series(x)[1]
-    elif x <= _BI_OVERFLOW_X:
-        zeta = _zeta(x)
+        return _airy_functions_and_derivatives_by_maclaurin_series(x)[1]
+    elif x <= _BI_MAX_EVALUATED_X:
+        zeta = _exponent_zeta(x)
         factor = _INVERSE_SQRT_PI / math.sqrt(math.sqrt(x)) * _asymptotic_series_of_bi(zeta.hi)
+        # exp(zeta) is applied as 2 factors, because it overflows before Bi does; 1 + zeta.lo corrects for the low part
+        # of zeta
         exp_of_half_zeta = math.exp(0.5 * zeta.hi)
         return factor * exp_of_half_zeta * (1.0 + zeta.lo) * exp_of_half_zeta
     else:
@@ -121,7 +123,7 @@ def airy_ai_difference(u: float, r: float) -> float:
     if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + u >= LOWEST_AIRY_X):
         return math.nan
     else:
-        ai, _, ai_derivative, _ = _airy_functions_by_maclaurin_series(r)
+        ai, _, ai_derivative, _ = _airy_functions_and_derivatives_by_maclaurin_series(r)
         if _is_within_taylor_series_range(u, r):
             return _difference_by_taylor_series(u, r, ai, ai_derivative)
         else:
@@ -137,7 +139,7 @@ def airy_bi_difference(u: float, r: float) -> float:
     if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + u >= LOWEST_AIRY_X):
         return math.nan
     else:
-        _, bi, _, bi_derivative = _airy_functions_by_maclaurin_series(r)
+        _, bi, _, bi_derivative = _airy_functions_and_derivatives_by_maclaurin_series(r)
         if _is_within_taylor_series_range(u, r):
             return _difference_by_taylor_series(u, r, bi, bi_derivative)
         else:
@@ -149,10 +151,13 @@ def airy_ai_of_sum(u: float, r: float) -> float:
     """Return ``Ai(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
 
     With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there. The result is NaN where ``r + u`` is below -11.5.
+    closer to the zero than the spacing of the floats there. For another ``r``, ``r + u`` is rounded. The result is NaN
+    where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
     """
-    if LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
-        ai, _, ai_derivative, _ = _airy_functions_by_maclaurin_series(r)
+    if r + u < LOWEST_AIRY_X:
+        return math.nan
+    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
+        ai, _, ai_derivative, _ = _airy_functions_and_derivatives_by_maclaurin_series(r)
         return ai + _difference_by_taylor_series(u, r, ai, ai_derivative)
     else:
         return airy_ai(r + u)
@@ -163,10 +168,13 @@ def airy_bi_of_sum(u: float, r: float) -> float:
     """Return ``Bi(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
 
     With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there. The result is NaN where ``r + u`` is below -11.5.
+    closer to the zero than the spacing of the floats there. For another ``r``, ``r + u`` is rounded. The result is NaN
+    where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
     """
-    if LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
-        _, bi, _, bi_derivative = _airy_functions_by_maclaurin_series(r)
+    if r + u < LOWEST_AIRY_X:
+        return math.nan
+    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
+        _, bi, _, bi_derivative = _airy_functions_and_derivatives_by_maclaurin_series(r)
         return bi + _difference_by_taylor_series(u, r, bi, bi_derivative)
     else:
         return airy_bi(r + u)
@@ -176,7 +184,7 @@ def airy_bi_of_sum(u: float, r: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _airy_functions_by_maclaurin_series(x: float) -> tuple[float, float, float, float]:
+def _airy_functions_and_derivatives_by_maclaurin_series(x: float) -> tuple[float, float, float, float]:
     """Return ``Ai(x)``, ``Bi(x)``, ``Ai'(x)`` and ``Bi'(x)`` from the Maclaurin series, in double-double arithmetic.
 
     With the 2 series ``f = 1 + x^3/(2*3) + x^6/(2*3*5*6) + ...`` and ``g = x + x^4/(3*4) + x^7/(3*4*6*7) + ...``,
@@ -184,13 +192,14 @@ def _airy_functions_by_maclaurin_series(x: float) -> tuple[float, float, float, 
     """
     x_squared = two_product(x, x)
     x_cubed = dd_mul_float(x_squared, x)
+    # g is summed as g/x, because the terms of g' are those of g/x times k + 1
     f_term, g_term_over_x = DoubleDouble(1.0, 0.0), DoubleDouble(1.0, 0.0)
     f, g_over_x = f_term, g_term_over_x
     f_derivative, g_derivative = DoubleDouble(0.0, 0.0), g_term_over_x
-    largest_term = 1.0
-    size = 1.0
+    largest_term_size = 1.0
+    term_size = 1.0
     k = 0
-    while size > _MACLAURIN_TOLERANCE * largest_term:
+    while term_size > _MACLAURIN_TOLERANCE * largest_term_size:
         k += 3
         f_derivative = dd_add(f_derivative, dd_div_float(dd_mul(f_term, x_squared), k - 1.0))
         f_term = dd_div_float(dd_mul(f_term, x_cubed), (k - 1.0) * k)
@@ -198,8 +207,9 @@ def _airy_functions_by_maclaurin_series(x: float) -> tuple[float, float, float, 
         f = dd_add(f, f_term)
         g_over_x = dd_add(g_over_x, g_term_over_x)
         g_derivative = dd_add(g_derivative, dd_mul_float(g_term_over_x, k + 1.0))
-        size = k * (abs(f_term.hi) + abs(g_term_over_x.hi))
-        largest_term = max(largest_term, size)
+        # the factor k makes the stopping test cover the terms of the derivatives, which are larger
+        term_size = k * (abs(f_term.hi) + abs(g_term_over_x.hi))
+        largest_term_size = max(largest_term_size, term_size)
     # --- from f and g to Ai and Bi --------------
     p, q = dd_mul(_AI_AT_0, f), dd_mul(_MINUS_AI_DERIVATIVE_AT_0, dd_mul_float(g_over_x, x))
     p_derivative, q_derivative = dd_mul(_AI_AT_0, f_derivative), dd_mul(_MINUS_AI_DERIVATIVE_AT_0, g_derivative)
@@ -212,14 +222,14 @@ def _airy_functions_by_maclaurin_series(x: float) -> tuple[float, float, float, 
 
 
 @numba.njit
-def _zeta(x: float) -> DoubleDouble:
+def _exponent_zeta(x: float) -> DoubleDouble:
     """Return ``zeta = 2/3*x^(3/2)`` as a double-double, because rounding a large ``zeta`` would shift ``exp(zeta)``."""
     return dd_div_float(dd_mul_float(dd_sqrt(DoubleDouble(x, 0.0)), 2.0 * x), 3.0)
 
 
 @numba.njit
 def _asymptotic_series_of_bi(zeta: float) -> float:
-    """Return the sum of ``u_k/zeta^k`` over ``k >= 0`` of DLMF 9.7.7, up to its smallest term.
+    """Return the series of DLMF 9.7.7, the sum of ``u_k/zeta^k`` over ``k >= 0``, up to its smallest term.
 
     The coefficients are ``u_0 = 1`` and ``u_k = (6*k - 5)*(6*k - 1)/(72*k)*u_(k-1)`` (DLMF 9.7.2).
     """
@@ -241,7 +251,9 @@ def _steed_continued_fraction_minus_1(nu: float, z: float) -> float:
 
     ``K_nu`` is the modified Bessel function of the second kind. The function ports ``S`` of Boost.Math's ``CF2_ik`` in
     ``bessel_ik.hpp``, which sums Steed's continued fraction (I. J. Thompson and A. R. Barnett, Journal of Computational
-    Physics 64 (1986) 490-509). It sums ``S - 1``, because adding each term to 1 would round the sum at every step.
+    Physics 64 (1986) 490-509).
+
+    The function sums ``S - 1``, because adding each term to 1 would round the sum at every step.
     """
     a = nu * nu - 0.25
     b = 2.0 * (z + 1.0)
@@ -272,10 +284,11 @@ def _steed_continued_fraction_minus_1(nu: float, z: float) -> float:
 def _is_within_taylor_series_range(u: float, r: float) -> bool:
     """Return whether `_difference_by_taylor_series` applies; False where ``r`` or ``u`` is NaN.
 
-    The condition ``u^2*(1 + |r|) <= 1`` keeps the change of ``zeta`` between ``r`` and ``r + u`` below about 1, which
-    keeps the terms of the series small, so that summing them loses little accuracy.
+    The condition ``u^2*(1 + |r|) <= 1`` keeps the change of ``2/3*|x|^(3/2)``, the exponent or phase of the Airy
+    functions, between ``r`` and ``r + u`` below about 1. That keeps the terms of the series small, so that summing them
+    loses little accuracy.
     """
-    return abs(u) <= _SERIES_MAX_OFFSET and u * u * (1.0 + abs(r)) <= 1.0
+    return u * u * (1.0 + abs(r)) <= 1.0
 
 
 @numba.njit

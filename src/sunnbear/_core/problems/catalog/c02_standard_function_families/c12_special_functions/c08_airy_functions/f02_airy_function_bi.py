@@ -1,4 +1,4 @@
-"""This formula is the Airy function Bi, at a zero or minus its value at the root."""
+"""This formula is the Airy function Bi with its root at a zero, or Bi minus its value at the root."""
 
 from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
@@ -20,11 +20,11 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .airy_function_zeros import AIRY_BI_ZEROS, is_airy_zero_index_in_table, is_only_zero_in_interval
+from .airy_function_zeros import AIRY_BI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
 
-# `_LAST_MAXIMUM` is the value of Bi at its last maximum, at x = -4.0732, which mpmath computed. The maxima further left
-# are lower.
-_LAST_MAXIMUM = 0.39652283609446465
+# `_VALUE_AT_LAST_MAXIMUM` is the value of Bi at its last maximum, at x = -4.0732, which mpmath computed. The maxima
+# further left are lower.
+_VALUE_AT_LAST_MAXIMUM = 0.39652283609446465
 
 
 class AiryFunctionBi(Formula):
@@ -42,8 +42,8 @@ class AiryFunctionBi(Formula):
     functions that compute ``Bi``:
 
     - at ``d = 0``, the interval lies between the zeros next to ``b_m``; for ``m = 1``, there is no zero right of it;
-    - otherwise, ``m = 1``, and the level ``Bi(r)`` lies above the last maximum, so that no wave on the left reaches the
-      level.
+    - otherwise, ``m = 1``, and the level ``Bi(r)`` lies above the last maximum, so that no maximum on the left reaches
+      the level.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -66,7 +66,7 @@ class AiryFunctionBi(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``Bi(r + u)`` at ``d = 0``, and otherwise ``Bi(r + u) - Bi(r)``, at ``u = x - c - r``."""
-        r = AIRY_BI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_BI_ZEROS, m) + d
         if d == 0.0:
             return airy_bi_of_sum(offset_from_root(x, c, r), r)
         else:
@@ -74,7 +74,7 @@ class AiryFunctionBi(Formula):
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``, with ``r = b_m + d``."""
-        r = AIRY_BI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_BI_ZEROS, m) + d
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -83,10 +83,10 @@ class AiryFunctionBi(Formula):
         - The first 6 zeros: ``d = 0``, with both bounds at 0.3 or 0.9 from the root, so that the interval holds up to 1
           extremum on each side of the root.
         - The first zero and the growth: ``m = 1`` and ``d = 0``, with the lower bound up to 2 from the root, just right
-          of the second zero, and the upper bound up to 64 from it, where ``Bi`` is about 1e143.
-        - On the growth: ``m = 1``, with ``d`` from 1 to 9, so that the root lies between -0.17 and 7.83. The lower
-          bound lies up to 8 from the root, so that the interval can hold several waves, and the upper bound up to 32
-          from it.
+          of the second zero, and the upper bound up to 64 from the root, where ``Bi`` is about 1e143.
+        - Level crossings on the growth: ``m = 1``, with ``d`` from 1 to 9, so that the root lies between -0.17 and
+          7.83. The lower bound lies up to 8 from the root, so that the interval can hold several oscillations, and the
+          upper bound up to 32 from the root.
         """
         return (
             ParamProductGrid(
@@ -130,16 +130,18 @@ class AiryFunctionBi(Formula):
 
     def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (is_airy_zero_index_in_table(m) and d1 > 0.0 and d2 > 0.0):
+        if not (is_valid_airy_zero_index(m) and d1 > 0.0 and d2 > 0.0):
             return False
-        r = AIRY_BI_ZEROS[int(m) - 1] + d
+        r = airy_zero(AIRY_BI_ZEROS, m) + d
         lower, upper = self.interval_bounds(m, d, d1, d2)
         if lower < LOWEST_AIRY_X:
             return False
         elif d == 0.0:
             return is_only_zero_in_interval(AIRY_BI_ZEROS, m, lower, upper)
+        elif m != 1.0 or r > HIGHEST_R_OF_AIRY_DIFFERENCE:
+            return False
         else:
-            return m == 1.0 and r <= HIGHEST_R_OF_AIRY_DIFFERENCE and airy_bi(r) > _LAST_MAXIMUM
+            return airy_bi(r) > _VALUE_AT_LAST_MAXIMUM
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -167,14 +169,16 @@ class AiryFunctionBi(Formula):
             c=0.0,
             expected=1.614083568539116,
         ),
-        FormulaTestCase.invalid(params={"m": 0.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),  # not in the table
+        FormulaTestCase.invalid(params={"m": 0.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),  # not an integer from 1 to 6
         FormulaTestCase.invalid(params={"m": 7.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m": 1.5, "d": 0.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 0.0, "d2": 0.5}),  # the root on a bound
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 0.5, "d2": 0.0}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 2.5, "d2": 0.5}),  # the next zero inside
         FormulaTestCase.invalid(params={"m": 2.0, "d": 0.0, "d1": 0.5, "d2": 2.5}),
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 0.5, "d1": 0.25, "d2": 1.0}),  # the waves reach the level
+        FormulaTestCase.invalid(
+            params={"m": 1.0, "d": 0.5, "d1": 0.25, "d2": 1.0}
+        ),  # the last maximum lies above the level
         FormulaTestCase.invalid(params={"m": 2.0, "d": 4.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 10.0, "d1": 1.0, "d2": 1.0}),  # the root above 8
         FormulaTestCase.invalid(params={"m": 1.0, "d": 2.0, "d1": 13.0, "d2": 1.0}),  # the bound below -11.5
@@ -213,8 +217,8 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
     )
     interval = r"[b_{\param{m}} + \param{d} - \param{d1}, b_{\param{m}} + \param{d} + \param{d2}]"
     summary = (
-        "The Airy function Bi, with 1 root: one of its first zeros, or a crossing of a level on its growth, which is "
-        "faster than an exponential, with waves below the level on the left."
+        "The Airy function Bi, with 1 root: one of its first zeros, or a crossing of a level further right, where Bi "
+        "grows faster than an exponential. Left of such a crossing, Bi oscillates below the level."
     )
     notes = (
         r"$\operatorname{Bi}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are "
