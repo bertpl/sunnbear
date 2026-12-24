@@ -30,11 +30,11 @@ class FresnelIntegralS(Formula):
     ``S(x)`` is the integral of ``sin(pi*t^2/2)`` over ``t`` from 0 to ``x``. It is odd, with a triple zero at 0, next
     to which it is about ``pi*x^3/6``. It rises to its first and highest maximum, 0.7140 at ``x = sqrt(2)``.
 
-    ``S`` then oscillates about its limit 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``,
-    shrink; its first and lowest minimum is 0.3434 at ``x = 2``.
+    ``S`` then oscillates about its limit 1/2, with ripples that shrink as ``x`` grows: their height is about
+    ``1/(pi*x)``, and their width about ``1/x``. The first and lowest minimum of ``S`` is 0.3434 at ``x = 2``.
 
-    - ``r`` is the root at ``c = 0``, at the triple zero, on the rise, or between the first maximum and the first
-      minimum.
+    - ``r`` is the root at ``c = 0``; it lies at the triple zero, between the triple zero and the first maximum, or
+      between the first maximum and the first minimum.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when ``S`` crosses the level ``S(r)`` nowhere else on the interval, so that the interval holds
@@ -68,16 +68,17 @@ class FresnelIntegralS(Formula):
         """Return 4 recipes: the triple zero, the rise next to it, and the roots left and right of the first maximum.
 
         - The triple zero: ``r = 0``, with few test problems, because they hardly differ from each other.
-        - Next to the triple zero: ``r`` from 2^-30 to 1/2, below 0.904, where ``S(r)`` equals the first minimum of
-          ``S``. The slope at the root shrinks as ``r^2``, so the empirical difficulty index (EDI) rises gradually as
-          ``r`` falls, until it is close to the EDI at the triple zero.
+        - Next to the triple zero: ``r`` from 2^-30 to 1/2. Above 0.904, where ``S(r)`` equals the first minimum of
+          ``S``, ``S`` falls back to the level ``S(r)`` right of the root. The slope at the root shrinks as ``r^2``, so
+          the empirical difficulty index (EDI) rises gradually as ``r`` falls, until it is close to the EDI at the
+          triple zero.
         - Left of the first maximum: ``r`` from 0.9 to 1.3, with the upper bound at 0.1 from the root, before the
           maximum, and the lower bound up to 64 from the root.
-        - Right of the first maximum: ``r`` from 1.5 to 1.6, just below 1.613, where ``S(r)`` equals the second maximum
-          of ``S``. The lower bound lies next to the first maximum, and the upper bound up to 64 from the
-          root.
+        - Right of the first maximum: ``r`` from 1.5 to 1.6. Above 1.613, where ``S(r)`` equals the second maximum of
+          ``S``, ``S`` rises back to the level ``S(r)`` right of the root. The lower bound lies next to the first
+          maximum, and the upper bound up to 64 from the root.
 
-        No recipe puts the root between 2 later ripples: such test problems resemble those of the Bessel function of
+        No recipe puts the root right of the first minimum: such test problems resemble those of the Bessel function of
         the first kind.
         """
         return (
@@ -186,8 +187,8 @@ class FresnelIntegralSPresentation(FormulaPresentation, formula=FresnelIntegralS
         r"oscillates about its limit $\frac{1}{2}$. Its maxima on $\x > 0$ lie at "
         r"$\x = \sqrt{2}, \sqrt{6}, \sqrt{10}, \ldots$, and its minima at $\x = \sqrt{4}, \sqrt{8}, \sqrt{12}, \ldots$",
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\fn{S}$ about $\param{r}$, from its term in "
-        r"$\tmp{u}$ on, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{S}$ about $\param{r}$ without its constant "
+        r"term $\fn{S}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$0 \le \param{r} < 2$, $\param{d1} > 0$ and $\param{d2} > 0$",

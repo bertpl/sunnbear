@@ -11,7 +11,8 @@ from sunnbear._core.utils.math_functions import (
     fresnel_integral_s_difference,
 )
 
-# The phase of the ripples at x = 1e15 has about 30 digits before the point, so the values need more than 50 digits.
+# The phase of the ripples, pi*x^2/2, has about 30 digits before the point at x = 1e15, so the values need more than 50
+# digits.
 _MPMATH_DIGITS = 100
 _N_RANDOM_ARGUMENTS = 200
 # `fresnel_integral_c` and `fresnel_integral_s` call `math.sin` and `math.cos`, whose errors differ between platforms;
@@ -92,16 +93,21 @@ def test_fresnel_integral_difference_keeps_its_relative_accuracy(
 )
 @pytest.mark.parametrize(
     "u, r",
-    [(0.0, 0.0), (0.0, 1.25), (0.75, 0.25), (-3.0, 1.0), (40.0, 0.5), (1e-300, 1e299), (1.0, 1e300), (-math.inf, 0.5)],
+    [
+        (0.0, 0.0),
+        (0.0, 1.25),
+        (0.75, 0.25),
+        (-3.0, 1.0),
+        (40.0, 0.5),
+        (1e-300, 1e299),
+        (1.0, 1e300),
+        (-math.inf, 0.5),
+        (math.nan, 0.5),
+        (0.5, math.nan),
+    ],
 )
-def test_fresnel_integral_difference_at_large_and_zero_offsets(fresnel_integral_difference, fresnel_integral, u, r):
-    """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, and a finite value for
-    a huge ``r``."""
-    assert fresnel_integral_difference(u, r) == pytest.approx(fresnel_integral(r + u) - fresnel_integral(r), abs=1e-15)
-
-
-@pytest.mark.parametrize("fresnel_integral_difference, mpmath_function", _DIFFERENCE_FUNCTIONS)
-@pytest.mark.parametrize("u, r", [(math.nan, 0.5), (0.5, math.nan)])
-def test_fresnel_integral_difference_of_nan_is_nan(fresnel_integral_difference, mpmath_function, u, r):
-    """Each difference is NaN where ``r`` or ``u`` is NaN."""
-    assert math.isnan(fresnel_integral_difference(u, r))
+def test_fresnel_integral_difference_at_special_values(fresnel_integral_difference, fresnel_integral, u, r):
+    """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, a finite value for a
+    huge ``r``, and NaN where ``r`` or ``u`` is NaN."""
+    expected = fresnel_integral(r + u) - fresnel_integral(r)
+    assert fresnel_integral_difference(u, r) == pytest.approx(expected, abs=1e-15, nan_ok=True)

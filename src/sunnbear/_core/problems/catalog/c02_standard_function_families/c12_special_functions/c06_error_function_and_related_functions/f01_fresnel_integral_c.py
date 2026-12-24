@@ -29,10 +29,11 @@ class FresnelIntegralC(Formula):
     ``C(x)`` is the integral of ``cos(pi*t^2/2)`` over ``t`` from 0 to ``x``. It is odd, and rises from 0 to its first
     and highest maximum, 0.7799 at ``x = 1``.
 
-    ``C`` then oscillates about its limit 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``,
-    shrink; its first and lowest minimum is 0.3211 at ``x = sqrt(3)``.
+    ``C`` then oscillates about its limit 1/2, with ripples that shrink as ``x`` grows: their height is about
+    ``1/(pi*x)``, and their width about ``1/x``. The first and lowest minimum of ``C`` is 0.3211 at ``x = sqrt(3)``.
 
-    - ``r`` is the root at ``c = 0``, on the rise or between the first maximum and the first minimum.
+    - ``r`` is the root at ``c = 0``; it lies between 0 and the first maximum, or between the first maximum and the
+      first minimum.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when ``C`` crosses the level ``C(r)`` nowhere else on the interval, so that the interval holds
@@ -65,15 +66,15 @@ class FresnelIntegralC(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the rise around 0, and the roots left and right of the first maximum.
 
-        - The rise: ``r`` from 0 to 0.3, just below 0.322, where ``C(r)`` equals the first minimum of ``C``. Both bounds
-          lie at a distance of 1/16 to 64 from the root.
+        - The rise: ``r`` from 0 to 0.3. Above 0.322, where ``C(r)`` equals the first minimum of ``C``, ``C`` falls back
+          to the level ``C(r)`` right of the root. Both bounds lie at a distance of 1/16 to 64 from the root.
         - Left of the first maximum: ``r`` from 0.4 to 0.9, with the upper bound at 0.1 from the root, at or before the
           maximum, and the lower bound up to 64 from the root.
-        - Right of the first maximum: ``r`` from 1.1 to 1.25, just below 1.297, where ``C(r)`` equals the second maximum
-          of ``C``. The lower bound lies at or after the first maximum, and the upper bound up to 64 from the
-          root.
+        - Right of the first maximum: ``r`` from 1.1 to 1.25. Above 1.297, where ``C(r)`` equals the second maximum of
+          ``C``, ``C`` rises back to the level ``C(r)`` right of the root. The lower bound lies at or after the first
+          maximum, and the upper bound up to 64 from the root.
 
-        No recipe puts the root between 2 later ripples: such test problems resemble those of the Bessel function of
+        No recipe puts the root right of the first minimum: such test problems resemble those of the Bessel function of
         the first kind.
         """
         return (
@@ -174,8 +175,8 @@ class FresnelIntegralCPresentation(FormulaPresentation, formula=FresnelIntegralC
         r"Its maxima on $\x > 0$ lie at $\x = 1, \sqrt{5}, \sqrt{9}, \ldots$, and its minima at "
         r"$\x = \sqrt{3}, \sqrt{7}, \sqrt{11}, \ldots$",
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\fn{C}$ about $\param{r}$, from its term in "
-        r"$\tmp{u}$ on, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{C}$ about $\param{r}$ without its constant "
+        r"term $\fn{C}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$0 \le \param{r} < \sqrt{3}$, $\param{d1} > 0$ and $\param{d2} > 0$",
