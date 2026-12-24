@@ -37,7 +37,7 @@ class Ganchovski2022(FormulaCategory):
     number = (1, 3, 4)
     name = "Ganchovski (2022)"
     description = (
-        "The test problems come from the version of 2022 of Root-finding Test Functions, a collection of 62 "
-        "functions that the version of 2026 extends."
+        "The test problems come from the 2022 version of the collection Root-finding Test Functions. That version "
+        "holds 62 functions, and the 2026 version extends it."
     )
     publication = PublicationRegistry.publication_of("Ganchovski22")

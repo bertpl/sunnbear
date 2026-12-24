@@ -9,10 +9,6 @@ class Ganchovski2022FunctionF49(Formula):
     """This formula comes from Ganchovski (2022).
 
     The source's function is ``if(x <= 0; -x^3 - x - 1; x^(1/3) - x - 1)``; the formula's interval is ``[-1, 1]``.
-
-    The formula follows the source, which prints `x^(1/3)`. The C# code of Ganchovski et al. (2026) writes the exponent
-    `1/3` as an integer division, which is 0, so it computes `x^0 - x - 1` for `x > 0`, as does sunnbear's test
-    transcription in `tests/solvers/paper_problems/ganchovski_et_al.py`.
     """
 
     number = (1, 3, 4, 22)

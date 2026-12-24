@@ -48,7 +48,7 @@ class Cadenas2026Benchmark6Presentation(FormulaPresentation, formula=Cadenas2026
     expression = r"\tmp{u}^{3} - 5 \tmp{u} + 1"
     interval = "[1, 2.8]"
     summary = (
-        "A cubic with a local minimum 0.29 above the lower bound, and the largest of its 3 roots on the rise "
-        "above that minimum."
+        "A cubic with a local minimum at a distance of 0.29 from the lower bound, and the largest of its 3 roots "
+        "between that minimum and the upper bound."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

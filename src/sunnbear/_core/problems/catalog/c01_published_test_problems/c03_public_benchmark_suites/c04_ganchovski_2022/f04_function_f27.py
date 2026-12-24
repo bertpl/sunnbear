@@ -11,8 +11,8 @@ class Ganchovski2022FunctionF27(Formula):
     The source's function is ``(81 - p(x)*(108 - p(x)*(54 - p(x)*(12 - p(x)))))*sign(p(x) - 3)``, where ``p(x) = x +
     1.11111``; the formula's interval is ``[1, 3]``.
 
-    The source prints ``p(x) = x + 1.11``, a misprint: the values that its plot labels at ``x = 1`` and ``x = 3`` need
-    ``1.11111``.
+    The source prints ``p(x) = x + 1.11``, a misprint: the function values shown in its plot at ``x = 1`` and ``x = 3``
+    follow from ``1.11111``, not from ``1.11``.
     """
 
     number = (1, 3, 4, 4)

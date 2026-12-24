@@ -22,7 +22,7 @@ from . import (
 class Popovski1982(FormulaCategory):
     """`Popovski1982` is the category of the formulas of 1 publication.
 
-    Table 1 of the source numbers no function; function n is its n-th.
+    Table 1 of the source does not number its functions; function n is the n-th function in that table.
     """
 
     number = (1, 2, 2)

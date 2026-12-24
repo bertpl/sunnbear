@@ -47,5 +47,5 @@ class Ganchovski2022FunctionF42Presentation(FormulaPresentation, formula=Ganchov
     definitions = ((r"\tmp{u}", r"\x - 10 \c"),)
     expression = r"\left(\tmp{u}^{2} - \tmp{u} - 6\right) \left(\tmp{u}^{2} - 3 \tmp{u} + 2\right)"
     interval = "[0, 4]"
-    summary = "A quartic with 3 simple roots 1 apart on the interval, and its 4th root below the interval."
+    summary = "A quartic with 4 simple roots: 3 on the interval, at a spacing of 1, and 1 below the interval."
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=10.0)

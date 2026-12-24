@@ -50,7 +50,7 @@ class Cadenas2026Benchmark3Presentation(FormulaPresentation, formula=Cadenas2026
     expression = r"\sin\left(\tmp{u}\right) + 0.5 \tmp{u} - 2"
     interval = "[4, 6]"
     summary = (
-        "A sine plus a straight line, with a local minimum 0.19 above the lower bound and 1 simple root on the "
-        "rise above it."
+        "A sine plus a straight line, with a local minimum at a distance of 0.19 from the lower bound, and 1 simple "
+        "root between that minimum and the upper bound."
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

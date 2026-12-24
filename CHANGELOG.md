@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require snuffled ≥ 0.1.13
-- Move published test problems to 4 publications that printed them first, which changes the ids of most published test problems
+- Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
 ### Deprecated
 
