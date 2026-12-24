@@ -94,8 +94,8 @@ def test_function_at_special_values(function, x, expected):
     ],
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):
-    """Where it sums the Taylor series, each difference has a relative error of at most 1e-13 against mpmath, also for a
-    ``u`` many orders of magnitude below ``r``."""
+    """Where the function sums the Taylor series, its result has a relative error of at most 1e-13 against mpmath, also
+    for a ``u`` many orders of magnitude below ``r``."""
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []

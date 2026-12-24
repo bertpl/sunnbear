@@ -29,9 +29,9 @@ class DawsonFunction(Formula):
     A tuple is valid only when ``D`` crosses the level ``D(r)`` nowhere else on the interval, so that the interval holds
     1 root at ``c = 0``.
 
-    For ``r > 0``, ``D`` crosses the level once on each side of its maximum, and the interval must end before the 2nd
-    crossing. So ``D`` must be above the level at the upper bound when ``r`` lies left of the maximum, and at the lower
-    bound when ``r`` lies right of it.
+    For ``r > 0``, ``D`` crosses the level once on each side of its maximum, and the interval must not reach the
+    crossing on the other side from ``r``. So ``D`` must be above the level at the upper bound when ``r`` lies left of
+    the maximum, and at the lower bound when ``r`` lies right of it.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 

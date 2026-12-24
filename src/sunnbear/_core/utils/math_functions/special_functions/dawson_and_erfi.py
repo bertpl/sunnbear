@@ -5,16 +5,17 @@ The Dawson function ``D(x)`` is ``exp(-x^2)`` times the integral of ``exp(t^2)``
 ``erfi(x) = 2/sqrt(pi)*exp(x^2)*D(x)``. Both are odd. For ``x > 0``:
 
 - ``D`` rises from 0 to its maximum, 0.5410 at 0.9241, and then decays about as ``1/(2*x)``;
-- ``erfi`` grows, for a large ``x`` about as ``exp(x^2)/(sqrt(pi)*x)``.
+- ``erfi`` grows, about as ``exp(x^2)/(sqrt(pi)*x)`` for a large ``x``.
 
-`dawson_function` is within 3 ulps, and `erfi` within 6 ulps:
+`dawson_function` is within 3 ulps of the exact value, and `erfi` within 6 ulps. The 2 functions are computed as
+follows:
 
 - **up to 7, `dawson_function`** sums the Taylor series of ``D`` about ``m``, the multiple of 1/2 that is nearest to
   ``|x|``; 2 tables hold ``D(m)`` and ``D'(m)``;
 - **above 7, `dawson_function`** sums the asymptotic series of ``D`` (DLMF 7.12.1), whose smallest term there is below
   1e-20;
 - **`erfi`** multiplies the Dawson function by ``exp(x^2)``, with ``x^2`` split into its rounded value and its rounding
-  error: at ``x = 26``, the rounding of ``x^2`` alone would move ``exp(x^2)`` by several hundred ulps.
+  error, so that rounding ``x^2`` costs no accuracy.
 
 `dawson_function_difference` and `erfi_difference` compute ``F(r + u) - F(r)``, where ``F`` is ``D`` or ``erfi``,
 without cancellation next to ``u = 0``:
@@ -70,8 +71,9 @@ DAWSON_FUNCTION_DERIVATIVES = (
 )
 _ASYMPTOTIC_SERIES_MIN_X = 7.0
 _TWO_OVER_SQRT_PI = 1.1283791670955126
-# Beyond this |x|, `erfi` returns ±infinity without computing its value. erfi overflows float64 above about 26.71, so
-# between 26.71 and this limit, the computed value itself overflows to infinity.
+# Beyond this |x|, `erfi` returns ±infinity without computing its value, because `_times_exp_of_square` can return NaN
+# or an infinity of the wrong sign for a far larger |x|. erfi overflows float64 above about 26.71, so between 26.71 and
+# this limit, the computed value itself overflows to infinity.
 _ERFI_MAX_EVALUATED_X = 27.0
 
 # The Taylor series about r is summed for |u| up to this value. Without this limit, the other condition of
@@ -79,8 +81,9 @@ _ERFI_MAX_EVALUATED_X = 27.0
 _SERIES_MAX_OFFSET = 0.5
 # Each Taylor series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum:
 # each term depends on the 2 before it, and at r = 0 every other term is 0, so 1 small term does not show that the sum
-# has converged. The asymptotic series stops at the first small term, because its terms are positive and shrink until
-# then.
+# has converged.
+#
+# The asymptotic series stops at the first small term, because its terms are positive and shrink up to that term.
 _SERIES_N_SMALL_TERMS = 2
 _SERIES_TOLERANCE = 2.0**-60
 
@@ -99,8 +102,8 @@ def dawson_function_difference(u: float, r: float) -> float:
     extremum of ``D``, at ±0.9241, where ``D'(r)`` is close to 0.
     """
     if _is_within_taylor_series_range(u, r):
-        d, derivative = _dawson_function_and_derivative(r)
-        return _dawson_function_difference_by_taylor_series(u, r, d, derivative)
+        d_at_r, derivative_at_r = _dawson_function_and_derivative(r)
+        return _dawson_function_difference_by_taylor_series(u, r, d_at_r, derivative_at_r)
     else:
         return dawson_function(r + u) - dawson_function(r)
 
@@ -109,7 +112,7 @@ def dawson_function_difference(u: float, r: float) -> float:
 def erfi(x: float) -> float:
     """Return the imaginary error function ``erfi(x)``, within 6 ulps: NaN for NaN.
 
-    The result is infinite above about 26.71 in magnitude, where ``erfi`` overflows float64.
+    Where ``|x|`` is above about 26.71, ``erfi`` overflows float64, and the result is ±infinity.
     """
     if abs(x) > _ERFI_MAX_EVALUATED_X:
         return math.copysign(math.inf, x)
@@ -177,23 +180,25 @@ def _dawson_function_and_derivative(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def _dawson_function_difference_by_taylor_series(u: float, r: float, d: float, derivative: float) -> float:
-    """Return ``D(r + u) - D(r)`` as the Taylor series of ``D`` about ``r``, from its term in ``u`` on.
+def _dawson_function_difference_by_taylor_series(u: float, r: float, d_at_r: float, derivative_at_r: float) -> float:
+    """Return ``D(r + u) - D(r)`` as the Taylor series of ``D`` about ``r``, without its constant term.
 
-    The caller passes ``d = D(r)`` and ``derivative = D'(r)``. The terms ``a_k`` of the series at ``u`` start with
-    ``a_0 = D(r)`` and ``a_1 = D'(r)*u``. ``D' = 1 - 2*x*D`` then gives the recurrence
-    ``a_(k+1) = -2*(r*u*a_k + u^2*a_(k-1))/(k + 1)``. The loop does not end for NaN, so the caller rules NaN out first.
+    The caller passes ``d_at_r = D(r)`` and ``derivative_at_r = D'(r)``. The terms ``a_k`` of the series at ``u`` start
+    with ``a_0 = D(r)`` and ``a_1 = D'(r)*u``. ``D' = 1 - 2*x*D`` then gives the recurrence
+    ``a_(k+1) = -2*(r*u*a_k + u^2*a_(k-1))/(k + 1)``.
+
+    The loop does not end for NaN, so the caller rules NaN out first.
     """
     r_times_u = r * u
     u_squared = u * u
-    term_previous = d
-    term = derivative * u
+    term_previous = d_at_r
+    term = derivative_at_r * u
     total = term
     n_small_terms = 0
     k = 1
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
-        # a_k, from a_(k-1) and a_(k-2)
+        # compute a_k from a_(k-1) and a_(k-2)
         term_previous, term = term, -2.0 * (r_times_u * term + u_squared * term_previous) / k
         total += term
         if abs(term) <= _SERIES_TOLERANCE * abs(total):
@@ -211,7 +216,9 @@ def _erfi_difference_by_taylor_series(u: float, r: float) -> float:
 
     The terms ``b_k`` of the Taylor series of ``g`` at ``t = u`` start with ``b_0 = 1``, and ``g' = 2*(r + t)*g`` gives
     the recurrence ``b_(k+1) = 2*(r*u*b_k + u^2*b_(k-1))/(k + 1)``. The integral of ``g`` from 0 to ``u`` is
-    ``u*(sum over k >= 0 of b_k/(k + 1))``. The loop does not end for NaN, so the caller rules NaN out first.
+    ``u*(sum over k >= 0 of b_k/(k + 1))``.
+
+    The loop does not end for NaN, so the caller rules NaN out first.
     """
     r_times_u = r * u
     u_squared = u * u
@@ -222,7 +229,7 @@ def _erfi_difference_by_taylor_series(u: float, r: float) -> float:
     k = 0
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
-        # b_k, from b_(k-1) and b_(k-2)
+        # compute b_k from b_(k-1) and b_(k-2)
         b_previous, b = b, 2.0 * (r_times_u * b + u_squared * b_previous) / k
         term = b / (k + 1)
         total += term
@@ -236,6 +243,8 @@ def _erfi_difference_by_taylor_series(u: float, r: float) -> float:
 @numba.njit
 def _times_exp_of_square(factor: float, x: float) -> float:
     """Return ``factor*exp(x^2)`` for ``|x|`` up to 27, without rounding ``x^2``.
+
+    Near ``x = 26``, rounding ``x^2`` would by itself move ``exp(x^2)`` by up to several hundred ulps.
 
     With ``x^2 = hi + lo`` exactly, ``exp(x^2)`` is ``exp(hi)*(1 + lo)`` to float64 accuracy. The function multiplies by
     ``exp(hi/2)`` twice, so that the result is finite wherever ``factor*exp(x^2)`` is, also where ``exp(x^2)``

@@ -47,12 +47,12 @@ class ImaginaryErrorFunction(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: the zero of erfi, and a root on its growth.
+        """Return 2 recipes: a root at the zero of erfi, and a root where erfi grows fast.
 
         - The zero: ``r = 0``, with both bounds at a distance of 1/16 to 16 from the root. ``erfi`` is nearly a line up
           to 1/16, and is about 1e110 at 16.
-        - On the growth: ``r`` from 1 to 8. The lower bound lies up to 16 from the root, so that it can lie on the
-          growth on the other side of the zero, and the upper bound up to 8, so that it is at most 16.
+        - Where erfi grows fast: ``r`` from 1 to 8. The lower bound lies up to 16 from the root, so that it can lie far
+          on the other side of the zero, and the upper bound up to 8, so that it is at most 16.
         """
         return (
             ParamSubsetGrid(

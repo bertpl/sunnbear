@@ -12,7 +12,7 @@ def _mpmath_dawson_function(x: mpmath.mpf) -> mpmath.mpf:
     return mpmath.sqrt(mpmath.pi) / 2 * mpmath.exp(-x * x) * mpmath.erfi(x)
 
 
-# Each entry holds the number of a formula ``F(x - c) - F(r)``, and mpmath's function ``F``.
+# Each entry holds the number of a formula ``F(x - c) - F(r)``, and ``F`` as computed with mpmath.
 _FORMULAS = [
     pytest.param((2, 12, 6, 1), mpmath.fresnelc, id="fresnel_integral_c"),
     pytest.param((2, 12, 6, 2), mpmath.fresnels, id="fresnel_integral_s"),
