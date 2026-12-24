@@ -215,6 +215,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 3, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
     pytest.param((2, 12, 4, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),
     pytest.param((2, 12, 5, 1), 130 + 190 + 96, id="bessel_function_of_the_first_kind"),
+    pytest.param((2, 12, 6, 1), 170 + 60 + 88, id="fresnel_integral_c"),
+    pytest.param((2, 12, 6, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),
 ]
 
 
