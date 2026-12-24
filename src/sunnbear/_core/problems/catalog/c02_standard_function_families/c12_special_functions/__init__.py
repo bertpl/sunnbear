@@ -7,8 +7,9 @@ related kernels.
 Most formulas are ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
-- the interval holds or ends at a zero or an extremum of ``F``, lies next to a singularity such as a pole, or lies
-  where ``F`` approaches a limit or grows exponentially; the formula's parameters place the interval there;
+- the interval holds, ends at or lies next to a zero, an extremum, a steep step or a flat point of ``F``, lies next to a
+  singularity such as a pole, or lies where ``F`` approaches a limit or grows exponentially; the formula's parameters
+  place the interval there;
 - ``c`` shifts x, so the root lies at ``x = r + c``;
 - the formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
   nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``; where the root is a zero of ``F``
@@ -19,8 +20,8 @@ Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
 
 - where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
-- where ``F(r)`` is close to an extremum or a limit of ``F``, the formula subtracts the 2 values of ``F`` in a form
-  that does not cancel; each formula's docstring gives that form.
+- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, the formula subtracts the
+  2 values of ``F`` in a form that does not cancel; each formula's docstring gives that form.
 
 The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
@@ -39,6 +40,7 @@ from . import (
     c04_exponential_logarithmic_sine_and_cosine_integrals,
     c05_bessel_functions,
     c06_error_function_and_related_functions,
+    c07_elliptic_integrals,
 )
 
 
@@ -49,7 +51,8 @@ class SpecialFunctions(FormulaCategory):
     name = "Special functions"
     description = (
         "Special functions of mathematical physics and analysis, as the NIST Digital Library of Mathematical "
-        "Functions defines them, most of them minus their value at the root, on an interval that holds or ends at a "
-        "zero or an extremum of the function, lies next to a singularity such as a pole, or lies where the function "
-        "approaches a limit or grows exponentially, grouped by the kind of function."
+        "Functions defines them, most of them minus their value at the root, on an interval that holds, ends at or "
+        "lies next to a zero, an extremum, a steep step or a flat point of the function, lies next to a singularity "
+        "such as a pole, or lies where the function approaches a limit or grows exponentially, grouped by the kind of "
+        "function."
     )
