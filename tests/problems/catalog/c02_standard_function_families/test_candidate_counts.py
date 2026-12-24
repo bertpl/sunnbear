@@ -221,6 +221,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 6, 4), 44 + 28 + 110, id="dawson_function"),
     pytest.param((2, 12, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_first_kind"),
     pytest.param((2, 12, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_second_kind"),
+    pytest.param((2, 12, 8, 1), 24 + 68 + 112, id="airy_function_ai"),
+    pytest.param((2, 12, 8, 2), 24 + 85 + 212, id="airy_function_bi"),
 ]
 
 

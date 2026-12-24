@@ -209,6 +209,14 @@ from .noise import (
 )
 from .offset_from_root import offset_from_root
 from .special_functions import (
+    HIGHEST_R_OF_AIRY_DIFFERENCE,
+    LOWEST_AIRY_X,
+    airy_ai,
+    airy_ai_difference,
+    airy_ai_of_sum,
+    airy_bi,
+    airy_bi_difference,
+    airy_bi_of_sum,
     bessel_i0_scaled,
     bessel_j0,
     bessel_j1,
@@ -245,8 +253,16 @@ from .special_functions import (
 __all__ = [
     "HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY",
     "HIGHEST_N_DECADES_OF_FUNCTION_VALUES",
+    "HIGHEST_R_OF_AIRY_DIFFERENCE",
+    "LOWEST_AIRY_X",
     "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
+    "airy_ai",
+    "airy_ai_difference",
+    "airy_ai_of_sum",
+    "airy_bi",
+    "airy_bi_difference",
+    "airy_bi_of_sum",
     "bessel_i0_scaled",
     "bessel_j0",
     "bessel_j1",
