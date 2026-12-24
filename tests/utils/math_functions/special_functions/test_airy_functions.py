@@ -26,11 +26,11 @@ _AIRY_ULPS = 12.0
 @pytest.mark.parametrize(
     "function, mpmath_function, x_low, x_high",
     [
-        pytest.param(airy_ai, mpmath.airyai, -11.5, 0.0, id="ai-waves"),
-        pytest.param(airy_ai, mpmath.airyai, 0.0, 8.0, id="ai-maclaurin-series"),
+        pytest.param(airy_ai, mpmath.airyai, -11.5, 0.0, id="ai-maclaurin-series-below-0"),
+        pytest.param(airy_ai, mpmath.airyai, 0.0, 8.0, id="ai-maclaurin-series-above-0"),
         pytest.param(airy_ai, mpmath.airyai, 8.0, 103.0, id="ai-continued-fraction"),
-        pytest.param(airy_bi, mpmath.airybi, -11.5, 0.0, id="bi-waves"),
-        pytest.param(airy_bi, mpmath.airybi, 0.0, 10.5, id="bi-maclaurin-series"),
+        pytest.param(airy_bi, mpmath.airybi, -11.5, 0.0, id="bi-maclaurin-series-below-0"),
+        pytest.param(airy_bi, mpmath.airybi, 0.0, 10.5, id="bi-maclaurin-series-above-0"),
         pytest.param(airy_bi, mpmath.airybi, 10.5, 104.0, id="bi-asymptotic-series"),
     ],
 )

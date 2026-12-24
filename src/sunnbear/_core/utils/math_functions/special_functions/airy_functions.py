@@ -1,4 +1,4 @@
-"""This module holds the Airy functions ``Ai`` and ``Bi``, and 2 functions built on each.
+"""This module holds the Airy functions ``Ai`` and ``Bi``, their values at ``r + u``, and differences of 2 values.
 
 ``Ai`` and ``Bi`` are the 2 standard solutions of ``y'' = x*y`` (DLMF 9.2.1). For ``x < 0`` both oscillate, with
 zeros that get closer together further left. For ``x > 0``, ``Ai`` decays and ``Bi`` grows, both faster than an
@@ -6,8 +6,8 @@ exponential: with ``zeta = 2/3*x^(3/2)``, they are about ``exp(-zeta)/(2*sqrt(pi
 ``exp(zeta)/(sqrt(pi)*x^(1/4))``.
 
 **The functions are computed only from -11.5 up,** and return NaN further left. That range holds the first 8 zeros of
-``Ai`` and the first 9 of ``Bi``. The zeros further left look more and more like those of a sine, and would need a
-method of their own.
+``Ai`` and the first 9 of ``Bi``. Further left, the zeros look more and more like those of a sine, and
+computing the functions there would need another method.
 
 `airy_ai` and `airy_bi` are within 9 ulps, also next to their zeros. They compute their value in 1 of these ways:
 
@@ -20,7 +20,9 @@ method of their own.
 
 `airy_ai_difference` and `airy_bi_difference` compute ``F(r + u) - F(r)``, where ``F`` is ``Ai`` or ``Bi``, without
 cancellation next to ``u = 0``. `airy_ai_of_sum` and `airy_bi_of_sum` compute ``F(r + u)`` without rounding ``r + u`` to
-a float64, which keeps the result accurate next to a zero of ``F``. These 4 functions take ``r`` up to 8:
+a float64, which keeps the result accurate next to a zero of ``F``.
+
+For ``r`` from -11.5 to 8, these 4 functions compute their value in 1 of 2 ways:
 
 - where ``|u|`` is at most ``1/sqrt(1 + |r|)``, they sum the Taylor series of ``F`` about ``r``, whose
   terms follow from ``F(r)``, ``F'(r)`` and the differential equation;
@@ -70,7 +72,8 @@ _INVERSE_SQRT_PI = 0.5641895835477563
 _MACLAURIN_TOLERANCE = 1e-34
 
 # The Taylor series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum:
-# each term depends on the 3 before it, so fewer small terms do not show that the sum has converged.
+# each term depends on the 3 before it, so fewer small terms do not show that the sum has converged. The asymptotic
+# series of Bi and Steed's continued fraction use `_SERIES_TOLERANCE` in their stopping tests too.
 _SERIES_N_SMALL_TERMS = 3
 _SERIES_TOLERANCE = 2.0**-60
 
@@ -87,8 +90,8 @@ def airy_ai(x: float) -> float:
         denominator = math.sqrt(math.sqrt(x)) * (1.0 + _steed_continued_fraction_minus_1(1.0 / 3.0, zeta.hi))
         # exp(-zeta) is applied as 2 factors, so that only the last product can be subnormal; 1 - zeta.lo corrects for
         # the low part of zeta
-        exp_of_half_zeta = math.exp(-0.5 * zeta.hi)
-        return 0.5 * _INVERSE_SQRT_PI / denominator * exp_of_half_zeta * (1.0 - zeta.lo) * exp_of_half_zeta
+        exp_of_minus_half_zeta = math.exp(-0.5 * zeta.hi)
+        return 0.5 * _INVERSE_SQRT_PI / denominator * exp_of_minus_half_zeta * (1.0 - zeta.lo) * exp_of_minus_half_zeta
     else:
         return 0.0
 
@@ -151,7 +154,9 @@ def airy_ai_of_sum(u: float, r: float) -> float:
     """Return ``Ai(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
 
     With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there. For another ``r``, ``r + u`` is rounded. The result is NaN
+    closer to the zero than the spacing of the floats there.
+
+    For ``r`` below -11.5 or above 8, ``r + u`` is rounded. The result is NaN
     where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
     """
     if r + u < LOWEST_AIRY_X:
@@ -168,7 +173,9 @@ def airy_bi_of_sum(u: float, r: float) -> float:
     """Return ``Bi(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
 
     With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there. For another ``r``, ``r + u`` is rounded. The result is NaN
+    closer to the zero than the spacing of the floats there.
+
+    For ``r`` below -11.5 or above 8, ``r + u`` is rounded. The result is NaN
     where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
     """
     if r + u < LOWEST_AIRY_X:
@@ -192,7 +199,7 @@ def _airy_functions_and_derivatives_by_maclaurin_series(x: float) -> tuple[float
     """
     x_squared = two_product(x, x)
     x_cubed = dd_mul_float(x_squared, x)
-    # g is summed as g/x, because the terms of g' are those of g/x times k + 1
+    # g is summed as g/x, because the term of g' with x^k is the term of g/x with x^k, times k + 1
     f_term, g_term_over_x = DoubleDouble(1.0, 0.0), DoubleDouble(1.0, 0.0)
     f, g_over_x = f_term, g_term_over_x
     f_derivative, g_derivative = DoubleDouble(0.0, 0.0), g_term_over_x
@@ -284,9 +291,9 @@ def _steed_continued_fraction_minus_1(nu: float, z: float) -> float:
 def _is_within_taylor_series_range(u: float, r: float) -> bool:
     """Return whether `_difference_by_taylor_series` applies; False where ``r`` or ``u`` is NaN.
 
-    The condition ``u^2*(1 + |r|) <= 1`` keeps the change of ``2/3*|x|^(3/2)``, the exponent or phase of the Airy
-    functions, between ``r`` and ``r + u`` below about 1. That keeps the terms of the series small, so that summing them
-    loses little accuracy.
+    The exponent or phase of the Airy functions is about ``2/3*|x|^(3/2)``. The condition ``u^2*(1 + |r|) <= 1`` keeps
+    the change of that exponent or phase from ``r`` to ``r + u`` below about 1. That keeps the terms of the series
+    small, so that summing them loses little accuracy.
     """
     return u * u * (1.0 + abs(r)) <= 1.0
 
@@ -295,7 +302,7 @@ def _is_within_taylor_series_range(u: float, r: float) -> bool:
 def _difference_by_taylor_series(u: float, r: float, y_at_r: float, derivative_at_r: float) -> float:
     """Return ``y(r + u) - y(r)`` for a solution ``y`` of ``y'' = x*y``, as its Taylor series without the constant term.
 
-    The caller passes ``y_at_r = y(r)`` and ``derivative_at_r = y'(r)``. The terms ``a_k`` of the series at ``u`` start
+    The terms ``a_k`` of the series at ``u`` start
     with ``a_0 = y(r)`` and ``a_1 = y'(r)*u``. The differential equation then gives the recurrence
     ``a_(k+2) = (r*u^2*a_k + u^3*a_(k-1))/((k + 1)*(k + 2))``, with ``a_(-1) = 0``.
 

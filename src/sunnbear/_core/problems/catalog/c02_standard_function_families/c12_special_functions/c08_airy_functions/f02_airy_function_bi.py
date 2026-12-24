@@ -35,7 +35,7 @@ class AiryFunctionBi(Formula):
 
     - ``m`` picks the zero ``b_m`` of ``Bi``, counted from the right.
     - ``d`` is the root's offset from the zero, at ``c = 0``: ``r = b_m + d``. At ``d = 0`` the root is the zero, and
-      otherwise a crossing of the level ``Bi(r)`` on the growth.
+      otherwise a crossing of the level ``Bi(r)`` where ``Bi`` grows.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when the interval holds 1 root at ``c = 0``, and lies above -11.5, the left limit of the
@@ -84,7 +84,7 @@ class AiryFunctionBi(Formula):
           extremum on each side of the root.
         - The first zero and the growth: ``m = 1`` and ``d = 0``, with the lower bound up to 2 from the root, just right
           of the second zero, and the upper bound up to 64 from the root, where ``Bi`` is about 1e143.
-        - Level crossings on the growth: ``m = 1``, with ``d`` from 1 to 9, so that the root lies between -0.17 and
+        - Level crossings where ``Bi`` grows: ``m = 1``, with ``d`` from 1 to 9, so that the root lies between -0.17 and
           7.83. The lower bound lies up to 8 from the root, so that the interval can hold several oscillations, and the
           upper bound up to 32 from the root.
         """

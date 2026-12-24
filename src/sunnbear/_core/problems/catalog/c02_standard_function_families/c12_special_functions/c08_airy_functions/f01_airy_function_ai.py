@@ -35,7 +35,7 @@ class AiryFunctionAi(Formula):
 
     - ``m`` picks the zero ``a_m`` of ``Ai``, counted from the right.
     - ``d`` is the root's offset from the zero, at ``c = 0``: ``r = a_m + d``. At ``d = 0`` the root is the zero, and
-      otherwise a crossing of the level ``Ai(r)`` on the decay.
+      otherwise a crossing of the level ``Ai(r)`` where ``Ai`` decays.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when the interval holds 1 root at ``c = 0``, and lies above -11.5, the left limit of the
@@ -178,7 +178,7 @@ class AiryFunctionAi(Formula):
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 2.5, "d2": 0.5}),  # the next zero inside
         FormulaTestCase.invalid(params={"m": 2.0, "d": 0.0, "d1": 0.5, "d2": 2.5}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 0.5, "d1": 0.25, "d2": 1.0}),  # left of the last maximum
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 2.0, "d1": 1.75, "d2": 1.0}),  # the rise crosses the level
+        FormulaTestCase.invalid(params={"m": 1.0, "d": 2.0, "d1": 1.75, "d2": 1.0}),  # Ai crosses the level twice
         FormulaTestCase.invalid(params={"m": 1.0, "d": 4.0, "d1": 5.0, "d2": 1.0}),  # the first zero inside
         FormulaTestCase.invalid(params={"m": 2.0, "d": 4.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m": 1.0, "d": 11.0, "d1": 1.0, "d2": 1.0}),  # the root above 8

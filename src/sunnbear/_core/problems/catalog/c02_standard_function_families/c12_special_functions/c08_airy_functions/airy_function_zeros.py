@@ -3,7 +3,7 @@
 Entry ``m - 1`` of each table holds the ``m``-th zero, counted from the right: ``a_m`` of ``Ai`` and ``b_m`` of ``Bi``
 (DLMF 9.9). Each is the float64 nearest to the zero that mpmath's `airyaizero` or `airybizero` computed.
 
-A formula places its root at or next to 1 of the first `_N_ZEROS_FOR_A_ROOT` zeros. Each table holds 1 zero more,
+A formula places its root at or next to 1 of the first `_N_SELECTABLE_ZEROS` zeros. Each table holds 1 zero more,
 because the interval around the last of these zeros must end before the next zero.
 """
 
@@ -27,25 +27,25 @@ AIRY_BI_ZEROS = (
     -8.491948846509388,
     -9.538194379346239,
 )
-_N_ZEROS_FOR_A_ROOT = 6
+_N_SELECTABLE_ZEROS = 6
 
 
 # `airy_zero` is numba-compiled, because the formulas' compiled `parametrized_fun` calls it.
 @numba.njit
 def airy_zero(zeros: tuple[float, ...], m: float) -> float:
-    """Return the ``m``-th zero in ``zeros``, 1 of the tables of this module, for an integer ``m`` from 1 to 7."""
+    """Return the ``m``-th zero in ``zeros``, 1 of this module's tables, for an integer ``m`` from 1 to its length."""
     return zeros[int(m) - 1]
 
 
 def is_valid_airy_zero_index(m: float) -> bool:
-    """Return whether ``m`` is the index of a zero for a root: an integer from 1 to `_N_ZEROS_FOR_A_ROOT`."""
-    return m == round(m) and 1.0 <= m <= _N_ZEROS_FOR_A_ROOT
+    """Return whether ``m`` is the index of a zero for a root: an integer from 1 to `_N_SELECTABLE_ZEROS`."""
+    return m == round(m) and 1.0 <= m <= _N_SELECTABLE_ZEROS
 
 
 def is_only_zero_in_interval(zeros: tuple[float, ...], m: float, lower: float, upper: float) -> bool:
     """Return whether ``[lower, upper]``, which holds the ``m``-th zero, holds none of the 2 zeros next to it.
 
-    ``m`` must satisfy `is_valid_airy_zero_index`: another ``m`` can read the wrong zeros.
+    ``m`` must satisfy `is_valid_airy_zero_index`: for any other ``m``, the function can read the wrong zeros.
     """
     if airy_zero(zeros, m + 1.0) >= lower:
         return False
