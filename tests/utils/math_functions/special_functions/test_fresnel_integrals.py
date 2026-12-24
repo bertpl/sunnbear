@@ -15,7 +15,7 @@ from sunnbear._core.utils.math_functions import (
 _MPMATH_DIGITS = 100
 _N_RANDOM_ARGUMENTS = 200
 # `fresnel_integral_c` and `fresnel_integral_s` call `math.sin` and `math.cos`, whose errors differ between platforms;
-# the bound leaves 2 ulps of margin above the 5 ulps that they document.
+# the bound leaves 2 ulps of margin above the documented 5 ulps.
 _FRESNEL_INTEGRAL_ULPS = 7.0
 
 _VALUE_FUNCTIONS = [
@@ -60,7 +60,7 @@ def test_fresnel_integral_at_special_values(fresnel_integral, mpmath_function, x
 # difference is no longer proportional to u.
 @pytest.mark.parametrize("fresnel_integral_difference, mpmath_function", _DIFFERENCE_FUNCTIONS)
 @pytest.mark.parametrize(
-    "r_low, r_high", [(0.0, 0.0), (1e-9, 0.1), (-0.9, 0.9), (1.05, 1.35), (1.5, 1.65), (20.0, 20.01)]
+    "r_low, r_high", [(0.0, 0.0), (1e-9, 0.1), (-0.9, 0.9), (1.05, 1.35), (1.5, 1.65), (20.01, 20.02)]
 )
 def test_fresnel_integral_difference_keeps_its_relative_accuracy(
     fresnel_integral_difference, mpmath_function, r_low, r_high
@@ -95,7 +95,8 @@ def test_fresnel_integral_difference_keeps_its_relative_accuracy(
     [(0.0, 0.0), (0.0, 1.25), (0.75, 0.25), (-3.0, 1.0), (40.0, 0.5), (1e-300, 1e299), (1.0, 1e300), (-math.inf, 0.5)],
 )
 def test_fresnel_integral_difference_at_large_and_zero_offsets(fresnel_integral_difference, fresnel_integral, u, r):
-    """Each difference is that of the 2 values for a large ``|u|``, 0 at ``u = 0``, and finite for a huge ``r``."""
+    """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, and a finite value for
+    a huge ``r``."""
     assert fresnel_integral_difference(u, r) == pytest.approx(fresnel_integral(r + u) - fresnel_integral(r), abs=1e-15)
 
 

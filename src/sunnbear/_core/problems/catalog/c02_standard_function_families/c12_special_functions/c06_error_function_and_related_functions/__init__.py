@@ -1,4 +1,4 @@
-"""This category holds the Fresnel integrals, relatives of the error function."""
+"""This category holds the error function and the functions related to it."""
 
 from sunnbear._core.problems.core import FormulaCategory
 

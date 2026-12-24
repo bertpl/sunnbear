@@ -1,16 +1,20 @@
 """This module holds the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each.
 
 ``C(x)`` is the integral of ``cos(pi*t^2/2)`` over ``t`` from 0 to ``x``, and ``S(x)`` that of ``sin(pi*t^2/2)`` (DLMF
-7.2.7 and 7.2.8). Both are odd. For ``x > 0`` they rise from 0 to a first maximum, at 1 for ``C`` and at ``sqrt(2)`` for
-``S``, and then oscillate about 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``, shrink.
+7.2.7 and 7.2.8).
+
+Both functions are odd. For ``x > 0`` they rise from 0 to a first maximum, at 1 for ``C`` and at ``sqrt(2)`` for ``S``,
+and then oscillate about 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``, shrink.
 
 `fresnel_integral_c` and `fresnel_integral_s` are within 5 ulps. They compute their value in 1 of these ways, depending
 on ``|x|``:
 
-- **below 1.6:** Cephes's rational approximations ``x*P(x^4)/Q(x^4)`` for ``C`` and ``x^3*P(x^4)/Q(x^4)`` for ``S``;
-- **above:** ``C(x) = 1/2 + (f*sin(t) - g*cos(t))/(pi*x)`` and ``S(x) = 1/2 - (f*cos(t) + g*sin(t))/(pi*x)``, with
-  ``t = pi*x^2/2`` and Cephes's rational approximations of ``f`` and ``g``. The module reduces ``x^2/2`` modulo 2
-  without rounding, so that the phase ``t`` of the ripples keeps its accuracy for a large ``x``.
+- **below 1.6:** the Cephes Math Library's rational approximations ``x*P(x^4)/Q(x^4)`` for ``C`` and
+  ``x^3*P(x^4)/Q(x^4)`` for ``S``;
+- **above:** ``C(x) = 1/2 + (f*sin(p) - g*cos(p))/(pi*x)`` and ``S(x) = 1/2 - (f*cos(p) + g*sin(p))/(pi*x)``, where
+  ``p = pi*x^2/2`` is the phase of the ripples, and ``f`` and ``g`` are 2 functions of ``x`` that do not oscillate,
+  computed with Cephes's rational approximations. The module reduces ``x^2/2`` modulo 2 without rounding, so that the
+  phase keeps its accuracy for a large ``x``.
 
 `fresnel_integral_c_difference` and `fresnel_integral_s_difference` compute ``F(r + u) - F(r)`` without cancellation
 next to ``u = 0``:
@@ -36,15 +40,15 @@ from sunnbear._core.utils.double_double import two_product, two_sum
 
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial
 
-_RATIONAL_APPROXIMATION_MAX_X = 1.6
-# From 2^53 on, a float64 x is an even integer, so x^2/2 is an even integer too, and C and S round to 1/2.
-_SMALLEST_X_OF_EVEN_INTEGERS = 2.0**53
+_C_AND_S_APPROXIMATION_MAX_X = 1.6
+# From 2^53 on, a float64 x is an even integer, so x^2/2 is an even integer too, and C and S are within 1 ulp
+# of 1/2.
+_MIN_X_WHERE_FLOATS_ARE_EVEN_INTEGERS = 2.0**53
 
-# The Taylor series about r is summed only where |u| <= 1/2 and |u|*(1 + |r|) <= 1. The phase pi*x^2/2 then changes by
-# at most pi between r and r + u, so no term is much larger than the sum.
+# The largest |u| for which the Taylor series about r is summed; `_is_within_taylor_series_range` gives the reason.
 _SERIES_MAX_OFFSET = 0.5
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum. At
-# r = 0, 3 of each 4 consecutive terms are 0, so fewer small terms do not end the series.
+# r = 0, 3 of each 4 consecutive terms of a sum are 0, so 3 small terms in a row do not show that the sum has converged.
 _SERIES_N_SMALL_TERMS = 4
 _SERIES_TOLERANCE = 2.0**-60
 
@@ -105,7 +109,7 @@ def fresnel_integral_s(x: float) -> float:
 
 @numba.njit
 def fresnel_integral_c_difference(u: float, r: float) -> float:
-    """Return ``C(r + u) - C(r)`` with full precision, also next to ``u = 0``; NaN where ``r`` or ``u`` is NaN."""
+    """Return ``C(r + u) - C(r)`` without cancellation next to ``u = 0``; NaN where ``r`` or ``u`` is NaN."""
     if _is_within_taylor_series_range(u, r):
         return _fresnel_integral_differences_by_taylor_series(u, r)[0]
     else:
@@ -114,9 +118,9 @@ def fresnel_integral_c_difference(u: float, r: float) -> float:
 
 @numba.njit
 def fresnel_integral_s_difference(u: float, r: float) -> float:
-    """Return ``S(r + u) - S(r)`` with full precision, also next to ``u = 0``; NaN where ``r`` or ``u`` is NaN.
+    """Return ``S(r + u) - S(r)`` without cancellation next to ``u = 0``; NaN where ``r`` or ``u`` is NaN.
 
-    The full precision holds also for ``r`` at or next to 0, where ``S`` has a triple zero.
+    This holds also for ``r`` at or next to 0, where ``S`` has a triple zero.
     """
     if _is_within_taylor_series_range(u, r):
         return _fresnel_integral_differences_by_taylor_series(u, r)[1]
@@ -133,13 +137,13 @@ def _fresnel_integrals(x: float) -> tuple[float, float]:
     abs_x = abs(x)
     if math.isnan(x):
         return x, x
-    elif abs_x < _RATIONAL_APPROXIMATION_MAX_X:
+    elif abs_x < _C_AND_S_APPROXIMATION_MAX_X:
         x_squared = x * x
         x_to_4 = x_squared * x_squared
         c = x * evaluate_polynomial(x_to_4, _C_NUMERATOR) / evaluate_polynomial(x_to_4, _C_DENOMINATOR)
-        s = evaluate_polynomial(x_to_4, _S_NUMERATOR) / evaluate_monic_polynomial(x_to_4, _S_DENOMINATOR)
-        return c, x * x_squared * s
-    elif abs_x < _SMALLEST_X_OF_EVEN_INTEGERS:
+        s_over_x_cubed = evaluate_polynomial(x_to_4, _S_NUMERATOR) / evaluate_monic_polynomial(x_to_4, _S_DENOMINATOR)
+        return c, x * x_squared * s_over_x_cubed
+    elif abs_x < _MIN_X_WHERE_FLOATS_ARE_EVEN_INTEGERS:
         # --- f and g of the module docstring ----
         inverse_z = 1.0 / (math.pi * (abs_x * abs_x))
         w = inverse_z * inverse_z
@@ -162,7 +166,7 @@ def _cos_and_sin_of_half_pi_x_squared(x: float) -> tuple[float, float]:
     the function subtracts the nearest multiple of 1/2 from it, also without rounding error, before it multiplies by
     ``pi``.
     """
-    if abs(x) >= _SMALLEST_X_OF_EVEN_INTEGERS:
+    if abs(x) >= _MIN_X_WHERE_FLOATS_ARE_EVEN_INTEGERS:
         return 1.0, 0.0
     else:
         # --- x^2/2 modulo 2 ---------------------
@@ -171,9 +175,9 @@ def _cos_and_sin_of_half_pi_x_squared(x: float) -> tuple[float, float]:
         lo = np.fmod(0.5 * x_squared.lo, 2.0)
         # --- minus the nearest multiple of 1/2 --
         n_quarter_turns = math.floor(2.0 * (hi + lo) + 0.5)
-        first = two_sum(hi, -0.5 * n_quarter_turns)
-        rest = two_sum(first.hi, lo)
-        angle = math.pi * (rest.hi + (rest.lo + first.lo))
+        hi_minus_multiple = two_sum(hi, -0.5 * n_quarter_turns)
+        remainder = two_sum(hi_minus_multiple.hi, lo)
+        angle = math.pi * (remainder.hi + (remainder.lo + hi_minus_multiple.lo))
         cosine = math.cos(angle)
         sine = math.sin(angle)
         # --- the quarter turns ------------------
@@ -186,13 +190,20 @@ def _cos_and_sin_of_half_pi_x_squared(x: float) -> tuple[float, float]:
 
 @numba.njit
 def _is_within_taylor_series_range(u: float, r: float) -> bool:
-    """Return whether `_fresnel_integral_differences_by_taylor_series` applies; False where ``r`` or ``u`` is NaN."""
+    """Return whether `_fresnel_integral_differences_by_taylor_series` applies; False where ``r`` or ``u`` is NaN.
+
+    Within this range, the phase ``pi*x^2/2`` changes by at most ``pi`` between ``r`` and ``r + u``, which keeps the
+    terms of the series small, so that summing them loses little accuracy.
+    """
     return abs(u) <= _SERIES_MAX_OFFSET and abs(u) * (1.0 + abs(r)) <= 1.0
 
 
 @numba.njit
 def _fresnel_integral_differences_by_taylor_series(u: float, r: float) -> tuple[float, float]:
     """Return ``C(r + u) - C(r)`` and ``S(r + u) - S(r)``, by integrating the Taylor series of the 2 derivatives.
+
+    The caller checks `_is_within_taylor_series_range` first: outside that range the sum can lose accuracy, and for NaN
+    the loop does not end.
 
     With ``c_k`` and ``s_k`` the terms in ``t^k`` of ``cos(pi*(r + t)^2/2)`` and ``sin(pi*(r + t)^2/2)`` at ``t = u``,
     the 2 differences are ``u*(sum over k >= 0 of c_k/(k + 1))`` and ``u*(sum over k >= 0 of s_k/(k + 1))``. The

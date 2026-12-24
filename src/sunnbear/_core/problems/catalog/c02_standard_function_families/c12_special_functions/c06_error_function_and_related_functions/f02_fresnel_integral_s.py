@@ -15,29 +15,30 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import fresnel_integral_s, fresnel_integral_s_difference, offset_from_root
 
-from .helpers import holds_1_crossing_of_fresnel_level
+from .helpers import is_fresnel_integral_level_crossed_only_at_r
 
 # The extrema of S lie where its derivative sin(pi*x^2/2) is 0, at the square roots of the even integers; at 0, S has
 # a triple zero, not an extremum.
-_FIRST_MAXIMUM = math.sqrt(2.0)
-_FIRST_MINIMUM = 2.0
-_SECOND_MAXIMUM = math.sqrt(6.0)
+_X_OF_FIRST_MAXIMUM = math.sqrt(2.0)
+_X_OF_FIRST_MINIMUM = 2.0
+_X_OF_SECOND_MAXIMUM = math.sqrt(6.0)
 
 
 class FresnelIntegralS(Formula):
     """`FresnelIntegralS` is ``S(x - c) - S(r)`` on the interval ``[r - d1, r + d2]``.
 
     ``S(x)`` is the integral of ``sin(pi*t^2/2)`` over ``t`` from 0 to ``x``. It is odd, with a triple zero at 0, next
-    to which it is about ``pi*x^3/6``. It rises to its first and highest maximum, 0.7140 at ``x = sqrt(2)``. It then
-    oscillates about its limit 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``, shrink;
-    its first and lowest minimum is 0.3434 at ``x = 2``.
+    to which it is about ``pi*x^3/6``. It rises to its first and highest maximum, 0.7140 at ``x = sqrt(2)``.
+
+    ``S`` then oscillates about its limit 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``,
+    shrink; its first and lowest minimum is 0.3434 at ``x = 2``.
 
     - ``r`` is the root at ``c = 0``, at the triple zero, on the rise, or between the first maximum and the first
       minimum.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    A tuple is valid only when the interval holds 1 root at ``c = 0``, so that ``S`` crosses the level ``S(r)`` nowhere
-    else on it, as `holds_1_crossing_of_fresnel_level` checks.
+    A tuple is valid only when ``S`` crosses the level ``S(r)`` nowhere else on the interval, so that the interval holds
+    1 root at ``c = 0``; `is_fresnel_integral_level_crossed_only_at_r` checks this condition.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -67,13 +68,13 @@ class FresnelIntegralS(Formula):
         """Return 4 recipes: the triple zero, the rise next to it, and the roots left and right of the first maximum.
 
         - The triple zero: ``r = 0``, with few test problems, because they hardly differ from each other.
-        - Next to the triple zero: ``r`` from 2^-30 to 1/2, below the 0.904 from which the first minimum reaches the
-          level ``S(r)``. The slope at the root shrinks as ``r^2``, so the empirical difficulty index (EDI) rises
-          without a gap as ``r`` falls, up to close to that of the triple zero.
+        - Next to the triple zero: ``r`` from 2^-30 to 1/2, below 0.904, where ``S(r)`` equals the first minimum of
+          ``S``. The slope at the root shrinks as ``r^2``, so the empirical difficulty index (EDI) rises gradually as
+          ``r`` falls, until it is close to the EDI at the triple zero.
         - Left of the first maximum: ``r`` from 0.9 to 1.3, with the upper bound at 0.1 from the root, before the
-          maximum, and the lower bound up to 64 from it.
-        - Right of the first maximum: ``r`` from 1.5 to 1.6, just below the 1.613 from which the second maximum reaches
-          the level ``S(r)``. The lower bound lies next to the first maximum, and the upper bound up to 64 from the
+          maximum, and the lower bound up to 64 from the root.
+        - Right of the first maximum: ``r`` from 1.5 to 1.6, just below 1.613, where ``S(r)`` equals the second maximum
+          of ``S``. The lower bound lies next to the first maximum, and the upper bound up to 64 from the
           root.
 
         No recipe puts the root between 2 later ripples: such test problems resemble those of the Bessel function of
@@ -130,14 +131,14 @@ class FresnelIntegralS(Formula):
             return False
         else:
             lower, upper = self.interval_bounds(r, d1, d2)
-            return holds_1_crossing_of_fresnel_level(
+            return is_fresnel_integral_level_crossed_only_at_r(
                 fresnel_integral_s,
                 r,
                 lower,
                 upper,
-                first_maximum=_FIRST_MAXIMUM,
-                first_minimum=_FIRST_MINIMUM,
-                second_maximum=_SECOND_MAXIMUM,
+                x_of_first_maximum=_X_OF_FIRST_MAXIMUM,
+                x_of_first_minimum=_X_OF_FIRST_MINIMUM,
+                x_of_second_maximum=_X_OF_SECOND_MAXIMUM,
             )
 
     # the expected values other than 0 are mpmath's, at 40 digits
@@ -191,7 +192,7 @@ class FresnelIntegralSPresentation(FormulaPresentation, formula=FresnelIntegralS
     param_conditions = (
         r"$0 \le \param{r} < 2$, $\param{d1} > 0$ and $\param{d2} > 0$",
         r"for $\param{r} \le \sqrt{2}$, either $\fn{S}(\param{r}) < \fn{S}(2)$, or the upper bound is at most 2 and "
-        r"$\fn{S}$ is above $\fn{S}(\param{r})$ there, so that the interval holds 1 root",
+        r"$\fn{S}$ is above $\fn{S}(\param{r})$ at the upper bound, so that the interval holds 1 root",
         r"for $\param{r} > \sqrt{2}$, $\fn{S}$ is above $\fn{S}(\param{r})$ at the lower bound, and either "
         r"$\fn{S}(\param{r}) > \fn{S}(\sqrt{6})$ or the upper bound is at most 2, so that the interval holds 1 root",
     )

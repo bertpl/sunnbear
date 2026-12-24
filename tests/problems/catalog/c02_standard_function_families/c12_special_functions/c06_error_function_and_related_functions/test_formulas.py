@@ -64,7 +64,7 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
 @pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
 def test_param_conditions_leave_1_root_in_the_interval(formula_number, mpmath_function):
     """On a grid of parameter values, the parameter conditions accept only tuples whose formula keeps 1 sign on each
-    side of the root at ``c = 0``, and accept every such tuple of the formula's recipes."""
+    side of the root at ``c = 0``, and accept every tuple of the formula's recipes."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     grid = [

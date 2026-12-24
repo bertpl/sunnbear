@@ -15,26 +15,28 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import fresnel_integral_c, fresnel_integral_c_difference, offset_from_root
 
-from .helpers import holds_1_crossing_of_fresnel_level
+from .helpers import is_fresnel_integral_level_crossed_only_at_r
 
 # The extrema of C lie where its derivative cos(pi*x^2/2) is 0, at the square roots of the odd integers.
-_FIRST_MAXIMUM = 1.0
-_FIRST_MINIMUM = math.sqrt(3.0)
-_SECOND_MAXIMUM = math.sqrt(5.0)
+_X_OF_FIRST_MAXIMUM = 1.0
+_X_OF_FIRST_MINIMUM = math.sqrt(3.0)
+_X_OF_SECOND_MAXIMUM = math.sqrt(5.0)
 
 
 class FresnelIntegralC(Formula):
     """`FresnelIntegralC` is ``C(x - c) - C(r)`` on the interval ``[r - d1, r + d2]``.
 
     ``C(x)`` is the integral of ``cos(pi*t^2/2)`` over ``t`` from 0 to ``x``. It is odd, and rises from 0 to its first
-    and highest maximum, 0.7799 at ``x = 1``. It then oscillates about its limit 1/2, with ripples whose height, about
-    ``1/(pi*x)``, and width, about ``1/x``, shrink; its first and lowest minimum is 0.3211 at ``x = sqrt(3)``.
+    and highest maximum, 0.7799 at ``x = 1``.
+
+    ``C`` then oscillates about its limit 1/2, with ripples whose height, about ``1/(pi*x)``, and width, about ``1/x``,
+    shrink; its first and lowest minimum is 0.3211 at ``x = sqrt(3)``.
 
     - ``r`` is the root at ``c = 0``, on the rise or between the first maximum and the first minimum.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    A tuple is valid only when the interval holds 1 root at ``c = 0``, so that ``C`` crosses the level ``C(r)`` nowhere
-    else on it, as `holds_1_crossing_of_fresnel_level` checks.
+    A tuple is valid only when ``C`` crosses the level ``C(r)`` nowhere else on the interval, so that the interval holds
+    1 root at ``c = 0``; `is_fresnel_integral_level_crossed_only_at_r` checks this condition.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -63,12 +65,12 @@ class FresnelIntegralC(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the rise around 0, and the roots left and right of the first maximum.
 
-        - The rise: ``r`` from 0 to 0.3, just below the 0.322 from which the first minimum reaches the level ``C(r)``.
-          Both bounds run freely from 1/16 to 64 from the root.
+        - The rise: ``r`` from 0 to 0.3, just below 0.322, where ``C(r)`` equals the first minimum of ``C``. Both bounds
+          lie at a distance of 1/16 to 64 from the root.
         - Left of the first maximum: ``r`` from 0.4 to 0.9, with the upper bound at 0.1 from the root, at or before the
-          maximum, and the lower bound up to 64 from it.
-        - Right of the first maximum: ``r`` from 1.1 to 1.25, just below the 1.297 from which the second maximum reaches
-          the level ``C(r)``. The lower bound lies at or after the first maximum, and the upper bound up to 64 from the
+          maximum, and the lower bound up to 64 from the root.
+        - Right of the first maximum: ``r`` from 1.1 to 1.25, just below 1.297, where ``C(r)`` equals the second maximum
+          of ``C``. The lower bound lies at or after the first maximum, and the upper bound up to 64 from the
           root.
 
         No recipe puts the root between 2 later ripples: such test problems resemble those of the Bessel function of
@@ -117,14 +119,14 @@ class FresnelIntegralC(Formula):
             return False
         else:
             lower, upper = self.interval_bounds(r, d1, d2)
-            return holds_1_crossing_of_fresnel_level(
+            return is_fresnel_integral_level_crossed_only_at_r(
                 fresnel_integral_c,
                 r,
                 lower,
                 upper,
-                first_maximum=_FIRST_MAXIMUM,
-                first_minimum=_FIRST_MINIMUM,
-                second_maximum=_SECOND_MAXIMUM,
+                x_of_first_maximum=_X_OF_FIRST_MAXIMUM,
+                x_of_first_minimum=_X_OF_FIRST_MINIMUM,
+                x_of_second_maximum=_X_OF_SECOND_MAXIMUM,
             )
 
     # the expected values other than 0 are mpmath's, at 40 digits
@@ -178,7 +180,7 @@ class FresnelIntegralCPresentation(FormulaPresentation, formula=FresnelIntegralC
     param_conditions = (
         r"$0 \le \param{r} < \sqrt{3}$, $\param{d1} > 0$ and $\param{d2} > 0$",
         r"for $\param{r} \le 1$, either $\fn{C}(\param{r}) < \fn{C}(\sqrt{3})$, or the upper bound is at most "
-        r"$\sqrt{3}$ and $\fn{C}$ is above $\fn{C}(\param{r})$ there, so that the interval holds 1 root",
+        r"$\sqrt{3}$ and $\fn{C}$ is above $\fn{C}(\param{r})$ at the upper bound, so that the interval holds 1 root",
         r"for $\param{r} > 1$, $\fn{C}$ is above $\fn{C}(\param{r})$ at the lower bound, and either "
         r"$\fn{C}(\param{r}) > \fn{C}(\sqrt{5})$ or the upper bound is at most $\sqrt{3}$, so that the interval holds "
         "1 root",
