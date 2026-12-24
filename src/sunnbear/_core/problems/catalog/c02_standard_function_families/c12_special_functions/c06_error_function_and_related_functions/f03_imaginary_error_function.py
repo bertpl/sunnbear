@@ -1,0 +1,128 @@
+"""This formula is the imaginary error function minus its value at the root, ``erfi(x - c) - erfi(r)``."""
+
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import erfi_difference, offset_from_root
+
+
+class ImaginaryErrorFunction(Formula):
+    """`ImaginaryErrorFunction` is ``erfi(x - c) - erfi(r)`` on the interval ``[r - d1, r + d2]``.
+
+    ``erfi(x)`` is ``2/sqrt(pi)`` times the integral of ``exp(t^2)`` over ``t`` from 0 to ``x``. It is odd and always
+    rises: it is nearly a line around its zero at 0, and grows about as ``exp(x^2)/(sqrt(pi)*x)`` for a large ``x``.
+
+    - ``r`` is the root at ``c = 0``.
+    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+
+    ``c`` shifts x, so the root lies at ``x = r + c``.
+
+    The formula computes ``erfi(r + u) - erfi(r)`` with `erfi_difference`, where ``u = x - c - r``; next to the root,
+    `erfi_difference` sums the Taylor series of ``erfi`` about ``r``, so that the difference does not cancel.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §7.2(ii), whose Dawson integral ``F(x)`` gives ``erfi(x)`` as
+          ``2/sqrt(pi)*exp(x^2)*F(x)``. https://dlmf.nist.gov/7.2
+    """
+
+    number = (2, 12, 6, 3)
+    name = "Imaginary error function"
+    stable_id = "lsjuh0mv"
+    param_names = ("r", "d1", "d2")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``erfi(r + u) - erfi(r)`` at ``u = x - c - r``."""
+        return erfi_difference(offset_from_root(x, c, r), r)
+
+    def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1, r + d2]``."""
+        return (r - d1, r + d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 2 recipes: the zero of erfi, and a root on its growth.
+
+        - The zero: ``r = 0``, with both bounds at a distance of 1/16, where ``erfi`` is nearly a line, to 16, where it
+          is about 1e110.
+        - On the growth: ``r`` from 1 to 8. The lower bound lies up to 16 from the root, so that it can lie on the
+          growth on the other side of the zero, and the upper bound up to 8, so that it is at most 16.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -4.0, 4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -4.0, 4.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=70,
+                summary=(
+                    "The root is the function's zero. Test problems get harder as the interval reaches further into "
+                    "the fast growth on either side."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 0.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d1", -4.0, 4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -4.0, 3.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=200,
+                summary=(
+                    "The root lies on the function's growth. Test problems get harder the further out the root lies, "
+                    "and the wider the interval is."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return d1 > 0.0 and d2 > 0.0
+
+    # the expected values other than 0 are mpmath's, at 40 digits
+    test_cases = (
+        FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"r": 2.0, "d1": 1.0, "d2": 4.0}, x=2.5, c=0.5, expected=0.0),
+        FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=1.6504257587975428),
+        FormulaTestCase.value(params={"r": 2.0, "d1": 1.0, "d2": 4.0}, x=2.25, c=0.0, expected=27.17034772607838),
+        FormulaTestCase.value(params={"r": 2.0, "d1": 4.0, "d2": 4.0}, x=-2.0, c=0.0, expected=-37.129604829151106),
+        FormulaTestCase.invalid(params={"r": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on a bound
+        FormulaTestCase.invalid(params={"r": 0.0, "d1": 1.0, "d2": 0.0}),
+        FormulaTestCase.interval_bounds(params={"r": 2.0, "d1": 1.0, "d2": 4.0}, expected=(1.0, 6.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ImaginaryErrorFunctionPresentation(FormulaPresentation, formula=ImaginaryErrorFunction):
+    """This class declares what a reader sees of `ImaginaryErrorFunction`."""
+
+    param_presentations = (
+        ParamPresentation("r", latex_symbol="r", meaning=r"The location of the root at $\c = 0$."),
+        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
+        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
+    )
+    definitions = ((r"\tmp{u}", r"\x - \c - \param{r}"),)
+    expression = r"\operatorname{erfi}(\param{r} + \tmp{u}) - \operatorname{erfi}(\param{r})"
+    interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
+    summary = (
+        "The imaginary error function erfi minus a level, with 1 root: at its zero, between 2 sides on which it grows "
+        "faster than an exponential, or on that growth."
+    )
+    notes = (
+        r"$\operatorname{erfi}$ is the imaginary error function, "
+        r"$$\operatorname{erfi}(\x) = \frac{2}{\sqrt{\pi}} \int_0^{\x} e^{t^2} \, dt.$$ It is odd, nearly a line "
+        r"around 0, and grows about as $\frac{e^{\x^2}}{\sqrt{\pi} \x}$ for a large $\x$.",
+        offset_from_root_note(r"\param{r}"),
+        r"Next to the root, the formula sums the Taylor series of $\operatorname{erfi}$ about $\param{r}$ without "
+        r"its constant term $\operatorname{erfi}(\param{r})$, so that it keeps full precision there.",
+    )
+    param_conditions = (r"$\param{d1} > 0$ and $\param{d2} > 0$",)
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

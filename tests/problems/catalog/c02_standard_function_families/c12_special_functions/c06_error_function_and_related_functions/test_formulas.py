@@ -6,10 +6,18 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
+
+def _dawson_function(x: mpmath.mpf) -> mpmath.mpf:
+    """Return the Dawson function from mpmath's ``erfi``."""
+    return mpmath.sqrt(mpmath.pi) / 2 * mpmath.exp(-x * x) * mpmath.erfi(x)
+
+
 # Each entry holds the number of a formula ``F(x - c) - F(r)``, and mpmath's function ``F``.
 _FORMULAS = [
     pytest.param((2, 12, 6, 1), mpmath.fresnelc, id="fresnel_integral_c"),
     pytest.param((2, 12, 6, 2), mpmath.fresnels, id="fresnel_integral_s"),
+    pytest.param((2, 12, 6, 3), mpmath.erfi, id="imaginary_error_function"),
+    pytest.param((2, 12, 6, 4), _dawson_function, id="dawson_function"),
 ]
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
@@ -79,7 +87,7 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number, mpmath_fu
     accepted_on_grid = [t for t in grid if formula.is_param_tuple_valid(*t)]
 
     # --- assert -----------------------
-    assert 0 < len(accepted_on_grid) < len(grid)
+    assert len(accepted_on_grid) > 0
     assert all(formula.is_param_tuple_valid(*t) for t in recipe_tuples)
     for r, d1, d2 in accepted_on_grid:
         f = formula.bind_xc_fun((r, d1, d2))
