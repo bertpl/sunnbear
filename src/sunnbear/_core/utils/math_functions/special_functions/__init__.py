@@ -4,6 +4,7 @@
 - `bessel_real_order`: the Bessel function of the first kind of real order, its value at ``r + u`` without rounding
   the sum to a float64, and the difference of 2 of its values;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
+- `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
   the digamma function;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
@@ -21,6 +22,12 @@ These modules serve the modules above:
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
 from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
+from .fresnel_integrals import (
+    fresnel_integral_c,
+    fresnel_integral_c_difference,
+    fresnel_integral_s,
+    fresnel_integral_s_difference,
+)
 from .gamma import gamma_function, gamma_function_difference
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
@@ -38,6 +45,10 @@ __all__ = [
     "bessel_y1",
     "exponential_integral_ei",
     "exponential_integral_ei_difference",
+    "fresnel_integral_c",
+    "fresnel_integral_c_difference",
+    "fresnel_integral_s",
+    "fresnel_integral_s_difference",
     "gamma_function",
     "gamma_function_difference",
     "log_beta",
