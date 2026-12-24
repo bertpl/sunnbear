@@ -13,12 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Require snuffled ≥ 0.1.13
+- Require snuffled == 0.2.0
+- Allow the benchmark suites to hold test problems with a root next to an interval bound
 - Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
 ### Deprecated
 
 ### Removed
+
+- Remove the modified version of 1 published test problem
 
 ### Fixed
 

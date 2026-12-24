@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f02_function_2, f07_function_7
+from . import f07_function_7
 
 
 class ModifiedChandrupatla1997(FormulaCategory):

@@ -26,7 +26,6 @@ FLAG_REJECTION_REASONS = {
     Diagnostic.INF_VALUES_DETECTED: "snuffled_inf_values_detected",
     Diagnostic.NO_ZEROS_DETECTED: "snuffled_no_zeros_detected",
     Diagnostic.INTERVAL_NOT_BRACKETING_READY: "snuffled_interval_not_bracketing_ready",
-    Diagnostic.ALL_ROOTS_TOO_CLOSE_TO_EDGE: "snuffled_all_roots_too_close_to_edge",
 }
 
 
