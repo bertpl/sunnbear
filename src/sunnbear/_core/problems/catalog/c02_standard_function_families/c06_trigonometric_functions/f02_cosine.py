@@ -57,13 +57,17 @@ class Cosine(Formula):
         return (0.0, 2.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that sweeps ``d`` from 2^-30 to 1."""
+        """Return the recipe that sweeps ``d`` from 2^-40 to 1.
+
+        At ``d = 2^-40`` the root lies within the benchmark's ``xtol`` of the interval's lower bound at almost every
+        ``c``. A smaller ``d`` would hardly change the number of evaluations that the solvers need.
+        """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", -30.0, 0.0, 0.2, ParamNotation.POW2),),
+                axes=(ParamAxis("d", -40.0, 0.0, 0.2, ParamNotation.POW2),),
                 summary=(
                     "From the root of the plain cosine to a root almost at its maximum, where the function is nearly "
-                    "flat. Test problems get harder toward the maximum, except very close to it."
+                    "flat. Test problems get harder toward the maximum, and easier again very close to it."
                 ),
             ),
         )
