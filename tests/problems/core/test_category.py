@@ -106,7 +106,7 @@ def test_category_holding_subcategories_and_formulas_fails_on_read():
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
-@pytest.mark.parametrize("define_node, number", [(define_category_cls, (2, 50)), (define_formula_cls, (2, 1, 50))])
+@pytest.mark.parametrize("define_node, number", [(define_category_cls, (2, 50)), (define_formula_cls, (2, 1, 1, 50))])
 def test_node_outside_sunnbear_under_builtin_only_top_level_fails_on_read(define_node, number):
     """A node defined outside sunnbear under built-in-only category 2 makes the next registry query fail."""
     # --- arrange ----------------------
