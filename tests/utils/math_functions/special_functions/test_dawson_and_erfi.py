@@ -94,8 +94,8 @@ def test_function_at_special_values(function, x, expected):
     ],
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):
-    """Each difference is within 1e-13 of mpmath's ``F(r + u) - F(r)``, relatively, where the function sums the Taylor
-    series, also where ``u`` is many orders of magnitude below ``r``."""
+    """Where it sums the Taylor series, each difference has a relative error of at most 1e-13 against mpmath, also for a
+    ``u`` many orders of magnitude below ``r``."""
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []
@@ -134,5 +134,5 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
 )
 def test_difference_at_special_values(function_difference, function, u, r):
     """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, and NaN where ``r`` or
-    ``u`` is NaN, or where both values of erfi overflow."""
+    ``u`` is NaN, or where ``|r|`` is above 27 and both values of erfi overflow."""
     assert function_difference(u, r) == pytest.approx(function(r + u) - function(r), rel=1e-14, abs=1e-15, nan_ok=True)

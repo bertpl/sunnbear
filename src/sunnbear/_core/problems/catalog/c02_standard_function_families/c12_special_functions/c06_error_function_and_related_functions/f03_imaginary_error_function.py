@@ -49,8 +49,8 @@ class ImaginaryErrorFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zero of erfi, and a root on its growth.
 
-        - The zero: ``r = 0``, with both bounds at a distance of 1/16, where ``erfi`` is nearly a line, to 16, where it
-          is about 1e110.
+        - The zero: ``r = 0``, with both bounds at a distance of 1/16 to 16 from the root. ``erfi`` is nearly a line up
+          to 1/16, and is about 1e110 at 16.
         - On the growth: ``r`` from 1 to 8. The lower bound lies up to 16 from the root, so that it can lie on the
           growth on the other side of the zero, and the upper bound up to 8, so that it is at most 16.
         """
@@ -113,8 +113,8 @@ class ImaginaryErrorFunctionPresentation(FormulaPresentation, formula=ImaginaryE
     expression = r"\operatorname{erfi}(\param{r} + \tmp{u}) - \operatorname{erfi}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The imaginary error function erfi minus a level, with 1 root: at its zero, between 2 sides on which it grows "
-        "faster than an exponential, or on that growth."
+        "The imaginary error function erfi minus a level, with 1 root: at its zero, or away from it. On both sides of "
+        "the zero, the function's magnitude grows faster than an exponential."
     )
     notes = (
         r"$\operatorname{erfi}$ is the imaginary error function, "

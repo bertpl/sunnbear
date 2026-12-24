@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import dawson_function, dawson_function_difference, offset_from_root
 
-# The maximum of D lies where its derivative 1 - 2*x*D(x) is 0; mpmath's `findroot` gave it at 40 digits.
+# The maximum of D lies where its derivative 1 - 2*x*D(x) is 0; mpmath's `findroot` gave this x at 40 digits.
 _X_OF_MAXIMUM = 0.9241388730045917
 
 
@@ -27,8 +27,11 @@ class DawsonFunction(Formula):
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     A tuple is valid only when ``D`` crosses the level ``D(r)`` nowhere else on the interval, so that the interval holds
-    1 root at ``c = 0``. For ``r > 0``, ``D`` crosses the level once on each side of its maximum, so the bound beyond
-    the maximum must come before the 2nd crossing: ``D`` is then above the level at that bound.
+    1 root at ``c = 0``.
+
+    For ``r > 0``, ``D`` crosses the level once on each side of its maximum, and the interval must end before the 2nd
+    crossing. So ``D`` must be above the level at the upper bound when ``r`` lies left of the maximum, and at the lower
+    bound when ``r`` lies right of it.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -60,8 +63,8 @@ class DawsonFunction(Formula):
 
         - The zero: ``r = 0``, with both bounds at a distance of 1/4 to 1024 from the root. On the widest intervals, the
           rise around the root is a tiny part of the interval.
-        - Left of the maximum: ``r`` from 0.2 to 0.8, with the upper bound at 0.2 from the root, at most just past the
-          maximum, and the lower bound up to 1024 from the root.
+        - Left of the maximum: ``r`` from 0.2 to 0.8. The upper bound lies 0.2 from the root, so it is at most 1, just
+          past the maximum, and the lower bound lies up to 1024 from the root.
         - On the decay: ``r`` from 2 to 64, with the lower bound at most 1 from the root, so that it stays right of the
           maximum, and the upper bound up to 4096 from the root.
         """
@@ -148,8 +151,8 @@ class DawsonFunctionPresentation(FormulaPresentation, formula=DawsonFunction):
     expression = r"\fn{D}(\param{r} + \tmp{u}) - \fn{D}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The Dawson function minus a level, with 1 root: at its zero, on the rise to its maximum, or on the decay "
-        "beyond the maximum, which is as slow as that of the reciprocal of x."
+        "The Dawson function minus a level, with 1 root: at its zero, on the rise to its maximum, or beyond the "
+        "maximum, where the function decays as slowly as the reciprocal of x."
     )
     notes = (
         r"$\fn{D}$ is the Dawson function. It is odd, with its maximum, 0.5410, at $\x = 0.9241$, and decays about as "

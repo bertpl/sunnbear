@@ -7,7 +7,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 
-def _dawson_function(x: mpmath.mpf) -> mpmath.mpf:
+def _mpmath_dawson_function(x: mpmath.mpf) -> mpmath.mpf:
     """Return the Dawson function from mpmath's ``erfi``."""
     return mpmath.sqrt(mpmath.pi) / 2 * mpmath.exp(-x * x) * mpmath.erfi(x)
 
@@ -17,7 +17,7 @@ _FORMULAS = [
     pytest.param((2, 12, 6, 1), mpmath.fresnelc, id="fresnel_integral_c"),
     pytest.param((2, 12, 6, 2), mpmath.fresnels, id="fresnel_integral_s"),
     pytest.param((2, 12, 6, 3), mpmath.erfi, id="imaginary_error_function"),
-    pytest.param((2, 12, 6, 4), _dawson_function, id="dawson_function"),
+    pytest.param((2, 12, 6, 4), _mpmath_dawson_function, id="dawson_function"),
 ]
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
