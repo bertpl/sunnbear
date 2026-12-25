@@ -13,7 +13,8 @@ The catalog tests check this layout convention:
 The package `presentation_notes` holds the presentation notes that formulas of several categories share, and the package
 `shared_function_presentations` declares what a reader sees of each function that several formulas share.
 
-`PARAMETER_NAMES.md` in this folder is the guide to the names of the formulas' parameters.
+`FORMULA_DESIGN.md` in this folder gives the guidelines for designing a formula and its recipes, and
+`PARAMETER_NAMES.md` is the guide to the names of the formulas' parameters.
 
 Importing this package registers every shipped formula and category.
 """
