@@ -20,6 +20,7 @@ from sunnbear._core.utils.math_functions import (
     distributions,
     elementary_functions,
     expm1_minus_argument,
+    finance,
     log1p_minus_argument,
     log_scale_smooth_noise,
     logistic,
@@ -490,7 +491,7 @@ def test_float_bits_are_the_ieee_754_bits(x):
 def test_the_package_re_exports_every_function_of_its_subpackages():
     """The package's `__all__` holds every name in the `__all__` of each of its subpackages."""
     # --- arrange ----------------------
-    subpackages = (elementary_functions, special_functions, distributions)
+    subpackages = (elementary_functions, special_functions, distributions, finance)
 
     # --- act --------------------------
     names_of_subpackages = {name for subpackage in subpackages for name in subpackage.__all__}

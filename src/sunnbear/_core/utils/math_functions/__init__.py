@@ -5,6 +5,7 @@ They live in these subpackages and modules:
 - `elementary_functions`: elementary functions that `math` lacks;
 - `special_functions`: special functions, 1 module per kind of function;
 - `distributions`: the functions of continuous probability distributions, 1 module per distribution;
+- `finance`: functions of finance, such as the Black-Scholes price;
 - `noise`: pseudo-random noise, a function of x alone;
 - `offset_from_root`: the signed offset of x from a formula's root, with full precision.
 
@@ -199,6 +200,7 @@ from .elementary_functions import (
     topologists_sine,
     topologists_sine_maximum_x,
 )
+from .finance import annuity_value, black_scholes_price
 from .noise import (
     HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
     centered_uniform_noise,
@@ -263,6 +265,7 @@ __all__ = [
     "airy_bi",
     "airy_bi_difference",
     "airy_bi_of_sum",
+    "annuity_value",
     "bessel_i0_scaled",
     "bessel_j0",
     "bessel_j1",
@@ -279,6 +282,7 @@ __all__ = [
     "beta_log_density_derivative",
     "beta_log_density_ratio",
     "beta_log_normalized_density",
+    "black_scholes_price",
     "cauchy_cdf_difference",
     "cauchy_density_difference",
     "cauchy_log_density",
