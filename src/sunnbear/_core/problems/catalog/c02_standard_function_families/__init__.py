@@ -24,6 +24,7 @@ from . import (
     c09_continuous_cumulative_distributions,
     c11_activation_functions,
     c12_steps_and_waves,
+    c13_wavelets_windows_and_signals,
     c14_science_engineering_and_finance,
     c15_optimization_test_functions,
     c16_pathological_classical_functions,
