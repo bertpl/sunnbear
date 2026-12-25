@@ -1,11 +1,14 @@
 """This formula is the value of an annuity as a function of the interest rate, minus a level: ``F(x - c) - F(r)``."""
 
+import math
+
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
     ParamNotation,
     ParamRecipe,
+    ParamRounding,
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -22,7 +25,7 @@ class AnnuityValueAgainstTheInterestRate(Formula):
     ``F`` always decreases. It is ``n`` at a rate of 0, drops steeply from there for a large ``n``, and decays slowly as
     ``1/x`` at a high rate.
 
-    - ``n`` is the number of payments, any value above 0, also one that is not a whole number.
+    - ``n`` is the number of payments, an integer of at least 1.
     - ``r`` is the root at ``c = 0``, the interest rate per period.
     - ``b`` is the upper bound of the interval, above ``r``.
 
@@ -56,7 +59,7 @@ class AnnuityValueAgainstTheInterestRate(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 10.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("n", 1.0, 10.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", -4.0, 0.0, 0.25, ParamNotation.POW10),
                     ParamAxis("b", 0.0, 30.0, 1.0, ParamNotation.POW2),
                 ),
@@ -70,15 +73,16 @@ class AnnuityValueAgainstTheInterestRate(Formula):
 
     def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n > 0.0 and 0.0 < r < b
+        return n >= 1.0 and n == math.floor(n) and 0.0 < r < b
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "r": 1.0, "b": 4.0}, x=1.0, c=0.0, expected=0.0),
         FormulaTestCase.value(params={"n": 2.0, "r": 1.0, "b": 4.0}, x=1.5, c=0.5, expected=0.0),
         FormulaTestCase.value(params={"n": 2.0, "r": 1.0, "b": 4.0}, x=0.0, c=0.0, expected=1.25),  # 2 - 3/4
         FormulaTestCase.value(params={"n": 2.0, "r": 1.0, "b": 4.0}, x=3.0, c=0.0, expected=-0.4375),  # 5/16 - 3/4
-        FormulaTestCase.value(params={"n": 0.5, "r": 3.0, "b": 9.0}, x=8.0, c=0.0, expected=-1.0 / 12.0),  # 1/12 - 1/6
+        FormulaTestCase.value(params={"n": 1.0, "r": 3.0, "b": 9.0}, x=8.0, c=0.0, expected=-5.0 / 36.0),  # 1/9 - 1/4
         FormulaTestCase.invalid(params={"n": 0.0, "r": 1.0, "b": 4.0}),
+        FormulaTestCase.invalid(params={"n": 2.5, "r": 1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 2.0, "r": 0.0, "b": 4.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"n": 2.0, "r": 4.0, "b": 4.0}),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "r": 1.0, "b": 4.0}, expected=(0.0, 4.0)),
@@ -109,11 +113,9 @@ class AnnuityValueAgainstTheInterestRatePresentation(FormulaPresentation, formul
         "per period.",
         r"At an interest rate of 0, $\fn{F}$ takes its limit $\param{n}$. Next to a rate of 0, "
         r"$1 - (1 + \x)^{-\param{n}}$ is computed without cancellation.",
-        r"$\fn{F}$ is also defined for a $\param{n}$ that is not a whole number, and some of the test problems have "
-        "such a value.",
     )
     param_conditions = (
-        r"$\param{n} > 0$",
+        r"$\param{n}$ is an integer of at least 1",
         r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
