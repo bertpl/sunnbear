@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
     c01_polynomials,
+    c02_rational_functions,
     c03_power_functions,
     c04_exponential_and_logarithm,
     c05_trigonometric_functions,
