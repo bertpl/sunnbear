@@ -11,8 +11,7 @@ _FORMULA_NUMBER = (2, 7, 8, 1)
 
 @pytest.mark.parametrize("c", [0.0, 0.1])
 def test_formula_changes_sign_at_each_multiple_of_pi(c):
-    """Every candidate changes its sign within 1e-6 of its first 2 roots, its middle root and its last root, and keeps the
-    new sign up to 1.5 past the root."""
+    """Every candidate changes its sign at its first 2 roots, its middle root and its last root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 

@@ -21,7 +21,7 @@
 
 These modules serve the modules above:
 
-- `nearest_multiple_of_pi`: the split of x into the index n of the nearest multiple of pi, n*pi, and the offset from it;
+- `nearest_multiple_of_pi`: the index n of the multiple of pi nearest to x, and the offset of x from n*pi;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """

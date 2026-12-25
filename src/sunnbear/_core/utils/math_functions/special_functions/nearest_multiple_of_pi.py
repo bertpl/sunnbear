@@ -1,4 +1,4 @@
-"""This module holds the split of x into the index n of the nearest multiple of pi, n*pi, and the offset from it."""
+"""This module computes the index n of the multiple of pi nearest to x, and the offset of x from n*pi."""
 
 import math
 
