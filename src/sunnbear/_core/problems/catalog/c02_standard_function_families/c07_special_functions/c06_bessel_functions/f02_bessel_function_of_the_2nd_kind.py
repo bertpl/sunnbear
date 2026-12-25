@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, bessel_yv, bessel_yv_zero
 
+# `_HIGHEST_ORDER` is the largest order for which `bessel_yv` is verified; above it, `bessel_yv` returns NaN.
 _HIGHEST_ORDER = 20.0
 # `_HIGHEST_N_CRESTS` keeps x below 1e12, up to which `bessel_yv` is verified.
 _HIGHEST_N_CRESTS = 2.0**36
@@ -25,16 +26,18 @@ class BesselFunctionOfTheSecondKind(Formula):
     """`BesselFunctionOfTheSecondKind` is ``Y_nu(x*exp(-c/n))`` on ``[a, b]``, with ``b`` next to the top of a crest.
 
     ``Y_nu`` is the Bessel function of the 2nd kind of the real order ``nu``. It rises from minus infinity at its pole
-    at 0, through its 1st zero, to its 1st crest. From there on it oscillates, with an amplitude that shrinks as
-    ``sqrt(2/(pi*x))`` and zeros whose spacing tends to ``pi``. The higher the order, the further from 0 the waves
-    start.
+    at 0, through its 1st zero, to its 1st crest.
+
+    From the 1st crest on, ``Y_nu`` oscillates, with an amplitude that shrinks as ``sqrt(2/(pi*x))`` and zeros whose
+    spacing tends to ``pi``. The higher the order, the further from 0 the waves start.
 
     - ``nu`` is the order, from 0 to 20. The higher it is, the steeper the pole.
     - ``n`` is the number of crests in the interval, an integer of at least 1. The upper bound ``b`` lies halfway
-      between the zeros on both sides of the ``n``-th crest, so the interval holds ``2*n - 1`` zeros. ``b`` follows from
-      ``n``, because at a round value of ``b`` the function would often be negative, and so have the same sign at both
-      bounds.
+      between the zeros on both sides of the ``n``-th crest, so the interval holds ``2*n - 1`` zeros.
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
+
+    ``b`` follows from ``n``, because the function is negative at ``a``: at a round value of ``b`` it would often be
+    negative too, and so have the same sign at both bounds.
 
     `BesselFunctionOfTheFirstKind` has other parameters: it places 1 zero, or a crossing of a level, in each interval.
 
@@ -57,7 +60,7 @@ class BesselFunctionOfTheSecondKind(Formula):
         return bessel_yv(nu, x * math.exp(-c / n))
 
     def interval_bounds(self, nu: float, n: float, a: float) -> tuple[float, float]:
-        """Return the interval ``[a, b]``, with ``b`` halfway between the zeros ``2*n - 1`` and ``2*n`` of ``Y_nu``."""
+        """Return ``[a, b]``, with ``b`` halfway between zero number ``2*n - 1`` and zero number ``2*n`` of ``Y_nu``."""
         return (a, 0.5 * (bessel_yv_zero(nu, 2.0 * n - 1.0) + bessel_yv_zero(nu, 2.0 * n)))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -161,14 +164,14 @@ class BesselFunctionOfTheSecondKindPresentation(FormulaPresentation, formula=Bes
     )
     summary = (
         "The Bessel function of the 2nd kind of a real order, on an interval that starts next to its pole at 0. The "
-        "function rises from the pole and then oscillates in waves that slowly get lower, with from 1 to very many "
-        "roots."
+        "function rises from the pole and then oscillates in waves that slowly get lower. The interval holds from 1 to "
+        "very many roots."
     )
     notes = (
         r"$Y_{\param{nu}}$ is the Bessel function of the 2nd kind of order $\param{nu}$, and $y_{\param{nu},m}$ its "
         r"$m$-th positive zero. The interval holds $2 \param{n} - 1$ of these zeros.",
-        r"The upper bound follows from the number of crests $\param{n}$, because at a round upper bound the function "
-        r"would often be negative, and $f$ would then have the same sign at both bounds.",
+        r"The upper bound follows from the number of crests $\param{n}$, because $f$ is negative at the lower bound: "
+        r"at a round upper bound it would often be negative too, and so have the same sign at both bounds.",
         r"The formula scales $\x$ by a factor that depends on $\c$, so that the pole at 0 never moves into the "
         r"interval. The division of $\c$ by $\param{n}$ gives $\c$ about the same effect on the last waves of every "
         "interval.",

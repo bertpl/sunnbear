@@ -1,8 +1,9 @@
 """This module holds Hankel's expansion of the Bessel functions of the 1st and 2nd kind for a large argument.
 
-The expansion gives ``J_nu(x)`` and ``Y_nu(x)`` as a modulus times the cosine and the sine of a phase ``w``. Next to a
-zero, that cosine or sine is the sine of the small difference between ``w`` and the nearest multiple of ``pi/2``; the
-module forms that difference in double-double arithmetic, so that it keeps its relative accuracy.
+The expansion gives ``J_nu(x)`` and ``Y_nu(x)`` as a modulus times the cosine and the sine of a phase ``w``.
+
+Next to a zero, the cosine or sine of ``w`` is the sine of the small difference between ``w`` and the nearest multiple
+of ``pi/2``; the module forms that difference in double-double arithmetic, so that it keeps its relative accuracy.
 
 `hankel_min_x` gives the smallest ``x`` at which the expansion is accurate, ``max(28, nu^2/2)``:
 
@@ -51,9 +52,11 @@ def bessel_by_hankel_expansion(nu: float, x: float, is_second_kind: bool) -> flo
     """Return ``Y_nu(x)`` if `is_second_kind`, else ``J_nu(x)``, from Hankel's expansion, for ``x >= hankel_min_x(nu)``.
 
     ``J_nu(x) = sqrt(2/(pi*x))*R*cos(w)`` and ``Y_nu(x) = sqrt(2/(pi*x))*R*sin(w)``, with ``P = R*cos(phi)``,
-    ``Q = R*sin(phi)`` and ``w = x - (nu/2 + 1/4)*pi + phi`` (DLMF 10.17.3, 10.17.4 and 10.18.4). Next to a zero, the
-    result is, up to its sign, ``sqrt(2/(pi*x))*R`` times the sine of a small reduced phase ``w - k*pi/2``, with ``k``
-    odd for ``J_nu`` and even for ``Y_nu``, so its relative error is that of the reduced phase:
+    ``Q = R*sin(phi)`` and ``w = x - (nu/2 + 1/4)*pi + phi`` (DLMF 10.17.3, 10.17.4 and 10.18.4).
+
+    Next to a zero, the result is, up to its sign, ``sqrt(2/(pi*x))*R`` times the sine of a small reduced phase
+    ``w - k*pi/2``, with ``k`` odd for ``J_nu`` and even for ``Y_nu``, so its relative error is that of the reduced
+    phase:
 
     - the reduced phase is formed in double-double from ``x``, the multiple of ``pi`` and the leading term
       ``q1 = (4*nu^2 - 1)/(8*x)`` of ``phi``;
@@ -87,7 +90,8 @@ def bessel_by_hankel_expansion(nu: float, x: float, is_second_kind: bool) -> flo
     cosine_of_reduced_phase = cosine - reduced_phase.lo * sine
     # --- cos(w) or sin(w), from the reduced phase
     if is_second_kind:
-        # sin(w) = cos(w - pi/2), and k counts multiples of pi/2, so the sine takes the cosine's case for k - 1
+        # the branches below give cos(w); as sin(w) = cos(w - pi/2) and k counts multiples of pi/2, they give sin(w) for
+        # k - 1
         k -= 1.0
     quarter_turns = int(k - 4.0 * math.floor(k / 4.0))
     if quarter_turns == 0:
@@ -138,9 +142,9 @@ def _hankel_series_rest(nu: float, x: float) -> tuple[float, float]:
         i += 1
 
 
-# This function repeats the recurrence of `_hankel_series_rest` in double-double. The float64 copy keeps `bessel_jv`
-# and `bessel_yv` fast, and this copy runs only next to a zero, where the float64 rounding of the phase would dominate
-# its error.
+# This function repeats the recurrence of `_hankel_series_rest` in double-double. The float64 copy keeps `bessel_jv` and
+# `bessel_yv` fast, and this copy runs only next to a zero, where the float64 rounding of the phase would dominate the
+# error of the result.
 @numba.njit
 def _hankel_phase_rest_in_double_double(nu: float, x: float, q1: DoubleDouble) -> DoubleDouble:
     """Return ``phi - q1`` in double-double, with ``phi = atan(Q/P)`` and ``q1 = (4*nu^2 - 1)/(8*x)``.

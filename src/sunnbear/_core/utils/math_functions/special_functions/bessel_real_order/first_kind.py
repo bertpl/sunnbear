@@ -21,12 +21,12 @@ import math
 
 import numba
 
-from sunnbear._core.utils.double_double import DoubleDouble, dd_div
+from sunnbear._core.utils.double_double import DoubleDouble
 from sunnbear._core.utils.math_functions.special_functions.gamma import reciprocal_gamma_of_sum
 
 from .argument_limits import LARGEST_ORDER, LARGEST_X
 from .hankel_expansion import bessel_by_hankel_expansion, hankel_min_x
-from .miller_recurrence import miller_recurrence_values
+from .miller_recurrence import miller_recurrence_values, normalize_miller_value
 
 # The Taylor series of J_nu about r is summed only where |u| <= r/4 and |u| <= 2: the cap of 2 keeps its largest term,
 # about |u|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of J_nu about r
@@ -224,6 +224,7 @@ def _bessel_jv_and_jv_of_next_order_by_miller_recurrence(nu: float, x: float) ->
     n = math.floor(nu)
     v = nu - n
     f_hi, f_lo, s, factor = miller_recurrence_values(v, x, n)
-    ratio = dd_div(DoubleDouble(f_hi[n], f_lo[n]), s)
-    ratio_next = dd_div(DoubleDouble(f_hi[n + 1], f_lo[n + 1]), s)
-    return factor * ratio.hi + factor * ratio.lo, factor * ratio_next.hi + factor * ratio_next.lo
+    return (
+        normalize_miller_value(DoubleDouble(f_hi[n], f_lo[n]), s, factor),
+        normalize_miller_value(DoubleDouble(f_hi[n + 1], f_lo[n + 1]), s, factor),
+    )

@@ -3,9 +3,10 @@
 `bessel_jv` and `bessel_yv` take a real order ``nu`` from 0 to 20 and an ``x`` up to 1e12, because they are verified
 only there. Only `bessel_jv` takes a negative ``x``, down to -1e12 and at an integer order.
 
-They keep their relative accuracy, within 6 ulps for ``J_nu`` and 8 for ``Y_nu``, down to a relative distance of 1e-12
-from a zero, although the value there is a sum or a recurrence whose terms cancel. Closer to a zero, their absolute
-error stays below 1e-25, so their sign stays right.
+Both functions keep their relative accuracy, within 6 ulps for ``J_nu`` and 8 for ``Y_nu``, down to a relative distance
+of 1e-12 from a zero, although the terms of the sum or the recurrence that gives the value cancel there.
+
+Closer to a zero, their absolute error stays below 1e-25, so their sign stays right.
 
 - `first_kind`: ``J_nu(x)``, its value at ``r + u`` without rounding the sum to a float64, and the difference of 2 of
   its values;

@@ -101,7 +101,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function;
   - `special_functions/zeta.py`: in `riemann_zeta`, its rational approximations in `_zeta_by_boost_approximations`, and the arrangement of the reflection formula in `_zeta_by_reflection`;
   - `special_functions/exponential_integral.py`: the rational approximations of `exponential_integral_ei` and of its function `_exponential_integral_e1`;
-  - the package `special_functions/bessel_real_order/`: Hankel's expansion in the function `_hankel_series_rest` of `hankel_expansion.py`, Miller's recurrence in `miller_recurrence.py`, and Temme's series and the continued fraction of Steed's method in the functions `_bessel_yv_and_yv_of_next_order_by_temme_series` and `_steed_continued_fraction` of `second_kind.py`;
+  - the package `special_functions/bessel_real_order/`:
+    - `hankel_expansion.py`: Hankel's expansion in its function `_hankel_series_rest`;
+    - `miller_recurrence.py`: Miller's recurrence;
+    - `second_kind.py`: Temme's series in its function `_bessel_yv_and_yv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_steed_continued_fraction`;
   - `special_functions/gamma/gamma_and_digamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
   - `special_functions/elliptic_integrals.py`: Carlson's integrals in its functions `_carlson_rf` and `_carlson_rd`;
   - `special_functions/airy_functions.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.

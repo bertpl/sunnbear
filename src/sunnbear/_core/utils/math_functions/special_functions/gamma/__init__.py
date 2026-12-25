@@ -1,4 +1,4 @@
-"""This package holds the gamma function and related functions, and the Bernoulli numbers of their series."""
+"""This package holds the gamma function and related functions, and the Bernoulli numbers in their series."""
 
 from .gamma_and_digamma import (
     approximate_digamma,

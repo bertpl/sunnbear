@@ -1,8 +1,10 @@
 """This module holds Miller's backward recurrence for the Bessel function of the 1st kind, in double-double arithmetic.
 
 The recurrence of DLMF 10.6.1 runs down from a high order and gives values proportional to ``J_v(x)``, ``J_(v+1)(x)``
-and so on; the sum of DLMF 10.23.15 normalizes them. The value at a zero is the difference of 2 nearly equal terms of
-the recurrence, and double-double arithmetic keeps the relative accuracy of that difference.
+and so on; the sum of DLMF 10.23.15 normalizes them.
+
+Next to a zero, the value is the difference of 2 nearly equal terms of the recurrence, and double-double arithmetic
+keeps the relative accuracy of that difference.
 
 Sources:
 
@@ -17,7 +19,7 @@ import math
 import numba
 import numpy as np
 
-from sunnbear._core.utils.double_double import DoubleDouble, dd_add, dd_div_float, dd_mul, dd_sub, two_sum
+from sunnbear._core.utils.double_double import DoubleDouble, dd_add, dd_div, dd_div_float, dd_mul, dd_sub, two_sum
 from sunnbear._core.utils.math_functions.special_functions.gamma import reciprocal_gamma_of_sum
 
 # A growth of 1e34 leaves the relative error of Miller's recurrence below double-double accuracy.
@@ -34,14 +36,25 @@ def miller_recurrence_values(
     """Return ``f_hi``, ``f_lo``, ``S`` and ``factor`` with ``J_(v+k)(x) = factor*f_k/S``, for ``x > 0``.
 
     ``f_k`` is the double-double of ``f_hi[k]`` and ``f_lo[k]``, accurate for ``k`` up to ``needed_order + 1``, and
-    ``factor`` is ``(x/2)^v/Gamma(1 + v)``. The caller applies ``S`` and ``factor`` itself, because a function that
-    combines several ``f_k`` keeps its relative accuracy next to a zero only if it applies them last.
+    ``factor`` is ``(x/2)^v/Gamma(1 + v)``. The caller applies ``S`` and ``factor`` with `normalize_miller_value`,
+    because a function that combines several ``f_k`` keeps its relative accuracy next to a zero only if it applies ``S``
+    and ``factor`` last.
     """
     start_order = _miller_start_order(v, x, needed_order)
     f_hi, f_lo = miller_backward_recurrence(v, x, start_order)
     s = _miller_normalization(v, f_hi, f_lo, start_order)
     factor = math.pow(0.5 * x, v) * reciprocal_gamma_of_sum(v, 1.0)
     return f_hi, f_lo, s, factor
+
+
+@numba.njit
+def normalize_miller_value(f: DoubleDouble, s: DoubleDouble, factor: float) -> float:
+    """Return ``factor*f/S``, with ``S`` and ``factor`` from `miller_recurrence_values`.
+
+    ``f`` is a value ``f_k``, or a combination of several of them.
+    """
+    ratio = dd_div(f, s)
+    return factor * ratio.hi + factor * ratio.lo
 
 
 # ==================================================================================================

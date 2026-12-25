@@ -7,8 +7,8 @@
   0.75;
 - **Hankel's expansion,** from `hankel_min_x` on;
 - **Steed's method,** in between: Miller's recurrence and a continued fraction give ``Y`` at 2 orders from 0 to 2, and
-  the forward recurrence computes ``Y_nu`` from these 2 values. Double-double arithmetic keeps the relative accuracy of
-  the value at a zero, which is the difference of 2 nearly equal terms of the recurrence.
+  the forward recurrence computes ``Y_nu`` from these 2 values. Double-double arithmetic keeps the relative accuracy
+  next to a zero, where the terms of the recurrence nearly cancel.
 
 `bessel_yv` takes 0.1 to 1.5 microseconds per value from Temme's series and Hankel's expansion, and 3 to 65 from
 Steed's method, whose continued fraction needs more steps as ``x`` falls.
@@ -50,14 +50,14 @@ from sunnbear._core.utils.double_double import (
 from .argument_limits import LARGEST_ORDER, LARGEST_X
 from .first_kind import bessel_jv
 from .hankel_expansion import bessel_by_hankel_expansion, hankel_min_x
-from .miller_recurrence import miller_recurrence_values
+from .miller_recurrence import miller_recurrence_values, normalize_miller_value
 
 # Below `_TEMME_MAX_X`, Temme's series converges fast, and the continued fraction of Steed's method slowly.
 _TEMME_MAX_X = 0.75
 # These are the Taylor coefficients of 1/Gamma(1 + v) about v = 0 (DLMF 5.7.1), as mpmath computed them at 40 digits:
 # those of the even and of the odd powers, each highest power first. For |v| <= 1/2, the terms left out are below 1e-23
 # of the sum.
-_RECIPROCAL_GAMMA_EVEN_COEFFICIENTS = (
+_RECIPROCAL_GAMMA_OF_1_PLUS_V_EVEN_COEFFICIENTS = (
     1.2267786282382608e-15,
     -2.0583260535665068e-14,
     -3.6968056186422057e-12,
@@ -72,7 +72,7 @@ _RECIPROCAL_GAMMA_EVEN_COEFFICIENTS = (
     -0.65587807152025388,
     1.0,
 )
-_RECIPROCAL_GAMMA_ODD_COEFFICIENTS = (
+_RECIPROCAL_GAMMA_OF_1_PLUS_V_ODD_COEFFICIENTS = (
     -1.1812593016974588e-16,
     -5.3481225394230180e-15,
     5.1003702874544760e-13,
@@ -109,7 +109,7 @@ def bessel_yv(nu: float, x: float) -> float:
     elif x < _TEMME_MAX_X:
         return _bessel_yv_by_temme_series(nu, x)
     elif x < hankel_min_x(nu):
-        return _bessel_yv_by_steeds_method(nu, x)
+        return _bessel_yv_by_steed_method(nu, x)
     else:
         return bessel_by_hankel_expansion(nu, x, is_second_kind=True)
 
@@ -154,8 +154,8 @@ def _approximate_bessel_yv_zero(nu: float, m: float) -> float:
     phase = (m - 0.75) * math.pi
     x = phase + 0.5 * math.pi * nu
     while True:
-        root = math.sqrt(x * x - nu * nu)
-        step = (root - nu * math.acos(nu / x) - phase) * x / root
+        square_root = math.sqrt(x * x - nu * nu)
+        step = (square_root - nu * math.acos(nu / x) - phase) * x / square_root
         x -= step
         # for a small m, the zero of Y_nu lies 0.01 to 0.1 from the exact solution, so a more accurate solution gives no
         # better start
@@ -208,16 +208,21 @@ def _bessel_yv_and_yv_of_next_order_by_temme_series(v: float, x: float) -> tuple
     The function ports Boost.Math's function ``temme_jy`` of ``bessel_jy.hpp``, and keeps its variable names, which are
     those of Temme's article.
 
-    It computes ``g1 = (1/Gamma(1 - v) - 1/Gamma(1 + v))/(2*v)`` and ``g2 = (1/Gamma(1 - v) + 1/Gamma(1 + v))/2`` from
-    the Taylor series of ``1/Gamma(1 + v)``, so that the difference in ``g1`` loses no accuracy for a small ``v``.
+    The results are ``Y_v = -sum over k >= 0 of c_k*g_k`` and ``Y_(v+1) = -(2/x)*sum over k >= 0 of c_k*h_k``, with
+    ``c_k = (-x^2/4)^k/k!``. The loop computes ``g_k`` and ``h_k`` from ``f``, ``p`` and ``q``, which follow from their
+    values at ``k - 1``.
+
+    The function computes ``g1 = (1/Gamma(1 - v) - 1/Gamma(1 + v))/(2*v)`` and
+    ``g2 = (1/Gamma(1 - v) + 1/Gamma(1 + v))/2`` from the Taylor series of ``1/Gamma(1 + v)``, so that the difference in
+    ``g1`` loses no accuracy for a small ``v``.
     """
     # --- the terms with the gamma function ------
     v_squared = v * v
     g1 = 0.0
-    for coefficient in _RECIPROCAL_GAMMA_ODD_COEFFICIENTS:
+    for coefficient in _RECIPROCAL_GAMMA_OF_1_PLUS_V_ODD_COEFFICIENTS:
         g1 = g1 * v_squared - coefficient
     g2 = 0.0
-    for coefficient in _RECIPROCAL_GAMMA_EVEN_COEFFICIENTS:
+    for coefficient in _RECIPROCAL_GAMMA_OF_1_PLUS_V_EVEN_COEFFICIENTS:
         g2 = g2 * v_squared + coefficient
     # --- the first terms of the 2 sums ----------
     a = math.log(0.5 * x)
@@ -232,9 +237,9 @@ def _bessel_yv_and_yv_of_next_order_by_temme_series(v: float, x: float) -> tuple
     else:
         e = 2.0 * math.sin(0.5 * math.pi * v) ** 2 / v
         vspv = v / math.sin(math.pi * v)
-    x_power = math.pow(0.5 * x, v)
-    p = vspv * (g2 + v * g1) / x_power
-    q = vspv * (g2 - v * g1) * x_power
+    half_x_power = math.pow(0.5 * x, v)
+    p = vspv * (g2 + v * g1) / half_x_power
+    q = vspv * (g2 - v * g1) * half_x_power
     f = (g1 * math.cosh(sigma) - g2 * a * d) * 2.0 * vspv
     g = f + e * q
     h = p
@@ -260,7 +265,7 @@ def _bessel_yv_and_yv_of_next_order_by_temme_series(v: float, x: float) -> tuple
 #  Helpers: Steed's method
 # ==================================================================================================
 @numba.njit
-def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
+def _bessel_yv_by_steed_method(nu: float, x: float) -> float:
     """Return ``Y_nu(x)`` for ``_TEMME_MAX_X <= x < hankel_min_x(nu)``, by Steed's method in double-double.
 
     With ``n`` the integer part of ``nu`` and ``v = nu - n``:
@@ -277,7 +282,7 @@ def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
     n = math.floor(nu)
     v = nu - n
     # --- J_v and J_v', up to a common factor ----
-    f_hi, f_lo, s, factor = miller_recurrence_values(v, x, 0)
+    f_hi, f_lo, s, factor = miller_recurrence_values(v, x, needed_order=0)
     j = DoubleDouble(f_hi[0], f_lo[0])
     v_over_x = dd_div_float(DoubleDouble(v, 0.0), x)
     j_derivative = dd_sub(dd_mul(v_over_x, j), DoubleDouble(f_hi[1], f_lo[1]))
@@ -287,8 +292,7 @@ def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
     y_derivative = dd_add(dd_mul(q, j), dd_mul(p, y))
     y_next = dd_sub(dd_mul(v_over_x, y), y_derivative)
     # --- Y_nu -----------------------------------
-    y_nu = dd_div(_forward_recurrence_of_bessel_yv(v, x, n, y, y_next), s)
-    return factor * y_nu.hi + factor * y_nu.lo
+    return normalize_miller_value(_forward_recurrence_of_bessel_yv(v, x, n, y, y_next), s, factor)
 
 
 @numba.njit

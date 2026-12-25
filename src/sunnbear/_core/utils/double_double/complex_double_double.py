@@ -30,6 +30,6 @@ def cdd_mul(z: ComplexDoubleDouble, w: ComplexDoubleDouble) -> ComplexDoubleDoub
 @numba.njit
 def cdd_reciprocal(z: ComplexDoubleDouble) -> ComplexDoubleDouble:
     """Return ``1/z``."""
-    size_squared = dd_add(dd_mul(z.re, z.re), dd_mul(z.im, z.im))
+    modulus_squared = dd_add(dd_mul(z.re, z.re), dd_mul(z.im, z.im))
     minus_im = DoubleDouble(-z.im.hi, -z.im.lo)
-    return ComplexDoubleDouble(dd_div(z.re, size_squared), dd_div(minus_im, size_squared))
+    return ComplexDoubleDouble(dd_div(z.re, modulus_squared), dd_div(minus_im, modulus_squared))
