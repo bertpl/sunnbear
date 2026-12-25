@@ -137,6 +137,8 @@ class Formula(FormulaTaxonomyNode, ABC):
         This default is generic over arity; an override must name its
         parameters, as for `parametrized_fun`. A formula that overrides this method also states, in its
         presentation's `param_conditions`, the conditions that the override checks.
+
+        An override can call `_has_opposite_signs_at_bounds`, after checking that ``f`` is defined at both bounds.
         """
         return True
 
@@ -337,8 +339,7 @@ class Formula(FormulaTaxonomyNode, ABC):
     def _has_opposite_signs_at_bounds(self, *params: float) -> bool:
         """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
 
-        An override of `is_param_tuple_valid` can call this method, after the checks that make ``f`` defined at both
-        bounds.
+        The parameter tuple must make ``f`` defined at both bounds.
         """
         a, b = self.interval_bounds(*params)
         value_at_a = self.parametrized_fun(a, 0.0, *params)
