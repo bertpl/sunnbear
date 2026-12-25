@@ -12,16 +12,16 @@ from sunnbear._core.problems.core import FormulaCategory
 
 from . import (
     c01_polynomials,
-    c02_power_functions,
-    c03_exponential_and_logarithm,
-    c04_trigonometric_functions,
-    c05_hyperbolic_functions,
-    c06_special_functions,
-    c07_continuous_probability_densities,
-    c08_continuous_cumulative_distributions,
-    c09_activation_functions,
-    c10_steps_and_waves,
-    c11_pathological_classical_functions,
+    c03_power_functions,
+    c04_exponential_and_logarithm,
+    c05_trigonometric_functions,
+    c06_hyperbolic_functions,
+    c07_special_functions,
+    c08_continuous_probability_densities,
+    c09_continuous_cumulative_distributions,
+    c11_activation_functions,
+    c12_steps_and_waves,
+    c16_pathological_classical_functions,
 )
 
 
