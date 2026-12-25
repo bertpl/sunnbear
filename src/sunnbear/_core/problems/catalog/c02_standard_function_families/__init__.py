@@ -5,6 +5,7 @@ The families come in this order:
 - the elementary functions;
 - the special functions and the probability distributions;
 - the functions of machine learning and engineering;
+- the functions for testing minimizers;
 - the pathological functions.
 """
 
