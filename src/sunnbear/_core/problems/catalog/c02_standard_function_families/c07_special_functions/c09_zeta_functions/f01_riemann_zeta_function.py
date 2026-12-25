@@ -54,7 +54,7 @@ class RiemannZetaFunction(Formula):
           formula and the trivial zeros. https://dlmf.nist.gov/25.2
     """
 
-    number = (2, 7, 8, 1)
+    number = (2, 7, 9, 1)
     name = "Riemann zeta function"
     stable_id = "co01x8tl"
     param_names = ("r", "d1", "d2")

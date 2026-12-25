@@ -16,10 +16,12 @@
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
+- `theta_functions`: the 1st Jacobi theta function;
 - `zeta`: the Riemann zeta function, and the difference of 2 of its values.
 
 These modules serve the modules above:
 
+- `nearest_multiple_of_pi`: the split of x into the nearest multiple of pi and the offset from it;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """
@@ -53,6 +55,7 @@ from .gamma import gamma_function, gamma_function_difference
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .sinc import sinc, sinc_difference
+from .theta_functions import jacobi_theta_1
 from .zeta import riemann_zeta, riemann_zeta_difference
 
 __all__ = [
@@ -90,6 +93,7 @@ __all__ = [
     "gamma_function_difference",
     "incomplete_elliptic_integral_first_kind_difference",
     "incomplete_elliptic_integral_second_kind_difference",
+    "jacobi_theta_1",
     "log_beta",
     "regularized_incomplete_beta",
     "regularized_incomplete_beta_complement",

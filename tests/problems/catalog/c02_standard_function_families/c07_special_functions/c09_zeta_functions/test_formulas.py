@@ -5,7 +5,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-_FORMULA_NUMBER = (2, 7, 8, 1)
+_FORMULA_NUMBER = (2, 7, 9, 1)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
