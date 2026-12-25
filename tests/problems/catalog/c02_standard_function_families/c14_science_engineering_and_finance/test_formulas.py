@@ -57,6 +57,11 @@ def _lennard_jones_root(p, d, *_):
     return y ** (-1 / p)
 
 
+def _kepler_value_and_level(x, q, r, *_):
+    """Return the mean anomaly at the eccentric anomalies ``x`` and ``r``."""
+    return tuple(anomaly - (1 - q) * mpmath.sin(anomaly) for anomaly in (x, r))
+
+
 # Each entry holds a formula's number and 2 functions. The 1st returns the value of the formula's function and the level
 # that the formula subtracts from it, for the shifted or scaled x and the parameters. The 2nd returns the root at
 # ``c = 0`` for the parameters.
@@ -66,6 +71,7 @@ _FORMULAS = [
     pytest.param((2, 14, 3), _black_scholes_value_and_level, lambda k, r, b: r, id="black_scholes"),
     pytest.param((2, 14, 4), _van_der_waals_value_and_level, lambda temperature, d, a, b: 1 + d, id="van_der_waals"),
     pytest.param((2, 14, 5), _lennard_jones_value_and_level, _lennard_jones_root, id="lennard_jones"),
+    pytest.param((2, 14, 6), _kepler_value_and_level, lambda q, r, d1, d2: r, id="kepler"),
 ]
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that

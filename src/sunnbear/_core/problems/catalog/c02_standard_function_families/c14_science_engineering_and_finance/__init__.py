@@ -16,6 +16,7 @@ from . import (
     f03_black_scholes_price_against_the_volatility,
     f04_reduced_van_der_waals_isotherm,
     f05_lennard_jones_and_mie_potentials,
+    f06_keplers_equation,
 )
 
 
@@ -26,6 +27,6 @@ class ScienceEngineeringAndFinance(FormulaCategory):
     name = "Science, engineering and finance"
     description = (
         "Equations that scientists, engineers and financial analysts solve, such as those for the implied volatility "
-        "of an option or the volume of a gas at a given pressure. Most of these equations are very steep in 1 part of "
-        "the interval and nearly flat in another."
+        "of an option, the volume of a gas at a given pressure or the position of a planet on its "
+        "orbit. Most of these equations are very steep in 1 part of the interval and nearly flat in another."
     )
