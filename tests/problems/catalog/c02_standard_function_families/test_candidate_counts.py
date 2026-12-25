@@ -106,6 +106,14 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``a`` underflows to 0.
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
+# - `DaubechiesD4ScalingFunction` (2.13.2) and `DaubechiesD4Wavelet` (2.13.3) keep the tuples whose level lies between
+#   the function's values at the 2 bounds:
+#   - the scaling function keeps 52 of the 54 tuples of its recipe for the rise to the peak, and all 130 of its recipe
+#     for the fall from it;
+#   - the wavelet keeps 55 of the 69 tuples of its recipe for the rise to the highest peak, and 73 of the 130 of its
+#     recipe for the fall from it, where a negative level is valid only when the interval ends at the minimum.
+# - `DampedOscillation` (2.13.4) keeps the tuples with a negative value at the upper bound and a decay by at most
+#   10^150: 97 of 330 at the level 0, and 117 of 200 above it.
 # - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
 #   every tuple, with these exceptions:
 #   - `DiodeInSeriesWithAResistor` (2.14.1): 173 of the 300 tuples of the forward direction, because the exponential of
@@ -241,6 +249,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 7), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 8), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 12, 9), 83 + 165 + 800 - 2, id="smoothstep"),
+    pytest.param((2, 13, 1), 120 + 280, id="tukey_window"),
+    pytest.param((2, 13, 2), 52 + 130, id="daubechies_d4_scaling_function"),
+    pytest.param((2, 13, 3), 55 + 73, id="daubechies_d4_wavelet"),
+    pytest.param((2, 13, 4), 97 + 117, id="damped_oscillation"),
     pytest.param((2, 14, 1), 173 + 100, id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
