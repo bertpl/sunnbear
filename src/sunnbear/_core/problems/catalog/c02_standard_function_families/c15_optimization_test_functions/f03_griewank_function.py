@@ -20,8 +20,8 @@ class GriewankFunction(Formula):
     ``F(u) = u^2/4000 - cos(u) + 1`` has waves of height 2 and period ``2*pi`` on a parabola that rises by 2 only at
     ``abs(u)`` of about 89. ``F`` is 0 at 0 and positive everywhere else.
 
-    - ``d`` is the level, above 0. The number of roots grows with the level up to 29 at ``d = 2``, the height of the
-      waves, and then falls, to between 1 and 3 from about ``d = 60`` on.
+    - ``d`` is the level, above 0. The number of roots grows with the level, up to 29 at ``d = 2``, the height of the
+      waves. Above that level, the number falls, and from about ``d = 60`` on it lies between 1 and 3.
     - ``b`` is the upper bound of the interval. A tuple is valid only when ``F(b)`` lies above ``d``.
 
     ``c`` shifts x, so the minimum lies at ``x = c``.
@@ -49,7 +49,7 @@ class GriewankFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: few waves, many waves, and levels further up the parabola.
 
-        - Few waves: ``b`` from 4 to 46, up to about 7 waves.
+        - Few waves: ``b`` from 4 to 46, up to about 7 waves. The tops of all of them lie above every level.
         - Many waves: ``d`` from 0.05 to 2, with 5 to 29 roots, all below the smallest upper bound, 2^7.
         - Further up the parabola: ``d`` from 2 to 2^8, and ``b`` from 2^11 on, where the parabola lies far above every
           level.
@@ -61,7 +61,7 @@ class GriewankFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("d", 0.1, 1.5, 0.1), ParamAxis("b", 4.0, 46.0, 6.0)),
                 summary=(
-                    "The interval holds up to a few waves of nearly equal height, and up to all of them cross the "
+                    "The interval holds at most a few waves of nearly equal height, and some or all of them cross the "
                     "level."
                 ),
             ),
@@ -69,8 +69,8 @@ class GriewankFunction(Formula):
                 axes=(ParamAxis("d", 0.05, 2.0, 0.05), ParamAxis("b", 7.0, 30.0, 1.0, ParamNotation.POW2)),
                 n_tuples=140,
                 summary=(
-                    "Several to many waves cross the level before the parabola lifts them above it. The widest "
-                    "intervals give the hardest test problems."
+                    "Several to many waves cross the level before the parabola itself rises above that level. The "
+                    "widest intervals give the hardest test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -89,7 +89,7 @@ class GriewankFunction(Formula):
     def is_param_tuple_valid(self, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if d > 0.0 and b > 0.0:
-            return self.parametrized_fun(b, 0.0, d, b) > 0.0
+            return self._has_opposite_signs_at_bounds(d, b)
         else:
             return False
 
@@ -122,12 +122,12 @@ class GriewankFunctionPresentation(FormulaPresentation, formula=GriewankFunction
     interval = r"[0, \param{b}]"
     summary = (
         "The Griewank function minus a level: regular waves on a parabola so wide that many waves can cross the same "
-        "level before the parabola lifts them above it."
+        "level before the parabola itself rises above that level."
     )
     notes = (
         r"The expression equals the function as it is usually written, minus the level: "
         r"$$\frac{\tmp{u}^2}{4000} - \cos(\tmp{u}) + 1 - \param{d}.$$ Next to its minimum, that form subtracts values "
-        r"of about the same size, so at a low level it can be exactly 0 at several values of $\x$ around the root. "
+        r"of about the same size, so at a low level it can be exactly 0 at several values of $\x$ around the root.",
         r"The expression is a sum of 2 terms that are never negative, minus $\param{d}$, so it keeps full precision at "
         "a low level.",
         "The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "

@@ -8,19 +8,22 @@ Most of the functions are a smooth trend with waves on top. They differ in the t
 - `AckleyFunction` has regular waves on a trend with a sharp cusp, which flattens out far from the cusp;
 - `SchwefelFunction` has waves that get higher and wider with the distance from 0;
 - `GriewankFunction` has regular waves on a parabola so wide that a level can have many roots;
-- `GramacyLeeFunction` has ripples that fade out while a steep quartic rise takes over;
+- `GramacyLeeFunction` has ripples that get lower with x, on a quartic with a steep rise;
 - `RastriginFunction` has regular, high waves on a parabola so steep that a level has only a few roots;
 - `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise.
 
 **The interval.** The functions of Ackley, Griewank and Rastrigin are even, and Schwefel's function is odd. The
 intervals of these 4 formulas start at 0, because the left side would add nothing new.
 
-**How c enters.** `SchwefelFunction` scales ``x``, for the reason that its docstring gives. The other formulas shift
-``x`` by ``c``.
+**How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
+docstring.
 
 **Precision at a low level.** As usually written, the functions of Ackley, Griewank and Rastrigin subtract values of
 about the same size next to their minimum at 0. At a low level, f could then be exactly 0 at several x-values around its
-root. The formulas compute each function as a sum of 2 terms that are never negative, which loses no precision there.
+root.
+
+The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
+there.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

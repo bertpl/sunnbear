@@ -22,11 +22,6 @@ def _mpmath_ackley_function(x: mpmath.mpf) -> mpmath.mpf:
     return trend_part - mpmath.exp(mpmath.cos(2 * mpmath.pi * x)) + 20 + mpmath.e
 
 
-def _mpmath_schwefel_function(x: mpmath.mpf) -> mpmath.mpf:
-    """Return the Schwefel function in 1 dimension, as usually written, without its constant."""
-    return -x * mpmath.sin(mpmath.sqrt(abs(x)))
-
-
 def _mpmath_griewank_function(x: mpmath.mpf) -> mpmath.mpf:
     """Return the Griewank function in 1 dimension, as usually written."""
     return x**2 / 4000 - mpmath.cos(x) + 1
@@ -47,10 +42,10 @@ def _mpmath_forrester_function(x: mpmath.mpf) -> mpmath.mpf:
     return (6 * x - 2) ** 2 * mpmath.sin(12 * x - 4)
 
 
-# Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values without c. At
-# the first tuple of a function that is 0 at its minimum, the level is so low that f is close to the function itself, so
-# that the relative tolerance checks the function's own precision next to the minimum.
-_VALUES = [
+# Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values, to which the
+# test adds c. The level 2^-60 is so low that f is close to the function itself, so the relative tolerance checks the
+# function's own precision next to its minimum at 0.
+_MPMATH_COMPARISON_CASES = [
     pytest.param(
         (2, 15, 1), _mpmath_ackley_function, (2.0**-60, 64.0), (1e-9, 1e-3, 0.3, 0.5, 7.7, 63.9), id="ackley_low_level"
     ),
@@ -66,7 +61,7 @@ _VALUES = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function, param_values, x_values", _VALUES)
+@pytest.mark.parametrize("formula_number, mpmath_function, param_values, x_values", _MPMATH_COMPARISON_CASES)
 @pytest.mark.parametrize("c", [0.0, 0.125])
 def test_formula_agrees_with_the_function_as_usually_written(
     formula_number, mpmath_function, param_values, x_values, c
@@ -95,7 +90,8 @@ def test_schwefel_formula_agrees_with_the_function_of_a_scaled_x(c):
     for x in (1e-3, 10.0, 25.0, 400.0, 2000.0, candidate.b):
         with mpmath.workdps(_MPMATH_DIGITS):
             u = mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c) / mpmath.mpf(n))
-            expected = float(_mpmath_schwefel_function(u) - mpmath.mpf(d))
+            # F as usually written, without its constant
+            expected = float(-u * mpmath.sin(mpmath.sqrt(abs(u))) - mpmath.mpf(d))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
 
@@ -116,7 +112,7 @@ _FUNCTIONS_WITH_MINIMUM_AT_0 = [
 @pytest.mark.parametrize("formula_number, mpmath_function, root_estimate", _FUNCTIONS_WITH_MINIMUM_AT_0)
 @pytest.mark.parametrize("d", [2.0**-40, 2.0**-20, 2.0**-10])
 def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mpmath_function, root_estimate, d):
-    """At a relative distance of 1e-14 on each side of its lowest root, the formula has its sign of that side.
+    """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive as far above it.
 
     As usually written, the functions of Ackley, Griewank and Rastrigin subtract values far larger than such a level, so
     in float64 their sign would be rounding noise there.
@@ -133,8 +129,7 @@ def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mp
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.01, -0.01])
 def test_forrester_formula_changes_sign_2_floats_from_its_triple_root(c):
-    """At the level 0, the Forrester formula is negative 2 floats below its triple root at ``1/3 + c`` and positive 2
-    floats above it, although it is of the order of 1e-46 there."""
+    """At the level 0, the Forrester formula has the correct sign 2 floats on each side of its triple root."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((2, 15, 6)).build_candidate((0.0, 0.1, 0.5))
     root = 1.0 / 3.0 + c
@@ -148,8 +143,7 @@ def test_forrester_formula_changes_sign_2_floats_from_its_triple_root(c):
 #  Number of roots
 # ==================================================================================================
 def test_schwefel_formula_has_2n_minus_1_roots_at_a_level_below_every_crest():
-    """At ``c = 0`` and a level of at most 16, the Schwefel formula is positive where the sine is -1, next to each of
-    its ``n`` crests, and negative at 0 and where the sine is 1, between 2 crests, so it has ``2*n - 1`` roots.
+    """At ``c = 0`` and a level below every crest, the Schwefel formula changes sign ``2*n - 1`` times.
 
     The test covers the candidates with ``n`` up to 64, which keeps it fast.
     """
@@ -165,10 +159,11 @@ def test_schwefel_formula_has_2n_minus_1_roots_at_a_level_below_every_crest():
     assert len(candidates) > 0
     for candidate in candidates:
         n = int(candidate.id.param_values[0])
+        # the sine is alternately -1, next to a crest, and 1, between 2 crests, so f changes sign between neighbors
         x_values = [0.0, *(((k - 0.5) * math.pi) ** 2 for k in range(2, 2 * n)), candidate.b]
-        signs = [candidate.xc_fun(x, 0.0) > 0.0 for x in x_values]
-        n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
-        assert n_changes == 2 * n - 1, candidate.id
+        is_positive_per_x = [candidate.xc_fun(x, 0.0) > 0.0 for x in x_values]
+        n_sign_changes = sum(1 for before, after in itertools.pairwise(is_positive_per_x) if before != after)
+        assert n_sign_changes == 2 * n - 1, candidate.id
 
 
 # Each entry holds a formula's number, the index of 1 of its recipes, and the number of roots of that recipe's test
@@ -191,14 +186,14 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.is_param_tuple_valid(*t)]
+    valid_param_tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.is_param_tuple_valid(*t)]
 
     # --- act / assert -----------------
-    for candidate in (formula.build_candidate(param_values) for param_values in tuples):
-        upper = min(candidate.b, 8.0)
-        n_steps = math.ceil(400 * (upper - candidate.a))
+    for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):
+        x_end = min(candidate.b, 8.0)
+        n_steps = math.ceil(400 * (x_end - candidate.a))
         # the x-values lie halfway between the multiples of the step, so that none is a root at a round x-value
-        x_values = [candidate.a + (i + 0.5) * (upper - candidate.a) / n_steps for i in range(n_steps)]
-        signs = [candidate.xc_fun(x, 0.0) > 0.0 for x in (candidate.a, *x_values, upper)]
-        n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
-        assert n_changes == n_roots, candidate.id
+        x_values = [candidate.a + (i + 0.5) * (x_end - candidate.a) / n_steps for i in range(n_steps)]
+        is_positive_per_x = [candidate.xc_fun(x, 0.0) > 0.0 for x in (candidate.a, *x_values, x_end)]
+        n_sign_changes = sum(1 for before, after in itertools.pairwise(is_positive_per_x) if before != after)
+        assert n_sign_changes == n_roots, candidate.id

@@ -23,13 +23,15 @@ class SchwefelFunction(Formula):
     so on.
 
     - ``n`` is the number of crests, an integer of at least 1. The upper bound lies next to the top of the n-th crest.
-      The interval follows from ``n``, because the function would often be negative at a round upper bound.
+      The interval follows from ``n``, because at a round upper bound the function would often be negative, and f would
+      then have the same sign at both bounds.
     - ``d`` is the level, above 0 and below the function's value at the upper bound. A level below the first crest has
       ``2*n - 1`` roots, and a level above 1 or more crests has fewer.
 
     ``c`` scales x. The waves get wider with x, so a shift that is small enough for the first wave would be tiny beside
-    the later ones, and would hardly change a solver's trajectory. With the exponent ``-c/n``, ``c`` changes the phase
-    ``sqrt(u)`` at the upper bound by about ``pi*c`` at every ``n``.
+    the later ones, and would hardly change a solver's trajectory.
+
+    With the exponent ``-c/n``, ``c`` changes the phase ``sqrt(u)`` at the upper bound by about ``pi*c`` at every ``n``.
 
     The function as usually published adds the constant 418.9829, which the level ``d`` replaces here.
 
@@ -55,8 +57,9 @@ class SchwefelFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: levels below every crest, and levels above the first crests.
 
-        - A low level: ``d`` from 2^-20 to 2^4, below the first crest, and ``n`` from 1 to 2^16. With more crests, the
-          test problems get easier again, and a few solves miss the root.
+        - A low level: ``d`` from 2^-20 to 2^4, below the first crest, and ``n`` from 1 to 2^16. The test problems
+          get harder up to about 2^10 crests, and stay about as hard up to 2^16. With more crests, they get easier, and
+          a few solves end without a correct root.
         - A high level: ``d`` from 2^6, above the first crest, to 2^44, and ``n`` from 2^3 to 2^20. More crests alone
           don't make a test problem steadily harder, but a higher level does, so the levels grow with the interval.
         """
@@ -143,8 +146,8 @@ class SchwefelFunctionPresentation(FormulaPresentation, formula=SchwefelFunction
         r"small enough for the first wave would be tiny beside the later ones. The division of $\c$ by $\param{n}$ "
         r"gives $\c$ about the same effect on the last waves of every interval.",
         r"At the upper bound, for $\c = 0$, the sine is -1, and the top of the last crest lies just right of it. The "
-        "interval follows from a number of crests, because the function would often be negative at a round upper "
-        "bound.",
+        "interval follows from a number of crests, because at a round upper bound the function would often be "
+        r"negative, and $f$ would then have the same sign at both bounds.",
         "The function was published to test minimizers. As it is usually written, it adds the constant 418.9829, which "
         "makes its lowest value on $[-500, 500]$ about 0. The formula leaves that constant out, because the level has "
         "the same effect.",

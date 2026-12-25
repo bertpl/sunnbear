@@ -20,13 +20,18 @@ class AckleyFunction(Formula):
     ``F(u) = -20*exp(-0.2*abs(u)) - exp(cos(2*pi*u)) + 20 + e`` is the sum of 2 parts:
 
     - the trend ``20*(1 - exp(-0.2*abs(u)))``, which rises from a sharp cusp at 0 and flattens out toward 20;
-    - waves of period 1 between 0 and ``e - 1/e``, about 2.35.
+    - waves of period 1, whose values lie between 0 and ``e - 1/e``, about 2.35.
 
     ``F`` is 0 at 0 and positive everywhere else.
 
-    - ``d`` is the level, above 0. Up to about 2, it has 1 root. On the rising trend, the number of roots grows with the
-      level, though not steadily, from 1 to 17 at ``d = 19.5``. From 20 on, every further wave crosses the level, so
-      the interval sets the number of roots.
+    - ``d`` is the level, above 0:
+
+      - up to about 2, it has 1 root;
+      - between about 2 and 20, the number of roots grows with the level, though not steadily, and reaches 17 at
+        ``d = 19.5``;
+      - from 20 to about 22.35, the largest value that ``F`` approaches, every wave far enough from the cusp crosses the
+        level, so the interval sets the number of roots.
+
     - ``b`` is the upper bound of the interval. A tuple is valid only when ``F(b)`` lies above ``d``.
 
     ``c`` shifts x, so the cusp lies at ``x = c``.
@@ -62,11 +67,14 @@ class AckleyFunction(Formula):
 
         - Next to the cusp: ``d`` from 2^-16 to 2, where the level has 1 root. At 2^-19 and below, the c-range is
           narrower than validation accepts. Beyond ``b = 2^20``, the test problems hardly get harder.
-        - On the rising waves: ``d`` from 4 to 19.5, with 1 to 17 roots.
-        - On the flat end: ``d`` from 20.5 to 22, where the waves up to the upper bound cross the level. The recipe
-          leaves out ``d = 20``: the bottoms of the later waves touch that level almost exactly, and rounding would
-          decide whether f is 0 there. The upper bound takes steps of 2^0.2, and a tuple whose upper bound lies too
-          close to the bottom of a wave is invalid.
+        - On the rising waves: ``d`` from 4 to 19.5. These levels lie on the trend, below its limit of 20, and have 1 to
+          17 roots.
+        - On the flat end: ``d`` from 20.5 to 22, where the waves up to the upper bound cross the level.
+
+          - The recipe leaves out ``d = 20``: the bottoms of the later waves touch that level almost exactly, and
+            rounding would decide whether f is 0 there.
+          - The upper bound grows by a factor of 2^0.2 per step, and a tuple whose upper bound lies too close to the
+            bottom of a wave is invalid.
         """
         return (
             ParamSubsetGrid(
@@ -91,8 +99,8 @@ class AckleyFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("d", 20.5, 22.0, 0.5), ParamAxis("b", 4.0, 30.0, 0.2, ParamNotation.POW2)),
                 summary=(
-                    "The level lies above the height at which the trend flattens out, so every further wave crosses "
-                    "it. The wider the interval, the harder the test problems."
+                    "The level lies above the height at which the trend flattens out, so every wave far enough from "
+                    "the cusp crosses it. The wider the interval, the harder the test problems."
                 ),
             ),
         )
@@ -100,7 +108,7 @@ class AckleyFunction(Formula):
     def is_param_tuple_valid(self, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if d > 0.0 and b > 0.0:
-            return self.parametrized_fun(b, 0.0, d, b) > 0.0
+            return self._has_opposite_signs_at_bounds(d, b)
         else:
             return False
 
@@ -144,14 +152,14 @@ class AckleyFunctionPresentation(FormulaPresentation, formula=AckleyFunction):
     interval = r"[0, \param{b}]"
     summary = (
         "The Ackley function minus a level: regular waves on a trend that rises from a sharp cusp and then flattens "
-        "out. A low level has 1 root, and a level above the flat end has roots in every further wave."
+        "out. A low level has 1 root, and a level above the flat end has roots in every wave far enough from the cusp."
     )
     notes = (
         r"The expression equals the function as it is usually written, minus the level: "
         r"$$-20 e^{-0.2 |\tmp{u}|} - e^{\cos(2 \pi \tmp{u})} + 20 + e - \param{d}.$$ Next to the cusp, that form "
-        r"subtracts values of about the same size. The expression is a sum of 2 terms that are never negative, minus "
-        r"$\param{d}$. Each term $1 - e^{-t}$ is computed with $\operatorname{expm1}$, so that it keeps full precision "
-        r"at a low level.",
+        "subtracts values of about the same size, which loses precision.",
+        r"The expression is a sum of 2 terms that are never negative, minus $\param{d}$. Each term $1 - e^{-t}$ is "
+        r"computed with $\operatorname{expm1}$, so that it keeps full precision at a low level.",
         "The function was published to test minimizers. Its lowest value is 0, at the cusp, so without a level it "
         "would have no sign change.",
         "The function is the same on both sides of its cusp, so the interval covers only 1 side.",

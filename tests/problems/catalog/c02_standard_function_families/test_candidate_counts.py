@@ -102,11 +102,13 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``a`` underflows to 0.
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
-# - `AckleyFunction` (2.15.1) and `RastriginFunction` (2.15.5) keep only the tuples whose function lies above the level
-#   at the upper bound. `AckleyFunction` keeps 149 of the 150 tuples of its subset on the rising waves, and 241 of the
-#   524 on the flat end, where the function falls below the level at the bottom of every wave; `RastriginFunction`
-#   keeps 82 of the 110 between its high waves.
-# - `SchwefelFunction` (2.15.2) keeps the 207 of 360 tuples of its high levels that lie below the last crest.
+# - `AckleyFunction` (2.15.1) keeps only the tuples whose function lies above the level at the upper bound: 149 of the
+#   150 tuples of its subset on the rising waves, and 241 of the 524 tuples on the flat end, where the function falls
+#   below the level at the bottom of every wave.
+# - `RastriginFunction` (2.15.5) keeps only the tuples whose function lies above the level at the upper bound: 82 of the
+#   110 tuples of its recipe between high waves.
+# - `SchwefelFunction` (2.15.2) keeps 207 of the 360 tuples of its recipe with high levels: those whose level lies below
+#   the last crest.
 # - `GriewankFunction` (2.15.3) has 2 subsets that share 1 tuple, at ``d = 2``.
 # - `LogPeriodicOscillation` (2.16.8) and `PompeiuFunction` (2.16.9) each have 2 sweeps, which meet at 1 tuple that
 #   counts once. The recipes of the other pathological functions (2.16) without a subset grid do not meet.

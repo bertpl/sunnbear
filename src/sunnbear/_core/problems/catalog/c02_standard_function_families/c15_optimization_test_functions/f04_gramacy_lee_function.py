@@ -1,4 +1,4 @@
-"""This formula is the Gramacy-Lee function minus a level: ripples that fade out while a quartic rise takes over."""
+"""This formula is the Gramacy-Lee function minus a level: ripples that get lower with x, on a steep quartic."""
 
 import math
 
@@ -21,8 +21,8 @@ class GramacyLeeFunction(Formula):
     ``F(u) = sin(10*pi*u)/(2*u) + (u - 1)^4`` has ripples of period 1/5, whose height falls as ``1/u``, on a quartic
     that is flat around ``u = 1`` and then rises steeply. Its usual interval is ``[0.5, 2.5]``.
 
-    - ``d`` is the level. From ``a = 0.5`` on, a level inside the ripples has up to 13 roots, and nearly every level
-      above them has 1 root, on the quartic rise.
+    - ``d`` is the level. On an interval that starts at 0.5, a level inside the ripples has up to 13 roots, and nearly
+      every level above them has 1 root, on the quartic rise.
     - ``a`` and ``b`` are the bounds of the interval, and ``a`` is at least 0. A tuple is valid only when f has opposite
       signs at the 2 bounds, at ``c = 0``.
 
@@ -125,8 +125,8 @@ class GramacyLeeFunctionPresentation(FormulaPresentation, formula=GramacyLeeFunc
     expression = r"\frac{\sin(10 \pi \tmp{u})}{2 \tmp{u}} + (\tmp{u} - 1)^4 - \param{d}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        "The Gramacy-Lee function minus a level: ripples that fade out while a steep quartic rise takes over. A level "
-        "inside the ripples can have many roots, and nearly every level above them has 1."
+        "The Gramacy-Lee function minus a level: ripples that get lower along the interval, on a quartic with a steep "
+        "rise. A level inside the ripples can have many roots, and nearly every level above them has 1."
     )
     notes = (
         r"The quotient is computed as $5 \pi \operatorname{sinc}(10 \tmp{u})$, with "

@@ -1,4 +1,4 @@
-"""This formula is the Forrester function minus a level, measured from its triple root at 1/3."""
+"""This formula is the Forrester function minus a level, with x measured from the function's triple root at 1/3."""
 
 import math
 
@@ -22,6 +22,9 @@ class ForresterFunction(Formula):
     ``F(x) = (6*x - 2)^2*sin(12*x - 4)`` is usually taken on ``[0, 1]``. Around its triple root at 1/3, it is about
     ``432*(x - 1/3)^3``. Right of that root it rises to a hump of height 0.99, falls to a dip of -6.02 at
     ``x = 0.757``, and rises steeply to 15.8 at ``x = 1``.
+
+    Left of that root it falls to a dip of -0.99 at ``x = 0.143``, and rises again to 3.03 at ``x = 0``, through a
+    simple root at ``x = 0.072``.
 
     - ``d`` is the level. At ``d = 0``, 1/3 is a triple root. For ``d`` close to 0, the function has a simple root next
       to 1/3, and looks like a triple root from further away.
@@ -58,9 +61,13 @@ class ForresterFunction(Formula):
 
         - The triple root: ``d = 0``, with few tuples, because their test problems are nearly the same.
         - Next to the triple root: ``d`` from 10^-24 to 0.1, which fills the range of difficulty between a simple and a
-          triple root. As long as a solver is far from the root compared with ``(d/432)^(1/3)``, f looks like a triple
-          root, which solvers approach slowly. At ``d = 10^-24``, that distance is only 1.3e-9.
-        - 3 roots: ``d`` from -0.6 to 0.9, below the height of the hump, 0.99.
+          triple root.
+
+          - The root lies about ``(d/432)^(1/3)`` right of 1/3. From much further away than that, f looks like a triple
+            root, which solvers approach slowly. At ``d = 10^-24``, ``(d/432)^(1/3)`` is only 1.3e-9.
+
+        - 3 roots: ``d`` from -0.6, above the function's values at both lower bounds, about -0.65, to 0.9, below the
+          height of the hump, 0.99.
 
         No recipe has a simple root alone on the interval, far from 1/3, because the function is then an ordinary smooth
         curve.
@@ -139,12 +146,13 @@ class ForresterFunctionPresentation(FormulaPresentation, formula=ForresterFuncti
     )
     notes = (
         r"The expression equals the function as it is usually written, minus the level: "
-        r"$$(6 (\x - \c) - 2)^2 \, \sin(12 (\x - \c) - 4) - \param{d}.$$ It measures $\x$ from the function's triple "
-        "root, so that it keeps full precision next to it.",
+        r"$$(6 (\x - \c) - 2)^2 \, \sin(12 (\x - \c) - 4) - \param{d}.$$ The expression measures $\x$ from the "
+        "function's triple root, so that it keeps full precision next to that root.",
         offset_from_root_note(r"\frac{1}{3}"),
-        r"Next to $\tmp{u} = 0$, $f$ is about $432 \tmp{u}^3 - \param{d}$. As long as a solver is far from the root "
-        r"compared with $\left(\frac{|\param{d}|}{432}\right)^{1/3}$, $f$ looks like a triple root, which solvers "
-        r"approach slowly. So the test problems get harder as $\param{d}$ gets closer to 0.",
+        r"Next to $\tmp{u} = 0$, $f$ is about $432 \tmp{u}^3 - \param{d}$, so the root lies at a distance of about "
+        r"$\left(\frac{|\param{d}|}{432}\right)^{1/3}$ from $\tmp{u} = 0$. From much further away than that, $f$ "
+        r"looks like a triple root, which solvers approach slowly. So the test problems get harder as $\param{d}$ gets "
+        "closer to 0.",
         r"The function was published to test minimizers on $[0, 1]$.",
     )
     param_conditions = (

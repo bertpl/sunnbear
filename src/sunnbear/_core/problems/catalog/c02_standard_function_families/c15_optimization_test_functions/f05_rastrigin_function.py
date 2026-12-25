@@ -72,7 +72,7 @@ class RastriginFunction(Formula):
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", 2.0, 20.0, 2.0), ParamAxis("b", 0.5, 5.5, 0.5)),
-                summary="The interval holds up to a few high waves, and up to all of them cross the level.",
+                summary="The interval holds at most a few high waves, and some or all of them cross the level.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -90,7 +90,7 @@ class RastriginFunction(Formula):
     def is_param_tuple_valid(self, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if d > 0.0 and b > 0.0:
-            return self.parametrized_fun(b, 0.0, d, b) > 0.0
+            return self._has_opposite_signs_at_bounds(d, b)
         else:
             return False
 
@@ -127,9 +127,9 @@ class RastriginFunctionPresentation(FormulaPresentation, formula=RastriginFuncti
     notes = (
         r"The expression equals the function as it is usually written, minus the level: "
         r"$$\tmp{u}^2 - 10 \cos(2 \pi \tmp{u}) + 10 - \param{d}.$$ Next to its minimum, that form subtracts values of "
-        r"about the same size, so at a low level it can be exactly 0 at several values of $\x$ around the root. The "
-        r"expression is a sum of 2 terms that are never negative, minus $\param{d}$, so it keeps full precision at a "
-        "low level.",
+        r"about the same size, so at a low level it can be exactly 0 at several values of $\x$ around the root.",
+        r"The expression is a sum of 2 terms that are never negative, minus $\param{d}$, so it keeps full precision at "
+        "a low level.",
         "The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
         "sign change.",
         "The function is the same on both sides of its minimum, so the interval covers only 1 side.",
