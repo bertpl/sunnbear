@@ -3,15 +3,16 @@
 - `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + u`` without rounding the sum to a
   float64, and the difference of 2 values of each;
 - `bessel`: the Bessel functions of orders 0 and 1;
-- `bessel_real_order`: the Bessel function of the 1st kind of real order, its value at ``r + u`` without rounding
-  the sum to a float64, and the difference of 2 of its values;
+- `bessel_real_order`: the Bessel functions of the 1st and 2nd kind of real order; for the 1st kind, also its value at
+  ``r + u`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also its
+  zeros;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
 - `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
-- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
-  the digamma function;
+- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, an approximation of
+  the digamma function, and the Bernoulli numbers;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
@@ -19,7 +20,6 @@
 
 These modules serve the modules above:
 
-- `bernoulli_numbers`: the Bernoulli numbers;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """
@@ -35,7 +35,7 @@ from .airy_functions import (
     airy_bi_of_sum,
 )
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
-from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
+from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum, bessel_yv, bessel_yv_zero
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
 from .elliptic_integrals import (
@@ -72,6 +72,8 @@ __all__ = [
     "bessel_jv_of_sum",
     "bessel_y0",
     "bessel_y1",
+    "bessel_yv",
+    "bessel_yv_zero",
     "daubechies_d4_scaling_function",
     "daubechies_d4_wavelet",
     "dawson_function",

@@ -30,6 +30,10 @@ The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, 
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
 function keeps its signs at both bounds. 1 of its recipes subtracts no level, so that the root is the zero of ``Ei``.
 
+The formula of the Bessel function of the 2nd kind scales x too, by ``exp(-c/n)`` with ``n`` the number of crests in the
+interval, so that its pole at 0 never moves into the interval. It subtracts no level, so that its roots at ``c = 0`` are
+the zeros of ``Y_nu``, and its interval can hold many of them.
+
 The formula of Stirling's approximation shifts x, or stretches it about the end of the domain at 0, so that this end
 never moves into the interval.
 

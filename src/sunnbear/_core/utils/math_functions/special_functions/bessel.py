@@ -15,8 +15,8 @@ a Chebyshev series in `32/x`, divided by `sqrt(x)`. Its relative error is about 
 scaling keeps it finite for every `x`, while `I0(x)` itself overflows above about 714.
 
 These functions take about 17 ns per value, and suit a formula that needs no relative accuracy next to a zero. The
-module `bessel_real_order` holds `bessel_jv`, the Bessel function of the 1st kind of a real order, which keeps its
-relative accuracy next to its zeros.
+package `bessel_real_order` holds `bessel_jv` and `bessel_yv`, the Bessel functions of the 1st and 2nd kind of a real
+order, which keep their relative accuracy next to their zeros.
 """
 
 # These functions are ported from C++ code under the BSD 3-Clause license, © 2024 SciPy, itself translated from the

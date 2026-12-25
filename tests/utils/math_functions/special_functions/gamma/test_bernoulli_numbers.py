@@ -2,7 +2,9 @@ from fractions import Fraction
 
 import mpmath
 
-from sunnbear._core.utils.math_functions.special_functions.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
+from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import (
+    BERNOULLI_NUMBERS_B2_B4_TO_B30,
+)
 
 
 def test_bernoulli_numbers_are_the_mpmath_values():

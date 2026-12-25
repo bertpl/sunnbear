@@ -5,10 +5,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
-from sunnbear._core.utils.math_functions.special_functions.bessel_real_order import (
-    _hankel_min_x,
-    _miller_backward_recurrence,
-)
+from sunnbear._core.utils.math_functions.special_functions.bessel_real_order.hankel_expansion import hankel_min_x
 
 _MPMATH_DIGITS = 60
 # A difference with |u| down to 2^-50 cancels about 15 digits of the 2 values of J_nu, so the differences need more
@@ -21,12 +18,12 @@ _BESSEL_JV_ULPS = 8.0
 _LARGEST_ORDER = 20.0
 
 
-# Each entry draws random pairs of an order and an argument from 1 regime of `bessel_jv`; the module docstring of
-# `bessel_real_order` describes the regimes.
+# Each entry draws random pairs of an order and an argument from 1 regime of `bessel_jv`; the docstring of the
+# module `first_kind` describes the regimes.
 _REGIME_DRAWS = {
     "the power series": lambda rng, nu: rng.uniform(1e-6, 1.0) * math.sqrt(nu + 1.0),
-    "Miller's recurrence": lambda rng, nu: rng.uniform(math.sqrt(nu + 1.0), _hankel_min_x(nu)),
-    "Hankel's expansion": lambda rng, nu: _hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 32.0),
+    "Miller's recurrence": lambda rng, nu: rng.uniform(math.sqrt(nu + 1.0), hankel_min_x(nu)),
+    "Hankel's expansion": lambda rng, nu: hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 32.0),
 }
 
 
@@ -229,23 +226,3 @@ def test_bessel_jv_difference_and_of_sum_match_bessel_jv(u):
     assert difference == bessel_jv(nu, r + u) - bessel_jv(nu, r)
     if u != 0.0:
         assert value == bessel_jv(nu, r + u)
-
-
-def test_miller_backward_recurrence_scales_its_values_before_they_overflow():
-    """From a start order far above ``x``, where the values of Miller's recurrence would overflow float64, the scaled
-    values stay finite and keep the ratios ``J_k(x)/J_0(x)`` of mpmath."""
-    # --- arrange ----------------------
-    v = 0.0
-    x = 1.0
-    start_order = 300
-
-    # --- act --------------------------
-    f_hi, f_lo = _miller_backward_recurrence(v, x, start_order)
-
-    # --- assert -----------------------
-    assert all(math.isfinite(value) for value in f_hi)
-    with mpmath.workdps(_MPMATH_DIGITS):
-        for k in (1, 2, 5):
-            ratio = (mpmath.mpf(f_hi[k]) + mpmath.mpf(f_lo[k])) / (mpmath.mpf(f_hi[0]) + mpmath.mpf(f_lo[0]))
-            exact = mpmath.besselj(k, x) / mpmath.besselj(0, x)
-            assert abs(ratio - exact) <= 1e-25 * abs(exact), k

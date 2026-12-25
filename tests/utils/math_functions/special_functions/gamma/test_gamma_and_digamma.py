@@ -5,7 +5,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import gamma_function, gamma_function_difference
-from sunnbear._core.utils.math_functions.special_functions import gamma
+from sunnbear._core.utils.math_functions.special_functions.gamma import gamma_and_digamma
 
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
@@ -24,8 +24,8 @@ def _random_next_to_poles(rng: random.Random) -> float:
     return k + side * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 45)
 
 
-# Each entry draws random arguments from 1 range of `gamma_function`; the module docstring of `gamma` describes the
-# ranges from 10 on, between -20 and 10, and up to -20.
+# Each entry draws random arguments from 1 range of `gamma_function`; the docstring of the module `gamma_and_digamma`
+# describes the ranges from 10 on, between -20 and 10, and up to -20.
 _GAMMA_ARGUMENT_DRAWS = {
     "Stirling's series, from 10 to the overflow": lambda rng: rng.uniform(10.0, 171.62),
     "the product, on (0, 10)": lambda rng: rng.uniform(0.0, 10.0),
@@ -112,7 +112,10 @@ def test_gamma_function_difference_at_a_pole_or_overflow(u, r):
 
 @pytest.mark.parametrize(
     "constant, compute_mpmath_value",
-    [(gamma._HALF_LN_TWO_PI, lambda: mpmath.log(2 * mpmath.pi) / 2), (gamma._LN_PI, lambda: mpmath.log(mpmath.pi))],
+    [
+        (gamma_and_digamma._HALF_LN_TWO_PI, lambda: mpmath.log(2 * mpmath.pi) / 2),
+        (gamma_and_digamma._LN_PI, lambda: mpmath.log(mpmath.pi)),
+    ],
 )
 def test_double_double_constants_are_mpmath_values(constant, compute_mpmath_value):
     """Each double-double constant of the module is normalized, and within 2^-106 of mpmath's value, relatively."""
@@ -139,4 +142,4 @@ def test_approximate_digamma_agrees_with_mpmath():
     with mpmath.workdps(_MPMATH_DIGITS):
         for y in arguments:
             exact = mpmath.digamma(y)
-            assert abs(mpmath.mpf(gamma.approximate_digamma(y)) - exact) <= 1e-9 * max(abs(exact), 1), y
+            assert abs(mpmath.mpf(gamma_and_digamma.approximate_digamma(y)) - exact) <= 1e-9 * max(abs(exact), 1), y

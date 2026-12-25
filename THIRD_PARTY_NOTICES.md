@@ -101,8 +101,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function;
   - `special_functions/zeta.py`: in `riemann_zeta`, its rational approximations in `_zeta_by_boost_approximations`, and the arrangement of the reflection formula in `_zeta_by_reflection`;
   - `special_functions/exponential_integral.py`: the rational approximations of `exponential_integral_ei` and of its function `_exponential_integral_e1`;
-  - `special_functions/bessel_real_order.py`: in `bessel_jv`, Hankel's expansion in its function `_hankel_series_rest`, and Miller's recurrence in its functions `_miller_start_order`, `_miller_backward_recurrence` and `_miller_normalization`;
-  - `special_functions/gamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
+  - the package `special_functions/bessel_real_order/`:
+    - `hankel_expansion.py`: Hankel's expansion in its function `_hankel_series_rest`;
+    - `miller_recurrence.py`: Miller's recurrence;
+    - `second_kind.py`: Temme's series in its function `_bessel_yv_and_yv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_steed_continued_fraction`;
+  - `special_functions/gamma/gamma_and_digamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
   - `special_functions/elliptic_integrals.py`: Carlson's integrals in its functions `_carlson_rf` and `_carlson_rd`;
   - `special_functions/airy_functions.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.
 - **Sources:**
@@ -112,7 +115,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   - https://github.com/boostorg/math, at commit `75dfb9eb3c0b6ef1f8cac00c5b8d55b4cd8362e8`, its folder `include/boost/math/special_functions/`:
     - `zeta.hpp`, its function `zeta_imp_prec` for 53 bits and its function `zeta_imp`, with the notice "Copyright John Maddock 2007, 2014.";
     - `expint.hpp`, its function `expint_1_rational` for 53 bits and its function `expint_i_imp` for 53 bits, with the notices "Copyright John Maddock 2007." and "Copyright Matt Borland 2024.";
-    - `detail/bessel_jy.hpp`, its function `hankel_PQ`, with the notice "Copyright (c) 2006 Xiaogang Zhang";
+    - `detail/bessel_jy.hpp`, its functions `hankel_PQ`, `temme_jy` and `CF2_jy`, with the notice "Copyright (c) 2006 Xiaogang Zhang";
     - `struve.hpp`, its function `neumann_series`, for the start order, the scaling and the normalization of Miller's recurrence, and its function `scale`, for the correction of a rounded order, with the notice "(C) Copyright Nick Thompson 2026.";
     - `ellint_rf.hpp`, its function `ellint_rf_imp`, and `ellint_rd.hpp`, its function `ellint_rd_imp`, with the notices "Copyright (c) 2006 Xiaogang Zhang, 2015 John Maddock" and "Copyright (c) 2024 Matt Borland";
     - `detail/bessel_ik.hpp`, its function `CF2_ik`, with the notices "Copyright (c) 2006 Xiaogang Zhang" and "Copyright (c) 2024 Matt Borland".
