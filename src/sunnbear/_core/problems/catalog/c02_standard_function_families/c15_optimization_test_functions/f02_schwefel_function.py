@@ -81,7 +81,7 @@ class SchwefelFunction(Formula):
                     ParamAxis("d", 6.0, 44.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    "The level lies above the lowest crests, from only the first one to more than half of them. "
+                    "The level lies above the first crest only, or above more crests, up to more than half of them. "
                     "Wider intervals and higher levels make the test problems harder."
                 ),
             ),
@@ -143,10 +143,10 @@ class SchwefelFunctionPresentation(FormulaPresentation, formula=SchwefelFunction
     )
     notes = (
         r"The formula scales $\x$ by a factor that depends on $\c$. The waves get wider with $\x$, so a shift that is "
-        r"small enough for the first wave would be tiny beside the later ones. The division of $\c$ by $\param{n}$ "
-        r"gives $\c$ about the same effect on the last waves of every interval.",
-        r"At the upper bound, for $\c = 0$, the sine is -1, and the top of the last crest lies just right of it. The "
-        "interval follows from a number of crests, because at a round upper bound the function would often be "
+        r"small enough for the first wave would be tiny beside the later ones.",
+        r"The division of $\c$ by $\param{n}$ gives $\c$ about the same effect on the last waves of every interval.",
+        r"At the upper bound, for $\c = 0$, the sine is -1, and the top of the last crest lies just right of it.",
+        "The interval follows from a number of crests, because at a round upper bound the function would often be "
         r"negative, and $f$ would then have the same sign at both bounds.",
         "The function was published to test minimizers. As it is usually written, it adds the constant 418.9829, which "
         "makes its lowest value on $[-500, 500]$ about 0. The formula leaves that constant out, because the level has "

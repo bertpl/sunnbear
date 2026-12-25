@@ -84,8 +84,8 @@ class AckleyFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies right of the cusp, from extremely close to it to partway up the first wave. A wider "
-                    "interval makes the test problems somewhat harder."
+                    "The root lies right of the cusp, anywhere between extremely close to the cusp and partway up the "
+                    "first wave. A wider interval makes the test problems somewhat harder."
                 ),
             ),
             ParamSubsetGrid(

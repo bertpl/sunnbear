@@ -1,6 +1,6 @@
 """This category holds well-known functions for testing minimizers, in 1 dimension.
 
-The optimization test functions were published to test methods that search for a function's minimum, not for its roots.
+The optimization test functions are used to test methods that search for a function's minimum, not for its roots.
 Each formula subtracts a level ``d`` from such a function, so that it has roots.
 
 Most of the functions are a smooth trend with waves on top. They differ in the trend and the waves:
@@ -13,7 +13,7 @@ Most of the functions are a smooth trend with waves on top. They differ in the t
 - `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise.
 
 **The interval.** The functions of Ackley, Griewank and Rastrigin are even, and Schwefel's function is odd. The
-intervals of these 4 formulas start at 0, because the left side would add nothing new.
+intervals of these 4 formulas start at 0, because the x-values left of 0 would add nothing new.
 
 **How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
 docstring.
@@ -23,7 +23,7 @@ about the same size next to their minimum at 0. At a low level, f could then be 
 root.
 
 The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
-there.
+next to the minimum.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

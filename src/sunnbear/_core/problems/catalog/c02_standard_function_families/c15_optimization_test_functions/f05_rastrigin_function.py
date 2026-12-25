@@ -54,9 +54,10 @@ class RastriginFunction(Formula):
           ``b`` of about 2^18, so ``b`` stops at 2^20.
         - Between high waves: ``d`` from 2 to 20, the height of the waves, and ``b`` from 0.5 to 5.5, so that the waves
           fill the interval.
-        - Waves in a small part of the interval: ``d`` from 1 to 2^5, with 3 to 9 roots, and ``b`` up to 2^28. In a
-          wider interval, the solver's tolerance, a fixed fraction of the interval's width, is no longer small beside
-          the waves, and the test problems get easier again.
+        - Waves in a small part of the interval: ``d`` from 1 to 2^5, with 3 to 9 roots, and ``b`` up to 2^28.
+
+          - The test problems get harder up to that upper bound. In a wider interval, the solver's tolerance, a fixed
+            fraction of the interval's width, is no longer small beside the waves, and they get easier again.
         """
         return (
             ParamSubsetGrid(
@@ -121,8 +122,8 @@ class RastriginFunctionPresentation(FormulaPresentation, formula=RastriginFuncti
     expression = r"\tmp{u}^2 + 20 \sin^2(\pi \tmp{u}) - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
-        "The Rastrigin function minus a level: high, regular waves on a parabola so steep that a level has only a few "
-        "roots, or 1 root close to the smooth minimum."
+        "The Rastrigin function minus a level: high, regular waves on a steep parabola. A level has only a few "
+        "roots, and a low level has 1 root, close to the smooth minimum."
     )
     notes = (
         r"The expression equals the function as it is usually written, minus the level: "

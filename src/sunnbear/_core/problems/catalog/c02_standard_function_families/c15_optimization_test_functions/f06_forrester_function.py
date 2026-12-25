@@ -20,11 +20,13 @@ class ForresterFunction(Formula):
     """`ForresterFunction` is ``F(x - c) - d`` on ``[a, b]``, with the Forrester function ``F``.
 
     ``F(x) = (6*x - 2)^2*sin(12*x - 4)`` is usually taken on ``[0, 1]``. Around its triple root at 1/3, it is about
-    ``432*(x - 1/3)^3``. Right of that root it rises to a hump of height 0.99, falls to a dip of -6.02 at
-    ``x = 0.757``, and rises steeply to 15.8 at ``x = 1``.
+    ``432*(x - 1/3)^3``.
 
-    Left of that root it falls to a dip of -0.99 at ``x = 0.143``, and rises again to 3.03 at ``x = 0``, through a
-    simple root at ``x = 0.072``.
+    Right of the triple root, the function rises to a hump of height 0.99, falls to a dip of -6.02 at ``x = 0.757``, and
+    rises steeply to 15.8 at ``x = 1``.
+
+    Left of the triple root, the function falls to a dip of -0.99 at ``x = 0.143``, and rises again to 3.03 at
+    ``x = 0``, through a simple root at ``x = 0.072``.
 
     - ``d`` is the level. At ``d = 0``, 1/3 is a triple root. For ``d`` close to 0, the function has a simple root next
       to 1/3, and looks like a triple root from further away.
@@ -47,7 +49,7 @@ class ForresterFunction(Formula):
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
         """Evaluate ``36*u^2*sin(12*u) - d``, with ``u = x - c - 1/3`` the offset from the triple root of ``F``.
 
-        ``6*x - 2`` and ``12*x - 4`` would cancel next to 1/3, where a level close to 0 has its root.
+        Computing ``6*x - 2`` and ``12*x - 4`` would lose precision next to 1/3, where a level close to 0 has its root.
         """
         u = offset_from_root(x, c, 1.0 / 3.0)
         return 36.0 * u * u * math.sin(12.0 * u) - d
@@ -66,8 +68,8 @@ class ForresterFunction(Formula):
           - The root lies about ``(d/432)^(1/3)`` right of 1/3. From much further away than that, f looks like a triple
             root, which solvers approach slowly. At ``d = 10^-24``, ``(d/432)^(1/3)`` is only 1.3e-9.
 
-        - 3 roots: ``d`` from -0.6, above the function's values at both lower bounds, about -0.65, to 0.9, below the
-          height of the hump, 0.99.
+        - 3 roots: ``d`` from -0.6 to 0.9. The lowest level lies above the function's values at the 2 lower bounds, 0.1
+          and 0.2, which are both about -0.65. The highest level lies below the top of the hump, at 0.99.
 
         No recipe has a simple root alone on the interval, far from 1/3, because the function is then an ordinary smooth
         curve.
@@ -85,8 +87,8 @@ class ForresterFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies right of the function's flattest part, from extremely close to it to partway up "
-                    "the hump. The closer to the flattest part, the harder the test problems."
+                    "The root lies right of the function's flattest part, anywhere between extremely close to that "
+                    "part and partway up the hump. The closer to the flattest part, the harder the test problems."
                 ),
             ),
             ParamProductGrid(

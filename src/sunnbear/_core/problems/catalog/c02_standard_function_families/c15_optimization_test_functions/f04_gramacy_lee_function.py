@@ -49,13 +49,14 @@ class GramacyLeeFunction(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: the usual interval, intervals from the lowest ripple, and intervals far up the quartic.
+        """Return 3 recipes: the usual interval, intervals from the bottom of a ripple, and ones far up the quartic.
 
         - The usual interval: ``[0.5, 2.5]``, with ``d`` from 0.1 to 5, close to the value 5.06 at the upper bound.
-        - From the lowest ripple: ``a = 0.55``, at the bottom of a ripple, where the function is -0.87, so that ``d``
-          can go down to -0.8.
-        - Far up the quartic: ``b`` from 4 to 2^28. In a wider interval, the solver's tolerance, a fixed fraction of the
-          interval's width, is no longer small beside the ripples, and the test problems get easier again.
+        - From the bottom of a ripple: ``a = 0.55``, where the function is -0.87, so that ``d`` can go down to -0.8.
+        - Far up the quartic: ``b`` from 4 to 2^28.
+
+          - The test problems get harder up to that upper bound. In a wider interval, the solver's tolerance, a fixed
+            fraction of the interval's width, is no longer small beside the ripples, and they get easier again.
 
         No recipe starts close to 0: the function is close to a sinc function there, which `NormalizedSincFunction`
         covers.
@@ -64,7 +65,8 @@ class GramacyLeeFunction(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("d", 0.1, 5.0, 0.1), ParamAxis("a", 0.5, 0.5, 1.0), ParamAxis("b", 2.5, 2.5, 1.0)),
                 summary=(
-                    "The function's usual interval, with levels from the ripples to near the top of the quartic rise."
+                    "The interval is the function's usual one, with levels from the ripples to near the top of the "
+                    "quartic rise."
                 ),
             ),
             ParamProductGrid(
@@ -82,7 +84,7 @@ class GramacyLeeFunction(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The interval reaches up to extremely far along the quartic rise. The further it reaches, the "
+                    "The upper bound lies far to extremely far up the quartic rise. The higher the upper bound, the "
                     "harder the test problems."
                 ),
             ),

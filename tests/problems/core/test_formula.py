@@ -1,4 +1,4 @@
-"""A formula checks its parameter names at class definition, and can check the signs of ``f`` at its bounds."""
+"""A formula checks its parameter names at class definition, and checks the signs of ``f`` at the interval's bounds."""
 
 import pytest
 

@@ -42,9 +42,9 @@ def _mpmath_forrester_function(x: mpmath.mpf) -> mpmath.mpf:
     return (6 * x - 2) ** 2 * mpmath.sin(12 * x - 4)
 
 
-# Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values, to which the
-# test adds c. The level 2^-60 is so low that f is close to the function itself, so the relative tolerance checks the
-# function's own precision next to its minimum at 0.
+# Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values at
+# ``c = 0``, to which the test adds c. The level 2^-60 is so low that f is close to the function itself, so the relative
+# tolerance checks the function's own precision next to its minimum at 0.
 _MPMATH_COMPARISON_CASES = [
     pytest.param(
         (2, 15, 1), _mpmath_ackley_function, (2.0**-60, 64.0), (1e-9, 1e-3, 0.3, 0.5, 7.7, 63.9), id="ackley_low_level"
@@ -61,10 +61,10 @@ _MPMATH_COMPARISON_CASES = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function, param_values, x_values", _MPMATH_COMPARISON_CASES)
+@pytest.mark.parametrize("formula_number, mpmath_function, param_values, x_values_at_c_0", _MPMATH_COMPARISON_CASES)
 @pytest.mark.parametrize("c", [0.0, 0.125])
 def test_formula_agrees_with_the_function_as_usually_written(
-    formula_number, mpmath_function, param_values, x_values, c
+    formula_number, mpmath_function, param_values, x_values_at_c_0, c
 ):
     """The formula is within a relative 1e-12 of ``F(x - c) - d``, with ``F`` computed by mpmath."""
     # --- arrange ----------------------
@@ -73,7 +73,7 @@ def test_formula_agrees_with_the_function_as_usually_written(
     d = param_values[formula.param_names.index("d")]
 
     # --- act / assert -----------------
-    for x in (x_value + c for x_value in x_values):
+    for x in (x_at_c_0 + c for x_at_c_0 in x_values_at_c_0):
         with mpmath.workdps(_MPMATH_DIGITS):
             expected = float(mpmath_function(mpmath.mpf(x) - mpmath.mpf(c)) - mpmath.mpf(d))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
@@ -90,7 +90,7 @@ def test_schwefel_formula_agrees_with_the_function_of_a_scaled_x(c):
     for x in (1e-3, 10.0, 25.0, 400.0, 2000.0, candidate.b):
         with mpmath.workdps(_MPMATH_DIGITS):
             u = mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c) / mpmath.mpf(n))
-            # F as usually written, without its constant
+            # this is F as usually written, without its constant
             expected = float(-u * mpmath.sin(mpmath.sqrt(abs(u))) - mpmath.mpf(d))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
@@ -98,8 +98,8 @@ def test_schwefel_formula_agrees_with_the_function_of_a_scaled_x(c):
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-# Each entry holds a formula's number, its function as usually written, and an estimate of its lowest root as a function
-# of a low level ``d``, from the function's slope or curvature at 0.
+# Each entry holds a formula's number, its function as usually written, and an estimate of the formula's lowest root as
+# a function of a low level ``d``, from the slope or curvature at 0 of the function as usually written.
 _FUNCTIONS_WITH_MINIMUM_AT_0 = [
     pytest.param((2, 15, 1), _mpmath_ackley_function, lambda d: d / 4, id="ackley"),
     pytest.param((2, 15, 3), _mpmath_griewank_function, lambda d: mpmath.sqrt(2 * d), id="griewank"),
@@ -109,10 +109,11 @@ _FUNCTIONS_WITH_MINIMUM_AT_0 = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function, root_estimate", _FUNCTIONS_WITH_MINIMUM_AT_0)
+@pytest.mark.parametrize("formula_number, mpmath_function, estimate_root", _FUNCTIONS_WITH_MINIMUM_AT_0)
 @pytest.mark.parametrize("d", [2.0**-40, 2.0**-20, 2.0**-10])
-def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mpmath_function, root_estimate, d):
-    """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive as far above it.
+def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mpmath_function, estimate_root, d):
+    """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive at the same distance
+    above it.
 
     As usually written, the functions of Ackley, Griewank and Rastrigin subtract values far larger than such a level, so
     in float64 their sign would be rounding noise there.
@@ -120,7 +121,7 @@ def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mp
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((d, 64.0))
     with mpmath.workdps(_MPMATH_DIGITS):
-        root = float(mpmath.findroot(lambda x: mpmath_function(x) - d, root_estimate(mpmath.mpf(d))))
+        root = float(mpmath.findroot(lambda x: mpmath_function(x) - d, estimate_root(mpmath.mpf(d))))
 
     # --- act / assert -----------------
     assert candidate.xc_fun(root * (1.0 - 1e-14), 0.0) < 0.0
@@ -143,12 +144,10 @@ def test_forrester_formula_changes_sign_2_floats_from_its_triple_root(c):
 #  Number of roots
 # ==================================================================================================
 def test_schwefel_formula_has_2n_minus_1_roots_at_a_level_below_every_crest():
-    """At ``c = 0`` and a level below every crest, the Schwefel formula changes sign ``2*n - 1`` times.
-
-    The test covers the candidates with ``n`` up to 64, which keeps it fast.
-    """
+    """At ``c = 0`` and a level below every crest, the Schwefel formula changes sign ``2*n - 1`` times."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 15, 2))
+    # only n up to 64, which keeps the test fast, and only levels below the first crest
     candidates = [
         candidate
         for candidate in formula.build_all_candidates()
@@ -179,17 +178,14 @@ _ROOT_COUNTS = [
 
 @pytest.mark.parametrize("formula_number, i_recipe, n_roots", _ROOT_COUNTS)
 def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_number, i_recipe, n_roots):
-    """At ``c = 0``, every test problem of the recipe changes sign `n_roots` times at x-values 1/400 apart.
-
-    Beyond ``x = 8``, the trends of Ackley's and Rastrigin's functions lie far above these recipes' levels, so the test
-    stops there.
-    """
+    """At ``c = 0``, every test problem of the recipe changes sign `n_roots` times at x-values 1/400 apart."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     valid_param_tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.is_param_tuple_valid(*t)]
 
     # --- act / assert -----------------
     for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):
+        # beyond x = 8, the trends of Ackley's and Rastrigin's functions lie far above these recipes' levels
         x_end = min(candidate.b, 8.0)
         n_steps = math.ceil(400 * (x_end - candidate.a))
         # the x-values lie halfway between the multiples of the step, so that none is a root at a round x-value

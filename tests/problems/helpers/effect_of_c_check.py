@@ -34,8 +34,8 @@ The check runs in these steps:
 - it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`.
 
 The check repeats this procedure with the step sizes of its differences multiplied by each pair of scales in
-`_STEP_SCALE_PAIRS`, 1 for the step in x and 1 for the step in c, and accepts the way at the first pair at which these
-steps accept it.
+`_STEP_SCALE_PAIRS`: the first scale for the step in x, the second for the step in c. It accepts the way at the first
+pair with which the procedure accepts it.
 
 A function with a structure finer than the largest step sizes, such as a ripple or a tooth, gives differences that the
 way's form cannot fit at those step sizes, but can at smaller ones.
