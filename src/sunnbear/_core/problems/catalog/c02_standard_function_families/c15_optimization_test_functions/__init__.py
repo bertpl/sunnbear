@@ -1,0 +1,50 @@
+"""This category holds well-known functions for testing minimizers, in 1 dimension.
+
+The optimization test functions are used to test methods that search for a function's minimum, not for its roots.
+Each formula subtracts a level ``d`` from such a function, so that it has roots.
+
+Most of the functions are a smooth trend with waves on top. They differ in the trend and the waves:
+
+- `AckleyFunction` has regular waves on a trend with a sharp cusp, which flattens out far from the cusp;
+- `SchwefelFunction` has waves that get higher and wider with the distance from 0;
+- `GriewankFunction` has regular waves on a parabola so wide that a level can have many roots;
+- `GramacyLeeFunction` has ripples that get lower with x, on a quartic with a steep rise;
+- `RastriginFunction` has regular, high waves on a parabola so steep that a level has only a few roots;
+- `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise.
+
+**The interval.** The functions of Ackley, Griewank and Rastrigin are even, and Schwefel's function is odd. The
+intervals of these 4 formulas start at 0, because the x-values left of 0 would add nothing new.
+
+**How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
+docstring.
+
+**Precision at a low level.** As usually written, the functions of Ackley, Griewank and Rastrigin subtract values of
+about the same size next to their minimum at 0. At a low level, f could then be exactly 0 at several x-values around its
+root.
+
+The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
+next to the minimum.
+"""
+
+from sunnbear._core.problems.core import FormulaCategory
+
+from . import (
+    f01_ackley_function,
+    f02_schwefel_function,
+    f03_griewank_function,
+    f04_gramacy_lee_function,
+    f05_rastrigin_function,
+    f06_forrester_function,
+)
+
+
+class OptimizationTestFunctions(FormulaCategory):
+    """`OptimizationTestFunctions` is the category of well-known functions for testing minimizers."""
+
+    number = (2, 15)
+    name = "Optimization test functions"
+    description = (
+        "Well-known functions for testing minimizers, in 1 dimension: those of Ackley, Schwefel, Griewank, Gramacy and "
+        "Lee, Rastrigin, and Forrester. Here, a level is subtracted from each function so that it has roots. Most of "
+        "them are a smooth trend with waves on top, so that 1 level can have many roots."
+    )

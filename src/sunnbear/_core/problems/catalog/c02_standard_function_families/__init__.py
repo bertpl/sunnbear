@@ -5,6 +5,7 @@ The families come in this order:
 - the elementary functions;
 - the special functions and the probability distributions;
 - the functions of machine learning and engineering;
+- the functions for testing minimizers;
 - the pathological functions.
 """
 
@@ -21,6 +22,7 @@ from . import (
     c09_continuous_cumulative_distributions,
     c11_activation_functions,
     c12_steps_and_waves,
+    c15_optimization_test_functions,
     c16_pathological_classical_functions,
 )
 

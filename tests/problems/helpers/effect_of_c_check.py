@@ -33,13 +33,20 @@ The check runs in these steps:
   do, so each residual must count relative to the difference at its x-value;
 - it accepts the way when every residual, relative to its difference in c, stays within `_RESIDUAL_RTOL`.
 
-The check repeats this procedure with the step sizes of its differences multiplied by each scale of `_STEP_SCALES`,
-from the largest down, and accepts the way at the first scale at which these steps accept it.
+The check repeats this procedure with the step sizes of its differences multiplied by each pair of scales in
+`_STEP_SCALE_PAIRS`: the first scale for the step in x, the second for the step in c. It accepts the way at the first
+pair with which the procedure accepts it.
 
 A function with a structure finer than the largest step sizes, such as a ripple or a tooth, gives differences that the
 way's form cannot fit at those step sizes, but can at smaller ones.
 
-Where too few x-values give a difference well above float64 rounding error at every scale, as for a flat function or
+A function with a great many waves on its interval needs a small step in x beside a large step in c:
+
+- the step in x must be small compared with a wave;
+- the step in c must be larger, because a step in c as small as the one in x would move the waves so little that the
+  resulting difference would be lost in rounding.
+
+Where too few x-values give a difference well above float64 rounding error at every pair, as for a flat function or
 one whose values are very large, the check cannot decide and returns None.
 """
 
@@ -67,8 +74,9 @@ _MIN_SIGNIFICANT_ULPS = 1e4
 _RESIDUAL_RTOL = 1e-4
 # _MIN_X_VALUES is the smallest number of x-values with significant differences that the check needs to decide.
 _MIN_X_VALUES = 4
-# _STEP_SCALES multiply _X_STEP_FRACTION and _C_STEP, 1 scale per pass of the check, from the largest down.
-_STEP_SCALES = (1.0, 1e-2, 1e-4)
+# Each entry of _STEP_SCALE_PAIRS holds the factors of _X_STEP_FRACTION and of _C_STEP for 1 pass of the check. The
+# module docstring explains why a pair's 2 factors can differ.
+_STEP_SCALE_PAIRS = ((1.0, 1.0), (1e-2, 1e-2), (1e-4, 1e-4), (1e-3, 1.0))
 
 
 def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC) -> bool | None:
@@ -77,18 +85,18 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
     The check judges the way of `effect_of_c`, and ignores the amount of a shift that a `ShiftsXOrY` declares.
 
     Returns:
-        True if, at any scale of `_STEP_SCALES`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
+        True if, at any pair in `_STEP_SCALE_PAIRS`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
 
-        - False if at least 1 scale decides;
-        - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every scale.
+        - False if at least 1 pair decides;
+        - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every pair.
 
     Raises:
         ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
             a `ShiftsSinePhase` or an `OtherEffectOfC`.
     """
     is_decided = False
-    for step_scale in _STEP_SCALES:
-        result = _follows_effect_of_c_at_step_scale(candidate, effect_of_c, step_scale)
+    for x_step_scale, c_step_scale in _STEP_SCALE_PAIRS:
+        result = _follows_effect_of_c_at_step_scales(candidate, effect_of_c, x_step_scale, c_step_scale)
         if result is True:
             return True
         elif result is False:
@@ -99,10 +107,11 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
         return None
 
 
-def _follows_effect_of_c_at_step_scale(
-    candidate: CandidateTestProblem, effect_of_c: EffectOfC, step_scale: float
+def _follows_effect_of_c_at_step_scales(
+    candidate: CandidateTestProblem, effect_of_c: EffectOfC, x_step_scale: float, c_step_scale: float
 ) -> bool | None:
-    """Return the check's verdict with its steps in x and c multiplied by `step_scale`, or None if it cannot decide."""
+    """Return the check's verdict with its steps scaled by `x_step_scale` and `c_step_scale`, or None if it cannot
+    decide."""
     # --- differences at each x-value ------------
     # `ShiftsOrStretchesX` has no derivative in c at c = 0, so it takes 1 difference per side of c = 0
     if isinstance(effect_of_c, ShiftsOrStretchesX):
@@ -110,8 +119,8 @@ def _follows_effect_of_c_at_step_scale(
     else:
         sides = (0,)
     a, b = candidate.a, candidate.b
-    h_x = step_scale * _X_STEP_FRACTION * (b - a)
-    h_c = step_scale * _C_STEP
+    h_x = x_step_scale * _X_STEP_FRACTION * (b - a)
+    h_c = c_step_scale * _C_STEP
     rows = []
     for fraction in _X_FRACTIONS:
         x = a + fraction * (b - a)
