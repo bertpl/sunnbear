@@ -69,9 +69,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 #
 #   Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out the
 #   2nd root. Before the origin, nearly every tuple is valid; past it, the interval holds the 2nd root more often.
-# - A density with half-line support (2.8.2) has 2 subsets, which share no tuple: the lower bound on the support's end,
-#   d1 = 1, and inside it, d1 < 1. Each keeps only its valid tuples: those with a level p(r) of at least 2^-1000 and an
-#   interval that leaves out the 2nd root; with the bound on the end, only those whose density also has no pole there.
+# - A density with half-line support (2.8.2) has 2 subsets, which share no tuple. With ``d1`` the distance from the root
+#   to the lower bound, as a multiple of the root's distance to the support's end, 1 subset has the lower bound on the
+#   support's end, at ``d1 = 1``, and the other has it inside the support, at ``d1 < 1``. Each keeps only its valid
+#   tuples: those with a level p(r) of at least 2^-1000 and an interval that leaves out the 2nd root; with the bound on
+#   the end, only those whose density also has no pole there.
 # - A density with bounded support (2.8.3) and 2 support ends has subsets with the lower bound on the support's lower
 #   end, d1 = 1, and inside it, d1 < 1; the beta density adds 3 named cases and the Irwin-Hall density 1 with the root
 #   on an integer, where its polynomial pieces meet. A periodic formula has 2 subsets, with the interval before and past
@@ -79,15 +81,16 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - A CDF with whole-line support (2.9.1) has 4 subsets, near-linear, body, tail and step, with the root left of the
 #   origin, and a skewed one has 4 more with the root right of it. The subsets share no tuple, because the ranges of
 #   ``r`` or of the distances of any 2 differ. Each keeps only its valid tuples, with a density of at least 2^-1000 at
-#   the root; for the generalized normal and skew normal CDFs the left tail recipe, and for the EMG CDF the right tail
-#   recipe, keeps only part of its tuples.
+#   the root; for the generalized normal and skew normal CDFs the left tail recipe, and for the exponentially modified
+#   Gaussian CDF the right tail recipe, keeps only part of its tuples.
 # - A CDF with half-line support (2.9.2) has 4 subsets: body, lower tail, upper tail and step, in that order. They share
 #   no tuple. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step
 #   recipes keep only part of their tuples.
-# - A CDF with bounded support (2.9.3) and 2 support ends has 3 subsets, body, tail and step, and a formula on the
-#   circle 4, near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the shape
-#   parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the root
-#   and an interval inside the support, and for the Irwin-Hall CDF with the root in the lower half.
+# - A CDF with bounded support (2.9.3) and 2 support ends has 3 subsets: body, tail and step. A formula on the circle
+#   has 4 subsets: near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the
+#   shape parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the
+#   root and an interval inside the support. For the Irwin-Hall CDF, the root must also lie in the lower half of the
+#   support.
 # - An activation function (2.11) has 3 subsets, which share no tuple. Unless the formula sets its own counts, they
 #   hold:
 #   - 250 tuples with the root right of the activation's origin;
