@@ -34,8 +34,9 @@ The formula of the Bessel function of the 2nd kind scales x too, by ``exp(-c/n)`
 interval, so that its pole at 0 never moves into the interval. It subtracts no level, so that its roots at ``c = 0`` are
 the zeros of ``Y_nu``, and its interval can hold many of them.
 
-The formula of the Jacobi theta function shifts x. Like the formula of the Bessel function of the 2nd kind, it subtracts
-no level, so that its roots at ``c = 0`` are the zeros of the function, and its interval can hold many of them.
+The formulas of the Jacobi theta function and of the Clausen function shift x. Like the formula of the Bessel function
+of the 2nd kind, they subtract no level, so that their roots at ``c = 0`` are the zeros of the function, and their
+intervals can hold many of them.
 
 The formula of Stirling's approximation shifts x, or stretches it about the end of the domain at 0, so that this end
 never moves into the interval.
@@ -56,6 +57,7 @@ from . import (
     c07_elliptic_integrals,
     c08_theta_functions,
     c09_zeta_functions,
+    c10_polylogarithm_and_related_functions,
 )
 
 

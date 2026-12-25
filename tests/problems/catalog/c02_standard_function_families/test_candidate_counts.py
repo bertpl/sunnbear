@@ -195,6 +195,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
     pytest.param((2, 7, 9, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 10, 1), 170 + 170, id="clausen_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
     pytest.param((2, 8, 1, 2), 200 + 90, id="student_s_t_density"),
     pytest.param((2, 8, 1, 3), 200 + 90, id="cauchy_density"),
