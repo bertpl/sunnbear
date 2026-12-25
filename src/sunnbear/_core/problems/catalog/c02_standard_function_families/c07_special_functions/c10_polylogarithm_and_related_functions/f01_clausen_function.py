@@ -22,7 +22,7 @@ class ClausenFunction(Formula):
 
     The Clausen function is a wave with the period ``2*pi``, whose zeros are the multiples of ``pi``.
 
-    - ``s`` is the order, above 1 and at most 4. As it nears 1, the wave becomes a sawtooth that jumps at every even
+    - ``s`` is the order, above 1 and at most 4. As ``s`` nears 1, the wave becomes a sawtooth that jumps at every even
       multiple of ``pi``; a higher order makes it a sine. Up to an order of 2, the slope at every even multiple of
       ``pi`` is infinite.
     - ``n`` is the number of periods between the first and the last root, an integer from 0 to 2^36, so the interval
@@ -55,7 +55,7 @@ class ClausenFunction(Formula):
         """Return 2 recipes: 1 root, and many roots, both for the orders from 1.1 to 3.
 
         - 1 root: ``n = 0``, with ``d1`` and ``d2`` from 1/4 to 3.
-        - Many roots: ``n`` from 1 to 2^20. More roots than that hardly make the test problems harder.
+        - Many roots: ``n`` from 1 to 2^20. More roots than that add little to the difficulty of the test problems.
         """
         return (
             ParamSubsetGrid(
@@ -67,8 +67,8 @@ class ClausenFunction(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The interval holds 1 root, from nearly a jump to a gentle crossing. The steeper the root, the "
-                    "harder the test problems."
+                    "The interval holds 1 root, which ranges from nearly a jump to a gentle crossing, depending on the "
+                    "order. The steeper the root, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -81,7 +81,7 @@ class ClausenFunction(Formula):
                 n_tuples=170,
                 summary=(
                     "The interval holds from a few to an extremely large number of roots, alternately steep and "
-                    "gentle. The steeper the steep ones, the harder the test problems."
+                    "gentle. The steeper the steep roots are, the harder the test problems."
                 ),
             ),
         )
@@ -110,7 +110,7 @@ class ClausenFunction(Formula):
             expected=math.pi**3 / 32.0,
             rtol=1e-13,
         ),
-        FormulaTestCase.invalid(params={"s": 1.0, "n": 0.0, "d1": 1.0, "d2": 1.0}),  # a sawtooth, with a jump at 0
+        FormulaTestCase.invalid(params={"s": 1.0, "n": 0.0, "d1": 1.0, "d2": 1.0}),  # the function jumps at 0
         FormulaTestCase.invalid(params={"s": 4.5, "n": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"s": 1.5, "n": -1.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"s": 1.5, "n": 0.5, "d1": 1.0, "d2": 1.0}),
@@ -151,8 +151,8 @@ class ClausenFunctionPresentation(FormulaPresentation, formula=ClausenFunction):
     expression = r"\fn{Cl}(\x - \c)"
     interval = r"[-\param{d1}, 2 \pi \param{n} + \param{d2}]"
     summary = (
-        "The Clausen function, a wave between a sawtooth and a sine. Its roots are alternately steep and gentle, and "
-        "the steep ones come close to a jump for an order close to 1."
+        "The Clausen function of a real order, a wave between a sawtooth and a sine. Its roots are alternately steep "
+        "and gentle, and the steep ones come close to a jump for an order close to 1."
     )
     notes = (
         r"The zeros of $\fn{Cl}$ are the multiples of $\pi$. At the multiples of $2 \pi$, its slope is infinite for "

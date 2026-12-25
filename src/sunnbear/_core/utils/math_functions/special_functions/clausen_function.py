@@ -22,21 +22,23 @@ import numba
 from .gamma import gamma_function
 from .nearest_multiple_of_pi import nearest_multiple_of_pi_index_and_offset
 
-# The function's accuracy is verified for these orders, and up to `_HIGHEST_ABS_X`.
+# The function's accuracy is verified for orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`, and for ``|x|`` up to
+# `_HIGHEST_ABS_X`.
 _LOWEST_ORDER = 1.0
 _HIGHEST_ORDER = 4.0
 _HIGHEST_ABS_X = 1e12
 # The integrand is analytic for ``|Im(y)| < pi/2``, so the error of the trapezoidal rule falls as ``exp(-pi^2/step)``.
-# This step leaves a relative error of about 1e-14 for the orders up to 4.
-_STEP = 0.2
-# The rule starts where the integrand has fallen by about ``exp(-_N_E_FOLDS)``, and stops at ``t = _HIGHEST_T``, beyond
-# which the integrand is below ``1e-20`` of its largest value.
+# This step keeps the relative error of the rule below 1e-16 for the orders from 1 to 4; the rounding errors of the loop
+# add up to about 1e-14.
+_STEP_OF_Y = 0.2
+# The rule starts where ``t^s`` is ``exp(-_N_E_FOLDS)`` times its value at ``t = 2*|sin(x/2)|``, and stops at
+# ``t = _HIGHEST_T``, beyond which the integrand is below ``1e-19`` of its largest value.
 _N_E_FOLDS = 40.0
 _HIGHEST_T = 60.0
-# The rule also starts where ``t^s`` is at least `_LOWEST_T_TO_THE_S`, so that it does not underflow.
+# The rule never starts where ``t^s`` is below `_LOWEST_T_TO_THE_S`, so that ``t^s`` does not underflow.
 _LOWEST_T_TO_THE_S = 1e-300
-# Below this value of ``sin(x/2)``, its square would underflow.
-_LOWEST_SINE_OF_HALF_X = 1e-150
+# Below this value of ``|sin(x/2)|``, its square would underflow.
+_LOWEST_ABS_SINE_OF_HALF_X = 1e-150
 
 
 @numba.njit
@@ -44,7 +46,7 @@ def clausen_function(x: float, s: float) -> float:
     """Return ``Cl_s(x)`` for a real order ``s`` from 1 to 4, to a relative accuracy of 1e-13, also next to its zeros.
 
     At ``s = 1``, the function is the sawtooth ``(pi - x)/2`` on ``(0, 2*pi)``. For an ``x`` within 1e-140 of an even
-    multiple of ``pi``, only its sign is right. It takes about 1 microsecond per value.
+    multiple of ``pi``, only the sign of the result is right. The function takes about 1 microsecond per value.
 
     The function returns NaN:
 
@@ -61,27 +63,25 @@ def clausen_function(x: float, s: float) -> float:
     else:
         sine_of_x = math.sin(offset)
         abs_sine_of_half_x = abs(math.sin(0.5 * offset))
-    return 0.25 * sine_of_x * _clausen_integral(s, abs_sine_of_half_x) / gamma_function(s)
+    return 0.25 * sine_of_x * _integral_factor_of_clausen_function(s, abs_sine_of_half_x) / gamma_function(s)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _clausen_integral(s: float, w: float) -> float:
-    """Return the integral over ``t > 0`` of ``t^(s - 1)/(sinh(t/2)^2 + w^2)``, for ``0 <= w <= 1``.
-
-    With ``t = exp(y)``, the integrand over ``y`` is ``t^s/(sinh(t/2)^2 + w^2)``. For ``t < 2*w`` it falls as ``t^s``
-    toward ``t = 0``, which sets the start of the trapezoidal rule.
-    """
-    w = max(w, _LOWEST_SINE_OF_HALF_X)
+def _integral_factor_of_clausen_function(s: float, w: float) -> float:
+    """Return the integral over ``t > 0`` of ``t^(s - 1)/(sinh(t/2)^2 + w^2)``, for ``0 <= w <= 1``."""
+    w = max(w, _LOWEST_ABS_SINE_OF_HALF_X)
+    # for ``t < 2*w``, the integrand over ``y = log(t)`` falls as ``t^s`` toward ``t = 0``, which sets the start
     t = max(2.0 * w * math.exp(-_N_E_FOLDS / s), math.pow(_LOWEST_T_TO_THE_S, 1.0 / s))
     t_to_the_s = math.pow(t, s)
-    t_factor = math.exp(_STEP)
-    t_to_the_s_factor = math.exp(s * _STEP)
+    t_factor = math.exp(_STEP_OF_Y)
+    t_to_the_s_factor = math.exp(s * _STEP_OF_Y)
     total = 0.0
+    # equal steps in ``y`` multiply ``t`` by a constant factor; the integrand over ``y`` is ``t^s/(sinh(t/2)^2 + w^2)``
     while t < _HIGHEST_T:
         total += t_to_the_s / (math.sinh(0.5 * t) ** 2 + w * w)
         t *= t_factor
         t_to_the_s *= t_to_the_s_factor
-    return _STEP * total
+    return _STEP_OF_Y * total
