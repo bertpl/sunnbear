@@ -11,6 +11,7 @@ class ThetaFunctions(FormulaCategory):
     number = (2, 7, 8)
     name = "Theta functions"
     description = (
-        r"The 1st Jacobi theta function, a periodic function whose nome from 0 to 1 sets its form: close to a sine for "
-        r"a small nome, and a row of narrow peaks, alternately up and down, for a nome close to 1."
+        r"The 1st Jacobi theta function, a periodic function with a parameter from 0 to 1, the nome, that sets its "
+        r"form: close to a sine for a small nome, and a row of narrow peaks, alternately up and down, for a nome close "
+        r"to 1."
     )
