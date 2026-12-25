@@ -22,6 +22,7 @@ from . import (
     c07_special_functions,
     c08_continuous_probability_densities,
     c09_continuous_cumulative_distributions,
+    c10_quantile_functions,
     c11_activation_functions,
     c12_steps_and_waves,
     c13_wavelets_windows_and_signals,
