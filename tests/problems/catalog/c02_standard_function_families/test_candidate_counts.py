@@ -102,6 +102,12 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``a`` underflows to 0.
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
+# - `AckleyFunction` (2.15.1) and `RastriginFunction` (2.15.5) keep only the tuples whose function lies above the level
+#   at the upper bound. `AckleyFunction` keeps 149 of the 150 tuples of its subset on the rising waves, and 241 of the
+#   524 on the flat end, where the function falls below the level at the bottom of every wave; `RastriginFunction`
+#   keeps 82 of the 110 between its high waves.
+# - `SchwefelFunction` (2.15.2) keeps the 207 of 360 tuples of its high levels that lie below the last crest.
+# - `GriewankFunction` (2.15.3) has 2 subsets that share 1 tuple, at ``d = 2``.
 # - `LogPeriodicOscillation` (2.16.8) and `PompeiuFunction` (2.16.9) each have 2 sweeps, which meet at 1 tuple that
 #   counts once. The recipes of the other pathological functions (2.16) without a subset grid do not meet.
 CANDIDATE_COUNTS = [
@@ -217,6 +223,12 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 7), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 8), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 12, 9), 83 + 165 + 800 - 2, id="smoothstep"),
+    pytest.param((2, 15, 1), 150 + 149 + 241, id="ackley_function"),
+    pytest.param((2, 15, 2), 200 + 207, id="schwefel_function"),
+    pytest.param((2, 15, 3), 120 + 140 + 135 - 1, id="griewank_function"),
+    pytest.param((2, 15, 4), 50 + 116 + 110, id="gramacy_lee_function"),
+    pytest.param((2, 15, 5), 150 + 82 + 150, id="rastrigin_function"),
+    pytest.param((2, 15, 6), 20 + 150 + 96, id="forrester_function"),
     pytest.param((2, 16, 1), 26 + 60 + 375 - 1 - (7 + 15 - 1), id="weierstrass_function"),
     pytest.param((2, 16, 2), 96 + 60, id="riemann_non_differentiable_function"),
     pytest.param((2, 16, 3), 34 + 19 + 875 - 1, id="takagi_landsberg_function"),
