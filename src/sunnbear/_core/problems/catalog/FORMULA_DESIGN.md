@@ -1,10 +1,10 @@
 # Formula design
 
-These rules cover the design of a formula and its recipes, in the standard function families (category 2) and the purpose-built functions (category 3). Category 1 reproduces published test problems as they are, so the rules don't apply to it.
+These guidelines cover the design of a formula and its recipes, in the standard function families (category 2) and the purpose-built functions (category 3). Category 1 reproduces published test problems as they are, so the guidelines don't apply to it.
 
 A recipe generates the parameter values of a formula, often as a sweep, which runs from a lower to an upper limit in steps. Each combination of values is a parameter tuple, and gives a test problem.
 
-Every new formula and recipe follows the rules, even where a similar recipe in the catalog has a sweep with a step or a limit that is not round.
+New formulas and recipes follow these guidelines, unless their docstring says why not. A recipe in the catalog whose sweep has a step or a limit that is not round is no example to follow.
 
 ## The form of a formula
 
