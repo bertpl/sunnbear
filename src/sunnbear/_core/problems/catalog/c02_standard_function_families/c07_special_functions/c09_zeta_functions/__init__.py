@@ -8,7 +8,7 @@ from . import f01_riemann_zeta_function
 class ZetaFunctions(FormulaCategory):
     """`ZetaFunctions` is the category of the zeta functions."""
 
-    number = (2, 7, 8)
+    number = (2, 7, 9)
     name = "Zeta functions"
     description = (
         r"The Riemann zeta function $\zeta$ on the real line, which falls from its pole at $\x = 1$ toward its limit 1 "

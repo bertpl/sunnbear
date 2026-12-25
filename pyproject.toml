@@ -220,10 +220,11 @@ invalid-method-override = "ignore"
 
 [tool.codespell]
 # "intoto": the in-toto attestation format (provenance.intoto.jsonl).
+# "nome" is the parameter q of the theta functions.
 # "ned" is the first name of Ned Ganchovski, whose code THIRD_PARTY_NOTICES.md covers.
 # "annote" is a field of CSL-JSON, the data model of the publications' items; it appears in the copy of the CSL-JSON
 # schema in tests/publications/csl_schema/.
-ignore-words-list = "annote,intoto,ned"
+ignore-words-list = "annote,intoto,ned,nome,nomes"
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers"
