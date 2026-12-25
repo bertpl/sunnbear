@@ -16,8 +16,10 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
-    position_in_two_ended_support_latex,
     power_limit_at_end,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
@@ -173,7 +175,7 @@ class BetaDensityPresentation(FormulaPresentation, formula=BetaDensity):
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{alpha} - 1} (1 - \x)^{\param{beta} - 1}"),
-        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
         (
             r"\tmp{D}",

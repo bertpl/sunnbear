@@ -11,6 +11,7 @@ from sunnbear._core.utils.math_functions import (
     HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
+    argument_minus_sine,
     bessel_i0_scaled,
     bessel_j0,
     bessel_j1,
@@ -307,6 +308,20 @@ def test_log1p_minus_argument_agrees_with_mpmath(x):
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=1e-15, abs=0.0)
+
+
+@pytest.mark.parametrize("x", [-1.0, -0.3, -1e-9, 0.0, 1e-9, 0.3, math.nextafter(1.0, 0.0), 1.0, 4.0, -100.0])
+def test_argument_minus_sine_agrees_with_mpmath(x):
+    """`argument_minus_sine` is within 2e-15 of mpmath's value, relatively, on both sides of its switch at 1."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        expected = float(mpmath.mpf(x) - mpmath.sin(mpmath.mpf(x)))
+
+    # --- act --------------------------
+    value = argument_minus_sine(x)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=2e-15, abs=0.0)
 
 
 # _SCALED_BESSEL_I0_X_VALUES reach both Chebyshev series, on either side of 8, from 0 up to arguments at which I0 itself

@@ -178,6 +178,42 @@ def log1p_minus_argument(x: float) -> float:
         return math.log1p(x) - x
 
 
+# Below this |x|, `argument_minus_sine` sums the Taylor series of x - sin(x), whose terms up to the power
+# `_HIGHEST_POWER_OF_SINE_SERIES` give full precision there.
+_HIGHEST_ABS_X_OF_SINE_SERIES = 1.0
+_HIGHEST_POWER_OF_SINE_SERIES = 19
+
+
+@numba.njit
+def argument_minus_sine(x: float) -> float:
+    """Return ``x - sin(x)`` with full precision, also next to ``x = 0``, where the 2 terms would cancel.
+
+    Next to 0, ``x - sin(x)`` is the Taylor series ``x^3/3! - x^5/5! + ...``, evaluated by Horner's rule; elsewhere the
+    function subtracts the 2 terms, and this subtraction loses at most a few bits.
+    """
+    if abs(x) < _HIGHEST_ABS_X_OF_SINE_SERIES:
+        s = 1.0
+        for k in range(_HIGHEST_POWER_OF_SINE_SERIES, 3, -2):
+            s = 1.0 - x * x * s / (k * (k - 1))
+        return x * x * x * s / 6.0
+    else:
+        return x - math.sin(x)
+
+
+@numba.njit
+def log_position_ratio(y: float, u: float, r: float) -> float:
+    """Return ``log(y/r)`` for 2 positive positions ``y`` and ``r`` on an axis, with full precision next to ``y = r``.
+
+    `u` is ``y - r``, which the caller computes with full precision next to ``y = r``. Within ``|u| <= r/2`` the
+    function returns ``log1p(u/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and
+    ``log(y) - log(r)`` loses at most a few bits.
+    """
+    if abs(u) <= 0.5 * r:
+        return math.log1p(u / r)
+    else:
+        return math.log(y) - math.log(r)
+
+
 @numba.njit
 def abs_value_difference(y: float, dy: float) -> float:
     """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``."""

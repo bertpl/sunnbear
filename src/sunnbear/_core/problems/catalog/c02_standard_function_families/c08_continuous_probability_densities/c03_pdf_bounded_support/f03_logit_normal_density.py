@@ -16,7 +16,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
-    position_in_two_ended_support_latex,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
@@ -159,7 +161,7 @@ class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDen
             r"\fn{p}(\x)",
             r"\frac{1}{\x (1 - \x)} e^{-(\ln(\x / (1 - \x)) - \param{mu})^2 / (2 \param{sigma}^2)}",
         ),
-        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
         (r"\tmp{v_1}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
         (r"\tmp{v_2}", r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)"),

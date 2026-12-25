@@ -30,6 +30,9 @@ The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, 
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
 function keeps its signs at both bounds. 1 of its recipes subtracts no level, so that the root is the zero of ``Ei``.
 
+The formula of Stirling's approximation shifts x, or stretches it about the end of the domain at 0, so that this end
+never moves into the interval.
+
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.
 """

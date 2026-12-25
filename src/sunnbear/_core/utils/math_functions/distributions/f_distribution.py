@@ -19,10 +19,10 @@ import math
 
 import numba
 
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
 from sunnbear._core.utils.math_functions.special_functions import regularized_incomplete_beta
 
 from .cdf_difference import SupportType, make_cdf_difference
-from .helpers import log_position_ratio
 
 
 @numba.njit

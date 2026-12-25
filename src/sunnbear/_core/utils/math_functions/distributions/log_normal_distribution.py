@@ -13,7 +13,8 @@ import math
 
 import numba
 
-from .helpers import log_position_ratio
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
+
 from .normal_distribution import normal_cdf, normal_cdf_complement, normal_cdf_difference
 
 _LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)

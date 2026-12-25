@@ -14,7 +14,7 @@ import sys
 
 import numba
 
-from .helpers import log_position_ratio
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
 
 # Where ``k*log(y)`` exceeds this value, ``y^k`` overflows.
 _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)

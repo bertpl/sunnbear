@@ -12,7 +12,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
-    position_in_two_ended_support_latex,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
@@ -158,7 +160,7 @@ class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
             r"\frac{1}{\mathrm{B}(\param{alpha}, \param{beta})} \int_0^{\x} t^{\param{alpha} - 1} "
             r"(1 - t)^{\param{beta} - 1} \, dt",
         ),
-        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"

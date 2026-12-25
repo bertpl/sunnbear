@@ -29,7 +29,7 @@ from enum import Enum
 import numba
 import numpy as np
 
-from .helpers import log_position_ratio
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
 
 _N_NODES = 16
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(_N_NODES)

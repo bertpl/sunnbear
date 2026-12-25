@@ -15,7 +15,8 @@ import math
 
 import numba
 
-from .helpers import log_position_ratio
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
+
 from .logistic_distribution import logistic, softplus, softplus_difference
 
 

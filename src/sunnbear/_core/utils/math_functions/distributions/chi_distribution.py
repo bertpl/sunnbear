@@ -13,13 +13,13 @@ import math
 
 import numba
 
+from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
 from sunnbear._core.utils.math_functions.special_functions import (
     regularized_incomplete_gamma,
     regularized_incomplete_gamma_complement,
 )
 
 from .cdf_difference import SupportType, make_cdf_difference
-from .helpers import log_position_ratio
 
 _LOG_2 = math.log(2.0)
 

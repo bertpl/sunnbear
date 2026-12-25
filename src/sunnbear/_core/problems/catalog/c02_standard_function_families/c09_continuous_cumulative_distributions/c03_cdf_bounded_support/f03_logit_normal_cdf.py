@@ -13,7 +13,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
-    position_in_two_ended_support_latex,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
@@ -148,7 +150,7 @@ class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
             r"\fn{F}(\x)",
             r"\normalcdf{\frac{\ln(\x / (1 - \x)) - \param{mu}}{\param{sigma}}}",
         ),
-        (r"\tmp{y}", position_in_two_ended_support_latex("1")),
+        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"

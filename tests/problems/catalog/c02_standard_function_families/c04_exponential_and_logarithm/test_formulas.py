@@ -1,12 +1,14 @@
-"""`Exponential`, `LambertWEquation` and `GompertzFunction` keep full precision next to their roots, and `Logarithm`
-maps its bounds to -1 and 1 for every ``d``.
+"""`Exponential`, `LambertWEquation`, `GompertzFunction` and `BinaryEntropyFunction` keep full precision next to their
+roots, and `Logarithm` maps its bounds to -1 and 1 for every ``d``.
 """
 
 import math
 
+import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 
 @pytest.mark.parametrize(
@@ -69,3 +71,33 @@ def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
+
+
+@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
+def test_binary_entropy_function_agrees_with_mpmath(c):
+    """Away from its root, `BinaryEntropyFunction` agrees with mpmath to a relative error of 1e-12; at a distance of
+    ``10^-9`` from the root, the relative error is at most 1e-9.
+
+    At that distance, the difference of 2 float64 values of the entropy would be mostly rounding error for a root next
+    to the maximum.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 4, 5))
+
+    def exact_value(x, d):
+        """Return ``H(y) - H(r)`` in mpmath."""
+        with mpmath.workdps(60):
+            r = mpmath.mpf(0.5 - d)
+            y = mpmath_shifted_or_stretched_position(x, c, 0.5 - d, 1.0)
+            entropy_at_y, entropy_at_r = (-p * mpmath.log(p) - (1 - p) * mpmath.log(1 - p) for p in (y, r))
+            return float(entropy_at_y - entropy_at_r)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        d, _ = candidate.id.param_values
+        root = 0.5 - d + c
+        for x in (0.301, 0.5 * (candidate.a + root), 0.5):
+            if abs(x - root) > 1e-3:
+                assert candidate.xc_fun(x, c) == pytest.approx(exact_value(x, d), rel=1e-12), (candidate.id, x)
+        for x in (root - 1e-9, root + 1e-9):
+            assert candidate.xc_fun(x, c) == pytest.approx(exact_value(x, d), rel=1e-9), (candidate.id, x)
