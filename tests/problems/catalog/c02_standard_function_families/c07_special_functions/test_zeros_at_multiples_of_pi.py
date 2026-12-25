@@ -1,4 +1,4 @@
-"""The formula of the Jacobi theta function changes its sign at each of its roots, and nowhere else."""
+"""The formulas whose zeros are the multiples of pi change their sign at their first 2, middle and last roots."""
 
 import math
 
@@ -6,14 +6,19 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-_FORMULA_NUMBER = (2, 7, 8, 1)
 
-
+@pytest.mark.parametrize(
+    "formula_number",
+    [
+        pytest.param((2, 7, 8, 1), id="jacobi_theta_function"),
+        pytest.param((2, 7, 10, 1), id="clausen_function"),
+    ],
+)
 @pytest.mark.parametrize("c", [0.0, 0.1])
-def test_formula_changes_sign_at_each_multiple_of_pi(c):
+def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, c):
     """Every candidate changes its sign at its first 2 roots, its middle root and its last root."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():

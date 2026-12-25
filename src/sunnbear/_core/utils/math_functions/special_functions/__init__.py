@@ -6,6 +6,7 @@
 - `bessel_real_order`: the Bessel functions of the 1st and 2nd kind of real order; for the 1st kind, also its value at
   ``r + u`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also its
   zeros;
+- `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
 - `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
@@ -38,6 +39,7 @@ from .airy_functions import (
 )
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum, bessel_yv, bessel_yv_zero
+from .clausen_function import clausen_function
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
 from .elliptic_integrals import (
@@ -77,6 +79,7 @@ __all__ = [
     "bessel_y1",
     "bessel_yv",
     "bessel_yv_zero",
+    "clausen_function",
     "daubechies_d4_scaling_function",
     "daubechies_d4_wavelet",
     "dawson_function",

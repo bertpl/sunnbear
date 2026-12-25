@@ -17,7 +17,7 @@ from sunnbear._core.utils.math_functions import jacobi_theta_1
 # would be about 10^214 times smaller, and solvers that square a function value, or divide one function value by
 # another, would fail in float64.
 _HIGHEST_Q = 0.99
-# `_HIGHEST_N_PERIODS` keeps x within the range in which `jacobi_theta_1` is verified.
+# `_HIGHEST_N_PERIODS` keeps x within the verified range of `jacobi_theta_1`.
 _HIGHEST_N_PERIODS = 2.0**36
 
 
