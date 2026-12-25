@@ -42,7 +42,8 @@ SOFTWARE.
   - `special_functions/incomplete_gamma.py`, with the table of `special_functions/incomplete_gamma_asymptotic_coefficients.py`: `regularized_incomplete_gamma` and `regularized_incomplete_gamma_complement`;
   - `special_functions/incomplete_beta.py`: `regularized_incomplete_beta`, `regularized_incomplete_beta_complement` and `log_beta`;
   - `special_functions/zeta.py`: in `riemann_zeta`, its function `_zeta_minus_one_by_cephes_approximation_and_sums` and its Euler-Maclaurin sum `_zeta_minus_one_by_euler_maclaurin`;
-  - `special_functions/fresnel_integrals.py`: the rational approximations of `fresnel_integral_c` and `fresnel_integral_s`.
+  - `special_functions/fresnel_integrals.py`: the rational approximations of `fresnel_integral_c` and `fresnel_integral_s`;
+  - `distributions/normal_distribution.py`: `normal_quantile`.
 - **Source:** https://github.com/scipy/xsf, its folder `include/xsf/cephes/`:
   - at commit `473a8f81df855a1426d5148448babcbcb7696403`: the functions `j0`, `y0`, `j1` and `y1` of `j0.h` and `j1.h`, with `polevl` and `p1evl` of `polevl.h`;
   - at commit `022708892681a253b8d80c5f6eb457425a7eee0e`:
@@ -51,7 +52,8 @@ SOFTWARE.
     - the function `incbet` of `incbet.h`, with `beta` and `lbeta` of `beta.h`;
     - the function `i0e` of `i0.h`, with `chbevl` of `chbevl.h`;
     - the function `zetac_positive` of `zetac.h`, its branches above 10, and the function `zeta` of `zeta.h`, the Hurwitz zeta function, at its argument `q = 2`;
-    - the function `fresnl` of `fresnl.h`.
+    - the function `fresnl` of `fresnl.h`;
+    - the function `ndtri` of `ndtri.h`.
 
   SciPy's developers translated these files into C++ from the Cephes Math Library, apart from SciPy's own additions:
   - the asymptotic series of `igam.h` with its table, and its series of `igamc` for small arguments;
