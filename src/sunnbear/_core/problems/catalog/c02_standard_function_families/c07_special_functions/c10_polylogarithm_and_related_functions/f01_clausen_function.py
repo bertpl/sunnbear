@@ -147,18 +147,18 @@ class ClausenFunctionPresentation(FormulaPresentation, formula=ClausenFunction):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the first root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the last root to the upper bound."),
     )
-    definitions = ((r"\fn{Cl}(\x)", r"\sum_{k=1}^{\infty} \frac{\sin(k \x)}{k^{\param{s}}}"),)
-    expression = r"\fn{Cl}(\x - \c)"
+    definitions = ((r"\fn{\mathrm{Cl}}(\x)", r"\sum_{k=1}^{\infty} \frac{\sin(k \x)}{k^{\param{s}}}"),)
+    expression = r"\fn{\mathrm{Cl}}(\x - \c)"
     interval = r"[-\param{d1}, 2 \pi \param{n} + \param{d2}]"
     summary = (
         "The Clausen function of a real order, a wave whose shape lies between a sawtooth and a sine. Its roots are "
         "alternately steep and gentle, and the steep ones come close to a jump for an order close to 1."
     )
     notes = (
-        r"The zeros of $\fn{Cl}$ are the multiples of $\pi$. At the multiples of $2 \pi$, its slope is infinite for "
-        r"$\param{s} \le 2$.",
+        r"The zeros of $\fn{\mathrm{Cl}}$ are the multiples of $\pi$. At the multiples of $2 \pi$, its slope is "
+        r"infinite for $\param{s} \le 2$.",
         r"The sum converges slowly, so the function is computed from an integral whose integrand is positive: "
-        r"$$\fn{Cl}(\x) = \frac{\sin(\x)}{4 \Gamma(\param{s})} \int_0^{\infty} \frac{t^{\param{s} - 1}}"
+        r"$$\fn{\mathrm{Cl}}(\x) = \frac{\sin(\x)}{4 \Gamma(\param{s})} \int_0^{\infty} \frac{t^{\param{s} - 1}}"
         r"{\sinh\left(\frac{t}{2}\right)^2 + \sin\left(\frac{\x}{2}\right)^2} \, dt.$$",
     )
     param_conditions = (
