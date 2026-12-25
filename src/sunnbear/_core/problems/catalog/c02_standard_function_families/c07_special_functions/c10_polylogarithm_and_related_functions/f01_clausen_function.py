@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import clausen_function
 
-# `_HIGHEST_N_PERIODS` keeps x within the range in which `clausen_function` is verified.
+# `_HIGHEST_N_PERIODS` keeps x within the verified range of `clausen_function`.
 _HIGHEST_N_PERIODS = 2.0**36
 
 
@@ -22,9 +22,9 @@ class ClausenFunction(Formula):
 
     The Clausen function is a wave with the period ``2*pi``, whose zeros are the multiples of ``pi``.
 
-    - ``s`` is the order, above 1 and at most 4. As ``s`` nears 1, the wave becomes a sawtooth that jumps at every even
-      multiple of ``pi``; a higher order makes it a sine. Up to an order of 2, the slope at every even multiple of
-      ``pi`` is infinite.
+    - ``s`` is the order, above 1 and at most 4, the highest order for which `clausen_function` is verified. As ``s``
+      nears 1, the wave becomes a sawtooth that jumps at every even multiple of ``pi``; a higher order makes it a sine.
+      Up to an order of 2, the slope at every even multiple of ``pi`` is infinite.
     - ``n`` is the number of periods between the first and the last root, an integer from 0 to 2^36, so the interval
       holds ``2*n + 1`` roots.
     - ``d1`` is the distance from the first root, at 0, to the lower bound, and ``d2`` is the distance from the last
@@ -151,8 +151,8 @@ class ClausenFunctionPresentation(FormulaPresentation, formula=ClausenFunction):
     expression = r"\fn{Cl}(\x - \c)"
     interval = r"[-\param{d1}, 2 \pi \param{n} + \param{d2}]"
     summary = (
-        "The Clausen function of a real order, a wave between a sawtooth and a sine. Its roots are alternately steep "
-        "and gentle, and the steep ones come close to a jump for an order close to 1."
+        "The Clausen function of a real order, a wave whose shape lies between a sawtooth and a sine. Its roots are "
+        "alternately steep and gentle, and the steep ones come close to a jump for an order close to 1."
     )
     notes = (
         r"The zeros of $\fn{Cl}$ are the multiples of $\pi$. At the multiples of $2 \pi$, its slope is infinite for "

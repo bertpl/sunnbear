@@ -34,7 +34,7 @@ def test_clausen_function_of_order_1_is_a_sawtooth(x):
 
 @pytest.mark.parametrize("s", [1.0, 1.1, 2.0, 4.0])
 def test_clausen_function_has_the_right_sign_extremely_close_to_0(s):
-    """The function is exactly 0 at 0, and has the sign of x down to where the square of ``sin(x/2)`` underflows."""
+    """The function is exactly 0 at 0, and has the sign of x even where the square of ``sin(x/2)`` underflows."""
     # --- act / assert -----------------
     assert clausen_function(0.0, s) == 0.0
     for x in (1e-20, 1e-160, 1e-200):

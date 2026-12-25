@@ -11,6 +11,6 @@ class PolylogarithmAndRelatedFunctions(FormulaCategory):
     number = (2, 7, 10)
     name = "Polylogarithm and related functions"
     description = (
-        r"The Clausen function, the imaginary part of the polylogarithm on the unit circle: a wave between a sawtooth "
-        r"and a sine, whose roots are alternately steep and gentle."
+        r"The Clausen function, the imaginary part of the polylogarithm on the unit circle: a wave whose shape lies "
+        r"between a sawtooth and a sine, with roots that are alternately steep and gentle."
     )

@@ -28,16 +28,18 @@ _LOWEST_ORDER = 1.0
 _HIGHEST_ORDER = 4.0
 _HIGHEST_ABS_X = 1e12
 # The integrand is analytic for ``|Im(y)| < pi/2``, so the error of the trapezoidal rule falls as ``exp(-pi^2/step)``.
-# This step keeps the relative error of the rule below 1e-16 for the orders from 1 to 4; the rounding errors of the loop
-# add up to about 1e-14.
+# This step keeps the relative error of the rule below 1e-16 for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`;
+# the rounding errors of the loop add up to about 1e-14.
 _STEP_OF_Y = 0.2
-# The rule starts where ``t^s`` is ``exp(-_N_E_FOLDS)`` times its value at ``t = 2*|sin(x/2)|``, and stops at
-# ``t = _HIGHEST_T``, beyond which the integrand is below ``1e-19`` of its largest value.
+# Below ``t = 2*|sin(x/2)|``, the integrand over ``y`` falls as ``t^s``. The rule starts where ``t^s`` is
+# ``exp(-_N_E_FOLDS)`` times its value at that ``t``, and stops at ``t = _HIGHEST_T``, beyond which the integrand is
+# below ``1e-19`` of its largest value.
 _N_E_FOLDS = 40.0
 _HIGHEST_T = 60.0
 # The rule never starts where ``t^s`` is below `_LOWEST_T_TO_THE_S`, so that ``t^s`` does not underflow.
 _LOWEST_T_TO_THE_S = 1e-300
-# Below this value of ``|sin(x/2)|``, its square would underflow.
+# The integral is computed with ``|sin(x/2)|`` raised to at least this value, because the square of a much smaller value
+# would underflow. Only the sign of the function is right there.
 _LOWEST_ABS_SINE_OF_HALF_X = 1e-150
 
 
@@ -56,6 +58,8 @@ def clausen_function(x: float, s: float) -> float:
     if not (_LOWEST_ORDER <= s <= _HIGHEST_ORDER and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
     n_half_periods, offset = nearest_multiple_of_pi_index_and_offset(x)
+    # x is n_half_periods*pi + offset, so for an odd n_half_periods, sin(x) is -sin(offset) and |sin(x/2)| is
+    # cos(offset/2); both are computed from the offset, because x itself is rounded too coarsely next to a zero
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0
     if is_n_half_periods_odd:
         sine_of_x = -math.sin(offset)
@@ -63,25 +67,26 @@ def clausen_function(x: float, s: float) -> float:
     else:
         sine_of_x = math.sin(offset)
         abs_sine_of_half_x = abs(math.sin(0.5 * offset))
-    return 0.25 * sine_of_x * _integral_factor_of_clausen_function(s, abs_sine_of_half_x) / gamma_function(s)
+    return 0.25 * sine_of_x * _integral_in_clausen_function(s, abs_sine_of_half_x) / gamma_function(s)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _integral_factor_of_clausen_function(s: float, w: float) -> float:
-    """Return the integral over ``t > 0`` of ``t^(s - 1)/(sinh(t/2)^2 + w^2)``, for ``0 <= w <= 1``."""
+def _integral_in_clausen_function(s: float, w: float) -> float:
+    """Return the integral over ``t > 0`` of ``t^(s - 1)/(sinh(t/2)^2 + w^2)``, where ``w`` is ``|sin(x/2)|``."""
     w = max(w, _LOWEST_ABS_SINE_OF_HALF_X)
-    # for ``t < 2*w``, the integrand over ``y = log(t)`` falls as ``t^s`` toward ``t = 0``, which sets the start
+    # for ``t < 2*w``, the integrand over ``y = log(t)`` falls as ``t^s`` toward ``t = 0``, so the sum starts where
+    # ``t^s`` is negligible
     t = max(2.0 * w * math.exp(-_N_E_FOLDS / s), math.pow(_LOWEST_T_TO_THE_S, 1.0 / s))
     t_to_the_s = math.pow(t, s)
-    t_factor = math.exp(_STEP_OF_Y)
-    t_to_the_s_factor = math.exp(s * _STEP_OF_Y)
+    ratio_of_successive_t = math.exp(_STEP_OF_Y)
+    ratio_of_successive_t_to_the_s = math.exp(s * _STEP_OF_Y)
     total = 0.0
     # equal steps in ``y`` multiply ``t`` by a constant factor; the integrand over ``y`` is ``t^s/(sinh(t/2)^2 + w^2)``
     while t < _HIGHEST_T:
         total += t_to_the_s / (math.sinh(0.5 * t) ** 2 + w * w)
-        t *= t_factor
-        t_to_the_s *= t_to_the_s_factor
+        t *= ratio_of_successive_t
+        t_to_the_s *= ratio_of_successive_t_to_the_s
     return _STEP_OF_Y * total

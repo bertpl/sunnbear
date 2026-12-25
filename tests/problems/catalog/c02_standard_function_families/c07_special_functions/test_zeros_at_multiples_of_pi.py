@@ -1,4 +1,4 @@
-"""The formulas whose zeros are the multiples of pi change their sign at their roots, from the first to the last."""
+"""The formulas whose zeros are the multiples of pi change their sign at their first 2, middle and last roots."""
 
 import math
 
@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import FormulaRegistry
     ],
 )
 @pytest.mark.parametrize("c", [0.0, 0.1])
-def test_formula_changes_sign_at_each_multiple_of_pi(formula_number, c):
+def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, c):
     """Every candidate changes its sign at its first 2 roots, its middle root and its last root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
