@@ -43,7 +43,7 @@ def test_secular_equation_is_finite_at_the_integers_and_changes_sign_right_after
     candidates = [candidate for candidate in formula.build_all_candidates() if candidate.b > 1.0]
 
     # --- act / assert -----------------
-    assert len(candidates) == 189  # the recipe across poles
+    assert len(candidates) == 208  # the recipe across poles
     for candidate in candidates:
         for i in range(1, math.ceil(candidate.b)):
             value_at_integer = candidate.xc_fun(float(i), 0.0)

@@ -75,8 +75,9 @@ class SecularEquation(Formula):
         - Between 2 poles: ``n = 4``, with ``w`` from 2^-4 to 2^4. As ``w`` grows, the root nears a fixed x between the
           poles at 0 and 1, because the terms of the poles then outweigh the constant 1. Tuples with ``a`` right of the
           root are invalid here too.
-        - Across poles: ``n = 64``, with ``b`` from 1.5 to 61.5. Every 2nd value of ``b`` is an integer, which the
-          parameter conditions exclude; every other value lies halfway between 2 integers.
+        - Across poles: ``n = 64``, with ``a`` from 2^-44 to 2^-2. The test problems get harder as ``a`` nears the pole
+          at 0. ``b`` runs from 1.5 to 61.5 in steps of 2.4, so it is never an integer. In the invalid tuples, ``a``
+          lies right of the first root, or ``w`` is at least 1/4 and the function is still negative at ``b``.
         """
         return (
             ParamSubsetGrid(
@@ -105,10 +106,10 @@ class SecularEquation(Formula):
                 axes=(
                     ParamAxis("n", 64.0, 64.0, 1.0),
                     ParamAxis("w", -20.0, 2.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("a", -24.0, -2.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("b", 1.5, 61.5, 2.5),
+                    ParamAxis("a", -44.0, -2.0, 2.0, ParamNotation.POW2),
+                    ParamAxis("b", 1.5, 61.5, 2.4),
                 ),
-                n_tuples=640,
+                n_tuples=300,
                 summary=(
                     "The interval holds from 1 to many poles, which alternate with roots. The function also changes "
                     "sign at every pole, and a solver can end there."
