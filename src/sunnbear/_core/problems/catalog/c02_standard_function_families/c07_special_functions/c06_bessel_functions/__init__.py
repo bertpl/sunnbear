@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_bessel_function_of_the_1st_kind
+from . import f01_bessel_function_of_the_1st_kind, f02_bessel_function_of_the_2nd_kind
 
 
 class BesselFunctions(FormulaCategory):
@@ -13,5 +13,6 @@ class BesselFunctions(FormulaCategory):
     description = (
         r"The Bessel function of the 1st kind $J_\nu$ of a real order $\nu$, which starts as $\x^\nu$ at $\x = 0$, "
         r"stays close to 0 over a wide range for a large order, and oscillates with zeros about $\pi$ apart and an "
-        r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$."
+        r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$; and the Bessel function of the 2nd kind "
+        r"$Y_\nu$, which oscillates in the same way, but has a pole at $\x = 0$."
     )

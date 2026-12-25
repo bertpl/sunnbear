@@ -5,9 +5,9 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
-from sunnbear._core.utils.math_functions.special_functions.bessel_real_order import (
-    _hankel_min_x,
-    _miller_backward_recurrence,
+from sunnbear._core.utils.math_functions.special_functions.bessel_real_order.hankel_expansion import hankel_min_x
+from sunnbear._core.utils.math_functions.special_functions.bessel_real_order.miller_recurrence import (
+    miller_backward_recurrence,
 )
 
 _MPMATH_DIGITS = 60
@@ -21,12 +21,12 @@ _BESSEL_JV_ULPS = 8.0
 _LARGEST_ORDER = 20.0
 
 
-# Each entry draws random pairs of an order and an argument from 1 regime of `bessel_jv`; the module docstring of
-# `bessel_real_order` describes the regimes.
+# Each entry draws random pairs of an order and an argument from 1 regime of `bessel_jv`; the docstring of the
+# module `first_kind` describes the regimes.
 _REGIME_DRAWS = {
     "the power series": lambda rng, nu: rng.uniform(1e-6, 1.0) * math.sqrt(nu + 1.0),
-    "Miller's recurrence": lambda rng, nu: rng.uniform(math.sqrt(nu + 1.0), _hankel_min_x(nu)),
-    "Hankel's expansion": lambda rng, nu: _hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 32.0),
+    "Miller's recurrence": lambda rng, nu: rng.uniform(math.sqrt(nu + 1.0), hankel_min_x(nu)),
+    "Hankel's expansion": lambda rng, nu: hankel_min_x(nu) * 2.0 ** rng.uniform(0.0, 32.0),
 }
 
 
@@ -240,7 +240,7 @@ def test_miller_backward_recurrence_scales_its_values_before_they_overflow():
     start_order = 300
 
     # --- act --------------------------
-    f_hi, f_lo = _miller_backward_recurrence(v, x, start_order)
+    f_hi, f_lo = miller_backward_recurrence(v, x, start_order)
 
     # --- assert -----------------------
     assert all(math.isfinite(value) for value in f_hi)
