@@ -9,6 +9,7 @@ import pytest
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     shifted_or_stretched_position_and_offsets,
 )
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 
 @pytest.mark.parametrize("upper_end", [math.inf, 1.0])
@@ -56,14 +57,11 @@ def test_shifted_or_stretched_position_and_offsets_keeps_full_precision_next_to_
     # --- arrange ----------------------
     r = 0.3
     with mpmath.workdps(60):
-        mp_x, mp_c, mp_r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
-        if c > 0.0:
-            exact_y = mp_x * mp_r / (mp_r + mp_c)
-        elif upper_end < math.inf:
-            exact_y = 1 - (1 - mp_x) * (1 - mp_r) / (1 - mp_r - mp_c)
+        exact_y = mpmath_shifted_or_stretched_position(x, c, r, upper_end)
+        if end == "lower":
+            expected = float(exact_y)
         else:
-            exact_y = mp_x - mp_c
-        expected = float(exact_y) if end == "lower" else float(upper_end - exact_y)
+            expected = float(upper_end - exact_y)
 
     # --- act --------------------------
     y, distance_to_upper_end, _ = shifted_or_stretched_position_and_offsets(x, c, r, upper_end)

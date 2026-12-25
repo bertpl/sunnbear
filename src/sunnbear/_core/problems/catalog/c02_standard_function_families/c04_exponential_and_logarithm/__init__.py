@@ -19,7 +19,7 @@ The formulas differ in how ``c`` enters:
 - **In most formulas, ``c`` shifts ``x``.** The function keeps its form, and ``c`` moves the root along the curve.
 - **`Logarithm` adds ``c`` to the function value instead.** A shift of ``x`` would move the singularity into the
   interval.
-- **`BinaryEntropyFunction` shifts x, or stretches it about an end of the domain.** A shift alone could move that end
+- **`BinaryEntropyFunction` stretches ``x`` about an end of the domain instead.** A shift of ``x`` could move that end
   into the interval.
 """
 

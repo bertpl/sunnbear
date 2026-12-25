@@ -28,7 +28,7 @@ _HIGHEST_N_DECADES_OF_S = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 class StirlingsApproximation(Formula):
     """`StirlingsApproximation` is ``S(y) - S(r)`` on ``[0, b]``, with ``S(y) = sqrt(2*pi*y)*(y/e)^y``.
 
-    ``S`` approximates the factorial ``y!`` for a large ``y``. It always increases: it starts at 0 with a vertical
+    ``S`` approximates the factorial ``y!`` for a large ``y``. ``S`` always increases: it starts at 0 with a vertical
     tangent, bends into a gentle rise, and then grows faster than any exponential.
 
     - ``r`` is the root at ``c = 0``.
@@ -36,7 +36,10 @@ class StirlingsApproximation(Formula):
 
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the end of the domain at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes
-    it. A shift takes ``y`` up to at most ``b + r``, which the parameter conditions take into account.
+    ``y``.
+
+    The root stays inside the interval, so ``c`` is at least ``-r``, and a shift takes ``y`` up to at most ``b + r``.
+    The parameter conditions therefore limit ``S(b + r)``.
 
     With ``u = y - r``, the formula computes the difference as ``S(r)*expm1(log(S(y)/S(r)))``, with
     ``log(S(y)/S(r)) = (y + 1/2)*log(y/r) + u*(log(r) - 1)``, which keeps full precision next to the root.
@@ -67,10 +70,11 @@ class StirlingsApproximation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: roots next to the vertical tangent at 0, and roots further right on wide intervals.
 
-        - Next to the vertical tangent: ``r`` from 2^-20 to 2^-4, and ``b`` from 1 to 64. Closer to 0, the root leaves
-          less room for ``c`` than validation asks for, and the test problems don't get harder.
-        - Far up the growth: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60. The highest ``b`` is the last multiple of
-          5 at which the parameter conditions hold for every ``r``.
+        - Next to the vertical tangent: ``r`` from 2^-20 to 2^-4, and ``b`` from 1 to 64. ``r`` goes no
+          lower, because a root closer to 0 allows a narrower range of ``c`` than a valid test problem needs, and the
+          test problems don't get harder.
+        - Further right, on wide intervals: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60. The
+          highest ``b`` is the last multiple of 5 at which the parameter conditions hold for every ``r``.
         """
         return (
             ParamSubsetGrid(
@@ -80,8 +84,8 @@ class StirlingsApproximation(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies next to the vertical tangent at 0. The further the interval reaches into the "
-                    "growth, the harder the test problems."
+                    "The root lies next to the vertical tangent at 0. The further the interval extends into the range "
+                    "of steep growth, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
@@ -90,8 +94,8 @@ class StirlingsApproximation(Formula):
                     ParamAxis("b", 35.0, 60.0, 5.0),
                 ),
                 summary=(
-                    "The root lies between the gentle rise and the steep growth, and the interval reaches extremely "
-                    "far up the growth."
+                    "The root lies between the gentle rise and the steep growth, and the interval extends extremely "
+                    "far into the range of steep growth."
                 ),
             ),
         )
@@ -101,6 +105,7 @@ class StirlingsApproximation(Formula):
         if not 0.0 < r < b:
             return False
         else:
+            # at the upper bound, a shift takes y up to b + r, because c stays above -r
             y = b + r
             log10_of_s = 0.5 * math.log10(2.0 * math.pi * y) + y * math.log10(y / math.e)
             return log10_of_s <= _HIGHEST_N_DECADES_OF_S

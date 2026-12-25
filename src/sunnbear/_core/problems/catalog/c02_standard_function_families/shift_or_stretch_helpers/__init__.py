@@ -5,7 +5,7 @@ infinite, and ``c`` moves the root without moving an end of that domain toward t
 
 The package holds:
 
-- the map of ``x`` onto the function's own axis;
+- the map of ``x`` onto the function's own axis, that is, onto the argument ``y`` at which the function is evaluated;
 - the LaTeX of that map;
 - the presentation notes on how ``c`` moves the function, and on how the map is computed.
 """

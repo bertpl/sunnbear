@@ -58,8 +58,8 @@ def _lennard_jones_root(p, d, *_):
 
 
 def _kepler_value_and_level(x, q, r, *_):
-    """Return the mean anomaly at the eccentric anomalies ``x`` and ``r``."""
-    return tuple(anomaly - (1 - q) * mpmath.sin(anomaly) for anomaly in (x, r))
+    """Return ``F(x)`` and ``F(r)`` of Kepler's equation, with ``F(x) = x - (1 - q)*sin(x)``."""
+    return tuple(angle - (1 - q) * mpmath.sin(angle) for angle in (x, r))
 
 
 # Each entry holds a formula's number and 2 functions. The 1st returns the value of the formula's function and the level

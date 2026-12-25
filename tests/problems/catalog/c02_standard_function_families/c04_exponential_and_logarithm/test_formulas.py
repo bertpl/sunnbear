@@ -8,6 +8,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 
 @pytest.mark.parametrize(
@@ -74,20 +75,20 @@ def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 def test_binary_entropy_function_agrees_with_mpmath(c):
-    """`BinaryEntropyFunction` is within 1e-12 of mpmath's value, relatively, away from its root, and within 1e-9 at
-    ``10^-9`` on each side of it, where the difference of 2 float64 values of the entropy would be mostly rounding error
-    for a root next to the maximum."""
+    """`BinaryEntropyFunction` agrees with mpmath to a relative error of 1e-12 away from its root, and of 1e-9 at a
+    distance of ``10^-9`` from the root.
+
+    At that distance, the difference of 2 float64 values of the entropy would be mostly rounding error for a root next
+    to the maximum.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 4, 5))
 
     def exact_value(x, d):
-        """Return ``H(y) - H(r)`` in mpmath, with ``y`` as x stretched about the end 0 or the end 1 of the domain."""
+        """Return ``H(y) - H(r)`` in mpmath."""
         with mpmath.workdps(60):
-            x, c_, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(0.5 - d)
-            if c > 0.0:
-                y = x * r / (r + c_)
-            else:
-                y = 1 - (1 - x) * (1 - r) / (1 - r - c_)
+            r = mpmath.mpf(0.5 - d)
+            y = mpmath_shifted_or_stretched_position(x, c, 0.5 - d, 1.0)
             entropy_at_y, entropy_at_r = (-p * mpmath.log(p) - (1 - p) * mpmath.log(1 - p) for p in (y, r))
             return float(entropy_at_y - entropy_at_r)
 

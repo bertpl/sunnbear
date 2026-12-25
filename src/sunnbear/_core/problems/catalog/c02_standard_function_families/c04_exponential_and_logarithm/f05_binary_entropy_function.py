@@ -23,16 +23,20 @@ from sunnbear._core.utils.math_functions import log_position_ratio
 class BinaryEntropyFunction(Formula):
     """`BinaryEntropyFunction` is ``H(y) - H(r)`` on ``[a, 1/2]``, with ``r = 1/2 - d``.
 
-    ``H(y) = -y*log(y) - (1 - y)*log(1 - y)`` is the uncertainty of a coin flip with the probability ``y``, in units of
-    ``1/log(2)`` bits. It rises from 0 at ``y = 0``, where its slope is infinite, to its maximum ``log(2)`` at
-    ``y = 1/2``, and falls back to 0 at ``y = 1`` as a mirror image. So the interval ends at the maximum.
+    ``H(y) = -y*log(y) - (1 - y)*log(1 - y)`` is the uncertainty, in nats, of a coin flip that gives heads with the
+    probability ``y``.
+
+    ``H`` rises from 0 at ``y = 0``, where its slope is infinite, to its maximum ``log(2)`` at ``y = 1/2``, and falls
+    back to 0 at ``y = 1``. The interval ends at the maximum, because the right half is the mirror image of the left
+    half.
 
     - ``d`` is the distance from the root to the maximum, at ``c = 0``. The smaller it is, the flatter the function at
       the root.
     - ``a`` is the lower bound of the interval, from 0 up to the root.
 
     ``c`` moves the root to ``x = r + c``. ``y`` is x, stretched about 0 for ``c > 0`` and about 1 for ``c < 0``, so
-    that neither end of the domain moves into the interval; `shifted_or_stretched_position_and_offsets` computes it.
+    that neither end of the domain ``[0, 1]`` of ``H`` moves into the interval;
+    `shifted_or_stretched_position_and_offsets` computes ``y``.
 
     With ``u = y - r``, the formula computes the difference as::
 
@@ -69,11 +73,11 @@ class BinaryEntropyFunction(Formula):
         return (a, 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: roots next to the maximum, and roots on the rise.
+        """Return 2 recipes: roots next to the maximum, and roots further left, where ``H`` rises steeply.
 
         - Next to the maximum: ``d`` from 2^-19 to 2^-3, with the lower bound at 0 and at 0.3. The lower bound hardly
           changes the difficulty, so 2 values cover it.
-        - On the rise: ``d`` from 0.2 to 0.49, with the lower bound at 0.
+        - Further left: ``d`` from 0.2 to 0.49, with the lower bound at 0.
         """
         return (
             ParamProductGrid(
@@ -82,15 +86,15 @@ class BinaryEntropyFunction(Formula):
                     ParamAxis("a", 0.0, 0.3, 0.3),
                 ),
                 summary=(
-                    "The root lies left of the maximum, up to extremely close to it. The closer to the maximum, the "
-                    "harder the test problems."
+                    "The root lies left of the maximum, at a moderate to an extremely small distance. The closer the "
+                    "root is to the maximum, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", 0.2, 0.49, 0.01), ParamAxis("a", 0.0, 0.0, 1.0)),
                 summary=(
-                    "The root lies on the rise, away from the maximum, and the interval starts at 0, where the slope "
-                    "is infinite."
+                    "The root lies where the function rises steeply, away from the maximum, and the interval starts at "
+                    "0, where the slope is infinite."
                 ),
             ),
         )
@@ -152,8 +156,8 @@ class BinaryEntropyFunctionPresentation(FormulaPresentation, formula=BinaryEntro
         "function starts with an infinite slope at 0 and flattens toward the maximum."
     )
     notes = (
-        r"$\fn{H}(\x)$ is the uncertainty of a coin flip with the probability $\x$, from information theory. With the "
-        r"logarithm to base 2, it would be in bits.",
+        r"$\fn{H}(\x)$ is the uncertainty of a coin flip that gives heads with the probability $\x$, from information "
+        r"theory. With the logarithm to base 2, $\fn{H}(\x)$ would be in bits.",
         r"The interval ends at the maximum, because the right half of $\fn{H}$ is the mirror image of the left half.",
         shifts_or_stretches_x_note(root_latex=r"\tmp{r}"),
         r"The difference is computed as $$\tmp{u} \ln\left(\frac{1 - \tmp{r}}"

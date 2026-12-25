@@ -82,10 +82,10 @@ SUPPORT_END_PARAM_CONDITIONS = (
     r"no bound lies on an end of the support where $\fn{p}$ has a pole",
 )
 
-# This is the note of every formula that declares `ShiftsOrStretchesX`, on how c moves the density.
+# This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how c moves the function.
 SHIFTS_OR_STRETCHES_X_NOTE = shifts_or_stretches_x_note(domain_name="support")
 
-# This is the note of every formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
+# This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
 SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = shifts_or_stretches_x_offset_note(domain_name="support")
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.

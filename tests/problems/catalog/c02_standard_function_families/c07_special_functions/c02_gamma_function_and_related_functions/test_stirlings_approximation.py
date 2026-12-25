@@ -1,4 +1,5 @@
-"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay moderate."""
+"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay
+small enough to be squared."""
 
 import math
 
@@ -7,6 +8,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 _FORMULA_NUMBER = (2, 7, 2, 2)
 
@@ -19,7 +21,7 @@ def _mpmath_stirling(y: mpmath.mpf) -> mpmath.mpf:
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
 def test_formula_agrees_with_mpmath(c):
     """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to ``10^-9`` of the root's own size from the root."""
+    from the bounds to a relative distance of ``10^-9`` from the root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
@@ -29,10 +31,7 @@ def test_formula_agrees_with_mpmath(c):
         root = r + c
         for x in (0.0, 0.5 * root, root * (1.0 - 1e-9), root * (1.0 + 1e-9), 0.5 * (root + b), b):
             with mpmath.workdps(60):
-                if c > 0.0:
-                    y = mpmath.mpf(x) * r / (mpmath.mpf(r) + c)
-                else:
-                    y = mpmath.mpf(x) - c
+                y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
                 expected = float(_mpmath_stirling(y) - _mpmath_stirling(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12), (candidate.id, x)
 

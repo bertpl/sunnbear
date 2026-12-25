@@ -19,11 +19,14 @@ from sunnbear._core.utils.math_functions import argument_minus_sine, offset_from
 class KeplersEquation(Formula):
     """`KeplersEquation` is ``F(x - c) - F(r)`` on ``[r - d1, r + d2]``, with ``F(x) = x - (1 - q)*sin(x)``.
 
-    The equation is ``x - e*sin(x) = M``. ``x``, the eccentric anomaly, is an angle that gives the planet's position,
-    ``M``, the mean anomaly, grows evenly with time, and ``e = 1 - q`` is the orbit's eccentricity.
+    The equation is ``x - e*sin(x) = M``, in which:
 
-    ``F`` never decreases, so f has exactly 1 root. At eccentricity 1, ``F`` is flat at every full turn; close to it,
-    nearly so.
+    - ``x``, the eccentric anomaly, is an angle that gives the planet's position;
+    - ``M``, the mean anomaly, grows evenly with time;
+    - ``e = 1 - q`` is the orbit's eccentricity.
+
+    ``F`` never decreases, so f has exactly 1 root. At eccentricity 1, ``F`` is flat at every full turn; at an
+    eccentricity close to 1, ``F`` is nearly flat there.
 
     - ``q`` is the distance of the eccentricity from 1, from 0 to 1. The formula takes the distance, not the
       eccentricity, because an eccentricity within about 10^-16 of 1 rounds to 1. At ``q = 0``, ``F`` has a triple root
@@ -62,10 +65,10 @@ class KeplersEquation(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: the triple root, eccentricities close to 1, ordinary orbits, and roots next to the triple.
+        """Return 4 recipes: the triple root, eccentricities close to 1, ordinary orbits, and roots near the flat point.
 
         - The triple root: ``q = 0`` and ``r = 0``, with ``d1`` up to 4 and ``d2`` from 1/2 to 128.
-        - Close to the triple root: ``r = 0``, with ``q`` from 10^-20 to 10^-1. The difficulty falls evenly over that
+        - Eccentricities close to 1: ``r = 0``, with ``q`` from 10^-20 to 10^-1. The difficulty falls evenly over that
           range.
         - Ordinary orbits: ``q`` from 0.1 to 0.9, with ``r`` on the first half turn. Wider intervals don't make these
           test problems harder.
@@ -91,8 +94,8 @@ class KeplersEquation(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The root is a simple one, but the closer the eccentricity to 1, the more it looks like a triple "
-                    "root to a solver, and the harder the test problems."
+                    "The root is a simple one, but the closer the eccentricity is to 1, the more the root looks like "
+                    "a triple root to a solver, and the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -104,8 +107,8 @@ class KeplersEquation(Formula):
                 ),
                 n_tuples=80,
                 summary=(
-                    "Ordinary elliptic orbits, with the root on the first half turn. The interval holds from part of a "
-                    "turn to many turns."
+                    "Ordinary elliptic orbits, with the root on the first half turn. The interval's width ranges from "
+                    "part of a turn to many turns."
                 ),
             ),
             ParamSubsetGrid(
