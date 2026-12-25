@@ -1,5 +1,9 @@
 """This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    shifts_or_stretches_x_note,
+    shifts_or_stretches_x_offset_note,
+)
 from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.presentation import ParamPresentation
 
@@ -79,19 +83,10 @@ SUPPORT_END_PARAM_CONDITIONS = (
 )
 
 # This is the note of every formula that declares `ShiftsOrStretchesX`, on how c moves the density.
-SHIFTS_OR_STRETCHES_X_NOTE = (
-    r"Where a shift by $\c$ would move an end of the support toward the nearer bound of the interval, $\x$ is "
-    r"stretched about that end instead, so no end comes closer to its bound than at $\c = 0$; either way, the root "
-    r"lies at $\x = \param{r} + \c$."
-)
+SHIFTS_OR_STRETCHES_X_NOTE = shifts_or_stretches_x_note(domain_name="support")
 
 # This is the note of every formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
-SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = (
-    r"$\tmp{u}$ is $\x - \c - \param{r}$ times the factor by which $\tmp{y}$ stretches $\x$; that factor is 1 where "
-    r"$\c$ shifts $\x$. $\x - \c - \param{r}$ is computed from the exact sum of $\param{r}$ and $\c$, so that at "
-    r"most 1 float of $\x$ around the root gives $\tmp{u} = 0$. $\tmp{y}$ is computed from the distance of $\x$ to "
-    r"the support's end, so that it keeps full precision next to that end."
-)
+SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = shifts_or_stretches_x_offset_note(domain_name="support")
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.
 SUPPORT_END_NOTE = (

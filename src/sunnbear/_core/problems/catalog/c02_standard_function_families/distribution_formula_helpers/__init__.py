@@ -11,13 +11,12 @@ and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order
 The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
-- the map of ``x`` onto the density's axis that stretches ``x`` where a shift would move a support end toward the
-  nearer bound of the interval;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the checks of a parameter tuple;
 - the shared parameters and presentation texts.
 
-The mathematics of each distribution lives in `sunnbear._core.utils.math_functions.distributions`.
+For a support with an end, the package `shift_or_stretch_helpers` holds the map of ``x`` onto the distribution's own
+axis. The mathematics of each distribution lives in `sunnbear._core.utils.math_functions.distributions`.
 """
 
 from .density_difference import (
@@ -26,7 +25,6 @@ from .density_difference import (
     density_difference_off_support,
     power_limit_at_end,
 )
-from .half_line_support import HALF_LINE_POSITION_LATEX
 from .interval_around_root import interval_around_root
 from .param_tuple_validity import is_distribution_param_tuple_valid
 from .params_and_texts import (
@@ -47,12 +45,10 @@ from .params_and_texts import (
     SUPPORT_END_PARAM_CONDITIONS,
 )
 from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
-from .shifted_or_stretched_position_and_offsets import shifted_or_stretched_position_and_offsets
 from .two_ended_support import (
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    position_in_two_ended_support_latex,
 )
 
 __all__ = [
@@ -61,7 +57,6 @@ __all__ = [
     "CDF_SUPPORT_END_NOTE",
     "CDF_SUPPORT_END_PARAM_CONDITIONS",
     "DENSITY_PARAM_CONDITIONS",
-    "HALF_LINE_POSITION_LATEX",
     "HIGHEST_DENSITY_VALUE",
     "INTERVAL_AROUND_ROOT_LATEX",
     "LOG_DENSITY_RATIO_NOTE",
@@ -82,7 +77,5 @@ __all__ = [
     "interval_in_two_ended_support_latex",
     "is_distribution_param_tuple_valid",
     "is_periodic_root_and_interval_valid",
-    "position_in_two_ended_support_latex",
     "power_limit_at_end",
-    "shifted_or_stretched_position_and_offsets",
 ]

@@ -3,7 +3,7 @@
 import mpmath
 import pytest
 
-from sunnbear._core.utils.math_functions.distributions.helpers import log_position_ratio
+from sunnbear._core.utils.math_functions import log_position_ratio
 
 
 @pytest.mark.parametrize("u", [1e-12, -0.1, 0.4, 2.0, -0.9])

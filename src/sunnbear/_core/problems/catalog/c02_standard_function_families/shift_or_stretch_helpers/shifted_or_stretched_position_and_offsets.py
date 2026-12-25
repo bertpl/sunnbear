@@ -1,10 +1,10 @@
-"""This module holds the map of x onto a density's own axis for a formula that declares `ShiftsOrStretchesX`.
+"""This module holds the map of x onto a function's own axis for a formula that declares `ShiftsOrStretchesX`.
 
-The density's support runs from 0 to an upper end, ``math.inf`` on a half-line. ``c`` shifts the density, so the root
-lies at ``x = r + c``, unless the shift would move an end of the support toward the nearer bound of the interval:
+The function's domain runs from 0 to an upper end, ``math.inf`` on a half-line. ``c`` shifts the function, so the root
+lies at ``x = r + c``, unless the shift would move an end of the domain toward the nearer bound of the interval:
 
 - for ``c > 0``, the shift would move the lower end 0 toward the lower bound, so x is stretched about 0 instead;
-- for ``c < 0`` on a bounded support, the shift would move the upper end toward the upper bound, so x is stretched
+- for ``c < 0`` on a bounded domain, the shift would move the upper end toward the upper bound, so x is stretched
   about the upper end instead;
 - for ``c < 0`` on a half-line, and for ``c = 0``, x is shifted.
 
@@ -23,7 +23,7 @@ from sunnbear._core.utils.math_functions import offset_from_root
 def shifted_or_stretched_position_and_offsets(
     x: float, c: float, r: float, upper_end: float
 ) -> tuple[float, float, float]:
-    """Return the position ``y`` of ``x`` on the density's own axis, ``upper_end - y`` and ``u = y - r``.
+    """Return the position ``y`` of ``x`` on the function's own axis, ``upper_end - y`` and ``u = y - r``.
 
     The map is affine, ``y = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.
     Each of the 3 values is computed from a difference that is exact where the value is small:
@@ -35,8 +35,8 @@ def shifted_or_stretched_position_and_offsets(
     Args:
         x: The x-value.
         c: The value of ``c``.
-        r: The root's location on the density's axis at ``c = 0``, inside the support.
-        upper_end: The support's upper end, or ``math.inf`` for a half-line.
+        r: The root's location on the function's axis at ``c = 0``, inside the domain.
+        upper_end: The domain's upper end, or ``math.inf`` for a half-line.
     """
     u = offset_from_root(x, c, r)
     if c > 0.0:

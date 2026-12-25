@@ -4,7 +4,6 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
-    HALF_LINE_POSITION_LATEX,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -17,6 +16,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe

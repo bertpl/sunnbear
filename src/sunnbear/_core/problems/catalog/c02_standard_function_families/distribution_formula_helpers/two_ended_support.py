@@ -46,17 +46,3 @@ def interval_in_two_ended_support(r: float, d1: float, d2: float, upper_end: flo
 def interval_in_two_ended_support_latex(upper_end_latex: str) -> str:
     """Return the LaTeX of the interval of `interval_in_two_ended_support`, for the upper end in `upper_end_latex`."""
     return rf"[\param{{r}} - \param{{d1}} \param{{r}}, \param{{r}} + \param{{d2}} ({upper_end_latex} - \param{{r}})]"
-
-
-def position_in_two_ended_support_latex(upper_end_latex: str) -> str:
-    """Return the LaTeX of ``y``, the position of ``x`` on the density's own axis, for a support from 0 to an end.
-
-    `upper_end_latex` is the upper end's LaTeX. ``x`` is stretched about 0 for ``c > 0`` and about the upper end for
-    ``c <= 0``, as `shifted_or_stretched_position_and_offsets` computes it.
-    """
-    e = upper_end_latex
-    return (
-        r"\begin{cases} \frac{\param{r}}{\param{r} + \c} \x & \text{for}\: \c > 0 \\ "
-        rf"{e} - \frac{{{e} - \param{{r}}}}{{{e} - \param{{r}} - \c}} ({e} - \x) & \text{{for}}\: \c \le 0 "
-        r"\end{cases}"
-    )

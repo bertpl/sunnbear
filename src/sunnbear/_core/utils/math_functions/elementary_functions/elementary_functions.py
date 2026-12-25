@@ -179,6 +179,20 @@ def log1p_minus_argument(x: float) -> float:
 
 
 @numba.njit
+def log_position_ratio(y: float, u: float, r: float) -> float:
+    """Return ``log(y/r)`` for 2 positive positions ``y`` and ``r`` on an axis, with full precision next to ``y = r``.
+
+    `u` is ``y - r``, which the caller computes with full precision next to the root. Within ``|u| <= r/2`` the
+    function returns ``log1p(u/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and
+    ``log(y) - log(r)`` loses at most a few bits.
+    """
+    if abs(u) <= 0.5 * r:
+        return math.log1p(u / r)
+    else:
+        return math.log(y) - math.log(r)
+
+
+@numba.njit
 def abs_value_difference(y: float, dy: float) -> float:
     """Return ``|y + dy| - |y|`` with a single rounding, so with full precision next to ``dy = 0``."""
     y_plus_dy = y + dy

@@ -13,7 +13,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
-    position_in_two_ended_support_latex,
+)
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
@@ -133,7 +135,7 @@ class IrwinHallCDFPresentation(FormulaPresentation, formula=IrwinHallCDF):
             r"\frac{1}{\param{n}!} \sum_{k=0}^{\lfloor \x \rfloor} (-1)^k \binom{\param{n}}{k} "
             r"(\x - k)^{\param{n}}",
         ),
-        (r"\tmp{y}", position_in_two_ended_support_latex(r"\param{n}")),
+        (r"\tmp{y}", position_in_two_ended_domain_latex(r"\param{n}")),
         (r"\tmp{u}", r"\tmp{y} - \param{r}"),
     )
     expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
