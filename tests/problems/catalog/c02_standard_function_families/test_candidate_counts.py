@@ -106,6 +106,15 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``a`` underflows to 0.
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
+# - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
+#   every tuple, with these exceptions:
+#   - `DiodeInSeriesWithAResistor` (2.14.1): 173 of the 300 tuples of the forward direction, because the exponential of
+#     the others overflows;
+#   - `AnnuityValueAgainstTheInterestRate` (2.14.2): 398 of 400, those with the root inside the interval;
+#   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 383 of 400, those with the root inside the interval and an
+#     option price at the root that is not too low;
+#   - `LennardJonesAndMiePotentials` (2.14.5): 136 of 150 at the zero, 114 of 150 on the wall and 100 of 120 on the
+#     tail, those with the root inside the interval and a power that is not too high for the upper bound.
 # - `AckleyFunction` (2.15.1) keeps only the tuples whose function lies above the level at the upper bound: 149 of the
 #   150 tuples of its recipe "On the rising waves", and 241 of the 524 tuples of its recipe "On the flat end", where the
 #   function falls below the level at the bottom of every wave.
@@ -232,6 +241,11 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 7), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 8), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 12, 9), 83 + 165 + 800 - 2, id="smoothstep"),
+    pytest.param((2, 14, 1), 173 + 100, id="diode_in_series_with_a_resistor"),
+    pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
+    pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
+    pytest.param((2, 14, 4), 24 + 150 + 120 + 100, id="reduced_van_der_waals_isotherm"),
+    pytest.param((2, 14, 5), 136 + 114 + 100, id="lennard_jones_and_mie_potentials"),
     pytest.param((2, 15, 1), 150 + 149 + 241, id="ackley_function"),
     pytest.param((2, 15, 2), 200 + 207, id="schwefel_function"),
     pytest.param((2, 15, 3), 120 + 140 + 135 - 1, id="griewank_function"),

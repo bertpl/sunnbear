@@ -1,0 +1,211 @@
+"""This formula is the Lennard-Jones potential and its Mie variants minus a level, ``u^(-2*p) - u^(-p) - d``."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+# In the recipes, the values of ``p`` grow by a factor of 2^0.5 and are rounded to whole numbers, so that the power 6 of
+# the Lennard-Jones potential is one of them.
+_POWER_AXIS = ParamAxis("p", 1.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
+
+
+class LennardJonesAndMiePotentials(Formula):
+    """`LennardJonesAndMiePotentials` is ``u^(-2*p) - u^(-p) - d`` with ``u = x*exp(-c)``, on ``[a, b]``.
+
+    ``4*(u^(-2*p) - u^(-p))`` is the energy of 2 molecules at the distance ``u``. The potential has a minimum,
+    called its well. The energy is in units of the well's depth, and the distance is in units of the distance at which
+    the energy is 0.
+
+    ``p = 6`` gives the Lennard-Jones potential, and the other values of ``p`` give Mie potentials whose first power is
+    twice the second.
+
+    The potential falls extremely steeply from its pole at ``u = 0``, through its zero at ``u = 1``, to the bottom of
+    the well at ``u = 2^(1/p)``, where ``u^(-2*p) - u^(-p)`` is -1/4. This steep part is called the wall. The potential
+    then rises along a flat tail toward 0.
+
+    - ``p`` is the lower of the potential's 2 powers, a whole number of at least 1; the higher one is ``2*p``.
+    - ``d`` is the energy level, divided by 4 times the well's depth. For ``d >= 0``, the root lies on the wall, and for
+      ``-1/4 < d < 0``, there is 1 root on the wall and 1 on the tail.
+    - ``a`` and ``b`` are the bounds of the interval.
+
+    A tuple is valid only when the function has opposite signs at the 2 bounds, so that the interval holds 1 root.
+
+    ``c`` scales x by ``exp(c)``, which is a change of the molecules' size, so the pole stays at 0, outside the
+    interval. A shift would move the pole toward the interval.
+
+    With ``y = u^(-p)``, the formula computes ``y*(y - 1) - d``, with ``y - 1`` as ``expm1(log(y))``, which does not
+    cancel next to the zero of the potential at ``u = 1``.
+
+    ``log(u)`` is computed from the product ``x*exp(-c)``, because next to a root at a large x, ``log(x) - c`` would
+    round to the same value for several neighboring floats ``x``.
+
+    References:
+        - Mie, G. (1903). Zur kinetischen Theorie der einatomigen Körper. Annalen der Physik, 316(8), 657-697.
+          https://doi.org/10.1002/andp.19033160802
+        - Lennard-Jones, J. E. (1931). Cohesion. Proceedings of the Physical Society, 43(5), 461-482.
+          https://doi.org/10.1088/0959-5309/43/5/301
+    """
+
+    number = (2, 14, 5)
+    name = "Lennard-Jones and Mie potentials"
+    stable_id = "uxp2xl5f"
+    param_names = ("p", "d", "a", "b")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, p: float, d: float, a: float, b: float) -> float:
+        """Evaluate ``y*(y - 1) - d`` at ``y = u^(-p)`` and ``u = x*exp(-c)``."""
+        log_y = -p * math.log(x * math.exp(-c))
+        return math.exp(log_y) * math.expm1(log_y) - d
+
+    def interval_bounds(self, p: float, d: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: the potential's zero, a root on the wall, and a root on the tail.
+
+        - The zero: ``d = 0``, with the lower bound on the wall, from 0.1 to 0.9.
+        - On the wall: ``d`` from 1/16 to 2^20, with the lower bound from 0.1 to 0.5.
+        - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.2.
+
+        The upper bound lies up to 2^30. `is_param_tuple_valid` drops the tuples whose root lies outside the interval,
+        and those for which ``b^(-p)`` is so small that its square would underflow.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    _POWER_AXIS,
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("a", 0.1, 0.9, 0.1),
+                    ParamAxis("b", 0.5, 30.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=150,
+                summary=(
+                    "The root is the potential's zero, between an extremely steep part at short distances and a nearly "
+                    "flat part at large distances."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    _POWER_AXIS,
+                    ParamAxis("d", -4.0, 20.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("a", 0.1, 0.5, 0.1),
+                    ParamAxis("b", 0.5, 30.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=150,
+                summary=(
+                    "The energy level is positive, and the root lies at a short distance, where the potential is steep."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    _POWER_AXIS,
+                    ParamAxis("d", -30.0, -3.0, 1.0, ParamNotation.NEG_POW2),
+                    ParamAxis("a", 1.2, 1.2, 1.0),
+                    ParamAxis("b", 2.0, 20.0, 1.0, ParamNotation.POW2),
+                ),
+                n_tuples=120,
+                summary=(
+                    "The energy level is negative, and the root lies right of the potential's minimum, where the "
+                    "potential slowly rises toward 0. The closer the level to 0, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, p: float, d: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if not (p >= 1.0 and p == math.floor(p) and 0.0 < a < b):
+            return False
+        elif 2.0 * p * max(-math.log10(a), math.log10(b)) > HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` limits the size of 2 values here. The largest term, ``a^(-2*p)``,
+            # must not overflow. On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so
+            # ``b^(-2*p)`` must not underflow.
+            return False
+        else:
+            return self._has_opposite_signs_at_bounds(p, d, a, b)
+
+    test_cases = (
+        FormulaTestCase.value(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=1.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=0.5, c=0.0, expected=4032.0),  # 64*63
+        FormulaTestCase.value(params={"p": 2.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=2.0, c=0.0, expected=-0.1875),
+        FormulaTestCase.value(params={"p": 2.0, "d": 1.0, "a": 0.5, "b": 4.0}, x=0.5, c=0.0, expected=11.0),  # 4*3 - 1
+        FormulaTestCase.value(params={"p": 2.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=2.0, c=math.log(4.0), expected=12.0),
+        # the root on the tail, at u^2 = 4 + sqrt(8) for the level -1/8
+        FormulaTestCase.value(
+            params={"p": 2.0, "d": -0.125, "a": 1.25, "b": 4.0}, x=math.sqrt(4.0 + math.sqrt(8.0)), c=0.0, expected=0.0
+        ),
+        FormulaTestCase.invalid(params={"p": 0.0, "d": 0.0, "a": 0.5, "b": 4.0}),
+        FormulaTestCase.invalid(params={"p": 2.5, "d": 0.0, "a": 0.5, "b": 4.0}),
+        FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 0.0, "b": 4.0}),  # the pole on a bound
+        FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 4.0, "b": 0.5}),
+        FormulaTestCase.invalid(params={"p": 200.0, "d": 0.0, "a": 0.1, "b": 4.0}),  # a^(-2*p) is 1e400
+        FormulaTestCase.invalid(params={"p": 32.0, "d": 0.0, "a": 0.5, "b": 1e5}),  # b^(-p) is 1e-160
+        FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 2.0, "b": 4.0}),  # f is negative at both bounds
+        FormulaTestCase.invalid(params={"p": 2.0, "d": -0.125, "a": 0.5, "b": 100.0}),  # 2 roots, around the well
+        FormulaTestCase.interval_bounds(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, expected=(0.5, 4.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=LennardJonesAndMiePotentials):
+    """This class declares what a reader sees of `LennardJonesAndMiePotentials`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "p",
+            latex_symbol="p",
+            meaning=(
+                r"The lower of the potential's 2 powers; the higher one is $2 \param{p}$. The Lennard-Jones potential "
+                r"has $\param{p} = 6$."
+            ),
+        ),
+        ParamPresentation(
+            "d", latex_symbol="d", meaning="The energy level, divided by 4 times the depth of the potential's minimum."
+        ),
+        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
+        ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
+    )
+    definitions = (
+        (r"\tmp{u}", r"\x e^{-\c}"),
+        (r"\tmp{y}", r"\tmp{u}^{-\param{p}}"),
+    )
+    expression = r"\tmp{y} (\tmp{y} - 1) - \param{d}"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "The energy of 2 molecules as a function of the distance between them, minus a level, with 1 root: at a "
+        "short distance, where the energy falls extremely steeply, or at a larger one, where it slowly rises toward 0."
+    )
+    notes = (
+        r"The expression equals $$\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}} - \param{d}.$$ $\tmp{y} - 1$ is "
+        r"computed without cancellation, so that the function keeps full precision next to $\tmp{u} = 1$, where the "
+        "potential is 0.",
+        r"The energy of 2 molecules at the distance $R$ is $$4 \varepsilon \left(\left(\frac{\sigma}{R}\right)^{12} - "
+        r"\left(\frac{\sigma}{R}\right)^{6}\right)$$ in the Lennard-Jones potential, with $\varepsilon$ the depth of "
+        r"its minimum and $\sigma$ the distance at which the energy is 0. So $\tmp{u} = \frac{R}{\sigma}$, and "
+        r"$\param{d}$ is an energy divided by $4 \varepsilon$.",
+        "A Mie potential has other powers than the Lennard-Jones potential; here, the first is always twice the "
+        "second.",
+        r"The potential $\tmp{y} (\tmp{y} - 1)$ has its minimum, $-\frac{1}{4}$, at $\tmp{u} = 2^{1/\param{p}}$.",
+        r"Ridders' method squares function values, so $\param{b}^{-\param{p}}$ has a lower limit that keeps the square "
+        "of a value next to the upper bound from underflowing to 0.",
+    )
+    param_conditions = (
+        r"$\param{p}$ is an integer of at least 1",
+        r"$0 < \param{a} < \param{b}$",
+        r"$\param{a}^{-2 \param{p}} \le 10^{300}$, so that no value overflows",
+        r"$\param{b}^{-\param{p}} \ge 10^{-150}$",
+        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
+    )
+    effect_of_c = ScalesX()
