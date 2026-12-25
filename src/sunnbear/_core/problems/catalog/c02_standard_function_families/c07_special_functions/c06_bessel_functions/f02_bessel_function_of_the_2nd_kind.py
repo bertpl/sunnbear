@@ -16,9 +16,9 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 _HIGHEST_ORDER = 20.0
 # `_HIGHEST_N_CRESTS` keeps x below 1e12, up to which `bessel_yv` is verified.
 _HIGHEST_N_CRESTS = 2.0**36
-# `_HIGHEST_ABS_VALUE` is the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because some solvers square
-# the function's values.
-_HIGHEST_ABS_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_HIGHEST_ABS_FUNCTION_VALUE` is the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because some solvers
+# square the function's values.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class BesselFunctionOfTheSecondKind(Formula):
@@ -32,7 +32,8 @@ class BesselFunctionOfTheSecondKind(Formula):
     - ``nu`` is the order, from 0 to 20. The higher it is, the steeper the pole.
     - ``n`` is the number of crests in the interval, an integer of at least 1. The upper bound ``b`` lies halfway
       between the zeros on both sides of the ``n``-th crest, so the interval holds ``2*n - 1`` zeros. ``b`` follows from
-      ``n``, because at a round ``b`` the function would often be negative, as it is at the lower bound.
+      ``n``, because at a round value of ``b`` the function would often be negative, and so have the same sign at both
+      bounds.
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
 
     `BesselFunctionOfTheFirstKind` has other parameters: it places 1 zero, or a crossing of a level, in each interval.
@@ -75,8 +76,8 @@ class BesselFunctionOfTheSecondKind(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The interval starts next to the pole, up to extremely close to it, and holds 1 root. The higher "
-                    "the order, the steeper the pole, and the harder the test problems."
+                    "The interval starts close to the pole, in some test problems extremely close, and holds 1 root. "
+                    "The higher the order, the steeper the pole, and the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -100,10 +101,11 @@ class BesselFunctionOfTheSecondKind(Formula):
         if not (is_order_valid and is_n_valid and 0.0 < a < bessel_yv_zero(nu, 1.0)):
             return False
         else:
-            # c shrinks x at most until the last zero in the interval reaches the upper bound
+            # the c-range ends where the last zero in the interval reaches the upper bound, so the factor on x is at
+            # least `lowest_scale`
             _, b = self.interval_bounds(nu, n, a)
             lowest_scale = bessel_yv_zero(nu, 2.0 * n - 1.0) / b
-            return bessel_yv(nu, a * lowest_scale) >= -_HIGHEST_ABS_VALUE
+            return bessel_yv(nu, a * lowest_scale) >= -_HIGHEST_ABS_FUNCTION_VALUE
 
     test_cases = (
         # Y_(1/2)(x) = -sqrt(2/(pi*x))*cos(x), whose zeros are the odd multiples of pi/2
@@ -148,7 +150,9 @@ class BesselFunctionOfTheSecondKindPresentation(FormulaPresentation, formula=Bes
             meaning="The number of crests in the interval, which ends next to the top of the last one.",
         ),
         ParamPresentation(
-            "a", latex_symbol="a", meaning="The lower bound of the interval, its distance from the pole at 0."
+            "a",
+            latex_symbol="a",
+            meaning="The lower bound of the interval, which is also its distance from the pole at 0.",
         ),
     )
     expression = r"Y_{\param{nu}}\left(\x e^{-\c / \param{n}}\right)"
@@ -163,8 +167,8 @@ class BesselFunctionOfTheSecondKindPresentation(FormulaPresentation, formula=Bes
     notes = (
         r"$Y_{\param{nu}}$ is the Bessel function of the 2nd kind of order $\param{nu}$, and $y_{\param{nu},m}$ its "
         r"$m$-th positive zero. The interval holds $2 \param{n} - 1$ of these zeros.",
-        r"The upper bound follows from a number of crests, because at a round upper bound the function would often be "
-        r"negative, and $f$ would then have the same sign at both bounds.",
+        r"The upper bound follows from the number of crests $\param{n}$, because at a round upper bound the function "
+        r"would often be negative, and $f$ would then have the same sign at both bounds.",
         r"The formula scales $\x$ by a factor that depends on $\c$, so that the pole at 0 never moves into the "
         r"interval. The division of $\c$ by $\param{n}$ gives $\c$ about the same effect on the last waves of every "
         "interval.",

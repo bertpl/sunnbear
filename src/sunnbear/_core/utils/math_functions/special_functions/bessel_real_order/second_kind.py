@@ -2,15 +2,18 @@
 
 `bessel_yv` computes ``Y_nu(x)`` in 1 of 3 regimes, depending on ``x``:
 
-- **Temme's series,** for ``x < 0.75``, next to the pole at 0: the series gives ``Y`` at 2 orders next to 0, and the
-  forward recurrence of DLMF 10.6.1 leads from them to ``nu``. No ``Y_nu`` has a zero there;
+- **Temme's series,** for ``x < 0.75``, next to the pole at ``x = 0``: the series gives ``Y`` at 2 orders between -1/2
+  and 3/2, and the forward recurrence of DLMF 10.6.1 computes ``Y_nu`` from these 2 values. No ``Y_nu`` has a zero below
+  0.75;
 - **Hankel's expansion,** from `hankel_min_x` on;
-- **Steed's method,** in between: Miller's recurrence gives ``J`` at 2 orders next to 0, a continued fraction gives
-  ``Y`` at the same orders from them, and the forward recurrence leads to ``nu``. All of it runs in double-double
-  arithmetic, so that the value at a zero, the difference of 2 nearly equal terms of the recurrence, keeps its relative
-  accuracy.
+- **Steed's method,** in between: Miller's recurrence and a continued fraction give ``Y`` at 2 orders from 0 to 2, and
+  the forward recurrence computes ``Y_nu`` from these 2 values. Double-double arithmetic keeps the relative accuracy of
+  the value at a zero, which is the difference of 2 nearly equal terms of the recurrence.
 
-`bessel_yv_zero` finds a zero by Newton's method on the phase of ``J_nu + i*Y_nu``, which grows steadily with ``x``.
+`bessel_yv` takes 0.1 to 1.5 microseconds per value from Temme's series and Hankel's expansion, and 3 to 65 from
+Steed's method, whose continued fraction needs more steps as ``x`` falls.
+
+`bessel_yv_zero` finds a zero by Newton's method on the phase of ``J_nu + i*Y_nu``, which always increases with ``x``.
 
 Sources:
 
@@ -21,17 +24,19 @@ References:
     - Temme, N. M. (1976). On the Numerical Evaluation of the Ordinary Bessel Function of the Second Kind. Journal of
       Computational Physics, 21(3), 343-350. https://doi.org/10.1016/0021-9991(76)90032-2
 """
-# Temme's series in `_bessel_y_pair_by_temme_series` and the continued fraction in `_steed_continued_fraction` are
-# ported from C++ code under the Boost Software License 1.0, Copyright (c) 2006 Xiaogang Zhang; THIRD_PARTY_NOTICES.md
-# holds that code's copyright and license notice.
+# Temme's series in `_bessel_yv_and_yv_of_next_order_by_temme_series` and the continued fraction in
+# `_steed_continued_fraction` are ported from C++ code under the Boost Software License 1.0, Copyright (c) 2006 Xiaogang
+# Zhang; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
 
 import math
-from typing import NamedTuple
 
 import numba
 
 from sunnbear._core.utils.double_double import (
+    ComplexDoubleDouble,
     DoubleDouble,
+    cdd_mul,
+    cdd_reciprocal,
     dd_add,
     dd_add_float,
     dd_div,
@@ -41,12 +46,11 @@ from sunnbear._core.utils.double_double import (
     two_product,
     two_sum,
 )
-from sunnbear._core.utils.math_functions.special_functions.gamma import reciprocal_gamma_of_sum
 
 from .argument_limits import LARGEST_ORDER, LARGEST_X
 from .first_kind import bessel_jv
 from .hankel_expansion import bessel_by_hankel_expansion, hankel_min_x
-from .miller_recurrence import miller_backward_recurrence, miller_normalization, miller_start_order
+from .miller_recurrence import miller_recurrence_values
 
 # Below `_TEMME_MAX_X`, Temme's series converges fast, and the continued fraction of Steed's method slowly.
 _TEMME_MAX_X = 0.75
@@ -83,9 +87,9 @@ _RECIPROCAL_GAMMA_ODD_COEFFICIENTS = (
     -0.042002635034095236,
     0.57721566490153286,
 )
-# Newton's method on the phase stops at a relative step below `_ZERO_STEP_TOLERANCE`. It converges quadratically, so the
-# error after that step is below float64 accuracy.
-_ZERO_STEP_TOLERANCE = 1e-10
+# Newton's method on the phase stops at a relative step below `_RELATIVE_NEWTON_STEP_TOLERANCE`. It converges
+# quadratically, so the error after that step is below float64 accuracy.
+_RELATIVE_NEWTON_STEP_TOLERANCE = 1e-10
 
 
 @numba.njit
@@ -119,8 +123,9 @@ def bessel_yv_zero(nu: float, m: float) -> float:
     With ``J_nu + i*Y_nu = M*exp(i*theta)``, the phase ``theta(x)`` grows from ``-pi/2`` at ``x = 0``, and ``Y_nu`` has
     its `m`-th zero at ``theta = (m - 1)*pi``. The function:
 
-    - starts at the zero of the leading term of the phase for a large order (DLMF 10.19.6),
-      ``sqrt(x^2 - nu^2) - nu*acos(nu/x) - pi/4``, which is close to the phase for a small order too;
+    - starts at the ``x`` where the leading term of the phase for a large order (DLMF 10.19.6),
+      ``sqrt(x^2 - nu^2) - nu*acos(nu/x) - pi/4``, equals ``(m - 1)*pi``; that term is close to the phase for a small
+      order too;
     - refines the start by Newton's method on ``theta``, whose derivative is ``2/(pi*x*M^2)`` (DLMF 10.18.8).
     """
     if not 0.0 <= nu <= LARGEST_ORDER:
@@ -128,11 +133,11 @@ def bessel_yv_zero(nu: float, m: float) -> float:
     x = _approximate_bessel_yv_zero(nu, m)
     while True:
         j, y = bessel_jv(nu, x), bessel_yv(nu, x)
-        # x lies less than pi/2 from the zero in phase, so atan gives the whole phase difference
+        # the phase at x differs by less than pi/2 from the phase at the zero, so atan gives the whole difference
         step = math.atan(y / j) * 0.5 * math.pi * x * (j * j + y * y)
         x -= step
         # the negated comparison also ends the loop at NaN
-        if not abs(step) > _ZERO_STEP_TOLERANCE * x:
+        if not abs(step) > _RELATIVE_NEWTON_STEP_TOLERANCE * x:
             return x
 
 
@@ -152,7 +157,8 @@ def _approximate_bessel_yv_zero(nu: float, m: float) -> float:
         root = math.sqrt(x * x - nu * nu)
         step = (root - nu * math.acos(nu / x) - phase) * x / root
         x -= step
-        # the zero itself is 0.01 to 0.1 away for a small m, so a more accurate solution gives no better start
+        # for a small m, the zero of Y_nu lies 0.01 to 0.1 from the exact solution, so a more accurate solution gives no
+        # better start
         if not step > 1e-3:
             return x
 
@@ -161,7 +167,9 @@ def _approximate_bessel_yv_zero(nu: float, m: float) -> float:
 #  Helpers: the forward recurrence
 # ==================================================================================================
 @numba.njit
-def _forward_recurrence(v: float, x: float, n_steps: int, y: DoubleDouble, y_next: DoubleDouble) -> DoubleDouble:
+def _forward_recurrence_of_bessel_yv(
+    v: float, x: float, n_steps: int, y: DoubleDouble, y_next: DoubleDouble
+) -> DoubleDouble:
     """Return ``Y_(v+n)(x)`` for ``n = n_steps``, from ``y = Y_v(x)`` and ``y_next = Y_(v+1)(x)``.
 
     The recurrence ``Y_(v+k+1) = 2*(v + k)/x*Y_(v+k) - Y_(v+k-1)`` (DLMF 10.6.1) runs in double-double.
@@ -184,8 +192,8 @@ def _bessel_yv_by_temme_series(nu: float, x: float) -> float:
     """
     n = math.floor(nu + 0.5)
     v = nu - n
-    y, y_next = _bessel_y_pair_by_temme_series(v, x)
-    y_nu = _forward_recurrence(v, x, n, DoubleDouble(y, 0.0), DoubleDouble(y_next, 0.0)).hi
+    y, y_next = _bessel_yv_and_yv_of_next_order_by_temme_series(v, x)
+    y_nu = _forward_recurrence_of_bessel_yv(v, x, n, DoubleDouble(y, 0.0), DoubleDouble(y_next, 0.0)).hi
     if math.isfinite(y_nu):
         return y_nu
     else:
@@ -194,13 +202,14 @@ def _bessel_yv_by_temme_series(nu: float, x: float) -> float:
 
 
 @numba.njit
-def _bessel_y_pair_by_temme_series(v: float, x: float) -> tuple[float, float]:
+def _bessel_yv_and_yv_of_next_order_by_temme_series(v: float, x: float) -> tuple[float, float]:
     """Return ``Y_v(x)`` and ``Y_(v+1)(x)`` for ``|v| <= 1/2``, by Temme's series.
 
     The function ports Boost.Math's function ``temme_jy`` of ``bessel_jy.hpp``, and keeps its variable names, which are
-    those of Temme's article. It computes ``g1`` and ``g2``, the difference quotient and the mean of
-    ``1/Gamma(1 - v)`` and ``1/Gamma(1 + v)``, from the Taylor series of ``1/Gamma(1 + v)``, so that they don't cancel
-    for a small ``v``.
+    those of Temme's article.
+
+    It computes ``g1 = (1/Gamma(1 - v) - 1/Gamma(1 + v))/(2*v)`` and ``g2 = (1/Gamma(1 - v) + 1/Gamma(1 + v))/2`` from
+    the Taylor series of ``1/Gamma(1 + v)``, so that the difference in ``g1`` loses no accuracy for a small ``v``.
     """
     # --- the terms with the gamma function ------
     v_squared = v * v
@@ -250,13 +259,6 @@ def _bessel_y_pair_by_temme_series(v: float, x: float) -> tuple[float, float]:
 # ==================================================================================================
 #  Helpers: Steed's method
 # ==================================================================================================
-class _ComplexDoubleDouble(NamedTuple):
-    """A `_ComplexDoubleDouble` is a complex number whose real and imaginary parts are double-doubles."""
-
-    re: DoubleDouble
-    im: DoubleDouble
-
-
 @numba.njit
 def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
     """Return ``Y_nu(x)`` for ``_TEMME_MAX_X <= x < hankel_min_x(nu)``, by Steed's method in double-double.
@@ -275,8 +277,7 @@ def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
     n = math.floor(nu)
     v = nu - n
     # --- J_v and J_v', up to a common factor ----
-    start_order = miller_start_order(v, x, 0)
-    f_hi, f_lo = miller_backward_recurrence(v, x, start_order)
+    f_hi, f_lo, s, factor = miller_recurrence_values(v, x, 0)
     j = DoubleDouble(f_hi[0], f_lo[0])
     v_over_x = dd_div_float(DoubleDouble(v, 0.0), x)
     j_derivative = dd_sub(dd_mul(v_over_x, j), DoubleDouble(f_hi[1], f_lo[1]))
@@ -286,8 +287,7 @@ def _bessel_yv_by_steeds_method(nu: float, x: float) -> float:
     y_derivative = dd_add(dd_mul(q, j), dd_mul(p, y))
     y_next = dd_sub(dd_mul(v_over_x, y), y_derivative)
     # --- Y_nu -----------------------------------
-    y_nu = dd_div(_forward_recurrence(v, x, n, y, y_next), miller_normalization(v, f_hi, f_lo, start_order))
-    factor = math.pow(0.5 * x, v) * reciprocal_gamma_of_sum(v, 1.0)
+    y_nu = dd_div(_forward_recurrence_of_bessel_yv(v, x, n, y, y_next), s)
     return factor * y_nu.hi + factor * y_nu.lo
 
 
@@ -304,41 +304,25 @@ def _steed_continued_fraction(v: float, x: float) -> tuple[DoubleDouble, DoubleD
     """
     v_squared = two_product(v, v)
     zero = DoubleDouble(0.0, 0.0)
-    fraction = _ComplexDoubleDouble(dd_div_float(DoubleDouble(-0.5, 0.0), x), DoubleDouble(1.0, 0.0))
+    fraction = ComplexDoubleDouble(dd_div_float(DoubleDouble(-0.5, 0.0), x), DoubleDouble(1.0, 0.0))
     # the 1st numerator, i*a_1/x, is imaginary, and the others are real
-    a = _ComplexDoubleDouble(zero, dd_div_float(dd_sub(DoubleDouble(0.25, 0.0), v_squared), x))
+    a = ComplexDoubleDouble(zero, dd_div_float(dd_sub(DoubleDouble(0.25, 0.0), v_squared), x))
     c = fraction
-    d = _ComplexDoubleDouble(zero, zero)
+    d = ComplexDoubleDouble(zero, zero)
     k = 1.0
     is_converged = False
     while not is_converged:
         # --- c = b + a/c and d = 1/(b + a*d) ----
-        a_over_c = _cdd_mul(a, _cdd_reciprocal(c))
-        c = _ComplexDoubleDouble(dd_add_float(a_over_c.re, 2.0 * x), dd_add_float(a_over_c.im, 2.0 * k))
-        a_times_d = _cdd_mul(a, d)
-        d = _cdd_reciprocal(
-            _ComplexDoubleDouble(dd_add_float(a_times_d.re, 2.0 * x), dd_add_float(a_times_d.im, 2.0 * k))
+        a_over_c = cdd_mul(a, cdd_reciprocal(c))
+        c = ComplexDoubleDouble(dd_add_float(a_over_c.re, 2.0 * x), dd_add_float(a_over_c.im, 2.0 * k))
+        a_times_d = cdd_mul(a, d)
+        d = cdd_reciprocal(
+            ComplexDoubleDouble(dd_add_float(a_times_d.re, 2.0 * x), dd_add_float(a_times_d.im, 2.0 * k))
         )
         # --- the fraction up to this step -------
-        ratio = _cdd_mul(c, d)
-        fraction = _cdd_mul(fraction, ratio)
+        ratio = cdd_mul(c, d)
+        fraction = cdd_mul(fraction, ratio)
         is_converged = abs((ratio.re.hi - 1.0) + ratio.re.lo) + abs(ratio.im.hi) < 1e-31
         k += 1.0
-        a = _ComplexDoubleDouble(dd_sub(DoubleDouble((k - 0.5) ** 2, 0.0), v_squared), zero)
+        a = ComplexDoubleDouble(dd_sub(DoubleDouble((k - 0.5) ** 2, 0.0), v_squared), zero)
     return fraction.re, fraction.im
-
-
-@numba.njit
-def _cdd_mul(z: _ComplexDoubleDouble, w: _ComplexDoubleDouble) -> _ComplexDoubleDouble:
-    """Return the product ``z*w``."""
-    return _ComplexDoubleDouble(
-        dd_sub(dd_mul(z.re, w.re), dd_mul(z.im, w.im)), dd_add(dd_mul(z.re, w.im), dd_mul(z.im, w.re))
-    )
-
-
-@numba.njit
-def _cdd_reciprocal(z: _ComplexDoubleDouble) -> _ComplexDoubleDouble:
-    """Return ``1/z``."""
-    size_squared = dd_add(dd_mul(z.re, z.re), dd_mul(z.im, z.im))
-    minus_im = DoubleDouble(-z.im.hi, -z.im.lo)
-    return _ComplexDoubleDouble(dd_div(z.re, size_squared), dd_div(minus_im, size_squared))

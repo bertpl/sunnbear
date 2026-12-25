@@ -13,6 +13,8 @@ and ``J_nu'(r)``. `bessel_jv_of_sum` computes ``J_nu(r + u)`` without rounding `
 plus the same series.
 
 `bessel_jv` takes 0.2 to 6 microseconds per value.
+
+The formulas are those of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/10).
 """
 
 import math
@@ -24,7 +26,7 @@ from sunnbear._core.utils.math_functions.special_functions.gamma import reciproc
 
 from .argument_limits import LARGEST_ORDER, LARGEST_X
 from .hankel_expansion import bessel_by_hankel_expansion, hankel_min_x
-from .miller_recurrence import miller_backward_recurrence, miller_normalization, miller_start_order
+from .miller_recurrence import miller_recurrence_values
 
 # The Taylor series of J_nu about r is summed only where |u| <= r/4 and |u| <= 2: the cap of 2 keeps its largest term,
 # about |u|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of J_nu about r
@@ -213,18 +215,15 @@ def _bessel_jv_and_jv_of_next_order_by_miller_recurrence(nu: float, x: float) ->
     """Return ``J_nu(x)`` and ``J_(nu+1)(x)`` for ``x > 0`` from Miller's backward recurrence in double-double.
 
     With ``n`` the integer part of ``nu`` and ``v = nu - n``, the recurrence gives values ``f_k`` proportional to
-    ``J_(v+k)(x)``, and ``J_(v+k)(x) = (x/2)^v/Gamma(1 + v)*f_k/S``, with the sum ``S`` of
-    `miller_normalization`.
+    ``J_(v+k)(x)``, and ``J_(v+k)(x) = (x/2)^v/Gamma(1 + v)*f_k/S``, with ``S`` from
+    `miller_recurrence_values`.
 
     The ratio ``f_k/S`` keeps double-double accuracy through a zero of ``J_nu``, so the relative error next to a zero
     stays close to that of the factor ``(x/2)^v/Gamma(1 + v)``.
     """
     n = math.floor(nu)
     v = nu - n
-    start_order = miller_start_order(v, x, n)
-    f_hi, f_lo = miller_backward_recurrence(v, x, start_order)
-    s = miller_normalization(v, f_hi, f_lo, start_order)
-    factor = math.pow(0.5 * x, v) * reciprocal_gamma_of_sum(v, 1.0)
+    f_hi, f_lo, s, factor = miller_recurrence_values(v, x, n)
     ratio = dd_div(DoubleDouble(f_hi[n], f_lo[n]), s)
     ratio_next = dd_div(DoubleDouble(f_hi[n + 1], f_lo[n + 1]), s)
     return factor * ratio.hi + factor * ratio.lo, factor * ratio_next.hi + factor * ratio_next.lo

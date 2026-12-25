@@ -1,8 +1,8 @@
 """This module holds Miller's backward recurrence for the Bessel function of the 1st kind, in double-double arithmetic.
 
 The recurrence of DLMF 10.6.1 runs down from a high order and gives values proportional to ``J_v(x)``, ``J_(v+1)(x)``
-and so on; the sum of DLMF 10.23.15 normalizes them. Double-double arithmetic keeps the relative accuracy of a value at
-a zero, which is the difference of 2 nearly equal terms of the recurrence.
+and so on; the sum of DLMF 10.23.15 normalizes them. The value at a zero is the difference of 2 nearly equal terms of
+the recurrence, and double-double arithmetic keeps the relative accuracy of that difference.
 
 Sources:
 
@@ -12,10 +12,13 @@ Sources:
 # The start order, the recurrence and its normalization are ported from C++ code under the Boost Software License 1.0,
 # (C) Copyright Nick Thompson 2026; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
 
+import math
+
 import numba
 import numpy as np
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_add, dd_div_float, dd_mul, dd_sub, two_sum
+from sunnbear._core.utils.math_functions.special_functions.gamma import reciprocal_gamma_of_sum
 
 # A growth of 1e34 leaves the relative error of Miller's recurrence below double-double accuracy.
 _MILLER_REQUIRED_GROWTH = 1e34
@@ -25,10 +28,30 @@ _MILLER_RESCALING = 2.0**-600
 
 
 @numba.njit
-def miller_start_order(v: float, x: float, needed_order: int) -> int:
+def miller_recurrence_values(
+    v: float, x: float, needed_order: int
+) -> tuple[np.ndarray, np.ndarray, DoubleDouble, float]:
+    """Return ``f_hi``, ``f_lo``, ``S`` and ``factor`` with ``J_(v+k)(x) = factor*f_k/S``, for ``x > 0``.
+
+    ``f_k`` is the double-double of ``f_hi[k]`` and ``f_lo[k]``, accurate for ``k`` up to ``needed_order + 1``, and
+    ``factor`` is ``(x/2)^v/Gamma(1 + v)``. The caller applies ``S`` and ``factor`` itself, because a function that
+    combines several ``f_k`` keeps its relative accuracy next to a zero only if it applies them last.
+    """
+    start_order = _miller_start_order(v, x, needed_order)
+    f_hi, f_lo = miller_backward_recurrence(v, x, start_order)
+    s = _miller_normalization(v, f_hi, f_lo, start_order)
+    factor = math.pow(0.5 * x, v) * reciprocal_gamma_of_sum(v, 1.0)
+    return f_hi, f_lo, s, factor
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+@numba.njit
+def _miller_start_order(v: float, x: float, needed_order: int) -> int:
     """Return the order ``k`` at which Miller's recurrence for the orders ``v + k`` starts.
 
-    The forward recurrence ``p_(k+1) = 2*(v + k)/x*p_k - p_(k-1)``, from ``p_0 = 1`` and ``p_(-1) = 0``, grows as
+    The forward recurrence ``p_(k+1) = 2*(v + k + 1)/x*p_k - p_(k-1)``, from ``p_0 = 1`` and ``p_(-1) = 0``, grows as
     ``Y_(v+k)/J_(v+k)``, and the relative error of Miller's recurrence at an order ``k`` is about ``|p_k/p_start|``,
     with ``p_start`` the value of ``p`` at the start order. The loop runs until ``|p|`` exceeds
     `_MILLER_REQUIRED_GROWTH` times the largest ``|p|`` up to the order ``needed_order + 1``, then adds
@@ -75,7 +98,7 @@ def miller_backward_recurrence(v: float, x: float, start_order: int) -> tuple[np
 
 
 @numba.njit
-def miller_normalization(v: float, f_hi: np.ndarray, f_lo: np.ndarray, start_order: int) -> DoubleDouble:
+def _miller_normalization(v: float, f_hi: np.ndarray, f_lo: np.ndarray, start_order: int) -> DoubleDouble:
     """Return the double-double ``S`` with ``J_(v+k)(x) = (x/2)^v/Gamma(1 + v)*f_k/S``.
 
     ``S`` follows from DLMF 10.23.15, ``(x/2)^v = sum over j of (v + 2*j)*Gamma(v + j)/j!*J_(v+2*j)(x)``, divided by

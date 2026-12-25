@@ -1,7 +1,7 @@
 """This package holds the Bessel functions of the 1st and 2nd kind of real order, ``J_nu(x)`` and ``Y_nu(x)``.
 
-`bessel_jv` and `bessel_yv` take a real order ``nu`` from 0 to 20 and an ``x`` up to 1e12 in magnitude, because they are
-verified only there.
+`bessel_jv` and `bessel_yv` take a real order ``nu`` from 0 to 20 and an ``x`` up to 1e12, because they are verified
+only there. Only `bessel_jv` takes a negative ``x``, down to -1e12 and at an integer order.
 
 They keep their relative accuracy, within 6 ulps for ``J_nu`` and 8 for ``Y_nu``, down to a relative distance of 1e-12
 from a zero, although the value there is a sum or a recurrence whose terms cancel. Closer to a zero, their absolute
@@ -22,7 +22,7 @@ functions of the platform's math library, such as `math.pow` and `math.sin`, who
 so the last bits of its results can differ too.
 
 The module `bessel` holds faster Bessel functions of orders 0 and 1, which suit a formula that needs no relative
-accuracy next to a zero; this package suits one that does, or one of another order.
+accuracy next to a zero; this package suits a formula that needs that accuracy, or a Bessel function of another order.
 """
 
 from .first_kind import bessel_jv, bessel_jv_difference, bessel_jv_of_sum

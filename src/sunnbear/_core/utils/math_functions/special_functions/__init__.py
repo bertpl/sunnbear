@@ -11,8 +11,8 @@
 - `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
-- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and an approximation of
-  the digamma function;
+- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, an approximation of
+  the digamma function, and the Bernoulli numbers;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
@@ -20,7 +20,6 @@
 
 These modules serve the modules above:
 
-- `bernoulli_numbers`: the Bernoulli numbers;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
 """

@@ -88,6 +88,7 @@ def test_bessel_yv_at_special_values(nu, x, expected):
 @pytest.mark.parametrize("nu", [0.0, 0.25, 0.5, 1.0, 2.5, 7.2, 13.5, 20.0])
 def test_bessel_yv_zero_agrees_with_mpmath(nu):
     """`bessel_yv_zero` is within 2 ulps of mpmath's zeros, from the 1st to the 40th."""
+    # --- act / assert -----------------
     with mpmath.workdps(40):
         for m in (1, 2, 3, 8, 40):
             exact = mpmath.besselyzero(nu, m)
@@ -95,7 +96,7 @@ def test_bessel_yv_zero_agrees_with_mpmath(nu):
 
 
 @pytest.mark.parametrize("nu", [0.0, 7.5, 20.0])
-def test_bessel_yv_zero_counts_the_zeros_up_to_a_very_large_index(nu):
+def test_bessel_yv_zero_agrees_with_mcmahons_expansion_at_a_very_large_index(nu):
     """At the index ``m = 2^31``, the zero is within 1e-15, relatively, of McMahon's expansion (DLMF 10.21.19), whose
     2nd correction term is below float64 accuracy there."""
     # --- arrange ----------------------

@@ -1,5 +1,5 @@
-"""The formula of the Bessel function of the 2nd kind agrees with mpmath, and its interval holds the zeros that its
-docstring counts."""
+"""The formula of the Bessel function of the 2nd kind agrees with mpmath, and its interval holds ``2*n - 1`` zeros of
+``Y_nu``."""
 
 import mpmath
 import pytest
@@ -12,10 +12,11 @@ _FORMULA_NUMBER = (2, 7, 6, 2)
 
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_formula_agrees_with_mpmath(c):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-15 of its argument's size of mpmath, plus
-    1e-14 of the function's own size.
+    """At each recipe's first, middle and last tuple, the formula agrees with mpmath to a relative error of 1e-14, plus
+    the effect of a relative error of 1e-15 in the scaled x.
 
-    The 1st term is the effect of rounding the scaled x to a float64, which turns the phase of a far wave noticeably.
+    That effect covers the rounding of the scaled x to a float64, which changes the phase of ``Y_nu`` noticeably for a
+    large x.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)

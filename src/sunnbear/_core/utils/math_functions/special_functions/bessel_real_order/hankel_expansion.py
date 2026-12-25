@@ -6,9 +6,9 @@ module forms that difference in double-double arithmetic, so that it keeps its r
 
 `hankel_min_x` gives the smallest ``x`` at which the expansion is accurate, ``max(28, nu^2/2)``:
 
-- ``nu^2/2`` keeps every term of the series ``P`` and ``Q`` of DLMF 10.17.3 after the first below about 1/2;
-- 28 keeps the smallest term of the divergent series ``P`` and ``Q``, about ``exp(-2*x)``, below 1e-24: that term is
-  the error of the phase, and so bounds the absolute error of the function next to a zero.
+- ``nu^2/2`` keeps every term of the series ``P`` and ``Q`` of DLMF 10.17.3, except the first, below about 1/2;
+- the bound of 28 keeps the smallest term of the divergent series ``P`` and ``Q``, about ``exp(-2*x)``, below 1e-24:
+  that term is the error of the phase, and so bounds the absolute error of the function next to a zero.
 
 Sources:
 
@@ -52,8 +52,8 @@ def bessel_by_hankel_expansion(nu: float, x: float, is_second_kind: bool) -> flo
 
     ``J_nu(x) = sqrt(2/(pi*x))*R*cos(w)`` and ``Y_nu(x) = sqrt(2/(pi*x))*R*sin(w)``, with ``P = R*cos(phi)``,
     ``Q = R*sin(phi)`` and ``w = x - (nu/2 + 1/4)*pi + phi`` (DLMF 10.17.3, 10.17.4 and 10.18.4). Next to a zero, the
-    result is ``R`` times the sine of a small reduced phase ``w - k*pi/2``, with ``k`` odd for ``J_nu`` and even for
-    ``Y_nu``, so its relative error is that of the reduced phase:
+    result is, up to its sign, ``sqrt(2/(pi*x))*R`` times the sine of a small reduced phase ``w - k*pi/2``, with ``k``
+    odd for ``J_nu`` and even for ``Y_nu``, so its relative error is that of the reduced phase:
 
     - the reduced phase is formed in double-double from ``x``, the multiple of ``pi`` and the leading term
       ``q1 = (4*nu^2 - 1)/(8*x)`` of ``phi``;
@@ -87,18 +87,18 @@ def bessel_by_hankel_expansion(nu: float, x: float, is_second_kind: bool) -> flo
     cosine_of_reduced_phase = cosine - reduced_phase.lo * sine
     # --- cos(w) or sin(w), from the reduced phase
     if is_second_kind:
-        # sin(w) is cos(w - pi/2), the cosine a quarter turn back
+        # sin(w) = cos(w - pi/2), and k counts multiples of pi/2, so the sine takes the cosine's case for k - 1
         k -= 1.0
     quarter_turns = int(k - 4.0 * math.floor(k / 4.0))
     if quarter_turns == 0:
-        wave = cosine_of_reduced_phase
+        cosine_or_sine_of_w = cosine_of_reduced_phase
     elif quarter_turns == 1:
-        wave = -sine_of_reduced_phase
+        cosine_or_sine_of_w = -sine_of_reduced_phase
     elif quarter_turns == 2:
-        wave = -cosine_of_reduced_phase
+        cosine_or_sine_of_w = -cosine_of_reduced_phase
     else:
-        wave = sine_of_reduced_phase
-    return modulus * wave
+        cosine_or_sine_of_w = sine_of_reduced_phase
+    return modulus * cosine_or_sine_of_w
 
 
 @numba.njit
@@ -139,7 +139,8 @@ def _hankel_series_rest(nu: float, x: float) -> tuple[float, float]:
 
 
 # This function repeats the recurrence of `_hankel_series_rest` in double-double. The float64 copy keeps `bessel_jv`
-# fast, and this copy runs only next to a zero, where the float64 rounding of the phase would dominate its error.
+# and `bessel_yv` fast, and this copy runs only next to a zero, where the float64 rounding of the phase would dominate
+# its error.
 @numba.njit
 def _hankel_phase_rest_in_double_double(nu: float, x: float, q1: DoubleDouble) -> DoubleDouble:
     """Return ``phi - q1`` in double-double, with ``phi = atan(Q/P)`` and ``q1 = (4*nu^2 - 1)/(8*x)``.

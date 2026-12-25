@@ -44,8 +44,8 @@ import numba
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sin_pi, two_sum
 
-from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 from .gamma import approximate_digamma, gamma_function
+from .gamma.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
 
 _UNIT_ROUNDOFF = 2.0**-53

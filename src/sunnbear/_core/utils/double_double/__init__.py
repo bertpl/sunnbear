@@ -11,6 +11,7 @@ The package holds:
 - `DoubleDouble`, the type of a double-double, and `DD_PI`, pi as a double-double;
 - `error_free_transformations`: the exact sum and product of 2 float64 values;
 - `arithmetic`: the sum, difference, product and quotient of double-doubles;
+- `complex_double_double`: complex numbers of double-doubles, their product and reciprocal;
 - `elementary_functions`: the elementary functions of a double-double;
 - `power_series`: truncated power series whose low-order coefficients are double-doubles, and their evaluation.
 
@@ -23,6 +24,7 @@ give its operations the `fastmath` setting of the caller.
 """
 
 from .arithmetic import dd_add, dd_add_float, dd_div, dd_div_float, dd_mul, dd_mul_float, dd_sub, dd_sub_float
+from .complex_double_double import ComplexDoubleDouble, cdd_mul, cdd_reciprocal
 from .double_double import DD_PI, DoubleDouble
 from .elementary_functions import dd_exp, dd_log, dd_sin_pi, dd_sqrt
 from .error_free_transformations import fast_two_sum, two_product, two_sum
@@ -30,8 +32,11 @@ from .power_series import PowerSeries, evaluate_power_series
 
 __all__ = [
     "DD_PI",
+    "ComplexDoubleDouble",
     "DoubleDouble",
     "PowerSeries",
+    "cdd_mul",
+    "cdd_reciprocal",
     "dd_add",
     "dd_add_float",
     "dd_div",
