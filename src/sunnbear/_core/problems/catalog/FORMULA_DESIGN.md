@@ -26,7 +26,10 @@ Every new formula and recipe follows the rules, even where a similar recipe in t
 
 ## Recipes
 
-- **The steps and the limits of a sweep are round,** such as 0.05, 10^-3 or 2^-40, not 0.23 or 10^2.4. If a round step doesn't divide the range, the lower limit stays, and the upper limit moves to a round value that the steps reach.
+- **The steps and the limits of a sweep are round,** such as 0.05, 10^-3 or 2^-40, not 0.23 or 10^2.4.
+- **If a round step doesn't divide the range, the range is extended at 1 end,** to a round value that the steps reach. Either end can move. Prefer an end:
+  - where the extension adds no invalid parameter values;
+  - where the parameter's effect, such as on the difficulty of the test problems, levels off. This is often the upper end.
 - **A sweep may start at a round value that is not valid,** such as 1 for an exponent that must be greater than 1. The formula's `is_param_tuple_valid` then rejects the parameter tuples with that value.
 - **A recipe may give a few test problems that are nearly the same,** because the selection of the benchmark suites picks test problems that differ from each other.
 
