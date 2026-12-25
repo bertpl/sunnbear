@@ -3,6 +3,7 @@
 - the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
   no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
 - the sign changes of `SawtoothWave` and `PulseWave`;
+- `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
 - the sum of `SquareWaveFourierPartialSum`, and its 1 root at ``d = 0``;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
@@ -107,6 +108,68 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
         signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values_between_sign_changes(candidate, n)]
         n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
         assert n_changes == n_sign_changes(n), candidate.id
+
+
+# ==================================================================================================
+#  Triangle wave
+# ==================================================================================================
+def test_triangle_wave_agrees_with_mpmath():
+    """At ``c = 0``, every candidate of `TriangleWave` agrees to within 1e-15 with mpmath's value of
+    ``(2/pi)*asin(cos(pi*x)) - d``, whose 1st term is another form of the triangle wave."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 12, 5))
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        d, b = candidate.id.param_values
+        for x in (0.0, 0.03 * b, 0.41 * b, 0.77 * b, b):
+            with mpmath.workdps(MPMATH_DIGITS):
+                wave = 2 / mpmath.pi * mpmath.asin(mpmath.cos(mpmath.pi * mpmath.mpf(x)))
+                expected = float(wave - mpmath.mpf(d))
+            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), (candidate.id, x)
+
+
+def test_triangle_wave_changes_sign_at_a_root_on_each_line():
+    """At ``c = 0``, `TriangleWave` crosses 0 on each side of each of its maxima, at the distance ``(1 - d)/2``: it is
+    positive toward the maximum and negative away from it.
+
+    The test covers only the first 2 and the last 2 maxima on each candidate's interval, because a wide interval holds
+    millions of them. Its x-values lie ``10^-6`` from each root, because the floats near the largest ``b`` lie about
+    ``10^-7`` apart.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 12, 5))
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        d, b = candidate.id.param_values
+        x_last_maximum = 2 * math.floor(0.5 * b)
+        distance_to_root = 0.5 * (1.0 - d)
+        for x_maximum in {0, min(2, x_last_maximum), max(0, x_last_maximum - 2), x_last_maximum}:
+            for side in (-1.0, 1.0):
+                x_on_maximum_side_of_root = x_maximum + side * (distance_to_root - 1e-6)
+                x_on_minimum_side_of_root = x_maximum + side * (distance_to_root + 1e-6)
+                assert candidate.xc_fun(x_on_maximum_side_of_root, 0.0) > 0.0, (candidate.id, x_on_maximum_side_of_root)
+                assert candidate.xc_fun(x_on_minimum_side_of_root, 0.0) < 0.0, (candidate.id, x_on_minimum_side_of_root)
+
+
+@pytest.mark.parametrize("d", [-0.9, -0.5, 0.0, 0.5, 0.8, 0.9])
+def test_triangle_wave_is_0_on_at_most_1_float_at_its_first_root(d):
+    """At ``c = 0``, `TriangleWave` is exactly 0 on at most 1 of the floats around its 1st root, ``(1 - d)/2``.
+
+    Subtracting ``d`` last would round the wave, and make the function 0 on several neighboring floats at a level close
+    to 1.
+    """
+    # --- arrange ----------------------
+    triangle_wave = FormulaRegistry.formula_from_number((2, 12, 5)).bind_xc_fun((d, 1.0))
+    root = 0.5 * (1.0 - d)
+    x_values = [root + i * math.ulp(root) for i in range(-100, 101)]
+
+    # --- act --------------------------
+    n_zeros = sum(1 for x in x_values if triangle_wave(x, 0.0) == 0.0)
+
+    # --- assert -----------------------
+    assert n_zeros <= 1
 
 
 # ==================================================================================================

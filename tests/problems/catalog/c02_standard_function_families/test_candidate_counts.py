@@ -13,6 +13,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   - `GompertzFunction` (2.4.4): the 300 tuples of its subset;
 #   - `InverseTangent` (2.5.6): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
 #   - `HyperbolicTangent` (2.6.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
+#   - `TriangleWave` (2.12.5): 84 of the pairs with ``b`` below 2, and 157 from the subset, all with a wave below the
+#     level at the upper bound; the 2 recipes share no tuple, because their ranges of ``b`` don't overlap;
 #   - `SquareWaveFourierPartialSum` (2.12.6): 96 from the sweep of ``n``, and 137 from the subset, none at ``d = 0``;
 #   - `ButterworthFilterGain` (2.12.7): 156 from the sweep of ``n``, and 247 from the subset, 2 of them at ``d = 1/2``;
 #   - `ChebyshevFilterGain` (2.12.8): 176 from the sweep of ``n``, 255 from the subset, 2 of them at ``d = 1/2``, and 29
@@ -247,6 +249,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 2), 186, id="floor_function"),
     pytest.param((2, 12, 3), 176, id="sawtooth_wave"),
     pytest.param((2, 12, 4), 81 + 76 - 1, id="pulse_wave"),
+    pytest.param((2, 12, 5), 84 + 157, id="triangle_wave"),
     pytest.param((2, 12, 6), 96 + 137, id="fourier_partial_sum_of_the_square_wave"),
     pytest.param((2, 12, 7), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 8), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
