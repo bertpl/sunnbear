@@ -5,4 +5,4 @@
 test modules asserts that its own set of formulas equals this one.
 """
 
-PIECEWISE_CONSTANT_FORMULA_NUMBERS = frozenset({(2, 10, 1), (2, 10, 2), (2, 10, 4)})
+PIECEWISE_CONSTANT_FORMULA_NUMBERS = frozenset({(2, 12, 1), (2, 12, 2), (2, 12, 4)})

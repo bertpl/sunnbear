@@ -31,8 +31,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     ``d = q`` and 4 with the subset of small levels;
 #   - `Chirp` (2.16.7): 241 from the sweep of ``beta`` and 41 from the sweep of ``alpha``, which meet at 1 tuple, and
 #     650 from the subset, 16 of them on the sweep of ``beta`` and 6 on the sweep of ``alpha``;
-#   - `NonAnalyticSmoothFunction` (2.16.10): 111 from the sweep of ``p``, 127 from the sweep of ``d``, and 1000 from the
-#     subset, 3 of them on the sweep of ``d``.
+#   - `NonAnalyticSmoothFunction` (2.16.10): 111 from the wide sweep of ``p``, 46 from its finer sweep, 10 of them on
+#     the wide sweep, 127 from the sweep of ``d``, and 1000 from the subset, 3 of them on the sweep of ``d``.
 # - A simple polynomial (2.1.1) other than `Quintic` (2.1.1.6) combines every value of its first parameter, a power or a
 #   term count, with every value of its second, a weight or a slope. The weights of `LinearPlusEvenPower` (2.1.1.1) and
 #   `LinearPlusSumOfEvenPowers` (2.1.1.3) come in 2 sweeps, of 31 and 12 values. `LinearPlusEvenPower` adds 101 weights
