@@ -1,4 +1,4 @@
-"""This module computes the shift-or-stretch map of x in mpmath, as the reference for the formulas that use it."""
+"""This module computes in mpmath, for tests, the position ``y`` of `shifted_or_stretched_position_and_offsets`."""
 
 import math
 
@@ -9,6 +9,12 @@ def mpmath_shifted_or_stretched_position(x: float, c: float, r: float, upper_end
     """Return the position ``y`` of ``x`` on the function's own axis, at mpmath's current precision.
 
     ``x`` is stretched about 0 for ``c > 0`` and about a finite upper end for ``c < 0``, and shifted otherwise.
+
+    Args:
+        x: The x-value.
+        c: The value of ``c``.
+        r: The root's location on the function's axis at ``c = 0``.
+        upper_end: The upper end of the function's domain, or ``math.inf`` for a half-line.
     """
     x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
     if c > 0:

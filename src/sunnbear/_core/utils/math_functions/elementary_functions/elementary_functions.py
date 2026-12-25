@@ -189,7 +189,7 @@ def argument_minus_sine(x: float) -> float:
     """Return ``x - sin(x)`` with full precision, also next to ``x = 0``, where the 2 terms would cancel.
 
     Next to 0, ``x - sin(x)`` is the Taylor series ``x^3/3! - x^5/5! + ...``, evaluated by Horner's rule; elsewhere the
-    function subtracts the 2 terms, which then loses at most a few bits.
+    function subtracts the 2 terms, and this subtraction loses at most a few bits.
     """
     if abs(x) < _HIGHEST_ABS_X_OF_SINE_SERIES:
         s = 1.0

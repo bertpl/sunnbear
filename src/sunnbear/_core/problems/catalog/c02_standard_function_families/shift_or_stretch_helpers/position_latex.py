@@ -1,10 +1,10 @@
 """This module holds the LaTeX of ``y``, the position of ``x`` on the function's own axis.
 
-It shows what `shifted_or_stretched_position_and_offsets` computes.
+The LaTeX shows how `shifted_or_stretched_position_and_offsets` computes ``y``.
 """
 
 # This is the LaTeX of y for a function that is defined from 0 up to infinity: x is stretched about 0 for c > 0, and
-# shifted for c <= 0.
+# shifted for c <= 0. It writes the root at c = 0 as `\param{r}`, so the formula's root must be its parameter `r`.
 HALF_LINE_POSITION_LATEX = (
     r"\begin{cases} \frac{\param{r}}{\param{r} + \c} \x & \text{for}\: \c > 0 \\ \x - \c & \text{for}\: \c \le 0 "
     r"\end{cases}"

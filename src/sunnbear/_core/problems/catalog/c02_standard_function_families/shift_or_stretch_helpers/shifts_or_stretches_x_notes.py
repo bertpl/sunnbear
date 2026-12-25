@@ -15,7 +15,9 @@ def shifts_or_stretches_x_note(*, domain_name: str = "domain", root_latex: str =
     )
 
 
-def shifts_or_stretches_x_offset_note(*, domain_name: str = "domain", root_latex: str = r"\param{r}") -> str:
+def shifted_or_stretched_position_and_offsets_note(
+    *, domain_name: str = "domain", root_latex: str = r"\param{r}"
+) -> str:
     r"""Return the note on how `shifted_or_stretched_position_and_offsets` computes ``y`` and ``u``.
 
     The note names ``\tmp{y}`` and ``\tmp{u}``, which the formula's presentation must define in its `definitions`.

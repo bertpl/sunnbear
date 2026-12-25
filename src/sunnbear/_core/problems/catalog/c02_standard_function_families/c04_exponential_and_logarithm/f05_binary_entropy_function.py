@@ -5,8 +5,8 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
+    shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
-    shifts_or_stretches_x_offset_note,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -30,7 +30,7 @@ class BinaryEntropyFunction(Formula):
     back to 0 at ``y = 1``. The interval ends at the maximum, because the right half is the mirror image of the left
     half.
 
-    - ``d`` is the distance from the root to the maximum, at ``c = 0``. The smaller it is, the flatter the function at
+    - ``d`` is the distance from the root to the maximum, at ``c = 0``. The smaller ``d``, the flatter the function at
       the root.
     - ``a`` is the lower bound of the interval, from 0 up to the root.
 
@@ -42,7 +42,7 @@ class BinaryEntropyFunction(Formula):
 
         u*log((1 - r)/r) - y*log(y/r) - (1 - y)*log((1 - y)/(1 - r))
 
-    Every term is 0 at the root, so next to it f has no rounding error of the size of ``H(r)``.
+    Every term is 0 at the root, so next to the root, the result has no rounding error of the size of ``H(r)``.
 
     References:
         - Shannon, C. E. (1948). A Mathematical Theory of Communication. Bell System Technical Journal, 27(3), 379-423.
@@ -56,7 +56,7 @@ class BinaryEntropyFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
-        """Evaluate ``H(y) - H(r)`` from its terms in ``u``, and as ``-H(r)`` at ``y = 0``."""
+        """Evaluate ``H(y) - H(r)`` as a sum of 3 terms that are 0 at the root, and as ``-H(r)`` at ``y = 0``."""
         r = 0.5 - d
         y, one_minus_y, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         if y == 0.0:
@@ -163,7 +163,7 @@ class BinaryEntropyFunctionPresentation(FormulaPresentation, formula=BinaryEntro
         r"The difference is computed as $$\tmp{u} \ln\left(\frac{1 - \tmp{r}}"
         r"{\tmp{r}}\right) - \tmp{y} \ln\left(\frac{\tmp{y}}{\tmp{r}}\right) - (1 - \tmp{y}) "
         r"\ln\left(\frac{1 - \tmp{y}}{1 - \tmp{r}}\right),$$ in which every term is 0 at the root.",
-        shifts_or_stretches_x_offset_note(root_latex=r"\tmp{r}"),
+        shifted_or_stretched_position_and_offsets_note(root_latex=r"\tmp{r}"),
     )
     param_conditions = (
         r"$\param{d} > 0$, so that the root lies left of the maximum",

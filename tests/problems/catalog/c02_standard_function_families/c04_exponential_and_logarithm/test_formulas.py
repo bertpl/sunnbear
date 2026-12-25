@@ -75,8 +75,8 @@ def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 def test_binary_entropy_function_agrees_with_mpmath(c):
-    """`BinaryEntropyFunction` agrees with mpmath to a relative error of 1e-12 away from its root, and of 1e-9 at a
-    distance of ``10^-9`` from the root.
+    """Away from its root, `BinaryEntropyFunction` agrees with mpmath to a relative error of 1e-12; at a distance of
+    ``10^-9`` from the root, the relative error is at most 1e-9.
 
     At that distance, the difference of 2 float64 values of the entropy would be mostly rounding error for a root next
     to the maximum.

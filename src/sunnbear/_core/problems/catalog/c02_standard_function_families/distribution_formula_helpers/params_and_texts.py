@@ -1,8 +1,8 @@
 """This module holds the parameters and the presentation texts that the density and the CDF formulas share."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
-    shifts_or_stretches_x_offset_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.presentation import ParamPresentation
@@ -86,7 +86,7 @@ SUPPORT_END_PARAM_CONDITIONS = (
 SHIFTS_OR_STRETCHES_X_NOTE = shifts_or_stretches_x_note(domain_name="support")
 
 # This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
-SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = shifts_or_stretches_x_offset_note(domain_name="support")
+SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = shifted_or_stretched_position_and_offsets_note(domain_name="support")
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.
 SUPPORT_END_NOTE = (

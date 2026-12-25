@@ -12,12 +12,12 @@ The package holds:
 
 from .position_latex import HALF_LINE_POSITION_LATEX, position_in_two_ended_domain_latex
 from .shifted_or_stretched_position_and_offsets import shifted_or_stretched_position_and_offsets
-from .shifts_or_stretches_x_notes import shifts_or_stretches_x_note, shifts_or_stretches_x_offset_note
+from .shifts_or_stretches_x_notes import shifted_or_stretched_position_and_offsets_note, shifts_or_stretches_x_note
 
 __all__ = [
     "HALF_LINE_POSITION_LATEX",
     "position_in_two_ended_domain_latex",
     "shifted_or_stretched_position_and_offsets",
+    "shifted_or_stretched_position_and_offsets_note",
     "shifts_or_stretches_x_note",
-    "shifts_or_stretches_x_offset_note",
 ]

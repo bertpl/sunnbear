@@ -13,7 +13,7 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 _FORMULA_NUMBER = (2, 7, 2, 2)
 
 
-def _mpmath_stirling(y: mpmath.mpf) -> mpmath.mpf:
+def _mpmath_stirlings_approximation(y: mpmath.mpf) -> mpmath.mpf:
     """Return ``sqrt(2*pi*y)*(y/e)^y``."""
     return mpmath.sqrt(2 * mpmath.pi * y) * (y / mpmath.e) ** y
 
@@ -32,7 +32,7 @@ def test_formula_agrees_with_mpmath(c):
         for x in (0.0, 0.5 * root, root * (1.0 - 1e-9), root * (1.0 + 1e-9), 0.5 * (root + b), b):
             with mpmath.workdps(60):
                 y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
-                expected = float(_mpmath_stirling(y) - _mpmath_stirling(mpmath.mpf(r)))
+                expected = float(_mpmath_stirlings_approximation(y) - _mpmath_stirlings_approximation(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12), (candidate.id, x)
 
 

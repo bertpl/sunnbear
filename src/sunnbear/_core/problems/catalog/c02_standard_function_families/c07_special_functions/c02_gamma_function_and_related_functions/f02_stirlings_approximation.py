@@ -5,8 +5,8 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
+    shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
-    shifts_or_stretches_x_offset_note,
 )
 from sunnbear._core.problems.core import (
     Formula,
@@ -20,8 +20,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, log_position_ratio
 
-# `_HIGHEST_N_DECADES_OF_S` keeps ``S`` at most at the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``,
-# because some solvers square the function's values.
+# `_HIGHEST_N_DECADES_OF_S` limits ``S`` to the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because
+# some solvers square the function's values.
 _HIGHEST_N_DECADES_OF_S = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
@@ -162,14 +162,15 @@ class StirlingsApproximationPresentation(FormulaPresentation, formula=StirlingsA
         "vertical tangent, bends into a gentle rise, and then grows faster than any exponential."
     )
     notes = (
-        r"$\fn{S}(\x)$ approximates the factorial $\x!$ for a large $\x$. Next to 0 the 2 differ: the factorial starts "
-        r"at 1, and $\fn{S}$ at 0.",
+        r"$\fn{S}(\x)$ approximates the factorial $\x!$ for a large $\x$. Next to 0, $\fn{S}$ differs from the "
+        r"factorial: the factorial starts at 1, and $\fn{S}$ starts at 0.",
         shifts_or_stretches_x_note(),
         r"The difference is computed as $$\fn{S}(\param{r}) \left(\frac{\fn{S}(\tmp{y})}{\fn{S}(\param{r})} - "
         r"1\right),$$ where the logarithm of the ratio is $$\left(\tmp{y} + \frac{1}{2}\right) "
-        r"\ln\left(\frac{\tmp{y}}{\param{r}}\right) + \tmp{u} (\ln(\param{r}) - 1),$$ and $\exp(\cdot) - 1$ is "
-        "computed by a single function, so that the difference keeps full precision next to the root.",
-        shifts_or_stretches_x_offset_note(),
+        r"\ln\left(\frac{\tmp{y}}{\param{r}}\right) + \tmp{u} (\ln(\param{r}) - 1).$$ A single "
+        "function computes the ratio minus 1 from this logarithm, so that the difference keeps full precision next to "
+        "the root.",
+        shifted_or_stretched_position_and_offsets_note(),
     )
     param_conditions = (
         r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",

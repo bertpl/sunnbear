@@ -34,8 +34,9 @@ class KeplersEquation(Formula):
     - ``r`` is the root at ``c = 0``, which sets the mean anomaly, ``M = F(r)``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    ``c`` shifts x, so the root lies at ``x = r + c``. If ``c`` changed ``M`` instead, it would move the root away from
-    the flat point at 0, and every test problem would be easy.
+    ``c`` shifts x, so the root lies at ``x = r + c``, and the flat points of ``F`` move along with the root. If ``c``
+    changed ``M`` instead, the flat points would stay in place and the root would move away from the one at 0, so every
+    test problem would be easy.
 
     With ``u = x - c - r``, the formula computes the difference as::
 
@@ -68,12 +69,9 @@ class KeplersEquation(Formula):
         """Return 4 recipes: the triple root, eccentricities close to 1, ordinary orbits, and roots near the flat point.
 
         - The triple root: ``q = 0`` and ``r = 0``, with ``d1`` up to 4 and ``d2`` from 1/2 to 128.
-        - Eccentricities close to 1: ``r = 0``, with ``q`` from 10^-20 to 10^-1. The difficulty falls evenly over that
-          range.
-        - Ordinary orbits: ``q`` from 0.1 to 0.9, with ``r`` on the first half turn. Wider intervals don't make these
-          test problems harder.
-        - Next to the flat point: ``q = 0``, with ``r`` from 2^-30 to 1/2. The difficulty falls as the root moves away
-          from the flat point.
+        - Eccentricities close to 1: ``r = 0``, with ``q`` from 10^-20 to 10^-1.
+        - Ordinary orbits: ``q`` from 0.1 to 0.9, with ``r`` on the first half turn.
+        - Near the flat point: ``q = 0``, with ``r`` from 2^-30 to 1/2.
         """
         return (
             ParamProductGrid(
@@ -83,7 +81,7 @@ class KeplersEquation(Formula):
                     ParamAxis("d1", -2.0, 2.0, 2.0, ParamNotation.POW2),
                     ParamAxis("d2", -1.0, 7.0, 2.0, ParamNotation.POW2),
                 ),
-                summary="The orbit of eccentricity 1, with the root at 0, where the function has a triple root.",
+                summary="The orbit has eccentricity 1, and the root lies at 0, where the function has a triple root.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -107,8 +105,8 @@ class KeplersEquation(Formula):
                 ),
                 n_tuples=80,
                 summary=(
-                    "Ordinary elliptic orbits, with the root on the first half turn. The interval's width ranges from "
-                    "part of a turn to many turns."
+                    "The orbit is an ordinary ellipse, and the root lies on the first half turn. The interval's width "
+                    "ranges from part of a turn to many turns."
                 ),
             ),
             ParamSubsetGrid(
@@ -120,8 +118,8 @@ class KeplersEquation(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The orbit of eccentricity 1, with the root right of the flat point at 0. The closer the root to "
-                    "the flat point, the harder the test problems."
+                    "The orbit has eccentricity 1, and the root lies right of the flat point at 0. The closer the "
+                    "root is to the flat point, the harder the test problems."
                 ),
             ),
         )
