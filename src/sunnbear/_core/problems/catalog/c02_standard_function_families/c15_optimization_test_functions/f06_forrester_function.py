@@ -94,9 +94,7 @@ class ForresterFunction(Formula):
     def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if 0.0 <= a < b <= 1.0:
-            value_at_a = self.parametrized_fun(a, 0.0, d, a, b)
-            value_at_b = self.parametrized_fun(b, 0.0, d, a, b)
-            return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
+            return self._has_opposite_signs_at_bounds(d, a, b)
         else:
             return False
 

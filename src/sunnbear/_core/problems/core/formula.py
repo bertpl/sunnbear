@@ -331,6 +331,21 @@ class Formula(FormulaTaxonomyNode, ABC):
                     f"{hook} takes {signature_names}; the two must agree."
                 )
 
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    def _has_opposite_signs_at_bounds(self, *params: float) -> bool:
+        """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
+
+        An override of `is_param_tuple_valid` can call this method, after the checks that make ``f`` defined at both
+        bounds.
+        """
+        a, b = self.interval_bounds(*params)
+        value_at_a = self.parametrized_fun(a, 0.0, *params)
+        value_at_b = self.parametrized_fun(b, 0.0, *params)
+        # the product of the 2 values can underflow to 0 or overflow, so each sign is compared on its own
+        return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
+
 
 def _declared_hook_param_names(fun: "Callable[..., object]", owner: str, hook: str, n_leading: int) -> tuple[str, ...]:
     """Return a hook's parameter names after its `n_leading` fixed arguments.

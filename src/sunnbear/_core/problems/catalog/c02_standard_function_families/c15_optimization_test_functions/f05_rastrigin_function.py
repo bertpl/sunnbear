@@ -27,7 +27,7 @@ class RastriginFunction(Formula):
     ``c`` shifts x, so the minimum lies at ``x = c``.
 
     References:
-        - Rastrigin, L. A. (1974). Systems of Extremal Control. Mir, Moscow (in Russian).
+        - Rastrigin, L. A. (1974). Systems of Extremal Control. Nauka, Moscow (in Russian).
         - Mühlenbein, H., Schomisch, M., & Born, J. (1991). The parallel genetic algorithm as function optimizer.
           Parallel Computing 17(6-7), 619-632. https://doi.org/10.1016/S0167-8191(05)80052-3
     """

@@ -72,9 +72,7 @@ class Swish(Formula):
         if not a < 0.0 < b:
             return False
         else:
-            value_at_a = self.parametrized_fun(a, 0.0, x0, a, b)
-            value_at_b = self.parametrized_fun(b, 0.0, x0, a, b)
-            return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
+            return self._has_opposite_signs_at_bounds(x0, a, b)
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
