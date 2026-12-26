@@ -101,8 +101,8 @@ class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
         r"Where $\param{r}$ and $\param{r} + \Delta$ lie on the same side of 0, the difference is computed as "
         r"$e^{\param{r}} (e^{\Delta} - 1) / 2$, or its mirror image right of 0, which keeps full precision next to the "
         r"root.",
-        r"Where $\param{r}$ and $\param{r} + \Delta$ lie on either side of 0, the difference is the sum of the 2 parts "
-        r"on either side of 0.",
+        r"Where 0 lies between $\param{r}$ and $\param{r} + \Delta$, the difference is the sum of the part left of 0 "
+        r"and the part right of 0.",
         SYMMETRIC_DISTRIBUTION_NOTE,
         r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
         r"with $|\param{r}|$.",

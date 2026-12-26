@@ -47,7 +47,7 @@ class ForresterFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
-        """Evaluate ``36*t^2*sin(12*t) - d``, with ``t = x - c - 1/3`` the offset from the triple root of ``F``.
+        """Evaluate ``36*t^2*sin(12*t) - d``, with ``t`` the offset of x from the triple root of ``F``, at ``1/3 + c``.
 
         Computing ``6*x - 2`` and ``12*x - 4`` would lose precision next to 1/3, where a level close to 0 has its root.
         """
@@ -148,13 +148,13 @@ class ForresterFunctionPresentation(FormulaPresentation, formula=ForresterFuncti
     )
     notes = (
         r"Without the level, the function has a triple root at $\x = \frac{1}{3} + \c$. $f$ is computed as $$36 "
-        r"\Delta^2 \sin(12 \Delta) - \param{d},$$ with $\Delta$ the offset from that triple root, so that it keeps "
-        r"full precision there.",
+        r"\Delta^2 \sin(12 \Delta) - \param{d},$$ with $\Delta$ the offset from that triple root, so that $f$ keeps "
+        r"full precision next to the triple root.",
         offset_from_root_note(r"\frac{1}{3}", root_name="the triple root"),
         r"Next to $\Delta = 0$, $f$ is about $432 \Delta^3 - \param{d}$, so the root lies at a distance of about "
-        r"$\left(\frac{|\param{d}|}{432}\right)^{1/3}$ from $\Delta = 0$. From much further away than that, $f$ looks "
-        r"like a triple root, which solvers approach slowly. So the test problems get harder as $\param{d}$ gets "
-        r"closer to 0.",
+        r"$\left(\frac{|\param{d}|}{432}\right)^{1/3}$ from $\Delta = 0$. At distances much larger than this one, $f$ "
+        r"looks like a function with a triple root, which solvers approach slowly. So the test problems get harder as "
+        r"$\param{d}$ gets closer to 0.",
         r"The function was published to test minimizers on $[0, 1]$.",
     )
     param_conditions = (

@@ -107,7 +107,7 @@ def bessel_jv_of_sum(nu: float, offset: float, r: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _is_within_taylor_series_range(offset: float, r: float) -> bool:
-    """Return whether `_bessel_jv_and_difference_by_taylor_series` applies: ``|offset|`` is at most ``r/4`` and 2."""
+    """Return whether ``|offset|`` is small enough for `_bessel_jv_and_difference_by_taylor_series`."""
     return abs(offset) <= _SERIES_MAX_RELATIVE_OFFSET * r and abs(offset) <= _SERIES_MAX_OFFSET
 
 

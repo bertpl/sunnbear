@@ -51,7 +51,7 @@ class InverseGammaCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(u) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `inverse_gamma_cdf_difference`.
 
         Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """

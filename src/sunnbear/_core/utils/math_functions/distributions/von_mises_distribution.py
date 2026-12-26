@@ -204,19 +204,19 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
     """
     panel_width = _EXPONENT_CHANGE_PER_PANEL / max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     total = 0.0
-    lower_distance_below_x = 0.0
+    panel_min_distance_below_x = 0.0
     while True:
-        upper_distance_below_x = min(lower_distance_below_x + panel_width, distance_to_lower_end)
-        half_width = 0.5 * (upper_distance_below_x - lower_distance_below_x)
+        panel_max_distance_below_x = min(panel_min_distance_below_x + panel_width, distance_to_lower_end)
+        half_width = 0.5 * (panel_max_distance_below_x - panel_min_distance_below_x)
         panel_sum = 0.0
         for i in range(len(_GAUSS_LEGENDRE_NODES)):
-            distance_below_x = lower_distance_below_x + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
+            distance_below_x = panel_min_distance_below_x + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
             panel_sum += _GAUSS_LEGENDRE_WEIGHTS[i] * _density_ratio(x, distance_below_x, kappa)
         total += half_width * panel_sum
-        lower_distance_below_x = upper_distance_below_x
+        panel_min_distance_below_x = panel_max_distance_below_x
         if (
-            lower_distance_below_x >= distance_to_lower_end
-            or _density_ratio(x, lower_distance_below_x, kappa) < _NEGLIGIBLE_DENSITY_RATIO
+            panel_min_distance_below_x >= distance_to_lower_end
+            or _density_ratio(x, panel_min_distance_below_x, kappa) < _NEGLIGIBLE_DENSITY_RATIO
         ):
             break
     return total

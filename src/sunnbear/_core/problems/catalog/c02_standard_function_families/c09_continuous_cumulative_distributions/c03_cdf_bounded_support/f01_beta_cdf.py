@@ -26,7 +26,7 @@ from .helpers import TwoEndedRecipeKind
 
 
 class BetaCDF(Formula):
-    """`BetaCDF` is ``F(u) - F(r)``, with ``F(u) = I_y(alpha, beta)``, the CDF of the beta distribution on ``[0, 1]``.
+    """`BetaCDF` is ``F(u) - F(r)``, with ``F(u) = I_u(alpha, beta)``, the CDF of the beta distribution on ``[0, 1]``.
 
     ``I`` is the regularized incomplete beta function. The category's docstring describes the form and the other
     parameters.

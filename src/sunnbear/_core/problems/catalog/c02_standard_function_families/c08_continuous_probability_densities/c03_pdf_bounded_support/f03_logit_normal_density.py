@@ -173,7 +173,7 @@ class LogitNormalDensityPresentation(FormulaPresentation, formula=LogitNormalDen
         ROOT_MOVES_BY_C_NOTE,
         log_density_ratio_note(
             r"-\frac{(v_1 - v_2) (v_1 - v_2 + 2 w)}{2 \param{sigma}^2} - v_1 - v_2",
-            symbols=(
+            symbol_definitions=(
                 (r"v_1", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),
                 (r"v_2", r"\ln\left(1 - \frac{\Delta}{1 - \param{r}}\right)"),
                 (r"w", r"\ln\left(\frac{\param{r}}{1 - \param{r}}\right) - \param{mu}"),

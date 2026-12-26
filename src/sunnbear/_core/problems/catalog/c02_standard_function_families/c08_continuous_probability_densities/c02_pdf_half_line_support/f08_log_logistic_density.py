@@ -156,7 +156,7 @@ class LogLogisticDensityPresentation(FormulaPresentation, formula=LogLogisticDen
         log_density_ratio_note(
             r"(\param{beta} - 1) v - 2 \ln\left(1 + \frac{\param{r}^{\param{beta}}}{1 + \param{r}^{\param{beta}}} "
             r"\left(e^{\param{beta} v} - 1\right)\right)",
-            symbols=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+            symbol_definitions=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
         ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,

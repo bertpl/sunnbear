@@ -51,7 +51,8 @@ class AiryFunctionBi(Formula):
     root, `airy_bi_difference` sums the Taylor series of ``Bi`` about ``r``, so that the difference does not cancel.
 
     At ``d = 0``, the formula computes ``Bi(r + offset)`` with `airy_bi_of_sum`, and subtracts nothing. ``Bi(r)`` would
-    be only the rounding error of the zero, about 1e-16, and would add an error next to the root.
+    be 0 at the exact zero, but ``r`` is the zero rounded to a float64, so ``Bi(r)`` is about 1e-16. Subtracting it
+    would add an error next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -225,7 +226,7 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\operatorname{Bi}$ about $\tmp{r}$, so that it "
         r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Bi}(\tmp{r})$ "
-        r"is only the rounding error of the zero.",
+        r"differs from 0 only through the rounding of the zero to a float.",
     )
     param_conditions = (
         r"$\param{m}$ is an integer from 1 to 6",

@@ -132,8 +132,8 @@ class MishPresentation(FormulaPresentation, formula=Mish):
         r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$u \tanh(\fn{s}(y_r + u)) + y_r "
         r"\frac{\sinh(d)}{\cosh(\fn{s}(y_r + u)) \cosh(\fn{s}(y_r))}, \quad d = \fn{s}(y_r + u) - \fn{s}(y_r).$$ "
         r"Subtracting the 2 values of $\fn{\mathrm{mish}}$ would lose every digit next to the root.",
-        r"The difference of the 2 values of $\tanh$ is written as $$\tanh(p) - \tanh(q) = \frac{\sinh(p - q)}{\cosh(p) "
-        r"\cosh(q)}.$$",
+        r"The 2nd term of that form comes from the difference of 2 values of $\tanh$, at $p = \fn{s}(y_r + u)$ and at "
+        r"$q = \fn{s}(y_r)$, which is written as $$\tanh(p) - \tanh(q) = \frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
         r"The difference $d$ of the 2 values of $\fn{s}$ is computed as $$d = \ln\left(1 + \frac{e^{u} - 1}{1 + "
         r"e^{-y_r}}\right),$$ with $e^{u} - 1$ computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
         r"close to 1, and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value.",

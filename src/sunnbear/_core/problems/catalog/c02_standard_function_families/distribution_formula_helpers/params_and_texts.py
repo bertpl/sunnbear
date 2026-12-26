@@ -86,10 +86,9 @@ SUPPORT_END_NOTE = (
 # `make_cdf_difference` builds.
 CDF_DIFFERENCE_NOTE = (
     r"Next to the root, $f$ is computed as the integral of the density $\fn{F}'$ from $\param{r}$ to "
-    r"$\param{r} + \Delta$, with $\Delta$ the offset from the root, by Gauss-Legendre quadrature, so that it keeps "
-    r"full "
-    r"precision; further from the root, as the difference of 2 tail probabilities on the root's side: of $\fn{F}$ "
-    r"where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
+    r"$\param{r} + \Delta$, with $\Delta$ the offset from the root, by Gauss-Legendre quadrature, so that $f$ keeps "
+    r"full precision; further from the root, as the difference of 2 tail probabilities on the root's side: of "
+    r"$\fn{F}$ where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
 )
 
 # These are the extra conditions, on top of `CDF_PARAM_CONDITIONS`, of a CDF whose support has an end.
@@ -99,17 +98,18 @@ CDF_SUPPORT_END_PARAM_CONDITIONS = (r"the interval lies inside the support of th
 CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."
 
 
-def log_density_ratio_note(log_density_ratio_latex: str, *, symbols: tuple[tuple[str, str], ...] = ()) -> str:
+def log_density_ratio_note(
+    log_density_ratio_latex: str, *, symbol_definitions: tuple[tuple[str, str], ...] = ()
+) -> str:
     r"""Return the note of a density formula that computes f from the logarithm ``D`` of the ratio of the 2 values of p.
 
     The note calls the offset from the root ``\Delta``, which another note of the formula explains.
 
-    Args:
-        log_density_ratio_latex: ``D`` in the form that the formula computes, as LaTeX without dollar signs.
-        symbols: The other symbols of that form, each a pair of the symbol and its definition, as LaTeX without dollar
-            signs.
+    Args: log_density_ratio_latex: ``D`` in the form that the formula computes, as LaTeX without dollar signs.
+        symbol_definitions: The other symbol_definitions of that form, each a pair of the symbol and its definition, as
+        LaTeX without dollar signs.
     """
-    definitions = "".join(f"${symbol} = {definition}$ and " for symbol, definition in symbols)
+    definitions = "".join(f"${symbol} = {definition}$ and " for symbol, definition in symbol_definitions)
     return (
         r"$f$ is computed as $$\fn{p}(\param{r}) \left(e^{D} - 1\right),$$ with "
         rf"$$D = {log_density_ratio_latex},$$ where {definitions}"

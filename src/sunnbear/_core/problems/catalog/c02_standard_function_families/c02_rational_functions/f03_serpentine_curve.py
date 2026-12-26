@@ -40,14 +40,14 @@ class SerpentineCurve(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(t) - F(r)`` at ``t = r + offset``, as ``offset*(1 - r*t)/((1 + t^2)*(1 + r^2))``.
+        """Evaluate ``F(u) - F(r)`` at ``u = r + offset``, as ``offset*(1 - r*u)/((1 + u^2)*(1 + r^2))``.
 
         Here ``offset`` is the offset of ``x`` from the root ``r + c``. The product has ``offset`` as a factor, so it
-        keeps its precision next to the root, where the difference ``F(t) - F(r)`` would lose digits to cancellation.
+        keeps its precision next to the root, where the difference ``F(u) - F(r)`` would lose digits to cancellation.
         """
         offset = offset_from_root(x, c, r)
-        t = r + offset
-        return offset * (1.0 - r * t) / ((1.0 + t * t) * (1.0 + r * r))
+        u = r + offset
+        return offset * (1.0 - r * u) / ((1.0 + u * u) * (1.0 + r * r))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``."""
@@ -150,7 +150,7 @@ class SerpentineCurvePresentation(FormulaPresentation, formula=SerpentineCurve):
         r"maximum $\frac{1}{2}$ at $\x = 1$.",
         root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"With $t = \param{r} + \Delta$, $f$ is computed as $$\frac{\Delta (1 - \param{r} t)}{(1 + t^2) (1 + "
+        r"With $u = \param{r} + \Delta$, $f$ is computed as $$\frac{\Delta (1 - \param{r} u)}{(1 + u^2) (1 + "
         r"\param{r}^2)},$$ which loses no precision to cancellation next to the root.",
     )
     param_conditions = (

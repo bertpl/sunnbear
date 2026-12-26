@@ -164,6 +164,7 @@ def van_der_waals_pressure_difference(offset: float, d: float, temperature: floa
     = 0``. Below the critical temperature, the difference can also be 0 at 2 other values of ``offset``, and next to
     those it does lose digits.
 
+    Args:
         offset: The difference of the 2 volumes, above ``-2/3 - d``, so that the volume ``1 + d + offset`` lies right of
             the pole of ``P`` at 1/3.
         d: The distance of the reference volume from the critical volume, above -2/3.

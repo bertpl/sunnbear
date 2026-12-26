@@ -98,6 +98,7 @@ def make_cdf_difference(
     `support_type` describes; ``offset`` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     Each function passed must be compiled with `numba.njit`, because the returned function calls it from compiled code.
 
+    Args:
         support_type: The distribution's support, which sets the arguments of the functions below and of the returned
             function.
         log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``offset = 0``; ``p`` may lack its

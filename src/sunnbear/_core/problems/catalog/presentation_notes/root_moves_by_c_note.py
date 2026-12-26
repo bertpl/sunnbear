@@ -20,6 +20,5 @@ def root_moves_by_c_note(root_latex: str, *, shift_latex: str = r"\c") -> str:
     """
     return (
         rf"The root lies at $\x = {root_latex} + {shift_latex}$. For every $\c$, the root is the same point of the "
-        rf"curve: "
-        rf"the point that lies at $\x = {root_latex}$ when $\c = 0$."
+        rf"curve: the point that lies at $\x = {root_latex}$ when $\c = 0$."
     )

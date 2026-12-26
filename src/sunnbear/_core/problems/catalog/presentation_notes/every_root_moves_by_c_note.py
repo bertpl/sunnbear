@@ -8,7 +8,7 @@ def every_root_moves_by_c_note() -> str:
     uses `root_moves_by_c_note`, which gives that location.
     """
     return (
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$. For every $\c$, each root is the same "
-        r"point "
-        r"of the curve."
+        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$. Each root stays the same point of the "
+        r"curve "
+        r"for every $\c$."
     )

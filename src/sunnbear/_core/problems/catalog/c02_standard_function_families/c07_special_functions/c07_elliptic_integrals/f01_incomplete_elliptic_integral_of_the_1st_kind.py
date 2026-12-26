@@ -209,8 +209,8 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         r"of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
         root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula computes $f$ with the addition theorem of $\fn{F}$, so that it keeps full precision next to the "
-        r"root.",
+        r"The addition theorem of $\fn{F}$ gives the difference of the 2 values of $\fn{F}$ as 1 value of $\fn{F}$. "
+        r"The formula computes that value, so that $f$ keeps full precision next to the root.",
     )
     param_conditions = (
         r"$0 < \param{m1} < 1$",

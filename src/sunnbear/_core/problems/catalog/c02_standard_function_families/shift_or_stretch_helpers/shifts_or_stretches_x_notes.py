@@ -27,10 +27,9 @@ def shifted_or_stretched_position_and_offsets_note(
     """
     return (
         rf"$\Delta = \tmp{{u}} - {root_latex}$ is the offset from the root. It equals $\x - \c - {root_latex}$ times "
-        rf"the "
-        rf"factor by which $\tmp{{u}}$ stretches $\x$; that factor is 1 where $\c$ shifts $\x$. "
-        rf"$\x - \c - {root_latex}$ is computed from the exact sum of ${root_latex}$ and $\c$, so that at most 1 float "
-        rf"of "
-        rf"$\x$ around the root gives $\Delta = 0$. $\tmp{{u}}$ is computed from the distance of $\x$ to an end of the "
-        rf"{domain_name}, so that $\tmp{{u}}$ keeps full precision next to that end."
+        rf"the factor by which $\x$ is stretched; that factor is 1 where $\c$ shifts $\x$. $\x - \c - {root_latex}$ is "
+        rf"computed from the exact sum of ${root_latex}$ and $\c$, so that at most 1 float of $\x$ around the root "
+        rf"gives "
+        rf"$\Delta = 0$. $\tmp{{u}}$ is computed from the distance of $\x$ to an end of the {domain_name}, so that "
+        r"$\tmp{u}$ keeps full precision next to that end."
     )

@@ -79,8 +79,8 @@ class LogGammaFunction(Formula):
         #
         # - the interval holds poles only for m > 0, and r is then above 1.46;
         # - next to a pole, u is at most about 0, so |offset| is above 1;
-        # - a float64 above 1 in magnitude is a multiple of 2^-52, so r, offset and their sum u are, and a moved pole
-        #   is not.
+        # - a float64 above 1 in magnitude is a multiple of 2^-52, so r, offset and their sum u are multiples of 2^-52
+        #   too, but a moved pole is not.
         log_gamma_at_u = dd_log_abs_gamma(dd_sub(two_sum(r, offset), POLE_OFFSET))
         log_gamma_at_r = dd_log_abs_gamma(dd_sub(DoubleDouble(r, 0.0), POLE_OFFSET))
         return dd_sub(log_gamma_at_u, log_gamma_at_r).hi

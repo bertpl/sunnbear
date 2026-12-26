@@ -130,11 +130,11 @@ class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=Generali
         ROOT_MOVES_BY_C_NOTE,
         log_density_ratio_note(
             r"-|\param{r}|^{\param{beta}} \left(\left(1 + \frac{\delta}{|\param{r}|}\right)^{\param{beta}} - 1\right)",
-            symbols=((r"\delta", r"|\param{r} + \Delta| - |\param{r}|"),),
+            symbol_definitions=((r"\delta", r"|\param{r} + \Delta| - |\param{r}|"),),
         ),
         OFFSET_FROM_ROOT_NOTE,
-        r"Where $(1 + \delta / |\param{r}|)^{\param{beta}} > e$, away from the root, $D$ is the difference of the 2 "
-        r"logarithms.",
+        r"Where $(1 + \delta / |\param{r}|)^{\param{beta}} > e$, away from the root, $D$ is computed as the difference "
+        r"of the logarithms of the 2 values of $\fn{p}$.",
         SYMMETRIC_DENSITY_NOTE,
         r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each also a "
         r"formula of its own.",

@@ -90,19 +90,16 @@ class HyperbolicCosinePresentation(FormulaPresentation, formula=HyperbolicCosine
     """This class declares what a reader sees of `HyperbolicCosine`."""
 
     param_presentations = (ParamPresentation("b", latex_symbol="b"),)
-    definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{v}", r"\frac{\param{b}}{2}"),
-    )
-    expression = r"2 \sinh\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sinh\left(\frac{\tmp{u} - \tmp{v}}{2}\right)"
+    definitions = ()
+    expression = r"\cosh(\x - \c) - \cosh\left(\frac{\param{b}}{2}\right)"
     interval = r"[0, \param{b}]"
     summary = (
         r"The hyperbolic cosine, with its minimum at $\x = \c$ and 1 root on the interval, half the interval's "
         r"width above that minimum."
     )
     notes = (
-        r"The expression equals $$\cosh(\x - \c) - \cosh\left(\frac{\param{b}}{2}\right),$$ in a form that "
-        "loses no precision to cancellation next to the root.",
+        r"With $u = \x - \c$ and $v = \frac{\param{b}}{2}$, $f$ is computed as $$2 \sinh\left(\frac{u + v}{2}\right) "
+        r"\, \sinh\left(\frac{u - v}{2}\right),$$ which loses no precision to cancellation next to the root.",
     )
     param_conditions = (r"$\param{b} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

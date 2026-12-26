@@ -108,12 +108,12 @@ class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
         log_density_ratio_note(
             r"-2 \ln\left(1 + 2 \sinh^2\left(\frac{\delta}{4}\right) + \tanh\left(\frac{|\param{r}|}{2}\right) "
             r"\sinh\left(\frac{\delta}{2}\right)\right)",
-            symbols=((r"\delta", r"|\param{r} + \Delta| - |\param{r}|"),),
+            symbol_definitions=((r"\delta", r"|\param{r} + \Delta| - |\param{r}|"),),
         ),
         OFFSET_FROM_ROOT_NOTE,
         r"Where $|\delta| > 1$, $D = -\delta - 2 \left(\ln(1 + e^{-|\param{r} + \Delta|}) - \ln(1 + "
-        r"e^{-|\param{r}|})\right)$: toward the mode, the 2 terms of $D$ after the 1 are large and cancel, and away "
-        r"from it, $\sinh$ overflows.",
+        r"e^{-|\param{r}|})\right)$. In the other form of $D$, the 2 terms after the 1 inside the logarithm are large "
+        r"there: toward the mode, they cancel, and away from it, $\sinh$ overflows.",
         SYMMETRIC_DENSITY_NOTE,
     )
     param_conditions = DENSITY_PARAM_CONDITIONS

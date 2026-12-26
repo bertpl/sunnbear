@@ -277,7 +277,7 @@ def _ei_difference_by_series(offset: float, r: float) -> float:
     ratio = abs(offset / r)
     coefficient = 1.0
     reciprocal_factorial = 1.0
-    abs_u_to_k = 1.0
+    abs_offset_to_k = 1.0
     bound = 1.0
     power = offset
     total = offset
@@ -285,9 +285,9 @@ def _ei_difference_by_series(offset: float, r: float) -> float:
     while bound * abs(offset) > 2.0**-60 * abs(total):
         k += 1
         reciprocal_factorial /= k
-        abs_u_to_k *= abs(offset)
+        abs_offset_to_k *= abs(offset)
         coefficient = coefficient * minus_inverse_r + reciprocal_factorial
-        bound = bound * ratio + abs_u_to_k * reciprocal_factorial
+        bound = bound * ratio + abs_offset_to_k * reciprocal_factorial
         power *= offset
         total += coefficient * power / (k + 1)
     exp_half_r = math.exp(0.5 * r)

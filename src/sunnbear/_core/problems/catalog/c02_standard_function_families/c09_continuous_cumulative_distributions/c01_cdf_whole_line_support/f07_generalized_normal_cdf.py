@@ -154,8 +154,8 @@ class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedN
         OFFSET_FROM_ROOT_NOTE,
         r"Where $\param{r}$ and $\param{r} + \Delta$ lie on the same side of 0, the integral is taken in the variable "
         r"$\ln(|\x|)$, so that the density's cusp at 0 never lies inside it.",
-        r"Where $\param{r}$ and $\param{r} + \Delta$ lie on either side of 0, the difference is the sum of the 2 parts "
-        r"on either side, which do not cancel.",
+        r"Where 0 lies between $\param{r}$ and $\param{r} + \Delta$, the difference is the sum of the part left of 0 "
+        r"and the part right of 0, which do not cancel.",
         SYMMETRIC_DISTRIBUTION_NOTE,
         r"Named cases on the axis of $\param{beta}$: the Laplace CDF at $\param{beta} = 1$ and the normal CDF, at "
         r"scale $1 / \sqrt{2}$, at $\param{beta} = 2$; both also have their own formula.",

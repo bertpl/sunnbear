@@ -144,7 +144,7 @@ class WeibullDensityPresentation(FormulaPresentation, formula=WeibullDensity):
         ROOT_MOVES_BY_C_NOTE,
         log_density_ratio_note(
             r"(\param{k} - 1) v - \param{r}^{\param{k}} \left(e^{\param{k} v} - 1\right)",
-            symbols=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+            symbol_definitions=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
         ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,

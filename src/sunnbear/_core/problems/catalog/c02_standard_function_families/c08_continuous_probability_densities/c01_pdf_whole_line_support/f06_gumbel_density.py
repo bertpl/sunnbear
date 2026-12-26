@@ -129,8 +129,8 @@ class GumbelDensityPresentation(FormulaPresentation, formula=GumbelDensity):
             r"\Delta \left(e^{-\param{r}} - 1\right) - e^{-\param{r}} \left(e^{-\Delta} - 1 + \Delta\right)"
         ),
         OFFSET_FROM_ROOT_NOTE,
-        r"$D$ equals $-\Delta - e^{-\param{r}} (e^{-\Delta} - 1)$; next to the mode, its 2 linear terms cancel, and "
-        r"the form of $D$ keeps full precision.",
+        r"$D$ also equals $-\Delta - e^{-\param{r}} (e^{-\Delta} - 1)$, but next to the mode, the 2 parts of that form "
+        r"that are linear in $\Delta$ cancel. The form that the formula computes keeps full precision there.",
         r"Both flanks: the left one falls doubly exponentially, the right one exponentially.",
         r"On the left flank $\param{r}$ ends at $-10^{0.8}$: further out, the level $\fn{p}(\param{r})$ falls below "
         r"$2^{-1000}$.",

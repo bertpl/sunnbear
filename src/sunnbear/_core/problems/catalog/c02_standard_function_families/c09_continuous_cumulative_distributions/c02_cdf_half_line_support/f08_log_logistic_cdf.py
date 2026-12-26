@@ -51,7 +51,7 @@ class LogLogisticCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(u) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `log_logistic_cdf_difference`.
 
         Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """

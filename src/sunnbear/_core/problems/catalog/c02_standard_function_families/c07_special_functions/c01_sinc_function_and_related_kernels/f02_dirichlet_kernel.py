@@ -1,4 +1,4 @@
-"""This formula is the Dirichlet kernel minus a level, ``sin(n*y/2)/(n*sin(y/2)) - d`` at ``y = x - c``."""
+"""This formula is the Dirichlet kernel minus a level, ``sin(n*u/2)/(n*sin(u/2)) - d`` at ``u = x - c``."""
 
 import math
 

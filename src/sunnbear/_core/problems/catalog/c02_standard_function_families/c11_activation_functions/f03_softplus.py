@@ -107,7 +107,7 @@ class SoftplusPresentation(FormulaPresentation, formula=Softplus):
         r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$\ln(1 + \logistic{y_r} (e^{u} - 1)).$$ "
         r"Subtracting the 2 values of $\fn{\mathrm{softplus}}$ would lose every digit next to the root.",
         r"In that form, $e^{u} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to "
-        r"1, and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so it keeps full "
+        r"1, and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so $f$ keeps full "
         r"precision next to the root.",
         r"Where $\logistic{y_r} (e^{u} - 1) < -1/2$, far left of the root, the logarithm's argument nears 0 and would "
         r"lose precision; there the 2 values of softplus are subtracted directly instead, because they then differ by "

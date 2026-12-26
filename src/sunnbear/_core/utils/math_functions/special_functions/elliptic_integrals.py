@@ -193,7 +193,7 @@ def _incomplete_integral_first_kind_difference_by_addition_theorem(offset: float
     ``psi`` lies in ``[-pi, pi]``; beyond ``pi/2`` in magnitude, ``F(psi)`` follows from ``F(pi - psi) = 2*K - F(psi)``,
     with ``K = R_F(0, m1, 1)`` the complete integral of the 1st kind (DLMF 19.25.1).
     """
-    # --- both angles, a = phi and b = phi + offset ---
+    # --- angles a = phi and b = phi + offset ----
     sin_a, cos_a = math.sin(phi), math.cos(phi)
     sin_offset, cos_offset = math.sin(offset), math.cos(offset)
     sin_b, cos_b = sin_a * cos_offset + cos_a * sin_offset, cos_a * cos_offset - sin_a * sin_offset

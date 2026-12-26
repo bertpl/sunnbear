@@ -152,10 +152,11 @@ class ExponentialLinearUnitPresentation(FormulaPresentation, formula=Exponential
         r"with the root on the line, on the exponential or at the kink."
     )
     notes = (
-        r"Subtracting the 2 values of $\fn{\mathrm{ELU}}$ would lose every digit next to the root. Where $\x$ lies on "
-        r"the same piece as the root, $f$ is computed without that subtraction. On the line, $f$ is $\x - \c$. On the "
-        r"exponential, $f$ is $\param{alpha} e^{-\param{x0}} (e^{\x - \c} - 1)$, with $e^{\x - \c} - 1$ computed by "
-        r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
+        r"Subtracting the 2 values of $\fn{\mathrm{ELU}}$ would lose every digit next to the root.",
+        r"Where $\x$ lies on the same piece as the root, $f$ is computed without subtracting 2 values of "
+        r"$\fn{\mathrm{ELU}}$. On the line, $f$ is $\x - \c$. On the exponential, $f$ is $\param{alpha} "
+        r"e^{-\param{x0}} (e^{\x - \c} - 1)$, with $e^{\x - \c} - 1$ computed by $\operatorname{expm1}$, not by "
+        r"subtracting 1 from a value close to 1.",
         r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a factor "
         r"of 1.0507.",
     )

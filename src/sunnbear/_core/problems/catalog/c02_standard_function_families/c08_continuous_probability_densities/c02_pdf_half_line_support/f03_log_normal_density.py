@@ -145,7 +145,7 @@ class LogNormalDensityPresentation(FormulaPresentation, formula=LogNormalDensity
         ROOT_MOVES_BY_C_NOTE,
         log_density_ratio_note(
             r"-\frac{v (2 \ln(\param{r}) + v)}{2 \param{sigma}^2} - v",
-            symbols=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+            symbol_definitions=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
         ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,

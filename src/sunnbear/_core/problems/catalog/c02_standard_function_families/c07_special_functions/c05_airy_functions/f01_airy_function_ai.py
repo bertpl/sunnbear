@@ -51,7 +51,8 @@ class AiryFunctionAi(Formula):
     root, `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
 
     At ``d = 0``, the formula computes ``Ai(r + offset)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would
-    be only the rounding error of the zero, about 1e-16, which is far larger than ``Ai`` on its tail.
+    be 0 at the exact zero, but ``r`` is the zero rounded to a float64, so ``Ai(r)`` is about 1e-16. Subtracting it
+    would add an error that is far larger than ``Ai`` on its tail.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -225,7 +226,7 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$, so that it "
         r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Ai}(\tmp{r})$ "
-        r"is only the rounding error of the zero.",
+        r"differs from 0 only through the rounding of the zero to a float.",
     )
     param_conditions = (
         r"$\param{m}$ is an integer from 1 to 6",
