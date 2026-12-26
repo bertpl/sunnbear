@@ -24,8 +24,8 @@ class TanXEqualsXWithoutItsPoles(Formula):
 
     The formula is ``tan(u) - u`` times ``cos(u)``, which removes the poles of ``tan`` and keeps every root.
 
-    f has a triple root at 0, where it is about ``u^3/3``. Its other roots are single ones, next to the odd multiples of
-    ``pi/2`` except ``pi/2`` and ``-pi/2``, on waves whose height grows as ``abs(u)``.
+    f has a triple root at 0, where it is about ``u^3/3``. Its other roots are single roots. They lie next to the odd
+    multiples of ``pi/2``, except ``pi/2`` and ``-pi/2``. Between them, f has waves whose height grows as ``abs(u)``.
 
     The positive roots are also those of the Bessel function of the 1st kind of order 3/2.
 

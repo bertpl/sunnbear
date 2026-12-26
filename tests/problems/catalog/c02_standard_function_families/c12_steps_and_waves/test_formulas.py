@@ -111,9 +111,12 @@ SIGN_CHANGES = [
 def test_waves_change_sign_as_often_as_their_docstrings_say(
     formula_number, n_sign_changes, x_values_between_sign_changes
 ):
-    """At ``c = 0``, `SawtoothWave` changes sign ``4*n + 1`` times, at its roots and its jumps, and `PulseWave` changes
-    sign ``2*n + 1`` times, at its jumps. `RectifiedSineWave` changes sign at its roots: ``2*n + 1`` times in the
-    half-wave form, and ``4*n + 3`` times in the full-wave form.
+    """At ``c = 0``, each wave changes sign as often as its docstring says:
+
+    - `SawtoothWave` changes sign ``4*n + 1`` times, at its roots and its jumps;
+    - `PulseWave` changes sign ``2*n + 1`` times, at its jumps;
+    - `RectifiedSineWave` changes sign at its roots: ``2*n + 1`` times in the half-wave form, and ``4*n + 3`` times in
+      the full-wave form.
 
     The test covers the candidates with ``n`` up to 64, which keeps it fast.
     """

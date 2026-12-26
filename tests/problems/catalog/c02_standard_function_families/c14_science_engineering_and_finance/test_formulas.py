@@ -82,8 +82,8 @@ def _tan_x_equals_x_value_and_level(x, *_):
 
 
 def _tan_x_equals_x_root(a, *_):
-    """Return the root of ``tan(x) = x`` in the interval that starts at ``a``: 0, or the 1st positive one for a positive
-    ``a``."""
+    """Return the root of ``tan(x) = x`` next to the lower bound ``a``: 0 for a negative ``a``, and the 1st positive
+    root for a positive ``a``."""
     if a < 0:
         return mpmath.mpf(0)
     else:

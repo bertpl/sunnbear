@@ -46,12 +46,10 @@ class LevyFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
-        """Evaluate ``F(x - c) - d`` from ``t = w - 1``, the offset from the minimum divided by 4.
-
-        ``sin(pi*w)^2`` equals ``sin(pi*t)^2``, and ``sin(2*pi*w)^2`` equals ``sin(2*pi*t)^2``. Next to the minimum,
-        rounding ``w = 1 + t`` would lose digits of ``t``.
-        """
+        """Evaluate ``F(x - c) - d`` from ``t = w - 1``, the offset from the minimum divided by 4."""
         t = 0.25 * offset_from_root(x, c, 1.0)
+        # sin(pi*w)^2 equals sin(pi*t)^2, and sin(2*pi*w)^2 equals sin(2*pi*t)^2. Next to the minimum, rounding
+        # w = 1 + t would lose digits of t.
         return math.sin(math.pi * t) ** 2 + t * t * (1.0 + math.sin(2.0 * math.pi * t) ** 2) - d
 
     def interval_bounds(self, d: float, b: float) -> tuple[float, float]:
@@ -65,8 +63,8 @@ class LevyFunction(Formula):
         - Between waves: ``d`` from 1 to 6, and ``b`` from 5 to 25, so that the waves fill the interval.
         - Waves in a small part of the interval: ``d`` from 1 to 2^10, and ``b`` from 2^5 to 2^30.
 
-        The upper bound stops where the difficulty peaks. In a wider interval, the solver's tolerance, a fixed fraction
-        of the interval's width, is no longer small beside the waves, and the test problems get easier again.
+        In the 3rd recipe, ``b`` stops where the difficulty peaks. In a wider interval, the solver's tolerance, a fixed
+        fraction of the interval's width, is no longer small beside the waves, and the test problems get easier again.
         """
         return (
             ParamSubsetGrid(

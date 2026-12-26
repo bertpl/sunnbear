@@ -56,8 +56,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``d = 10^7``, and the parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
 # - `Sine` (2.5.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.5.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
-# - `HyperbolicCotangent` (2.6.4) keeps the 128 of 190 tuples of its recipe next to the pole whose root lies above the
-#   lower bound, and every tuple of its recipe where the function is nearly level.
+# - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
+#   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
 #   the zeros, and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they
 #   count once.
@@ -163,7 +163,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `RastriginFunction` (2.15.5) keeps only the tuples whose function lies above the level at the upper bound: 82 of the
 #   110 tuples of its recipe "Between high waves".
 # - `LevyFunction` (2.15.7) keeps only the tuples whose function lies above the level at the upper bound: 54 of the 66
-#   tuples of its recipe "Between waves", and 128 of the 130 of its recipe of waves in a small part of the interval.
+#   tuples of its recipe "Between waves", and 128 of the 130 tuples of its recipe "Waves in a small part of the
+#   interval".
 # - `LogPeriodicOscillation` (2.16.8) and `PompeiuFunction` (2.16.9) each have 2 sweeps, which meet at 1 tuple that
 #   counts once. The recipes of the other pathological functions (2.16) without a subset grid do not meet.
 CANDIDATE_COUNTS = [

@@ -28,8 +28,8 @@ class RectifiedSineWave(Formula):
     - ``n`` is the number of full waves in the interval beyond the hump right of 0, a whole number of at least 0.
     - ``d`` is the level, between 0 and 1. Without a level, the half-wave form would be exactly 0 between its humps.
 
-    The interval is ``[-pi, 2*pi*n + pi/2]``: it starts at the kink half a wave before that hump, and ends on the crest
-    of the last hump.
+    The interval is ``[-pi, 2*pi*n + pi/2]``: it starts at the kink half a wave before the hump right of 0, and ends on
+    the crest of the last hump.
 
     The level cuts the last hump once and every other hump twice, so the half-wave form has ``2*n + 1`` roots and the
     full-wave form ``4*n + 3``.
@@ -63,8 +63,8 @@ class RectifiedSineWave(Formula):
         - Many humps: both forms, with ``n`` from 1 to 2^30 and ``d`` from 0.05 to 0.95.
         - Next to many kinks: the half-wave form, with ``n`` from 1 to 2^20 and ``d`` from 2^-20 to 2^-5.
 
-        The full-wave form has no recipe next to its kinks: 2 of its roots nearly touch there, so the range of ``c``
-        would be too small for a valid test problem.
+        The full-wave form has no recipe next to its kinks: 2 of its roots lie extremely close together there, so
+        the range of ``c`` would be too small for a valid test problem.
         """
         both_forms_axis = ParamAxis("w", 0.0, 1.0, 1.0)
         half_wave_form_axis = ParamAxis("w", 0.0, 0.0, 1.0)

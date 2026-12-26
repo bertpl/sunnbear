@@ -5,7 +5,8 @@ that 1 equation covers all cases, such as every gas. The presentation of each fo
 says what its quantities are divided by.
 
 In most formulas, ``c`` shifts ``x``. In `LennardJonesAndMiePotentials` it scales ``x`` instead, because a shift
-would move the pole of the potential, at 0, into the interval.
+would move the pole of the potential, at 0, into the interval. `ColebrookEquation` also has a pole at 0, but it shifts
+``x``: f is NaN at and left of the pole, so the calibrated range of ``c`` keeps the pole outside the interval.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

@@ -17,12 +17,12 @@ class ColebrookEquation(Formula):
     """`ColebrookEquation` is ``F(x - c)`` on ``[a, b]``, with the friction factor ``x`` as the unknown.
 
     ``F(x) = 1/sqrt(x) + 2*log10(eps/3.7 + 2.51/(Re*sqrt(x)))``. It always decreases: steeply next to its pole at 0, and
-    ever more slowly after that. So f has exactly 1 root.
+    ever more slowly after that. So f has at most 1 root.
 
     - ``eps`` is the roughness of the pipe's wall divided by the pipe's diameter, at least 0. A perfectly smooth pipe
       has the roughness 0.
     - ``Re`` is the Reynolds number of the flow, above 0.
-    - ``a`` is the lower bound of the interval: its distance from the pole.
+    - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval.
     - ``b`` is the upper bound of the interval.
 
     A tuple is valid only when the function has opposite signs at the 2 bounds.
@@ -65,12 +65,12 @@ class ColebrookEquation(Formula):
         - The usual interval: ``a`` from 0.001 to 0.005, and ``b = 0.1``.
         - Wide intervals: ``a`` from 2^-20 to 2^-8, and ``b`` from 1/8 to 2^30.
         """
-        eps_axis = ParamAxis("eps", 0.0, 0.05, 0.005)
+        relative_roughness_axis = ParamAxis("eps", 0.0, 0.05, 0.005)
         reynolds_number_axis = ParamAxis("Re", 4.0, 8.0, 0.25, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
-                    eps_axis,
+                    relative_roughness_axis,
                     reynolds_number_axis,
                     ParamAxis("a", 0.001, 0.005, 0.001),
                     ParamAxis("b", 0.1, 0.1, 1.0),
@@ -80,7 +80,7 @@ class ColebrookEquation(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    eps_axis,
+                    relative_roughness_axis,
                     reynolds_number_axis,
                     ParamAxis("a", -20.0, -8.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", -3.0, 30.0, 0.5, ParamNotation.POW2),
@@ -132,7 +132,11 @@ class ColebrookEquationPresentation(FormulaPresentation, formula=ColebrookEquati
             meaning="The roughness of the pipe's wall, divided by the pipe's diameter.",
         ),
         ParamPresentation("Re", latex_symbol=r"\mathrm{Re}", meaning="The Reynolds number of the flow."),
-        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval: its distance to the pole."),
+        ParamPresentation(
+            "a",
+            latex_symbol="a",
+            meaning="The lower bound of the interval, which is also the distance from the pole at 0 to the interval.",
+        ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = (

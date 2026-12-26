@@ -21,7 +21,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 # Right of the root, ``abs(f)`` is at most about ``2*exp(g)`` with ``g = -2*r``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
-# is the largest ``abs(g)`` for such a factor, so ``r`` is at most half of it.
+# also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most half of it.
 _HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
@@ -33,8 +33,9 @@ class HyperbolicCotangent(Formula):
 
     - ``r`` is the root at ``c = 0``, at most 150. Right of the root, ``abs(f)`` is at most about ``2*exp(-2*r)``, which
       would be too small for a solver that squares f if the root lay further right.
-    - ``a`` is the lower bound of the interval: its distance from the pole.
-    - ``b`` is the upper bound of the interval.
+    - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It lies
+      above 0 and below ``r``.
+    - ``b`` is the upper bound of the interval, above ``r``.
 
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the pole never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``y``.
@@ -56,8 +57,8 @@ class HyperbolicCotangent(Formula):
         and everywhere right of a large ``r``.
         """
         y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        # Each sinh(t) is written as exp(abs(t))*(1 - exp(-2*abs(t)))/2, up to its sign. The exponentials of the 3 terms
-        # are combined into 1, because those of u and y overflow for a large b.
+        # Each sinh(t) is written as exp(abs(t))*(1 - exp(-2*abs(t)))/2, up to its sign. The factors exp(abs(t)) of the
+        # 3 values of sinh are combined into 1 exponential, because those of u and y overflow for a large b.
         denominator = math.expm1(-2.0 * y) * math.expm1(-2.0 * r)
         if u >= 0.0:
             # the combined exponential, exp(abs(u) - y - r), is exp(-2*r)
@@ -148,7 +149,11 @@ class HyperbolicCotangentPresentation(FormulaPresentation, formula=HyperbolicCot
 
     param_presentations = (
         ParamPresentation("r", latex_symbol="r", meaning=r"The location of the root at $\c = 0$."),
-        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval: its distance to the pole."),
+        ParamPresentation(
+            "a",
+            latex_symbol="a",
+            meaning="The lower bound of the interval, which is also the distance from the pole at 0 to the interval.",
+        ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = (

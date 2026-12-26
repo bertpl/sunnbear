@@ -27,8 +27,10 @@ about the same size next to their minimum at 0. At a low level, f could then be 
 root.
 
 The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
-next to the minimum. The usual expression of the Levy function is already a sum of such terms. Its formula computes each
-term from the offset of x from the minimum.
+next to the minimum.
+
+The usual expression of the Levy function is already a sum of terms that are never negative. `LevyFunction` computes
+each term from the offset of x from the minimum, because rounding ``1 + (x - 1)/4`` would lose digits of that offset.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

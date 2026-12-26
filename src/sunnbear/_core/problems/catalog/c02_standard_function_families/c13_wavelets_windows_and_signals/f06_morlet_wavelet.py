@@ -55,8 +55,8 @@ class MorletWavelet(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
-        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `is_param_tuple_valid` rejects
-          about half of the tuples, because the cosine is positive at ``b``.
+        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `is_param_tuple_valid` rejects the
+          tuples whose cosine is positive at ``b``, about half of them.
         - A level above 0: ``omega`` from 5 to 50, ``d`` from 0.05 to 0.95 and ``b`` from 2 to 2^30, where the
           difficulty peaks.
         """
@@ -139,8 +139,8 @@ class MorletWaveletPresentation(FormulaPresentation, formula=MorletWavelet):
     expression = r"\fn{F}(\x - \c)"
     interval = r"[0, \param{b}]"
     summary = (
-        "A cosine wave that fades out under a bell curve, minus a level. At the level 0, it has a root at every zero "
-        "of the cosine; at a level above 0, it has roots only on the highest waves."
+        "A cosine wave that fades out under a bell curve, minus a level. At the level 0, the function has a root at "
+        "every zero of the cosine; at a level above 0, it has roots only on the highest waves."
     )
     notes = (
         r"The Morlet wavelet is used to find the frequencies in a signal. It is usually written as "
@@ -153,7 +153,7 @@ class MorletWaveletPresentation(FormulaPresentation, formula=MorletWavelet):
     param_conditions = (
         r"$\param{omega} > 0$, $\param{d} < 1$ and $\param{b} > 0$",
         r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$",
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ there, and some "
-        "solvers square the function's values",
+        r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
+        "some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -68,7 +68,7 @@ def _mpmath_morlet_wavelet(x, omega, *_):
 
 
 @pytest.mark.parametrize(
-    "formula_number, mpmath_function, param_values, x_values, rel",
+    "formula_number, mpmath_function, param_values, x_values, rtol",
     [
         pytest.param(
             (2, 13, 4),
@@ -112,8 +112,8 @@ def _mpmath_morlet_wavelet(x, omega, *_):
         ),
     ],
 )
-def test_formula_at_level_0_agrees_with_mpmath(formula_number, mpmath_function, param_values, x_values, rel):
-    """At the level 0, the formula is within the relative error `rel` of mpmath, also next to a root and after much
+def test_formula_at_level_0_agrees_with_mpmath(formula_number, mpmath_function, param_values, x_values, rtol):
+    """At the level 0, the formula is within the relative error `rtol` of mpmath, also next to a root and after much
     decay."""
     # --- arrange ----------------------
     parametrized_fun = FormulaRegistry.formula_from_number(formula_number).parametrized_fun
@@ -122,7 +122,7 @@ def test_formula_at_level_0_agrees_with_mpmath(formula_number, mpmath_function, 
     with mpmath.workdps(MPMATH_DIGITS):
         for x in x_values:
             expected = float(mpmath_function(*map(mpmath.mpf, (x, *param_values))))
-            assert parametrized_fun(x, 0.0, *param_values) == pytest.approx(expected, rel=rel, abs=0.0), x
+            assert parametrized_fun(x, 0.0, *param_values) == pytest.approx(expected, rel=rtol, abs=0.0), x
 
 
 # ==================================================================================================
@@ -168,8 +168,8 @@ def test_ricker_wavelet_changes_sign_next_to_its_root():
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         d, _, _ = candidate.id.param_values
-        # v, below, is a value of the Lambert W function: on its principal branch for a root before the bottom of the
-        # dip, and on its other real branch for a root after it
+        # The root follows from the Lambert W function: from its principal branch for a root before the bottom of the
+        # dip, and from its other real branch for a root after it.
         if d >= 0.0:
             branch, sign_below_root = 0, 1.0
         else:

@@ -60,7 +60,7 @@ class RickerWavelet(Formula):
         - A level below 0, on the rise after the dip: ``d`` from -1/4 to -2^-40, with ``a = 1.75``, next to the bottom
           of the dip, and ``b`` from 4 to 2^30. A tuple is valid only when the wavelet lies above the level at ``b``.
 
-        ``b`` stops at 2^30, where the difficulty peaks.
+        In the last 3 recipes, ``b`` stops at 2^30, where the difficulty peaks.
         """
         return (
             ParamProductGrid(
@@ -163,7 +163,7 @@ class RickerWaveletPresentation(FormulaPresentation, formula=RickerWavelet):
     param_conditions = (
         r"$\param{a} < \param{b}$",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ there, and some solvers "
-        "square the function's values",
+        r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ at $\x = 26$, and some "
+        "solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -16,21 +16,21 @@ MPMATH_DIGITS = 50
 
 
 @pytest.mark.parametrize(
-    "formula_number, root_at_c_0, sign_above_root",
+    "formula_number, root_at_c_0_fun, sign_above_root",
     [
         pytest.param((2, 6, 2), lambda b: 0.5 * b, 1.0, id="hyperbolic_cosine"),
         pytest.param((2, 6, 4), lambda r, a, b: r, -1.0, id="hyperbolic_cotangent"),
     ],
 )
-def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0, sign_above_root):
+def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, sign_above_root):
     """At ``c = 0``, every candidate is 0 at its root, and has opposite signs at the floats next to it, also where the
-    function's values there and at the root round to the same float."""
+    values of the hyperbolic function there and at the root round to the same float."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        root = root_at_c_0(*candidate.id.param_values)
+        root = root_at_c_0_fun(*candidate.id.param_values)
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
         assert sign_above_root * candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
         assert sign_above_root * candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
@@ -91,7 +91,8 @@ def test_hyperbolic_cotangent_agrees_with_mpmath(c):
         r, a, b = candidate.id.param_values
         root = r + c
         for x in (a, 0.5 * (a + root), root * (1.0 - 1e-9), root * (1.0 + 1e-9), 2.0 * root, b):
-            with mpmath.workdps(200):  # at the largest r, 128, coth(r) differs from 1 by only about 10^-111
+            # coth(r) - 1 is about 2*exp(-2*r), so a large r needs more than MPMATH_DIGITS digits
+            with mpmath.workdps(200):
                 y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
                 expected = float(mpmath.coth(y) - mpmath.coth(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
