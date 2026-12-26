@@ -11,9 +11,9 @@ class ZetaAndRelatedFunctions(FormulaCategory):
     number = (2, 7, 10)
     name = "Zeta and related functions"
     description = (
-        r"The Riemann zeta function $\zeta$ on the real line, which falls from its pole at $\x = 1$ toward its limit 1 "
-        r"for a large $\x$, falls from 0 at $\x = -2$ toward minus infinity on the pole's left, and has its trivial "
-        r"zeros at the negative even integers, between humps whose heights grow faster than any exponential toward "
-        r"$-\infty$. The Clausen function, the imaginary part of the polylogarithm on the unit circle, is a wave whose "
-        r"shape lies between a sawtooth and a sine, with roots that are alternately steep and gentle."
+        r"On the real line, the Riemann zeta function $\zeta$ falls from infinity at its pole $\x = 1$ toward its "
+        r"limit 1 for a large $\x$. Between $\x = -2$ and the pole, it falls from 0 toward minus infinity. Its trivial "
+        r"zeros lie at the negative even integers, and the humps between them grow faster than any exponential as $\x$ "
+        r"goes to $-\infty$. The Clausen function, the imaginary part of the polylogarithm on the unit circle, is a "
+        r"wave whose shape lies between a sawtooth and a sine, with roots that are alternately steep and gentle."
     )

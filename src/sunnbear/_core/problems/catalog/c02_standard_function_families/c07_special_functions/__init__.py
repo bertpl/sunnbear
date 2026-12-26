@@ -4,8 +4,9 @@ The special functions are those that the NIST Digital Library of Mathematical Fu
 https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and the sinc function with its
 related kernels.
 
-The subcategories follow the DLMF's chapters, in grouping and in order. The exception is the subcategory of the sinc
-function and its related kernels, which comes first, because the DLMF has no chapter on them.
+Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are in the order of those chapters. The
+exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
+chapter on them.
 
 Most formulas are ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
