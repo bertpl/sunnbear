@@ -24,8 +24,8 @@ class ImaginaryErrorFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``erfi(r + u) - erfi(r)`` with `erfi_difference`, where ``u = x - c - r``; next to the root,
-    `erfi_difference` sums the Taylor series of ``erfi`` about ``r``, so that the difference does not cancel.
+    The formula computes ``erfi(r + offset) - erfi(r)`` with `erfi_difference`, where ``offset = x - c - r``; next to
+    the root, `erfi_difference` sums the Taylor series of ``erfi`` about ``r``, so that the difference does not cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2(ii), whose Dawson integral ``F(x)`` gives ``erfi(x)`` as
@@ -39,7 +39,7 @@ class ImaginaryErrorFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``erfi(r + u) - erfi(r)`` at ``u = x - c - r``."""
+        """Evaluate ``erfi(r + offset) - erfi(r)`` at ``offset = x - c - r``."""
         return erfi_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:

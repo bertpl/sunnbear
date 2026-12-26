@@ -121,7 +121,7 @@ class LogarithmicIntegralLi(Formula):
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=3.0, c=0.0, expected=1.1184248145497035, rtol=1e-14
         ),
-        # li(1.5) - li(2), at the offset offset = -d/2 from which the formula subtracts 2 values of Ei
+        # li(1.5) - li(2), at offset = -d/2, from which the formula subtracts 2 values of Ei
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=1.5, c=0.0, expected=-0.9200987938021964, rtol=1e-14
         ),

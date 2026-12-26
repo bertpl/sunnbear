@@ -3,8 +3,9 @@
 These formulas declare `ShiftsOrStretchesX`. Each one's function is defined on a domain with at least 1 end, and ``c``
 moves the root without moving an end of that domain toward the nearer bound of the interval.
 
-The map in this package takes a domain that runs from 0 up to an upper end, which can be infinite. A formula with
-another domain passes a shifted x, or maps x itself.
+`shifted_or_stretched_position_and_offsets` maps ``x`` onto the function's own axis, for a domain that runs from 0 up
+to an upper end, which can be infinite. A formula with another domain passes a shifted x to that function, or maps x
+itself.
 
 The package holds:
 

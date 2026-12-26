@@ -44,13 +44,13 @@ class RiemannZetaFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, where ``u = x - c - r``:
+    The formula computes ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, where ``offset = x - c - r``:
 
     - above -2, `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``,
-      each term in a form proportional to ``u``, so that the difference does not cancel next to the root, also on the
-      near-flat approach of ``zeta`` to its limit 1;
+      each term in a form proportional to ``offset``, so that the difference does not cancel next to the root, also on
+      the near-flat approach of ``zeta`` to its limit 1;
     - around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula is computed
-      from ``r + u`` held without rounding as a double-double.
+      from ``r + offset`` held without rounding as a double-double.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -64,7 +64,7 @@ class RiemannZetaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, at ``u = x - c - r``."""
+        """Evaluate ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, at ``offset = x - c - r``."""
         return riemann_zeta_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:

@@ -87,7 +87,7 @@ _QUADRATURE_NODES, _QUADRATURE_WEIGHTS = np.polynomial.legendre.leggauss(_QUADRA
 
 @numba.njit
 def incomplete_elliptic_integral_first_kind_difference(offset: float, phi: float, m1: float) -> float:
-    """Return ``F(phi + offset) - F(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``r``.
+    """Return ``F(phi + offset) - F(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``phi``.
 
     The result is NaN for ``m1`` outside ``(0, 1]``, and where ``offset`` or ``phi`` is infinite or NaN.
     """
@@ -108,7 +108,7 @@ def incomplete_elliptic_integral_first_kind_difference(offset: float, phi: float
 
 @numba.njit
 def incomplete_elliptic_integral_second_kind_difference(offset: float, phi: float, m1: float) -> float:
-    """Return ``E(phi + offset) - E(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``r``.
+    """Return ``E(phi + offset) - E(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``phi``.
 
     The result is NaN for ``m1`` outside ``(0, 1]``, and where ``offset`` or ``phi`` is infinite or NaN.
     """

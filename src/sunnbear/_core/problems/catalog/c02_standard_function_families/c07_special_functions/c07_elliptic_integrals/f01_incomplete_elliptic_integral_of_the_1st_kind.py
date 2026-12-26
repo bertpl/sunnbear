@@ -31,8 +31,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
-      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when
-      ``r`` moves by ``pi``.
+      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + offset) - F(r)`` stays the same
+      when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -40,9 +40,9 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``F(r + u) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
-    ``u = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing cancels
-    next to the root.
+    The formula computes ``F(r + offset) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
+    ``offset = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing
+    cancels next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.4 for the definition, where the
@@ -56,7 +56,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` at ``r = n*pi/2 + d`` and ``u = x - c - r``."""
+        """Evaluate ``F(r + offset) - F(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
         r = 0.5 * math.pi * n + d
         return incomplete_elliptic_integral_first_kind_difference(offset_from_root(x, c, r), r, m1)
 

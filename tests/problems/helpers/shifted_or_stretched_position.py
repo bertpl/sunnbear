@@ -1,4 +1,4 @@
-"""This module computes in mpmath, for tests, the position ``y`` of `shifted_or_stretched_position_and_offsets`."""
+"""This module computes in mpmath, for tests, the position ``u`` of `shifted_or_stretched_position_and_offsets`."""
 
 import math
 
@@ -6,7 +6,7 @@ import mpmath
 
 
 def mpmath_shifted_or_stretched_position(x: float, c: float, r: float, upper_end: float) -> mpmath.mpf:
-    """Return the position ``y`` of ``x`` on the function's own axis, at mpmath's current precision.
+    """Return the position ``u`` of ``x`` on the function's own axis, at mpmath's current precision.
 
     ``x`` is stretched about 0 for ``c > 0`` and about a finite upper end for ``c < 0``, and shifted otherwise.
 

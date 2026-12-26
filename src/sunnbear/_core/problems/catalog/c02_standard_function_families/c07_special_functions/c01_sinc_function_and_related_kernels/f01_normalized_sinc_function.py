@@ -37,9 +37,10 @@ class NormalizedSincFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = n + d + c``.
 
-    The formula computes ``sinc(r + u) - sinc(r)`` with `sinc_difference`, where ``r = n + d`` and ``u = x - c - r``;
-    `sinc_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``sinc`` as double-doubles: next to a root
-    close to the maximum, both values are close to 1, and their difference in float64 would lose its leading digits.
+    The formula computes ``sinc(r + offset) - sinc(r)`` with `sinc_difference`, where ``r = n + d`` and ``offset = x - c
+    - r``; `sinc_difference` adds ``r`` and ``offset`` and subtracts the 2 values of ``sinc`` as double-doubles: next to
+    a root close to the maximum, both values are close to 1, and their difference in float64 would lose its leading
+    digits.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.14, for the definition of the sine.
@@ -53,7 +54,7 @@ class NormalizedSincFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
-        """Evaluate ``sinc(r + u) - sinc(r)`` with `sinc_difference`, at ``r = n + d`` and ``u = x - c - r``."""
+        """Evaluate ``sinc(r + offset) - sinc(r)`` with `sinc_difference`, at ``r = n + d``, ``offset = x - c - r``."""
         r = n + d
         return sinc_difference(offset_from_root(x, c, r), r)
 

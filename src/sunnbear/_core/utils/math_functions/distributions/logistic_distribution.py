@@ -18,7 +18,7 @@ from sunnbear._core.utils.math_functions.elementary_functions import abs_value_d
 # Up to this |offset|, `logistic_cdf_difference` computes the difference as the product of its docstring; beyond it, the
 # 2 values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2
 # bits.
-_HIGHEST_ABS_U_OF_PRODUCT_FORM = 1.0
+_HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
 
 # Up to this |delta|, with delta = |r + offset| - |r|, `logistic_log_density_ratio` uses the form
 # -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to offset = 0. Beyond this
@@ -70,11 +70,11 @@ def logistic(y: float) -> float:
 def logistic_cdf_difference(offset: float, r: float) -> float:
     """Return ``F(r + offset) - F(r)``, with ``F`` the logistic function, with full precision next to ``r``.
 
-    Up to ``|offset| = _HIGHEST_ABS_U_OF_PRODUCT_FORM`` the difference is the product ``F(r)*F(-(r +
+    Up to ``|offset| = _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM`` the difference is the product ``F(r)*F(-(r +
     offset))*expm1(offset)``, whose 3 factors each keep full precision. Further out, it is the difference of the 2
     values of the CDF's tail on the side of ``r``: of ``F`` where ``r <= 0``, and of ``1 - F(y) = F(-y)`` otherwise.
     """
-    if abs(offset) <= _HIGHEST_ABS_U_OF_PRODUCT_FORM:
+    if abs(offset) <= _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM:
         return logistic(r) * logistic(-(r + offset)) * math.expm1(offset)
     elif r <= 0.0:
         return logistic(r + offset) - logistic(r)

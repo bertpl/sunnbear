@@ -114,7 +114,7 @@ def test_bessel_jv_at_special_values(nu, x, expected):
     assert bessel_jv(nu, x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
-# Each entry draws an offset offset and an argument r for the order nu: r within 3/4 of a zero of J_nu, or r in the
+# Each entry draws an offset and an argument r for the order nu: r within 3/4 of a zero of J_nu, or r in the
 # range of the power series, r^2 <= nu + 1, in the flat start of a large order.
 _DIFFERENCE_DRAWS = {
     "next to a zero": lambda rng, nu, zeros: (

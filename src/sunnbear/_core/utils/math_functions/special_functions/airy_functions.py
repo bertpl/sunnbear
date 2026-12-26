@@ -308,7 +308,7 @@ def _difference_by_taylor_series(offset: float, r: float, y_at_r: float, derivat
 
     The loop does not end for NaN, so the caller rules NaN out first.
     """
-    r_times_u_squared = r * offset * offset
+    r_times_offset_squared = r * offset * offset
     offset_cubed = offset * offset * offset
     a_minus_1, a_0, a_1 = 0.0, y_at_r, derivative_at_r * offset
     total = a_1
@@ -317,7 +317,7 @@ def _difference_by_taylor_series(offset: float, r: float, y_at_r: float, derivat
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # compute a_k from a_(k-2) and a_(k-3)
-        a_2 = (r_times_u_squared * a_0 + offset_cubed * a_minus_1) / ((k - 1) * k)
+        a_2 = (r_times_offset_squared * a_0 + offset_cubed * a_minus_1) / ((k - 1) * k)
         a_minus_1, a_0, a_1 = a_0, a_1, a_2
         total += a_2
         if abs(a_2) <= _SERIES_TOLERANCE * abs(total):

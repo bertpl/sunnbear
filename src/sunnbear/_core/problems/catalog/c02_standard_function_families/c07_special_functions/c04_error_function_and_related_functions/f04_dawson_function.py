@@ -35,9 +35,9 @@ class DawsonFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``D(r + u) - D(r)`` with `dawson_function_difference`, where ``u = x - c - r``; next to the
-    root, `dawson_function_difference` sums the Taylor series of ``D`` about ``r``, so that the difference does not
-    cancel, also on the slow decay.
+    The formula computes ``D(r + offset) - D(r)`` with `dawson_function_difference`, where ``offset = x - c - r``; next
+    to the root, `dawson_function_difference` sums the Taylor series of ``D`` about ``r``, so that the difference does
+    not cancel, also on the slow decay.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2(ii) for the definition of Dawson's integral, which it
@@ -51,7 +51,7 @@ class DawsonFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``D(r + u) - D(r)`` at ``u = x - c - r``."""
+        """Evaluate ``D(r + offset) - D(r)`` at ``offset = x - c - r``."""
         return dawson_function_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:

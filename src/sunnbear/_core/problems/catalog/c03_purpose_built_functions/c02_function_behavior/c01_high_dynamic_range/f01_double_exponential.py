@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -192,9 +192,8 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
         "and on a wide one a flat left tail followed by growth over many orders of magnitude."
     )
     notes = (
-        r"The root lies at $\x = \param{r} + (\param{d1} + \param{d2}) \, \c$, so $\c$ moves it in units of the "
-        r"interval's width $\param{d1} + \param{d2}$. For every $\c$, the root is the same point of the curve: the "
-        r"point that lies at $\x = \param{r}$ when $\c = 0$.",
+        root_moves_by_c_note(r"\param{r}", shift_latex=r"(\param{d1} + \param{d2}) \, \c"),
+        r"$\c$ moves the root in units of the interval's width $\param{d1} + \param{d2}$.",
         offset_from_root_note(
             r"\param{r}",
             shift_latex=r"(\param{d1} + \param{d2}) \, \c",

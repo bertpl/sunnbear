@@ -31,6 +31,6 @@ def shifted_or_stretched_position_and_offsets_note(
         rf"factor by which $\tmp{{u}}$ stretches $\x$; that factor is 1 where $\c$ shifts $\x$. "
         rf"$\x - \c - {root_latex}$ is computed from the exact sum of ${root_latex}$ and $\c$, so that at most 1 float "
         rf"of "
-        rf"$\x$ around the root gives $\Delta = 0$. $\tmp{{u}}$ is computed from the distance of $\x$ to the "
-        rf"{domain_name}'s end, so that it keeps full precision next to that end."
+        rf"$\x$ around the root gives $\Delta = 0$. $\tmp{{u}}$ is computed from the distance of $\x$ to an end of the "
+        rf"{domain_name}, so that $\tmp{{u}}$ keeps full precision next to that end."
     )

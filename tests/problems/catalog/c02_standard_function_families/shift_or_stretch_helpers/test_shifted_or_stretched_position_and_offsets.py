@@ -23,12 +23,12 @@ def test_shifted_or_stretched_position_and_offsets_keeps_the_ends_and_moves_the_
 
     # --- act --------------------------
     positions = [shifted_or_stretched_position_and_offsets(x, c, r, upper_end) for x in x_values]
-    y_at_root, _, u_at_root = shifted_or_stretched_position_and_offsets(r + c, c, r, upper_end)
+    u_at_root, _, offset_at_root = shifted_or_stretched_position_and_offsets(r + c, c, r, upper_end)
 
     # --- assert -----------------------
-    assert y_at_root == pytest.approx(r, rel=1e-15)
+    assert u_at_root == pytest.approx(r, rel=1e-15)
     # r + c rounds to the nearest float, so offset is that rounding error, a fraction of a float, not exactly 0
-    assert u_at_root == pytest.approx(0.0, abs=1e-16)
+    assert offset_at_root == pytest.approx(0.0, abs=1e-16)
     for x, (u, distance_to_upper_end, offset) in zip(x_values, positions, strict=True):
         assert u == pytest.approx(r + offset, rel=1e-14)
         assert distance_to_upper_end == pytest.approx(upper_end - u, rel=1e-14)
@@ -57,11 +57,11 @@ def test_shifted_or_stretched_position_and_offsets_keeps_full_precision_next_to_
     # --- arrange ----------------------
     r = 0.3
     with mpmath.workdps(60):
-        exact_y = mpmath_shifted_or_stretched_position(x, c, r, upper_end)
+        exact_u = mpmath_shifted_or_stretched_position(x, c, r, upper_end)
         if end == "lower":
-            expected = float(exact_y)
+            expected = float(exact_u)
         else:
-            expected = float(upper_end - exact_y)
+            expected = float(upper_end - exact_u)
 
     # --- act --------------------------
     u, distance_to_upper_end, _ = shifted_or_stretched_position_and_offsets(x, c, r, upper_end)

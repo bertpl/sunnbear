@@ -125,9 +125,9 @@ class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianE
         r"lose every digit. Their difference is computed in 1 of 2 ways.",
         r"Where $|u| (|y_r| + |u|) \le 1$, it is the integral of the normal density over $[y_r, y_r + u]$, by a "
         r"12-point Gauss-Legendre quadrature.",
-        r"Elsewhere, it is the difference of the tail on the side of $y_r$ at $y_r$ and at $y_r + u$, where the tail "
-        r"is $\normalcdf{\x}$ for a negative $y_r$ and $1 - \normalcdf{\x}$ for a positive one. Those 2 values then "
-        r"differ enough that little precision is lost.",
+        r"Elsewhere, it is the difference of 2 tail probabilities, at $y_r$ and at $y_r + u$. The tail probability at "
+        r"$\x$ is $\normalcdf{\x}$ for a negative $y_r$, and $1 - \normalcdf{\x}$ for a positive one. Those 2 values "
+        r"then differ enough that little precision is lost.",
     )
     param_conditions = (
         r"$\param{a} < 0 < \param{b}$",

@@ -77,12 +77,13 @@ class LogGammaFunction(Formula):
         _, _, offset = shifted_or_stretched_position_and_offsets(x + n, c, r + n, upper_end)
         # offset is the offset of u from r, so u = r + offset. u is never on a moved pole:
         #
-        # - the interval holds poles only for m > 0, and r is then above 1.46; - next to a pole, u is at most about 0,
-        # so |offset| is above 1; - a float64 above 1 in magnitude is a multiple of 2^-52, so r, offset and their sum u
-        # are, and a moved pole is not.
-        log_gamma_at_y = dd_log_abs_gamma(dd_sub(two_sum(r, offset), POLE_OFFSET))
+        # - the interval holds poles only for m > 0, and r is then above 1.46;
+        # - next to a pole, u is at most about 0, so |offset| is above 1;
+        # - a float64 above 1 in magnitude is a multiple of 2^-52, so r, offset and their sum u are, and a moved pole
+        #   is not.
+        log_gamma_at_u = dd_log_abs_gamma(dd_sub(two_sum(r, offset), POLE_OFFSET))
         log_gamma_at_r = dd_log_abs_gamma(dd_sub(DoubleDouble(r, 0.0), POLE_OFFSET))
-        return dd_sub(log_gamma_at_y, log_gamma_at_r).hi
+        return dd_sub(log_gamma_at_u, log_gamma_at_r).hi
 
     def interval_bounds(self, n: float, m: float, d: float, width: float) -> tuple[float, float]:
         """Return the interval between an extremum and the far bound.

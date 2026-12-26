@@ -98,13 +98,16 @@ def make_cdf_difference(
     `support_type` describes; ``offset`` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     Each function passed must be compiled with `numba.njit`, because the returned function calls it from compiled code.
 
-    Args: support_type: The distribution's support, which sets the arguments of the functions below and of the returned
-        function. log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``offset = 0``; ``p`` may lack
-        its normalizing constant. log_density_derivative: The derivative of ``log p`` at a position. The returned
-        function reads it at ``r`` and ``r + offset`` only, so the magnitude of the derivative must be largest at ``r``
-        or ``r + offset`` for every interval from ``r`` to ``r + offset`` that the returned function is called with.
-        density: The normalized density at a position. cdf: The CDF ``F`` at a position. cdf_complement: ``1 - F`` at a
-        position, with full precision where it is small.
+        support_type: The distribution's support, which sets the arguments of the functions below and of the returned
+            function.
+        log_density_ratio: ``log p(y) - log p(r)``, with full precision next to ``offset = 0``; ``p`` may lack its
+            normalizing constant.
+        log_density_derivative: The derivative of ``log p`` at a position. The returned function reads it at ``r`` and
+            ``r + offset`` only, so the magnitude of the derivative must be largest at ``r`` or ``r + offset`` for every
+            interval from ``r`` to ``r + offset`` that the returned function is called with.
+        density: The normalized density at a position.
+        cdf: The CDF ``F`` at a position.
+        cdf_complement: ``1 - F`` at a position, with full precision where it is small.
     """
     call_position_function = support_type.make_position_function_caller()
     if support_type is SupportType.WHOLE_LINE:

@@ -59,14 +59,14 @@ class BinaryEntropyFunction(Formula):
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
         """Evaluate ``H(u) - H(r)`` as a sum of 3 terms that are 0 at the root, and as ``-H(r)`` at ``u = 0``."""
         r = 0.5 - d
-        u, one_minus_y, offset = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
+        u, one_minus_u, offset = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         if u == 0.0:
             return r * math.log(r) + (1.0 - r) * math.log1p(-r)
         else:
             return (
                 offset * math.log1p(2.0 * d / r)
                 - u * log_position_ratio(u, offset, r)
-                - one_minus_y * log_position_ratio(one_minus_y, -offset, 1.0 - r)
+                - one_minus_u * log_position_ratio(one_minus_u, -offset, 1.0 - r)
             )
 
     def interval_bounds(self, d: float, a: float) -> tuple[float, float]:

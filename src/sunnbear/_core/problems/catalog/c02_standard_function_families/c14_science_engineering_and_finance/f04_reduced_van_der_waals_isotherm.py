@@ -154,7 +154,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
 # method.
 @numba.njit
 def van_der_waals_pressure_difference(offset: float, d: float, temperature: float) -> float:
-    """Return ``P(1 + d + offset) - P(1 + d)`` without cancellation next to ``r``, also next to the critical point.
+    """Return ``P(1 + d + offset) - P(1 + d)`` without cancellation next to ``1 + d``, also next to the critical point.
 
     ``P(v) = 8*T/(3*v - 1) - 3/v^2`` is the pressure at the volume ``v``. At the critical temperature, ``P`` has a
     horizontal inflection point at the critical volume ``v = 1``, so the pressures at 2 volumes next to ``v = 1`` agree
@@ -164,8 +164,9 @@ def van_der_waals_pressure_difference(offset: float, d: float, temperature: floa
     = 0``. Below the critical temperature, the difference can also be 0 at 2 other values of ``offset``, and next to
     those it does lose digits.
 
-    Args: offset: The difference of the 2 volumes, above ``-2/3 - d``, so that the volume ``1 + d + offset`` lies right
-        of the pole of ``P`` at 1/3. d: The distance of the reference volume from the critical volume, above -2/3.
+        offset: The difference of the 2 volumes, above ``-2/3 - d``, so that the volume ``1 + d + offset`` lies right of
+            the pole of ``P`` at 1/3.
+        d: The distance of the reference volume from the critical volume, above -2/3.
         temperature: The temperature ``T``.
     """
     # The function compares the pressures at 2 volumes: ``r``, the reference volume, and ``v = r + offset``. ``w`` is
@@ -207,7 +208,7 @@ class ReducedVanDerWaalsIsothermPresentation(FormulaPresentation, formula=Reduce
         r"by their values at the gas's critical point, so that every gas has the same equation. An isotherm is the "
         r"curve of the pressure against the volume at a constant temperature.",
         root_moves_by_c_note(r"1 + \param{d}"),
-        offset_from_root_note(r"(1 + \param{d})"),
+        offset_from_root_note(r"1 + \param{d}"),
         r"The difference of the 2 pressures is computed as a product that contains $\Delta$ as a factor, so that it "
         r"keeps full precision next to the root, also at the triple root.",
         r"$\fn{P}$ has a pole at $\x = \frac{1}{3}$, the volume of the molecules themselves, so $\param{a}$ and the "

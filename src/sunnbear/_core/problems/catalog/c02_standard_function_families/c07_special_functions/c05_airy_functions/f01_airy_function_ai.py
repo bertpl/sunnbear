@@ -47,11 +47,11 @@ class AiryFunctionAi(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``Ai(r + u) - Ai(r)`` with `airy_ai_difference`, where ``u = x - c - r``; next to the root,
-    `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
+    The formula computes ``Ai(r + offset) - Ai(r)`` with `airy_ai_difference`, where ``offset = x - c - r``; next to the
+    root, `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
 
-    At ``d = 0``, the formula computes ``Ai(r + u)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would be
-    only the rounding error of the zero, about 1e-16, which is far larger than ``Ai`` on its tail.
+    At ``d = 0``, the formula computes ``Ai(r + offset)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would
+    be only the rounding error of the zero, about 1e-16, which is far larger than ``Ai`` on its tail.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -65,7 +65,7 @@ class AiryFunctionAi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``Ai(r + u)`` at ``d = 0``, and otherwise ``Ai(r + u) - Ai(r)``, at ``u = x - c - r``."""
+        """Evaluate ``Ai(r + offset)`` at ``d = 0``, else ``Ai(r + offset) - Ai(r)``, with ``offset = x - c - r``."""
         r = airy_zero(AIRY_AI_ZEROS, m) + d
         if d == 0.0:
             return airy_ai_of_sum(offset_from_root(x, c, r), r)

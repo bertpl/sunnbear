@@ -14,7 +14,7 @@ _LOG_HIGHEST_DENSITY_VALUE = math.log(HIGHEST_DENSITY_VALUE)
 
 
 @numba.njit
-def density_difference(log_density_at_root: float, log_density_at_y: float, log_density_ratio: float) -> float:
+def density_difference(log_density_at_root: float, log_density_at_u: float, log_density_ratio: float) -> float:
     """Return ``p(u) - p(r)`` from ``log p(r)``, ``log p(u)`` and ``log_density_ratio = log p(u) - log p(r)``.
 
     `log_density_ratio` is computed with full precision next to the root, so for ``log_density_ratio <= log(2)`` the
@@ -26,10 +26,10 @@ def density_difference(log_density_at_root: float, log_density_at_y: float, log_
     """
     if log_density_ratio <= _LOG_2:
         return math.exp(log_density_at_root) * math.expm1(log_density_ratio)
-    elif log_density_at_y > _LOG_HIGHEST_DENSITY_VALUE:
+    elif log_density_at_u > _LOG_HIGHEST_DENSITY_VALUE:
         return HIGHEST_DENSITY_VALUE - math.exp(log_density_at_root)
     else:
-        return math.exp(log_density_at_y) - math.exp(log_density_at_root)
+        return math.exp(log_density_at_u) - math.exp(log_density_at_root)
 
 
 @numba.njit

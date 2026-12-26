@@ -60,7 +60,7 @@ CDF_PARAM_CONDITIONS = (
 # This is the note of every density and CDF formula on where its root lies.
 ROOT_MOVES_BY_C_NOTE = root_moves_by_c_note(r"\param{r}")
 
-# This is the note of every formula that shifts x, on how it computes the offset of x from the root.
+# This is the note of every density and CDF formula that shifts x, on how it computes the offset of x from the root.
 OFFSET_FROM_ROOT_NOTE = offset_from_root_note(r"\param{r}")
 
 # These are the extra conditions, on top of `DENSITY_PARAM_CONDITIONS`, of a density whose support has an end.

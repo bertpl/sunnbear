@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -46,12 +47,12 @@ class ForresterFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
-        """Evaluate ``36*offset^2*sin(12*offset) - d``, with ``offset = x - c - 1/3``.
+        """Evaluate ``36*t^2*sin(12*t) - d``, with ``t = x - c - 1/3`` the offset from the triple root of ``F``.
 
         Computing ``6*x - 2`` and ``12*x - 4`` would lose precision next to 1/3, where a level close to 0 has its root.
         """
-        offset = offset_from_root(x, c, 1.0 / 3.0)
-        return 36.0 * offset * offset * math.sin(12.0 * offset) - d
+        offset_from_triple_root = offset_from_root(x, c, 1.0 / 3.0)
+        return 36.0 * offset_from_triple_root * offset_from_triple_root * math.sin(12.0 * offset_from_triple_root) - d
 
     def interval_bounds(self, d: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -147,10 +148,9 @@ class ForresterFunctionPresentation(FormulaPresentation, formula=ForresterFuncti
     )
     notes = (
         r"Without the level, the function has a triple root at $\x = \frac{1}{3} + \c$. $f$ is computed as $$36 "
-        r"\Delta^2 \sin(12 \Delta) - \param{d},$$ with $\Delta = \x - \c - \frac{1}{3}$ the offset from that triple "
-        r"root, so that it keeps full precision there.",
-        r"$\Delta$ is computed from the exact sum of $\frac{1}{3}$ and $\c$, split into its rounded value and its "
-        r"rounding error, so that at most 1 float of $\x$ around the triple root gives $\Delta = 0$.",
+        r"\Delta^2 \sin(12 \Delta) - \param{d},$$ with $\Delta$ the offset from that triple root, so that it keeps "
+        r"full precision there.",
+        offset_from_root_note(r"\frac{1}{3}", root_name="the triple root"),
         r"Next to $\Delta = 0$, $f$ is about $432 \Delta^3 - \param{d}$, so the root lies at a distance of about "
         r"$\left(\frac{|\param{d}|}{432}\right)^{1/3}$ from $\Delta = 0$. From much further away than that, $f$ looks "
         r"like a triple root, which solvers approach slowly. So the test problems get harder as $\param{d}$ gets "

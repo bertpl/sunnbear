@@ -42,9 +42,9 @@ class FresnelIntegralS(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``S(r + u) - S(r)`` with `fresnel_integral_s_difference`, where ``u = x - c - r``; next to the
-    root, `fresnel_integral_s_difference` sums the Taylor series of ``S`` about ``r``, so that the difference does not
-    cancel.
+    The formula computes ``S(r + offset) - S(r)`` with `fresnel_integral_s_difference`, where ``offset = x - c - r``;
+    next to the root, `fresnel_integral_s_difference` sums the Taylor series of ``S`` about ``r``, so that the
+    difference does not cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2(iii) for the definition. https://dlmf.nist.gov/7.2
@@ -57,7 +57,7 @@ class FresnelIntegralS(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``S(r + u) - S(r)`` at ``u = x - c - r``."""
+        """Evaluate ``S(r + offset) - S(r)`` at ``offset = x - c - r``."""
         return fresnel_integral_s_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:

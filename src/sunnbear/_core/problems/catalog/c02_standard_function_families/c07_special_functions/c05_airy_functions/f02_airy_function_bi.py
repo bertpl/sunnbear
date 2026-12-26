@@ -47,11 +47,11 @@ class AiryFunctionBi(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``Bi(r + u) - Bi(r)`` with `airy_bi_difference`, where ``u = x - c - r``; next to the root,
-    `airy_bi_difference` sums the Taylor series of ``Bi`` about ``r``, so that the difference does not cancel.
+    The formula computes ``Bi(r + offset) - Bi(r)`` with `airy_bi_difference`, where ``offset = x - c - r``; next to the
+    root, `airy_bi_difference` sums the Taylor series of ``Bi`` about ``r``, so that the difference does not cancel.
 
-    At ``d = 0``, the formula computes ``Bi(r + u)`` with `airy_bi_of_sum`, and subtracts nothing. ``Bi(r)`` would be
-    only the rounding error of the zero, about 1e-16, and would add an error next to the root.
+    At ``d = 0``, the formula computes ``Bi(r + offset)`` with `airy_bi_of_sum`, and subtracts nothing. ``Bi(r)`` would
+    be only the rounding error of the zero, about 1e-16, and would add an error next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -65,7 +65,7 @@ class AiryFunctionBi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``Bi(r + u)`` at ``d = 0``, and otherwise ``Bi(r + u) - Bi(r)``, at ``u = x - c - r``."""
+        """Evaluate ``Bi(r + offset)`` at ``d = 0``, else ``Bi(r + offset) - Bi(r)``, with ``offset = x - c - r``."""
         r = airy_zero(AIRY_BI_ZEROS, m) + d
         if d == 0.0:
             return airy_bi_of_sum(offset_from_root(x, c, r), r)

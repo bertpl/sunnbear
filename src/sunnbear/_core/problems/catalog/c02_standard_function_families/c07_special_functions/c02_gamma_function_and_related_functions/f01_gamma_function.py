@@ -35,9 +35,9 @@ class GammaFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = e_n + d + c``.
 
-    The formula computes ``Gamma(r + u) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
-    ``u = x - c - r``; `gamma_function_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``Gamma`` as
-    double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
+    The formula computes ``Gamma(r + offset) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
+    ``offset = x - c - r``; `gamma_function_difference` adds ``r`` and ``offset`` and subtracts the 2 values of
+    ``Gamma`` as double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2, for the definition, and §5.4(iii) for the minimum on
@@ -51,7 +51,7 @@ class GammaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, width: float) -> float:
-        """Evaluate ``Gamma(r + u) - Gamma(r)`` at ``r = e_n + d`` and ``u = x - c - r``."""
+        """Evaluate ``Gamma(r + offset) - Gamma(r)`` at ``r = e_n + d`` and ``offset = x - c - r``."""
         r = EXTREMUM_LOCATIONS[int(n)] + d
         return gamma_function_difference(offset_from_root(x, c, r), r)
 

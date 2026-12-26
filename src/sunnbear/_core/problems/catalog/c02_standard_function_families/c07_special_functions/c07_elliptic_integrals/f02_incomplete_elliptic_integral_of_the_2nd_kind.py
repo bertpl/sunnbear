@@ -30,8 +30,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 flat points, and ``n = 1``
-      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + u) - E(r)`` stays the same when
-      ``r`` moves by ``pi``.
+      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + offset) - E(r)`` stays the same
+      when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -39,8 +39,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``E(r + u) - E(r)`` with `incomplete_elliptic_integral_second_kind_difference`, where
-    ``u = x - c - r``. Next to the root, that function sums the Taylor series of ``E`` about ``r``, so that the
+    The formula computes ``E(r + offset) - E(r)`` with `incomplete_elliptic_integral_second_kind_difference`, where
+    ``offset = x - c - r``. Next to the root, that function sums the Taylor series of ``E`` about ``r``, so that the
     difference does not cancel.
 
     References:
@@ -55,7 +55,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``E(r + u) - E(r)`` at ``r = n*pi/2 + d`` and ``u = x - c - r``."""
+        """Evaluate ``E(r + offset) - E(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
         r = 0.5 * math.pi * n + d
         return incomplete_elliptic_integral_second_kind_difference(offset_from_root(x, c, r), r, m1)
 

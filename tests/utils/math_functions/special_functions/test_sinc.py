@@ -67,22 +67,23 @@ def test_sinc_at_its_limits_zeros_and_special_values(x, expected):
     assert sinc(x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
-# Each entry pairs offsets ``offset`` from 2^-10 to 2^-50 of ``|r|`` with roots ``r``: next to the maximum at 0, where
-# the 2 values of sinc differ by about pi^2*r*offset/3, and next to the zeros, where sinc(r) is small.
+# Each entry is a pair ``(offset, r)``, with ``|offset|`` from 2^-50 to 2^-10 of ``|r|``. The root ``r`` lies next to
+# the maximum at 0, where the 2 values of sinc differ by about pi^2*r*offset/3, or next to a zero, where sinc(r) is
+# small.
 _SINC_DIFFERENCE_ARGUMENTS = {
     "next to the maximum": [
-        (side_u * 2.0**-k * 2.0**-j, side_r * 2.0**-k)
+        (side_offset * 2.0**-k * 2.0**-j, side_r * 2.0**-k)
         for side_r in (-1.0, 1.0)
         for k in (1, 5, 10, 20, 30)
-        for side_u in (-1.0, 1.0)
+        for side_offset in (-1.0, 1.0)
         for j in (10, 30, 50)
     ],
     "next to the zeros": [
-        (side_u * n * 2.0**-j, n + side_r * 2.0**-k)
+        (side_offset * n * 2.0**-j, n + side_r * 2.0**-k)
         for n in (1.0, 2.0, 17.0, 1000.0)
         for side_r in (-1.0, 1.0)
         for k in (2, 20, 40)
-        for side_u in (-1.0, 1.0)
+        for side_offset in (-1.0, 1.0)
         for j in (10, 30, 50)
     ],
 }

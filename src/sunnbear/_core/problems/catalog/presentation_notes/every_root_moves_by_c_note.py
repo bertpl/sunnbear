@@ -2,11 +2,13 @@
 
 
 def every_root_moves_by_c_note() -> str:
-    """Return the note that ``c`` moves every root by ``c``, and that each root stays at the same point of the curve.
+    """Return the note that ``c`` moves every root by ``c``, and that each root stays the same point of the curve.
 
     The note holds only for a formula in which ``c`` shifts x by ``c``. A formula with 1 root whose location is known
     uses `root_moves_by_c_note`, which gives that location.
     """
     return (
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the curve."
+        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$. For every $\c$, each root is the same "
+        r"point "
+        r"of the curve."
     )

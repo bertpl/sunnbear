@@ -217,8 +217,8 @@ def log_position_ratio(y: float, offset: float, r: float) -> float:
     """Return ``log(y/r)`` for 2 positive positions ``y`` and ``r`` on an axis, with full precision next to ``y = r``.
 
     `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``. Within ``|offset| <= r/2``
-    the function returns ``log1p(offset/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and ``log(y)
-    - log(r)`` loses at most a few bits.
+    the function returns ``log1p(offset/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and
+    ``log(y) - log(r)`` loses at most a few bits.
     """
     if abs(offset) <= 0.5 * r:
         return math.log1p(offset / r)

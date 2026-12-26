@@ -192,8 +192,8 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
 
     The integrand is the density at ``t`` over the density at ``x``: 1 at ``x``, and falling toward ``-pi``.
 
-    The function integrates over the distance ``offset = x - t`` below ``x``, in panels of equal width from ``offset =
-    0`` up, and stops at the support's end or where the integrand has become negligible.
+    The function integrates over the distance ``distance_below_x = x - t`` below ``x``, in panels of equal width from
+    ``distance_below_x = 0`` up, and stops at the support's end or where the integrand has become negligible.
 
     The panel width follows from the rate at which the exponent falls just below ``x``: ``kappa*|sin(x)|``, or
     ``sqrt(kappa)`` next to the mode, where the density is close to a normal density with standard deviation
@@ -204,25 +204,29 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
     """
     panel_width = _EXPONENT_CHANGE_PER_PANEL / max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     total = 0.0
-    offset_lower = 0.0
+    lower_distance_below_x = 0.0
     while True:
-        offset_upper = min(offset_lower + panel_width, distance_to_lower_end)
-        half_width = 0.5 * (offset_upper - offset_lower)
+        upper_distance_below_x = min(lower_distance_below_x + panel_width, distance_to_lower_end)
+        half_width = 0.5 * (upper_distance_below_x - lower_distance_below_x)
         panel_sum = 0.0
         for i in range(len(_GAUSS_LEGENDRE_NODES)):
-            offset = offset_lower + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
-            panel_sum += _GAUSS_LEGENDRE_WEIGHTS[i] * _density_ratio(x, offset, kappa)
+            distance_below_x = lower_distance_below_x + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
+            panel_sum += _GAUSS_LEGENDRE_WEIGHTS[i] * _density_ratio(x, distance_below_x, kappa)
         total += half_width * panel_sum
-        offset_lower = offset_upper
-        if offset_lower >= distance_to_lower_end or _density_ratio(x, offset_lower, kappa) < _NEGLIGIBLE_DENSITY_RATIO:
+        lower_distance_below_x = upper_distance_below_x
+        if (
+            lower_distance_below_x >= distance_to_lower_end
+            or _density_ratio(x, lower_distance_below_x, kappa) < _NEGLIGIBLE_DENSITY_RATIO
+        ):
             break
     return total
 
 
 @numba.njit
-def _density_ratio(x: float, offset: float, kappa: float) -> float:
-    """Return ``exp(kappa*(cos(x - offset) - cos(x)))``, the density at ``x - offset`` over the density at ``x``.
+def _density_ratio(x: float, distance_below_x: float, kappa: float) -> float:
+    """Return the density at ``x - distance_below_x`` over the density at ``x``, an exponential of 2 cosines.
 
-    The difference of the 2 cosines is written as a product of 2 sines, which does not cancel for a small ``offset``.
+    The difference of the 2 cosines is written as a product of 2 sines, which does not cancel for a small
+    ``distance_below_x``.
     """
-    return math.exp(-2.0 * kappa * math.sin(x - 0.5 * offset) * math.sin(-0.5 * offset))
+    return math.exp(-2.0 * kappa * math.sin(x - 0.5 * distance_below_x) * math.sin(-0.5 * distance_below_x))
