@@ -48,9 +48,10 @@ class LZ4(Solver):
       iteration's interval width and derivatives; `LZ4` continues with step 1.
     - **Step 5, not 4.5:** the paper's step 3 refers to a step 4.5, which its corrigendum corrects to step 5;
       `LZ4` follows the corrigendum.
-    - **Sign test:** the paper's step 4.1 tests whether the parabola's slopes at ``x1`` and ``x3`` have opposite signs
-      by ``g(x1) * g(x3) <= 0``. The product of 2 small slopes can underflow to 0, and the method would then bisect
-      without a reason, so `LZ4` compares the signs directly.
+    - **Sign test:** the paper's step 4.1 detects an extremum of the parabola between ``x1`` and ``x3`` with the test
+      ``g(x1) * g(x3) <= 0``, which holds where the slopes at ``x1`` and ``x3`` have opposite signs. The product of 2
+      small slopes of the same sign can underflow to 0, which also passes the test, and the iteration would then go to
+      the midpoint although there is no extremum. `LZ4` therefore compares the signs directly.
 
     `LZ4` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
 
