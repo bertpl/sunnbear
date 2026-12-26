@@ -22,6 +22,7 @@
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
+- `sine_and_cosine_integrals`: the sine integral minus its limit pi/2, and the cosine integral;
 - `theta_functions`: the 1st Jacobi theta function;
 - `zeta`: the Riemann zeta function, and the difference of 2 of its values.
 
@@ -29,7 +30,9 @@ These modules serve the modules above:
 
 - `nearest_multiple_of_pi`: the index n of the multiple of pi nearest to x, and the offset of x from n*pi;
 - `polynomials`: the evaluation of a polynomial;
-- `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``.
+- `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``;
+- `sine_and_cosine_integral_taylor_segments`: the Taylor series of the sine and cosine integrals next to their zeros and
+  where other formulas cancel.
 """
 
 from .airy_functions import (
@@ -70,6 +73,7 @@ from .gamma import (
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .sinc import sinc, sinc_difference
+from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
 from .theta_functions import jacobi_theta_1
 from .zeta import riemann_zeta, riemann_zeta_difference
 
@@ -93,6 +97,7 @@ __all__ = [
     "bessel_yv",
     "bessel_yv_zero",
     "clausen_function",
+    "cosine_integral",
     "daubechies_d4_scaling_function",
     "daubechies_d4_wavelet",
     "dawson_function",
@@ -124,4 +129,5 @@ __all__ = [
     "riemann_zeta_difference",
     "sinc",
     "sinc_difference",
+    "sine_integral_minus_half_pi",
 ]

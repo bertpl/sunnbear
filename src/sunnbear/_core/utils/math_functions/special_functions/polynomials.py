@@ -6,6 +6,7 @@ and a Taylor series list them.
 """
 
 import numba
+import numpy as np
 
 
 @numba.njit
@@ -27,7 +28,7 @@ def evaluate_monic_polynomial(x: float, coefficients: tuple) -> float:
 
 
 @numba.njit
-def evaluate_polynomial_in_ascending_powers(x: float, coefficients: tuple) -> float:
+def evaluate_polynomial_in_ascending_powers(x: float, coefficients: tuple | np.ndarray) -> float:
     """Return the polynomial with `coefficients`, from the constant term up, at `x`, by Horner's rule."""
     result = coefficients[-1]
     for k in range(len(coefficients) - 2, -1, -1):

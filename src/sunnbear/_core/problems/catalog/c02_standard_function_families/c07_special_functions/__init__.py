@@ -35,12 +35,17 @@ The formula of the Bessel function of the 2nd kind scales x too, by ``exp(-c/n)`
 interval, so that its pole at 0 never moves into the interval. It subtracts no level, so that its roots at ``c = 0`` are
 the zeros of ``Y_nu``, and its interval can hold many of them.
 
+The formula of the cosine integral ``Ci`` scales x in the same way, about the singularity of ``Ci`` at 0. It subtracts
+no level either, and its interval can hold many of the zeros of ``Ci``.
+
 These formulas shift x, and their level is not set by a root ``r``:
 
 - the formulas of the digamma function, the Barnes G function, the Jacobi theta function and the Clausen function
   subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its function, and its interval can
   hold many of them;
-- the formula of the reciprocal gamma function subtracts a level that is a parameter of the formula and can be 0.
+- the formula of the reciprocal gamma function subtracts a level that is a parameter of the formula and can be 0;
+- the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
+  ``Si``, because the interval can hold many roots.
 
 Other formulas shift x, or stretch it about a point that stays in place:
 
@@ -49,7 +54,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
 - the formula of the log-gamma function stretches x about a pole next to the root, so that no pole moves toward the
   root;
 - the formula of Hadamard's gamma function stretches x about the upper bound of the interval, so that the function does
-  not overflow there.
+  not overflow there;
+- the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
+  singularity never moves into the interval.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.

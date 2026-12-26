@@ -1,0 +1,168 @@
+"""This formula is the sine integral Si minus a level, ``Si(x - c) - (pi/2 + d)``, on an interval up to a crest."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamRounding,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import sine_integral_minus_half_pi
+
+
+class SineIntegralSi(Formula):
+    """`SineIntegralSi` is ``Si(x - c) - (pi/2 + d)`` on ``[0, (2*n - 1)*pi]``, up to the ``n``-th crest of ``Si``.
+
+    ``Si(x)`` is the integral of ``sin(t)/t`` over ``t`` from 0 to ``x``. It rises from 0 to its 1st and highest crest,
+    about 1.85 at ``x = pi``, and then oscillates about its limit ``pi/2`` in waves whose height shrinks as ``1/x``. Its
+    crests lie at the odd multiples of ``pi``, and its troughs at the even ones.
+
+    - ``n`` is the number of crests in the interval, an integer of at least 1. The last one is the upper bound.
+    - ``d`` is the distance of the level above ``pi/2``, negative for a level below it. The level lies above 0, the
+      value at the lower bound, and below the last crest. It decides how many of the waves cross it:
+
+      - at a level of ``pi/2`` or above, every wave in the interval crosses it, so the interval holds ``2*n - 1`` roots;
+      - below ``pi/2``, only the 1st rise and the waves whose troughs lie below the level cross it.
+
+    ``c`` shifts x, so every root moves by ``c``.
+
+    `sine_integral_minus_half_pi` computes ``Si - pi/2`` without cancellation, so that ``f`` keeps its accuracy for a
+    level close to ``pi/2``, also at ``d = 0``.
+
+    For a level far below ``pi/2``, the root lies close to 0, where the floats of x lie closer together than those next
+    to ``d``, so rounding makes ``f`` exactly 0 on a band around the root. That band is less than 1e-15 wide, far
+    narrower than the accuracy to which a solver finds the root.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §6.2 for the definition. https://dlmf.nist.gov/6.2
+    """
+
+    number = (2, 7, 3, 3)
+    name = "Sine integral Si"
+    stable_id = "or4sehpq"
+    param_names = ("n", "d")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
+        """Evaluate ``Si(x - c) - (pi/2 + d)`` as ``(Si(x - c) - pi/2) - d``."""
+        return sine_integral_minus_half_pi(x - c) - d
+
+    def interval_bounds(self, n: float, d: float) -> tuple[float, float]:
+        """Return the interval ``[0, (2*n - 1)*pi]``."""
+        return (0.0, (2.0 * n - 1.0) * math.pi)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: a level below the limit ``pi/2``, the limit itself, and a level just above it.
+
+        - Below the limit: ``d`` from -1.5 to -0.1, and ``n`` from 1 to 2^30.
+        - The limit: ``d = 0``, and ``n`` from 1 to 2^30.
+        - Just above the limit: ``d`` from 2^-20 to 1/4, and ``n`` from 1 to 2^20. `is_param_tuple_valid` drops the
+          tuples whose last crest lies below the level.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", -1.5, -0.1, 0.1),
+                ),
+                n_tuples=170,
+                summary=(
+                    "The level lies below the limit that the function approaches, so the root lies on the first rise "
+                    "or among the first waves. Wider intervals are harder."
+                ),
+            ),
+            ParamProductGrid(
+                axes=(
+                    ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                ),
+                summary="The level is the limit that the function approaches, so every wave crosses it.",
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=180,
+                summary=(
+                    "The level lies just above the limit that the function approaches, so only the function's first "
+                    "waves cross it, and the interval ends at one of those."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, n: float, d: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if n >= 1.0 and n == math.floor(n):
+            _, last_crest = self.interval_bounds(n, d)
+            return -0.5 * math.pi < d < sine_integral_minus_half_pi(last_crest)
+        else:
+            return False
+
+    test_cases = (
+        FormulaTestCase.value(params={"n": 2.0, "d": -0.5}, x=0.0, c=0.0, expected=0.5 - 0.5 * math.pi, rtol=1e-15),
+        # Si(pi) = 1.851937051982466
+        FormulaTestCase.value(params={"n": 2.0, "d": -0.5}, x=math.pi, c=0.0, expected=0.7811407251875696, rtol=1e-14),
+        FormulaTestCase.value(
+            params={"n": 2.0, "d": 0.0}, x=2.0 * math.pi, c=0.0, expected=-0.15264475066226817, rtol=1e-14
+        ),
+        # c = 0.5 shifts x: the value at 1.5 is Si(1) - pi/2
+        FormulaTestCase.value(params={"n": 2.0, "d": 0.0}, x=1.5, c=0.5, expected=-0.6247132564277136, rtol=1e-14),
+        FormulaTestCase.invalid(params={"n": 0.0, "d": 0.0}),
+        FormulaTestCase.invalid(params={"n": 1.5, "d": 0.0}),
+        FormulaTestCase.invalid(params={"n": 1.0, "d": -1.75}),  # the level below Si(0) = 0
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 0.5}),  # the level above every crest
+        FormulaTestCase.invalid(params={"n": 2.0, "d": 0.125}),  # the level between the 1st and the 2nd crest
+        FormulaTestCase.interval_bounds(params={"n": 2.0, "d": 0.0}, expected=(0.0, 3.0 * math.pi)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
+    """This class declares what a reader sees of `SineIntegralSi`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning="The number of crests in the interval. The last one is the upper bound.",
+        ),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The distance of the level above $\frac{\pi}{2}$, the limit of $\operatorname{Si}(\x)$ for a "
+            r"large $\x$.",
+        ),
+    )
+    definitions = ((r"\fn{\mathrm{Si}_d}(\x)", r"\operatorname{Si}(\x) - \left(\frac{\pi}{2} + \param{d}\right)"),)
+    expression = r"\fn{\mathrm{Si}_d}(\x - \c)"
+    interval = r"[0, (2 \param{n} - 1) \pi]"
+    summary = (
+        "The sine integral Si minus a level. The function rises to its first and highest crest, and then oscillates "
+        "about its limit in waves that get ever lower. The interval holds from 1 to very many roots."
+    )
+    notes = (
+        r"$\operatorname{Si}(\x)$ is the sine integral: the integral of $\frac{\sin(t)}{t}$ from 0 to $\x$.",
+        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
+        "curve.",
+        r"For $\param{d} \ge 0$, every wave in the interval crosses the level, so the interval holds "
+        r"$2 \param{n} - 1$ roots at $\c = 0$.",
+        r"A single function computes $\operatorname{Si}(\x) - \frac{\pi}{2}$, so that the formula keeps full precision "
+        r"for a level close to the limit $\frac{\pi}{2}$.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        r"$\param{d} > -\frac{\pi}{2}$, so that the level lies above $\operatorname{Si}(0) = 0$, the value at the "
+        "lower bound",
+        r"$\frac{\pi}{2} + \param{d} < \operatorname{Si}((2 \param{n} - 1) \pi)$, so that the last crest lies above "
+        "the level",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
