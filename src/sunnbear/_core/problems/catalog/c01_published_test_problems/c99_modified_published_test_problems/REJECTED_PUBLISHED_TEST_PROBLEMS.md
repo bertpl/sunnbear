@@ -19,7 +19,9 @@ Which test problems the validation stage rejects depends on:
 
 After a change of any of them, running the pipeline, as `python -m sunnbear._core.benchmark.suites.pipeline --workspace <dir>`, shows whether this file needs an update.
 
-For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`. Where f is exactly 0 only at a few floats next to the root, bisection stops at the float nearest the root. Neither an equivalent form without cancellation nor a tiny linear term changes that: each removes the exact zeros on a range of floats around the root, and a tiny linear term is 0 at the float nearest the root too. Such a row gives the reason "f is exactly 0 at a few floats next to the root".
+For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`. Where f is exactly 0 only at a few floats next to the root, bisection stops at the float nearest the root. Neither an equivalent form without cancellation nor a tiny linear term changes that: each removes the exact zeros on a range of floats around the root, and a tiny linear term is 0 at the float nearest the root too. A row with such a test problem and no modification gives the reason "f is exactly 0 at a few floats next to the root".
+
+In that case, a shift of x that moves the root to 0 can help, because floats lie closer together next to 0, so a midpoint rarely lands on the float nearest the root. Subcategory 1.99 makes this shift only where the root is a whole number and the shifted test problem passes the validation stage. For another root, the shifted function would need rounded constants that the published function does not have.
 
 | Published test problem | Rejection reason | Decision | Modified test problem | Modification, or reason for no action | Changes what the test problem tests |
 |---|---|---|---|---|---|
@@ -36,7 +38,7 @@ For some values of `c` of the shipped Monte Carlo tuple set, bisection can evalu
 | `f1.1.10.15` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.10.15` | f in an equivalent form without cancellation |  |
 | `f1.1.12.2[a=2.6,b=4.6,c_scale=1]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.12.2[a=2.6,b=4.6,c_scale=1]` | f in an equivalent form without cancellation |  |
 | `f1.1.12.2[a=2.6,b=3.6,c_scale=1]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.12.2[a=2.6,b=3.6,c_scale=1]` | f in an equivalent form without cancellation |  |
-| `f1.1.12.3[a=0,b=3.14159265359,c_scale=1]` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
+| `f1.1.12.3[a=0,b=3.14159265359,c_scale=1]` | `bisection_count_not_exact` | some parameter tuples modified | `f1.99.1.12.3` | x shifted so that the interval becomes `[-2, pi - 2]`; f in an equivalent form without cancellation |  |
 | `f1.1.12.4` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.12.4` | f in an equivalent form without cancellation |  |
 | `f1.1.12.6` | `calibration_fails_at_first_probe` | all parameter tuples modified | `f1.99.1.12.6` | interval changed to `[-1.02, 1]` |  |
 | `f1.1.13.5[a=-1,b=4,c_scale=10]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.1.13.5[a=-1,b=4,c_scale=10]` | a tiny linear term added to f | yes |
@@ -55,13 +57,13 @@ For some values of `c` of the shipped Monte Carlo tuple set, bisection can evalu
 | `f1.2.1.5[n=25]` | `bisection_count_not_exact` | some parameter tuples modified | `f1.99.2.1.5[n=25]` | a tiny linear term added to f |  |
 | `f1.2.1.6` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.1.6` | a tiny linear term added to f | yes |
 | `f1.2.3.4[w1=1,w2=0,n=9]` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.2.8.3` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.2.9.3` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.2.10.2` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
+| `f1.2.8.3` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.8.3` | x shifted so that the interval becomes `[-0.2, 0.1]`; f in an equivalent form without cancellation |  |
+| `f1.2.9.3` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.9.3` | x shifted so that the interval becomes `[-0.5, 1]`; f in an equivalent form without cancellation |  |
+| `f1.2.10.2` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.10.2` | x shifted so that the interval becomes `[-0.5, 0.5]`; f in an equivalent form without cancellation |  |
 | `f1.2.10.4` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.10.4` | f in an equivalent form without cancellation |  |
 | `f1.2.10.6` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.10.6` | f in an equivalent form without cancellation |  |
 | `f1.2.12.3` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.2.12.6` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
+| `f1.2.12.6` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.2.12.6` | x shifted so that the interval becomes `[-0.5, 1]`; f in an equivalent form without cancellation |  |
 | `f1.2.12.10` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
 | `f1.2.13.8` | `calibration_no_sign_change_within_limit_at_0` | all parameter tuples modified | `f1.99.2.13.8` | interval changed to `[-6, -0.9]` |  |
 | `f1.2.13.9` | `calibration_no_sign_change_within_limit_at_0` | all parameter tuples modified | `f1.99.2.13.9` | interval changed to `[-1, 2]` |  |
@@ -91,8 +93,8 @@ For some values of `c` of the shipped Monte Carlo tuple set, bisection can evalu
 | `f1.3.6.25[x1=0,x2=157.08,y1=1012,y2=-1114]` | `function_linear` | no action |  | f is a straight line; a modification that bends it would change what the test problem tests |  |
 | `f1.3.6.27` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
 | `f1.3.6.28[a=1.001,b=2.001,c_scale=1]` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.3.6.28[a=2.5,b=10,c_scale=10]` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
-| `f1.3.7.4` | `bisection_count_not_exact` | no action |  | f is exactly 0 at a few floats next to the root |  |
+| `f1.3.6.28[a=2.5,b=10,c_scale=10]` | `bisection_count_not_exact` | some parameter tuples modified | `f1.99.3.6.28` | x shifted so that the interval becomes `[-0.5, 7]`; f in an equivalent form without cancellation |  |
+| `f1.3.7.4` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.7.4` | x shifted so that the interval becomes `[-0.1, 0.1]`; f in an equivalent form without cancellation |  |
 | `f1.3.9.2` | `calibration_no_sign_change_within_limit_at_0` | all parameter tuples modified | `f1.99.3.9.2` | interval changed to `[0.03, 2.718281828459045]` |  |
 | `f1.3.10.12[a=1,b=3.4,c_scale=1]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.10.12[a=1,b=3.4,c_scale=1]` | f in an equivalent form without cancellation | yes |
 | `f1.3.10.12[a=1,b=2.5,c_scale=1]` | `bisection_count_not_exact` | all parameter tuples modified | `f1.99.3.10.12[a=1,b=2.5,c_scale=1]` | f in an equivalent form without cancellation | yes |

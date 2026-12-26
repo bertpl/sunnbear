@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add `CandidateValidationSettings.max_abs_function_value`, the largest magnitude of a valid test problem's function values
+- Add modified versions of 7 published test problems that candidate validation rejects
 
 ### Changed
 

@@ -9,6 +9,7 @@ from . import (
     c04_ganchovski_2022,
     c05_scipy_2026,
     c06_roots_fortran_2025,
+    c07_cadenas_2026,
     c09_ganchovski_2026,
     c10_borchers_2026,
 )
