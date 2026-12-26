@@ -60,7 +60,7 @@ class SelfPowerFunction(Formula):
         ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there.
 
         ``d2`` stops at 10^2, the last power of 10 before f overflows. Candidate validation rejects the tuples in which
-        f is too large at the upper bound.
+        ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         """
         return (
             ParamSubsetGrid(

@@ -60,7 +60,7 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
     assert c_range.c_min < 0.0 < c_range.c_max
     reasons = {
         "f99.902": "bound_to_width_ratio",
-        "f99.903": "calibration_no_finite_sign_change_at_0",
+        "f99.903": "calibration_no_sign_change_within_limit_at_0",
         "f99.906": "function_linear",
         "f99.904": "bisection_count_not_exact",
         "f99.905": "snuffled_nan_values_detected",
@@ -91,7 +91,7 @@ def test_the_stage_gives_the_same_results_with_1_or_2_workers():
     # --- assert -----------------------
     problem_ids = [candidate.id for formula in formulas for candidate in formula.build_all_candidates()]
     in_process_drops = [in_process_state.drop_of(problem_id) for problem_id in problem_ids]
-    assert {"bound_to_width_ratio", "calibration_no_finite_sign_change_at_0", "bisection_count_not_exact"} <= {
+    assert {"bound_to_width_ratio", "calibration_no_sign_change_within_limit_at_0", "bisection_count_not_exact"} <= {
         drop.reason for drop in in_process_drops if drop is not None
     }
     assert len(in_process_c_ranges) > 0

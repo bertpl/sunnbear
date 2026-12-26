@@ -36,8 +36,8 @@ class ExponentialIntegralEi(Formula):
     - ``d1`` and ``d2`` are the distances from ``r`` to the lower and the upper bound.
 
     A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and starts at
-    -700 or higher. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is not valid: it
-    would put the root where no parameter gives it.
+    `_LOWEST_LOWER_BOUND` or higher. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is
+    not valid: it would put the root where no parameter gives it.
 
     ``c`` scales x about the singularity, so ``c`` multiplies the root by ``exp(c)``, and the singularity stays outside
     the interval. A shift of x would move the singularity into the interval: ``Ei`` goes to minus infinity on both

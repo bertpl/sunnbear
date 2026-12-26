@@ -123,7 +123,8 @@ class HadamardsGammaFunction(Formula):
         if not a < r < b:
             return False
         else:
-            # on the tail, |f| approaches the level H(r)
+            # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too
+            # small there
             level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
             if level >= _LOWEST_LEVEL:
                 return self._has_opposite_signs_at_bounds(r, a, b)

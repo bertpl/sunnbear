@@ -62,7 +62,8 @@ class DoubleExponential(Formula):
             exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`.
         - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
           orders of magnitude within the interval. Its largest ``r`` and ``d2`` keep the upper bound below 6.56,
-          where ``E`` overflows. Candidate validation rejects the tuples in which f is too large at the upper bound.
+          where ``E`` overflows. Candidate validation rejects the tuples in which ``abs(f)`` exceeds
+          `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The
           sweep stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
         - The 2 recipes with the upper bound at 0 move the root itself from near the start of the growth far out into

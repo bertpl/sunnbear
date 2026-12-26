@@ -170,8 +170,9 @@ class RiemannZetaFunction(Formula):
             #
             # The reflection formula gives ``|zeta(x)|`` as
             # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where ``|zeta|`` nears
-            # `HIGHEST_ABS_FUNCTION_VALUE`, the product of the factors other than the sine grows to the left, and
-            # ``2*zeta(1 - x)`` is below 2.1. The product at ``r - 2`` is therefore an upper bound of ``|zeta|``.
+            # `HIGHEST_ABS_FUNCTION_VALUE`, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
+            # ``2*zeta(1 - x)`` is below 2.1. Therefore 2.1 times the value of ``(2*pi)^(x - 1)*Gamma(1 - x)`` at
+            # ``x = r - 2`` is an upper bound of ``|zeta|``.
             highest_possible_abs_value = 2.1 * (2.0 * math.pi) ** (r - 3.0) * gamma_function(3.0 - r)
             return highest_possible_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
         else:

@@ -122,6 +122,8 @@ class ReciprocalGammaFunction(Formula):
         if not a < b:
             return False
         else:
+            # ``|f|`` can be largest on a wave inside the interval, where the search for the c-range does not check it.
+            #
             # The c-range ends where f no longer has opposite signs at the bounds, and f changes its sign at a bound
             # once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0
             # that are higher than the hump of 1.13, and at most 1 further right for ``d = 0``.

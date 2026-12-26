@@ -59,7 +59,7 @@ class DiodeInSeriesWithAResistor(Formula):
         """Return 2 recipes: a supply that drives the diode in its forward direction, and one in its reverse direction.
 
         - Forward: ``s`` from 1 to 4096 and ``d`` from 1/64 to 1024. Candidate validation rejects the tuples
-          in which the exponential is too large at the upper bound.
+          in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         - Reverse: ``s`` from 4 to 4096 and ``d`` from -2 to -1/32.
         """
         return (

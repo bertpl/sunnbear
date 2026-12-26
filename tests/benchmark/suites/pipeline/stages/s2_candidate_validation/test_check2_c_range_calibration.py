@@ -14,7 +14,7 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.che
     CALIBRATION_FAILS_AT_BENCHMARK_C_VALUES,
     CALIBRATION_FAILS_AT_FIRST_PROBE,
     CALIBRATION_NO_BOUND_FOUND,
-    CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+    CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0,
     GRID_STEPS_PER_DOUBLING,
     MAX_LOG2_SIDE_RATIO,
     CRangeCondition,
@@ -74,15 +74,17 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
     [
         # Step 1: f(a, 0) and f(b, 0) are not both within the limit and nonzero, with opposite signs.
         pytest.param(
-            lambda x, c: x + 2.0, -1.0, 1.0, _MC_TUPLES, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="same_sign"
+            lambda x, c: x + 2.0, -1.0, 1.0, _MC_TUPLES, CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0, id="same_sign"
         ),
-        pytest.param(lambda x, c: x, 0.0, 1.0, _MC_TUPLES, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="zero_at_a"),
+        pytest.param(
+            lambda x, c: x, 0.0, 1.0, _MC_TUPLES, CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0, id="zero_at_a"
+        ),
         pytest.param(
             lambda x, c: x if x > 0.0 else math.nan,
             -1.0,
             1.0,
             _MC_TUPLES,
-            CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+            CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0,
             id="nan_at_a",
         ),
         pytest.param(
@@ -90,7 +92,7 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
             -2.0,
             1.0,
             _MC_TUPLES,
-            CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+            CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0,
             id="raises_at_a",
         ),
         pytest.param(
@@ -98,7 +100,7 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
             -1.0,
             1.0,
             _MC_TUPLES,
-            CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+            CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0,
             id="complex_at_a",
         ),
         pytest.param(
@@ -106,7 +108,7 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
             -1.0,
             0.5,
             _MC_TUPLES,
-            CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+            CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0,
             id="beyond_the_limit_at_a",
         ),
         # Step 2: an endpoint value changes sign at abs(c) = 1e-10, below the first probe.
@@ -162,10 +164,11 @@ def test_calibration_rejects_a_candidate_with_the_reason_of_the_step_that_fails(
 
 
 def test_the_c_range_ends_where_an_endpoint_value_reaches_the_limit():
-    """``f(1, c)`` grows as ``2^(1000*c)`` and ``f(-1, c)`` stays at -1, so on the positive side, only the limit on the
-    size of the endpoint values ends the c-range."""
+    """The c-range ends at the last grid value where the endpoint value is at most `HIGHEST_ABS_FUNCTION_VALUE`."""
 
     # --- arrange ----------------------
+    # On the positive side, f(1, c) grows and f(-1, c) stays at -1, so only the limit on the size of the endpoint values
+    # ends the c-range.
     def xc_fun(x: float, c: float) -> float:
         if x < 0.0:
             return x
@@ -287,8 +290,7 @@ def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_th
     ],
 )
 def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_value_within_the_limit(c, ratios_expected):
-    """Each ratio divides the value at 1 bound by its value at ``c = 0``. A bound where the function returns NaN, raises
-    or exceeds the limit has a ratio of None, while the other bound keeps its ratio."""
+    """A ratio is None only at a bound where the function returns NaN, raises or exceeds the limit."""
 
     # --- arrange ----------------------
     def xc_fun(x: float, c: float) -> float:

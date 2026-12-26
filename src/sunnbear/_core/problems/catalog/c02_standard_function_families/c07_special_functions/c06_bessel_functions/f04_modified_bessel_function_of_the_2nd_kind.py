@@ -73,7 +73,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         """Return 2 recipes: roots next to the pole, and roots on the exponential decay.
 
         - Next to the pole: ``r`` from 2^-10 to 1, ``a`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20. Candidate
-          validation rejects the tuples in which f is too large at the lower bound.
+          validation rejects the tuples in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
         - On the decay: ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^30.
 
         In both, ``nu`` runs from 0 to 50. It goes no higher, because the difficulty hardly rises beyond an order of

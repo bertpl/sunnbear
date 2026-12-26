@@ -378,8 +378,8 @@ def test_every_formula_gives_its_number_of_candidates_with_opposite_signs_at_the
 def _value_or_infinity(candidate: CandidateTestProblem, x: float) -> float:
     """Return the candidate's value at `x` and ``c = 0``, or infinity where it overflows.
 
-    A numba-compiled formula returns infinity there itself, while plain Python raises. Every formula of the category
-    that overflows is positive there.
+    On overflow, a numba-compiled formula returns infinity, while plain Python raises. The infinity returned here is
+    positive, because every formula of the category that overflows does so at a positive value.
     """
     try:
         return candidate.xc_fun(x, 0.0)

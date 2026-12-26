@@ -6,16 +6,15 @@ A candidate's c-range ``[c_min, c_max]``, with ``c_min < 0 < c_max``, is the ran
 Calibration searches the widest range in which every c-value meets 1 condition: ``abs(f(a, c))`` and
 ``abs(f(b, c))`` are at most the limit `HIGHEST_ABS_FUNCTION_VALUE`, and
 ``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with ``r_a = f(a, c)/f(a, 0)`` and ``r_b = f(b, c)/f(b, 0)``. The
-condition gives 4 things:
+condition gives the following:
 
 - **Signs:** each endpoint value keeps its sign from ``c = 0``, so ``f(a, c)`` and ``f(b, c)`` have opposite signs,
   and the function keeps the orientation that it has at ``c = 0``, increasing or decreasing.
 - **Margin:** each endpoint value keeps more than the fraction `MIN_ENDPOINT_VALUE_RATIO` of its magnitude at
   ``c = 0``, so the root stays away from both endpoints. The margin also makes the range finite for a formula whose
   endpoint values shrink as ``abs(c)`` grows.
-- **Limited values:** the endpoint values are finite, and so far below the largest float64 value that a solver can
-  square them. The condition does not check the values inside the interval. A formula must therefore limit its values
-  itself if they can be larger inside the interval than at its bounds.
+- **Limited values:** the endpoint values are finite, and small enough that their squares do not overflow float64. The
+  condition does not check the values inside the interval.
 - **Overflow and underflow:** a ratio that overflows or underflows still compares correctly with
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
   as ``1e-170 * -1e-170`` does.
@@ -86,7 +85,7 @@ MIN_C_RANGE_WIDTH = 1e-6
 
 # The constants below are the reasons to reject a candidate, by the step that fails:
 # - step 1: f(a, 0) and f(b, 0) are not both within the limit and nonzero, with opposite signs;
-CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0 = "calibration_no_finite_sign_change_at_0"
+CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0 = "calibration_no_sign_change_within_limit_at_0"
 # - step 2: the condition fails at the first probe, on either side of c = 0;
 CALIBRATION_FAILS_AT_FIRST_PROBE = "calibration_fails_at_first_probe"
 # - step 3: the condition still holds after the last doubling of abs(c), on either side of c = 0;
@@ -197,7 +196,7 @@ class CRangeCondition:
         self.b = b
         fa_0, fb_0 = self._value_within_limit(a, 0.0), self._value_within_limit(b, 0.0)
         if fa_0 is None or fb_0 is None or not (fa_0 < 0.0 < fb_0 or fb_0 < 0.0 < fa_0):
-            raise CalibrationFailedError(CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0)
+            raise CalibrationFailedError(CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0)
         self.fa_0, self.fb_0 = fa_0, fb_0
 
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:

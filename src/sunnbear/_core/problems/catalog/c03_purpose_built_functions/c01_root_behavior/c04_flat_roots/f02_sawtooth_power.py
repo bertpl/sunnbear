@@ -21,7 +21,7 @@ from sunnbear._core.utils.math_functions import (
 
 # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`
 # at a power up to `_HIGHEST_POWER`. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
-# tooth inside the interval, where the search for the c-range does not check it.
+# tooth inside the interval, where the search for the c-range does not check ``abs(f)``.
 _HIGHEST_POWER = math.log(HIGHEST_ABS_FUNCTION_VALUE) / math.log(2.5)
 
 
@@ -156,7 +156,7 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",
         r"$\param{p} > 1$, so that the roots are flat",
-        r"$2.5^{\param{p}} \le 10^{150}$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
-        "solvers square the function's values",
+        r"$2.5^{\param{p}} \le 10^{150}$, where 2.5 is an upper bound of $|\tmp{h}|$: some solvers square the "
+        r"function's values, so $|f|$ must stay at or below $10^{150}$ for every $\c$ of the benchmark",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sawtooth along the y-axis before it is raised to the power.")
