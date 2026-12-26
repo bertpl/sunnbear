@@ -49,9 +49,10 @@ class LZ4(Solver):
     - **Step 5, not 4.5:** the paper's step 3 refers to a step 4.5, which its corrigendum corrects to step 5;
       `LZ4` follows the corrigendum.
     - **Sign test:** the paper's step 4.1 detects an extremum of the parabola between ``x1`` and ``x3`` with the test
-      ``g(x1) * g(x3) <= 0``, which holds where the slopes at ``x1`` and ``x3`` have opposite signs. The product of 2
-      small slopes of the same sign can underflow to 0, which also passes the test, and the iteration would then go to
-      the midpoint although there is no extremum. `LZ4` therefore compares the signs directly.
+      ``g(x1) * g(x3) <= 0``, on the slopes at ``x1`` and ``x3``. `LZ4` compares the signs of the 2 slopes directly.
+
+      The product of 2 small slopes of the same sign can underflow to 0. The paper's test then reports an extremum that
+      does not exist, and the iteration goes to the midpoint.
 
     `LZ4` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
 
@@ -130,6 +131,8 @@ class LZ4(Solver):
             w = z
             # An interpolating parabola with slopes of opposite signs at x1 and x3 has an extremum between them.
             if is_interpolation:
+                # The signs are compared directly, where the paper multiplies the slopes, because the product of 2
+                # small slopes can underflow to 0. A slope of 0 counts as an extremum, as in the paper's test.
                 slope_at_x1 = ge + h * (x1 - e)
                 slope_at_x3 = ge + h * (x3 - e)
                 are_both_slopes_positive = slope_at_x1 > 0.0 and slope_at_x3 > 0.0

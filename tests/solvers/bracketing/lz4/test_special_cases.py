@@ -1,5 +1,5 @@
-"""These tests assert how `LZ4` handles a root at an x-value that it evaluates, and function values and slopes whose
-products, such as squares and cubes, float64 cannot represent."""
+"""These tests assert how `LZ4` handles a root at an x-value that it evaluates, and how it handles function values and
+slopes whose products, such as squares and cubes, float64 cannot represent."""
 
 import pytest
 
@@ -32,7 +32,7 @@ def test_a_function_whose_squares_or_cubes_overflow_or_underflow_converges(scale
 
 
 @pytest.mark.parametrize("sign", [1.0, -1.0])  # The 2 signs cover both interval orientations.
-def test_slopes_whose_product_underflows_do_not_lead_to_bisection(sign):
+def test_slopes_whose_product_underflows_cost_no_extra_evaluations(sign):
     """On a cubic scaled by 2^-600, the product of 2 slopes of `LZ4`'s interpolating parabola underflows to 0, and `LZ4`
     still needs no more evaluations than on the cubic itself."""
     # --- act --------------------------
