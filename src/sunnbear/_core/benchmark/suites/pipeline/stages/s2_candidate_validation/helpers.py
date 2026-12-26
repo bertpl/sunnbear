@@ -1,10 +1,10 @@
-"""This module holds the helpers that several checks of candidate validation share."""
+"""This module holds the shared helpers of candidate validation's checks."""
 
 from sunnbear._core.problems.core import XCFun
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 
-def value_within_limit(xc_fun: XCFun, x: float, c: float) -> float | None:
+def compute_value_if_within_limit(xc_fun: XCFun, x: float, c: float) -> float | None:
     """Return ``f(x, c)``, or ``None`` when ``f`` raises or ``abs(f(x, c))`` is not within the limit.
 
     The limit is `HIGHEST_ABS_FUNCTION_VALUE`, so an infinity or NaN is not within it either.

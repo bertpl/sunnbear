@@ -6,7 +6,7 @@ The checks run in sequence, cheapest first, and a candidate is rejected by its f
 2. c-range calibration, in `check2_c_range_calibration`, which finds the range within which the benchmark samples
    ``c``, and rejects a candidate for which it finds none;
 3. the check of the function values inside the interval, in `check3_function_values_inside_interval`, which rejects a
-   candidate whose ``abs(f)`` exceeds the limit there;
+   candidate whose ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` there;
 4. the linearity check, in `check4_linearity`, which rejects a candidate whose function is a straight line in
    float64 for too many values of ``c``;
 5. the bisection count check, in `check5_bisection_count`, which rejects a candidate on which `Bisection` does not

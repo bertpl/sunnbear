@@ -66,7 +66,7 @@ from sunnbear._core.benchmark.mc_tuples import MCTuples
 from sunnbear._core.benchmark.protocol import MCSolveSettings
 from sunnbear._core.problems.core import CRange, ParamNotation, XCFun
 
-from .helpers import value_within_limit
+from .helpers import compute_value_if_within_limit
 
 # A c-value meets the condition only if each endpoint value keeps its sign and more than this fraction of its
 # magnitude at c = 0.
@@ -196,14 +196,17 @@ class CRangeCondition:
         self.xc_fun = xc_fun
         self.a = a
         self.b = b
-        fa_0, fb_0 = value_within_limit(xc_fun, a, 0.0), value_within_limit(xc_fun, b, 0.0)
+        fa_0, fb_0 = compute_value_if_within_limit(xc_fun, a, 0.0), compute_value_if_within_limit(xc_fun, b, 0.0)
         if fa_0 is None or fb_0 is None or not (fa_0 < 0.0 < fb_0 or fb_0 < 0.0 < fa_0):
             raise CalibrationFailedError(CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0)
         self.fa_0, self.fb_0 = fa_0, fb_0
 
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
         """Return the ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0``."""
-        fa, fb = value_within_limit(self.xc_fun, self.a, c), value_within_limit(self.xc_fun, self.b, c)
+        fa, fb = (
+            compute_value_if_within_limit(self.xc_fun, self.a, c),
+            compute_value_if_within_limit(self.xc_fun, self.b, c),
+        )
         ratio_at_a = ratio_at_b = None
         if fa is not None:
             ratio_at_a = fa / self.fa_0

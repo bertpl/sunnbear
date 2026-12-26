@@ -14,7 +14,10 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 def _peak(x: float, *, center: float, width: float, height: float) -> float:
-    """Return a peak of `height` at `center`, whose logarithm falls off slowly, so that f rises toward it from afar."""
+    """Return the value at `x` of a peak of `height` at `center`.
+
+    The values rise toward the center even at x-values many times `width` away from it.
+    """
     return height / (1.0 + ((x - center) / width) ** 2)
 
 
@@ -32,10 +35,10 @@ def _peak(x: float, *, center: float, width: float, height: float) -> float:
         # f is above the limit at 1 end of the c-range only
         pytest.param(lambda x, c: 1e151 if c < -0.4 and abs(x) < 0.5 else x - c, False, id="only_at_c_min"),
         pytest.param(lambda x, c: 1e151 if c > 0.4 and abs(x) < 0.5 else x - c, False, id="only_at_c_max"),
-        # these x-values lie between the bound and the evenly spaced x-value closest to it
+        # f is above the limit only between a bound and the evenly spaced x-value closest to that bound
         pytest.param(lambda x, c: 1e151 if -1.0 < x < -1.0 + 1e-8 else x - c, False, id="next_to_the_lower_bound"),
         pytest.param(lambda x, c: 1e151 if 1.0 - 1e-8 < x < 1.0 else x - c, False, id="next_to_the_upper_bound"),
-        # only the refinements come close enough to the peak: 1e-5 is far below the grid's steps of about 0.016
+        # only the refinements come close enough to the peak, because its width is far below the grid's steps
         pytest.param(
             lambda x, c: x - c + _peak(x, center=0.3, width=1e-5, height=1.1e150), False, id="peak_between_grid_values"
         ),

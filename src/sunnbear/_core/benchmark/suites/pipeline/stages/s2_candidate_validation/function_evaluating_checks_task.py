@@ -3,7 +3,8 @@
 These checks run in this order:
 
 - c-range calibration;
-- the linearity check, which needs the c-range;
+- the check of the function values inside the interval, which needs the c-range;
+- the linearity check, which needs the c-range too;
 - the bisection count check, which needs the c-range too;
 - the snuffled diagnostics check, which needs the c-range too.
 
