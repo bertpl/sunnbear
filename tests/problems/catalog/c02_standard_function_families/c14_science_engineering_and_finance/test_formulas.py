@@ -154,7 +154,7 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
     """At each recipe's first, middle and last tuple, and at x-values across the interval, the formula differs from its
     equation in mpmath by at most 1e-12 times the sum of the magnitudes of the function and its level.
 
-    A tuple without a c-range is left out, because the function can overflow there.
+    A tuple without a c-range is left out, because its function can overflow on the interval.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -178,8 +178,8 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
 
 @pytest.mark.parametrize("formula_number", [param.values[0] for param in _FORMULAS])
 def test_values_at_the_bounds_have_no_square_that_underflows(formula_number):
-    """At both bounds of every candidate with a c-range, the function's magnitude is at least 1e-150, whose square
-    float64 still holds."""
+    """At both bounds of every candidate with a c-range, the function's magnitude is at least 1e-150, so that its
+    square does not underflow."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 

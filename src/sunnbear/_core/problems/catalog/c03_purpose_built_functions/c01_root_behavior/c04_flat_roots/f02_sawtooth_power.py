@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`
-# at a power up to `_HIGHEST_POWER`, about 377. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
+# at a power up to `_HIGHEST_POWER`. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
 # tooth inside the interval, where the search for the c-range does not check it.
 _HIGHEST_POWER = math.log(HIGHEST_ABS_FUNCTION_VALUE) / math.log(2.5)
 

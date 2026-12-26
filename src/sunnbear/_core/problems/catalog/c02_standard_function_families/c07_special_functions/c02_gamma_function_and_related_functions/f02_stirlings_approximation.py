@@ -67,8 +67,9 @@ class StirlingsApproximation(Formula):
           lower, because a root closer to 0 allows a narrower range of ``c`` than a valid test problem needs, and the
           test problems don't get harder.
         - Further right, on wide intervals: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60. The
-          highest ``b`` is the last multiple of 5 at which ``f`` never exceeds `HIGHEST_ABS_FUNCTION_VALUE`: ``c``
-          stays above ``-r``, so a shift takes ``y`` up to at most ``b + r``.
+          highest ``b`` is the last multiple of 5 at which ``f`` never exceeds `HIGHEST_ABS_FUNCTION_VALUE` for any
+          ``r`` of the recipe. ``f`` is largest at the highest ``y``, which is at most ``b + r``, because ``c`` stays
+          above ``-r``.
         """
         return (
             ParamSubsetGrid(

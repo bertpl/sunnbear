@@ -93,9 +93,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   low for a solver to square.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.7.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.7.4) keep the
 #   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
-# - `RiemannZetaFunction` (2.7.10.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within the
-#   limit of 10^150, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of it, and 45 on
-#   the approach of zeta to its limit 1.
+# - `RiemannZetaFunction` (2.7.10.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
+#   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
+#   it, and 45 on the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
 #   ones 2 more with the root right of the origin. The subsets share no tuple, because each holds the distance toward
 #   the origin either up to 1 or above it.

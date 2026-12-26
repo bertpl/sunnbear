@@ -98,7 +98,10 @@ class BesselFunctionOfTheSecondKind(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         is_order_valid = 0.0 <= nu <= _HIGHEST_ORDER
         is_n_valid = 1.0 <= n <= _HIGHEST_N_CRESTS and n == math.floor(n)
-        return is_order_valid and is_n_valid and 0.0 < a < bessel_yv_zero(nu, 1.0)
+        if is_order_valid and is_n_valid:
+            return 0.0 < a < bessel_yv_zero(nu, 1.0)
+        else:
+            return False
 
     test_cases = (
         # Y_(1/2)(x) = -sqrt(2/(pi*x))*cos(x), whose zeros are the odd multiples of pi/2

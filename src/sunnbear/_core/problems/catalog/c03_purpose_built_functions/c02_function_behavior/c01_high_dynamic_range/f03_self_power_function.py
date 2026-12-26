@@ -57,8 +57,10 @@ class SelfPowerFunction(Formula):
         """Return 4 recipes: 2 for a narrow interval, 1 for strong growth, and 1 for a root close to the lower bound.
 
         The recipe of strong growth sweeps ``d1`` up to 0.95, so that some intervals also hold the minimum of
-        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there. ``d2`` stops at 10^2, the last power of 10 before f
-        overflows. Candidate validation rejects the tuples in which f is too large at the upper bound.
+        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there.
+
+        ``d2`` stops at 10^2, the last power of 10 before f overflows. Candidate validation rejects the tuples in which
+        f is too large at the upper bound.
         """
         return (
             ParamSubsetGrid(

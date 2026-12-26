@@ -20,7 +20,8 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # `_LOWEST_LEVEL` is the lowest allowed value of ``H(r)``, the level that the formula subtracts. Some solvers square the
-# function's values, and the square of a lower one could underflow.
+# function's values, and the square of a value below `_LOWEST_LEVEL` could
+# underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 

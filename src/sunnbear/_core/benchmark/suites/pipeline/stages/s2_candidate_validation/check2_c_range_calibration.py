@@ -4,8 +4,9 @@ A candidate's c-range ``[c_min, c_max]``, with ``c_min < 0 < c_max``, is the ran
 ``c``.
 
 Calibration searches the widest range in which every c-value meets 1 condition: ``abs(f(a, c))`` and
-``abs(f(b, c))`` are at most `HIGHEST_ABS_FUNCTION_VALUE`, and ``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with
-``r_a = f(a, c)/f(a, 0)`` and ``r_b = f(b, c)/f(b, 0)``. The condition gives 4 things:
+``abs(f(b, c))`` are at most the limit `HIGHEST_ABS_FUNCTION_VALUE`, and
+``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with ``r_a = f(a, c)/f(a, 0)`` and ``r_b = f(b, c)/f(b, 0)``. The
+condition gives 4 things:
 
 - **Signs:** each endpoint value keeps its sign from ``c = 0``, so ``f(a, c)`` and ``f(b, c)`` have opposite signs,
   and the function keeps the orientation that it has at ``c = 0``, increasing or decreasing.
@@ -13,8 +14,8 @@ Calibration searches the widest range in which every c-value meets 1 condition: 
   ``c = 0``, so the root stays away from both endpoints. The margin also makes the range finite for a formula whose
   endpoint values shrink as ``abs(c)`` grows.
 - **Limited values:** the endpoint values are finite, and so far below the largest float64 value that a solver can
-  square them. The condition does not check the values inside the interval, so a formula whose values can be larger
-  there than at the bounds limits them itself.
+  square them. The condition does not check the values inside the interval. A formula must therefore limit its values
+  itself if they can be larger inside the interval than at its bounds.
 - **Overflow and underflow:** a ratio that overflows or underflows still compares correctly with
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
   as ``1e-170 * -1e-170`` does.
@@ -106,7 +107,7 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
 
     Args:
         xc_fun: The candidate's ``f(x, c)``. A value of `xc_fun` that is not a float, or an exception that `xc_fun`
-            raises, counts as a value beyond the limit.
+            raises, counts as a value beyond the limit, `HIGHEST_ABS_FUNCTION_VALUE`.
         a: The candidate's lower interval bound.
         b: The candidate's upper interval bound.
         mc_tuples: The tuple set whose c-values steps 5 and 7 check: the largest size of the benchmark's tuple set, of
@@ -188,8 +189,8 @@ class CRangeCondition:
         """Evaluate the endpoint values at ``c = 0``, which the condition divides by, and check them (step 1).
 
         Raises:
-            CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both within the limit and nonzero, with
-                opposite signs.
+            CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both nonzero and at most
+                `HIGHEST_ABS_FUNCTION_VALUE` in magnitude, with opposite signs.
         """
         self.xc_fun = xc_fun
         self.a = a
@@ -212,8 +213,8 @@ class CRangeCondition:
     def is_met(self, c: float) -> bool:
         """Return whether the condition holds at `c`.
 
-        The condition holds when ``f(a, c)`` and ``f(b, c)`` are within the limit, and their ratios to their values at
-        ``c = 0`` exceed `MIN_ENDPOINT_VALUE_RATIO`.
+        The condition holds when ``abs(f(a, c))`` and ``abs(f(b, c))`` are at most `HIGHEST_ABS_FUNCTION_VALUE`, and the
+        ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0`` exceed `MIN_ENDPOINT_VALUE_RATIO`.
         """
         ratios = self.compute_endpoint_value_ratios(c)
         if ratios.ratio_at_a is None or ratios.ratio_at_b is None:

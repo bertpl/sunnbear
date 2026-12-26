@@ -1,7 +1,7 @@
 """`CandidateValidationSettings` gathers the settings of candidate validation's checks in 1 object.
 
-Each setting is a constant that the module of a check applies, or is computed from one; a docstring or a comment at the
-constant's definition or in that module explains its value.
+Each setting is a constant that a check's module applies, or is computed from one. The constant's value is explained
+where the constant is defined, or in the module that applies the constant.
 """
 
 from dataclasses import dataclass, field

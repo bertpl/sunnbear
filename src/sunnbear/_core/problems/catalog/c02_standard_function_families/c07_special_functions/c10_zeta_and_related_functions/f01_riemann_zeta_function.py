@@ -76,8 +76,8 @@ class RiemannZetaFunction(Formula):
 
         - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. At a large
           ``|r|``, the hump on the left of the zero is about ``(r/(2*pi))^2`` times as high as the one on its right, and
-          the empirical difficulty index (EDI) rises with that factor. The tuples at -182 and -256 are not valid,
-          because their humps are too high.
+          the empirical difficulty index (EDI) rises with that factor. The tuples whose hump exceeds
+          `HIGHEST_ABS_FUNCTION_VALUE` are not valid.
         - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
           below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
         - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at
@@ -166,12 +166,14 @@ class RiemannZetaFunction(Formula):
             # ``|f|`` is largest at a hump inside the interval, where the search for the c-range does not check it.
             #
             # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays between the zeros
-            # ``r - 2`` and ``r + 2`` for every ``c``. The reflection formula gives ``|zeta(x)|`` as
-            # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where ``|zeta|`` nears the limit, the product
-            # of the factors other than the sine grows to the left, and ``2*zeta(1 - x)`` is below 2.1. The product at
-            # ``r - 2`` is therefore an upper bound of ``|zeta|``.
-            highest_abs_value = 2.1 * (2.0 * math.pi) ** (r - 3.0) * gamma_function(3.0 - r)
-            return highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
+            # ``r - 2`` and ``r + 2`` for every ``c``.
+            #
+            # The reflection formula gives ``|zeta(x)|`` as
+            # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where ``|zeta|`` nears
+            # `HIGHEST_ABS_FUNCTION_VALUE`, the product of the factors other than the sine grows to the left, and
+            # ``2*zeta(1 - x)`` is below 2.1. The product at ``r - 2`` is therefore an upper bound of ``|zeta|``.
+            highest_possible_abs_value = 2.1 * (2.0 * math.pi) ** (r - 3.0) * gamma_function(3.0 - r)
+            return highest_possible_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
         else:
             return False
 

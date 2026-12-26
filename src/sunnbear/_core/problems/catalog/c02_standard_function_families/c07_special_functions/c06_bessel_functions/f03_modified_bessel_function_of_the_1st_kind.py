@@ -27,7 +27,8 @@ from sunnbear._core.utils.math_functions import (
 # `_HIGHEST_ORDER` is the largest order for which `bessel_iv` is verified; above it, `bessel_iv` returns NaN.
 _HIGHEST_ORDER = 100.0
 # `_LOWEST_LEVEL` is the lowest allowed value of ``I_nu(r)``, the level that the formula subtracts. Some solvers square
-# the function's values, and the square of a lower one could underflow.
+# the function's values, and the square of a value below `_LOWEST_LEVEL` could
+# underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 

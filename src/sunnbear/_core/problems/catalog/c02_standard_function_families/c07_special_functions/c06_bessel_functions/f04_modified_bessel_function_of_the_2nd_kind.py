@@ -27,7 +27,8 @@ from sunnbear._core.utils.math_functions import (
 # `_HIGHEST_ORDER` is the largest order for which `bessel_kv` is verified; above it, `bessel_kv` returns NaN.
 _HIGHEST_ORDER = 100.0
 # `_LOWEST_LEVEL` is the lowest allowed value of ``K_nu(r)``, the level that the formula subtracts. Some solvers square
-# the function's values, and the square of a lower one could underflow.
+# the function's values, and the square of a value below `_LOWEST_LEVEL` could
+# underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
@@ -71,7 +72,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: roots next to the pole, and roots on the exponential decay.
 
-        - Next to the pole: ``r`` from 2^-10 to 1, ``a`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20.
+        - Next to the pole: ``r`` from 2^-10 to 1, ``a`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20. Candidate
+          validation rejects the tuples in which f is too large at the lower bound.
         - On the decay: ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^30.
 
         In both, ``nu`` runs from 0 to 50. It goes no higher, because the difficulty hardly rises beyond an order of

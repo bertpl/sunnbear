@@ -20,8 +20,8 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # `_LOWEST_ABS_VALUE_ON_TAIL` is the lowest allowed magnitude at the upper bound, where the function can be close to 0
-# without being close to a root. Some solvers square the function's values, and the square of a lower one could
-# underflow.
+# without being close to a root. Some solvers square the function's values, and the square of a value below
+# `_LOWEST_ABS_VALUE_ON_TAIL` could underflow.
 _LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 

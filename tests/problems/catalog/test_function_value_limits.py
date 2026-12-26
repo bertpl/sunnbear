@@ -9,8 +9,9 @@ from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-# A function with waves up to this height may be larger inside the interval than at both bounds.
-_HIGHEST_WAVE = 10.0
+# The test accepts any ``|f|`` up to this value inside the interval, because a function with low waves can be larger
+# there than at both bounds.
+_HIGHEST_WAVE_HEIGHT = 10.0
 # These formulas have large values, and rely on the search for the c-range to limit them.
 _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 1, 2, 6), id="hermite_polynomial"),
@@ -45,42 +46,47 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
 
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
-    """At each recipe's first, middle and last tuple that has a c-range, an ``|f|`` above `_HIGHEST_WAVE` is largest at
-    a bound of the interval."""
+    """At each recipe's first, middle and last tuple that has a c-range, ``|f|`` inside the interval exceeds
+    `_HIGHEST_WAVE_HEIGHT` only where ``|f|`` at a bound is at least as large, and ``|f|`` at the bounds is at most
+    `HIGHEST_ABS_FUNCTION_VALUE`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     candidates = first_middle_and_last_candidate_per_recipe(formula)
     c_ranges = [c_range_or_rejection_reason(candidate) for candidate in candidates]
-    calibrated = [(c, c_range) for c, c_range in zip(candidates, c_ranges, strict=True) if isinstance(c_range, CRange)]
+    candidates_with_c_range = [
+        (candidate, c_range)
+        for candidate, c_range in zip(candidates, c_ranges, strict=True)
+        if isinstance(c_range, CRange)
+    ]
 
     # --- act / assert -----------------
-    assert calibrated
-    for candidate, c_range in calibrated:
+    assert candidates_with_c_range
+    for candidate, c_range in candidates_with_c_range:
         highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range)
-        assert highest_inside <= max(highest_at_bounds, _HIGHEST_WAVE), candidate.id
+        assert highest_inside <= max(highest_at_bounds, _HIGHEST_WAVE_HEIGHT), candidate.id
         assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
 
 
 @pytest.mark.parametrize(
-    "formula_number, highest_valid_params, lowest_invalid_params",
+    "formula_number, last_valid_params, first_invalid_params",
     [
         pytest.param((2, 7, 10, 1), (-152.0, 1.5, 1.5), (-154.0, 1.5, 1.5), id="riemann_zeta_function"),
         pytest.param((3, 1, 4, 2), (100.0, 376.0), (100.0, 377.0), id="sawtooth_power"),
     ],
 )
 def test_a_formula_with_large_values_inside_the_interval_limits_them_itself(
-    formula_number, highest_valid_params, lowest_invalid_params
+    formula_number, last_valid_params, first_invalid_params
 ):
-    """The highest valid parameter values keep ``|f|`` within the limit inside the interval too, where it can be larger
-    than at the bounds, and the next higher ones are not valid."""
+    """The last valid parameter values before the limit keep ``|f|`` within it inside the interval too, where it can be
+    larger than at the bounds, and the first ones beyond the limit are not valid."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidate = formula.build_candidate(highest_valid_params)
+    candidate = formula.build_candidate(last_valid_params)
 
     # --- act --------------------------
     highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range_or_rejection_reason(candidate))
 
     # --- assert -----------------------
-    assert formula.is_param_tuple_valid(*highest_valid_params)
-    assert not formula.is_param_tuple_valid(*lowest_invalid_params)
+    assert formula.is_param_tuple_valid(*last_valid_params)
+    assert not formula.is_param_tuple_valid(*first_invalid_params)
     assert highest_at_bounds < highest_inside <= HIGHEST_ABS_FUNCTION_VALUE

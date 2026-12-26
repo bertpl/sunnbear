@@ -4,15 +4,12 @@ no x left of the range in which the Airy functions are computed."""
 import mpmath
 import pytest
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check2_c_range_calibration import (
-    calibrate_c_range,
-)
 from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_functions.c05_airy_functions import (
     airy_function_zeros,
 )
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import LOWEST_AIRY_X
+from tests.problems.helpers.c_range import c_range_or_rejection_reason
 
 # Each entry holds the number of a formula ``F(x - c) - F(r)``, its table of zeros, and ``F`` as computed with mpmath.
 _FORMULAS = [
@@ -126,12 +123,11 @@ def test_c_ranges_stay_right_of_the_lowest_airy_x(formula_number, zeros, mpmath_
     the Airy functions are NaN."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    mc_tuples = load_mc_tuples(max(MCTuplesSize))
 
     # --- act --------------------------
     lowest_xs = {}
     for candidate in formula.build_all_candidates():
-        c_range = calibrate_c_range(candidate.xc_fun, candidate.a, candidate.b, mc_tuples=mc_tuples)
+        c_range = c_range_or_rejection_reason(candidate)
         assert not isinstance(c_range, str), (candidate.id, c_range)
         lowest_xs[candidate.id] = candidate.a - c_range.c_max
 
