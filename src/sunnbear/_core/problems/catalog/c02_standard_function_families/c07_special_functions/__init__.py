@@ -8,7 +8,7 @@ Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
 chapter on them.
 
-Most formulas are ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
+The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
 - the interval holds, ends at or lies next to a zero, an extremum, a steep step or a flat point of ``F``, lies next to a
@@ -24,8 +24,9 @@ Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
 
 - where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
-- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, the formula subtracts the
-  2 values of ``F`` in a form that does not cancel; each formula's docstring gives that form.
+- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, ``li`` and the modified
+  Bessel functions, the formula subtracts the 2 values of ``F`` in a form that does not cancel; each formula's docstring
+  gives that form, or names the function that computes the difference.
 
 The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the

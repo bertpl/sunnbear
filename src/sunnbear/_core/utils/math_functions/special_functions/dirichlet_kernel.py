@@ -14,20 +14,19 @@ Source: the definition of the sine, DLMF 4.14 (NIST Digital Library of Mathemati
 https://dlmf.nist.gov/4.14), and the double-double arithmetic of `sunnbear._core.utils.double_double`.
 """
 
-import math
-
 import numba
 
 from sunnbear._core.utils.double_double import (
     DD_PI,
     DoubleDouble,
-    dd_add_float,
     dd_div,
     dd_div_float,
     dd_mul_float,
     dd_sin_pi,
     dd_sub_float,
 )
+
+from .nearest_multiple import nearest_multiple_index_and_offset
 
 _DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 # The kernel differs from 1 by about ``(n*offset)^2/24`` at a small offset from a peak. For offsets below this constant,
@@ -58,8 +57,7 @@ def dirichlet_kernel_minus_level(x: float, n: float, level: float) -> float:
 @numba.njit
 def _dirichlet_kernel_double_double(x: float, n: float) -> DoubleDouble:
     """Return ``D_n(x)`` as a double-double, from the offset of ``x`` from the nearest peak."""
-    i_peak = math.floor(x / math.tau + 0.5) * 1.0
-    offset_from_peak = dd_add_float(dd_mul_float(_DD_TWO_PI, -i_peak), x)
+    _, offset_from_peak = nearest_multiple_index_and_offset(x, _DD_TWO_PI)
     if abs(offset_from_peak.hi) < _LOWEST_ABS_OFFSET_OF_QUOTIENT_FORM:
         return DoubleDouble(1.0, 0.0)
     else:
