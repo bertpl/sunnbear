@@ -71,22 +71,19 @@ def test_square_of_the_highest_value_of_the_first_kind_stays_finite():
 @pytest.mark.parametrize(
     "nu, r, a, b, is_valid",
     [
-        # the root next to the upper bound ends the c-range
+        # the upper bound of the interval limits the c-range, because the root stays below it
         (50.0, 1.0, 0.5, 8.0, True),
         (50.0, 1.0, 0.25, 8.0, False),
-        # the ratio of the 2 sides of the c-range ends it
+        # the ratio between the 2 sides of the c-range limits its positive side
         (30.0, 2.0**-5, 2.0**-7, 1024.0, True),
         (30.0, 2.0**-6, 2.0**-7, 1024.0, False),
     ],
 )
 def test_second_kind_is_valid_only_where_its_values_stay_within_the_limit_over_the_c_range(nu, r, a, b, is_valid):
-    """A tuple is valid only if the function stays within 1e150 at the lower bound for every ``c`` of its c-range, also
-    where the function stays within that limit at ``c = 0``."""
+    """A parameter tuple is valid only if the function stays within 1e150 at the lower bound over its whole c-range."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SECOND_KIND_NUMBER)
-
-    def xc_fun(x: float, c: float) -> float:
-        return formula.parametrized_fun(x, c, nu, r, a, b)
+    xc_fun = formula.bind_xc_fun((nu, r, a, b))
 
     # --- act --------------------------
     c_range = check2_c_range_calibration.calibrate_c_range(xc_fun, a, b, mc_tuples=load_mc_tuples(max(MCTuplesSize)))
@@ -99,6 +96,9 @@ def test_second_kind_is_valid_only_where_its_values_stay_within_the_limit_over_t
 
 def test_second_kind_repeats_the_constants_of_the_c_range_calibration():
     """The formula's 2 constants that limit its c-range equal those of the calibration."""
+    # --- arrange ----------------------
     formula_module, calibration_module = f04_modified_bessel_function_of_the_2nd_kind, check2_c_range_calibration
+
+    # --- assert -----------------------
     assert formula_module._MIN_ENDPOINT_VALUE_RATIO == calibration_module.MIN_ENDPOINT_VALUE_RATIO
     assert formula_module._MAX_LOG2_SIDE_RATIO == calibration_module.MAX_LOG2_SIDE_RATIO
