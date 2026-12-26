@@ -40,7 +40,7 @@ class HadamardsGamma(Formula):
     A tuple is valid only when the function has opposite signs at both bounds.
 
     ``c`` moves the root to ``x = r + c``. ``y`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``y`` is x stretched about
-    ``b``, because a shift would evaluate ``H`` so far right of ``b`` that ``H`` overflows.
+    ``b``, because a shift could evaluate ``H`` so far right of ``b`` that ``H`` overflows.
 
     The 2 values of ``H`` are subtracted as double-doubles, because they nearly cancel next to the root.
 
@@ -185,7 +185,7 @@ class HadamardsGammaPresentation(FormulaPresentation, formula=HadamardsGamma):
         r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer "
         r"$k \le 0$ is the limit there.",
         root_moves_by_c_note(r"\param{r}"),
-        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift would evaluate $\fn{H}$ so far "
+        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate $\fn{H}$ so far "
         r"right of that bound that $\fn{H}$ overflows.",
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
         "precision next to the root.",
