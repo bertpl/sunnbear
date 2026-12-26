@@ -46,8 +46,12 @@ A function with a great many waves on its interval needs a small step in x besid
 - the step in c must be larger, because a step in c as small as the one in x would move the waves so little that the
   resulting difference would be lost in rounding.
 
-Where too few x-values give a difference well above float64 rounding error at every pair, as for a flat function or
-one whose values are very large, the check cannot decide and returns None.
+A pair decides nothing in 2 cases, and where no pair decides, the check returns None:
+
+- too few x-values give a difference well above float64 rounding error, as for a flat function or one whose values are
+  very large;
+- the way shifts x, and the step in c is not well above the float64 spacing of x at the interval's bounds, as on an
+  extremely wide interval: the rounding of ``x - c`` then distorts the difference in c.
 """
 
 import math
@@ -69,6 +73,8 @@ _C_STEP = 1e-4
 # _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in the difference,
 # that a difference must reach to count: rounding errors of 3 units are a larger fraction of a smaller difference than
 # _RESIDUAL_RTOL allows, so they alone could make the fit fail.
+# For a way that shifts x, a pair decides only if its step in c is also at least _MIN_SIGNIFICANT_ULPS times the float64
+# spacing at the interval's bound with the larger absolute value.
 _MIN_SIGNIFICANT_ULPS = 3e4
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to the difference in c there, that still
 # counts as a fit.
@@ -122,6 +128,10 @@ def _follows_effect_of_c_at_step_scales(
     a, b = candidate.a, candidate.b
     h_x = x_step_scale * _X_STEP_FRACTION * (b - a)
     h_c = c_step_scale * _C_STEP
+    match effect_of_c:
+        case ShiftsXOrY(y_shift_per_unit_of_c=None) | ShiftsOrStretchesX():
+            if h_c < _MIN_SIGNIFICANT_ULPS * math.ulp(max(abs(a), abs(b))):
+                return None
     rows = []
     for fraction in _X_FRACTIONS:
         x = a + fraction * (b - a)
