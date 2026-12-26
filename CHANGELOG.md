@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add 35 formulas to the standard function families (cat. 2), such as 12 special functions and 6 optimization test functions
 - Add 8 published test problems to the catalog
 
 ### Changed
