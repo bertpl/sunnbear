@@ -59,17 +59,16 @@ def clausen_function(x: float, s: float) -> float:
     """
     if not (_LOWEST_ORDER <= s <= _HIGHEST_ORDER and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
-    n_half_periods, offset_from_zero = nearest_multiple_index_and_offset(x, DD_PI)
-    offset = offset_from_zero.hi
+    n_half_periods, offset = nearest_multiple_index_and_offset(x, DD_PI)
     # x is n_half_periods*pi + offset, so for an odd n_half_periods, sin(x) is -sin(offset) and |sin(x/2)| is
     # cos(offset/2); both are computed from the offset, because x itself is rounded too coarsely next to a zero
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0
     if is_n_half_periods_odd:
-        sine_of_x = -math.sin(offset)
-        abs_sine_of_half_x = math.cos(0.5 * offset)
+        sine_of_x = -math.sin(offset.hi)
+        abs_sine_of_half_x = math.cos(0.5 * offset.hi)
     else:
-        sine_of_x = math.sin(offset)
-        abs_sine_of_half_x = abs(math.sin(0.5 * offset))
+        sine_of_x = math.sin(offset.hi)
+        abs_sine_of_half_x = abs(math.sin(0.5 * offset.hi))
     return 0.25 * sine_of_x * _integral_in_clausen_function(s, abs_sine_of_half_x) / gamma_function(s)
 
 

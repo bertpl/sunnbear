@@ -55,6 +55,9 @@ def jacobi_sn(x: float, m1: float) -> float:
     error of about ``1e-32*x``, so that ``sn`` keeps its relative accuracy next to a zero many periods away from 0.
 
     The result is NaN for ``m1`` outside ``(0, 1/2]``, and where ``x`` is infinite or NaN.
+
+    ``x`` must be below ``2^52*K`` in magnitude: beyond that, the index of the nearest multiple of ``K`` is not exact,
+    and the result can be wrong or NaN.
     """
     if not (0.0 < m1 <= _HIGHEST_M1 and math.isfinite(x)):
         return math.nan

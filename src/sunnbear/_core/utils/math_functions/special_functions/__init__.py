@@ -32,7 +32,7 @@
 
 These modules serve the modules above:
 
-- `nearest_multiple`: the index n of the multiple of a spacing nearest to x, and the offset of x from that multiple;
+- `nearest_multiple`: the index n of the multiple n*spacing nearest to x, and the offset x - n*spacing;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``;
 - `sine_and_cosine_integral_taylor_segments`: the Taylor series of the sine and cosine integrals next to their zeros and
