@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
+
 ### Deprecated
 
 ### Removed

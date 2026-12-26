@@ -34,7 +34,7 @@ class SplitPowerLinear(Formula):
     bound ``x = 1`` is ``(1 - c/(2 + q_pos))^(1 + q_pos)``, about ``exp(-c)`` for a large ``q_pos``.
     """
 
-    number = (3, 1, 1, 2)
+    number = (3, 1, 1, 1)
     name = "Split power - linear"
     stable_id = "qz8i5olm"
     param_names = ("q_pos", "q_neg")

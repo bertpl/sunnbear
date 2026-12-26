@@ -1,6 +1,6 @@
 """This module holds the 3 shared recipes of the activation function formulas.
 
-Every formula of the category is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, with ``x0`` the location of the
+Every formula that uses them is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, with ``x0`` the location of the
 activation's origin relative to the root. The 3 recipes differ in where the root lies relative to the origin, and each
 is a spread subset of its parameters, with every axis running over powers of 10 whose exponents lie `LOG10_STEP` apart:
 

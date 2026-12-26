@@ -250,6 +250,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 11, 4), 438 + 150 + 100, id="exponential_linear_unit"),
     pytest.param((2, 11, 5), 325 + 141 + 100, id="mish"),
     pytest.param((2, 11, 6), 88 + 88 + 63, id="softsign"),
+    pytest.param((2, 11, 7), 201, id="leaky_relu"),
     pytest.param((2, 12, 1), 151, id="heaviside_step"),
     pytest.param((2, 12, 2), 186, id="floor_function"),
     pytest.param((2, 12, 3), 176, id="sawtooth_wave"),

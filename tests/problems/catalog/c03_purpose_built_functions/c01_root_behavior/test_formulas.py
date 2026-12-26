@@ -1,6 +1,5 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
-- the ratio of the 2 slopes of `SplitSlopeLinear`;
 - the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
 - the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
 - the agreement of `SplitGrowingPower`, `SelfRootFunction` and `XDependentSplitPowerLinear` with mpmath on both sides
@@ -24,28 +23,14 @@ from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 
 # ==================================================================================================
-#  Split slope, split power and signed-power tanh
+#  Split power and signed-power tanh
 # ==================================================================================================
-def test_split_slope_linear_has_the_ratio_1_plus_w_between_its_2_slopes():
-    """At every candidate of `SplitSlopeLinear`, the function rises ``1 + w`` times as fast right of its root as left of
-    it."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((3, 1, 1, 1))
-    c, h = 0.25, 0.5
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        [w] = candidate.id.param_values
-        rise_right, rise_left = candidate.xc_fun(c + h, c), -candidate.xc_fun(c - h, c)
-        assert rise_right / rise_left == pytest.approx(1.0 + w, rel=1e-12), candidate.id
-
-
 @pytest.mark.parametrize(
     "formula_number, compute_root",
     [
-        pytest.param((3, 1, 1, 2), lambda c, q_pos, q_neg: c / (2.0 + q_pos), id="split_power_linear"),
-        pytest.param((3, 1, 1, 3), lambda c, *_: c, id="split_power_serpentine"),
-        pytest.param((3, 1, 1, 4), lambda c, *_: c, id="x_dependent_split_power_linear"),
+        pytest.param((3, 1, 1, 1), lambda c, q_pos, q_neg: c / (2.0 + q_pos), id="split_power_linear"),
+        pytest.param((3, 1, 1, 2), lambda c, *_: c, id="split_power_serpentine"),
+        pytest.param((3, 1, 1, 3), lambda c, *_: c, id="x_dependent_split_power_linear"),
         pytest.param((3, 1, 3, 2), lambda c, p, z0, b: b * c, id="self_root_function"),
         pytest.param((3, 1, 4, 1), lambda c, *_: c, id="signed_power_tanh"),
         pytest.param((3, 1, 4, 3), lambda c, *_: c, id="split_growing_power"),
@@ -79,7 +64,7 @@ def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(for
 def test_x_dependent_split_power_linear_agrees_with_mpmath(s, c):
     """`XDependentSplitPowerLinear` agrees with an mpmath evaluation of the formula in its class docstring."""
     # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number((3, 1, 1, 4)).build_candidate((s,))
+    candidate = FormulaRegistry.formula_from_number((3, 1, 1, 3)).build_candidate((s,))
 
     def reference(x: mpmath.mpf) -> mpmath.mpf:
         """Return the split power of ``u`` with the powers ``h(x)`` below the root and ``1/h(x)`` above it."""

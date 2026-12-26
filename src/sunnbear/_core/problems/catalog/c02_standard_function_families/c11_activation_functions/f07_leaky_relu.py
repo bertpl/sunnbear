@@ -1,4 +1,4 @@
-"""This formula is the split slope of ``u = x - c``: a line whose slope changes at its root."""
+"""This formula is leaky ReLU of ``x - c``, up to a constant factor: a line that bends at its root."""
 
 from sunnbear._core.problems.core import (
     Formula,
@@ -12,22 +12,28 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import split_slope
 
 
-class SplitSlopeLinear(Formula):
-    """`SplitSlopeLinear` is ``(1 + w)*u`` for a positive ``u`` and ``u`` otherwise, with ``u = x - c``, on ``[-1, 1]``.
+class LeakyReLU(Formula):
+    """`LeakyReLU` is ``(1 + w)*u`` for a positive ``u`` and ``u`` otherwise, with ``u = x - c``, on ``[-1, 1]``.
 
-    The function is a line that bends at its root ``x = c``: its slope is ``1 + w`` right of the root and 1 left of it.
+    Leaky ReLU, the leaky rectified linear unit, is usually written as ``y`` for ``y > 0`` and ``alpha*y`` otherwise.
+    This function is ``1 + w`` times leaky ReLU at ``alpha = 1/(1 + w)``, and the factor only scales f.
 
-    ``w`` is the excess slope, any value above 0. A line with slopes ``s1`` right and ``s2`` left of its root is ``s2``
-    times this function at ``w = s1/s2 - 1``, so 1 parameter gives every split slope up to a constant factor.
+    ``w`` is the excess slope right of the bend, any value above 0. At a small ``w`` the function is nearly a straight
+    line; at a large ``w`` its left side is nearly flat compared with its right side.
 
-    At a small ``w`` the function is nearly a straight line; at a large ``w`` its left side is nearly flat compared with
-    its right side.
+    The parameter is ``w``, not ``alpha``, so that a sweep has round values also where the 2 slopes barely differ, where
+    ``alpha`` lies close to 1.
 
-    ``c`` shifts x, so the root lies at ``x = c``.
+    ``c`` shifts x, so the line bends at its root ``x = c``.
+
+    References:
+        - Maas, A. L., Hannun, A. Y. and Ng, A. Y. (2013). Rectifier nonlinearities improve neural network acoustic
+          models. Proceedings of the 30th International Conference on Machine Learning, JMLR W&CP 28.
+          https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf
     """
 
-    number = (3, 1, 1, 1)
-    name = "Split slope - linear"
+    number = (2, 11, 7)
+    name = "Leaky ReLU"
     stable_id = "wu101jmc"
     param_names = ("w",)
 
@@ -78,8 +84,8 @@ class SplitSlopeLinear(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class SplitSlopeLinearPresentation(FormulaPresentation, formula=SplitSlopeLinear):
-    """This class declares what a reader sees of `SplitSlopeLinear`."""
+class LeakyReLUPresentation(FormulaPresentation, formula=LeakyReLU):
+    """This class declares what a reader sees of `LeakyReLU`."""
 
     param_presentations = (
         ParamPresentation(
@@ -91,8 +97,12 @@ class SplitSlopeLinearPresentation(FormulaPresentation, formula=SplitSlopeLinear
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\splitslope{\tmp{u}}{1}{1 + \param{w}}"
     interval = "[-1, 1]"
-    summary = "A line that bends at its root, with a steeper slope right of the root than left of it."
+    summary = "Leaky ReLU, a line that bends at its root, with a steeper slope right of the root than left of it."
     notes = (
+        r"Leaky ReLU, the leaky rectified linear unit, usually has the slope 1 right of the bend and a slope $\alpha$ "
+        r"left of it. $f$ is $1 + \param{w}$ times that function, with $\alpha = \frac{1}{1 + \param{w}}$.",
+        r"Plain ReLU, with $\alpha = 0$, is no formula of the catalog: it is exactly 0 left of the bend, so it has no "
+        r"isolated root there.",
         r"A steeper slope left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )

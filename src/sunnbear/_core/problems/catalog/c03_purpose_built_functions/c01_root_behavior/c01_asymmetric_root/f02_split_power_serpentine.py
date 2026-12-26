@@ -47,7 +47,7 @@ class SplitPowerSerpentine(Formula):
     ``c`` shifts x, so the root lies at ``x = c``.
     """
 
-    number = (3, 1, 1, 3)
+    number = (3, 1, 1, 2)
     name = "Split-power serpentine"
     stable_id = "qk1p315f"
     param_names = ("q_pos", "q_neg", "b")
