@@ -94,7 +94,9 @@ dev = [
     # some solver tests compare a solver with mpmath's version of that solver, which they run in mpmath's float64 context; mpmath is never a runtime dependency
     "mpmath>=1.3.0",
     "pytest>=8.0",
-    "pytest-cov>=6.0",
+    # From 7.0.0 on, pytest-cov does not measure coverage in a test's child processes. Each max-div search starts
+    # such processes, and measuring their coverage slows down the tests that run these searches.
+    "pytest-cov>=7.0.0",
     "pytest-xdist>=3.8.0",  # pytest-xdist runs the tests in parallel worker processes, through pytest's `-n` option
     # exact tool versions are pinned by the tracked uv.lock (used by pre-commit,
     # `make lint`, and CI); these ranges just set the floor.
