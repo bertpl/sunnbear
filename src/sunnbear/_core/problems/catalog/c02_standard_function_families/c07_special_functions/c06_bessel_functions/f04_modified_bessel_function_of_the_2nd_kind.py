@@ -26,11 +26,20 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_kv` is verified; above it, `bessel_kv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# Some solvers square the function's values. `_HIGHEST_VALUE_AT_LOWER_BOUND`, the highest allowed value of ``K_nu(a)``,
-# is therefore the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``. `_LOWEST_LEVEL`, its inverse, is the
-# lowest allowed value of ``K_nu(r)``, the level that the formula subtracts.
-_HIGHEST_VALUE_AT_LOWER_BOUND = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# Some solvers square the function's values. `_HIGHEST_ABS_FUNCTION_VALUE` is therefore the square root of
+# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``. `_LOWEST_LEVEL`, its inverse, is the lowest allowed value of ``K_nu(r)``,
+# the level that the formula subtracts.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# These 2 constants limit a test problem's c-range, the range of ``c`` in the benchmark:
+# - over the c-range, the function keeps more than the fraction `_MIN_ENDPOINT_VALUE_RATIO` of its value at ``c = 0``,
+#   at both bounds of the interval;
+# - the wider side of the c-range is at most ``2^_MAX_LOG2_SIDE_RATIO`` times the narrower side.
+#
+# They repeat constants of the c-range calibration, because a formula imports nothing from the benchmark; a test checks
+# that the values are equal.
+_MIN_ENDPOINT_VALUE_RATIO = 0.1
+_MAX_LOG2_SIDE_RATIO = 10
 
 
 class ModifiedBesselFunctionOfTheSecondKind(Formula):
@@ -48,9 +57,9 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the pole at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``y``.
 
-    The parameter conditions limit ``K_nu(a)``, which bounds the function at ``c = 0``. For ``c > 0``, the stretch takes
-    ``y`` below ``a`` at the lower bound, so the function can get larger there than ``K_nu(a)``. The calibrated
-    c-range keeps the function finite.
+    The function is largest at the lower bound, next to the pole. For ``c > 0``, the stretch takes ``y`` there below
+    ``a``, closer to the pole. The parameter conditions limit ``K_nu(y)`` there for every ``c`` of the c-range, through
+    the upper limit on ``c`` that `_upper_limit_of_c_range` returns.
 
     `bessel_kv_difference` computes the difference, with full precision next to the root.
 
@@ -117,7 +126,32 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < a < r < b):
             return False
         else:
-            return bessel_kv(nu, a) <= _HIGHEST_VALUE_AT_LOWER_BOUND and bessel_kv(nu, r) >= _LOWEST_LEVEL
+            lowest_y = a * (r / (r + self._upper_limit_of_c_range(nu, r, a, b)))
+            return bessel_kv(nu, lowest_y) <= _HIGHEST_ABS_FUNCTION_VALUE and bessel_kv(nu, r) >= _LOWEST_LEVEL
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _upper_limit_of_c_range(nu: float, r: float, a: float, b: float) -> float:
+        """Return an upper limit on the ``c`` of the test problem's c-range.
+
+        2 properties of the c-range each give a limit, and the result is the lower one:
+
+        - The root stays below the upper bound, so ``c < b - r``.
+        - The positive side of the c-range is at most ``2^_MAX_LOG2_SIDE_RATIO`` times as wide as the negative side. For
+          a negative ``c``, ``y = a - c`` at the lower bound. Over the c-range, this ``y`` stays:
+
+          - below ``r``, because the function keeps its sign at the lower bound;
+          - below ``a*10^(1/nu)``, where ``K_nu`` is at most a tenth of ``K_nu(a)``, because ``y^nu*K_nu(y)`` decreases
+            with ``y`` (DLMF 10.29.4). The base 10 is the inverse of `_MIN_ENDPOINT_VALUE_RATIO`.
+        """
+        n_decades = -math.log10(_MIN_ENDPOINT_VALUE_RATIO)
+        if nu * (math.log10(r) - math.log10(a)) <= n_decades:
+            highest_y = r
+        else:
+            highest_y = a * 10.0 ** (n_decades / nu)
+        return min(b - r, 2.0**_MAX_LOG2_SIDE_RATIO * (highest_y - a))
 
     test_cases = (
         # K_(1/2)(x) = sqrt(pi/(2*x))*exp(-x)
@@ -151,6 +185,9 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "a": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"nu": 50.0, "r": 1.0, "a": 2.0**-10, "b": 8.0}),  # K_nu(a) is too large
+        FormulaTestCase.invalid(
+            params={"nu": 50.0, "r": 1.0, "a": 0.25, "b": 8.0}
+        ),  # K_nu gets too large at the lower bound for a high c
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu is too small at the root
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )
@@ -199,14 +236,19 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
         r"Next to the root, $\fn{F_r}(\tmp{y})$ is computed as the Taylor series of $K_{\param{nu}}$ in powers of "
         r"$\tmp{u}$, without its constant term, so that the difference keeps full precision there.",
         shifted_or_stretched_position_and_offsets_note(),
+        r"$f$ is largest at the lower bound, for the highest $\c$, where $\tmp{y}$ is closest to the pole. The "
+        r"condition on $K_{\param{nu}}(\tmp{y})$ there takes $$\c = \min\left(\param{b} - \param{r}, 2^{10} \left("
+        r"\min\left(\param{r}, 10^{1 / \param{nu}} \param{a}\right) - \param{a}\right)\right),$$ which no $\c$ of the "
+        r"benchmark exceeds: the root stays below the upper bound, $f$ keeps more than a tenth of its value at the "
+        r"lower bound, and the highest $\c$ is at most $2^{10}$ times the magnitude of the lowest. For "
+        r"$\param{nu} = 0$, $10^{1 / \param{nu}}$ counts as infinite.",
         r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
         "of about 40.",
     )
     param_conditions = (
         r"$0 \le \param{nu} \le 100$",
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it",
-        r"$K_{\param{nu}}(\param{a}) \le 10^{150}$ and $K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers "
-        r"square the function's values; for $\c > 0$, $\tmp{y}$ is smaller than $\param{a}$ at the lower bound, so $f$ "
-        r"can get larger there than at $\c = 0$",
+        r"$K_{\param{nu}}(\tmp{y}) \le 10^{150}$ at the lower bound for every $\c$, and "
+        r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -5,6 +5,11 @@ import math
 import mpmath
 import pytest
 
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation import check2_c_range_calibration
+from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_functions.c06_bessel_functions import (
+    f04_modified_bessel_function_of_the_2nd_kind,
+)
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
@@ -61,3 +66,39 @@ def test_square_of_the_highest_value_of_the_first_kind_stays_finite():
     for candidate in formula.build_all_candidates():
         highest_value = candidate.xc_fun(candidate.b, -candidate.id.param_values[1])
         assert math.isfinite(highest_value * highest_value), candidate.id
+
+
+@pytest.mark.parametrize(
+    "nu, r, a, b, is_valid",
+    [
+        # the root next to the upper bound ends the c-range
+        (50.0, 1.0, 0.5, 8.0, True),
+        (50.0, 1.0, 0.25, 8.0, False),
+        # the ratio of the 2 sides of the c-range ends it
+        (30.0, 2.0**-5, 2.0**-7, 1024.0, True),
+        (30.0, 2.0**-6, 2.0**-7, 1024.0, False),
+    ],
+)
+def test_second_kind_is_valid_only_where_its_values_stay_within_the_limit_over_the_c_range(nu, r, a, b, is_valid):
+    """A tuple is valid only if the function stays within 1e150 at the lower bound for every ``c`` of its c-range, also
+    where the function stays within that limit at ``c = 0``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_SECOND_KIND_NUMBER)
+
+    def xc_fun(x: float, c: float) -> float:
+        return formula.parametrized_fun(x, c, nu, r, a, b)
+
+    # --- act --------------------------
+    c_range = check2_c_range_calibration.calibrate_c_range(xc_fun, a, b, mc_tuples=load_mc_tuples(max(MCTuplesSize)))
+
+    # --- assert -----------------------
+    assert xc_fun(a, 0.0) <= 1e150
+    assert (xc_fun(a, c_range.c_max) <= 1e150) == is_valid
+    assert formula.is_param_tuple_valid(nu, r, a, b) == is_valid
+
+
+def test_second_kind_repeats_the_constants_of_the_c_range_calibration():
+    """The formula's 2 constants that limit its c-range equal those of the calibration."""
+    formula_module, calibration_module = f04_modified_bessel_function_of_the_2nd_kind, check2_c_range_calibration
+    assert formula_module._MIN_ENDPOINT_VALUE_RATIO == calibration_module.MIN_ENDPOINT_VALUE_RATIO
+    assert formula_module._MAX_LOG2_SIDE_RATIO == calibration_module.MAX_LOG2_SIDE_RATIO
