@@ -11,18 +11,18 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.double_double import dd_sub_float, two_sum
-from sunnbear._core.utils.math_functions import dd_reciprocal_gamma
+from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    dd_reciprocal_gamma,
+    gamma_function,
+)
 
-# Some solvers square the function's values, so these bounds keep the magnitude of ``1/Gamma`` at most 10^150 left of 0,
-# where it oscillates, and at least 10^-150 far right of 0, where it falls to 0. Squares of the values then stay between
-# 10^-300 and 10^300, and 300 is `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
-#
-# The bounds leave room for the c-range, which moves ``x - c`` out of the interval by at most 1. The upper bound is
-# restricted only if the level ``d``, which the formula subtracts, is 0: for another ``d``, the function approaches
-# ``-d``, not 0.
-_LOWEST_LOWER_BOUND = -95.0
-_HIGHEST_UPPER_BOUND_AT_LEVEL_0 = 96.0
+# Some solvers square the function's values. `_HIGHEST_ABS_FUNCTION_VALUE` is therefore the square root of
+# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, and `_LOWEST_ABS_VALUE_ON_TAIL`, its inverse, is the lowest allowed
+# magnitude at the upper bound, where the function can be close to 0 without being close to a root.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+_LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ReciprocalGammaFunction(Formula):
@@ -119,10 +119,22 @@ class ReciprocalGammaFunction(Formula):
 
     def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not _LOWEST_LOWER_BOUND <= a < b or (d == 0.0 and b > _HIGHEST_UPPER_BOUND_AT_LEVEL_0):
+        if not a < b:
             return False
         else:
-            return self._has_opposite_signs_at_bounds(d, a, b)
+            # f changes its sign at a bound once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further
+            # left where ``|1/Gamma|`` is above 1.13, and at most 1 further right for ``d = 0``. So 2 values show
+            # whether f stays within the limits for every ``c``:
+            #
+            # - on the left, ``Gamma(2 - a)/pi + |d|``: ``|1/Gamma(y)|`` is ``|sin(pi*y)|*Gamma(1 - y)/pi``, so from
+            #   ``y = a - 1`` to 0 it is at most ``Gamma(2 - a)/pi``. Right of 0, it is at most 1.13;
+            # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
+            highest_abs_value = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
+            abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
+            if highest_abs_value <= _HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
+                return self._has_opposite_signs_at_bounds(d, a, b)
+            else:
+                return False
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0, "a": -0.5, "b": 4.0}, x=0.0, c=0.0, expected=0.0),
@@ -135,8 +147,9 @@ class ReciprocalGammaFunction(Formula):
         # 1/Gamma(4) - 1/8 = 1/24
         FormulaTestCase.value(params={"d": 0.125, "a": 1.0, "b": 64.0}, x=5.0, c=1.0, expected=1.0 / 24.0, rtol=1e-15),
         FormulaTestCase.value(params={"d": 0.125, "a": 1.0, "b": 1e6}, x=1e6, c=0.0, expected=-0.125),
-        FormulaTestCase.invalid(params={"d": 0.0, "a": -95.5, "b": 1.0}),
-        FormulaTestCase.invalid(params={"d": 0.0, "a": -0.5, "b": 96.5}),
+        FormulaTestCase.invalid(params={"d": 0.0, "a": -96.5, "b": 1.0}),  # f gets too large on the left
+        FormulaTestCase.invalid(params={"d": 0.0, "a": -0.5, "b": 97.0}),  # f gets too small on the tail
+        FormulaTestCase.invalid(params={"d": 1e-160, "a": 1.0, "b": 1e3}),
         FormulaTestCase.invalid(params={"d": 0.0, "a": 4.0, "b": -0.5}),
         FormulaTestCase.invalid(params={"d": 0.0, "a": -1.5, "b": 4.0}),  # 2 roots, and f is positive at both bounds
         FormulaTestCase.invalid(params={"d": 2.0, "a": 1.0, "b": 4.0}),  # the level lies above the hump
@@ -175,8 +188,9 @@ class ReciprocalGammaFunctionPresentation(FormulaPresentation, formula=Reciproca
         r"$\frac{1}{\Gamma}$ with about 75 correct bits, so that $f$ keeps full precision next to every root.",
     )
     param_conditions = (
-        r"$-95 \le \param{a} < \param{b}$, and $\param{b} \le 96$ if $\param{d} = 0$, because some solvers square the "
-        r"function's values: beyond these limits, $|f|$ leaves the range from $10^{-150}$ to $10^{150}$",
+        r"$\param{a} < \param{b}$",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
+        r"$|f| \le 10^{150}$, and $|f| \ge 10^{-150}$ at the upper bound, for every $\c$ of the benchmark, because "
+        "some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -50,7 +50,7 @@ def dd_barnes_g_function(x: DoubleDouble) -> DoubleDouble:
     """Return the Barnes G function ``G(x)`` as a double-double, for an `x` from -24 up.
 
     The relative error is below 1e-20, also next to the zeros at 0, -1, -2, ..., where the result is 0. The result is
-    infinity above 28.48.
+    infinity above 28.48, and infinity or NaN where ``G(x)`` overflows far left of 0.
 
     For an `x` below 10, the function applies 2 recurrences that go down from ``x + n`` to `x` in steps of 1, with ``n``
     the smallest integer for which ``x + n`` is at least 10:
@@ -74,6 +74,9 @@ def dd_barnes_g_function(x: DoubleDouble) -> DoubleDouble:
             # `reciprocal_gamma` becomes 1/Gamma(x + k), and `value` becomes G(x + k)
             reciprocal_gamma = dd_mul(reciprocal_gamma, dd_add_float(x, float(k)))
             value = dd_mul(value, reciprocal_gamma)
+            if value.hi == 0.0 or not math.isfinite(value.hi):
+                # G(x) is then 0 or overflows too, so an `x` far left of 0 needs only a few steps
+                return value
         return value
 
 

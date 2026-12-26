@@ -13,13 +13,17 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
-from sunnbear._core.utils.math_functions import dd_hadamards_gamma_function, offset_from_root
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    dd_hadamards_gamma_function,
+    offset_from_root,
+)
 
-# Between these bounds of ``r`` and ``b``, the function's values stay between 10^-150 and 10^150 in magnitude, because
-# some solvers square them. The squares then stay between 10^-300 and 10^300, and 300 is
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
-_LOWEST_ROOT = -80.0
-_HIGHEST_UPPER_BOUND = 96.0
+# Some solvers square the function's values. `_HIGHEST_ABS_FUNCTION_VALUE` is therefore the square root of
+# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``. `_LOWEST_LEVEL`, its inverse, is the lowest allowed value of ``H(r)``,
+# the level that the formula subtracts.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+_LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class HadamardsGammaFunction(Formula):
@@ -117,10 +121,19 @@ class HadamardsGammaFunction(Formula):
 
     def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (a < r < b and r >= _LOWEST_ROOT and b <= _HIGHEST_UPPER_BOUND):
+        if not a < r < b:
             return False
         else:
-            return self._has_opposite_signs_at_bounds(r, a, b)
+            # 2 values show whether f stays within the limits for every ``c``, because ``y`` is at most `b`:
+            #
+            # - ``H(b)``: ``H`` is positive, and its highest value left of `b` is at most ``H(b)`` or 1.015;
+            # - the level ``H(r)``, because f approaches ``-H(r)`` on the tail.
+            level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
+            value_at_upper_bound = dd_hadamards_gamma_function(DoubleDouble(b, 0.0)).hi
+            if level >= _LOWEST_LEVEL and value_at_upper_bound <= _HIGHEST_ABS_FUNCTION_VALUE:
+                return self._has_opposite_signs_at_bounds(r, a, b)
+            else:
+                return False
 
     test_cases = (
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.0, c=0.0, expected=0.0),
@@ -135,8 +148,9 @@ class HadamardsGammaFunction(Formula):
         ),
         FormulaTestCase.invalid(params={"r": 5.0, "a": 1.0, "b": 5.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 1.0, "a": 1.0, "b": 5.0}),  # the root on the lower bound
-        FormulaTestCase.invalid(params={"r": -80.5, "a": -90.0, "b": 1.0}),
-        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 96.5}),
+        FormulaTestCase.invalid(params={"r": -96.0, "a": -200.0, "b": 1.0}),  # the level H(r) is too low
+        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 97.5}),  # f gets too large at the upper bound
+        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 200.0}),  # H overflows at the upper bound
         FormulaTestCase.invalid(params={"r": 1.5, "a": 0.0, "b": 1.7}),  # 2 roots, and f is negative at both bounds
         FormulaTestCase.interval_bounds(params={"r": 3.0, "a": 1.0, "b": 5.0}, expected=(1.0, 5.0)),
     )
@@ -192,9 +206,9 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
     )
     param_conditions = (
         r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{r} \ge -80$ and $\param{b} \le 96$, because some solvers square the function's values: $|f|$ then "
-        r"stays between $10^{-150}$ and $10^{150}$ at both bounds",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
+        r"$|f| \le 10^{150}$ for every $\c$ of the benchmark, and $\fn{H}(\param{r}) \ge 10^{-150}$, because some "
+        "solvers square the function's values",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

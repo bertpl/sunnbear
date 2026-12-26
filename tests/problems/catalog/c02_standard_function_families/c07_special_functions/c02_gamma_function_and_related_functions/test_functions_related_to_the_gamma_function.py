@@ -7,12 +7,15 @@ root, and are finite at their poles.
 import math
 
 import mpmath
+import numpy as np
 import pytest
 
+from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
+from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation import calibrate_c_range
 from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_functions import (
     c02_gamma_function_and_related_functions as gamma_category,
 )
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import Formula, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
@@ -29,6 +32,9 @@ _LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
 _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
+# Some solvers square the function's values, so ``|f|`` must lie between these 2 values.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -194,28 +200,94 @@ def test_formula_is_finite_at_its_poles(formula_number):
                     assert abs(value) <= 2.0**121, (candidate.id, pole, c, offset)
 
 
-def test_squares_of_the_values_neither_overflow_nor_underflow():
-    """The largest and smallest magnitudes of ``1/Gamma`` and of Hadamard's gamma function stay within a factor
-    ``10^(N/2)`` of 1, with ``N`` the value of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+def _extreme_abs_values_over_the_c_range(formula: Formula, param_values: tuple[float, ...]) -> tuple[float, float]:
+    """Return the highest ``|f|`` on the interval and the lowest ``|f|`` at its bounds, over the calibrated c-range.
 
-    In the formula of ``1/Gamma``, ``c`` moves ``x - c`` out of the interval by at most 1. In that of Hadamard's gamma
-    function, ``c`` never moves ``y`` above the upper bound.
+    This is a dense search over x and ``c``. The parameter values need not be valid for the formula.
+    """
+
+    def f(x: float, c: float) -> float:
+        """Evaluate the formula at `param_values`."""
+        return formula.parametrized_fun(x, c, *param_values)
+
+    a, b = formula.interval_bounds(*param_values)
+    c_range = calibrate_c_range(f, a, b, mc_tuples=load_mc_tuples(max(MCTuplesSize)))
+    assert not isinstance(c_range, str), (param_values, c_range)
+    c_values = [float(c) for c in np.linspace(c_range.c_min, c_range.c_max, 5)]
+    highest = max(abs(f(float(x), c)) for x in np.linspace(a, b, 101) for c in c_values)
+    lowest = min(abs(f(bound, c)) for bound in (a, b) for c in c_values)
+    return highest, lowest
+
+
+@pytest.mark.parametrize(
+    "formula_number",
+    [_BARNES_G_FUNCTION_NUMBER, _RECIPROCAL_GAMMA_FUNCTION_NUMBER, _HADAMARDS_GAMMA_FUNCTION_NUMBER],
+    ids=["barnes_g_function", "reciprocal_gamma_function", "hadamards_gamma_function"],
+)
+def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
+    """At each recipe's first, middle and last tuple, ``|f|`` stays within a factor ``10^(N/2)`` of 1 for every ``c`` of
+    the c-range, at the bounds also from below, with ``N`` the value of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        highest, lowest = _extreme_abs_values_over_the_c_range(formula, candidate.id.param_values)
+        assert highest <= _HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+        assert lowest >= _LOWEST_ABS_FUNCTION_VALUE, candidate.id
+
+
+@pytest.mark.parametrize(
+    "formula_number, param_values",
+    [
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (18.0, 0.5, 0.5), id="barnes_g_function_below_limit_on_left"),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (20.0, 0.5, 0.5), id="barnes_g_function_above_limit_on_left"),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (0.0, 0.5, 19.9), id="barnes_g_function_below_limit_on_right"),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (0.0, 0.5, 21.7), id="barnes_g_function_above_limit_on_right"),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (0.0, -95.2, -94.5), id="reciprocal_gamma_function_below_limit_on_left"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (0.0, -96.5, -95.5), id="reciprocal_gamma_function_above_limit_on_left"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (0.0, -0.5, 96.0), id="reciprocal_gamma_function_above_limit_on_tail"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (0.0, -0.5, 97.0), id="reciprocal_gamma_function_below_limit_on_tail"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-140, 1.0, 1e3), id="reciprocal_gamma_function_with_valid_level"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-160, 1.0, 1e3), id="reciprocal_gamma_function_with_too_low_level"
+        ),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (90.0, 1.0, 97.0), id="hadamards_gamma_function_below_limit_on_right"
+        ),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (90.0, 1.0, 97.1), id="hadamards_gamma_function_above_limit_on_right"
+        ),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-94.0, -200.0, 1.0), id="hadamards_gamma_function_with_valid_level"
+        ),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-95.0, -200.0, 1.0), id="hadamards_gamma_function_with_too_low_level"
+        ),
+    ],
+)
+def test_condition_on_the_size_of_the_values_agrees_with_a_dense_search(formula_number, param_values):
+    """On both sides of each limit, a tuple is valid exactly when a dense search finds ``|f|`` within the limits.
+
+    The condition evaluates only 2 values of the function. Closer to a limit than these tuples, it can reject a tuple
+    that the dense search accepts, because it takes a wider range of ``c`` than the calibrated one.
     """
     # --- arrange ----------------------
-    half_of_decades = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-    reciprocal_gamma_function_module = gamma_category.f06_reciprocal_gamma_function
-    hadamards_gamma_function_module = gamma_category.f07_hadamards_gamma_function
-    lowest_x = reciprocal_gamma_function_module._LOWEST_LOWER_BOUND - 1.0
-    highest_x = reciprocal_gamma_function_module._HIGHEST_UPPER_BOUND_AT_LEVEL_0 + 1.0
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act --------------------------
-    # right of `lowest_x`, |1/Gamma(x)| = |sin(pi*x)|*Gamma(1 - x)/pi is at most Gamma(1 - lowest_x)/pi
-    values = [
-        mpmath.gamma(1.0 - lowest_x) / mpmath.pi,
-        mpmath.rgamma(highest_x),
-        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_function_module._HIGHEST_UPPER_BOUND)),
-        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_function_module._LOWEST_ROOT)),
-    ]
+    is_valid = formula.is_param_tuple_valid(*param_values)
+    highest, lowest = _extreme_abs_values_over_the_c_range(formula, param_values)
 
     # --- assert -----------------------
-    assert all(-half_of_decades <= mpmath.log10(value) <= half_of_decades for value in values)
+    assert is_valid == (highest <= _HIGHEST_ABS_FUNCTION_VALUE and lowest >= _LOWEST_ABS_FUNCTION_VALUE)

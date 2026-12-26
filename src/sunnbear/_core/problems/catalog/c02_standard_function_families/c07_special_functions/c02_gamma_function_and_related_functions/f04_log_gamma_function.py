@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamSubsetGrid,
 )
-from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_log_abs_gamma
 
@@ -345,4 +345,9 @@ class LogGammaFunctionPresentation(FormulaPresentation, formula=LogGammaFunction
         r"if $\param{m} > 0$, then $\param{n} = 0$ and $\param{d} > 0$, and $f$ is negative at the lower bound, for "
         r"$\c = 0$",
     )
-    effect_of_c = ShiftsOrStretchesX()
+    effect_of_c = OtherEffectOfC(
+        sentence=(
+            "Shifts the function along the x-axis, or stretches it about a pole next to the root when the shift would "
+            "move that pole toward the root."
+        )
+    )

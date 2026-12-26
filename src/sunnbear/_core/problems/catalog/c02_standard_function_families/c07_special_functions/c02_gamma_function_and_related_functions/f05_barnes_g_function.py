@@ -10,13 +10,12 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.double_double import two_sum
-from sunnbear._core.utils.math_functions import dd_barnes_g_function
+from sunnbear._core.utils.double_double import DoubleDouble, two_sum
+from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_barnes_g_function
 
-# Between these bounds, ``G(x - c)`` stays far inside the range of a float64 for every ``c`` of the c-range, which moves
-# ``x - c`` out of the interval by at most 1.
-_LOWEST_LOWER_BOUND = -23.0
-_HIGHEST_UPPER_BOUND = 20.0
+# `_HIGHEST_ABS_FUNCTION_VALUE` is the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because some solvers
+# square the function's values.
+_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class BarnesGFunction(Formula):
@@ -65,8 +64,8 @@ class BarnesGFunction(Formula):
           also have difficulties between those that the even ``n`` give in the recipe with 1 flat root, so this recipe
           has more tuples.
 
-        In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or the
-        upper bound lies above `_HIGHEST_UPPER_BOUND`.
+        In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or its
+        values get larger than `_HIGHEST_ABS_FUNCTION_VALUE`.
         """
         return (
             ParamSubsetGrid(
@@ -100,8 +99,18 @@ class BarnesGFunction(Formula):
         if not (n >= 0.0 and n == math.floor(n) and 0.0 < d1 < 1.0 and d2 > 0.0):
             return False
         else:
+            # ``c`` moves ``x - c`` out of the interval by less than 1, because f is 0 at the lower bound once a zero of
+            # ``G`` reaches it. So 2 values show whether f stays within the limit for every ``c``, with ``a - 1`` and
+            # ``b + 1`` each rounded outward to an integer:
+            #
+            # - on the left, ``|G|`` near the peak of its wave that holds ``a - 1``. A wave lies between 2 neighboring
+            #   integers. Where ``|G|`` nears the limit, each wave is higher than those on its right, and its peak lies
+            #   about 1/3 right of its left end;
+            # - on the right, ``G`` at the first integer from ``b + 1`` on, because ``G`` rises there.
             a, b = self.interval_bounds(n, d1, d2)
-            if a >= _LOWEST_LOWER_BOUND and b <= _HIGHEST_UPPER_BOUND:
+            value_near_peak = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
+            value_on_right = dd_barnes_g_function(DoubleDouble(float(math.ceil(b + 1.0)), 0.0)).hi
+            if max(abs(value_near_peak), abs(value_on_right)) <= _HIGHEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(n, d1, d2)
             else:
                 return False
@@ -132,8 +141,9 @@ class BarnesGFunction(Formula):
         FormulaTestCase.invalid(
             params={"n": 1.0, "d1": 0.5, "d2": 0.5}
         ),  # a zero of an even order, with no change of sign
-        FormulaTestCase.invalid(params={"n": 23.0, "d1": 0.25, "d2": 0.5}),
-        FormulaTestCase.invalid(params={"n": 0.0, "d1": 0.5, "d2": 20.5}),
+        FormulaTestCase.invalid(params={"n": 20.0, "d1": 0.5, "d2": 0.5}),  # f gets too large on the left
+        FormulaTestCase.invalid(params={"n": 1e9, "d1": 0.5, "d2": 0.5}),  # G overflows on the left
+        FormulaTestCase.invalid(params={"n": 0.0, "d1": 0.5, "d2": 21.0}),  # f gets too large on the right
         FormulaTestCase.interval_bounds(params={"n": 4.0, "d1": 0.25, "d2": 6.5}, expected=(-4.25, 2.5)),
     )
 
@@ -176,6 +186,6 @@ class BarnesGFunctionPresentation(FormulaPresentation, formula=BarnesGFunction):
         r"$0 < \param{d1} < 1$ and $\param{d2} > 0$",
         r"$f$ has opposite signs at both bounds, for $\c = 0$; if the interval holds only 1 root, $\param{n}$ is then "
         "even",
-        r"both bounds lie between $-23$ and $20$, where the values stay far below the largest float",
+        r"$|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
