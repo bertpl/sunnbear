@@ -97,8 +97,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   shape parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the
 #   root and an interval inside the support. For the Irwin-Hall CDF, the root must also lie in the lower half of the
 #   support.
-# - An activation function (2.11) has 3 subsets, which share no tuple. Unless the formula sets its own counts, they
-#   hold:
+# - An activation function (2.11) other than `LeakyReLU` (2.11.7) has 3 subsets, which share no tuple. Unless the
+#   formula sets its own counts, they hold:
 #   - 250 tuples with the root right of the activation's origin;
 #   - 250 with it left of the origin;
 #   - 100 with it at the origin.

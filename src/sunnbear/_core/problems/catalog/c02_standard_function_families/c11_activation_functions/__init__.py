@@ -17,10 +17,11 @@ spacing of the floats near ``x0``.
 A parameter that scales ``x`` would add nothing to a formula, because the benchmark's ``xtol`` is a fixed fraction of
 the interval's width: the activations' own scales, such as softplus's and swish's ``beta``, only scale x and f.
 
-`LeakyReLU` is 2 straight lines that meet at the root, on ``[-1, 1]``.
+`LeakyReLU` has no ``x0``, ``a`` or ``b``: it is 2 straight lines that always meet at the root, on the fixed interval
+``[-1, 1]``.
 
-Softsign is the only activation of the category with algebraic tails. Leaky ReLU has no tail, and the others have
-exponential or Gaussian ones.
+Softsign is the only activation of the category with algebraic tails. Leaky ReLU has no tail, because it is a straight
+line on each side of its root. The others have exponential or Gaussian tails.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

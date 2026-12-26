@@ -16,13 +16,14 @@ class LeakyReLU(Formula):
     """`LeakyReLU` is ``(1 + w)*u`` for a positive ``u`` and ``u`` otherwise, with ``u = x - c``, on ``[-1, 1]``.
 
     Leaky ReLU, the leaky rectified linear unit, is usually written as ``y`` for ``y > 0`` and ``alpha*y`` otherwise.
-    This function is ``1 + w`` times leaky ReLU at ``alpha = 1/(1 + w)``, and the factor only scales f.
+    `LeakyReLU` is ``1 + w`` times leaky ReLU at ``alpha = 1/(1 + w)``, and the factor only scales f.
 
-    ``w`` is the excess slope right of the bend, any value above 0. At a small ``w`` the function is nearly a straight
-    line; at a large ``w`` its left side is nearly flat compared with its right side.
+    ``w``, any value above 0, is the excess slope right of the root: the slope is ``1 + w`` there, and 1 left of it. At
+    a small ``w`` the function is nearly a straight line; at a large ``w`` its left side is nearly flat compared with
+    its right side.
 
-    The parameter is ``w``, not ``alpha``, so that a sweep has round values also where the 2 slopes barely differ, where
-    ``alpha`` lies close to 1.
+    The parameter is ``w``, not ``alpha``, so that its values stay round when the 2 slopes barely differ: the slopes 1
+    and ``1 + 1e-6`` give ``w = 1e-6``, but an ``alpha`` of about 0.999999000001.
 
     ``c`` shifts x, so the line bends at its root ``x = c``.
 
@@ -101,8 +102,8 @@ class LeakyReLUPresentation(FormulaPresentation, formula=LeakyReLU):
     notes = (
         r"Leaky ReLU, the leaky rectified linear unit, usually has the slope 1 right of the bend and a slope $\alpha$ "
         r"left of it. $f$ is $1 + \param{w}$ times that function, with $\alpha = \frac{1}{1 + \param{w}}$.",
-        r"Plain ReLU, with $\alpha = 0$, is no formula of the catalog: it is exactly 0 left of the bend, so it has no "
-        r"isolated root there.",
+        r"Plain ReLU, with $\alpha = 0$, is not in the catalog, because it has no isolated root: it is exactly 0 "
+        r"everywhere left of the bend.",
         r"A steeper slope left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )
