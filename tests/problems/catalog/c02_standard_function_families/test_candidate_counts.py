@@ -67,8 +67,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `LogGammaFunction` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m``
 #   poles, and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of
 #   70, 41 of 45 and 152 of 170.
-# - `BarnesGFunction` (2.7.2.5) keeps every tuple of its recipe with 1 root, and the 274 of the 650 with several roots
-#   whose function has opposite signs at the 2 bounds, and whose upper bound is at most 20.
+# - `BarnesGFunction` (2.7.2.5) keeps every tuple of its recipe with 1 root, and the 280 of the 650 with several roots
+#   whose function has opposite signs at the 2 bounds, and whose values stay within the limit of 10^150.
 # - `ReciprocalGammaFunction` (2.7.2.6) and `HadamardsGammaFunction` (2.7.2.7) keep the tuples whose function has
 #   opposite signs at the 2 bounds.
 # - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
@@ -194,7 +194,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
     pytest.param((2, 7, 2, 3), 150 + 78 + 143, id="digamma_function"),
     pytest.param((2, 7, 2, 4), 144 + 40 + 68 + 41 + 152, id="log_gamma_function"),
-    pytest.param((2, 7, 2, 5), 110 + 274, id="barnes_g_function"),
+    pytest.param((2, 7, 2, 5), 110 + 280, id="barnes_g_function"),
     pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
     pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
     pytest.param((2, 7, 3, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),

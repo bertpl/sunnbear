@@ -64,8 +64,8 @@ class BarnesGFunction(Formula):
           also have difficulties between those that the even ``n`` give in the recipe with 1 flat root, so this recipe
           has more tuples.
 
-        In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or its
-        values get larger than `_HIGHEST_ABS_FUNCTION_VALUE`.
+        In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or
+        ``|f|`` can exceed `_HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range.
         """
         return (
             ParamSubsetGrid(
@@ -107,11 +107,11 @@ class BarnesGFunction(Formula):
             # - on the left, ``|G|`` near its peak between the 2 neighboring integers around ``a - 1``. Where ``|G|``
             #   nears the limit, the peak between 2 neighboring integers is higher than every peak further right, and
             #   lies about 1/3 above the lower integer;
-            # - on the right, ``G`` at ``b + 1``, rounded up to an integer, because ``G`` rises there once it is well
-            #   above 1. Where ``b + 1`` is at most 0, this value is 0, and the value on the left decides.
+            # - on the right, ``G(b + 1)``, because ``G`` rises from 2.56 on, and is at most 1.08 between 0 and 2.56.
+            #   Where ``b + 1`` is below 0, the value on the left decides.
             a, b = self.interval_bounds(n, d1, d2)
             value_on_left = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
-            value_on_right = dd_barnes_g_function(DoubleDouble(float(math.ceil(b + 1.0)), 0.0)).hi
+            value_on_right = dd_barnes_g_function(DoubleDouble(b + 1.0, 0.0)).hi
             if max(abs(value_on_left), abs(value_on_right)) <= _HIGHEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(n, d1, d2)
             else:

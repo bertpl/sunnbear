@@ -239,7 +239,7 @@ def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
     [
         pytest.param(_BARNES_G_FUNCTION_NUMBER, (18.0, 0.5, 0.5), id="barnes_g_function_below_limit_on_left"),
         pytest.param(_BARNES_G_FUNCTION_NUMBER, (20.0, 0.5, 0.5), id="barnes_g_function_above_limit_on_left"),
-        pytest.param(_BARNES_G_FUNCTION_NUMBER, (0.0, 0.5, 19.9), id="barnes_g_function_below_limit_on_right"),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (0.0, 0.5, 20.6), id="barnes_g_function_below_limit_on_right"),
         pytest.param(_BARNES_G_FUNCTION_NUMBER, (0.0, 0.5, 21.7), id="barnes_g_function_above_limit_on_right"),
         pytest.param(
             _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (0.0, -95.2, -94.5), id="reciprocal_gamma_function_below_limit_on_left"
