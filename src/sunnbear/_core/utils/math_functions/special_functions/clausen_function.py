@@ -19,8 +19,10 @@ import math
 
 import numba
 
+from sunnbear._core.utils.double_double import DD_PI
+
 from .gamma import gamma_function
-from .nearest_multiple_of_pi import nearest_multiple_of_pi_index_and_offset
+from .nearest_multiple import nearest_multiple_index_and_offset
 
 # The function's accuracy is verified for orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`, and for ``|x|`` up to
 # `_HIGHEST_ABS_X`.
@@ -57,7 +59,8 @@ def clausen_function(x: float, s: float) -> float:
     """
     if not (_LOWEST_ORDER <= s <= _HIGHEST_ORDER and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
-    n_half_periods, offset = nearest_multiple_of_pi_index_and_offset(x)
+    n_half_periods, offset_from_zero = nearest_multiple_index_and_offset(x, DD_PI)
+    offset = offset_from_zero.hi
     # x is n_half_periods*pi + offset, so for an odd n_half_periods, sin(x) is -sin(offset) and |sin(x/2)| is
     # cos(offset/2); both are computed from the offset, because x itself is rounded too coarsely next to a zero
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0

@@ -91,8 +91,8 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
                 ),
                 n_tuples=190,
                 summary=(
-                    "The root lies close to the singularity at 1, up to extremely close to it. The closer, the harder "
-                    "the test problems."
+                    "The root lies close to the singularity at 1, in some test problems extremely close to it. The "
+                    "closer, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(

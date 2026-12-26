@@ -34,10 +34,10 @@ from sunnbear._core.utils.double_double import (
     dd_add,
     dd_div,
     dd_mul,
-    dd_mul_float,
     dd_sqrt,
-    dd_sub,
 )
+
+from .nearest_multiple import nearest_multiple_index_and_offset
 
 # Up to this m1, K' <= K, so the nome q is at most exp(-pi), and a few terms of each theta series are enough.
 _HIGHEST_M1 = 0.5
@@ -62,15 +62,15 @@ def jacobi_sn(x: float, m1: float) -> float:
     if m1 < _LOWEST_M1_OF_THETA_FUNCTIONS:
         # sn is close to tanh around each zero, and changes sign from one zero to the next
         half_period = DoubleDouble(2.0 * quarter_period.hi, 2.0 * quarter_period.lo)
-        n_half_periods, offset = _nearest_multiple_index_and_offset(x, half_period)
-        value = math.tanh(offset)
+        n_half_periods, offset = nearest_multiple_index_and_offset(x, half_period)
+        value = math.tanh(offset.hi)
         needs_negation = n_half_periods % 2.0 == 1.0
     else:
-        n_quarter_periods, offset = _nearest_multiple_index_and_offset(x, quarter_period)
+        n_quarter_periods, offset = nearest_multiple_index_and_offset(x, quarter_period)
         complementary_quarter_period = _quarter_period(1.0 - m1).hi
         minus_log_q = math.pi * quarter_period.hi / complementary_quarter_period
         # w is the size of the theta functions' imaginary argument
-        w = 0.5 * math.pi * offset / complementary_quarter_period
+        w = 0.5 * math.pi * offset.hi / complementary_quarter_period
         # the nearest multiple of K is a zero of sn if it is even, and a crest if it is odd
         if n_quarter_periods % 2.0 == 0.0:
             ratio = _theta_1_to_theta_2_ratio_at_imaginary_argument(w, minus_log_q)
@@ -111,13 +111,6 @@ def _quarter_period(m1: float) -> DoubleDouble:
         total = dd_add(a, g)
         a, g = DoubleDouble(0.5 * total.hi, 0.5 * total.lo), dd_sqrt(dd_mul(a, g))
     return dd_div(DD_PI, dd_add(a, g))
-
-
-@numba.njit
-def _nearest_multiple_index_and_offset(x: float, spacing: DoubleDouble) -> tuple[float, float]:
-    """Return the integer ``n`` with ``n*spacing`` nearest to ``x``, as a float, and the offset ``x - n*spacing``."""
-    n = math.floor(x / spacing.hi + 0.5) * 1.0
-    return n, dd_sub(DoubleDouble(x, 0.0), dd_mul_float(spacing, n)).hi
 
 
 @numba.njit
