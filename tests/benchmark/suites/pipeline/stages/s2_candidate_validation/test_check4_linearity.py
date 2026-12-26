@@ -7,7 +7,7 @@ import math
 import pytest
 
 from sunnbear._core.benchmark.suites.pipeline.diversity_features.feature_vector import SOLVERS_GPQ_LEVELS
-from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check3_linearity import (
+from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check4_linearity import (
     MAX_SHARE_OF_C_VALUES_WITH_LINEAR_F,
     exceeds_max_share_of_c_values_with_linear_f,
 )

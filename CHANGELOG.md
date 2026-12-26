@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `CandidateValidationSettings.max_abs_endpoint_value`, the largest magnitude of a valid test problem's function values at the bounds of its interval
+- Add `CandidateValidationSettings.max_abs_function_value`, the largest magnitude of a valid test problem's function values
 
 ### Changed
 
@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Limit the function values of test problems to 10^150, which narrows the c-range of some test problems and removes others
+- Limit the function values of test problems to 10^150, at the bounds of their interval and inside it, which narrows the c-range of some test problems and removes others
 - Fix `LZ4` taking unnecessarily many function evaluations on functions with extremely small slopes
 
 ### Security

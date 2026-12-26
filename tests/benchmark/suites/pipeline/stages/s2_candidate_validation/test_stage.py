@@ -33,10 +33,22 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
             return (x - c) * (1.0 + 0.1 * (x - c) ** 2)
 
     def nan_interval_xc_fun(x, c):
-        # f is NaN only between the lower bound and 1.5 left of its root, an interval where bisection never evaluates
-        # f; the cubic term keeps f from being linear
-        if -1.0 < x < c - 7 / 6:
+        # f is NaN only where x and c both meet a condition:
+        # - x lies between the lower bound and the x-value 1.5 below the root, an interval where bisection never
+        #   evaluates f;
+        # - c lies between 1/6 and 0.5, away from both ends of the c-range, because the check of the function values
+        #   inside the interval evaluates f at both ends, and would reject the candidate first.
+        # The cubic term keeps f from being linear.
+        if c < 0.5 and -1.0 < x < c - 7 / 6:
             return math.nan
+        else:
+            return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
+
+    def beyond_limit_xc_fun(x, c):
+        # abs(f) is above the limit only on an interval away from both bounds, because c-range calibration evaluates f
+        # at the bounds, and would reject the candidate first
+        if -0.9 < x < -0.7:
+            return -1e160
         else:
             return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
 
@@ -49,6 +61,7 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
         define_formula_cls((99, 904), zero_band_xc_fun, -1.0, 1.0)(),
         define_formula_cls((99, 905), nan_interval_xc_fun, -1.0, 1.0)(),
         define_formula_cls((99, 906), lambda x, c: x - c - 1 / 3, -1.0, 1.0)(),
+        define_formula_cls((99, 907), beyond_limit_xc_fun, -1.0, 1.0)(),
     ]
 
     # --- act --------------------------
@@ -61,6 +74,7 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
     reasons = {
         "f99.902": "bound_to_width_ratio",
         "f99.903": "calibration_no_sign_change_within_limit_at_0",
+        "f99.907": "function_value_not_within_limit_inside_interval",
         "f99.906": "function_linear",
         "f99.904": "bisection_count_not_exact",
         "f99.905": "snuffled_nan_values_detected",
