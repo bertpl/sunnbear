@@ -9,6 +9,7 @@
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
+- `dirichlet_kernel`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, minus a level;
 - `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
   kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
@@ -25,6 +26,7 @@
 - `jacobi_elliptic_functions`: the Jacobi elliptic function ``sn``, and its quarter period;
 - `modified_bessel_real_order`: the modified Bessel functions of the 1st and 2nd kind of real order, and the difference
   of 2 values of each;
+- `polylogarithm`: the polylogarithm of real order, for ``x <= 1``;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
 - `sine_and_cosine_integrals`: the sine integral minus its limit pi/2, and the cosine integral;
 - `theta_functions`: the 1st Jacobi theta function;
@@ -54,6 +56,7 @@ from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
 from .clausen_function import clausen_function
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
+from .dirichlet_kernel import dirichlet_kernel_minus_level
 from .elliptic_integrals import (
     complete_elliptic_integral_first_kind_difference,
     complete_elliptic_integral_second_kind_difference,
@@ -80,6 +83,7 @@ from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .jacobi_elliptic_functions import jacobi_sn, jacobi_sn_quarter_period
 from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
+from .polylogarithm import polylogarithm
 from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
 from .theta_functions import jacobi_theta_1
@@ -121,6 +125,7 @@ __all__ = [
     "dd_hadamards_gamma_function",
     "dd_log_abs_gamma",
     "dd_reciprocal_gamma",
+    "dirichlet_kernel_minus_level",
     "erfi",
     "erfi_difference",
     "exponential_integral_ei",
@@ -137,6 +142,7 @@ __all__ = [
     "jacobi_sn_quarter_period",
     "jacobi_theta_1",
     "log_beta",
+    "polylogarithm",
     "regularized_incomplete_beta",
     "regularized_incomplete_beta_complement",
     "regularized_incomplete_gamma",
