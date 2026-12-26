@@ -17,8 +17,7 @@ def _mpmath_dirichlet_kernel_minus_level(x: float, n: float, level: float) -> mp
     return mpmath.sinc(n * half_x) / mpmath.sinc(half_x) - mpmath.mpf(level)
 
 
-# Each entry gives the x-value next to which the test compares the function with mpmath, for the kernel's n, the level,
-# and the index of a peak.
+# Each entry computes the x-value of 1 test location from the kernel's n, the level, and the index of a peak.
 _LOCATIONS = {
     "at a peak": lambda n, level, i_peak: 2 * mpmath.pi * i_peak,
     "at the 1st zero right of a peak": lambda n, level, i_peak: 2 * mpmath.pi * (i_peak + mpmath.mpf(1) / n),

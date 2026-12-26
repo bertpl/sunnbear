@@ -28,8 +28,8 @@ class DirichletKernel(Formula):
 
     - ``n`` is an odd integer from 3 to 2^24. The larger it is, the narrower the peaks, and the more waves lie between
       them.
-    - ``m`` sets the length of the interval, which starts on the top of a peak, and holds ``m`` further peaks. It is an
-      integer from 0 to 2^24. The interval ends halfway between the last peak and the next one.
+    - ``m`` sets the length of the interval, which starts on the top of a peak, and holds ``m`` further peaks. ``m``
+      is an integer from 0 to 2^24. The interval ends halfway between the last peak and the next one.
     - ``d`` is the level, at least 0 and below 1.
 
     At the upper bound, ``D_n`` is ``1/n`` for ``n = 5, 9, 13, ...`` and ``-1/n`` for ``n = 3, 7, 11, ...``. A tuple is
@@ -67,8 +67,8 @@ class DirichletKernel(Formula):
         - A level across many peaks: the same levels, with ``m`` from 1 to 2^20, and ``n`` up to 2^12.
         - A level among the small waves: ``d`` from 2^-20 to 2^-5, with up to 4 further peaks.
 
-        In the other 3 recipes, ``n`` stops at 2^20, because at 2^24 the peaks are so narrow that the range of ``c`` is
-        too small for a valid test problem.
+        In every recipe except the one across many peaks, ``n`` stops at 2^20, because at 2^24 the peaks are so narrow
+        that the range of ``c`` is too small for a valid test problem.
         """
         n_up_to_2_pow_20_axis = ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
         return (
@@ -80,8 +80,8 @@ class DirichletKernel(Formula):
                 axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 0.0, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
                 n_tuples=130,
                 summary=(
-                    "The interval holds 1 peak, and the level cuts its flank. A low level also cuts the highest of the "
-                    "small waves beside it."
+                    "The interval holds 1 peak, and the level crosses its flank. A low level also crosses the highest "
+                    "of the small waves beside it."
                 ),
             ),
             ParamSubsetGrid(
@@ -92,8 +92,8 @@ class DirichletKernel(Formula):
                 ),
                 n_tuples=181,
                 summary=(
-                    "The interval holds from a few to an extremely large number of peaks, and the level cuts each of "
-                    "them."
+                    "The interval holds from a few to an extremely large number of peaks, and the level crosses each "
+                    "of them."
                 ),
             ),
             ParamSubsetGrid(
@@ -104,8 +104,8 @@ class DirichletKernel(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The level lies at the height of the small waves between the peaks, and cuts from none to an "
-                    "extremely large number of them. Test problems with more waves are harder."
+                    "The level lies at the height of the small waves between the peaks. The number of waves that the "
+                    "level crosses goes from 0 to an extremely large number. Test problems with more waves are harder."
                 ),
             ),
         )
@@ -163,8 +163,8 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
             "m",
             latex_symbol="m",
             meaning=(
-                "The interval starts on the top of a peak, and this is the number of further peaks in it. It ends "
-                "halfway between the last peak and the next one."
+                "The number of further peaks in the interval, which starts on the top of a peak and ends halfway "
+                "between its last peak and the next one."
             ),
         ),
         ParamPresentation("d", latex_symbol="d", meaning="The level."),
@@ -178,9 +178,9 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
     expression = r"\fn{F}(\x - \c)"
     interval = r"[0, (2 \param{m} + 1) \pi]"
     summary = (
-        "The Dirichlet kernel of the theory of Fourier series minus a level. The kernel is the periodic counterpart of "
-        "the sinc function: a row of equal peaks with small waves between them. The interval holds from 1 to very many "
-        "roots."
+        "The Dirichlet kernel, from the theory of Fourier series, minus a level. The kernel is the periodic "
+        "counterpart of the sinc function: a row of equal peaks with small waves between them. The interval holds "
+        "from 1 to very many roots."
     )
     notes = (
         r"The Dirichlet kernel is scaled to peaks of height 1, which lie at the multiples of $2 \pi$. There, the "

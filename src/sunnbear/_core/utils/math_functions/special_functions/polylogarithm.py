@@ -6,8 +6,9 @@ order ``s`` of at least -1. For ``x < 1``, the function computes ``Li_s(x)`` in 
 - **for ``|x|`` up to 1/4:** the sum itself, which needs at most about 30 terms there;
 - **elsewhere:** an integral with a positive integrand, so that nothing cancels at any ``x`` or ``s``.
 
-The integral follows from ``Li_s(x) = x/Gamma(s) * integral over t > 0 of t^(s - 1)/(exp(t) - x)`` (DLMF 25.12.11), by
-an integration by parts and the substitution ``exp(t) = 1 + z``, with ``z = (1 - x)*exp(w)``::
+The integral follows from ``Li_s(x) = x/Gamma(s) * integral over t > 0 of t^(s - 1)/(exp(t) - x)`` (equation 25.12.11 of
+the NIST Digital Library of Mathematical Functions, DLMF), by an integration by parts and the substitution
+``exp(t) = 1 + z``, with ``z = (1 - x)*exp(w)``::
 
     Li_s(x) = x/((1 - x)*Gamma(s + 1)) * integral over all real w of ln(1 + z)^s * exp(w)/(1 + exp(w))^2
 
@@ -16,11 +17,12 @@ an integration by parts and the substitution ``exp(t) = 1 + z``, with ``z = (1 -
   converges equally fast at each of them, with the same step.
 - For ``s < 0``, the integrand falls only as ``exp((1 + s)*w)`` toward ``w = -infinity``, ever more slowly as ``s``
   nears -1, so the trapezoidal rule would need ever more steps. The module therefore subtracts ``z^s`` from
-  ``ln(1 + z)^s``, which leaves a positive difference.
+  ``ln(1 + z)^s``. The difference is positive, and with it the integrand falls faster, as ``exp((2 + s)*w)``.
 - For ``s < 0``, the module then adds the integral of ``z^s`` in closed form, ``(1 - x)^s*Gamma(1 + s)*Gamma(1 - s)``.
-  At ``s = -1``, that term alone gives ``Li_-1(x) = x/(1 - x)^2``.
+  Its factor ``Gamma(1 + s)`` cancels against the ``Gamma(s + 1)`` in the denominator of the formula above, so at
+  ``s = -1`` that term alone gives ``Li_-1(x) = x/(1 - x)^2``.
 
-Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/25.12).
+Source: the formulas of the DLMF (https://dlmf.nist.gov/25.12).
 """
 
 import math
@@ -31,12 +33,12 @@ from .gamma import gamma_function
 from .zeta import riemann_zeta
 
 # The function's accuracy is verified for orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`, and for ``x`` from
-# `_LOWEST_X` on. At an order below -1, the function has a 2nd root, next to which the integral and the closed form that
-# is added to it would cancel.
+# `_LOWEST_X` on. At an order below -1, the function has a 2nd root. Next to that root, the integral and the closed form
+# would cancel in their sum, which would lose accuracy.
 _LOWEST_ORDER = -1.0
 _HIGHEST_ORDER = 4.0
 _LOWEST_X = -1e100
-# Up to this ``|x|``, the function is computed from its power series.
+# Up to this ``|x|``, the power series needs far fewer terms than the trapezoidal rule needs steps.
 _HIGHEST_ABS_X_OF_POWER_SERIES = 0.25
 # The power series stops at the first term below this fraction of the sum.
 _SERIES_TOLERANCE = 1e-17
@@ -109,8 +111,8 @@ def _polylogarithm_by_integral(x: float, s: float) -> float:
             value -= math.pow(z, s)
         total += value * exp_w / ((1.0 + exp_w) * (1.0 + exp_w))
     # 1/Gamma(s + 1) is computed as (s + 1)/Gamma(s + 2), because Gamma(s + 1) has a pole at s = -1
-    result = _STEP_OF_W * total * (s + 1.0) / gamma_function(s + 2.0)
+    integral_divided_by_gamma = _STEP_OF_W * total * (s + 1.0) / gamma_function(s + 2.0)
     if s < 0.0:
         # this is the integral of z^s, divided by Gamma(s + 1)
-        result += math.pow(one_minus_x, s) * gamma_function(1.0 - s)
-    return x / one_minus_x * result
+        integral_divided_by_gamma += math.pow(one_minus_x, s) * gamma_function(1.0 - s)
+    return x / one_minus_x * integral_divided_by_gamma

@@ -1,4 +1,5 @@
-"""The Riemann zeta function's formula agrees with mpmath and keeps its precision next to its root."""
+"""The formulas of the Riemann zeta function and the polylogarithm change their sign next to their root, and the zeta
+function's formula agrees with mpmath."""
 
 import mpmath
 import pytest
@@ -11,8 +12,15 @@ _FORMULA_NUMBER = (2, 7, 10, 1)
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
-@pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_formula_changes_sign_next_to_its_root(c):
+@pytest.mark.parametrize(
+    "formula_number, root_at_c_0_fun",
+    [
+        pytest.param((2, 7, 10, 1), lambda r, *_: r, id="riemann_zeta_function"),
+        pytest.param((2, 7, 10, 2), lambda *_: 0.0, id="polylogarithm"),
+    ],
+)
+@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
+def test_formula_changes_sign_next_to_its_root(formula_number, root_at_c_0_fun, c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
@@ -21,12 +29,11 @@ def test_formula_changes_sign_next_to_its_root(c):
     than ``2^-44`` of the interval's width.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        r, _, _ = candidate.id.param_values
-        root = r + c
+        root = root_at_c_0_fun(*candidate.id.param_values) + c
         distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
         is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
         assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id

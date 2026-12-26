@@ -23,7 +23,7 @@ class Polylogarithm(Formula):
     ``Li_s`` is real up to ``y = 1``, the upper end of its domain, and has its only root at 0. At ``s = 1``, it is
     ``-ln(1 - y)``.
 
-    - ``s`` is the order, from -1 to 4, the range for which `polylogarithm` is verified. The order decides how the
+    - ``s`` is the order, from -1 to 4, the verified range of `polylogarithm`. The order decides how the
       function behaves at both ends of the interval:
 
       - at 1, the function goes to infinity for ``s <= 1`` and is finite for ``s > 1``, with an infinite slope there for
@@ -32,7 +32,7 @@ class Polylogarithm(Formula):
         goes to minus infinity.
 
       At an order below -1, the function has a 2nd root.
-    - ``d1`` is the distance from the root to the lower bound.
+    - ``d1`` is the distance from the root to the lower bound, above 0 and at most 2^100.
     - ``d2`` is the distance from the upper bound to the end of the domain at 1. This distance is less than 1, and may
       be 0 only for ``s > 1``, where the function is finite at 1.
 
@@ -90,8 +90,8 @@ class Polylogarithm(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The interval includes the upper end of the function's domain, where the function stays finite, "
-                    "for the lower orders with an infinite slope."
+                    "The interval includes the upper end of the function's domain, where the function stays finite. "
+                    "For the lower orders, its slope is infinite there."
                 ),
             ),
         )
@@ -170,7 +170,7 @@ class PolylogarithmPresentation(FormulaPresentation, formula=Polylogarithm):
     notes = (
         r"$\operatorname{Li}_{\param{s}}$ is the polylogarithm of order $\param{s}$, "
         r"$$\operatorname{Li}_{\param{s}}(\x) = \sum_{k=1}^{\infty} \frac{\x^k}{k^{\param{s}}}$$ for $|\x| < 1$, and "
-        r"the analytic continuation of that sum left of $-1$. For $\param{s} = 1$, it is $-\ln(1 - \x)$.",
+        r"the analytic continuation of that sum for $\x \le -1$. For $\param{s} = 1$, it is $-\ln(1 - \x)$.",
         r"At $\x = 1$, the function goes to infinity for $\param{s} \le 1$. For a higher order, it stays finite there, "
         r"with an infinite slope for $\param{s} \le 2$.",
         r"The root lies at $\x = \c$. For every $\c$, the root is the same point of the curve: the point that lies at "
