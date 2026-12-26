@@ -7,7 +7,8 @@ import pytest
 
 from sunnbear._core.utils.math_functions import jacobi_sn, jacobi_sn_quarter_period
 
-# The values of m1 lie on both sides of 2^-60, below which `jacobi_sn` returns a tanh, and reach both ends of the range.
+# The values of m1 lie on both sides of the limit below which `jacobi_sn` returns a tanh, and reach both ends of the
+# range.
 _M1_VALUES = [0.5, 0.1, 1e-6, 2.0**-60, 2.0**-60.1, 1e-40, 2.0**-1000]
 # m = 1 - m1 needs 301 digits to hold an m1 of 2^-1000.
 _MPMATH_DIGITS = 340

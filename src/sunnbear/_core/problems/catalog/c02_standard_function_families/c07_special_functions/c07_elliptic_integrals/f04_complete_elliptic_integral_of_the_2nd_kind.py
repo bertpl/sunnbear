@@ -17,7 +17,11 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_second_kind_difference
 
-from .helpers import COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
+from .helpers import (
+    COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
+    POSITION_IN_DOMAIN_UP_TO_1_LATEX,
+    complementary_parameter_and_offset,
+)
 
 # This is E(1/2), the value of the integral at the root for d = 1/2.
 _E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi))
@@ -42,9 +46,9 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the end of the domain never moves into the interval.
 
-    The formula computes the difference from ``1 - y``, because ``y`` would be rounded next to 1. It uses
-    `complete_elliptic_integral_second_kind_difference`, which never subtracts 2 nearly equal values of ``E``: next to
-    the root, it integrates the derivative of ``E`` from the root.
+    To compute the difference, the formula takes ``1 - y``, not ``y``, because ``y`` would be rounded next to 1. It uses
+    `complete_elliptic_integral_second_kind_difference`, which integrates the derivative of ``E`` next to the root,
+    because subtracting 2 values of ``E`` would lose precision there.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.8 for the definition, where the
@@ -72,8 +76,8 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
         - Next to the end of the domain: ``d`` from 2^-20 to 1/2, with ``a`` from 0 to 1/2.
         - On the slow fall: ``d`` from 2 to 2^30, with ``a`` from -4 down to -2^40.
 
-        Both hold few test problems, because all of them are easy: neither a wider interval nor a root closer to 1 makes
-        them harder.
+        Both recipes hold few test problems, because all of them are easy: neither a wider interval nor a root closer to
+        1 makes them harder.
         """
         return (
             ParamSubsetGrid(
@@ -143,7 +147,7 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
         (r"\fn{E}(\x)", r"\int_0^{\frac{\pi}{2}} \sqrt{1 - \x \sin^2(t)} \, dt"),
         (r"\tmp{r}", r"1 - \param{d}"),
         (r"\fn{E_r}(\x)", r"\fn{E}(\x) - \fn{E}(\tmp{r})"),
-        (r"\tmp{y}", POSITION_LATEX),
+        (r"\tmp{y}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
     )
     expression = r"\fn{E_r}(\tmp{y})"
     interval = r"[\param{a}, 1]"
@@ -153,8 +157,8 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
         "domain, where its slope is infinite."
     )
     notes = (
-        r"$\fn{E}$ gives the perimeter of an ellipse, where $\x$ grows as the ellipse gets narrower. Its argument is "
-        r"the parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
+        r"$\fn{E}$ gives the perimeter of an ellipse, where $\x$ grows as the ellipse gets narrower. The argument of "
+        r"$\fn{E}$ is the parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
         root_moves_by_c_note(r"1 - \param{d}"),
         shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",

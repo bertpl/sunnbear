@@ -9,8 +9,8 @@
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
-- `elliptic_integrals`: the difference of 2 values of the incomplete and of the complete elliptic integrals of the 1st
-  and 2nd kind;
+- `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
+  kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`:

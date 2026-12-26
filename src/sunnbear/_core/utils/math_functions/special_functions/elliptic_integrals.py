@@ -1,4 +1,4 @@
-"""This module holds the differences of 2 values of the incomplete and the complete elliptic integrals.
+"""This module holds the difference of 2 values of each incomplete and complete elliptic integral.
 
 With the parameter ``m``, the angle ``phi`` and the complementary parameter ``m1 = 1 - m`` (DLMF 19.2.4 and 19.2.5):
 
@@ -34,19 +34,22 @@ call with ``phi = 0`` returns ``F(u)`` or ``E(u)`` itself. The 2 functions avoid
 point with ``R_F`` and ``R_D`` (DLMF 19.16.5).
 
 The complete integrals ``K(m1)`` and ``E(m1)`` are the values of the incomplete integrals ``F(phi)`` and ``E(phi)`` at
-``phi = pi/2`` (DLMF 19.2.8), as functions of ``m1 > 0``. Below, ``E`` is the complete integral. As ``m1`` nears 0,
-``K`` goes to infinity and ``E`` nears 1. For a large ``m1``, ``K`` nears 0 and ``E`` grows like ``sqrt(m1)``.
+``phi = pi/2`` (DLMF 19.2.8), as functions of ``m1 > 0``. In the rest of this docstring, ``E`` is the complete integral.
+
+- As ``m1`` nears 0, ``K`` goes to infinity and ``E`` nears 1.
+- For a large ``m1``, ``K`` nears 0 and ``E`` grows like ``sqrt(m1)``.
 
 `complete_elliptic_integral_first_kind_difference` and `complete_elliptic_integral_second_kind_difference` compute the
-difference between the values at 2 complementary parameters, ``m1`` and ``m1_at_root``:
+difference between the values at 2 complementary parameters, ``m1`` and ``m1_at_root``, where the difference, as a
+function of ``m1``, has its root:
 
 - where the 2 parameters are close together, both functions integrate the derivative of ``K`` or ``E`` from
   ``m1_at_root`` to ``m1`` by Gauss-Legendre quadrature, so that they never subtract 2 nearly equal values;
 - elsewhere, the function of the 1st kind subtracts 2 values of ``K = R_F(0, m1, 1)`` (DLMF 19.25.1), which loses little
   precision;
-- 2 values of ``E`` can agree in many digits even where the 2 parameters lie far apart, because ``E`` is close to 1 for
-  every small ``m1``. The function of the 2nd kind therefore subtracts the leading term of ``E``, ``max(1, sqrt(m1))``,
-  from both values, and adds the difference of the 2 leading terms.
+- elsewhere, the function of the 2nd kind subtracts the leading term of ``E``, ``max(1, sqrt(m1))``, from both values,
+  and adds the difference of the 2 leading terms. Without this step, precision would be lost, because ``E`` is close to
+  1 for every small ``m1``, so 2 of its values can agree in many digits even where the 2 parameters lie far apart.
 
 Sources: Boost.Math's ``ellint_rf.hpp`` and ``ellint_rd.hpp``, for ``R_F`` and ``R_D``; the formulas of the NIST Digital
 Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/19).
@@ -73,9 +76,9 @@ _SERIES_MAX_N_TERMS = 64
 # converged.
 _SERIES_N_SMALL_TERMS = 4
 _SERIES_TOLERANCE = 2.0**-60
-# The quadrature over m1 starts at m1_at_root and is used for |u| up to this fraction of m1_at_root. The derivatives of
-# K and E are singular at m1 = 0. This fraction keeps the quadrature far enough from that singularity for
-# `_QUADRATURE_N_NODES` nodes to give float64 accuracy.
+# The quadrature over m1 starts at m1_at_root and is used where |m1 - m1_at_root| is at most this fraction of
+# m1_at_root. The derivatives of K and E are singular at m1 = 0. This fraction keeps the quadrature far enough from that
+# singularity for `_QUADRATURE_N_NODES` nodes to give float64 accuracy.
 _QUADRATURE_MAX_RELATIVE_OFFSET = 0.25
 _QUADRATURE_N_NODES = 8
 _QUADRATURE_NODES, _QUADRATURE_WEIGHTS = np.polynomial.legendre.leggauss(_QUADRATURE_N_NODES)
@@ -135,8 +138,8 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
 def complete_elliptic_integral_first_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
     """Return ``K(m1) - K(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
 
-    ``m1`` and ``m1_at_root`` are 2 complementary parameters, each above 0; above 1, the parameter ``m = 1 - m1`` is
-    negative.
+    ``m1`` and ``m1_at_root`` are 2 complementary parameters, each above 0. For ``m1 > 1``, the parameter ``m = 1 - m1``
+    is negative.
 
     The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
     ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
@@ -156,8 +159,8 @@ def complete_elliptic_integral_first_kind_difference(m1: float, u: float, m1_at_
 def complete_elliptic_integral_second_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
     """Return ``E(m1) - E(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
 
-    ``m1`` and ``m1_at_root`` are 2 complementary parameters, ``m1`` at least 0 and ``m1_at_root`` above 0; above 1, the
-    parameter ``m = 1 - m1`` is negative. At ``m1 = 0``, ``E`` is 1.
+    ``m1`` and ``m1_at_root`` are 2 complementary parameters, ``m1`` at least 0 and ``m1_at_root`` above 0. For
+    ``m1 > 1``, the parameter ``m = 1 - m1`` is negative. At ``m1 = 0``, ``E`` is 1.
 
     The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
     ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
@@ -351,16 +354,18 @@ def _complete_integral_second_kind_minus_one(m1: float) -> float:
     """
     if m1 == 0.0:
         return 0.0
-    first_kind = _carlson_rf(0.0, m1, 1.0)
+    first_kind_integral = _carlson_rf(0.0, m1, 1.0)
     factor = 1.0
     total = 0.0
     term = math.inf
+    # in each pass, first_kind_integral is K(m1) for the current m1, and factor is the product of (1 + k)/2 over the
+    # passes before it; the loop ends once a term is below the rounding error of the sum
     while term > 2.0**-56 * total:
         one_plus_k = 1.0 + math.sqrt(1.0 - m1)
-        term = 0.5 * factor * m1 * (first_kind - 1.0 / one_plus_k)
+        term = 0.5 * factor * m1 * (first_kind_integral - 1.0 / one_plus_k)
         total += term
         factor *= 0.5 * one_plus_k
-        first_kind *= one_plus_k
+        first_kind_integral *= one_plus_k
         m1 = (m1 / (one_plus_k * one_plus_k)) ** 2
     return total
 
@@ -373,7 +378,10 @@ def _complete_integral_first_kind_derivative(m1: float) -> float:
 
 @numba.njit
 def _complete_integral_second_kind_derivative(m1: float) -> float:
-    """Return the derivative of ``E`` for ``m1 > 0``, ``(K - E)/(2*m)`` (DLMF 19.4.2), as 1 integral ``R_D``."""
+    """Return the derivative of ``E`` for ``m1 > 0``, computed as ``R_D(0, m1, 1)/6``.
+
+    The usual form, ``(K - E)/(2*m)`` (DLMF 19.4.2), would lose precision next to ``m = 0``, where ``K`` equals ``E``.
+    """
     return _carlson_rd(0.0, m1, 1.0) / 6.0
 
 

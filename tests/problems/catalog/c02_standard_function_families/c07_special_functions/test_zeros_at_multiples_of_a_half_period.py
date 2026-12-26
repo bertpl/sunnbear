@@ -7,11 +7,6 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 
-def _half_period_of_sn(m1: float) -> mpmath.mpf:
-    """Return the half period of the Jacobi elliptic function sn for the complementary parameter ``m1``."""
-    return mpmath.pi / mpmath.agm(1, mpmath.sqrt(m1))
-
-
 # Each entry holds a formula's number, its half period as a function of its 1st parameter, and the smallest distance
 # from a root at which the test checks the sign. The roots of sn reach so far from 0 that a distance of 1e-6 would be
 # lost in the float64 spacing of x.
@@ -19,7 +14,12 @@ def _half_period_of_sn(m1: float) -> mpmath.mpf:
     "formula_number, half_period_function, smallest_distance",
     [
         pytest.param((2, 7, 8, 1), lambda q: mpmath.pi, 1e-6, id="jacobi_theta_function"),
-        pytest.param((2, 7, 9, 1), _half_period_of_sn, 1e-4, id="jacobi_elliptic_function_sn"),
+        pytest.param(
+            (2, 7, 9, 1),
+            lambda m1: mpmath.pi / mpmath.agm(1, mpmath.sqrt(m1)),
+            1e-4,
+            id="jacobi_elliptic_function_sn",
+        ),
         pytest.param((2, 7, 10, 3), lambda s: mpmath.pi, 1e-6, id="clausen_function"),
     ],
 )

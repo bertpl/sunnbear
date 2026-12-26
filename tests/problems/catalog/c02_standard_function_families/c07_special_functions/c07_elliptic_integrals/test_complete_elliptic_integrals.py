@@ -14,11 +14,11 @@ _FORMULAS = [
     pytest.param((2, 7, 7, 3), mpmath.ellipk, id="1st-kind"),
     pytest.param((2, 7, 7, 4), mpmath.ellipe, id="2nd-kind"),
 ]
-# Each value of c is this fraction of d, the distance from the root to 1, so that c shifts x, stretches it, or is 0.
+# Each entry is a value of c as a fraction of d, the distance from the root to 1: c is 0, shifts x, or stretches it.
 _FRACTIONS_OF_D = [0.0, 0.25, -0.25]
 
 
-def _mpmath_value(mpmath_function, x: float, c: float, d: float) -> mpmath.mpf:
+def _mpmath_formula_value(mpmath_function, x: float, c: float, d: float) -> mpmath.mpf:
     """Return ``F(y) - F(1 - d)`` as mpmath computes it.
 
     ``1 - y`` is ``1 - x``, shifted by ``-c`` or stretched about 0.
@@ -42,7 +42,7 @@ def test_formula_agrees_with_mpmath_across_its_interval(formula_number, mpmath_f
         c = fraction_of_d * d
         root = 1.0 - d + c
         for x in (candidate.a, 0.5 * (candidate.a + root), 0.5 * (root + candidate.b), candidate.b):
-            expected = float(_mpmath_value(mpmath_function, x, c, d))
+            expected = float(_mpmath_formula_value(mpmath_function, x, c, d))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
@@ -62,6 +62,6 @@ def test_formula_keeps_full_precision_next_to_its_root(formula_number, mpmath_fu
         c = fraction_of_d * d
         root = 1.0 - d + c
         for x in (root - 2.0 * math.ulp(root), root - math.ulp(root), root + math.ulp(root), root + 1e-9 * d):
-            expected = float(_mpmath_value(mpmath_function, x, c, d))
+            expected = float(_mpmath_formula_value(mpmath_function, x, c, d))
             assert expected != 0.0
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)

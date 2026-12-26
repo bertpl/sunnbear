@@ -1,7 +1,7 @@
-"""This module holds what the 2 formulas of the complete elliptic integrals share: how ``c`` moves their root.
+"""This module holds what the formulas of the complete elliptic integrals share: how ``c`` moves their root.
 
-The functions depend on the parameter ``m``, whose domain ends at 1. ``y`` is the value of ``m`` that ``x`` stands for,
-and the root at ``c = 0`` is ``1 - d``.
+The functions depend on the parameter ``m``, whose domain ends at 1. ``y`` is the value of ``m`` at which the formula
+evaluates the function for a given ``x`` and ``c``, and the root at ``c = 0`` is ``1 - d``.
 """
 
 import numba
@@ -10,14 +10,14 @@ from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import offset_from_root
 
 # This is the LaTeX of y. The function `complementary_parameter_and_offset` computes its complement, 1 - y.
-POSITION_LATEX = (
+POSITION_IN_DOMAIN_UP_TO_1_LATEX = (
     r"\begin{cases} 1 - \frac{\param{d}}{\param{d} - \c} (1 - \x) & \text{for}\: \c < 0 \\ \x - \c & "
     r"\text{for}\: \c \ge 0 \end{cases}"
 )
 
 COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE = (
     r"The formula computes $1 - \tmp{y}$, not $\tmp{y}$, so that it keeps full precision next to $\tmp{y} = 1$. It "
-    r"computes the offset of $\x$ from the root from the exact values of $1 - \x$ and $\param{d} - \c$, so that at "
+    r"uses the exact values of $1 - \x$ and $\param{d} - \c$ to compute the offset of $\x$ from the root, so that at "
     r"most 1 float of $\x$ around the root gives an offset of 0."
 )
 

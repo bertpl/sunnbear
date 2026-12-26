@@ -1,8 +1,10 @@
 """This module holds the Jacobi elliptic function ``sn`` and its quarter period ``K``.
 
 ``sn`` is a periodic function whose form depends on a parameter ``m`` from 0 to 1: a sine at ``m = 0``, and a wave with
-ever longer and flatter crests as ``m`` nears 1. The functions take the complementary parameter ``m1 = 1 - m``, not
-``m``: ``m`` as a float64 cannot come closer to 1 than about 1e-16.
+ever longer and flatter crests as ``m`` nears 1.
+
+The functions take the complementary parameter ``m1 = 1 - m``, not ``m``: ``m`` as a float64 cannot come closer to 1
+than about 1e-16.
 
 ``K`` is the complete elliptic integral of the 1st kind. The zeros of ``sn`` are the even multiples of ``K``, and its
 crests, where ``sn`` is 1 or -1, are the odd multiples.
@@ -16,8 +18,8 @@ For ``m1 >= _LOWEST_M1_OF_THETA_FUNCTIONS``, `jacobi_sn` computes a quotient of 
 - ``x`` is reduced to its offset from the nearest multiple of ``K``, which keeps the theta functions' argument small
   enough for every term to shrink fast.
 
-For a smaller ``m1``, ``sn`` equals ``tanh`` between 2 neighboring crests to float64 accuracy (DLMF 22.10.7), with
-alternating signs.
+For a smaller ``m1``, ``sn`` between 2 neighboring crests equals ``tanh`` of the offset from the zero between them, to
+float64 accuracy (DLMF 22.10.7), with a sign that alternates from one zero to the next.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/22).
 """
@@ -37,6 +39,7 @@ from sunnbear._core.utils.double_double import (
     dd_sub,
 )
 
+# Up to this m1, K' <= K, so the nome q is at most exp(-pi), and a few terms of each theta series are enough.
 _HIGHEST_M1 = 0.5
 # Below this m1, sn differs from tanh by at most m1/4, relatively.
 _LOWEST_M1_OF_THETA_FUNCTIONS = 2.0**-60
@@ -64,9 +67,9 @@ def jacobi_sn(x: float, m1: float) -> float:
         needs_negation = n_half_periods % 2.0 == 1.0
     else:
         n_quarter_periods, offset = _nearest_multiple_index_and_offset(x, quarter_period)
-        # w is the size of the theta functions' imaginary argument
         complementary_quarter_period = _quarter_period(1.0 - m1).hi
         minus_log_q = math.pi * quarter_period.hi / complementary_quarter_period
+        # w is the size of the theta functions' imaginary argument
         w = 0.5 * math.pi * offset / complementary_quarter_period
         # the nearest multiple of K is a zero of sn if it is even, and a crest if it is odd
         if n_quarter_periods % 2.0 == 0.0:

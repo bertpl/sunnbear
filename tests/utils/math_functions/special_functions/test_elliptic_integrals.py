@@ -40,7 +40,9 @@ _PHI_DRAWS = {
 @pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize("phi_draw_name", list(_PHI_DRAWS))
 @pytest.mark.parametrize("log2_u_low, log2_u_high", [(-50.0, -20.0), (-20.0, -2.0), (-2.0, 4.0)])
-def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_draw_name, log2_u_low, log2_u_high):
+def test_incomplete_integral_difference_keeps_its_relative_accuracy(
+    function, mpmath_function, phi_draw_name, log2_u_low, log2_u_high
+):
     """Each difference is within 1e-14 of mpmath's, relatively, plus the effect of rounding ``phi + u`` to float64.
 
     The rounding of ``phi + u`` moves the result by up to half an ulp of ``phi + u`` times the slope at ``phi + u``;
@@ -74,7 +76,7 @@ def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_d
 
 @pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize("u", [1e-3, 1.0, 3.0, -5.0, 1e6])
-def test_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
+def test_incomplete_integral_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
     """At ``m1 = 1``, that is ``m = 0``, both integrals are the angle itself."""
     assert function(u, 0.25, 1.0) == pytest.approx(u, rel=1e-14, abs=0.0)
 
@@ -93,7 +95,7 @@ def test_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
         (1.0, 0.5, math.nan, math.nan),
     ],
 )
-def test_difference_at_special_values(function, mpmath_function, u, phi, m1, expected):
+def test_incomplete_integral_difference_at_special_values(function, mpmath_function, u, phi, m1, expected):
     """Each difference is 0 at ``u = 0``, and NaN for ``m1`` outside ``(0, 1]`` and for an infinite or NaN argument."""
     assert function(u, phi, m1) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
@@ -127,7 +129,8 @@ def test_complete_integral_difference_keeps_its_relative_accuracy(
 
 @pytest.mark.parametrize("function, mpmath_function", _COMPLETE_INTEGRAL_FUNCTIONS)
 def test_complete_integral_difference_is_accurate_between_any_2_parameters(function, mpmath_function):
-    """Each difference is within 1e-13 of mpmath's, relatively, for 2 parameters that can lie many decades apart."""
+    """Each difference is within 1e-13 of mpmath's, relatively, for 2 parameters that can differ by many orders of
+    magnitude."""
     # --- arrange ----------------------
     rng = random.Random(2)
 

@@ -61,8 +61,8 @@ class JacobiEllipticFunctionSn(Formula):
 
         - 1 root: ``n = 0``.
         - Many roots: ``n`` from 1 to 2^30 on a wave with long crests, and from 1 to 2^20 on a nearly square wave,
-          because the difficulty levels off there.
-        - Long crests: ``m1`` from 2^-30 to 1/2.
+          because the difficulty on a nearly square wave levels off as ``n`` grows.
+        - Long crests: ``m1`` from 2^-30, where the crests are long, to 1/2, where the wave is close to a sine.
         - Nearly square wave: ``m1`` from 2^-1000 to 2^-50.
 
         In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4.
@@ -202,7 +202,8 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         r"digits, so that it keeps full precision next to a root many periods away from 0.",
     )
     param_conditions = (
-        r"$0 < \param{m1} \le \frac{1}{2}$, because at $\frac{1}{2}$ the function is already close to a sine",
+        r"$0 < \param{m1} \le \frac{1}{2}$, because at $\frac{1}{2}$ the function is already close to "
+        r"a sine, so that a larger $\param{m1}$ would hardly change its form",
         r"$\param{n}$ is an integer of at least 0",
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval",
     )

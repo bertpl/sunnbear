@@ -17,7 +17,11 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_first_kind_difference
 
-from .helpers import COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
+from .helpers import (
+    COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
+    POSITION_IN_DOMAIN_UP_TO_1_LATEX,
+    complementary_parameter_and_offset,
+)
 
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
@@ -46,9 +50,9 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
     ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the singularity never comes closer to the upper bound.
 
-    The formula computes the difference from ``1 - y``, because ``y`` would be rounded next to 1. It uses
-    `complete_elliptic_integral_first_kind_difference`, which never subtracts 2 nearly equal values of ``K``: next to
-    the root, it integrates the derivative of ``K`` from the root.
+    To compute the difference, the formula takes ``1 - y``, not ``y``, because ``y`` would be rounded next to 1. It uses
+    `complete_elliptic_integral_first_kind_difference`, which integrates the derivative of ``K`` next to the root,
+    because subtracting 2 values of ``K`` would lose precision there.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.8 for the definition, where the
@@ -169,7 +173,7 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         (r"\fn{K}(\x)", r"\int_0^{\frac{\pi}{2}} \frac{1}{\sqrt{1 - \x \sin^2(t)}} \, dt"),
         (r"\tmp{r}", r"1 - \param{d}"),
         (r"\fn{K_r}(\x)", r"\fn{K}(\x) - \fn{K}(\tmp{r})"),
-        (r"\tmp{y}", POSITION_LATEX),
+        (r"\tmp{y}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
     )
     expression = r"\fn{K_r}(\tmp{y})"
     interval = r"[\param{a}, 1 - \param{d2}]"
@@ -179,8 +183,8 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         "domain, as slowly as a logarithm."
     )
     notes = (
-        r"$\fn{K}$ gives the period of a pendulum, where $\x$ grows with the size of the swing. Its argument is the "
-        r"parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
+        r"$\fn{K}$ gives the period of a pendulum, where $\x$ grows with the size of the swing. The argument of "
+        r"$\fn{K}$ is the parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
         root_moves_by_c_note(r"1 - \param{d}"),
         shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",
