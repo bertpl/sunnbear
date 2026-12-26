@@ -29,7 +29,7 @@ class InverseHyperbolicSine(Formula):
         - NIST Digital Library of Mathematical Functions, §4.37, for the definition. https://dlmf.nist.gov/4.37
     """
 
-    number = (2, 6, 4)
+    number = (2, 6, 5)
     name = "Inverse hyperbolic sine"
     stable_id = "ddhayx5t"
     param_names = ("b",)

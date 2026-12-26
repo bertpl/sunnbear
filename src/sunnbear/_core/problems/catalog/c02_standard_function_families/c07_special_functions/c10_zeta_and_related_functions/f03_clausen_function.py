@@ -37,7 +37,7 @@ class ClausenFunction(Formula):
           at ``exp(i*x)`` is ``Cl_s(x)``. https://dlmf.nist.gov/25.12
     """
 
-    number = (2, 7, 10, 1)
+    number = (2, 7, 10, 3)
     name = "Clausen function"
     stable_id = "d3z42y2r"
     param_names = ("s", "n", "d1", "d2")

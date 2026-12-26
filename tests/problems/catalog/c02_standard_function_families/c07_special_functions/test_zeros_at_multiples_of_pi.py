@@ -11,7 +11,7 @@ from sunnbear._core.problems.core import FormulaRegistry
     "formula_number",
     [
         pytest.param((2, 7, 8, 1), id="jacobi_theta_function"),
-        pytest.param((2, 7, 10, 1), id="clausen_function"),
+        pytest.param((2, 7, 10, 3), id="clausen_function"),
     ],
 )
 @pytest.mark.parametrize("c", [0.0, 0.1])

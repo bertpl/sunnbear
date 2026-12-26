@@ -38,7 +38,7 @@ class Smoothstep(Formula):
     ``c`` shifts x by ``b*c``, so the c-range is close to the same for every ``b``.
     """
 
-    number = (2, 12, 9)
+    number = (2, 12, 10)
     name = "Smoothstep"
     stable_id = "w1qy348c"
     param_names = ("n", "b", "d")

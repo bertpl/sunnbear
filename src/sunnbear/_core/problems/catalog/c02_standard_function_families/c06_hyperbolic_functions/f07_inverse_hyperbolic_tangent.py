@@ -31,7 +31,7 @@ class InverseHyperbolicTangent(Formula):
         - NIST Digital Library of Mathematical Functions, §4.37, for the definition. https://dlmf.nist.gov/4.37
     """
 
-    number = (2, 6, 6)
+    number = (2, 6, 7)
     name = "Inverse hyperbolic tangent"
     stable_id = "iwy0jm6k"
     param_names = ("d",)

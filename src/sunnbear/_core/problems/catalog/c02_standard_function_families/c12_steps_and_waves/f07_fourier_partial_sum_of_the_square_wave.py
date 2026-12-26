@@ -36,7 +36,7 @@ class SquareWaveFourierPartialSum(Formula):
     ``c`` shifts x, so the root at ``d = 0`` lies at ``x = c``.
     """
 
-    number = (2, 12, 6)
+    number = (2, 12, 7)
     name = "Fourier partial sum of the square wave"
     stable_id = "vtqsx9kq"
     param_names = ("n", "d")
