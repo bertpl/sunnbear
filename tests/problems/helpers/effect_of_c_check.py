@@ -95,7 +95,8 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
         True if, at any pair in `_STEP_SCALE_PAIRS`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
 
         - False if at least 1 pair decides;
-        - None if fewer than `_MIN_X_VALUES` x-values give significant differences at every pair.
+        - None if no pair decides: at each pair, fewer than `_MIN_X_VALUES` x-values give significant differences, or
+          `effect_of_c` shifts x and the step in c is too small compared with the float64 spacing at the bounds.
 
     Raises:
         ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
