@@ -2,15 +2,14 @@
 
 The series serves both ``I_nu`` and ``K_nu``, because both solve the modified Bessel equation
 ``x^2*F'' + x*F' - (x^2 + nu^2)*F = 0`` (DLMF 10.25.1), which gives every coefficient from ``F(r)`` and ``F'(r)``.
-`bessel_jv_difference` sums the corresponding series of Bessel's equation, in which ``x^2`` has the opposite sign.
 """
 
 import math
 
 import numba
 
-# The coefficients of the series grow about as r^-k, because the equation is singular at 0. At an offset of r/3, the
-# terms shrink fast enough for about 40 of them to suffice.
+# The coefficient of u^k in the series grows about as r^-k, because the equation is singular at 0. At an offset of r/3,
+# the terms shrink fast enough for about 40 of them to suffice.
 _SERIES_MAX_RELATIVE_OFFSET = 1.0 / 3.0
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum:
 # each term depends on the 4 terms before it, so a single small term does not end the series.

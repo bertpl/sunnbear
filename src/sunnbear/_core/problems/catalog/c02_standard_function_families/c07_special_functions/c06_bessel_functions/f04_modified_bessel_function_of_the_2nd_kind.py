@@ -36,9 +36,9 @@ _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 class ModifiedBesselFunctionOfTheSecondKind(Formula):
     """`ModifiedBesselFunctionOfTheSecondKind` is ``K_nu(y) - K_nu(r)`` on ``[a, b]``.
 
-    ``K_nu`` is the modified Bessel function of the 2nd kind of the real order ``nu``. It always decreases: next to its
-    pole at 0 it is about ``Gamma(nu)/2*(2/y)^nu``, or ``-log(y)`` for ``nu = 0``, and for a large ``y`` it falls to 0
-    as ``sqrt(pi/(2*y))*exp(-y)``.
+    ``K_nu`` is the modified Bessel function of the 2nd kind of the real order ``nu``. ``K_nu`` always decreases: next
+    to its pole at 0 it is about ``Gamma(nu)/2*(2/y)^nu``, or ``-log(y)`` for ``nu = 0``, and for a large ``y`` it falls
+    to 0 as ``sqrt(pi/(2*y))*exp(-y)``.
 
     - ``nu`` is the order, from 0 to 100. The higher it is, the steeper the pole.
     - ``r`` is the root at ``c = 0``.
@@ -150,7 +150,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 1.0, "a": 0.0, "b": 8.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "a": 0.25, "b": 8.0}),
-        FormulaTestCase.invalid(params={"nu": 50.0, "r": 1.0, "a": 2.0**-10, "b": 8.0}),  # K_nu is too large at a
+        FormulaTestCase.invalid(params={"nu": 50.0, "r": 1.0, "a": 2.0**-10, "b": 8.0}),  # K_nu(a) is too large
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu is too small at the root
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )

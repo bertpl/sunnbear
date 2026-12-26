@@ -14,9 +14,9 @@ _BESSEL_IV_AND_KV_ULPS = 2.0
 _LARGEST_ORDER = 100.0
 
 
-# Each entry holds the function, mpmath's function, and the argument range of 1 regime at an order; the docstrings of
-# the modules `first_kind` and `second_kind` describe the regimes. An upper bound of 700 keeps ``I_nu`` finite and
-# ``K_nu`` a normal float64.
+# Each entry describes 1 regime: the function, mpmath's function, and the regime's range of ``x`` as a function of the
+# order; the docstrings of the modules `first_kind` and `second_kind` describe the regimes. An upper bound of 700 keeps
+# ``I_nu`` finite and ``K_nu`` a normal float64.
 _REGIMES = {
     "I, power series": (bessel_iv, mpmath.besseli, lambda nu: (2.0**-10, 30.0)),
     "I, Wronskian": (bessel_iv, mpmath.besseli, lambda nu: (30.0, min(700.0, max(31.0, 0.5 * nu * nu + 25.0)))),
@@ -38,7 +38,7 @@ def test_bessel_iv_and_bessel_kv_agree_with_mpmath(regime):
     function, mpmath_function, x_range_of_order = _REGIMES[regime]
     arguments = []
     for _ in range(_N_RANDOM_ARGUMENTS):
-        # an integer, a half-integer, any real order, or an order close to an integer
+        # nu is an integer, a half-integer, any real order, or an order close to an integer
         nu = rng.choice(
             [
                 float(rng.randint(0, 100)),
@@ -95,8 +95,8 @@ def test_bessel_iv_and_bessel_kv_at_special_values(nu, x, expected_i, expected_k
 @pytest.mark.parametrize("nu", [0.0, 0.3, 1.0, 7.5, 50.0, 100.0])
 @pytest.mark.parametrize("r", [0.5, 6.0, 90.0])
 def test_differences_keep_their_relative_accuracy(function_difference, mpmath_function, nu, r):
-    """Each difference is within 1e-14 of mpmath's ``F(y) - F(r)``, relatively, from the floats next to ``r`` to far
-    away from it, on both sides, and exactly 0 at ``y = r``.
+    """Each difference agrees with mpmath's ``F(y) - F(r)`` within a relative error of 1e-14, for ``y`` from the floats
+    next to ``r`` to far away from ``r``, on both sides, and is exactly 0 at ``y = r``.
 
     ``u = y - r`` has no rounding error at any of the values of ``y``, which lie on both sides of the limits of the
     Taylor series.

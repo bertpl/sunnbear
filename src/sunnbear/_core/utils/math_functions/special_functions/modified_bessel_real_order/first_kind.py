@@ -46,21 +46,23 @@ from sunnbear._core.utils.double_double import (
 
 from .exponential_factor import times_exponential
 from .limits_and_tolerance import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
-from .second_kind import scaled_bessel_kv_and_scaled_kv_of_next_order
+from .second_kind import bessel_kv_scaled_and_kv_scaled_of_next_order
 from .taylor_series import difference_by_taylor_series, is_within_taylor_series_range
-from .temme_gamma_values import temme_g1_and_g2
+from .temme_g1_and_g2 import temme_g1_and_g2
 
 _POWER_SERIES_MAX_X = 30.0
 
 
 @numba.njit
 def bessel_iv(nu: float, x: float) -> float:
-    """Return ``I_nu(x)`` for a real order ``nu`` from 0 to 100 and ``x >= 0``, within 2 ulps above about 1e-290.
+    """Return ``I_nu(x)`` for a real order ``nu`` from 0 to 100 and ``x >= 0``.
 
-    The result is infinite where ``I_nu(x)`` overflows, and 0 where it underflows. It is NaN for a negative ``x``, for
-    an order outside ``[0, 100]``, where the accuracy is not verified, and for NaN.
+    The result is within 2 ulps of the exact value where that value is above about 1e-290. It is infinite where
+    ``I_nu(x)`` overflows, and 0 where it underflows. It is NaN for a negative ``x``, for an order outside ``[0, 100]``,
+    where the accuracy is not verified, and for NaN.
 
-    The smallest float above 0 counts as 0, because half of it rounds to 0.
+    An ``x`` equal to the smallest float above 0 counts as 0, because the function computes with ``x/2``, which then
+    rounds to 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and x >= 0.0):
         return math.nan
@@ -79,7 +81,8 @@ def bessel_iv_difference(nu: float, y: float, u: float, r: float) -> float:
     The subtraction loses precision only for an order close to 0 where ``y`` and ``r`` are both far below 1, because
     ``I_nu`` is then nearly constant, so the 2 values cancel.
 
-    The result is NaN where `bessel_iv` is NaN at ``y`` or ``r``, where it overflows at both, and where ``r`` is 0.
+    The result is NaN where `bessel_iv` is NaN at ``y`` or ``r``, where `bessel_iv` overflows at both, and where ``r``
+    is 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and r > 0.0):
         return math.nan
@@ -151,8 +154,8 @@ def _bessel_iv_by_hankel_expansion(nu: float, x: float) -> float:
     """Return ``I_nu(x)`` for ``x >= max(30, nu^2/2 + 25)`` from Hankel's expansion (DLMF 10.40.5).
 
     The result is ``exp(x)/sqrt(2*pi*x)`` times the sum over ``k >= 0`` of ``(-1)^k*a_k(nu)/x^k``, with ``a_k`` of DLMF
-    10.17.1. The series diverges, but for these ``x`` its terms shrink below `RELATIVE_TOLERANCE` first. The function
-    leaves out the expansion's part with ``exp(-x)``, which is below 2e-26 of the result.
+    10.17.1. The series diverges, but for these ``x`` its terms shrink below `RELATIVE_TOLERANCE` before they start to
+    grow. The function leaves out the expansion's part with ``exp(-x)``, which is below 2e-26 of the result.
     """
     four_nu_squared = two_product(2.0 * nu, 2.0 * nu)
     term = DoubleDouble(1.0, 0.0)
@@ -178,7 +181,7 @@ def _bessel_iv_by_wronskian(nu: float, x: float) -> float:
     The function computes ``exp(x)*K`` for both orders, because ``K`` itself underflows for a large ``x``. The quotient
     is then ``exp(-x)*I_nu(x)``, so the function multiplies it by ``exp(x)``.
     """
-    scaled_k, scaled_k_next = scaled_bessel_kv_and_scaled_kv_of_next_order(nu, x)
+    scaled_k, scaled_k_next = bessel_kv_scaled_and_kv_scaled_of_next_order(nu, x)
     g = _ratio_of_bessel_iv_to_iv_of_next_order(nu, x)
     denominator = dd_mul_float(dd_add(scaled_k_next, dd_div(scaled_k, g)), x)
     return times_exponential(dd_div(DoubleDouble(1.0, 0.0), denominator), x)
@@ -203,8 +206,8 @@ def _ratio_of_bessel_iv_to_iv_of_next_order(nu: float, x: float) -> DoubleDouble
         b = dd_mul(two_sum(nu, k), two_over_x)
         c = dd_add(b, dd_div(one, c))
         d = dd_div(one, dd_add(b, d))
-        ratio = dd_mul(c, d)
-        fraction = dd_mul(fraction, ratio)
-        is_converged = abs((ratio.hi - 1.0) + ratio.lo) <= RELATIVE_TOLERANCE
+        step_ratio = dd_mul(c, d)
+        fraction = dd_mul(fraction, step_ratio)
+        is_converged = abs((step_ratio.hi - 1.0) + step_ratio.lo) <= RELATIVE_TOLERANCE
         k += 1.0
     return fraction

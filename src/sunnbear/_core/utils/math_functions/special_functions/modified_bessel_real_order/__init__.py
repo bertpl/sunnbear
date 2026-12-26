@@ -1,7 +1,8 @@
 """This package holds the modified Bessel functions of the 1st and 2nd kind of real order, ``I_nu(x)`` and ``K_nu(x)``.
 
 `bessel_iv` and `bessel_kv` take any ``x >= 0``, and a real order ``nu`` from 0 to 100, because they are verified only
-for these orders. Both keep their value within 2 ulps, except below about 1e-290, where the value loses digits.
+for these orders. Both return a value within 2 ulps of the exact one, except below about 1e-290, where the value loses
+digits.
 
 `bessel_iv_difference` and `bessel_kv_difference` give the difference of 2 values of each function, without cancellation
 where the 2 arguments lie close together.
@@ -12,7 +13,8 @@ where the 2 arguments lie close together.
 These modules serve `first_kind` and `second_kind`:
 
 - `taylor_series`: the difference of 2 values of either function as a Taylor series;
-- `temme_gamma_values`: 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)``;
+- `temme_g1_and_g2`: 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)``, where ``v`` is the order minus its
+  nearest integer;
 - `exponential_factor`: the product of a double-double and an exponential;
 - `limits_and_tolerance`: the largest order and argument, and the tolerance of the series and continued fractions in
   double-double arithmetic.

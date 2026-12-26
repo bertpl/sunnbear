@@ -1,6 +1,7 @@
 """This module holds the 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)`` in Temme's series.
 
-`bessel_yv` computes the same 2 numbers in float64, which is accurate enough for its own Temme's series.
+``v`` is the order minus its nearest integer. `bessel_yv` also uses Temme's series, and computes the same 2 numbers in
+float64, which is accurate enough for that function.
 """
 
 import numba
@@ -9,8 +10,9 @@ from sunnbear._core.utils.double_double import DoubleDouble, PowerSeries, evalua
 
 # These are the Taylor coefficients of 1/Gamma(1 + v) about v = 0 (DLMF 5.7.1), as mpmath computed them at 60 digits.
 # `_G1_SERIES` holds those of the odd powers, times -1, and `_G2_SERIES` those of the even powers. Each series holds its
-# highest power first. For |v| <= 1/2, the float64 coefficients and the omitted terms change the sum by less than 1e-22
-# of its value.
+# highest power first.
+#
+# For |v| <= 1/2, the float64 coefficients and the omitted terms change the sum by less than 1e-22 of its value.
 _G1_SERIES = PowerSeries(
     double_double_coefficients=(
         DoubleDouble(0.00021524167411495098, -2.3758686180729364e-21),

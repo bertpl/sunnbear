@@ -12,9 +12,9 @@ def times_exponential(value: DoubleDouble, exponent: float) -> float:
     ``exp(exponent)`` can overflow or underflow where the product does not, so the function multiplies by
     ``exp(exponent/2)`` twice, and the result is infinite only where the product itself overflows.
     """
-    half_factor = dd_exp(DoubleDouble(0.5 * exponent, 0.0))
-    product = dd_mul(value, half_factor)
+    exp_of_half_exponent = dd_exp(DoubleDouble(0.5 * exponent, 0.0))
+    product = dd_mul(value, exp_of_half_exponent)
     # the 2nd product is a float64 product, because the `lo` part of a double-double is NaN where its `hi` part
     # overflows; `correction` holds the `lo` parts of both factors
-    correction = product.lo + product.hi * (half_factor.lo / half_factor.hi)
-    return (product.hi + correction) * half_factor.hi
+    correction = product.lo + product.hi * (exp_of_half_exponent.lo / exp_of_half_exponent.hi)
+    return (product.hi + correction) * exp_of_half_exponent.hi
