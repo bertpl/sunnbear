@@ -24,12 +24,12 @@ class DirichletKernel(Formula):
     """`DirichletKernel` is ``D_n(x - c) - d`` on ``[0, (2*m + 1)*pi]``, with ``D_n(x) = sin(n*x/2)/(n*sin(x/2))``.
 
     ``D_n`` is the periodic counterpart of the sinc function. It has the period ``2*pi``, with a peak of height 1 at
-    each multiple of ``2*pi``. Between 2 peaks, it has ``n - 1`` evenly spaced zeros, and low waves between them.
+    each multiple of ``2*pi``. Between 2 peaks, it has ``n - 1`` evenly spaced zeros, and small waves between them.
 
     - ``n`` is an odd integer from 3 to 2^24. The larger it is, the narrower the peaks, and the more waves lie between
       them.
-    - ``m`` is the number of further peaks in the interval, an integer from 0 to 2^24. The interval starts on the top of
-      a peak, and ends halfway between the last peak and the next one.
+    - ``m`` sets the length of the interval, which starts on the top of a peak, and holds ``m`` further peaks. It is an
+      integer from 0 to 2^24. The interval ends halfway between the last peak and the next one.
     - ``d`` is the level, at least 0 and below 1.
 
     At the upper bound, ``D_n`` is ``1/n`` for ``n = 5, 9, 13, ...`` and ``-1/n`` for ``n = 3, 7, 11, ...``. A tuple is
@@ -37,8 +37,8 @@ class DirichletKernel(Formula):
 
     ``c`` shifts x, so every root moves by ``c``.
 
-    The formula subtracts the level with `dirichlet_kernel_minus_level`, in double-double arithmetic, so that it is not
-    exactly 0 on a band around a root.
+    The formula subtracts the level with `dirichlet_kernel_minus_level`, in double-double arithmetic, because a float64
+    subtraction would give exactly 0 at several neighboring floats around a root.
 
     References:
         - Zygmund, A. (2003). Trigonometric Series, 3rd edition. Cambridge University Press.
@@ -60,24 +60,24 @@ class DirichletKernel(Formula):
         return (0.0, (2.0 * m + 1.0) * math.pi)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: the zeros, a level on 1 peak, a level across many peaks, and a level among the low waves.
+        """Return 4 recipes: the zeros, a level on 1 peak, a level across many peaks, and a level among the small waves.
 
         - The zeros: ``d = 0``, with up to 4 further peaks.
         - A level on 1 peak: ``m = 0``, and ``d`` from 0.05 to 0.95.
         - A level across many peaks: the same levels, with ``m`` from 1 to 2^20, and ``n`` up to 2^12.
-        - A level among the low waves: ``d`` from 2^-20 to 2^-5, with up to 4 further peaks.
+        - A level among the small waves: ``d`` from 2^-20 to 2^-5, with up to 4 further peaks.
 
-        ``n`` stops at 2^20, because at 2^24 the peaks are so narrow that the range of ``c`` is too small for a valid
-        test problem.
+        In the other 3 recipes, ``n`` stops at 2^20, because at 2^24 the peaks are so narrow that the range of ``c`` is
+        too small for a valid test problem.
         """
-        n_up_to_2_pow_20 = ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
+        n_up_to_2_pow_20_axis = ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
         return (
             ParamProductGrid(
-                axes=(n_up_to_2_pow_20, ParamAxis("m", 0.0, 4.0, 1.0), ParamAxis("d", 0.0, 0.0, 1.0)),
+                axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 4.0, 1.0), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary="The level is 0, so every wave between the peaks crosses it.",
             ),
             ParamSubsetGrid(
-                axes=(n_up_to_2_pow_20, ParamAxis("m", 0.0, 0.0, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
+                axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 0.0, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
                 n_tuples=130,
                 summary=(
                     "The interval holds 1 peak, and the level cuts its flank. A low level also cuts the highest of the "
@@ -98,14 +98,14 @@ class DirichletKernel(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    n_up_to_2_pow_20,
+                    n_up_to_2_pow_20_axis,
                     ParamAxis("m", 0.0, 4.0, 1.0),
                     ParamAxis("d", -20.0, -5.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=150,
                 summary=(
-                    "The level lies at the height of the small waves between the peaks, so it cuts up to a very large "
-                    "number of them. More waves are harder."
+                    "The level lies at the height of the small waves between the peaks, and cuts from none to an "
+                    "extremely large number of them. Test problems with more waves are harder."
                 ),
             ),
         )
@@ -163,7 +163,7 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
             "m",
             latex_symbol="m",
             meaning=(
-                "The number of further peaks in the interval, which starts on the top of the first peak, and ends "
+                "The interval starts on the top of a peak, and this is the number of further peaks in it. It ends "
                 "halfway between the last peak and the next one."
             ),
         ),
@@ -179,12 +179,12 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
     interval = r"[0, (2 \param{m} + 1) \pi]"
     summary = (
         "The Dirichlet kernel of the theory of Fourier series minus a level. The kernel is the periodic counterpart of "
-        "the sinc function: a row of equal peaks with low waves between them. The interval holds from 1 to very many "
+        "the sinc function: a row of equal peaks with small waves between them. The interval holds from 1 to very many "
         "roots."
     )
     notes = (
         r"The Dirichlet kernel is scaled to peaks of height 1, which lie at the multiples of $2 \pi$. There, the "
-        r"quotient of the 2 sines stands for its limit.",
+        r"numerator and the denominator are both 0, so the kernel's value is the limit of the quotient.",
         r"$\c$ shifts the function along the x-axis, so every root moves by $\c$ and stays at the same point of the "
         "curve.",
         r"The quotient is computed from the offset of $\x - \c$ from the nearest peak, with about 32 digits, and "

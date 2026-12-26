@@ -7,15 +7,14 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 _FORMULA_NUMBER = (2, 7, 10, 2)
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
-# distance from the root.
+# Bisection's 40 evaluations narrow the interval to 2^-40 of its width. The test evaluates the formula closer to the
+# root than that, at 2^-44 of the interval's width.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 def test_formula_changes_sign_at_its_root(c):
-    """Every candidate is negative left of its root at ``x = c`` and positive right of it, at ``2^-44`` of the
-    interval's width from the root."""
+    """Every candidate is negative just left of its root at ``x = c``, and positive just right of it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
@@ -27,8 +26,7 @@ def test_formula_changes_sign_at_its_root(c):
 
 @pytest.mark.parametrize("c", [-0.25, 0.0, 0.25])
 def test_formula_is_finite_up_to_the_upper_bound(c):
-    """``c`` never moves the end of the function's domain into the interval, not even where the upper bound lies on that
-    end at ``c = 0``."""
+    """Every candidate is positive and finite at its upper bound and at the float below it, for every sign of ``c``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 

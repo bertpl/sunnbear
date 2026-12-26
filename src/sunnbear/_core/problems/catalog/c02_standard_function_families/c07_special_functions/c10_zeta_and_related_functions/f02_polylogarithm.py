@@ -26,14 +26,15 @@ class Polylogarithm(Formula):
     - ``s`` is the order, from -1 to 4, the range for which `polylogarithm` is verified. The order decides how the
       function behaves at both ends of the interval:
 
-      - at 1, the function goes to infinity for ``s <= 1``, and stays finite above that, with an infinite slope up to
-        ``s = 2``;
-      - far to the left, the function gets flatter the lower the order is, and for ``s < 0`` it rises back toward 0.
+      - at 1, the function goes to infinity for ``s <= 1`` and is finite for ``s > 1``, with an infinite slope there for
+        ``s <= 2``;
+      - far to the left, the function is flatter for a lower order, and for ``s < 0`` it goes back toward 0 as ``y``
+        goes to minus infinity.
 
       At an order below -1, the function has a 2nd root.
     - ``d1`` is the distance from the root to the lower bound.
-    - ``d2`` is the distance from the upper bound to 1, below 1. It may be 0 only for ``s > 1``, where the function is
-      finite at 1.
+    - ``d2`` is the distance from the upper bound to the end of the domain at 1. This distance is less than 1, and may
+      be 0 only for ``s > 1``, where the function is finite at 1.
 
     ``c`` moves the root to ``x = c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``, so that
     the end of the domain at 1 never moves into the interval.
@@ -63,8 +64,8 @@ class Polylogarithm(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: orders at which the function goes to infinity at 1, and orders at which it stays finite.
 
-        - Next to the infinite end: ``s`` from -1 to 1, with the upper bound 2^-20 to 1/2 below 1.
-        - Up to the finite end: ``s`` from 1.1 to 4, with the upper bound at 1.
+        - Orders at which the function goes to infinity at 1: ``s`` from -1 to 1, with ``d2`` from 2^-20 to 1/2.
+        - Orders at which the function stays finite at 1: ``s`` from 1.1 to 4, with ``d2 = 0``, so the upper bound is 1.
 
         In both, ``d1`` goes from 1 to 2^40, because the test problems get harder as the interval reaches further left.
         """

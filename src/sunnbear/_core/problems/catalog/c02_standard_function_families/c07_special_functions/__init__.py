@@ -59,8 +59,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
-  that this end never moves into the interval; the formula of the polylogarithm subtracts no level, because its root is
-  the zero of the polylogarithm at 0.
+  that this end never moves into the interval.
+
+The formula of the polylogarithm subtracts no level, because its root is the zero of the polylogarithm at 0.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.

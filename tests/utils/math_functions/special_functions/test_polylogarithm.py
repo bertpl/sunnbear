@@ -1,4 +1,4 @@
-"""`polylogarithm` agrees with mpmath over its range, and with the closed forms of 2 orders."""
+"""`polylogarithm` agrees with mpmath over its range, is 0 at its root, and is NaN outside its range."""
 
 import math
 
@@ -12,19 +12,14 @@ from sunnbear._core.utils.math_functions import polylogarithm
 def test_polylogarithm_agrees_with_mpmath(s):
     """`polylogarithm` has a relative error of at most 1e-14, from far left of its root to next to 1."""
     # --- arrange / act / assert -------
-    # 1/4 is where the function goes over from its power series to its integral
-    for x in (-1e100, -1e12, -1e3, -7.0, -1.0, -0.26, -0.25, -1e-9, 1e-20, 0.1, 0.25, 0.26, 0.9, 1.0 - 2.0**-20):
+    # the function switches from its power series to its integral at ``|x| = 1/4``
+    for x in (
+        *(-1e100, -1e90, -1e12, -1e3, -7.0, -3.0, -1.0, -0.26, -0.25, -0.2, -1e-9),
+        *(1e-20, 0.1, 0.2, 0.25, 0.26, 0.75, 0.9, 1.0 - 2.0**-20, 1.0 - 2.0**-53),
+    ):
         with mpmath.workdps(40):
             expected = mpmath.re(mpmath.polylog(s, x))
             assert abs(polylogarithm(x, s) - expected) <= 1e-14 * abs(expected), x
-
-
-@pytest.mark.parametrize("x", [-1e90, -3.0, -0.2, 0.2, 0.75, 1.0 - 2.0**-53])
-def test_polylogarithm_agrees_with_its_closed_forms(x):
-    """At ``s = 1`` and ``s = -1``, the function is ``-ln(1 - x)`` and ``x/(1 - x)^2``."""
-    # --- act / assert -----------------
-    assert polylogarithm(x, 1.0) == pytest.approx(-math.log1p(-x), rel=1e-14, abs=0.0)
-    assert polylogarithm(x, -1.0) == pytest.approx(x / (1.0 - x) ** 2, rel=1e-14, abs=0.0)
 
 
 @pytest.mark.parametrize("s", [-1.0, 0.5, 1.0, 1.1, 2.0, 4.0])

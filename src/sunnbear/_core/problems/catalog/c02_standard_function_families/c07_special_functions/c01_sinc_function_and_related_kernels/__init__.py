@@ -12,6 +12,6 @@ class SincFunctionAndRelatedKernels(FormulaCategory):
     name = "Sinc function and related kernels"
     description = (
         r"The normalized sinc function $\frac{\sin(\pi \x)}{\pi \x}$, whose lobes between its zeros at the nonzero "
-        r"integers shrink as $\frac{1}{\x}$, and whose maximum, 1 at $\x = 0$, is flat; and the Dirichlet kernel, its "
-        r"periodic counterpart, a row of equal peaks with low waves between them."
+        r"integers shrink as $\frac{1}{\x}$, and whose maximum, 1 at $\x = 0$, is flat; and the Dirichlet kernel, the "
+        r"periodic counterpart of the sinc function, a row of equal peaks with small waves between them."
     )
