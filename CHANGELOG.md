@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.54 (2026-12-26)
 
 ### Added
 
@@ -21,15 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a "PDF - " or "CDF - " prefix to the names of the subcategories of the continuous probability densities and the continuous cumulative distributions
 - Move published test problems to the publication that printed them first, which changes the ids of most published test problems
 
-### Deprecated
-
 ### Removed
 
 - Remove the modified version of 1 published test problem
-
-### Fixed
-
-### Security
 
 ## 0.4.53 (2026-12-23)
 
