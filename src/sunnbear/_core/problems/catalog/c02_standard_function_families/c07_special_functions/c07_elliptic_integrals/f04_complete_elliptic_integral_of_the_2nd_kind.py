@@ -17,9 +17,9 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_second_kind_difference
 
-from .helpers import POSITION_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
+from .helpers import COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
 
-# E(1/2), the value of the integral at the root for d = 1/2
+# This is E(1/2), the value of the integral at the root for d = 1/2.
 _E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi))
 
 
@@ -27,17 +27,24 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     """`CompleteEllipticIntegralOfTheSecondKind` is ``E(y) - E(1 - d)`` on the interval ``[a, 1]``.
 
     ``E(m)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``pi/2``, as a function of its parameter
-    ``m <= 1``. It always falls: far to the left it is about ``sqrt(-m)``, at ``m = 0`` it is ``pi/2``, and it ends at
-    1 at ``m = 1``, where its slope is infinite.
+    ``m <= 1``. It always falls:
 
-    - ``d`` is the distance from the root to the end of the domain at 1, at ``c = 0``. Above 1, the root is negative.
-      The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
+    - far to the left, it is about ``sqrt(-m)``;
+    - at ``m = 0``, it is ``pi/2``;
+    - at ``m = 1``, where it ends, it is 1 and its slope is infinite.
+
+    The parameters are:
+
+    - ``d`` is the distance from the root to the end of the domain at 1, at ``c = 0``. For ``d > 1``, the root is
+      negative. The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
     - ``a`` is the lower bound of the interval.
 
     ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the end of the domain never moves into the interval.
 
-    The formula computes the difference with `complete_elliptic_integral_second_kind_difference`, from ``1 - y``.
+    The formula computes the difference from ``1 - y``, because ``y`` would be rounded next to 1. It uses
+    `complete_elliptic_integral_second_kind_difference`, which never subtracts 2 nearly equal values of ``E``: next to
+    the root, it integrates the derivative of ``E`` from the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.8 for the definition, where the
@@ -83,7 +90,7 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
                     ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2),
                 ),
                 n_tuples=175,
-                summary=("The root is negative, on the slow fall toward 0, and the interval reaches far to the left."),
+                summary="The root is negative, on the slow fall toward 0, and the interval reaches far to the left.",
             ),
         )
 
@@ -128,7 +135,7 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
             "d",
             latex_symbol="d",
             meaning=r"The distance from the root to the end of the domain at 1, where the slope is infinite, at "
-            r"$\c = 0$. Above 1, the root is negative.",
+            r"$\c = 0$. For $\param{d} > 1$, the root is negative.",
         ),
         ParamPresentation("a", latex_symbol="a"),
     )
@@ -142,7 +149,8 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
     interval = r"[\param{a}, 1]"
     summary = (
         "The complete elliptic integral of the 2nd kind minus a level, with 1 root, as a function of its parameter. "
-        "The function falls slowly over the negative values, and ends at 1 with an infinite slope."
+        "The function falls slowly over the negative values of its parameter, down to the value 1 at the end of its "
+        "domain, where its slope is infinite."
     )
     notes = (
         r"$\fn{E}$ gives the perimeter of an ellipse, where $\x$ grows as the ellipse gets narrower. Its argument is "
@@ -150,7 +158,7 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
         root_moves_by_c_note(r"1 - \param{d}"),
         shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",
-        POSITION_AND_OFFSET_NOTE,
+        COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
         r"Next to the root, the formula computes $\fn{E_r}$ as the integral of the derivative of $\fn{E}$ from the "
         r"root, so that it never subtracts 2 nearly equal values of $\fn{E}$.",
     )

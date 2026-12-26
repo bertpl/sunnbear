@@ -9,7 +9,7 @@ crests, where ``sn`` is 1 or -1, are the odd multiples.
 
 For ``m1 >= _LOWEST_M1_OF_THETA_FUNCTIONS``, `jacobi_sn` computes a quotient of theta functions:
 
-- ``K'`` is the quarter period at the parameter ``m1``, so for ``m1 <= 1/2``, ``K' <= K``.
+- ``K'`` is the quarter period of the ``sn`` whose parameter ``m`` equals ``m1``, so for ``m1 <= 1/2``, ``K' <= K``.
 - Jacobi's imaginary transformation (DLMF 22.6(iv)) writes ``sn`` with theta functions of the nome
   ``q = exp(-pi*K/K')`` at an imaginary argument (DLMF 22.2). As ``q`` is at most ``exp(-pi)``, a few terms of each
   theta series (DLMF 20.2(i)) are enough.
@@ -40,7 +40,7 @@ from sunnbear._core.utils.double_double import (
 _HIGHEST_M1 = 0.5
 # Below this m1, sn differs from tanh by at most m1/4, relatively.
 _LOWEST_M1_OF_THETA_FUNCTIONS = 2.0**-60
-# The terms beyond this one are below 1e-19 times the sum, for q up to exp(-pi).
+# The terms of a theta series beyond this number are below 1e-19 times the sum, for q up to exp(-pi).
 _N_TERMS_OF_THETA_SERIES = 4
 
 
@@ -57,22 +57,27 @@ def jacobi_sn(x: float, m1: float) -> float:
         return math.nan
     quarter_period = _quarter_period(m1)
     if m1 < _LOWEST_M1_OF_THETA_FUNCTIONS:
+        # sn is close to tanh around each zero, and changes sign from one zero to the next
         half_period = DoubleDouble(2.0 * quarter_period.hi, 2.0 * quarter_period.lo)
         n_half_periods, offset = _nearest_multiple_index_and_offset(x, half_period)
         value = math.tanh(offset)
-        is_negated = n_half_periods % 2.0 == 1.0
+        needs_negation = n_half_periods % 2.0 == 1.0
     else:
         n_quarter_periods, offset = _nearest_multiple_index_and_offset(x, quarter_period)
-        quarter_period_of_m1 = _quarter_period(1.0 - m1).hi
-        minus_log_q = math.pi * quarter_period.hi / quarter_period_of_m1
-        w = 0.5 * math.pi * offset / quarter_period_of_m1
+        # w is the size of the theta functions' imaginary argument
+        complementary_quarter_period = _quarter_period(1.0 - m1).hi
+        minus_log_q = math.pi * quarter_period.hi / complementary_quarter_period
+        w = 0.5 * math.pi * offset / complementary_quarter_period
+        # the nearest multiple of K is a zero of sn if it is even, and a crest if it is odd
         if n_quarter_periods % 2.0 == 0.0:
-            ratio = _theta_1_to_theta_2_ratio(w, minus_log_q)
+            ratio = _theta_1_to_theta_2_ratio_at_imaginary_argument(w, minus_log_q)
         else:
-            ratio = _theta_4_to_theta_3_ratio(w, minus_log_q)
-        value = ratio / _theta_4_to_theta_3_ratio(0.0, minus_log_q)
-        is_negated = n_quarter_periods % 4.0 >= 2.0
-    if is_negated:
+            ratio = _theta_4_to_theta_3_ratio_at_imaginary_argument(w, minus_log_q)
+        # this factor makes sn exactly 1 or -1 on the crests
+        value = ratio / _theta_4_to_theta_3_ratio_at_imaginary_argument(0.0, minus_log_q)
+        # sn(x + 2*K) = -sn(x)
+        needs_negation = n_quarter_periods % 4.0 >= 2.0
+    if needs_negation:
         return -value
     else:
         return value
@@ -94,8 +99,9 @@ def jacobi_sn_quarter_period(m1: float) -> float:
 def _quarter_period(m1: float) -> DoubleDouble:
     """Return ``K = (pi/2)/M(1, sqrt(m1))`` for ``0 < m1 <= 1``, with ``M`` the arithmetic-geometric mean (DLMF 19.8.5).
 
-    The arithmetic and the geometric mean of 2 numbers replace them until they agree to about half the digits of a
-    double-double. Each pass doubles the number of digits on which they agree, so 1 more mean gives all digits.
+    Each pass replaces 2 numbers, at first 1 and ``sqrt(m1)``, by their arithmetic and their geometric mean, until the 2
+    numbers agree to about half the digits of a double-double. A pass doubles the number of digits on which the 2
+    numbers agree, so 1 more mean gives all digits.
     """
     a, g = DoubleDouble(1.0, 0.0), dd_sqrt(DoubleDouble(m1, 0.0))
     while a.hi - g.hi > 2.0**-52 * a.hi:
@@ -105,14 +111,14 @@ def _quarter_period(m1: float) -> DoubleDouble:
 
 
 @numba.njit
-def _nearest_multiple_index_and_offset(x: float, period: DoubleDouble) -> tuple[float, float]:
-    """Return the integer ``n`` with ``n*period`` nearest to ``x``, as a float, and the offset ``x - n*period``."""
-    n = math.floor(x / period.hi + 0.5) * 1.0
-    return n, dd_sub(DoubleDouble(x, 0.0), dd_mul_float(period, n)).hi
+def _nearest_multiple_index_and_offset(x: float, spacing: DoubleDouble) -> tuple[float, float]:
+    """Return the integer ``n`` with ``n*spacing`` nearest to ``x``, as a float, and the offset ``x - n*spacing``."""
+    n = math.floor(x / spacing.hi + 0.5) * 1.0
+    return n, dd_sub(DoubleDouble(x, 0.0), dd_mul_float(spacing, n)).hi
 
 
 @numba.njit
-def _theta_1_to_theta_2_ratio(w: float, minus_log_q: float) -> float:
+def _theta_1_to_theta_2_ratio_at_imaginary_argument(w: float, minus_log_q: float) -> float:
     """Return ``-i*theta_1(i*w)/theta_2(i*w)`` for the nome ``q``, from the series of DLMF 20.2.1 and 20.2.2."""
     numerator, denominator = math.sinh(w), math.cosh(w)
     sign = 1.0
@@ -125,7 +131,7 @@ def _theta_1_to_theta_2_ratio(w: float, minus_log_q: float) -> float:
 
 
 @numba.njit
-def _theta_4_to_theta_3_ratio(w: float, minus_log_q: float) -> float:
+def _theta_4_to_theta_3_ratio_at_imaginary_argument(w: float, minus_log_q: float) -> float:
     """Return ``theta_4(i*w)/theta_3(i*w)`` for the nome ``q``, from the series of DLMF 20.2.3 and 20.2.4."""
     numerator, denominator = 1.0, 1.0
     sign = 1.0

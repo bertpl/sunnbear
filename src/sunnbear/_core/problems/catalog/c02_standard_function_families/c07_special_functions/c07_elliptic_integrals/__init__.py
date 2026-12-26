@@ -16,10 +16,7 @@ class EllipticIntegrals(FormulaCategory):
     number = (2, 7, 7)
     name = "Elliptic integrals"
     description = (
-        r"The incomplete and the complete elliptic integrals of the 1st and the 2nd kind. The incomplete integrals "
-        r"always rise, by the same amount over each period $\pi$ of their integrand. As their parameter $m$ approaches "
-        r"1, the integral of the 1st kind becomes a staircase with ever steeper steps at the odd multiples of "
-        r"$\frac{\pi}{2}$, and the integral of the 2nd kind gets ever flatter there. The complete integrals are "
-        r"functions of $m$. The integral of the 1st kind rises to infinity at $m = 1$, as slowly as a logarithm, and "
-        r"the integral of the 2nd kind falls to 1 there, with an infinite slope."
+        r"The incomplete and the complete elliptic integrals of the 1st and the 2nd kind. As their parameter $m$ "
+        r"approaches 1, the incomplete integrals get ever steeper steps (1st kind) or ever flatter parts (2nd kind). "
+        r"As a function of $m$, the complete integral rises to infinity (1st kind) or falls to 1 (2nd kind) at $m = 1$."
     )

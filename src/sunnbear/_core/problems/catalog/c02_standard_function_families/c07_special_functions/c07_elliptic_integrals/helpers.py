@@ -9,13 +9,13 @@ import numba
 from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import offset_from_root
 
-# This is the LaTeX of y, whose complement 1 - y `complementary_parameter_and_offset` computes.
+# This is the LaTeX of y. The function `complementary_parameter_and_offset` computes its complement, 1 - y.
 POSITION_LATEX = (
     r"\begin{cases} 1 - \frac{\param{d}}{\param{d} - \c} (1 - \x) & \text{for}\: \c < 0 \\ \x - \c & "
     r"\text{for}\: \c \ge 0 \end{cases}"
 )
 
-POSITION_AND_OFFSET_NOTE = (
+COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE = (
     r"The formula computes $1 - \tmp{y}$, not $\tmp{y}$, so that it keeps full precision next to $\tmp{y} = 1$. It "
     r"computes the offset of $\x$ from the root from the exact values of $1 - \x$ and $\param{d} - \c$, so that at "
     r"most 1 float of $\x$ around the root gives an offset of 0."

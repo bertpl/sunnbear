@@ -33,19 +33,20 @@ call with ``phi = 0`` returns ``F(u)`` or ``E(u)`` itself. The 2 functions avoid
 ``F`` is computed with Carlson's symmetric integral ``R_F`` (DLMF 19.16.1), and the values of ``E`` measured from a flat
 point with ``R_F`` and ``R_D`` (DLMF 19.16.5).
 
-The complete integrals ``K`` and ``E`` are the values of ``F`` and ``E`` at ``phi = pi/2`` (DLMF 19.2.8), as functions
-of ``m1 > 0``. As ``m1`` nears 0, ``K`` goes to infinity and ``E`` nears 1. For a large ``m1``, ``K`` nears 0 and ``E``
-grows like ``sqrt(m1)``.
+The complete integrals ``K(m1)`` and ``E(m1)`` are the values of the incomplete integrals ``F(phi)`` and ``E(phi)`` at
+``phi = pi/2`` (DLMF 19.2.8), as functions of ``m1 > 0``. Below, ``E`` is the complete integral. As ``m1`` nears 0,
+``K`` goes to infinity and ``E`` nears 1. For a large ``m1``, ``K`` nears 0 and ``E`` grows like ``sqrt(m1)``.
 
 `complete_elliptic_integral_first_kind_difference` and `complete_elliptic_integral_second_kind_difference` compute the
-difference between the values at 2 complementary parameters, ``m1`` and ``r``:
+difference between the values at 2 complementary parameters, ``m1`` and ``m1_at_root``:
 
-- where ``m1`` is close to ``r``, both functions integrate the derivative of ``K`` or ``E`` from ``r`` to ``m1`` by
-  Gauss-Legendre quadrature, so that they never subtract 2 nearly equal values;
-- elsewhere, the difference of 2 values of ``K = R_F(0, m1, 1)`` (DLMF 19.25.1) loses little precision;
-- 2 values of ``E`` can agree in many digits far from ``m1 = r`` too, because ``E`` is close to 1 for every small
-  ``m1``. The function therefore subtracts the leading term of ``E``, ``max(1, sqrt(m1))``, from both values, and adds
-  the difference of the 2 leading terms.
+- where the 2 parameters are close together, both functions integrate the derivative of ``K`` or ``E`` from
+  ``m1_at_root`` to ``m1`` by Gauss-Legendre quadrature, so that they never subtract 2 nearly equal values;
+- elsewhere, the function of the 1st kind subtracts 2 values of ``K = R_F(0, m1, 1)`` (DLMF 19.25.1), which loses little
+  precision;
+- 2 values of ``E`` can agree in many digits even where the 2 parameters lie far apart, because ``E`` is close to 1 for
+  every small ``m1``. The function of the 2nd kind therefore subtracts the leading term of ``E``, ``max(1, sqrt(m1))``,
+  from both values, and adds the difference of the 2 leading terms.
 
 Sources: Boost.Math's ``ellint_rf.hpp`` and ``ellint_rd.hpp``, for ``R_F`` and ``R_D``; the formulas of the NIST Digital
 Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/19).
@@ -72,11 +73,12 @@ _SERIES_MAX_N_TERMS = 64
 # converged.
 _SERIES_N_SMALL_TERMS = 4
 _SERIES_TOLERANCE = 2.0**-60
-# The quadrature over m1 starts at r and is used for |u| up to this fraction of r. The derivatives of K and E are
-# singular at m1 = 0, far enough from the range of the quadrature for its nodes to give float64 accuracy.
+# The quadrature over m1 starts at m1_at_root and is used for |u| up to this fraction of m1_at_root. The derivatives of
+# K and E are singular at m1 = 0. This fraction keeps the quadrature far enough from that singularity for
+# `_QUADRATURE_N_NODES` nodes to give float64 accuracy.
 _QUADRATURE_MAX_RELATIVE_OFFSET = 0.25
-_N_QUADRATURE_NODES = 8
-_QUADRATURE_NODES, _QUADRATURE_WEIGHTS = np.polynomial.legendre.leggauss(_N_QUADRATURE_NODES)
+_QUADRATURE_N_NODES = 8
+_QUADRATURE_NODES, _QUADRATURE_WEIGHTS = np.polynomial.legendre.leggauss(_QUADRATURE_N_NODES)
 
 
 @numba.njit
@@ -93,7 +95,7 @@ def incomplete_elliptic_integral_first_kind_difference(u: float, phi: float, m1:
         # the result don't cancel
         n_periods = np.trunc(u / math.pi)
         v = dd_sub(DoubleDouble(u, 0.0), dd_mul_float(DD_PI, n_periods)).hi
-        difference = _first_kind_difference_by_addition_theorem(v, phi, m1)
+        difference = _incomplete_integral_first_kind_difference_by_addition_theorem(v, phi, m1)
         if n_periods == 0.0:
             return difference
         else:
@@ -108,65 +110,76 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
     """
     if not (0.0 < m1 <= 1.0 and math.isfinite(u) and math.isfinite(phi)):
         return math.nan
-    elif abs(u) <= _SERIES_MAX_FRACTION_OF_RADIUS * _second_kind_taylor_series_radius(phi, m1):
-        return _second_kind_difference_by_taylor_series(u, phi, m1)
+    elif abs(u) <= _SERIES_MAX_FRACTION_OF_RADIUS * _incomplete_integral_second_kind_taylor_series_radius(phi, m1):
+        return _incomplete_integral_second_kind_difference_by_taylor_series(u, phi, m1)
     else:
         # each value is measured from its own nearest flat point; E rises by 2*(E(pi) - E(pi/2)) from one flat point to
         # the next
-        i, e_from_flat_point = _nearest_flat_point_index_and_second_kind_difference(DoubleDouble(phi, 0.0), m1)
-        i_at_sum, e_from_flat_point_at_sum = _nearest_flat_point_index_and_second_kind_difference(two_sum(phi, u), m1)
+        i, e_from_flat_point = _nearest_flat_point_index_and_incomplete_integral_second_kind_difference(
+            DoubleDouble(phi, 0.0), m1
+        )
+        i_at_sum, e_from_flat_point_at_sum = _nearest_flat_point_index_and_incomplete_integral_second_kind_difference(
+            two_sum(phi, u), m1
+        )
         difference = e_from_flat_point_at_sum - e_from_flat_point
         if i_at_sum == i:
             return difference
         else:
-            rise_over_half_period = _second_kind_difference_at_offset_from_flat_point(0.5 * math.pi, m1)
+            rise_over_half_period = _incomplete_integral_second_kind_difference_at_offset_from_flat_point(
+                0.5 * math.pi, m1
+            )
             return difference + 2.0 * (i_at_sum - i) * rise_over_half_period
 
 
 @numba.njit
-def complete_elliptic_integral_first_kind_difference(m1: float, u: float, r: float) -> float:
-    """Return ``K(m1) - K(r)`` for ``u = m1 - r``, without cancellation next to ``u = 0``.
+def complete_elliptic_integral_first_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
+    """Return ``K(m1) - K(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
 
-    ``m1`` and ``r`` are 2 complementary parameters, each above 0; above 1, the parameter ``m = 1 - m1`` is negative.
+    ``m1`` and ``m1_at_root`` are 2 complementary parameters, each above 0; above 1, the parameter ``m = 1 - m1`` is
+    negative.
 
-    The function takes both ``m1`` and ``u``, because neither gives the other with full precision everywhere: ``u``
-    loses it next to ``m1 = r``, and ``m1`` where it is much smaller than ``r``.
+    The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
+    ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
+    ``m1_at_root``.
 
-    The result is NaN where ``m1`` or ``r`` is not above 0, or an argument is infinite or NaN.
+    The result is NaN where ``m1`` or ``m1_at_root`` is not above 0, or an argument is infinite or NaN.
     """
-    if not (0.0 < m1 < math.inf and 0.0 < r < math.inf and math.isfinite(u)):
+    if not (0.0 < m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(u)):
         return math.nan
-    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * r:
-        return _integral_by_quadrature(_complete_first_kind_derivative, u, r)
+    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
+        return _integral_by_quadrature(_complete_integral_first_kind_derivative, u, m1_at_root)
     else:
-        return _carlson_rf(0.0, m1, 1.0) - _carlson_rf(0.0, r, 1.0)
+        return _carlson_rf(0.0, m1, 1.0) - _carlson_rf(0.0, m1_at_root, 1.0)
 
 
 @numba.njit
-def complete_elliptic_integral_second_kind_difference(m1: float, u: float, r: float) -> float:
-    """Return ``E(m1) - E(r)`` for ``u = m1 - r``, without cancellation next to ``u = 0``.
+def complete_elliptic_integral_second_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
+    """Return ``E(m1) - E(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
 
-    ``m1`` and ``r`` are 2 complementary parameters, as in `complete_elliptic_integral_first_kind_difference`, except
-    that ``m1`` may be 0, where ``E`` is 1.
+    ``m1`` and ``m1_at_root`` are 2 complementary parameters, ``m1`` at least 0 and ``m1_at_root`` above 0; above 1, the
+    parameter ``m = 1 - m1`` is negative. At ``m1 = 0``, ``E`` is 1.
 
-    The result is NaN where ``m1`` is below 0, ``r`` is not above 0, or an argument is infinite or NaN.
+    The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
+    ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
+    ``m1_at_root``.
+
+    The result is NaN where ``m1`` is below 0, ``m1_at_root`` is not above 0, or an argument is infinite or NaN.
     """
-    if not (0.0 <= m1 < math.inf and 0.0 < r < math.inf and math.isfinite(u)):
+    if not (0.0 <= m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(u)):
         return math.nan
-    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * r:
-        return _integral_by_quadrature(_complete_second_kind_derivative, u, r)
+    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
+        return _integral_by_quadrature(_complete_integral_second_kind_derivative, u, m1_at_root)
     else:
-        leading_term_difference = max(1.0, math.sqrt(m1)) - max(1.0, math.sqrt(r))
-        return leading_term_difference + (
-            _complete_second_kind_minus_leading_term(m1) - _complete_second_kind_minus_leading_term(r)
-        )
+        leading_term, rest = _complete_integral_second_kind_leading_term_and_rest(m1)
+        leading_term_at_root, rest_at_root = _complete_integral_second_kind_leading_term_and_rest(m1_at_root)
+        return (leading_term - leading_term_at_root) + (rest - rest_at_root)
 
 
 # ==================================================================================================
 #  Helpers: the incomplete integral of the 1st kind
 # ==================================================================================================
 @numba.njit
-def _first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) -> float:
+def _incomplete_integral_first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) -> float:
     """Return ``F(phi + u) - F(phi)`` for ``|u| <= pi``, as ``F(psi)``, with ``psi`` from the addition theorem.
 
     In terms of Jacobi's elliptic functions, ``sin(phi)``, ``cos(phi)`` and ``sqrt(1 - m*sin(phi)^2)`` are ``sn``,
@@ -218,7 +231,7 @@ def _first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) 
 #  Helpers: the incomplete integral of the 2nd kind
 # ==================================================================================================
 @numba.njit
-def _second_kind_taylor_series_radius(phi: float, m1: float) -> float:
+def _incomplete_integral_second_kind_taylor_series_radius(phi: float, m1: float) -> float:
     """Return the radius of convergence of the Taylor series of ``E`` about ``phi``.
 
     It is the distance from ``phi`` to the nearest zero of ``1 - m*sin(t)^2`` in the complex plane. These zeros lie at
@@ -233,7 +246,7 @@ def _second_kind_taylor_series_radius(phi: float, m1: float) -> float:
 
 
 @numba.njit
-def _second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) -> float:
+def _incomplete_integral_second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) -> float:
     """Return ``E(phi + u) - E(phi)``, by integrating the Taylor series of the derivative of ``E``.
 
     ``|u|`` must be at most `_SERIES_MAX_FRACTION_OF_RADIUS` times the series's radius of convergence: the sum stops
@@ -274,18 +287,20 @@ def _second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) ->
 
 
 @numba.njit
-def _nearest_flat_point_index_and_second_kind_difference(phi: DoubleDouble, m1: float) -> tuple[float, float]:
+def _nearest_flat_point_index_and_incomplete_integral_second_kind_difference(
+    phi: DoubleDouble, m1: float
+) -> tuple[float, float]:
     """Return the index of the flat point nearest to ``phi``, and ``E(phi)`` minus ``E`` at that flat point.
 
     Index ``i`` stands for the flat point ``(i + 1/2)*pi``.
     """
     i = np.floor(phi.hi / math.pi)
     offset = dd_sub(phi, dd_mul_float(DD_PI, i + 0.5))
-    return i, _second_kind_difference_at_offset_from_flat_point(offset.hi, m1)
+    return i, _incomplete_integral_second_kind_difference_at_offset_from_flat_point(offset.hi, m1)
 
 
 @numba.njit
-def _second_kind_difference_at_offset_from_flat_point(w: float, m1: float) -> float:
+def _incomplete_integral_second_kind_difference_at_offset_from_flat_point(w: float, m1: float) -> float:
     """Return ``E(pi/2 + w) - E(pi/2)`` for ``|w| <= pi/2``.
 
     This difference is the integral of ``sqrt(D)`` over ``t`` from 0 to ``w``, with ``D = sin(t)^2 + m1*cos(t)^2``.
@@ -309,17 +324,21 @@ def _second_kind_difference_at_offset_from_flat_point(w: float, m1: float) -> fl
 #  Helpers: the complete integrals
 # ==================================================================================================
 @numba.njit
-def _complete_second_kind_minus_leading_term(m1: float) -> float:
-    """Return ``E(m1) - max(1, sqrt(m1))`` for ``m1 >= 0``, with full relative precision."""
+def _complete_integral_second_kind_leading_term_and_rest(m1: float) -> tuple[float, float]:
+    """Return the leading term ``max(1, sqrt(m1))`` of ``E(m1)`` for ``m1 >= 0``, and ``E(m1)`` minus that term.
+
+    Both have full relative precision.
+    """
     if m1 <= 1.0:
-        return _complete_second_kind_minus_one(m1)
+        return 1.0, _complete_integral_second_kind_minus_one(m1)
     else:
         # E(m1) = sqrt(m1)*E(1/m1), by DLMF 19.7.2
-        return math.sqrt(m1) * _complete_second_kind_minus_one(1.0 / m1)
+        sqrt_m1 = math.sqrt(m1)
+        return sqrt_m1, sqrt_m1 * _complete_integral_second_kind_minus_one(1.0 / m1)
 
 
 @numba.njit
-def _complete_second_kind_minus_one(m1: float) -> float:
+def _complete_integral_second_kind_minus_one(m1: float) -> float:
     """Return ``E(m1) - 1`` for ``0 <= m1 <= 1``, as a sum of positive terms.
 
     With ``k = sqrt(1 - m1)`` and ``m1' = (m1/(1 + k)^2)^2``, Landen's transformation (DLMF 19.8.12) gives
@@ -347,13 +366,13 @@ def _complete_second_kind_minus_one(m1: float) -> float:
 
 
 @numba.njit
-def _complete_first_kind_derivative(m1: float) -> float:
+def _complete_integral_first_kind_derivative(m1: float) -> float:
     """Return the derivative of ``K`` for ``m1 > 0``, from the derivative of ``R_F`` (DLMF 19.18.1)."""
     return -_carlson_rd(0.0, 1.0, m1) / 6.0
 
 
 @numba.njit
-def _complete_second_kind_derivative(m1: float) -> float:
+def _complete_integral_second_kind_derivative(m1: float) -> float:
     """Return the derivative of ``E`` for ``m1 > 0``, ``(K - E)/(2*m)`` (DLMF 19.4.2), as 1 integral ``R_D``."""
     return _carlson_rd(0.0, m1, 1.0) / 6.0
 
@@ -363,7 +382,7 @@ def _integral_by_quadrature(derivative: Callable, u: float, r: float) -> float:
     """Return the integral of ``derivative`` from ``r`` to ``r + u``, by Gauss-Legendre quadrature."""
     half_width = 0.5 * u
     total = 0.0
-    for i in range(_N_QUADRATURE_NODES):
+    for i in range(_QUADRATURE_N_NODES):
         total += _QUADRATURE_WEIGHTS[i] * derivative(r + half_width * (1.0 + _QUADRATURE_NODES[i]))
     return half_width * total
 

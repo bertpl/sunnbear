@@ -19,7 +19,10 @@ _FRACTIONS_OF_D = [0.0, 0.25, -0.25]
 
 
 def _mpmath_value(mpmath_function, x: float, c: float, d: float) -> mpmath.mpf:
-    """Return ``F(y) - F(1 - d)`` as mpmath computes it, with ``1 - y`` as the mirror image of a half-line position."""
+    """Return ``F(y) - F(1 - d)`` as mpmath computes it.
+
+    ``1 - y`` is ``1 - x``, shifted by ``-c`` or stretched about 0.
+    """
     with mpmath.workdps(60):
         m1 = mpmath_shifted_or_stretched_position(1 - mpmath.mpf(x), -c, d, math.inf)
         return mpmath_function(1 - m1) - mpmath_function(1 - mpmath.mpf(d))
@@ -46,7 +49,7 @@ def test_formula_agrees_with_mpmath_across_its_interval(formula_number, mpmath_f
 @pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
 @pytest.mark.parametrize("fraction_of_d", _FRACTIONS_OF_D)
 def test_formula_keeps_full_precision_next_to_its_root(formula_number, mpmath_function, fraction_of_d):
-    """Every candidate is within 1e-13 of mpmath, relatively, at the floats next to its root and next to those.
+    """Every candidate is within 1e-13 of mpmath, relatively, at floats next to its root and at ``1e-9*d`` right of it.
 
     Left of ``x = 1/2``, ``1 - x`` is rarely a float, so a formula that rounds it would lose this precision.
     """

@@ -17,29 +17,38 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_first_kind_difference
 
-from .helpers import POSITION_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
+from .helpers import COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE, POSITION_LATEX, complementary_parameter_and_offset
 
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
 _LOWEST_D2 = 2.0**-53
+# This is K(1/2), the value of the integral at the root for d = 1/2.
+_K_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
 
 
 class CompleteEllipticIntegralOfTheFirstKind(Formula):
     """`CompleteEllipticIntegralOfTheFirstKind` is ``K(y) - K(1 - d)`` on the interval ``[a, 1 - d2]``.
 
     ``K(m)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``pi/2``, as a function of its parameter
-    ``m < 1``. It always rises: far to the left it is close to 0, at ``m = 0`` it is ``pi/2``, and it goes to infinity
-    at ``m = 1``, but only as a logarithm of ``1/(1 - m)``.
+    ``m < 1``. It always rises:
 
-    - ``d`` is the distance from the root to the singularity at 1, at ``c = 0``. Above 1, the root is negative. The
-      formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
+    - far to the left, it is close to 0;
+    - at ``m = 0``, it is ``pi/2``;
+    - at ``m = 1``, it goes to infinity, but only as a logarithm of ``1/(1 - m)``.
+
+    The parameters are:
+
+    - ``d`` is the distance from the root to the singularity at 1, at ``c = 0``. For ``d > 1``, the root is negative.
+      The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
     - ``d2`` is the distance from the upper bound to the singularity.
     - ``a`` is the lower bound of the interval.
 
     ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the singularity never comes closer to the upper bound.
 
-    The formula computes the difference with `complete_elliptic_integral_first_kind_difference`, from ``1 - y``.
+    The formula computes the difference from ``1 - y``, because ``y`` would be rounded next to 1. It uses
+    `complete_elliptic_integral_first_kind_difference`, which never subtracts 2 nearly equal values of ``K``: next to
+    the root, it integrates the derivative of ``K`` from the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.8 for the definition, where the
@@ -104,12 +113,12 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
         FormulaTestCase.value(params={"d": 0.5, "d2": 0.125, "a": -2.0}, x=0.5, c=0.0, expected=0.0),
         FormulaTestCase.value(params={"d": 0.5, "d2": 0.125, "a": -2.0}, x=0.75, c=0.25, expected=0.0),
         FormulaTestCase.value(params={"d": 0.5, "d2": 0.125, "a": -2.0}, x=0.25, c=-0.25, expected=0.0),
-        # K(0) - K(1/2) = pi/2 - Gamma(1/4)^2/(4*sqrt(pi))
+        # K(0) = pi/2
         FormulaTestCase.value(
             params={"d": 0.5, "d2": 0.125, "a": -2.0},
             x=0.0,
             c=0.0,
-            expected=0.5 * math.pi - math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi)),
+            expected=0.5 * math.pi - _K_AT_ONE_HALF,
             rtol=1e-14,
         ),
         # c = 1/4 shifts x, so x = 1/4 is y = 0
@@ -117,7 +126,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             params={"d": 0.5, "d2": 0.125, "a": -2.0},
             x=0.25,
             c=0.25,
-            expected=0.5 * math.pi - math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi)),
+            expected=0.5 * math.pi - _K_AT_ONE_HALF,
             rtol=1e-14,
         ),
         # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is y = 0
@@ -125,7 +134,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             params={"d": 0.5, "d2": 0.125, "a": -2.0},
             x=-1.0,
             c=-0.5,
-            expected=0.5 * math.pi - math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi)),
+            expected=0.5 * math.pi - _K_AT_ONE_HALF,
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"d": 0.5, "d2": 0.5, "a": 0.0}),  # the root on the upper bound
@@ -148,7 +157,8 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         ParamPresentation(
             "d",
             latex_symbol="d",
-            meaning=r"The distance from the root to the singularity at 1, at $\c = 0$. Above 1, the root is negative.",
+            meaning=r"The distance from the root to the singularity at 1, at $\c = 0$. For $\param{d} > 1$, the root "
+            "is negative.",
         ),
         ParamPresentation(
             "d2", latex_symbol="d_2", meaning="The distance from the upper bound to the singularity at 1."
@@ -165,7 +175,8 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
     interval = r"[\param{a}, 1 - \param{d2}]"
     summary = (
         "The complete elliptic integral of the 1st kind minus a level, with 1 root, as a function of its parameter. "
-        "The function rises slowly over the negative values, and goes to infinity at 1, as slowly as a logarithm."
+        "The function rises slowly over the negative values of its parameter, and goes to infinity at the end of its "
+        "domain, as slowly as a logarithm."
     )
     notes = (
         r"$\fn{K}$ gives the period of a pendulum, where $\x$ grows with the size of the swing. Its argument is the "
@@ -173,7 +184,7 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         root_moves_by_c_note(r"1 - \param{d}"),
         shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",
-        POSITION_AND_OFFSET_NOTE,
+        COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
         r"Next to the root, the formula computes $\fn{K_r}$ as the integral of the derivative of $\fn{K}$ from the "
         r"root, so that it never subtracts 2 nearly equal values of $\fn{K}$.",
     )

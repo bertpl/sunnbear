@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_sn, jacobi_sn_quarter_period
 
-# K(1/2), the quarter period for m1 = 1/2
+# This is K(1/2), the quarter period for m1 = 1/2.
 _QUARTER_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
 
 
@@ -21,16 +21,18 @@ class JacobiEllipticFunctionSn(Formula):
     """`JacobiEllipticFunctionSn` is ``sn(x - c)`` on ``[-d1*K, (4*n + d2)*K]``, with ``K`` its quarter period.
 
     ``sn`` is ``sin(phi(x))``, with ``phi`` the inverse function of the incomplete elliptic integral of the 1st kind
-    ``F(phi)``, whose parameter is ``m = 1 - m1``. Its zeros are the even multiples of ``K = F(pi/2)``, and its crests,
-    where it is 1 or -1, the odd multiples.
+    ``F(phi)``, whose parameter is ``m = 1 - m1``. The zeros of ``sn`` are the even multiples of ``K = F(pi/2)``, and
+    its crests, where ``sn`` is 1 or -1, are the odd multiples.
 
     - ``m1`` is the complementary parameter, above 0 and at most 1/2. The formula takes ``m1``, not ``m``, because ``m``
-      as a float64 cannot come closer to 1 than about 1e-16. At ``m1 = 1/2``, the function is close to a sine. As ``m1``
-      nears 0, its crests get longer and flatter, up to nearly a square wave.
+      as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first and the last root, an integer of at least 0, so the interval
       holds ``2*n + 1`` roots.
     - ``d1`` is the distance from the first root, at 0, to the lower bound, and ``d2`` is the distance from the last
       root to the upper bound, both in quarter periods. Both are below 2, so that no further root lies in the interval.
+
+    ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a sine, and as ``m1`` nears 0, its crests get
+    longer and flatter, up to nearly a square wave.
 
     ``c`` shifts x, so the roots lie at the even multiples of ``K``, plus ``c``.
 
@@ -55,13 +57,13 @@ class JacobiEllipticFunctionSn(Formula):
         return (-d1 * quarter_period, (4.0 * n + d2) * quarter_period)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes, 1 for each combination of 1 root or many roots with long crests or nearly a square wave.
+        """Return 4 recipes: 1 root and many roots, each on a wave with long crests and on a nearly square wave.
 
         - 1 root: ``n = 0``.
-        - Many roots: ``n`` from 1 to 2^30 with long crests. On nearly a square wave, ``n`` stops at 2^20, because the
-          difficulty levels off there.
+        - Many roots: ``n`` from 1 to 2^30 on a wave with long crests, and from 1 to 2^20 on a nearly square wave,
+          because the difficulty levels off there.
         - Long crests: ``m1`` from 2^-30 to 1/2.
-        - Nearly a square wave: ``m1`` from 2^-1000 to 2^-50.
+        - Nearly square wave: ``m1`` from 2^-1000 to 2^-50.
 
         In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4.
         """
@@ -184,8 +186,8 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
     interval = r"[-\param{d1} K, (4 \param{n} + \param{d2}) K]"
     summary = (
         "The Jacobi elliptic function sn, a periodic function whose parameter sets its form: close to a sine at one "
-        "end, and nearly a square wave, with long and flat crests, at the other. The interval holds from 1 to very "
-        "many roots."
+        "end of the parameter's range, and nearly a square wave, with long and flat crests, at the other end. The "
+        "interval holds from 1 to very many roots."
     )
     notes = (
         r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, and "
@@ -195,7 +197,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
         r"curve.",
         r"The function never jumps: for an extremely small $\param{m1}$, it is $\tanh(\x)$ next to the root at 0, and "
-        r"each other crossing has the same form, however long the crests are.",
+        r"it has the same form, up to its sign, next to each of its other roots, however long the crests are.",
         r"The formula reduces $\x - \c$ to its offset from the nearest multiple of $K$, with $K$ held to about 32 "
         r"digits, so that it keeps full precision next to a root many periods away from 0.",
     )

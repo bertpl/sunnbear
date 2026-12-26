@@ -8,12 +8,12 @@ import pytest
 from sunnbear._core.utils.math_functions import jacobi_sn, jacobi_sn_quarter_period
 
 # The values of m1 lie on both sides of 2^-60, below which `jacobi_sn` returns a tanh, and reach both ends of the range.
-_VALUES_OF_M1 = [0.5, 0.1, 1e-6, 2.0**-60, 2.0**-60.1, 1e-40, 2.0**-1000]
+_M1_VALUES = [0.5, 0.1, 1e-6, 2.0**-60, 2.0**-60.1, 1e-40, 2.0**-1000]
 # m = 1 - m1 needs 301 digits to hold an m1 of 2^-1000.
 _MPMATH_DIGITS = 340
 
 
-@pytest.mark.parametrize("m1", _VALUES_OF_M1)
+@pytest.mark.parametrize("m1", _M1_VALUES)
 def test_quarter_period_agrees_with_mpmath(m1):
     """`jacobi_sn_quarter_period` is within 1 ulp of mpmath's complete elliptic integral of the 1st kind."""
     # --- arrange ----------------------
@@ -24,7 +24,7 @@ def test_quarter_period_agrees_with_mpmath(m1):
     assert abs(jacobi_sn_quarter_period(m1) - expected) <= math.ulp(expected)
 
 
-@pytest.mark.parametrize("m1", _VALUES_OF_M1)
+@pytest.mark.parametrize("m1", _M1_VALUES)
 @pytest.mark.parametrize("n_quarter_periods", [0, 1, 2, 3, -1, -6, 2**31])
 def test_jacobi_sn_agrees_with_mpmath(m1, n_quarter_periods):
     """`jacobi_sn` has a relative error of at most 1e-13 against mpmath, next to a zero, on a flank and on a crest."""
@@ -38,7 +38,7 @@ def test_jacobi_sn_agrees_with_mpmath(m1, n_quarter_periods):
             assert abs(jacobi_sn(x, m1) - expected) <= 1e-13 * abs(expected), offset
 
 
-@pytest.mark.parametrize("m1", _VALUES_OF_M1)
+@pytest.mark.parametrize("m1", _M1_VALUES)
 def test_jacobi_sn_is_0_at_0(m1):
     """`jacobi_sn` is exactly 0 at its zero ``x = 0``, the only one that is a float64."""
     assert jacobi_sn(0.0, m1) == 0.0

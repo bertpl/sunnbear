@@ -85,7 +85,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   233 of the 270 of its subset on the decay: those with the root inside the interval, and with values that a solver
 #   can square for every ``c`` of the benchmark.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.7.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.7.4) keep the
-#   tuples whose interval holds the root: 155 and 147 of 190 and 190, and 57 and 110 of 58 and 175.
+#   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
 # - `RiemannZetaFunction` (2.7.10.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
 #   pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
