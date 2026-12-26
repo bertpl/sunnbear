@@ -20,9 +20,9 @@ class ModifiedGottliebThompson2010Test7(Formula):
     require bisection to spend a fixed number of evaluations, and bisection stops early where a midpoint lands on an
     exact 0 of f.
 
-    In the published function, f is exactly 0 only at a few floats next to the root, so an equivalent form on the
-    published interval does not change that. Next to 0, floats lie closer together than next to 1, so that a midpoint
-    rarely lands on an exact 0.
+    The published function is exactly 0 only at a few floats next to the root, 1. An equivalent form on the published
+    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
+    next to 1, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
 
     The formula computes the shifted function as ``-x/(1 + x)``, because adding 1 to x would round x, which makes f
     exactly 0 at many x-values next to the root.
@@ -68,14 +68,15 @@ class ModifiedGottliebThompson2010Test7Presentation(FormulaPresentation, formula
     expression = r"-\frac{\tmp{u}}{1 + \tmp{u}}"
     interval = "[-0.5, 1]"
     summary = (
-        "A hyperbola, steepest at the lower bound, with a pole below that bound and the hyperbola's root 1 above "
-        "the pole."
+        "A hyperbola, steepest at the lower bound, with a pole below that bound and a root at a distance "
+        "of 1 above the pole."
     )
     notes = (
         (
             r"The expression is the published function, $\frac{1}{\x} - 1$, evaluated at $\x + 1$, on the "
-            "published interval $[0.5, 2]$ shifted by $-1$. This moves the root to 0, where floats lie closer "
-            "together, so that bisection rarely lands on an x-value at which the function is exactly 0."
+            "published interval $[0.5, 2]$ shifted by $-1$. The shift moves the root to 0, where floats lie "
+            "closer together, so that bisection rarely lands on an x-value at which the function is exactly "
+            "0."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

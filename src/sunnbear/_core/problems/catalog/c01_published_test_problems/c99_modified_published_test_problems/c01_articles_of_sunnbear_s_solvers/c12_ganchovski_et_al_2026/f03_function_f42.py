@@ -12,24 +12,26 @@ class ModifiedGanchovskiEtAl2026FunctionF42(Formula):
 
     The source's function is ``(x^2 - x - 6)*(x^2 - 3*x + 2)``; the published interval is ``[0, pi]``.
 
-    The published formula also has the interval ``[0, 4]``, whose test problem satisfies the conditions, so this
-    formula holds only the interval ``[0, pi]``. The value ``pi`` is rounded to 12 significant digits, as in the
-    published formula.
+    The published formula also has the interval ``[0, 4]``, whose test problem satisfies the benchmark suite inclusion
+    conditions, so this formula holds only the interval ``[0, pi]``. The value ``pi`` is rounded to 12 significant
+    digits, as in the published formula.
 
     The formula evaluates the published function at ``x + 2``, on the published interval shifted by -2, ``[-2, pi -
-    2]``, so that the middle one of the 3 roots, 2, becomes 0; ``c`` shifts x by the rule of category 1, with
-    ``c_scale`` the rounded width of the interval.
+    2]``, so that 2, the middle one of the 3 roots on the published interval, becomes 0; ``c`` shifts x by the rule of
+    category 1, with ``c_scale`` the rounded width of the interval.
 
     The published test problem does not satisfy the benchmark suite inclusion conditions, because the conditions
     require bisection to spend a fixed number of evaluations, and bisection stops early where a midpoint lands on an
     exact 0 of f.
 
-    In the published function, f is exactly 0 only at a few floats next to the root, so an equivalent form on the
-    published interval does not change that. Next to 0, floats lie closer together than next to 2, so that a midpoint
-    rarely lands on an exact 0.
+    The published function is exactly 0 only at a few floats next to each root. An equivalent form on the published
+    interval is still exactly 0 there, so bisection could still stop early. Bisection never converges to the middle
+    root, because f changes sign from positive to negative there, and from negative to positive over the interval. The
+    shift helps because it moves the root 3 to 1, where floats lie closer together, so that a midpoint lands on an
+    exact 0 less often.
 
     The formula computes the shifted function as ``(x - 1)*(x + 4)*(x + 1)*x``, because adding 2 to x would round x,
-    which makes f exactly 0 at many x-values next to the root.
+    which makes f exactly 0 at many x-values next to 0.
     """
 
     number = (1, 99, 1, 12, 3)
@@ -73,16 +75,13 @@ class ModifiedGanchovskiEtAl2026FunctionF42Presentation(
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"(\tmp{u} - 1) (\tmp{u} + 4) (\tmp{u} + 1) \tmp{u}"
     interval = "[-2, 1.14159265359]"
-    summary = (
-        "A quartic with 3 simple roots on the interval, 1 apart, of which the middle one is 0, and its 4th root "
-        "below the interval."
-    )
+    summary = "A quartic with 3 simple roots on the interval, at -1, 0 and 1, and a 4th root below the interval."
     notes = (
         (
             r"The expression is the published function, $\left(\x^{2} - \x - 6\right) \left(\x^{2} - 3 \x + "
-            r"2\right)$, evaluated at $\x + 2$, on the published interval $[0, 3.14159265359]$ shifted by $-2$. "
-            "This moves the middle one of the 3 roots to 0, where floats lie closer together, so that bisection "
-            "rarely lands on an x-value at which the function is exactly 0."
+            r"2\right)$, evaluated at $\x + 2$, on the published interval $[0, 3.14159265359]$ shifted by "
+            "$-2$. The shift moves the largest root from 3 to 1, where floats lie closer together, so that "
+            "bisection lands less often on an x-value at which the function is exactly 0."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -22,9 +22,9 @@ class ModifiedNaghipoorAhmadianSoheili2008Equation3(Formula):
     require bisection to spend a fixed number of evaluations, and bisection stops early where a midpoint lands on an
     exact 0 of f.
 
-    In the published function, f is exactly 0 only at a few floats next to the root, so an equivalent form on the
-    published interval does not change that. Next to 0, floats lie closer together than next to 3, so that a midpoint
-    rarely lands on an exact 0.
+    The published function is exactly 0 only at a few floats next to the root, 3. An equivalent form on the published
+    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
+    next to 3, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
 
     The formula computes the shifted function as ``expm1(x*(x + 13))``, because adding 3 to x would round x, which
     makes f exactly 0 at many x-values next to the root.
@@ -72,15 +72,15 @@ class ModifiedNaghipoorAhmadianSoheili2008Equation3Presentation(
     expression = r"\operatorname{expm1}\left(\tmp{u} (\tmp{u} + 13)\right)"
     interval = "[-0.2, 0.1]"
     summary = (
-        "An exponential minus 1, with a slope that grows 50-fold from 0.2 below the function's 1 root to 0.1 above "
-        "that root."
+        "An exponential minus 1, with 1 root and a slope that grows 50-fold between the x-value 0.2 below "
+        "that root and the x-value 0.1 above it."
     )
     notes = (
         (
-            r"The expression is the published function, $e^{\x^{2} + 7 \x - 30} - 1$, evaluated at $\x + 3$, on "
-            "the published interval $[2.8, 3.1]$ shifted by $-3$. This moves the root to 0, where floats lie "
-            "closer together, so that bisection rarely lands on an x-value at which the function is exactly 0. "
-            r"$\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation."
+            r"The expression is the published function, $e^{\x^{2} + 7 \x - 30} - 1$, evaluated at $\x + 3$, "
+            "on the published interval $[2.8, 3.1]$ shifted by $-3$. The shift moves the root to 0, where "
+            "floats lie closer together, so that bisection rarely lands on an x-value at which the function "
+            r"is exactly 0. $\operatorname{expm1}(z)$ is $e^z - 1$, computed without cancellation."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=0.1)

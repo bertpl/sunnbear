@@ -22,12 +22,13 @@ class ModifiedGaldino2011FunctionF2(Formula):
     require bisection to spend a fixed number of evaluations, and bisection stops early where a midpoint lands on an
     exact 0 of f.
 
-    In the published function, f is exactly 0 only at a few floats next to the root, so an equivalent form on the
-    published interval does not change that. Next to 0, floats lie closer together than next to 4, so that a midpoint
-    rarely lands on an exact 0.
+    The published function is exactly 0 only at a few floats next to the root, 4. An equivalent form on the published
+    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
+    next to 4, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
 
-    The formula computes the shifted function as ``x**5 * log(x + 4)``, because adding 4 to x would round x, which
-    makes f exactly 0 at many x-values next to the root.
+    The formula computes the shifted function as ``x**5 * log(x + 4)``, because computing the 5th power as ``((x + 4) -
+    4)**5`` would round x, which makes f exactly 0 at many x-values next to the root. The rounding of ``x + 4`` inside
+    the logarithm adds no exact 0, because the logarithm is not 0 near the root.
     """
 
     number = (1, 99, 2, 10, 2)
@@ -76,8 +77,9 @@ class ModifiedGaldino2011FunctionF2Presentation(FormulaPresentation, formula=Mod
     notes = (
         (
             r"The expression is the published function, $(\x - 4)^{5} \ln(\x)$, evaluated at $\x + 4$, on the "
-            "published interval $[3.5, 4.5]$ shifted by $-4$. This moves the root to 0, where floats lie closer "
-            "together, so that bisection rarely lands on an x-value at which the function is exactly 0."
+            "published interval $[3.5, 4.5]$ shifted by $-4$. The shift moves the root to 0, where floats lie "
+            "closer together, so that bisection rarely lands on an x-value at which the function is exactly "
+            "0."
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
