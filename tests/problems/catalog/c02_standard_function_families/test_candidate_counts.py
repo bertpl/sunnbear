@@ -81,6 +81,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
+# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 166 of the 400 tuples of its subset next to the pole, and
+#   233 of the 270 of its subset on the decay: those with the root inside the interval, and with values that a solver
+#   can square for every ``c`` of the benchmark.
 # - `RiemannZetaFunction` (2.7.10.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
 #   pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
@@ -213,6 +216,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 5, 2), 24 + 85 + 212, id="airy_function_bi"),
     pytest.param((2, 7, 6, 1), 130 + 190 + 96, id="bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 2), 150 + 190, id="bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 6, 3), 207 + 192, id="modified_bessel_function_of_the_1st_kind"),
+    pytest.param((2, 7, 6, 4), 166 + 233, id="modified_bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),

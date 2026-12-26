@@ -1,12 +1,17 @@
-"""This category holds the Bessel functions."""
+"""This category holds the Bessel functions and the modified Bessel functions."""
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_bessel_function_of_the_1st_kind, f02_bessel_function_of_the_2nd_kind
+from . import (
+    f01_bessel_function_of_the_1st_kind,
+    f02_bessel_function_of_the_2nd_kind,
+    f03_modified_bessel_function_of_the_1st_kind,
+    f04_modified_bessel_function_of_the_2nd_kind,
+)
 
 
 class BesselFunctions(FormulaCategory):
-    """`BesselFunctions` is the category of the Bessel functions."""
+    """`BesselFunctions` is the category of the Bessel functions and the modified Bessel functions."""
 
     number = (2, 7, 6)
     name = "Bessel functions"
@@ -14,5 +19,7 @@ class BesselFunctions(FormulaCategory):
         r"The Bessel function of the 1st kind $J_\nu$ of a real order $\nu$, which starts as $\x^\nu$ at $\x = 0$, "
         r"stays close to 0 over a wide range for a large order, and oscillates with zeros about $\pi$ apart and an "
         r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$; and the Bessel function of the 2nd kind "
-        r"$Y_\nu$, which oscillates in the same way, but has a pole at $\x = 0$."
+        r"$Y_\nu$, which oscillates in the same way, but has a pole at $\x = 0$. The modified Bessel functions don't "
+        r"oscillate. The one of the 1st kind, $I_\nu$, also starts as $\x^\nu$, but then grows like an exponential. "
+        r"The one of the 2nd kind, $K_\nu$, falls from a pole at $\x = 0$ and then goes to 0 like an exponential."
     )

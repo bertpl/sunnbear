@@ -107,6 +107,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     - `hankel_expansion.py`: Hankel's expansion in its function `_hankel_series_rest`;
     - `miller_recurrence.py`: Miller's recurrence;
     - `second_kind.py`: Temme's series in its function `_bessel_yv_and_yv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_steed_continued_fraction`;
+  - the package `special_functions/modified_bessel_real_order/`:
+    - `first_kind.py`: the continued fraction in its function `_ratio_of_bessel_iv_to_iv_of_next_order`;
+    - `second_kind.py`: Temme's series in its function `_bessel_kv_and_kv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_bessel_kv_scaled_and_kv_scaled_of_next_order_by_steed_method`;
   - `special_functions/gamma/gamma_and_digamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
   - `special_functions/elliptic_integrals.py`: Carlson's integrals in its functions `_carlson_rf` and `_carlson_rd`;
   - `special_functions/airy_functions.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.
@@ -120,7 +123,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     - `detail/bessel_jy.hpp`, its functions `hankel_PQ`, `temme_jy` and `CF2_jy`, with the notice "Copyright (c) 2006 Xiaogang Zhang";
     - `struve.hpp`, its function `neumann_series`, for the start order, the scaling and the normalization of Miller's recurrence, and its function `scale`, for the correction of a rounded order, with the notice "(C) Copyright Nick Thompson 2026.";
     - `ellint_rf.hpp`, its function `ellint_rf_imp`, and `ellint_rd.hpp`, its function `ellint_rd_imp`, with the notices "Copyright (c) 2006 Xiaogang Zhang, 2015 John Maddock" and "Copyright (c) 2024 Matt Borland";
-    - `detail/bessel_ik.hpp`, its function `CF2_ik`, with the notices "Copyright (c) 2006 Xiaogang Zhang" and "Copyright (c) 2024 Matt Borland".
+    - `detail/bessel_ik.hpp`, its functions `temme_ik`, `CF1_ik` and `CF2_ik`, with the notices "Copyright (c) 2006 Xiaogang Zhang" and "Copyright (c) 2024 Matt Borland".
 - **License:** Boost Software License 1.0:
 
 ```text
