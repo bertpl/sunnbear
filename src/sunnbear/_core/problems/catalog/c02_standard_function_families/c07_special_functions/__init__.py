@@ -49,8 +49,8 @@ These formulas shift x, and their level is not set by a root ``r``:
 
 Other formulas shift x, or stretch it about a point that stays in place:
 
-- the formula of Stirling's approximation stretches x about the end of the domain at 0, so that this end never moves
-  into the interval;
+- the formulas of Stirling's approximation and of the modified Bessel functions stretch x about the end of the domain at
+  0, so that this end never moves into the interval;
 - the formula of the log-gamma function stretches x about a pole next to the root, so that no pole moves toward the
   root;
 - the formula of Hadamard's gamma function stretches x about the upper bound of the interval, so that the function does

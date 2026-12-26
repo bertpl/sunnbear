@@ -21,6 +21,8 @@
   - the Bernoulli numbers;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
+- `modified_bessel_real_order`: the modified Bessel functions of the 1st and 2nd kind of real order, and the difference
+  of 2 values of each;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
 - `sine_and_cosine_integrals`: the sine integral minus its limit pi/2, and the cosine integral;
 - `theta_functions`: the 1st Jacobi theta function;
@@ -72,6 +74,7 @@ from .gamma import (
 )
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
+from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
 from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
 from .theta_functions import jacobi_theta_1
@@ -87,11 +90,15 @@ __all__ = [
     "airy_bi_difference",
     "airy_bi_of_sum",
     "bessel_i0_scaled",
+    "bessel_iv",
+    "bessel_iv_difference",
     "bessel_j0",
     "bessel_j1",
     "bessel_jv",
     "bessel_jv_difference",
     "bessel_jv_of_sum",
+    "bessel_kv",
+    "bessel_kv_difference",
     "bessel_y0",
     "bessel_y1",
     "bessel_yv",
