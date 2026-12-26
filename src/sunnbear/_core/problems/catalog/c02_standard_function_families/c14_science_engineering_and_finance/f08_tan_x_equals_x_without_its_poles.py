@@ -93,8 +93,8 @@ class TanXEqualsXWithoutItsPoles(Formula):
                 ),
                 n_tuples=190,
                 summary=(
-                    "The interval starts right of the triple root at 0, up to extremely close to it, and holds the "
-                    "single roots after it."
+                    "The interval starts right of the triple root at 0, in some test problems extremely close to it, "
+                    "and holds the single roots after it."
                 ),
             ),
         )
@@ -137,8 +137,8 @@ class TanXEqualsXWithoutItsPolesPresentation(FormulaPresentation, formula=TanXEq
             "a",
             latex_symbol="a",
             meaning=(
-                "The lower bound of the interval. A negative one takes in the triple root at 0, a positive one leaves "
-                "it out."
+                "The lower bound of the interval. The interval contains the triple root at 0 only when this bound is "
+                "negative."
             ),
         ),
         ParamPresentation(

@@ -31,7 +31,7 @@ class RectifiedSineWave(Formula):
     The interval is ``[-pi, 2*pi*n + pi/2]``: it starts at the kink half a wave before the hump right of 0, and ends on
     the crest of the last hump.
 
-    The level cuts the last hump once and every other hump twice, so the half-wave form has ``2*n + 1`` roots and the
+    The level crosses the last hump once and every other hump twice, so the half-wave form has ``2*n + 1`` roots and the
     full-wave form ``4*n + 3``.
 
     ``c`` shifts x, so every root moves by ``c``.
@@ -88,7 +88,7 @@ class RectifiedSineWave(Formula):
                     ParamAxis("d", 0.05, 0.95, 0.05),
                 ),
                 n_tuples=250,
-                summary="The interval holds from a few humps to billions, and the level cuts each of them.",
+                summary="The interval holds from a few humps to billions, and the level crosses each of them.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -154,7 +154,7 @@ class RectifiedSineWavePresentation(FormulaPresentation, formula=RectifiedSineWa
     interval = r"\left[-\pi, 2 \pi \param{n} + \frac{\pi}{2}\right]"
     summary = (
         "A sine wave whose lower half is set to 0 or flipped up, minus a level. The function is a row of humps with a "
-        "kink wherever the sine crosses 0, and the level cuts every hump."
+        "kink wherever the sine crosses 0, and the level crosses every hump."
     )
     notes = (
         "A rectifier turns an alternating voltage into one that is never negative. The half-wave form sets the lower "

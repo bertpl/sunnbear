@@ -77,7 +77,7 @@ class LevyFunction(Formula):
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", 1.0, 6.0, 1.0), ParamAxis("b", 5.0, 25.0, 2.0)),
-                summary="The interval holds a few waves on the bowl, and some of them cross the level.",
+                summary="The interval holds a few waves on the parabola, and some of them cross the level.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -86,8 +86,8 @@ class LevyFunction(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The waves that cross the level fill only a small part of the interval, and the bowl dominates the "
-                    "rest. Wider intervals are harder."
+                    "The waves that cross the level fill only a small part of the interval, and the parabola dominates "
+                    "the rest. Wider intervals are harder."
                 ),
             ),
         )
@@ -133,8 +133,8 @@ class LevyFunctionPresentation(FormulaPresentation, formula=LevyFunction):
     expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"[1, \param{b}]"
     summary = (
-        "The Levy function minus a level: a parabola, shaped like a bowl, with waves that get higher with the distance "
-        "from its smooth minimum. A low level has 1 root, close to the minimum."
+        "The Levy function minus a level: a parabola with waves that get higher with the distance from its smooth "
+        "minimum. A low level has 1 root, close to the minimum."
     )
     notes = (
         r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "

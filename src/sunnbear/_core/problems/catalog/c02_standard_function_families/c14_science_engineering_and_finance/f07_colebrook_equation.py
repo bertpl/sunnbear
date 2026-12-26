@@ -87,7 +87,7 @@ class ColebrookEquation(Formula):
                 ),
                 n_tuples=260,
                 summary=(
-                    "The interval starts closer to the pole at 0 and reaches far to the right, where the function is "
+                    "The interval starts close to the pole at 0 and reaches far to the right, where the function is "
                     "nearly flat. Wider intervals are harder."
                 ),
             ),

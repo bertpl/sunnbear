@@ -19,7 +19,7 @@ from . import (
     f05_lennard_jones_and_mie_potentials,
     f06_keplers_equation,
     f07_colebrook_equation,
-    f08_tan_x_x_without_its_poles,
+    f08_tan_x_equals_x_without_its_poles,
 )
 
 

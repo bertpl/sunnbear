@@ -66,8 +66,8 @@ class RickerWavelet(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0), ParamAxis("a", 0.0, 0.8, 0.4), ParamAxis("b", 2.0, 26.0, 1.0)),
                 summary=(
-                    "The root is the function's own, at 1. The further the interval reaches into the extremely flat "
-                    "tail, the harder the test problems."
+                    "The level is 0, so the root is the wavelet's own root at 1. The further the interval reaches into "
+                    "the extremely flat tail, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -78,7 +78,7 @@ class RickerWavelet(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The level cuts the hump, and the rest of the interval is a dip and a flat tail. The lower the "
+                    "The level crosses the hump, and the rest of the interval is a dip and a flat tail. The lower the "
                     "level, the harder the test problems."
                 ),
             ),
@@ -90,7 +90,7 @@ class RickerWavelet(Formula):
                 ),
                 n_tuples=140,
                 summary=(
-                    "The level lies just above 0, so the root lies next to the function's own, at 1, and the tail "
+                    "The level lies just above 0, so the root lies next to the wavelet's own root at 1, and the tail "
                     "comes extremely close to the level."
                 ),
             ),
@@ -102,8 +102,8 @@ class RickerWavelet(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The interval starts at the bottom of the dip, and the root lies where the function climbs out of "
-                    "it, up to extremely close to 0."
+                    "The interval starts at the bottom of the dip, and the root lies on the rise after it. The level "
+                    "lies below 0, in some test problems extremely close to it."
                 ),
             ),
         )
