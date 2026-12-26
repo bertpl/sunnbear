@@ -19,7 +19,7 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
   - If a formula leaves the term out where a reader would expect it, a presentation note says why. The catalog shows that note with the formula.
 - **`f` is finite at every x of the interval, for every `c` of the c-range.** Validation evaluates `f` at some x-values only, so it can miss an x at which `f` is infinite or NaN. Check these places:
   - **The root:** a formula that divides by the offset from the root, or sums a series in it, can return NaN exactly at the root.
-  - **A pole:** it may lie inside the interval, also when `c` moves it there, as long as no x gives Inf or NaN. The formula therefore places it 2^-60 beside a float, so that no x lies on it.
+  - **A pole:** it may lie inside the interval, also when `c` moves it there, as long as no x gives Inf or NaN.
 - **A function minus its value at the root gets a name of its own.** The display is `f(x, c) = F_r(x - c)`, with `F_r(x) = F(x) - F(r)`. It shows that the root is the same point of the curve of `F` for every `c`, and that only its place on the x-axis moves, to `r + c`.
 - **A small function that several formulas use is a shared function,** such as the signed power. It has 1 implementation in `math_functions`, and 1 declaration of its notation in `shared_function_presentations`.
 
