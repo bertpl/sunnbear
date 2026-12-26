@@ -106,8 +106,8 @@ def test_schwefel_formula_agrees_with_the_function_of_a_scaled_x(c):
 #  Next to a root
 # ==================================================================================================
 # Each entry holds a formula's number, its function as usually written, and an estimate of the formula's lowest root on
-# the interval as a function of a low level ``d``, from the slope or curvature of the function as usually written at its
-# minimum, where it is 0.
+# the interval as a function of a low level ``d``. The estimate follows from that function's slope or curvature at its
+# minimum, where the function is 0.
 _FUNCTIONS_WITH_MINIMUM_VALUE_0 = [
     pytest.param((2, 15, 1), _mpmath_ackley_function, lambda d: d / 4, id="ackley"),
     pytest.param((2, 15, 3), _mpmath_griewank_function, lambda d: mpmath.sqrt(2 * d), id="griewank"),

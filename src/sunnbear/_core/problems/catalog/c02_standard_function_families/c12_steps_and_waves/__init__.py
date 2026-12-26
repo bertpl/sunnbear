@@ -19,10 +19,12 @@ Every formula shifts ``x`` by a multiple of ``c``:
 
 - **`FloorFunction` and `Smoothstep` scale the shift by ``n`` or ``b``,** the parameter that sets the interval's
   width, so that their c-ranges barely depend on it.
-- **The others shift ``x`` by ``c`` itself.** The interval of `HeavisideStep`, `SquareWaveFourierPartialSum`,
-  `ButterworthFilterGain` and `ChebyshevFilterGain` does not grow with a parameter. `SawtoothWave`, `PulseWave`,
-  `TriangleWave` and `RectifiedSineWave` are periodic, so the distance from a bound to the nearest sign change, which
-  sets their c-ranges, stays below 1 period however wide the interval is.
+- **The others shift ``x`` by ``c`` itself,** for 1 of 2 reasons:
+
+  - The interval of `HeavisideStep`, `SquareWaveFourierPartialSum`, `ButterworthFilterGain` and `ChebyshevFilterGain`
+    does not grow with a parameter.
+  - `SawtoothWave`, `PulseWave`, `TriangleWave` and `RectifiedSineWave` are periodic, so the distance from a bound to
+    the nearest sign change, which sets their c-ranges, stays below 1 period however wide the interval is.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

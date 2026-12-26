@@ -1,4 +1,4 @@
-"""This formula is the Levy function in 1 dimension minus a level: waves on a parabola that grow along with it."""
+"""This formula is the Levy function in 1 dimension minus a level: a parabola with waves that get higher as it rises."""
 
 import math
 
@@ -22,8 +22,9 @@ class LevyFunction(Formula):
     waves on it: waves of height 1, and waves as high as the parabola itself. ``F`` is 0 at 1, its smooth minimum, and
     positive everywhere else.
 
-    - ``d`` is the level, above 0. Below about 1, it has 1 root. The waves grow with the distance from the minimum,
-      so from about ``d = 8`` on, every level has at least 3 roots, and a higher level has more.
+    - ``d`` is the level, above 0. Below about ``d = 1``, f has 1 root. The waves grow with the distance from the
+      minimum, so from about ``d = 8`` on, every level has at least 3 roots, and the number of roots tends to grow with
+      the level.
     - ``b`` is the upper bound of the interval. A tuple is valid only when ``F(b)`` lies above ``d``.
 
     ``F`` is symmetric about its minimum, so the interval covers only 1 side of it.
@@ -134,13 +135,13 @@ class LevyFunctionPresentation(FormulaPresentation, formula=LevyFunction):
     expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"[1, \param{b}]"
     summary = (
-        "The Levy function minus a level: a bowl with waves that get higher with the distance from its smooth minimum. "
-        "A low level has 1 root, close to the minimum."
+        "The Levy function minus a level: a parabola, shaped like a bowl, with waves that get higher with the distance "
+        "from its smooth minimum. A low level has 1 root, close to the minimum."
     )
     notes = (
         r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
         "curve.",
-        r"The 2 sines are computed at $\fn{w}(\x) - 1$ instead of $\fn{w}(\x)$, which gives the same squares. Next to "
+        r"The 2 sines are computed at $\fn{w}(\x) - 1$, not at $\fn{w}(\x)$; both give the same squares. Next to "
         r"the minimum, rounding $\fn{w}(\x)$ would lose digits of the distance to that minimum, so at a low level the "
         "function would be less precise.",
         "The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "

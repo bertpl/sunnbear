@@ -20,8 +20,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# Right of the root, ``abs(f)`` is at most about ``2*exp(-2*r)``. For such a factor ``exp(g)``,
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is the largest ``abs(g)``, so ``r`` is at most half of it.
+# Right of the root, ``abs(f)`` is at most about ``2*exp(g)`` with ``g = -2*r``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
+# is the largest ``abs(g)`` for such a factor, so ``r`` is at most half of it.
 _HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
@@ -54,15 +54,16 @@ class HyperbolicCotangent(Formula):
 
         The 2 forms are equal. Subtracting the 2 values of ``coth`` would cancel their leading digits next to the root,
         and everywhere right of a large ``r``.
-
-        Each ``sinh(t)`` is written as ``exp(abs(t))*(1 - exp(-2*abs(t)))/2``, up to its sign. The exponentials of the 3
-        terms are then combined into 1, because each of them overflows for a large ``b``.
         """
         y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        # Each sinh(t) is written as exp(abs(t))*(1 - exp(-2*abs(t)))/2, up to its sign. The exponentials of the 3 terms
+        # are combined into 1, because those of u and y overflow for a large b.
         denominator = math.expm1(-2.0 * y) * math.expm1(-2.0 * r)
         if u >= 0.0:
+            # the combined exponential, exp(abs(u) - y - r), is exp(-2*r)
             return 2.0 * math.exp(-2.0 * r) * math.expm1(-2.0 * u) / denominator
         else:
+            # the combined exponential, exp(abs(u) - y - r), is exp(-2*y)
             return -2.0 * math.exp(-2.0 * y) * math.expm1(2.0 * u) / denominator
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
@@ -75,7 +76,7 @@ class HyperbolicCotangent(Formula):
         - Next to the pole: ``r`` from 2^-15 to 1, ``a`` from 2^-20 to 1/4 and ``b`` from 2 to 2^20.
           `is_param_tuple_valid` drops the tuples whose root does not lie above ``a``.
         - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-10 to 1 and ``b`` from 2^8 to 2^30. The next power of 2
-          for ``r`` would exceed its limit of 150.
+          for ``r`` would exceed its limit, `_HIGHEST_R`.
         """
         return (
             ParamSubsetGrid(

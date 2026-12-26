@@ -39,6 +39,6 @@ class WaveletsWindowsAndSignals(FormulaCategory):
     description = (
         "Functions of signal processing, each minus a level: the Tukey window, with a flat top and a cosine taper on "
         "both sides; the Daubechies D4 scaling function and wavelet, which are continuous but look jagged at every "
-        "scale; a damped oscillation, a wave whose amplitude decays exponentially; and the wavelets of Ricker and "
-        "Morlet, a hump between 2 dips and a wave under a bell curve, which soon get extremely flat."
+        "scale; a damped oscillation, a wave whose amplitude decays exponentially; the Ricker wavelet, a hump between "
+        "2 dips; and the Morlet wavelet, a wave under a bell curve. Both wavelets soon get extremely flat."
     )

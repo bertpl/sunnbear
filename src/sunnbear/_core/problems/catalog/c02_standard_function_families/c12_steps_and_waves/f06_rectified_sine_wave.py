@@ -23,14 +23,16 @@ class RectifiedSineWave(Formula):
 
     - ``w`` is the weight of the flipped lower half of each wave, from 0 to 1:
 
-      - at 0, the half-wave form sets the lower half to 0;
-      - at 1, the full-wave form, ``abs(sin(u))``, flips the lower half up.
-    - ``n`` is the number of full waves in the interval beyond the first hump, a whole number of at least 0.
+      - ``w = 0`` sets the lower half to 0, which is called the half-wave form;
+      - ``w = 1`` flips the lower half up, which gives ``abs(sin(u))`` and is called the full-wave form.
+    - ``n`` is the number of full waves in the interval beyond the hump right of 0, a whole number of at least 0.
     - ``d`` is the level, between 0 and 1. Without a level, the half-wave form would be exactly 0 between its humps.
 
-    The interval is ``[-pi, 2*pi*n + pi/2]``: it starts at the kink half a wave before the first hump, and ends on the
-    crest of the last hump. The level cuts the last hump once and every other hump twice, so the half-wave form has
-    ``2*n + 1`` roots and the full-wave form ``4*n + 3``.
+    The interval is ``[-pi, 2*pi*n + pi/2]``: it starts at the kink half a wave before that hump, and ends on the crest
+    of the last hump.
+
+    The level cuts the last hump once and every other hump twice, so the half-wave form has ``2*n + 1`` roots and the
+    full-wave form ``4*n + 3``.
 
     ``c`` shifts x, so every root moves by ``c``.
     """
@@ -54,10 +56,10 @@ class RectifiedSineWave(Formula):
         return (-math.pi, 2.0 * math.pi * n + 0.5 * math.pi)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: next to 1 kink, the first hump, many humps, and next to many kinks.
+        """Return 4 recipes: next to 1 kink, the hump right of 0, many humps, and next to many kinks.
 
         - Next to 1 kink: the half-wave form at ``n = 0``, with ``d`` from 2^-25 to 2^-5.
-        - The first hump: both forms at ``n = 0``, with ``d`` from 0.05 to 0.95.
+        - The hump right of 0: both forms at ``n = 0``, with ``d`` from 0.05 to 0.95.
         - Many humps: both forms, with ``n`` from 1 to 2^30 and ``d`` from 0.05 to 0.95.
         - Next to many kinks: the half-wave form, with ``n`` from 1 to 2^20 and ``d`` from 2^-20 to 2^-5.
 
@@ -66,18 +68,18 @@ class RectifiedSineWave(Formula):
         """
         both_forms_axis = ParamAxis("w", 0.0, 1.0, 1.0)
         half_wave_form_axis = ParamAxis("w", 0.0, 0.0, 1.0)
-        first_hump_axis = ParamAxis("n", 0.0, 0.0, 1.0)
+        no_further_wave_axis = ParamAxis("n", 0.0, 0.0, 1.0)
         return (
             ParamProductGrid(
-                axes=(half_wave_form_axis, first_hump_axis, ParamAxis("d", -25.0, -5.0, 0.25, ParamNotation.POW2)),
+                axes=(half_wave_form_axis, no_further_wave_axis, ParamAxis("d", -25.0, -5.0, 0.25, ParamNotation.POW2)),
                 summary=(
                     "The function is flat up to a kink, and the root lies just right of that kink. The closer to the "
                     "kink, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
-                axes=(both_forms_axis, first_hump_axis, ParamAxis("d", 0.05, 0.95, 0.05)),
-                summary="The interval holds the first hump and, in the full-wave form, the hump before it.",
+                axes=(both_forms_axis, no_further_wave_axis, ParamAxis("d", 0.05, 0.95, 0.05)),
+                summary="The interval holds the hump right of 0 and, in the full-wave form, the hump left of it.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -139,7 +141,7 @@ class RectifiedSineWavePresentation(FormulaPresentation, formula=RectifiedSineWa
             latex_symbol="w",
             meaning="The weight of the flipped half of each wave: 0 for the half-wave form, 1 for the full-wave form.",
         ),
-        ParamPresentation("n", latex_symbol="n", meaning="The number of full waves beyond the first hump."),
+        ParamPresentation("n", latex_symbol="n", meaning="The number of full waves beyond the hump right of 0."),
         ParamPresentation("d", latex_symbol="d", meaning="The level."),
     )
     definitions = (

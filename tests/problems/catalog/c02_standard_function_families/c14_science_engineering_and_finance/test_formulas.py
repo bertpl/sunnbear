@@ -68,22 +68,20 @@ def _colebrook_value_and_level(x, eps, reynolds_number, *_):
 
 
 def _colebrook_root(eps, reynolds_number, *_):
-    """Return the friction factor, from the principal branch of the Lambert W function.
-
-    With ``s = 1/sqrt(x)``, ``g = eps/3.7``, ``h = 2.51/Re`` and ``k = log(10)/2``, the equation is
-    ``g + h*s = exp(-k*s)``, so ``w = k*(s + g/h)`` solves ``w*exp(w) = (k/h)*exp(k*g/h)``.
-    """
+    """Return the friction factor, from the principal branch of the Lambert W function."""
+    # With s = 1/sqrt(x), g = eps/3.7, h = 2.51/Re and k = log(10)/2, the equation is g + h*s = exp(-k*s), so
+    # w = k*(s + g/h) solves w*exp(w) = (k/h)*exp(k*g/h).
     g, h, k = eps / mpmath.mpf("3.7"), mpmath.mpf("2.51") / reynolds_number, mpmath.log(10) / 2
     s = mpmath.lambertw(k / h * mpmath.exp(k * g / h)).real / k - g / h
     return 1 / s**2
 
 
-def _tan_x_value_and_level(x, *_):
+def _tan_x_equals_x_value_and_level(x, *_):
     """Return the 2 sides of ``tan(x) = x``, each times ``cos(x)``."""
     return mpmath.sin(x), x * mpmath.cos(x)
 
 
-def _tan_x_root(a, *_):
+def _tan_x_equals_x_root(a, *_):
     """Return the root of ``tan(x) = x`` in the interval that starts at ``a``: 0, or the 1st positive one for a positive
     ``a``."""
     if a < 0:
@@ -103,16 +101,17 @@ _FORMULAS = [
     pytest.param((2, 14, 5), _lennard_jones_value_and_level, _lennard_jones_root, id="lennard_jones"),
     pytest.param((2, 14, 6), _kepler_value_and_level, lambda q, r, d1, d2: r, id="kepler"),
     pytest.param((2, 14, 7), _colebrook_value_and_level, _colebrook_root, id="colebrook"),
-    pytest.param((2, 14, 8), _tan_x_value_and_level, _tan_x_root, id="tan_x"),
+    pytest.param((2, 14, 8), _tan_x_equals_x_value_and_level, _tan_x_equals_x_root, id="tan_x_equals_x"),
 ]
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_OVER_INTERVAL_WIDTH = -44
 # `test_formula_agrees_with_its_equation` takes ``c`` at 0 and at this distance on both sides of 0. The distance is a
-# power of 2, so that ``x - c`` is exact also at an x where the floats lie far apart. On some intervals of the Colebrook
-# equation, the pole lies closer to the lower bound than 2^-7, so that formula takes a smaller distance.
+# power of 2, so that ``x - c`` is exact also at an x where the floats lie far apart.
 _ABS_C = 2.0**-7
+# On some intervals of the Colebrook equation, the pole lies less than `_ABS_C` below the lower bound, so
+# `ColebrookEquation` takes a smaller distance.
 _ABS_C_BY_FORMULA_NUMBER = {(2, 14, 7): 2.0**-21}
 
 

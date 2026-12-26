@@ -20,17 +20,20 @@ class TanXEqualsXWithoutItsPoles(Formula):
     """`TanXEqualsXWithoutItsPoles` is ``sin(u) - u*cos(u)`` with ``u = x - c``, on ``[a, 2*pi*n + d]``.
 
     The equation ``tan(u) = u`` occurs in several problems of physics. For example, its solutions give the extrema of
-    ``sin(u)/u``, and the load at which a column buckles when 1 end is clamped and the other is hinged. The formula is
-    ``tan(u) - u`` times ``cos(u)``, which removes the poles of ``tan`` and keeps every root.
+    ``sin(u)/u``, and the load at which a column buckles when 1 end is clamped and the other is hinged.
+
+    The formula is ``tan(u) - u`` times ``cos(u)``, which removes the poles of ``tan`` and keeps every root.
 
     f has a triple root at 0, where it is about ``u^3/3``. Its other roots are single ones, next to the odd multiples of
-    ``pi/2`` except ``pi/2`` and ``-pi/2``, on waves whose height grows as ``abs(u)``. The positive ones are also the
-    roots of the Bessel function of the 1st kind of order 3/2.
+    ``pi/2`` except ``pi/2`` and ``-pi/2``, on waves whose height grows as ``abs(u)``.
 
-    - ``a`` is the lower bound of the interval. A negative one takes in the triple root, and a positive one leaves it
-      out.
-    - ``n`` is the number of full turns up to the upper bound, a whole number of at least 0.
-    - ``d`` is the distance of the upper bound beyond those turns.
+    The positive roots are also those of the Bessel function of the 1st kind of order 3/2.
+
+    - ``a`` is the lower bound of the interval. The interval contains the triple root when ``a`` is negative, and not
+      when ``a`` is positive.
+    - ``n`` is a whole number of at least 0: the upper bound lies near ``2*pi*n``.
+    - ``d`` is the offset of the upper bound from ``2*pi*n``. At a negative ``d``, the upper bound lies below
+      ``2*pi*n``.
 
     A tuple is valid only when f has opposite signs at the 2 bounds.
 
@@ -47,8 +50,9 @@ class TanXEqualsXWithoutItsPoles(Formula):
         """Evaluate ``sin(u) - u*cos(u)`` at ``u = x - c``, without cancellation next to the triple root."""
         u = x - c
         if abs(u) < 1.0:
-            # Next to 0, sin(u) and u*cos(u) cancel, because both are about u. The 2 terms of this equal form are about
-            # u^3/2 and u^3/6 there, so their difference keeps nearly all digits.
+            # Next to 0, sin(u) and u*cos(u) cancel, because both are about u. The formula therefore uses the equal form
+            # 2*u*sin(u/2)^2 - (u - sin(u)). Its 2 terms are about u^3/2 and u^3/6, so their difference keeps nearly all
+            # digits.
             return 2.0 * u * math.sin(0.5 * u) ** 2 - argument_minus_sine(u)
         else:
             return math.sin(u) - u * math.cos(u)
@@ -60,8 +64,8 @@ class TanXEqualsXWithoutItsPoles(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the triple root alone, the triple root among others, and the other roots.
 
-        - The triple root alone: ``n = 0``, with ``a`` from -3 to -1 and ``d`` from 2 to 4. It has few test problems,
-          because they hardly differ from each other.
+        - The triple root alone: ``n = 0``, with ``a`` from -3 to -1 and ``d`` from 2 to 4. This recipe is
+          small, because its test problems hardly differ from each other.
         - The triple root among others: ``a`` from -4 to -0.5, ``n`` from 1 to 2^30 and ``d`` from 2 to 4.
         - The other roots: ``a`` from 2^-10 to 4, ``n`` from 1 to 2^20 and ``d`` from -1 to 1.
         """
@@ -137,8 +141,14 @@ class TanXEqualsXWithoutItsPolesPresentation(FormulaPresentation, formula=TanXEq
                 "it out."
             ),
         ),
-        ParamPresentation("n", latex_symbol="n", meaning="The number of full turns up to the upper bound."),
-        ParamPresentation("d", latex_symbol="d", meaning="How far the upper bound lies beyond those turns."),
+        ParamPresentation(
+            "n", latex_symbol="n", meaning=r"A whole number: the upper bound lies near $2 \pi \param{n}$."
+        ),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=r"The offset of the upper bound from $2 \pi \param{n}$, which can be negative.",
+        ),
     )
     definitions = ((r"\fn{F}(\x)", r"\sin(\x) - \x \cos(\x)"),)
     expression = r"\fn{F}(\x - \c)"

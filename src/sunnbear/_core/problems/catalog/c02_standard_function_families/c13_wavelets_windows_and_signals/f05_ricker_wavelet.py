@@ -13,17 +13,19 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import HIGHEST_B_AT_LEVEL_0
+from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
 
 
 class RickerWavelet(Formula):
     """`RickerWavelet` is ``W(x - c) - d`` on ``[a, b]``, with the Ricker wavelet ``W(u) = (1 - u^2)*exp(-u^2/2)``.
 
     The wavelet, also called the Mexican hat, is the 2nd derivative of the bell curve ``exp(-u^2/2)`` with its sign
-    changed. It is a hump of height 1 at 0 between 2 dips, which reach down to ``-2*exp(-3/2)``, about -0.446, at
+    changed.
+
+    The wavelet is a hump of height 1 at 0 between 2 dips, which reach down to ``-2*exp(-3/2)``, about -0.446, at
     ``-sqrt(3)`` and ``sqrt(3)``. Its roots are -1 and 1. Outside the dips, it soon gets extremely flat, close to 0.
 
-    - ``d`` is the level. At 0, the root is the wavelet's own.
+    - ``d`` is the level. At ``d = 0``, the root of f is a root of the wavelet itself.
     - ``a`` and ``b`` are the bounds of the interval. A tuple is valid only when f has opposite signs there. At
       ``d = 0``, ``b`` is at most 26, because the wavelet is only about 10^-144 there, and some solvers square f.
 
@@ -50,13 +52,13 @@ class RickerWavelet(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: the wavelet's own root, a level on the hump, a level just above 0, and out of the dip.
+        """Return 4 recipes: the wavelet's root at 1, a level on the hump, a level just above 0, and a level below 0.
 
-        - The own root: ``d = 0``, with ``a`` from 0 to 0.8 and ``b`` from 2 to 26.
+        - The wavelet's root at 1: ``d = 0``, with ``a`` from 0 to 0.8 and ``b`` from 2 to 26.
         - On the hump: ``d`` from 0.05 to 0.95, with ``a = 0`` and ``b`` from 2 to 2^30.
         - Just above 0: ``d`` from 2^-40 to 2^-5, with ``a = 0`` and ``b`` from 4 to 2^30.
-        - Out of the dip: ``d`` from -1/4 to -2^-40, with ``a = 1.75``, next to the bottom of the dip, and ``b`` from 4
-          to 2^30. A tuple is valid only when the wavelet has climbed above the level at ``b``.
+        - A level below 0, on the rise after the dip: ``d`` from -1/4 to -2^-40, with ``a = 1.75``, next to the bottom
+          of the dip, and ``b`` from 4 to 2^30. A tuple is valid only when the wavelet lies above the level at ``b``.
 
         ``b`` stops at 2^30, where the difficulty peaks.
         """
@@ -108,14 +110,14 @@ class RickerWavelet(Formula):
 
     def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if a < b and (d != 0.0 or b <= HIGHEST_B_AT_LEVEL_0):
+        if a < b and (d != 0.0 or b <= HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0):
             return self._has_opposite_signs_at_bounds(d, a, b)
         else:
             return False
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the hump's top
-        FormulaTestCase.value(params={"d": 0.0, "a": 0.0, "b": 4.0}, x=1.0, c=0.0, expected=0.0),  # the own root
+        FormulaTestCase.value(params={"d": 0.0, "a": 0.0, "b": 4.0}, x=1.0, c=0.0, expected=0.0),  # the wavelet's root
         FormulaTestCase.value(
             params={"d": 0.25, "a": 0.0, "b": 4.0}, x=math.sqrt(3.0), c=0.0, expected=-2.0 * math.exp(-1.5) - 0.25
         ),  # the bottom of the dip
@@ -137,7 +139,9 @@ class RickerWaveletPresentation(FormulaPresentation, formula=RickerWavelet):
     """This class declares what a reader sees of `RickerWavelet`."""
 
     param_presentations = (
-        ParamPresentation("d", latex_symbol="d", meaning="The level. At 0, the root is the wavelet's own."),
+        ParamPresentation(
+            "d", latex_symbol="d", meaning="The level. At 0, the root of the function is a root of the wavelet itself."
+        ),
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )

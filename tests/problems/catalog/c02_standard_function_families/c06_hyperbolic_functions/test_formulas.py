@@ -15,18 +15,25 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 MPMATH_DIGITS = 50
 
 
-def test_hyperbolic_cosine_has_the_sign_of_x_minus_its_root_next_to_its_root():
-    """At ``c = 0``, `HyperbolicCosine` is 0 at its root ``x = b/2`` and nonzero at the floats next to it, also where
-    ``cosh(x)`` and ``cosh(b/2)`` round to the same float."""
+@pytest.mark.parametrize(
+    "formula_number, root_at_c_0, sign_above_root",
+    [
+        pytest.param((2, 6, 2), lambda b: 0.5 * b, 1.0, id="hyperbolic_cosine"),
+        pytest.param((2, 6, 4), lambda r, a, b: r, -1.0, id="hyperbolic_cotangent"),
+    ],
+)
+def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0, sign_above_root):
+    """At ``c = 0``, every candidate is 0 at its root, and has opposite signs at the floats next to it, also where the
+    function's values there and at the root round to the same float."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 6, 2))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        root = 0.5 * candidate.b
+        root = root_at_c_0(*candidate.id.param_values)
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
+        assert sign_above_root * candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
+        assert sign_above_root * candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
@@ -88,17 +95,3 @@ def test_hyperbolic_cotangent_agrees_with_mpmath(c):
                 y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
                 expected = float(mpmath.coth(y) - mpmath.coth(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
-
-
-def test_hyperbolic_cotangent_has_opposite_signs_at_the_floats_next_to_its_root():
-    """At ``c = 0``, every candidate of `HyperbolicCotangent` is 0 at its root ``x = r``, positive at the float below it
-    and negative at the float above it, also where ``coth(r)`` rounds to 1."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 6, 4))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        r, _, _ = candidate.id.param_values
-        assert candidate.xc_fun(r, 0.0) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(r, -math.inf), 0.0) > 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(r, math.inf), 0.0) < 0.0, candidate.id

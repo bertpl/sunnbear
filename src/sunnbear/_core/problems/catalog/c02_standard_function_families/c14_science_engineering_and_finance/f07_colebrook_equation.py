@@ -45,7 +45,7 @@ class ColebrookEquation(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, eps: float, Re: float, a: float, b: float) -> float:  # noqa: N803
-        """Evaluate ``F(x - c)``; NaN at and left of the pole."""
+        """Evaluate ``F(x - c)``, or return NaN at and left of the pole."""
         if x <= c:
             return math.nan
         else:
@@ -57,7 +57,7 @@ class ColebrookEquation(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: the interval that an engineer would use, and wide intervals.
+        """Return 2 recipes: the usual interval, and wide intervals.
 
         In both, ``eps`` goes from 0 to 0.05 and ``Re`` from 10^4 to 10^8, which stays on the usual chart of friction
         factors, the Moody chart.
@@ -66,12 +66,12 @@ class ColebrookEquation(Formula):
         - Wide intervals: ``a`` from 2^-20 to 2^-8, and ``b`` from 1/8 to 2^30.
         """
         eps_axis = ParamAxis("eps", 0.0, 0.05, 0.005)
-        reynolds_axis = ParamAxis("Re", 4.0, 8.0, 0.25, ParamNotation.POW10)
+        reynolds_number_axis = ParamAxis("Re", 4.0, 8.0, 0.25, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
                     eps_axis,
-                    reynolds_axis,
+                    reynolds_number_axis,
                     ParamAxis("a", 0.001, 0.005, 0.001),
                     ParamAxis("b", 0.1, 0.1, 1.0),
                 ),
@@ -81,7 +81,7 @@ class ColebrookEquation(Formula):
             ParamSubsetGrid(
                 axes=(
                     eps_axis,
-                    reynolds_axis,
+                    reynolds_number_axis,
                     ParamAxis("a", -20.0, -8.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", -3.0, 30.0, 0.5, ParamNotation.POW2),
                 ),

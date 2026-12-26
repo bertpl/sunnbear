@@ -11,11 +11,13 @@ Most of the functions are a smooth trend with waves on top. They differ in the t
 - `GramacyLeeFunction` has ripples that get lower with x, on a quartic with a steep rise;
 - `RastriginFunction` has regular, high waves on a parabola so steep that a level has only a few roots;
 - `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise;
-- `LevyFunction` has waves that get higher along with their parabola, so that a higher level has more roots.
+- `LevyFunction` has waves on a parabola that get higher as the parabola rises, so that the number of roots tends to
+  grow with the level.
 
 **The interval.** The functions of Ackley, Griewank and Rastrigin are even, and Schwefel's function is odd. The
-intervals of these 4 formulas start at 0, because the x-values left of 0 would add nothing new. For the same reason, the
-interval of `LevyFunction` starts at 1, because the Levy function is symmetric about its minimum there.
+intervals of these 4 formulas start at 0, because the x-values left of 0 would add nothing new.
+
+The Levy function is symmetric about its minimum at 1, so the interval of `LevyFunction` starts at 1.
 
 **How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
 docstring.
@@ -25,8 +27,8 @@ about the same size next to their minimum at 0. At a low level, f could then be 
 root.
 
 The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
-next to the minimum. The Levy function is such a sum as usually written, and its formula computes each term from the
-offset from the minimum.
+next to the minimum. The usual expression of the Levy function is already a sum of such terms. Its formula computes each
+term from the offset of x from the minimum.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

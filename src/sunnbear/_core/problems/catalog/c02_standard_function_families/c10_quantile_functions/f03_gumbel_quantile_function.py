@@ -126,7 +126,7 @@ class GumbelQuantileFunctionPresentation(FormulaPresentation, formula=GumbelQuan
     interval = r"[\param{d1}, 1 - \param{d2}]"
     summary = (
         "The Gumbel quantile function, with 1 root. It goes to infinity at 1 as a logarithm does, and falls far more "
-        "slowly toward its pole at 0, so its 2 ends differ."
+        "slowly toward its pole at 0."
     )
     notes = (
         r"$\fn{Q}$ is the inverse of $e^{-e^{-\x}}$, the cumulative distribution function of the Gumbel distribution, "

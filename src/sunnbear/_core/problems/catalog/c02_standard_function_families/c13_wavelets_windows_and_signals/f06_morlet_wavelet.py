@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import HIGHEST_B_AT_LEVEL_0
+from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
 
 
 class MorletWavelet(Formula):
@@ -21,8 +21,8 @@ class MorletWavelet(Formula):
     The Morlet wavelet is a wave that fades out on both sides under a bell curve. It takes complex values, and the
     formula is its real part.
 
-    The complex wave has a small constant subtracted, so that the wavelet's integral is 0. The formula leaves that
-    constant out: it is ``exp(-omega^2/2)``, below 10^-5 at each ``omega`` of the recipes.
+    The complex wave has a small constant subtracted, so that the wavelet's integral is 0. The formula leaves out that
+    constant, ``exp(-omega^2/2)``, which is below 10^-5 at each ``omega`` of the recipes.
 
     - ``omega`` is the frequency of the wave, above 0: the higher it is, the more waves fit under the bell curve.
     - ``d`` is the level, below 1, so that f is positive at the lower bound at ``c = 0``. At ``d = 0``, every wave
@@ -89,8 +89,8 @@ class MorletWavelet(Formula):
 
     def is_param_tuple_valid(self, omega: float, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if omega > 0.0 and d < 1.0 and b > 0.0 and (d != 0.0 or b <= HIGHEST_B_AT_LEVEL_0):
-            return self.parametrized_fun(b, 0.0, omega, d, b) < 0.0
+        if omega > 0.0 and d < 1.0 and b > 0.0 and (d != 0.0 or b <= HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0):
+            return self._has_opposite_signs_at_bounds(omega, d, b)
         else:
             return False
 

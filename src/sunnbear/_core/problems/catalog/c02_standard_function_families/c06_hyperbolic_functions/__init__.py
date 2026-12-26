@@ -6,7 +6,8 @@ The hyperbolic functions give 3 behaviors absent from the polynomials and the po
 - a function that is close to a step, for ``tanh``;
 - a pole on one side of the root and an exponential approach to a limit on the other, for ``coth``.
 
-Each formula is the plain function, or that function minus a level, and parameters set its interval.
+Each formula is the plain function, that function minus a level, or that function divided by its value at a bound.
+Parameters set its interval.
 
 A scale of ``x`` would add nothing: the benchmark's ``xtol`` is a fixed fraction of the interval's width, so
 ``sinh(s*x)`` on ``[-1, 1]`` and ``sinh(x)`` on ``[-s, s]`` are the same problem for every solver, up to rounding.
@@ -43,8 +44,8 @@ class HyperbolicFunctions(FormulaCategory):
     number = (2, 6)
     name = "Hyperbolic functions"
     description = (
-        r"The hyperbolic functions $\sinh$, $\cosh$, $\tanh$ and $\coth$, and the inverses of $\sinh$, $\cosh$ and "
-        r"$\tanh$. Most of them grow exponentially or logarithmically; $\tanh$ is close to a step, $\coth$ falls from "
-        r"a pole to a nearly flat part, $\operatorname{arcosh}$ starts at the edge of its domain, and "
-        r"$\operatorname{artanh}$ is steep next to its poles."
+        r"The hyperbolic functions $\sinh$, $\cosh$, $\tanh$ and $\coth$, and inverses of the first 3. Most of them "
+        r"grow exponentially or logarithmically; $\tanh$ is close to a step, $\coth$ falls from a pole and flattens, "
+        r"$\operatorname{arcosh}$ starts at the edge of its domain, and $\operatorname{artanh}$ is steep next to its "
+        r"poles."
     )

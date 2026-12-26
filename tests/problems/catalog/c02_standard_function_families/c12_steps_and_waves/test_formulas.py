@@ -7,7 +7,7 @@
 - the sum of `SquareWaveFourierPartialSum`, and its 1 root at ``d = 0``;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
-- `RectifiedSineWave` at the floats next to its 1st rising root;
+- `RectifiedSineWave` at the floats next to its 1st root right of 0;
 - the Bernstein form of `Smoothstep` against mpmath, and its symmetry.
 """
 
@@ -76,10 +76,20 @@ def _x_values_between_sign_changes_of_the_pulse_wave(candidate, n):
     return [candidate.a, *(k + offset for k in range(n) for offset in (0.5 * d, 0.5 * (1.0 + d))), candidate.b]
 
 
+def _n_sign_changes_of_the_rectified_sine_wave(w, n, d):
+    """Return the rectified sine wave's number of sign changes at ``c = 0``, in its full-wave or half-wave form."""
+    if w == 1.0:
+        return 4 * n + 3
+    else:
+        return 2 * n + 1
+
+
 # Each entry holds a formula's number, its number of sign changes at ``c = 0`` as a function of its parameters, and
-# x-values between each sign change and the next, as a function of the candidate and ``n``: the sawtooth's at each root
-# plus and minus 1/4, the pulse wave's in the middle of each high and low part, and the rectified sine wave's at the
-# kinks and the crests.
+# x-values between each sign change and the next, as a function of the candidate and ``n``:
+#
+# - for the sawtooth wave, each root plus and minus 1/4;
+# - for the pulse wave, the middle of each high and low part;
+# - for the rectified sine wave, the kinks and the crests.
 SIGN_CHANGES = [
     pytest.param(
         (2, 12, 3),
@@ -90,7 +100,7 @@ SIGN_CHANGES = [
     pytest.param((2, 12, 4), lambda n, d: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"),
     pytest.param(
         (2, 12, 6),
-        lambda w, n, d: 4 * n + 3 if w == 1.0 else 2 * n + 1,
+        _n_sign_changes_of_the_rectified_sine_wave,
         lambda candidate, n: [0.5 * math.pi * k for k in range(-2, 4 * n + 2)],
         id="rectified_sine_wave",
     ),
@@ -185,7 +195,7 @@ def test_triangle_wave_is_0_on_at_most_1_float_at_its_first_root(d):
 # ==================================================================================================
 #  Rectified sine wave
 # ==================================================================================================
-def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_root():
+def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_first_root_right_of_0():
     """At ``c = 0``, every candidate of `RectifiedSineWave` is negative 4 floats below its root ``asin(d)``, on the rise
     of the hump right of 0, and positive 4 floats above it."""
     # --- arrange ----------------------
