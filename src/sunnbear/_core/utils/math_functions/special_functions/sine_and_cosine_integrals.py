@@ -18,14 +18,14 @@ Both functions compute their value in 1 of these ways, depending on the range of
   ``Ci(x) = gamma + ln(x) + x^2*P(x^2)/Q(x^2)``, with ``gamma`` the Euler-Mascheroni constant;
 - **above 4:** ``Si(x) - pi/2 = -(f*cos(x) + g*sin(x))`` and ``Ci(x) = f*sin(x) - g*cos(x)`` (DLMF 6.2.19 and 6.2.20),
   with Cephes's rational approximations of the auxiliary functions ``f`` and ``g``, which do not oscillate;
-- **exception, from 1 to 4 for ``Si - pi/2``, from 0.4865 to 4 for ``Ci``, and within 0.5 of each later zero up to the
-  6th:** a Taylor series from `sine_and_cosine_integral_taylor_segments`, because the terms of the formulas above cancel
-  there.
+- **exception, in the ranges that the tables of `sine_and_cosine_integral_taylor_segments` cover, below 4 and around
+  each zero above 4, up to the 6th zero:** a Taylor series from those tables, because the terms of the formulas above
+  cancel there.
 
 Both functions are within 6 ulps, also next to their first 6 zeros.
 
-Next to a later zero, the 2 terms of the formula for ``x`` above 4 cancel, and the error stays below ``1e-15/x``. The
-slope there is about ``1/x``, so the error moves the zero by less than the spacing of the floats.
+Next to the 7th and later zeros, the 2 terms of the formula for ``x`` above 4 cancel, and the error stays below
+``1e-15/x``. The slope there is about ``1/x``, so the error moves the zero by less than the spacing of the floats.
 
 Sources: the function ``sici`` of the Cephes Math Library, in SciPy's translation into C++; the formulas of the NIST
 Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/6).
@@ -45,8 +45,7 @@ from .polynomials import evaluate_monic_polynomial, evaluate_polynomial
 from .sine_and_cosine_integral_taylor_segments import (
     CI_TAYLOR_SEGMENTS,
     SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
-    evaluate_taylor_segment,
-    find_taylor_segment_index,
+    evaluate_taylor_segments,
 )
 
 _EULER_MASCHERONI = 0.5772156649015329
@@ -79,12 +78,12 @@ _F_DENOMINATOR_BELOW_8 = (  # monic
     8.16496634205391016773e0, 7.30828822505564552187e0, 1.86792257950184183883e0, 1.78792052963149907262e-1,
     7.01710668322789753610e-3, 1.10034357153915731354e-4, 5.48900252756255700982e-7,
 )
-_F_NUMERATOR_FROM_8 = (
+_F_NUMERATOR_AT_OR_ABOVE_8 = (
     4.55880873470465315206e-1, 7.13715274100146711374e-1, 1.60300158222319456320e-1, 1.16064229408124407915e-2,
     3.49556442447859055605e-4, 4.86215430826454749482e-6, 3.20092790091004902806e-8, 9.41779576128512936592e-11,
     9.70507110881952024631e-14,
 )
-_F_DENOMINATOR_FROM_8 = (  # monic
+_F_DENOMINATOR_AT_OR_ABOVE_8 = (  # monic
     9.17463611873684053703e-1, 1.78685545332074536321e-1, 1.22253594771971293032e-2, 3.58696481881851580297e-4,
     4.92435064317881464393e-6, 3.21956939101046018377e-8, 9.43720590350276732376e-11, 9.70507110881952025725e-14,
 )
@@ -96,12 +95,12 @@ _G_DENOMINATOR_BELOW_8 = (  # monic
     1.64402202413355338886e0, 6.66296701268987968381e-1, 9.88771761277688796203e-2, 6.22396345441768420760e-3,
     1.73221081474177119497e-4, 2.02659182086343991969e-6, 7.82579218933534490868e-9,
 )
-_G_NUMERATOR_FROM_8 = (
+_G_NUMERATOR_AT_OR_ABOVE_8 = (
     6.97359953443276214934e-1, 3.30410979305632063225e-1, 3.84878767649974295920e-2, 1.71718239052347903558e-3,
     3.48941165502279436777e-5, 3.47131167084116673800e-7, 1.70404452782044526189e-9, 3.85945925430276600453e-12,
     3.14040098946363334640e-15,
 )
-_G_DENOMINATOR_FROM_8 = (  # monic
+_G_DENOMINATOR_AT_OR_ABOVE_8 = (  # monic
     1.68548898811011640017e0, 4.87852258695304967486e-1, 4.67913194259625806320e-2, 1.90284426674399523638e-3,
     3.68475504442561108162e-5, 3.57043223443740838771e-7, 1.72693748966316146736e-9, 3.87830166023954706752e-12,
     3.14040098946363335242e-15,
@@ -118,6 +117,7 @@ def sine_integral_minus_half_pi(x: float) -> float:
     if abs(x) < 1.0:
         x_squared = x * x
         si = x * evaluate_polynomial(x_squared, _SI_NUMERATOR) / evaluate_polynomial(x_squared, _SI_DENOMINATOR)
+        # subtracting pi/2 as a double-double keeps the rounding error of its float64 value out of the result
         return (si - 0.5 * DD_PI.hi) - 0.5 * DD_PI.lo
     elif x < 0.0:
         # Si is odd, so Si(x) - pi/2 = -(Si(-x) - pi/2) - pi
@@ -132,9 +132,9 @@ def cosine_integral(x: float) -> float:
 
     The value is within 6 ulps, except next to the 7th and later zeros, where its error is below ``1e-15/x``.
     """
-    i_segment = find_taylor_segment_index(x, CI_TAYLOR_SEGMENTS)
-    if i_segment >= 0:
-        return evaluate_taylor_segment(x, CI_TAYLOR_SEGMENTS[i_segment])
+    taylor_value = evaluate_taylor_segments(x, CI_TAYLOR_SEGMENTS)
+    if not math.isnan(taylor_value):
+        return taylor_value
     elif x == math.inf:
         return 0.0
     elif x > 4.0:
@@ -156,9 +156,9 @@ def cosine_integral(x: float) -> float:
 @numba.njit
 def _sine_integral_minus_half_pi_at_or_above_1(x: float) -> float:
     """Return ``Si(x) - pi/2`` for ``x >= 1``, and NaN for NaN."""
-    i_segment = find_taylor_segment_index(x, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS)
-    if i_segment >= 0:
-        return evaluate_taylor_segment(x, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS[i_segment])
+    taylor_value = evaluate_taylor_segments(x, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS)
+    if not math.isnan(taylor_value):
+        return taylor_value
     elif x == math.inf:
         return 0.0
     else:
@@ -174,6 +174,12 @@ def _auxiliary_functions_f_and_g(x: float) -> tuple[float, float]:
         f = evaluate_polynomial(w, _F_NUMERATOR_BELOW_8) / (x * evaluate_monic_polynomial(w, _F_DENOMINATOR_BELOW_8))
         g = w * evaluate_polynomial(w, _G_NUMERATOR_BELOW_8) / evaluate_monic_polynomial(w, _G_DENOMINATOR_BELOW_8)
     else:
-        f = evaluate_polynomial(w, _F_NUMERATOR_FROM_8) / (x * evaluate_monic_polynomial(w, _F_DENOMINATOR_FROM_8))
-        g = w * evaluate_polynomial(w, _G_NUMERATOR_FROM_8) / evaluate_monic_polynomial(w, _G_DENOMINATOR_FROM_8)
+        f = evaluate_polynomial(w, _F_NUMERATOR_AT_OR_ABOVE_8) / (
+            x * evaluate_monic_polynomial(w, _F_DENOMINATOR_AT_OR_ABOVE_8)
+        )
+        g = (
+            w
+            * evaluate_polynomial(w, _G_NUMERATOR_AT_OR_ABOVE_8)
+            / evaluate_monic_polynomial(w, _G_DENOMINATOR_AT_OR_ABOVE_8)
+        )
     return f, g

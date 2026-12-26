@@ -26,8 +26,8 @@ class LogarithmicIntegralLi(Formula):
     For ``x > 1``, ``li(x)`` is the principal value of the integral of ``1/log(t)`` over ``t`` from 0 to ``x``, which
     equals ``Ei(log(x))``, with ``Ei`` the exponential integral.
 
-    ``li`` always rises on ``x > 1``: from minus infinity at its logarithmic singularity at 1, through its zero at
-    1.4514, to a growth as ``x/log(x)``, a little slower than a line.
+    ``li`` always rises on ``x > 1``, from minus infinity at its logarithmic singularity at 1. It crosses 0 at 1.4514,
+    and for a large ``x`` it grows as ``x/log(x)``, a little slower than a line.
 
     - ``d`` is the distance from the singularity to the root, at ``c = 0``.
     - ``d1`` is the distance from the singularity to the lower bound, below ``d``.
@@ -57,14 +57,14 @@ class LogarithmicIntegralLi(Formula):
     def parametrized_fun(x: float, c: float, d: float, d1: float, b: float) -> float:
         """Evaluate ``li(y) - li(1 + d)`` as ``Ei(log(y)) - Ei(log(1 + d))``."""
         y_minus_1, _, u = shifted_or_stretched_position_and_offsets(x - 1.0, c, d, math.inf)
-        log_of_root = math.log1p(d)
+        log_of_root_at_c_0 = math.log1p(d)
         if abs(u) < 0.5 * d:
-            # next to the root, the 2 values of Ei nearly cancel, so the difference is computed from the offset of
-            # log(y)
-            return exponential_integral_ei_difference(math.log1p(u / (1.0 + d)), log_of_root)
+            # next to the root, the 2 values of Ei nearly cancel, so the difference is computed from
+            # log(y) - log(1 + d)
+            return exponential_integral_ei_difference(math.log1p(u / (1.0 + d)), log_of_root_at_c_0)
         else:
-            # next to the singularity, log1p(y - 1) keeps the accuracy that adding the offset to log(1 + d) would lose
-            return exponential_integral_ei(math.log1p(y_minus_1)) - exponential_integral_ei(log_of_root)
+            # log1p(y - 1) keeps log(y) accurate next to the singularity, where log(y) is close to 0
+            return exponential_integral_ei(math.log1p(y_minus_1)) - exponential_integral_ei(log_of_root_at_c_0)
 
     def interval_bounds(self, d: float, d1: float, b: float) -> tuple[float, float]:
         """Return the interval ``[1 + d1, b]``."""

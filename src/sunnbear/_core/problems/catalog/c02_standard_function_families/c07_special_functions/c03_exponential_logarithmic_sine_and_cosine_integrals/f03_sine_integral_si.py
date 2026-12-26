@@ -26,8 +26,9 @@ class SineIntegralSi(Formula):
     the even ones.
 
     - ``n`` is the number of crests in the interval, an integer of at least 1. The last crest is the upper bound.
-    - ``d`` is the distance of the level above ``pi/2``, negative for a level below it. The level lies above 0, the
-      value at the lower bound, and below the last crest. The level decides how many of the waves cross it:
+    - ``d`` sets the level ``pi/2 + d`` that the formula subtracts from ``Si``: it is the level's distance above
+      ``pi/2``, negative for a level below it. The level lies above 0, the value at the lower bound, and below the last
+      crest. The level decides how many of the waves cross it:
 
       - at a level of ``pi/2`` or above, every wave in the interval crosses it, so the interval holds ``2*n - 1`` roots;
       - below ``pi/2``, only the 1st rise and the waves whose troughs lie below the level cross it.
@@ -38,9 +39,10 @@ class SineIntegralSi(Formula):
     for a level close to ``pi/2``, also at ``d = 0``.
 
     For a level far below ``pi/2``, the root lies close to 0, where the floats of x lie closer together than those next
-    to ``d``. A step to the next float of x then changes ``Si - pi/2`` by less than its rounding error, so the formula
-    is exactly 0 at several floats around the root. That band is less than 1e-15 wide, far narrower than a solver's
-    accuracy.
+    to ``d``. A step to the next float of x then changes ``Si - pi/2`` by less than its rounding error.
+
+    The formula is therefore exactly 0 at several floats around such a root. These floats span less than 1e-15, far less
+    than a solver's accuracy.
 
     References:
         - NIST Digital Library of Mathematical Functions, §6.2 for the definition. https://dlmf.nist.gov/6.2
@@ -76,8 +78,8 @@ class SineIntegralSi(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The level lies below the limit that the function approaches, so the root lies on the first rise "
-                    "or among the first waves. Wider intervals are harder."
+                    "The level lies below the function's limit, so the root lies on the first rise or among the first "
+                    "waves. Wider intervals are harder."
                 ),
             ),
             ParamProductGrid(
@@ -85,7 +87,7 @@ class SineIntegralSi(Formula):
                     ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
-                summary="The level is the limit that the function approaches, so every wave crosses it.",
+                summary="The level is the function's limit, so every wave crosses it.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -94,8 +96,8 @@ class SineIntegralSi(Formula):
                 ),
                 n_tuples=180,
                 summary=(
-                    "The level lies just above the limit that the function approaches, so only the function's first "
-                    "waves cross it, and the interval ends at one of those waves."
+                    "The level lies just above the function's limit, so only the function's first waves cross the "
+                    "level, and the interval ends at one of those waves."
                 ),
             ),
         )

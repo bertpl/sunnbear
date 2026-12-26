@@ -32,8 +32,8 @@ class CosineIntegralCi(Formula):
     chosen upper bound, the function would often be negative too, and so have the same sign at both bounds.
 
     ``c`` scales x, so that the singularity never moves into the interval, and a root at ``x0`` moves to
-    ``x0*exp(c/n)``. With the exponent ``-c/n``, ``c`` changes the phase of the last waves by about the same amount at
-    every ``n``.
+    ``x0*exp(c/n)``. ``c`` is divided by ``n``, so that it moves the last waves, which lie near ``x = 2*pi*n``, by about
+    the same distance at every ``n``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §6.2 for the definition, and §6.13 for the zeros.
@@ -130,7 +130,9 @@ class CosineIntegralCiPresentation(FormulaPresentation, formula=CosineIntegralCi
         ParamPresentation(
             "a",
             latex_symbol="a",
-            meaning="The lower bound of the interval, which is also its distance to the singularity at 0.",
+            meaning=(
+                "The lower bound of the interval, and so also the distance of that bound from the singularity at 0."
+            ),
         ),
     )
     expression = r"\operatorname{Ci}\left(\x e^{-\c / \param{n}}\right)"
@@ -147,7 +149,8 @@ class CosineIntegralCiPresentation(FormulaPresentation, formula=CosineIntegralCi
         "freely chosen upper bound, $f$ would often be negative too, and so have the same sign at both bounds.",
         r"$\c$ stretches the curve along the x-axis, so that the singularity at 0 never moves into the interval. A "
         r"root at $\x = x_0$ moves to $\x = x_0 e^{\c / \param{n}}$ and stays at the same point of the curve.",
-        r"The division of $\c$ by $\param{n}$ gives $\c$ about the same effect on the last waves of every interval.",
+        r"$\c$ is divided by $\param{n}$, so that it moves the last waves, which lie near $\x = 2 \pi \param{n}$, by "
+        r"about the same distance at every $\param{n}$.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",

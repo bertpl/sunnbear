@@ -12,24 +12,23 @@ from sunnbear._core.utils.math_functions.special_functions.sine_and_cosine_integ
 
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
-# The functions call `math.sin`, `math.cos` and `math.log`, whose errors differ between platforms; the bound leaves
-# a margin above the one that the functions' docstrings give.
+# The functions call `math.sin`, `math.cos` and `math.log`, whose errors differ between platforms; this bound
+# leaves a margin above the error bound in the functions' docstrings.
 _SINE_AND_COSINE_INTEGRAL_ULPS = 8.0
-# Next to a zero beyond the 6th, the last one that a Taylor segment covers, the test bounds the absolute error, by
-# `_ABSOLUTE_ERROR_BOUND_TIMES_X` divided by x. It allows that error above `_ABSOLUTE_ERROR_BOUND_MIN_X`, which lies
-# just above the 6th zero of Ci but below that of Si - pi/2. The test next to the first 6 zeros covers that zero of
-# Si - pi/2.
+# Next to the 7th and later zeros, which no Taylor segment covers, the test bounds the absolute error, by
+# `_ABSOLUTE_ERROR_BOUND_TIMES_X` divided by x.
+#
+# This bound applies to every x above `_ABSOLUTE_ERROR_BOUND_MIN_X`, which lies just above the 6th zero of Ci but below
+# the 6th zero of Si - pi/2. The test next to the first 6 zeros covers the 6th zero of Si - pi/2.
 _ABSOLUTE_ERROR_BOUND_MIN_X = 16.0
 _ABSOLUTE_ERROR_BOUND_TIMES_X = 1e-15
 
-
-def _mpmath_sine_integral_minus_half_pi(x: float) -> mpmath.mpf:
-    """Return ``Si(x) - pi/2`` at mpmath's current precision."""
-    return mpmath.si(x) - mpmath.pi / 2
-
-
 _FUNCTIONS = {
-    "Si - pi/2": (sine_integral_minus_half_pi, _mpmath_sine_integral_minus_half_pi, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS),
+    "Si - pi/2": (
+        sine_integral_minus_half_pi,
+        lambda x: mpmath.si(x) - mpmath.pi / 2,
+        SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
+    ),
     "Ci": (cosine_integral, mpmath.ci, CI_TAYLOR_SEGMENTS),
 }
 
@@ -114,37 +113,34 @@ def test_sine_and_cosine_integrals_at_special_values(function, x, expected):
 
 
 @pytest.mark.parametrize(
-    "segments, mpmath_function, mpmath_numerator, zero_guesses",
+    "function_name, mpmath_derivative_numerator, zero_guesses",
     [
-        pytest.param(
-            SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
-            _mpmath_sine_integral_minus_half_pi,
-            mpmath.sin,
-            [1.926] + [(k + 0.5) * math.pi for k in range(1, 6)],
-            id="Si - pi/2",
-        ),
-        pytest.param(CI_TAYLOR_SEGMENTS, mpmath.ci, mpmath.cos, [0.6165] + [k * math.pi for k in range(1, 6)], id="Ci"),
+        ("Si - pi/2", mpmath.sin, [1.926] + [(k + 0.5) * math.pi for k in range(1, 6)]),
+        ("Ci", mpmath.cos, [0.6165] + [k * math.pi for k in range(1, 6)]),
     ],
 )
-def test_taylor_segments_hold_the_mpmath_values(segments, mpmath_function, mpmath_numerator, zero_guesses):
-    """Each segment's coefficients are the float64 values of mpmath's, and the segments with ``a_0 = 0`` are centered on
-    the first 6 zeros.
+def test_taylor_segments_hold_the_mpmath_values(function_name, mpmath_derivative_numerator, zero_guesses):
+    """Each segment's coefficients agree with mpmath's to float64 precision, and the segments whose first coefficient is
+    0 are centered on the first 6 zeros.
 
-    The derivative of each function is `mpmath_numerator`, a sine or a cosine, divided by x.
+    The derivative of each function is `mpmath_derivative_numerator`, a sine or a cosine, divided by x.
     """
     with mpmath.workdps(80):
         # --- arrange ------------------
+        _, mpmath_function, segments = _FUNCTIONS[function_name]
         expected_zeros = [mpmath.findroot(mpmath_function, guess) for guess in zero_guesses]
         expected_coefficients = []
         for segment in segments:
             center = mpmath.mpf(segment.center.hi) + mpmath.mpf(segment.center.lo)
             n = len(segment.coefficients)
-            derivative = [*mpmath.taylor(lambda x: mpmath_numerator(x) / x, center, n - 2)]
+            derivative_coefficients = mpmath.taylor(lambda x: mpmath_derivative_numerator(x) / x, center, n - 2)
             if segment.coefficients[0] == 0.0:
                 value_at_center = 0.0
             else:
                 value_at_center = float(mpmath_function(center))
-            expected_coefficients.append([value_at_center, *(float(b / (k + 1)) for k, b in enumerate(derivative))])
+            expected_coefficients.append(
+                [value_at_center, *(float(b / (k + 1)) for k, b in enumerate(derivative_coefficients))]
+            )
 
         # --- assert -------------------
         zeros = [segment.center for segment in segments if segment.coefficients[0] == 0.0]

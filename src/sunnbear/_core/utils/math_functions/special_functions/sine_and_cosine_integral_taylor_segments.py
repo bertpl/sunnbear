@@ -1,6 +1,6 @@
 """This module holds Taylor series of the sine integral minus its limit, ``Si - pi/2``, and the cosine integral ``Ci``.
 
-A `TaylorSegment` is 1 of these series, with the range of x that it covers. The tables
+A `TaylorSegment` is 1 of these series, with its range of x. The tables
 `SI_MINUS_HALF_PI_TAYLOR_SEGMENTS` and `CI_TAYLOR_SEGMENTS` hold the segments in the order of x. There are 2 kinds of
 segments:
 
@@ -22,6 +22,7 @@ are negligible: at the segment's bound furthest from the center, each is below 1
 values of the series' first 2 terms.
 """
 
+import math
 from typing import NamedTuple
 
 import numba
@@ -35,8 +36,9 @@ from .polynomials import evaluate_polynomial_in_ascending_powers
 class TaylorSegment(NamedTuple):
     """A `TaylorSegment` is a range of x, with the center and the coefficients of the Taylor series that covers it.
 
-    ``coefficients`` lists the series from the constant term up. It is an array, not a tuple, because numba can index a
-    tuple of segments at run time only when all segments have the same type, and tuples of different lengths do not.
+    ``coefficients`` lists the series from the constant term up. It is an array, not a tuple, because numba can loop
+    over a tuple of segments only when all segments have the same type, and coefficient tuples of different lengths
+    would give the segments different types.
     """
 
     lower: float
@@ -269,22 +271,16 @@ CI_TAYLOR_SEGMENTS = (
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# numba cannot compile a method of `TaylorSegment`, so its search and its evaluation are module-level functions.
+# numba cannot compile a method of `TaylorSegment`, so its evaluation is a module-level function.
 @numba.njit
-def find_taylor_segment_index(x: float, segments: tuple[TaylorSegment, ...]) -> int:
-    """Return the index of the first segment that holds ``x``, or -1 if none does."""
-    for i, segment in enumerate(segments):
-        if segment.lower <= x <= segment.upper:
-            return i
-    return -1
+def evaluate_taylor_segments(x: float, segments: tuple[TaylorSegment, ...]) -> float:
+    """Return the Taylor series at ``x`` of the first of `segments` that holds ``x``, or NaN if none does.
 
-
-@numba.njit
-def evaluate_taylor_segment(x: float, segment: TaylorSegment) -> float:
-    """Return the Taylor series of `segment` at ``x``.
-
-    Next to the segment's center, the subtraction of ``center.hi`` is exact, so the offset from the center keeps its
+    Next to a segment's center, the subtraction of ``center.hi`` is exact, so the offset from the center keeps its
     relative accuracy.
     """
-    offset = (x - segment.center.hi) - segment.center.lo
-    return evaluate_polynomial_in_ascending_powers(offset, segment.coefficients)
+    for segment in segments:
+        if segment.lower <= x <= segment.upper:
+            offset = (x - segment.center.hi) - segment.center.lo
+            return evaluate_polynomial_in_ascending_powers(offset, segment.coefficients)
+    return math.nan

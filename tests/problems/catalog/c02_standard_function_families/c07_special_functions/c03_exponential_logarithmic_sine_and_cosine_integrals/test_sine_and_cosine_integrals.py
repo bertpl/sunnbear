@@ -10,8 +10,8 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 
 _SINE_INTEGRAL_NUMBER = (2, 7, 3, 3)
 _COSINE_INTEGRAL_NUMBER = (2, 7, 3, 4)
-# Bisection narrows the interval to 2^-40 of its width in 40 evaluations; the test evaluates the formula 16 times closer
-# to the root, at 2^-44 of the interval's width from it.
+# The smallest `xtol` of a benchmark solve is about 2^-39 of the interval's width; the test evaluates the formula closer
+# to the root than that, at this power of 2 of the interval's width.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
@@ -100,8 +100,8 @@ def _compute_first_root_of_cosine_integral_formula(c: float, n: float, a: float)
 )
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.05])
 def test_formula_changes_sign_next_to_its_first_root(formula_number, compute_first_root, c):
-    """Every candidate is negative just left of its first root and positive just right of it, at the distance that
-    `_LOG2_DISTANCE_FROM_ROOT` sets."""
+    """Every candidate is negative just left of its first root and positive just right of it, at a distance of
+    2^`_LOG2_DISTANCE_FROM_ROOT` times the interval's width."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
