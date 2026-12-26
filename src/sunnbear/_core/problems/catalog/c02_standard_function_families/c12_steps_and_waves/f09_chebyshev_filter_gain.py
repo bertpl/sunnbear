@@ -45,7 +45,7 @@ class ChebyshevFilterGain(Formula):
           https://dlmf.nist.gov/18.3
     """
 
-    number = (2, 12, 8)
+    number = (2, 12, 9)
     name = "Chebyshev filter gain"
     stable_id = "v5m87bn6"
     param_names = ("n", "d")

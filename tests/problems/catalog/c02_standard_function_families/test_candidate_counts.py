@@ -15,11 +15,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   - `HyperbolicTangent` (2.6.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
 #   - `TriangleWave` (2.12.5): 84 of the pairs with ``b`` below 2, and 157 from the subset, all with a wave below the
 #     level at the upper bound; the 2 recipes share no tuple, because their ranges of ``b`` don't overlap;
-#   - `SquareWaveFourierPartialSum` (2.12.6): 96 from the sweep of ``n``, and 137 from the subset, none at ``d = 0``;
-#   - `ButterworthFilterGain` (2.12.7): 156 from the sweep of ``n``, and 247 from the subset, 2 of them at ``d = 1/2``;
-#   - `ChebyshevFilterGain` (2.12.8): 176 from the sweep of ``n``, 255 from the subset, 2 of them at ``d = 1/2``, and 29
+#   - `SquareWaveFourierPartialSum` (2.12.7): 96 from the sweep of ``n``, and 137 from the subset, none at ``d = 0``;
+#   - `ButterworthFilterGain` (2.12.8): 156 from the sweep of ``n``, and 247 from the subset, 2 of them at ``d = 1/2``;
+#   - `ChebyshevFilterGain` (2.12.9): 176 from the sweep of ``n``, 255 from the subset, 2 of them at ``d = 1/2``, and 29
 #     within the ripples;
-#   - `Smoothstep` (2.12.9): 83 and 165 from the 2 sweeps of ``b``, and 800 from the subset, 2 of them on the sweep at
+#   - `Smoothstep` (2.12.10): 83 and 165 from the 2 sweeps of ``b``, and 800 from the subset, 2 of them on the sweep at
 #     ``n = 1``;
 #   - `WeierstrassFunction` (2.16.1): 26 from the sweep of ``n`` and 60 from the sweep of ``alpha``, which meet at 1
 #     tuple, and 375 from the subset, 7 of them on the sweep of ``n`` and 15 on the sweep of ``alpha``, 1 of them on
@@ -67,7 +67,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
-# - `RiemannZetaFunction` (2.7.9.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
+# - `RiemannZetaFunction` (2.7.10.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
 #   pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
 #   ones 2 more with the root right of the origin. The subsets share no tuple, because each holds the distance toward
@@ -176,9 +176,9 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 6, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 6, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
-    pytest.param((2, 6, 4), 161, id="inverse_hyperbolic_sine"),
-    pytest.param((2, 6, 5), 150, id="inverse_hyperbolic_cosine"),
-    pytest.param((2, 6, 6), 141, id="inverse_hyperbolic_tangent"),
+    pytest.param((2, 6, 5), 161, id="inverse_hyperbolic_sine"),
+    pytest.param((2, 6, 6), 150, id="inverse_hyperbolic_cosine"),
+    pytest.param((2, 6, 7), 141, id="inverse_hyperbolic_tangent"),
     pytest.param((2, 7, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
     pytest.param((2, 7, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
@@ -194,8 +194,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
-    pytest.param((2, 7, 9, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
-    pytest.param((2, 7, 10, 1), 170 + 170, id="clausen_function"),
+    pytest.param((2, 7, 10, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 10, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
     pytest.param((2, 8, 1, 2), 200 + 90, id="student_s_t_density"),
     pytest.param((2, 8, 1, 3), 200 + 90, id="cauchy_density"),
@@ -256,10 +256,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 3), 176, id="sawtooth_wave"),
     pytest.param((2, 12, 4), 81 + 76 - 1, id="pulse_wave"),
     pytest.param((2, 12, 5), 84 + 157, id="triangle_wave"),
-    pytest.param((2, 12, 6), 96 + 137, id="fourier_partial_sum_of_the_square_wave"),
-    pytest.param((2, 12, 7), 156 + 247 - 2, id="butterworth_filter_gain"),
-    pytest.param((2, 12, 8), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
-    pytest.param((2, 12, 9), 83 + 165 + 800 - 2, id="smoothstep"),
+    pytest.param((2, 12, 7), 96 + 137, id="fourier_partial_sum_of_the_square_wave"),
+    pytest.param((2, 12, 8), 156 + 247 - 2, id="butterworth_filter_gain"),
+    pytest.param((2, 12, 9), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
+    pytest.param((2, 12, 10), 83 + 165 + 800 - 2, id="smoothstep"),
     pytest.param((2, 13, 1), 120 + 280, id="tukey_window"),
     pytest.param((2, 13, 2), 52 + 130, id="daubechies_d4_scaling_function"),
     pytest.param((2, 13, 3), 55 + 73, id="daubechies_d4_wavelet"),
